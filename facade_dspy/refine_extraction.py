@@ -17,7 +17,7 @@ from .program import READING_RULES, result_path
 from .publication import published_directory
 from .schema import Identity, Measurement, Relation, validate
 from .source import prepare_images
-from .storage import dump, read
+from .storage import dump, read, intermediate
 
 
 class RelationEdit(BaseModel):
@@ -262,7 +262,7 @@ def main():
 
 def finish(out, source, baseline, units, pages, result, costs):
     export_with_context(out, source, units, costs, 'refine_completed')
-    base, saved, refined = (read(path / 'data/detail_outputs.json') for path in (baseline, source, out))
+    base, saved, refined = (read(intermediate(path, 'detail_outputs')) for path in (baseline, source, out))
     comparisons = {}
     for page in pages:
         reference, before, after = (page_records(rows, page) for rows in (base, saved, refined))

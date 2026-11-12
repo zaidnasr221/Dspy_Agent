@@ -173,15 +173,15 @@ def test_page15_export(tmp_path):
     run = Path(FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10,
                                      backend_factory=lambda run, budget: Page15([]))(pdf_url=pdf.as_uri()).output_directory)
     data = run / 'data'
-    components = {c['article_id']: c for c in read(data / 'components.json')}
+    components = {c['article_id']: c for c in read(data / 'internal' / 'components.json')}
     assert set(components) == {'235918', '235456', '32476', '235918-11.5', '235918-20.5', '235545', '237351'}
     literals = {o['literal_article_id'] for o in components['235918']['observations']}
     assert literals == {'235918', '235 918'}  # both printed spellings retained, one component
-    entities = {e['id']: e for e in read(data / 'entities.json')}
+    entities = {e['id']: e for e in read(data / 'internal' / 'entities.json')}
     assert entities['ghost']['article_status'] == 'ungrounded_article' and entities['ghost']['component_id'] is None
     assert entities['gk']['article_grounded'] is True
     assert any(q['category'] == 'ungrounded_article' and q['message'] == '99999' for q in read(data / 'questions.json'))
-    status = {(x['source'], x['predicate'], x['target']): x for x in read(data / 'relationships.json')}
+    status = {(x['source'], x['predicate'], x['target']): x for x in read(data / 'internal' / 'relationships.json')}
     expected = {('iso', 'inserted_into', 'tr'): 'proposed', ('sp', 'fits_into', 'tr'): 'proposed',
                 ('gk', 'near', 'tr'): 'unresolved', ('p1', 'followed_by', 'p2'): 'invalid',
                 ('gk', 'seals_against', 'tr'): 'unresolved', ('iso', 'fixed_to', 'gk'): 'unresolved',

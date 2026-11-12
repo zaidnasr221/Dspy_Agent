@@ -229,9 +229,9 @@ def test_end_to_end_detail_outputs_without_api(tmp_path):
     result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1,
                                    backend_factory=lambda *_: PipelineBackend(calls))(pdf_url=pdf.as_uri())
     snap = Path(result.snapshot_directory)
-    outputs = read(snap / 'data/detail_outputs.json')
+    outputs = read(snap / 'data/internal/detail_outputs.json')
     section = next(o for o in outputs if o['page'] == 1)
-    assert validate_output(section) and (snap / 'data/details').is_dir()
+    assert validate_output(section) and (snap / 'data/internal/details').is_dir()
     assert section['system']['type'] == 'CC' and section['system']['evidence_status'] == 'visual'
     arts = {a['profile_id'] or a['label']: a for a in section['article_database']}
     assert arts['PP100']['profile_role'] == 'pressure_plate' and arts['PP100']['article_type'] == 'bar'
@@ -253,15 +253,15 @@ def test_end_to_end_detail_outputs_without_api(tmp_path):
     assert {p['article'] for p in fixed['participants']} == {'PP100', 'Transom'}
     assert all(a['fastener_assigned'] is None for a in section['assembly_database'] if a['relation'] != 'fixed')
     assert {a['relation'] for a in section['assembly_database']} == {'fixed', 'insertion', 'clamped'}
-    links = read(snap / 'data/reference_links.json')
+    links = read(snap / 'data/internal/reference_links.json')
     assert any(l['target_pages'] == [2] and l['status'] == 'resolved' for l in links)
-    index = read(snap / 'data/article_index.json')
+    index = read(snap / 'data/internal/article_index.json')
     assert index['235918']['variants'] == ['235918-11.4', '235918-14.5']
     # Replay rebuilds the same outputs without any backend.
     def forbidden(*_):
         raise AssertionError('replay used a backend')
     replay = FacadeExtractionAgent(out=tmp_path / 'replay', reuse=snap, replay=True, backend_factory=forbidden)(pdf_url=pdf.as_uri())
-    assert read(Path(replay.snapshot_directory) / 'data/detail_outputs.json') == outputs
+    assert read(Path(replay.snapshot_directory) / 'data/internal/detail_outputs.json') == outputs
 
 
 def test_schemas_folder_has_only_the_published_contracts():
@@ -330,7 +330,7 @@ def test_semi_sg_detail_gets_per_axis_systems_and_parts(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
     result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1,
                                    backend_factory=lambda *_: SemiBackend([]))(pdf_url=pdf.as_uri())
-    section = next(o for o in read(Path(result.snapshot_directory) / 'data/detail_outputs.json') if o['page'] == 1)
+    section = next(o for o in read(Path(result.snapshot_directory) / 'data/internal/detail_outputs.json') if o['page'] == 1)
     assert section['system']['type'] == 'semi-SG'
     assert section['system']['per_axis'] == {'horizontal': 'CC', 'vertical': 'SG'}
     parts = {a['relation']: a['system_part'] for a in section['assembly_database']}
@@ -345,13 +345,15 @@ def test_output_folder_has_only_the_needed_files(tmp_path):
                                    backend_factory=lambda *_: PipelineBackend([]))(pdf_url=pdf.as_uri())
     data = Path(result.snapshot_directory) / 'data'
     names = {p.name for p in data.iterdir() if p.is_file()}
-    assert not [n for n in names if n.endswith(('.csv', '.parquet'))]
-    assert {'detail_outputs.json', 'article_database.json', 'assembly_database.json', 'article_index.json',
-            'reference_links.json', 'questions.json'} <= names
+    # Only the deliverables and the open questions sit in data/; the rest is intermediate.
+    assert names == {'article_db.json', 'assembly_db.json', 'questions.json'}
+    internal = {p.name for p in (data / 'internal').iterdir() if p.is_file()}
+    assert {'detail_outputs.json', 'article_database.json', 'assembly_database.json', 'article_index.json'} <= internal
+    assert not [n for n in internal if n.endswith(('.csv', '.parquet'))]
     for dropped in ('drawing_instances', 'connections', 'machining_features', 'tools', 'consumables', 'source_text',
                     'source_crops', 'reference_index', 'conflicts', 'cross_document_links'):
-        assert f'{dropped}.json' not in names
-    assert (data / 'details').is_dir()
+        assert f'{dropped}.json' not in internal
+    assert (data / 'internal' / 'details').is_dir()
 
 
 # --- classification-process deliverables ---------------------------------------------------------
@@ -389,7 +391,7 @@ def test_profile_2d_view_feeds_the_article_db_only(tmp_path):
     result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1,
                                    backend_factory=lambda *_: ProfileBackend([]))(pdf_url=pdf.as_uri())
     data = Path(result.snapshot_directory) / 'data'
-    section = next(o for o in read(data / 'detail_outputs.json') if o['page'] == 1)
+    section = next(o for o in read(data / 'internal' / 'detail_outputs.json') if o['page'] == 1)
     assert section['assembly_database'] == [] and section['article_database']
     assert any('is not an assembly' in u for u in section['unresolved'])
     assert read(data / 'assembly_db.json')['assemblies'] == []
@@ -414,3 +416,12 @@ def test_deliverables_reject_spacing_on_bars_and_fastener_on_non_fixed():
                fastener_assigned=dict(article_id=None, type='screw'))
     with pytest.raises(ValueError, match="only allowed when relation is 'fixed'"):
         validate_deliverables(dict(catalogue='c', articles=[art]), dict(catalogue='c', assemblies=[asm]))
+
+
+def test_tools_read_old_and_new_result_layouts(tmp_path):
+    from facade_dspy.storage import dump, intermediate
+    old, new = tmp_path / 'old', tmp_path / 'new'
+    dump(old / 'data/detail_outputs.json', [])
+    dump(new / 'data/internal/detail_outputs.json', [])
+    assert intermediate(old, 'detail_outputs') == old / 'data/detail_outputs.json'
+    assert intermediate(new, 'detail_outputs') == new / 'data/internal/detail_outputs.json'

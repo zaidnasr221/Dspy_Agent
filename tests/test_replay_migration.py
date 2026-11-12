@@ -25,7 +25,7 @@ def test_replay_preserves_disputed_committed_region_and_review(tmp_path):
     # The verifier supported the relationship the review rejects: a real conflict, so the pilot still stops.
     assert result.coverage['status']=='pilot_source_check_found_errors'
     original = Path(result.snapshot_directory)
-    assert read(original/'data/relationships.json')[0]['relationship_status']=='disputed'
+    assert read(original/'data/internal/relationships.json')[0]['relationship_status']=='disputed'
     replay = FacadeExtractionAgent(out=tmp_path/'replay', reuse=result.output_directory,
                                    replay=True)(pdf_url=pdf.as_uri())
     snapshot = Path(replay.snapshot_directory)
@@ -35,9 +35,9 @@ def test_replay_preserves_disputed_committed_region_and_review(tmp_path):
     assert source_reviews
     for review in source_reviews:
         assert read(snapshot/'reviews'/review.name)==read(review)
-    assert read(snapshot/'data/relationships.json')[0]['relationship_status']=='disputed'
-    assert all(not row['graph_eligible'] for row in read(snapshot/'data/relationships.json'))
-    assert read(snapshot/'data/graph_relationships.json')==[]
+    assert read(snapshot/'data/internal/relationships.json')[0]['relationship_status']=='disputed'
+    assert all(not row['graph_eligible'] for row in read(snapshot/'data/internal/relationships.json'))
+    assert read(snapshot/'data/internal/graph_relationships.json')==[]
     dump(source_reviews[0],dict(read(source_reviews[0]),findings=[]))
     with pytest.raises(ValueError,match='Snapshot replay integrity'):
         FacadeExtractionAgent(out=tmp_path/'replay_tampered', reuse=result.output_directory,
@@ -66,8 +66,8 @@ def test_resume_and_replay_keep_results_and_relationship_checks(tmp_path):
     replayed=Path(replay.snapshot_directory)
     assert calls==before
     for name in ('components','relationships','graph_relationships'):
-        assert read(replayed/f'data/{name}.json')==read(snapshot/f'data/{name}.json')
-    assert all(r['graph_eligible'] and r['verification']=='supported' for r in read(replayed/'data/relationships.json'))
+        assert read(replayed/f'data/internal/{name}.json')==read(snapshot/f'data/internal/{name}.json')
+    assert all(r['graph_eligible'] and r['verification']=='supported' for r in read(replayed/'data/internal/relationships.json'))
 
 
 def test_checkpoints_from_the_profile_era_resume_without_new_model_calls(tmp_path):
@@ -120,7 +120,7 @@ def test_replay_legacy_proposals_without_reviews_are_ineligible(tmp_path):
     dump(legacy/'document.json',{'sha256':filehash(pdf),'document_id':'legacy'})
     dump(legacy/'full/pages/p0001.json',page_result(1))
     replay=FacadeExtractionAgent(out=tmp_path/'replay',reuse=legacy,replay=True)(pdf_url=pdf.as_uri())
-    relations=read(Path(replay.snapshot_directory)/'data/relationships.json')
+    relations=read(Path(replay.snapshot_directory)/'data/internal/relationships.json')
     assert relations and all(not row['graph_eligible'] for row in relations)
     assert 'legacy_review_unavailable' in relations[0]['status_reasons']
 
@@ -184,7 +184,7 @@ def test_review_dispute_is_scoped_and_settled_errors_do_not_stop(tmp_path):
     assert result.coverage['status']=='processing_finished_with_coverage_report'
     assert result.coverage['complete_proposal_pages']==[1,2]
     assert calls.count('extraction')==2
-    relations=read(Path(result.snapshot_directory)/'data/relationships.json')
+    relations=read(Path(result.snapshot_directory)/'data/internal/relationships.json')
     assert all(r['relationship_status']=='invalid' and r['verification']=='unsupported' for r in relations)
 
 
@@ -193,7 +193,7 @@ def test_unattributed_review_error_disputes_no_relationship_but_still_stops(tmp_
     result=FacadeExtractionAgent(out=tmp_path/'live',budget_usd=1,
         backend_factory=lambda r,b: FakeBackend([],'review_error'))(pdf_url=pdf.as_uri())
     assert result.coverage['status']=='pilot_source_check_found_errors' # critical: names no relationship
-    relations=read(Path(result.snapshot_directory)/'data/relationships.json')
+    relations=read(Path(result.snapshot_directory)/'data/internal/relationships.json')
     assert relations and all(r['relationship_status']=='proposed' and r['graph_eligible'] for r in relations)
     questions=read(Path(result.snapshot_directory)/'data/questions.json')
     assert any(q['category']=='model_source_check' for q in questions)
@@ -269,9 +269,9 @@ def test_duplicate_graph_edges_keep_candidate_and_distinct_conditions(tmp_path,r
     result=FacadeExtractionAgent(out=tmp_path/'live',budget_usd=1,
         backend_factory=lambda r,b:Duplicate([]))(pdf_url=pdf.as_uri())
     data=Path(result.snapshot_directory)/'data'
-    rels=read(data/'relationships.json')
+    rels=read(data / 'internal' / 'relationships.json')
     assert len(rels)==6
-    graph=read(data/'graph_relationships.json')
+    graph=read(data / 'internal' / 'graph_relationships.json')
     if rejected_copy:
         assert len(graph)==2 and all(r['condition']=='Alternate assembly' for r in graph)
         assert sum('conflicting_duplicate_relationship' in r['status_reasons'] for r in rels)==2

@@ -158,10 +158,10 @@ def test_switch_backends_preserves_shared_pipeline_and_outputs(tmp_path,backend,
     assert result.coverage['complete_proposal_pages']==[1]
     assert result.coverage['human_engineering_approved_records']==0
     assert read(run/'pilot_validation.json')['passed']
-    assert {e['article_id'] for e in read(run/'data/entities.json')}=={'A100','V100'}
-    assert {e['provenance']['reading_method'] for e in read(run/'data/entities.json')}=={
+    assert {e['article_id'] for e in read(run/'data/internal/entities.json')}=={'A100','V100'}
+    assert {e['provenance']['reading_method'] for e in read(run/'data/internal/entities.json')}=={
         'OpenCode/OpenAI visual reading' if backend=='opencode' else 'Claude Code visual reading'}
-    relations=read(run/'data/relationships.json')
+    relations=read(run/'data/internal/relationships.json')
     assert len(relations)==1 # one whole-page region
     assert relations[0]['verification']=='supported' and relations[0]['graph_eligible']
     assert read(run/'model_selection.json')['backend']==backend
@@ -171,7 +171,7 @@ def test_switch_backends_preserves_shared_pipeline_and_outputs(tmp_path,backend,
     assert {request['model'] for request in requests} == {expected_model}
     assert read(run/'cost_summary.json')['reported_cost_usd']==pytest.approx(.04)
     for dataset in ['components','entities','relationships','measurements','table_rows']:
-        assert (run/'data'/f'{dataset}.json').exists() and not (run/'data'/f'{dataset}.csv').exists()
+        assert (run/'data'/'internal'/f'{dataset}.json').exists() and not (run/'data'/f'{dataset}.json').exists()
     assert (run/'review.html').is_file()
     before=list((run/'raw_responses').glob('*.jsonl'))
     assert agent(pdf_url=pdf.as_uri()).coverage==result.coverage

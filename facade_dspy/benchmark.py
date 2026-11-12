@@ -8,7 +8,7 @@ from pathlib import Path
 from .publication import published_directory
 from . import rules
 from .schema import validate
-from .storage import read
+from .storage import read, intermediate
 
 
 METRICS = ('article_ids', 'components', 'dimensions', 'units', 'table_structure', 'table_cells', 'relationships',
@@ -161,7 +161,7 @@ def main():
     proposals = []
     for path in args.predictions:
         if path.is_dir():
-            path = published_directory(path) / 'data/all_proposals.json'
+            path = intermediate(published_directory(path), 'all_proposals')
         records = read(path)
         if not isinstance(records, list):
             parser.error(f'Expected a JSON list of proposal envelopes in {path}')
