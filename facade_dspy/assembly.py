@@ -17,6 +17,8 @@ from pydantic import ValidationError
 
 from . import articles as article_index
 from . import rules
+from .catalogue_databases import _article_fields
+from .storage import objecthash
 from .schema import (ArticleRecord, AssemblyRecord, DetailOutput, validate_output)
 
 FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity')
@@ -93,7 +95,7 @@ def _label(node, used):
 def _piece_only(item):
     """Step 9: edge_spacing and spacing belong to pieces. A value read for a bar or parameter is kept
     under 'other' (all else found) instead of being dropped, and is not reported as missing."""
-    if item.get('article_type') in (None, 'piece'):
+    if item.get('article_type') == 'piece':
         return
     for field in rules.PIECE_ONLY_FIELDS:
         value = item.pop(field, None)
@@ -150,7 +152,7 @@ def _article(record, nodes, index, used):
             item['conflicts'] += [f'{field}: {c}' for c in conflicts]
     for table in record.get('table_observations', []):
         for cell in article_index.property_cells(table):
-            header = rules.norm(cell['header']).replace(' ', '_')
+            header = article_index._field_name(cell['header'])
             if not cell['value'] or header in item['other']:
                 continue
             item['other'][header] = dict(value=_clean(cell['value']), unit=cell.get('unit'),
@@ -236,10 +238,7 @@ def _relation(claim, refs, local_nodes, article_rows, system_type, unresolved, s
         else:
             item['missing_information'].append('fastener not identified')
     members = [node for node,_ in participants] + path + ([engages] if engages else [])
-    if system_type == 'semi-SG':
-        item['system_part'] = rules.retention_system(claim, local_nodes) or rules.system_part_of(members)
-    else:
-        item['system_part'] = system_type
+    item['system_part'] = rules.retention_system(claim, local_nodes) or rules.system_part_of(members)
     item['_axis'] = rules.axis_of(members)
     return item
 
@@ -261,6 +260,33 @@ def conventional_glazing(detail, nodes, claims, source_text):
     if fixing:
         return dict(type='CC', evidence=[f'PDF page {page}: {heading}', fixing], evidence_status='explicit')
     return None
+
+
+def _table_outputs(catalogue, records, index):
+    """Retain explicit table rows as article observations, including table-only parts."""
+    outputs = []
+    for record in records:
+        for table in record.get('table_observations', []):
+            provenance = table['provenance']
+            ident = 'table-row:' + objecthash([record['record_id'], table])[:24]
+            cells = list(article_index.property_cells(table))
+            label = ' '.join(str(cell['value']) for cell in cells
+                             if rules.norm(cell['header']) in ('description', 'name', 'designation')
+                             and cell['value'] is not None) or record['profile_id']
+            node = dict(id=ident, canonical_id=ident, canonical_detail_id=ident,
+                        label=label, kind=label, article_id=record['profile_id'],
+                        callout=record['profile_id'], provenance=provenance, bbox=provenance.get('bbox'),
+                        article_type=None, material=None, finish=None, color=None)
+            scoped = dict(record, occurrences=[node], table_observations=[table], measurements=[],
+                          **_article_fields([], [], [table]))
+            row = ArticleRecord.model_validate(_article(scoped, [node], index, set())).model_dump()
+            outputs.append(validate_output(dict(
+                catalogue=catalogue, page=provenance['pdf_page'], detail_id=ident,
+                title='Article table row', view_type='table',
+                system=dict(type=None, evidence_status='unresolved'),
+                article_database=[row], assembly_database=[], unresolved=[],
+            )))
+    return outputs
 
 
 def detail_outputs(catalogue, details, entities, article_database, assembly_database, index, references=(), source_text=()):
@@ -353,6 +379,7 @@ def detail_outputs(catalogue, details, entities, article_database, assembly_data
                                provenance=detail['provenance']))
         issues += [dict(category='system_type_check', detail_id=did, **p, provenance=detail['provenance'])
                    for p in system_problems]
+    outputs.extend(_table_outputs(catalogue, article_database, index))
     return outputs, issues
 
 

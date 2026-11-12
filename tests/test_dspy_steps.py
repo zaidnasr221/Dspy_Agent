@@ -34,11 +34,13 @@ class Backend:
         return dict(output=answer.pop(0) if isinstance(answer, list) else answer, raw_response=None)
 
 
+SPANS = {7: [dict(text='Elevation Insert 150 mm max. 300 mm offset 10 mm toggle clipped into mullion groove screw through toggle into mullion', bbox=BOX)]}
+
 GOOD = {
-    'DrawingDecision': dict(view_type='assembly_orthographic', reason='elevation of a mullion with toggles'),
-    'FWRDecision': dict(article_type='piece', reason='discrete insert placed at intervals'),
+    'DrawingDecision': dict(view_type='assembly_orthographic', reason='elevation of a mullion with toggles', evidence='Elevation'),
+    'FWRDecision': dict(article_type='piece', reason='discrete insert placed at intervals', evidence='Insert'),
     'PieceSpacing': dict(edge_spacing=dict(printed_value=150, unit='mm', rail_end='x0', measured_from='dimension_line', offset=-10),
-                         spacing=dict(value=300, unit='mm', bound='maximum'), evidence='150 max. 300 offset 10'),
+                         spacing=dict(value=300, unit='mm', bound='maximum'), evidence='150 mm max. 300 mm offset 10 mm'),
     'RelationDecision': dict(relation='insertion', evidence='toggle clipped into mullion groove'),
 }
 
@@ -47,7 +49,7 @@ def test_steps_fill_gaps_with_the_deliverable_vocabulary(tmp_path):
     backend = Backend(deepcopy(GOOD))
     (tmp_path / 'p7.png').write_bytes(b'png')
     done, log = dspy_steps.complete([output()], backend, tmp_path / 'steps', {7: tmp_path / 'p7.png'},
-                                    {7: 'toggles: 150 max. 300 offset 10'})
+                                    {7: 'toggles: 150 mm max. 300 mm offset 10 mm'}, page_spans=SPANS, detail_boxes={'d7':[0,0,1,1]})
     out = done[0]
     arts = {a['profile_id']: a for a in out['article_database']}
     assert out['view_type'] == 'assembly_orthographic'
@@ -68,7 +70,7 @@ def test_unprinted_spacing_and_bad_relation_are_rejected(tmp_path):
     answers['PieceSpacing'] = dict(spacing=dict(value=250, unit='mm'), evidence='typical spacing')
     answers['RelationDecision'] = dict(relation='clamped', fastener_type='screw', evidence='x')
     backend = Backend(answers)
-    done, log = dspy_steps.complete([output()], backend, tmp_path / 'steps', {}, {7: 'toggles: 150 max. 300'})
+    done, log = dspy_steps.complete([output()], backend, tmp_path / 'steps', {}, {7: 'toggles: 150 max. 300'}, page_spans=SPANS, detail_boxes={'d7':[0,0,1,1]})
     arts = {a['profile_id']: a for a in done[0]['article_database']}
     assert not arts['T1'].get('spacing') and arts['T1']['evidence_status'] == 'explicit'
     assert done[0]['assembly_database'][0]['relation'] == 'other'
@@ -80,15 +82,15 @@ def test_unprinted_spacing_and_bad_relation_are_rejected(tmp_path):
 def test_fixed_relation_gets_fastener_type(tmp_path):
     answers = deepcopy(GOOD)
     answers['RelationDecision'] = dict(relation='fixed', fastener_type='screw', evidence='screw through toggle into mullion')
-    done, _ = dspy_steps.complete([output()], Backend(answers), tmp_path / 'steps', {}, {7: 'toggles: 150 max. 300 offset 10'})
+    done, _ = dspy_steps.complete([output()], Backend(answers), tmp_path / 'steps', {}, {7: 'toggles: 150 mm max. 300 mm offset 10 mm'}, page_spans=SPANS, detail_boxes={'d7':[0,0,1,1]})
     item = done[0]['assembly_database'][0]
     assert item['relation'] == 'fixed' and item['fastener_assigned']['type'] == 'screw'
 
 
 def test_rewards_are_deterministic():
     pred = type('P', (), {})()
-    pred.reading = dspy_steps.PieceSpacing(spacing=dspy_steps.SpacingReading(value=300, unit='mm'), evidence='max 300')
-    assert dspy_steps.spacing_reward(dict(piece=dict(page_text='Toggle max 300 c/c')), pred) == 1.0
+    pred.reading = dspy_steps.PieceSpacing(spacing=dspy_steps.SpacingReading(value=300, unit='mm'), evidence='max 300 mm')
+    assert dspy_steps.spacing_reward(dict(piece=dict(page_text='Toggle max 300 mm c/c', bbox=[0,0,1,1], source_text=[dict(text='max 300 mm', bbox=BOX)])), pred) == 1.0
     assert dspy_steps.spacing_reward(dict(piece=dict(page_text='nothing here')), pred) == 0.0
     pred.reading = dspy_steps.PieceSpacing(edge_spacing=dspy_steps.EdgeReading(printed_value=50, unit='mm', measured_from='dimension_line'),
                                           evidence='50')

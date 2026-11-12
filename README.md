@@ -405,7 +405,7 @@ the run workspace for diagnosis. Snapshots are retained for audit.
 | `work/` | Durable SQLite queue, attempts, events and checkpoint hashes |
 | `full/pages/` | Compatibility export created only when all leaf regions of a page are complete |
 
-`schemas/` documents the structured model contract. `examples/EM070_existing_proposal.json` and its image reuse the old MX result; they were not re-extracted. `REUSED_CODE.json` records the code we adapted.
+`schemas/` documents the structured model contract. `examples/EM070_existing_proposal.json` and its image reuse the old MX result; they were not re-extracted.
 
 ## Cost and review limits
 

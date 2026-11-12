@@ -8,14 +8,15 @@ from typing import Literal
 import dspy
 import pymupdf
 from dotenv import load_dotenv
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .budget import Budget
 from .openai_api import OpenAIResponses
 from .publication import published_directory
 from .rules import article_key
-from .storage import dump, filehash, read, intermediate
+from .storage import dump, filehash, read, intermediate, objecthash
 from .tool_protocol import IncompleteRead
+from .schema import ProfileRole, ArticleType, EdgeReference, ViewType, SystemType
 
 
 class Part(BaseModel):
@@ -23,6 +24,15 @@ class Part(BaseModel):
     label: str
     article_id: str | None
     location: str
+    detail_id: str | None = None
+    profile_role: ProfileRole | None = None
+    role_clarification: str | None = None
+    article_type: ArticleType | None = None
+    material: str | None = None
+    finish: str | None = None
+    color: str | None = None
+    printed_evidence: dict[str, str] = Field(default_factory=dict)
+    missing_information: list[str] = Field(default_factory=list)
 
 
 class Interface(BaseModel):
@@ -30,6 +40,12 @@ class Interface(BaseModel):
     target: str
     relation: Literal['contact', 'insertion', 'bond', 'support', 'fixing', 'clamping']
     evidence: str
+    fastener: str | None = None
+    fastener_type: str | None = None
+    passes_through: list[str] = Field(default_factory=list)
+    engages_in: str | None = None
+    insertion_direction: Literal['exterior_to_interior','interior_to_exterior','top_down','bottom_up','side','other'] | None = None
+    missing_information: list[str] = Field(default_factory=list)
 
 
 class Lookup(BaseModel):
@@ -41,10 +57,22 @@ class Lookup(BaseModel):
 class Measurement(BaseModel):
     occurrence: str
     field: str
-    value: float
+    value: float | list[float] | str | None
     unit: str | None
     source_page: int
     evidence: str
+    bound: Literal['exact','minimum','maximum','interval'] | None = None
+    edge_reference: EdgeReference | None = None
+    basis: str | None = None
+    condition: str | None = None
+    missing_information: list[str] = Field(default_factory=list)
+
+
+class DrawingDetail(BaseModel):
+    id: str
+    title: str | None = None
+    view_type: ViewType | None = None
+    system_type: SystemType | None = None
 
 
 class Observations(BaseModel):
@@ -52,6 +80,8 @@ class Observations(BaseModel):
     interfaces: list[Interface]
     measurements: list[Measurement]
     lookups: list[Lookup]
+    details: list[DrawingDetail] = Field(default_factory=list)
+    missing_information: list[str] = Field(default_factory=list)
 
 
 class Resolution(BaseModel):
@@ -68,6 +98,16 @@ class ReadDrawing(dspy.Signature):
     require clear endpoints and owner. Use occurrence "section" for dimensions spanning multiple parts.
     Request an indexed lookup for dimensions that are absent locally
     for a numbered profile. Use the physical PDF page number and no bounding boxes.
+    Name each distinct drawing/table in details, classify its view_type, and assign each part a detail_id.
+    For each part read profile_role and fabrication article_type (bar/piece/parameter); unknown stays null.
+    Read material, finish and color ONLY when printed, quoting the exact text per field in printed_evidence.
+    Drawing colors never imply a product finish. Read printed depth, spacing, edge_spacing and quantity.
+    For spacing preserve max/min/interval. For edge_spacing give the printed value and edge_reference:
+    rail end x0/x1, measured_from rail_end/dimension_line, signed printed offset (inward positive) and unit.
+    For quantity give the printed basis (joint/end/rail/panel/assembly); never count fixing holes.
+    For fixing interfaces identify the fastener occurrence, type, ordered passes_through occurrences,
+    engages_in occurrence and insertion_direction only when shown. Never invent a missing path.
+    Every unknown requested fact stays null and is listed in missing_information. Never measure the image.
     """
     page: int = dspy.InputField()
     observations: Observations = dspy.OutputField()
@@ -78,7 +118,8 @@ class ResolveDrawingDependencies(dspy.Signature):
     Check printed dimension and both endpoints on the support drawing before linking it to the same
     article and variant on the target drawing. Match each occurrence separately. Share a printed
     dimension across matching occurrences only when the drawing supports both. Cite the actual physical
-    evidence page. Leave unsupported values unresolved. Return only new measurements for existing IDs.
+    evidence page. Preserve the indexed bound and condition exactly; a maximum is not an exact dimension.
+    Leave unsupported values unresolved. Return only new measurements for existing IDs.
     """
     page: int = dspy.InputField()
     observations: Observations = dspy.InputField()
@@ -118,16 +159,52 @@ def find_dependencies(observations, index, page):
         if key not in article_ids:
             continue
         entry = index.get(key, {})
-        facts = {(f['page'], str(f['value']), f.get('unit')) for f in entry.get('properties', {}).get(lookup.field, [])
-                 if f.get('portable') and f.get('page') and f['page'] != page and f.get('value') is not None}
+        facts = []
+        for fact in entry.get('properties', {}).get(lookup.field, []):
+            if (fact.get('portable') and not fact.get('condition') and not entry.get('conflicts')
+                    and fact.get('page') and fact['page'] != page and fact.get('value') is not None):
+                item = {name: fact.get(name) for name in ('page','value','unit','bound','condition','evidence')}
+                if item not in facts: facts.append(item)
         if facts:
-            dependencies.setdefault(key, {})[lookup.field] = [
-                dict(page=p, value=v, unit=u) for p, v, u in sorted(facts, key=lambda item: (item[0], item[1], item[2] or ''))]
+            dependencies.setdefault(key, {})[lookup.field] = sorted(facts,key=lambda f:(f['page'],str(f['value']),f.get('unit') or ''))
     return dependencies
 
 
+def same_value(a, b):
+    """Numeric JSON representation is not a difference in the printed engineering value."""
+    if isinstance(a, list) or isinstance(b, list):
+        return isinstance(a, list) and isinstance(b, list) and len(a)==len(b) and all(same_value(x,y) for x,y in zip(a,b))
+    try:
+        return float(a) == float(b)
+    except (TypeError, ValueError):
+        return str(a) == str(b)
+
+
+def reading_contract(page, source, index):
+    """Only reading inputs invalidate a saved read; exports can be regenerated without calls."""
+    from .checkpoint_compat import WHOLE_PAGE_READING_VERSION
+    support = {fact.get('page') for row in index.values() for facts in row.get('properties', {}).values()
+               for fact in facts if fact.get('portable') and isinstance(fact.get('page'), int)}
+    images = {str(p): filehash(source / 'images' / f'p{p:04}.png')
+              for p in sorted({page} | support) if (source / 'images' / f'p{p:04}.png').is_file()}
+    return dict(version=WHOLE_PAGE_READING_VERSION, images=images, index=objecthash(index),
+                signatures=objecthash([ReadDrawing.instructions, ResolveDrawingDependencies.instructions,
+                                       Observations.model_json_schema(), Resolution.model_json_schema()]))
+
+
 def run_page(page, source, out, backend, index):
-    folder = out / f'page-{page}'
+    folder = out / 'data' / 'internal' / f'page-{page}'
+    legacy = out / f'page-{page}'
+    if legacy.exists():
+        raise ValueError('legacy whole-page checkpoint is stale for the extended reading contract; use a fresh approved run')
+    contract = reading_contract(page, source, index)
+    manifest = folder / 'reading_contract.json'
+    checkpoint = folder / 'observations.json'
+    if checkpoint.exists():
+        if not manifest.is_file() or read(manifest) != contract:
+            raise ValueError('Source, dependencies or reading contract changed; checkpoint is stale. Use a fresh approved run.')
+        if (folder / 'result.json').is_file():
+            return read(folder / 'result.json')
     read_folder = folder / 'read'
     read_folder.mkdir(parents=True, exist_ok=True)
     image = source / 'images' / f'p{page:04}.png'
@@ -143,6 +220,7 @@ def run_page(page, source, out, backend, index):
             observations = dspy.Predict(ReadDrawing)(page=page).observations
         dump(read_folder / 'receipts.json', receipts)
         dump(checkpoint, observations.model_dump())
+        dump(manifest, contract)
     parts = {p.id: p for p in observations.parts}
     if len(parts) != len(observations.parts) or any(
             edge.source == edge.target or edge.source not in parts or edge.target not in parts or not edge.evidence.strip()
@@ -181,7 +259,9 @@ def run_page(page, source, out, backend, index):
             node = parts.get(m.occurrence)
             facts = dependencies.get(article_key(node.article_id), {}).get(m.field, []) if node and node.article_id else []
             if m.source_page in support and m.evidence.strip() and any(
-                    f['page'] == m.source_page and str(m.value) == f['value'] and m.unit == f['unit'] for f in facts):
+                    f['page'] == m.source_page and same_value(m.value, f['value']) and m.unit == f['unit']
+                    and (m.bound or 'exact') == (f.get('bound') or 'exact')
+                    and m.condition == f.get('condition') for f in facts):
                 checked.append(m)
             else:
                 resolution.unresolved.append(f'{m.occurrence}: {m.field} was not supported by an indexed source')
@@ -230,6 +310,8 @@ def main():
     load_dotenv()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=args.resume)
+    internal = out / 'data' / 'internal'
+    internal.mkdir(parents=True, exist_ok=True)
     if args.catalogue.is_file():
         index = read(args.index) if args.index else {}
         source = prepare_pdf(args.catalogue, out / 'source_input', args.pages, index)
@@ -240,23 +322,42 @@ def main():
     budget = Budget(out, args.budget_usd, .06)
     backend = OpenAIResponses(out, budget, 'gpt-6.1-sol', reasoning_effort=args.reasoning_effort)
     def extract(page):
-        completed = out / f'page-{page}' / 'result.json'
-        return read(completed) if args.resume and completed.is_file() else run_page(page, source, out, backend, index)
+        return run_page(page, source, out, backend, index)
 
     pages, errors = {}, {}
+    if args.resume:
+        # Include compatible completed pages outside this invocation's requested subset.
+        for saved in sorted(internal.glob('page-*/result.json')):
+            record = read(saved)
+            number = record['page']
+            if number in args.pages: continue
+            manifest = saved.parent / 'reading_contract.json'
+            if not manifest.is_file() or read(manifest) != reading_contract(number, source, index):
+                errors[number] = 'Unrequested cached page is stale; use a fresh approved run.'
+            else:
+                pages[number] = record
+        if errors:
+            dump(internal / 'resume_errors.json', errors)
+            raise SystemExit(1)
+    finished = 0
     with ThreadPoolExecutor(max_workers=args.workers) as executor:
         jobs = {executor.submit(extract, page): page for page in dict.fromkeys(args.pages)}
         for future in as_completed(jobs):
             page = jobs[future]
+            finished += 1
             try:
                 pages[page] = future.result()
             except Exception as exc:
                 errors[page] = f'{type(exc).__name__}: {exc}'
-            dump(out / 'pilot.json', dict(pages=[pages[p] for p in sorted(pages)], errors=errors,
-                                         cost=budget.summary()))
-            print(f"{len(pages) + len(errors)}/{len(jobs)} page attempts finished "
+            dump(internal / 'pilot.json', dict(pages=[pages[p] for p in sorted(pages)], errors=errors,
+                                         cost=budget.summary(), requested_pages=args.pages))
+            print(f"{finished}/{len(jobs)} requested page attempts finished "
                   f"({len(pages)} complete, {len(errors)} need attention)", flush=True)
-    print(out / 'pilot.json')
+    if errors:
+        raise SystemExit(1)  # Keep previously published DBs intact on a failed resume.
+    from .whole_page_output import export_pages
+    export_pages(args.catalogue.stem, [pages[p] for p in sorted(pages)], out, errors)
+    print(out / 'data' / 'review.json')
     if errors:
         raise SystemExit(1)
 

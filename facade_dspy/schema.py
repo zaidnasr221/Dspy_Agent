@@ -1,7 +1,7 @@
 """Schemas and structural validator adapted from the existing catalogue worker."""
 import json,math,re
 from typing import Literal
-from pydantic import BaseModel,ConfigDict,Field
+from pydantic import BaseModel,ConfigDict,Field,model_validator
 
 class Record(BaseModel):
     model_config=ConfigDict(extra='forbid')
@@ -389,6 +389,8 @@ def validate_output(value):
     known={a.profile_id for a in obj.article_database if a.profile_id}|{a.label for a in obj.article_database if a.label}
     occurrences={a.occurrence_id: {a.profile_id, a.label} for a in obj.article_database if a.occurrence_id}
     for article in obj.article_database:
+        if article.article_type != 'piece' and (article.edge_spacing or article.spacing):
+            raise ValueError('edge_spacing/spacing only belong to pieces')
         if article.profile_role=='other' and not (article.role_clarification or '').strip():
             raise ValueError("profile_role 'other' needs role_clarification")
         if article.evidence_status=='visual' and not (article.inference_reason or '').strip():
@@ -481,7 +483,7 @@ def validate_deliverables(article_db, assembly_db):
         raise ValueError('Article DB has duplicate profile_id records')
     known=set(ids)|{a.label for a in articles.articles if a.label}
     for article in articles.articles:
-        if article.article_type not in (None,'piece') and (article.edge_spacing or article.spacing):
+        if article.article_type != 'piece' and (article.edge_spacing or article.spacing):
             raise ValueError(f'edge_spacing/spacing only belong to pieces: {article.profile_id or article.label}')
     for item in assemblies.assemblies:
         if item.fastener_assigned is not None and item.relation!='fixed':
@@ -492,3 +494,64 @@ def validate_deliverables(article_db, assembly_db):
             if participant.article not in known:
                 raise ValueError(f'Assembly participant not in Article DB: {participant.article}')
     return articles.model_dump(),assemblies.model_dump()
+
+
+class ReviewRelation(Record):
+    relation:str
+    role:str
+    with_:list[str]=Field(alias='with')
+    fastener:str|None=None
+    page:int
+    system:SystemType|None=None
+
+    @model_validator(mode='after')
+    def optional_fields(self):
+        for name in ('fastener', 'system'):
+            if name in self.model_fields_set and getattr(self, name) is None:
+                raise ValueError(f'{name} must be omitted when unavailable')
+        if self.fastener is not None and self.relation != 'fixed':
+            raise ValueError('fastener only belongs to fixed')
+        return self
+
+
+class ReviewArticle(Record):
+    profile_id:str
+    profile_role:str
+    article_type:ArticleType|None
+    depth:str|None
+    edge_spacing:str|None
+    spacing:str|None
+    quantity:str|None
+    material:str|None
+    finish:str|None
+    color:str|None
+    other:dict[str,str]
+    pages:list[int]
+    relations:list[ReviewRelation]
+    conflicts:list[str]|None=None
+
+    @model_validator(mode='after')
+    def contract(self):
+        if self.article_type != 'piece' and (self.edge_spacing is not None or self.spacing is not None):
+            raise ValueError('spacing only belongs to pieces')
+        if 'conflicts' in self.model_fields_set and not self.conflicts:
+            raise ValueError('conflicts must be omitted when empty')
+        if self.pages != sorted(set(self.pages)):
+            raise ValueError('pages must be sorted and unique')
+        forbidden = {'bbox','evidence','sources','occurrence_id','detail_id','assembly_id',
+                     'evidence_status','inference_reason'}
+        if forbidden.intersection(self.other):
+            raise ValueError('Internal metadata is not reviewer data')
+        return self
+
+
+class ReviewView(Record):
+    catalogue:str
+    articles:list[ReviewArticle]
+
+    @model_validator(mode='after')
+    def unique_articles(self):
+        ids = [a.profile_id for a in self.articles]
+        if len(ids) != len(set(ids)):
+            raise ValueError('Duplicate profile_id in review')
+        return self

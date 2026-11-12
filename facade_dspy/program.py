@@ -22,6 +22,7 @@ from .locking import exclusive_lock
 from .profiling import PipelineProfiler
 from .publication import publish,published_directory
 from .fixing_trace import trace_empty_paths
+from .dspy_steps import execute_typed
 
 READING_RULES='''You are reading one region of a facade/curtain-wall system catalogue page.
 Goal: a faithful record of what the page shows: every part, every printed value, and how the parts
@@ -306,7 +307,7 @@ class FacadeExtractionAgent(dspy.Module):
         folder=self.run/'tool_inputs'/objecthash(unit_id)[:20]
         focus=self.profiling.call('image_preparation',prepare_images,self.run,unit,folder)
         prompt=READING_RULES+self._support_inputs(unit,folder)+'\nFOCUS PAGE BOX: '+json.dumps(focus)+'\nUNIT: '+json.dumps(unit)+'\nDOCUMENT: '+json.dumps(self.identity,ensure_ascii=False)
-        reply=self.backend.execute('extraction',prompt,VisualResult.model_json_schema(),folder,self._heartbeat)
+        reply=execute_typed(self.backend,'extraction',prompt,VisualResult,folder,self._heartbeat)
         visual=self.profiling.call('response_schema_validation',VisualResult.model_validate,reply['output'])
         if visual.unit_id!=unit_id:raise ValueError('Response belongs to a different region')
         value,repairs=self.profiling.call('normalization',normalize,visual.extraction.model_dump())
@@ -343,7 +344,7 @@ class FacadeExtractionAgent(dspy.Module):
         dump(folder/'proposal.json',dict(proposal,relations=[
             dict(r,claim_id=rules.claim_id(i)) for i,r in enumerate(proposal['relations'])]))
         prompt=REVIEW_RULES+self._support_inputs(unit,folder)+'FOCUS PAGE BOX (full-page coordinates): '+json.dumps(focus)+'\nUNIT: '+json.dumps(unit)
-        reply=self.backend.execute('review',prompt,VisualReview.model_json_schema(),folder,self._heartbeat)
+        reply=execute_typed(self.backend,'review',prompt,VisualReview,folder,self._heartbeat)
         review=VisualReview.model_validate(reply['output'])
         if review.unit_id!=unit_id:raise ValueError('Review belongs to another region')
         for f in review.findings:
@@ -387,7 +388,7 @@ class FacadeExtractionAgent(dspy.Module):
             prompt += ('\nRecheck only the claims in relations.json. Use feedback.json to locate missing evidence. '
                        'Confirm endpoints and the complete fixing path from the drawing. '
                        'If evidence is still insufficient, keep the verdict uncertain.')
-        reply=self.backend.execute('relation_check',prompt,RelationCheck.model_json_schema(),folder,self._heartbeat)
+        reply=execute_typed(self.backend,'relation_check',prompt,RelationCheck,folder,self._heartbeat)
         check=RelationCheck.model_validate(reply['output'])
         if check.unit_id!=unit_id:raise ValueError('Relationship check belongs to another region')
         asked={c['claim_id']:rules.relation_key(c) for c in claims}
@@ -547,7 +548,7 @@ class FacadeExtractionAgent(dspy.Module):
             evidence.append(Path(__file__).with_name('fixing_trace.py'))
         self.queue.register(jid,'region_extraction',unit['unit_id'],evidence+[path,self.run/'index'/f'p{unit["pdf_page"]:04}.json',
             self.run/'identity.json',Path(__file__)]+[Path(__file__).with_name(name) for name in
-            ['schema.py','normalize.py','source.py','claude_tool.py','opencode_tool.py','model.py','tool_protocol.py','budget.py','importer.py','rules.py']]+
+            ['dspy_steps.py','schema.py','normalize.py','source.py','claude_tool.py','opencode_tool.py','model.py','tool_protocol.py','budget.py','importer.py','rules.py']]+
             [Path(__file__).parent/'knowledge'/name for name in ('system_profiles.json','catalogue_conventions.json')]+
             ([self.run/'model_selection.json'] if (self.run/'model_selection.json').exists() else []),
             [f'p{unit["pdf_page"]:04}:index']+[f'p{item["pdf_page"]:04}:index' for item in support],

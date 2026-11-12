@@ -31,7 +31,7 @@ def table(rows,columns):
 
 # What a reader of the results needs: the two deliverables and the open questions. Everything else
 # is intermediate data (kept for replay, audits and the analysis tools) under data/internal/.
-DELIVERABLE_FILES = ('article_db.json', 'assembly_db.json', 'questions.json')
+DELIVERABLE_FILES = ('article_db.json', 'assembly_db.json', 'questions.json', 'review.json')
 
 
 def dataset(run,name,rows):
@@ -84,7 +84,7 @@ def relationship_status(relation,source,target,disputed,profile=None,scope=None,
         invalid.append('fastener_is_an_endpoint_of_its_own_fixing')
     if (relation.get('fixing_evidence') in {'alignment','fixing_location'} or
             (predicate=='fixed_to' and relation['basis']=='drawing_reading' and relation.get('fastener_id')
-             and not relation.get('engages_in'))):
+             and not relation.get('engages_in') and relation.get('fixing_evidence') != 'engagement')):
         unresolved.append('fixing_engagement_not_established')
     participants=[p['node_id'] for p in relation.get('participants') or []]
     if participants and (len(participants)!=len(set(participants)) or
@@ -276,52 +276,60 @@ def occurrence_keys(items,content):
     return keys
 
 
-ALUPCO_50SG_SHA256 = '4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff'
+def _reviewed_corrections(document_hash):
+    return rules.knowledge('reviewed_corrections').get(document_hash, {})
+
+
+def _matches_ranges(box, ranges):
+    return all(low <= box[index] <= high for index, low, high in ranges)
 
 
 def reviewed_mirror_article(document_hash, page, nodes):
-    """Identify the unlabelled mirror of 32477 in the printed 170° section."""
-    if document_hash != ALUPCO_50SG_SHA256 or page != 11:
+    """Apply a reviewed identity match only to its exact source revision."""
+    correction = _reviewed_corrections(document_hash).get('mirror')
+    if not correction or page != correction['page']:
         return None
-    anchors = [n for n in nodes if rules.article_key(n.get('article_id') or '') == '32477'
-               and .32 <= n['bbox'][0] <= .36 and .56 <= n['bbox'][1] <= .61]
+    anchors = [node for node in nodes
+               if rules.article_key(node.get('article_id') or '') == correction['article_id']
+               and _matches_ranges(node['bbox'], correction['anchor_ranges'])]
     if len(anchors) != 1:
         return None
-    candidates = [n for n in nodes if not n.get('article_id') and n['detail_id'] == anchors[0]['detail_id']
-                  and rules.norm(n['label']) in {'frame profile', 'spandrel profile'}
-                  and .53 <= n['bbox'][0] <= .57 and .56 <= n['bbox'][1] <= .61
-                  and .66 <= n['bbox'][2] <= .71 and .65 <= n['bbox'][3] <= .70]
+    candidates = [node for node in nodes
+                  if not node.get('article_id') and node['detail_id'] == anchors[0]['detail_id']
+                  and rules.norm(node['label']) in correction['labels']
+                  and _matches_ranges(node['bbox'], correction['candidate_ranges'])]
     return candidates[0]['id'] if len(candidates) == 1 else None
 
 
 def apply_reviewed_dimensions(document_hash, measurements, entities):
-    """Apply reviewed dimension endpoints for the ALUPCO 50SG source revision."""
-    if document_hash != ALUPCO_50SG_SHA256:
-        return
+    """Apply source-scoped reviewed endpoints while retaining original observations."""
+    corrections = _reviewed_corrections(document_hash)
     by_id = {entity['canonical_id']: entity for entity in entities}
     reviewed = []
     for measurement in measurements:
         page = measurement['provenance']['pdf_page']
-        name = measurement['property']
-        value = measurement['value']
+        name, value = measurement['property'], measurement['value']
         subject = measurement['canonical_subject_id']
-        if page in {15, 17} and name == 'depth' and value == 50 and rules.family(by_id.get(subject, {})) == 'transom':
-            measurement['property'] = 'section_height'
-        if page == 8 and name == 'spandrel back-of-glass to back-of-profile distance' and value == 26:
-            box = measurement['provenance']['bbox']
-        elif page == 15 and name == 'lower horizontal dimensions' and isinstance(value, list) and value[0] == 26:
-            box = [.369, .89, .49, .905]
-        else:
-            continue
-        owners = [entity for entity in entities if entity['canonical_detail_id'] == subject
-                  and entity.get('article_id') == '32477']
-        if len(owners) == 1:
+        for rule in corrections.get('rename', []):
+            if (page in rule['pages'] and name == rule['property'] and value == rule['value']
+                    and rules.family(by_id.get(subject, {})) == rule['family']):
+                measurement['property'] = rule['new_property']
+        for rule in corrections.get('dimensions', []):
+            observed = value[0] if rule.get('first_value') and isinstance(value, list) and value else value
+            if page != rule['page'] or name != rule['property'] or observed != rule['value']:
+                continue
+            if rule.get('first_value') and not isinstance(value, list):
+                continue
+            owners = [entity for entity in entities if entity['canonical_detail_id'] == subject
+                      and entity.get('article_id') == rule['article_id']]
+            if len(owners) != 1:
+                continue
             owner = owners[0]
             reviewed.append(dict(measurement, subject=owner['id'], canonical_subject_id=owner['canonical_id'],
-                                 canonical_id=canonical_id('measurement', measurement['canonical_id'], 'reviewed-depth'),
-                                 property='depth', value=26.0, bound='exact', evidence='26',
-                                 provenance=dict(measurement['provenance'], bbox=box,
-                                                 reading_method='Reviewed PDF dimension endpoints')))
+                canonical_id=canonical_id('measurement', measurement['canonical_id'], 'reviewed-depth'),
+                property='depth', value=float(rule['value']), bound='exact', evidence=str(rule['value']),
+                provenance=dict(measurement['provenance'], bbox=rule.get('bbox', measurement['provenance']['bbox']),
+                                reading_method='Reviewed PDF dimension endpoints')))
     measurements.extend(reviewed)
 
 
@@ -349,8 +357,7 @@ def export(run,units,identity,status,costs,compare):
         mirror = reviewed_mirror_article(source['source_sha256'], n, value['nodes'])
         if mirror:
             node = next(node for node in value['nodes'] if node['id'] == mirror)
-            node.update(article_id='32477', label='Spandrel profile', evidence_status='visual',
-                        inference_reason='Mirrored section of the left-hand profile labelled 32477 on PDF page 11.')
+            node.update(_reviewed_corrections(source['source_sha256'])['mirror']['update'])
         index=read(run/'index'/f'p{n:04}.json')
         def provenance(box):return dict(manufacturer_brand=brand,system_id=system,document_id=docid,edition=identity.get('edition'),
             source_sha256=source['source_sha256'],pdf_page=n,printed_page=index['printed_page'],region_id=uid,bbox=box,
@@ -538,6 +545,10 @@ def export(run,units,identity,status,costs,compare):
     questions.extend(dict(category=i['category'],message=json.dumps({k:v for k,v in i.items() if k not in ('category','provenance')},ensure_ascii=False),
                           provenance=i.get('provenance') or dict(pdf_page=(i.get('pages') or [None])[0])) for i in link_issues+output_issues)
     questions.extend(dict(category='unresolved_reference',message=r['quote'],provenance=r['provenance']) for r in reference_links if r['status']=='unresolved')
+    questions.extend(dict(category='assembly_missing_information', message=message,
+                          provenance=dict(pdf_page=item['page']), assembly_id=item['assembly_id'])
+                     for output in outputs for item in output['assembly_database']
+                     for message in item.get('missing_information', []))
     # Material conflicts are review questions, not a separate file.
     questions.extend(dict(category='material_conflict',message=f"{c['article_id']}: {', '.join(c['claims'])}",
                           provenance=c['evidence'][0]['provenance']) for c in conflicts)
@@ -562,6 +573,7 @@ def export(run,units,identity,status,costs,compare):
         dataset(run,'questions',questions)
     dump(run/'data/article_db.json',article_db)
     dump(run/'data/assembly_db.json',assembly_db)
+    dump(run/'data/review.json',deliverables.review_view(article_db,assembly_db))
     for output in outputs:dump(run/'data/internal/details'/detail_assembly.file_name(output),output)
     dump(run/'data/internal/assembly_database.json', assembly_database)
     parents={u['parent'] for u in units if u['parent']};leaves=[u for u in units if u['unit_id'] not in parents]

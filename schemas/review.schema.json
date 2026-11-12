@@ -1,0 +1,244 @@
+{
+  "$defs": {
+    "ReviewArticle": {
+      "additionalProperties": false,
+      "properties": {
+        "profile_id": {
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "profile_role": {
+          "title": "Profile Role",
+          "type": "string"
+        },
+        "article_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "bar",
+                "piece",
+                "parameter"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Article Type"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Depth"
+        },
+        "edge_spacing": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Edge Spacing"
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Spacing"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quantity"
+        },
+        "material": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Material"
+        },
+        "finish": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Finish"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Color"
+        },
+        "other": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Other",
+          "type": "object"
+        },
+        "pages": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Pages",
+          "type": "array"
+        },
+        "relations": {
+          "items": {
+            "$ref": "#/$defs/ReviewRelation"
+          },
+          "title": "Relations",
+          "type": "array"
+        },
+        "conflicts": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Conflicts"
+        }
+      },
+      "required": [
+        "profile_id",
+        "profile_role",
+        "article_type",
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "other",
+        "pages",
+        "relations"
+      ],
+      "title": "ReviewArticle",
+      "type": "object"
+    },
+    "ReviewRelation": {
+      "additionalProperties": false,
+      "properties": {
+        "relation": {
+          "title": "Relation",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "with": {
+          "items": {
+            "type": "string"
+          },
+          "title": "With",
+          "type": "array"
+        },
+        "fastener": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fastener"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "system": {
+          "anyOf": [
+            {
+              "enum": [
+                "SG",
+                "CC",
+                "semi-SG"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "System"
+        }
+      },
+      "required": [
+        "relation",
+        "role",
+        "with",
+        "page"
+      ],
+      "title": "ReviewRelation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "catalogue": {
+      "title": "Catalogue",
+      "type": "string"
+    },
+    "articles": {
+      "items": {
+        "$ref": "#/$defs/ReviewArticle"
+      },
+      "title": "Articles",
+      "type": "array"
+    }
+  },
+  "required": [
+    "catalogue",
+    "articles"
+  ],
+  "title": "ReviewView",
+  "type": "object"
+}
