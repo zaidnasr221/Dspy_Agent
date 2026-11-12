@@ -71,3 +71,19 @@
 1. Codex يراجع ويشغّل الاختبارات على Windows.
 2. تشغيل حقيقي صغير: `python -m facade_dspy --target-pages 42,71,72 "data/ALUPCO50SG CAT.(3rd ED 2011).pdf" --budget-usd …` ثم `python -m facade_dspy.dspy_steps …` على النتيجة.
 3. سؤال الفريق (أحمد / معتز / تيسير) عن أي deliverables زيادة؛ لحد ما يردوا بتتحط في `other`.
+
+## 8. تحديث: تنظيف الـoutput
+
+`data\` في كل run بقى فيه **3 ملفات بس**:
+
+| الملف | المحتوى |
+|---|---|
+| `data\article_db.json` | ARTICLE DB |
+| `data\assembly_db.json` | ASSEMBLY DB |
+| `data\questions.json` | الحاجات اللي ما اتحسمتش |
+
+كل البيانات الوسيطة اتنقلت لـ`data\internal\` (detail_outputs، details\، article_database، assembly_database، article_index، entities، relationships، measurements، tables، all_proposals…)، لأن أدوات تانية بتقرا منها (`explain`، `refine_extraction`، `compare_batch`، `evidence_feedback`، `benchmark`، `dspy_steps`، `index_dspy_pilot`) والـreplay محتاجها.
+- الأدوات دي بتقرا النتايج القديمة (`data\X.json`) والجديدة (`data\internal\X.json`) عن طريق `storage.intermediate()`.
+- `review.html` بيشاور على الـdeliverables الأول.
+- الفولدرات الداخلية للـrun (`proposals`، `verifications`، `raw_responses`، `work`…) اتسابت لأنها لازمة علشان الـrun يكمل لو وقف وللـreplay وإثبات التكلفة.
+- الاختبارات: 252 نجحوا، 6 skipped؛ الـmock pipeline شغال؛ run قديم بيكمل بصفر نداءات.
