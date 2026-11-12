@@ -75,11 +75,11 @@ def test_distinct_claims_with_the_same_endpoints_keep_separate_verdicts_on_repla
     pdf=pdf_file(tmp_path/'fixture.pdf')
     result=FacadeExtractionAgent(out=tmp_path/'live',budget_usd=1,
         backend_factory=lambda r,b:VariantBackend([]))(pdf_url=pdf.as_uri())
-    live=read(Path(result.snapshot_directory)/'data/relationships.json')
+    live=read(Path(result.snapshot_directory)/'data/internal/relationships.json')
     assert {row['relationship_status'] for row in live if row['condition']=='Fixture only'}=={'invalid'}
     assert {row['relationship_status'] for row in live if row['condition']=='Alternate assembly'}=={'proposed'}
     replay=FacadeExtractionAgent(out=tmp_path/'replay',reuse=result.output_directory,replay=True)(pdf_url=pdf.as_uri())
-    assert read(Path(replay.snapshot_directory)/'data/relationships.json')==live
+    assert read(Path(replay.snapshot_directory)/'data/internal/relationships.json')==live
 
 
 @pytest.mark.parametrize('backend', ['opencode','claude'])

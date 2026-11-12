@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 
 from .publication import published_directory
-from .storage import dump, read
+from .storage import dump, read, intermediate
 
 
 FACTS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
@@ -14,7 +14,7 @@ def page_explanation(snapshot, page):
     snapshot = Path(snapshot)
     details = []
     article_ids = set()
-    for detail in read(snapshot/'data/detail_outputs.json'):
+    for detail in read(intermediate(snapshot, 'detail_outputs')):
         if detail['page'] != page:
             continue
         articles = []
@@ -29,11 +29,11 @@ def page_explanation(snapshot, page):
         details.append(dict(detail_id=detail['detail_id'], title=detail['title'], system=detail['system'],
                             articles=articles, assemblies=detail['assembly_database'], unresolved=detail['unresolved']))
     candidates = {record['profile_id']:record.get('table_observations', [])
-                  for record in read(snapshot/'data/article_database.json') if record.get('profile_id') in article_ids}
+                  for record in read(intermediate(snapshot, 'article_database')) if record.get('profile_id') in article_ids}
     claims = [dict(claim_id=row['claim_id'], predicate=row['predicate'], source=row['source'], target=row['target'],
                    status=row['relationship_status'], reasons=row['status_reasons'],
                    evidence=row['evidence'], provenance=row['provenance'])
-              for row in read(snapshot/'data/relationships.json') if row['provenance']['pdf_page']==page]
+              for row in read(intermediate(snapshot, 'relationships')) if row['provenance']['pdf_page']==page]
     return dict(page=page, details=details, catalogue_candidates=candidates, relationship_decisions=claims)
 
 
@@ -67,7 +67,7 @@ def audit(run, database):
                               relationship_statuses=dict(Counter(row['status'] for item in report.values()
                                                                   for row in item['relationship_decisions']))))
         trace_id = root.trace_id
-    dump(run/'data/explanations.json', dict(origin='Saved evidence audit', pages=report, mlflow_trace_id=trace_id))
+    dump(run/'data/internal/explanations.json', dict(origin='Saved evidence audit', pages=report, mlflow_trace_id=trace_id))
     mlflow.flush_trace_async_logging()
     persisted = mlflow.get_trace(trace_id)
     if persisted is None or len(persisted.data.spans) != len(targets)+1:

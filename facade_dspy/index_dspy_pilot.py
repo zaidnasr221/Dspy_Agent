@@ -14,7 +14,7 @@ from .budget import Budget
 from .openai_api import OpenAIResponses
 from .publication import published_directory
 from .rules import article_key
-from .storage import dump, filehash, read
+from .storage import dump, filehash, read, intermediate
 from .tool_protocol import IncompleteRead
 
 
@@ -235,7 +235,7 @@ def main():
         source = prepare_pdf(args.catalogue, out / 'source_input', args.pages, index)
     else:
         source = published_directory(args.catalogue)
-        index_path = args.index or source / 'data/article_index.json'
+        index_path = args.index or intermediate(source, 'article_index')
         index = read(index_path) if args.index or index_path.is_file() else {}
     budget = Budget(out, args.budget_usd, .06)
     backend = OpenAIResponses(out, budget, 'gpt-6.1-sol', reasoning_effort=args.reasoning_effort)

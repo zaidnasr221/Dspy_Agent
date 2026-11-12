@@ -29,9 +29,14 @@ def table(rows,columns):
     return '<div class="scroll"><table><thead><tr>'+''.join('<th>'+html.escape(c.replace('_',' '))+'</th>' for c in columns)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+html.escape(str(r.get(c) if r.get(c) is not None else 'Unknown'))+'</td>' for c in columns)+'</tr>' for r in rows)+'</tbody></table></div>'
 
 
+# What a reader of the results needs: the two deliverables and the open questions. Everything else
+# is intermediate data (kept for replay, audits and the analysis tools) under data/internal/.
+DELIVERABLE_FILES = ('article_db.json', 'assembly_db.json', 'questions.json')
+
+
 def dataset(run,name,rows):
-    """JSON only: CSV/Parquet copies of every dataset were never read by the pipeline or the review."""
-    dump(run/'data'/f'{name}.json',rows)
+    """JSON only. Deliverable files go to data/, intermediate datasets to data/internal/."""
+    dump(run/'data'/(f'{name}.json' if f'{name}.json' in DELIVERABLE_FILES else f'internal/{name}.json'),rows)
 
 
 def literal_article(value,kind,profile=None):
@@ -543,10 +548,10 @@ def export(run,units,identity,status,costs,compare):
         tables=tables,table_rows=rows,instructions=instructions,questions=questions)
     if compare:collections.update(cross_document_links=cross,cross_document_comparison=comparisons)
     for name,data in collections.items():dataset(run,name,data)
-    dump(run/'data/article_database.json', article_database)
-    dump(run/'data/article_index.json', index)
-    dump(run/'data/reference_links.json', reference_links)
-    dump(run/'data/detail_outputs.json', outputs)
+    dump(run/'data/internal/article_database.json', article_database)
+    dump(run/'data/internal/article_index.json', index)
+    dump(run/'data/internal/reference_links.json', reference_links)
+    dump(run/'data/internal/detail_outputs.json', outputs)
     # Final deliverables of the classification process (catalogue-wide ARTICLE DB and ASSEMBLY DB).
     catalogue_name=identity.get('document_name') or source.get('file_name') or docid
     try:
@@ -557,8 +562,8 @@ def export(run,units,identity,status,costs,compare):
         dataset(run,'questions',questions)
     dump(run/'data/article_db.json',article_db)
     dump(run/'data/assembly_db.json',assembly_db)
-    for output in outputs:dump(run/'data/details'/detail_assembly.file_name(output),output)
-    dump(run/'data/assembly_database.json', assembly_database)
+    for output in outputs:dump(run/'data/internal/details'/detail_assembly.file_name(output),output)
+    dump(run/'data/internal/assembly_database.json', assembly_database)
     parents={u['parent'] for u in units if u['parent']};leaves=[u for u in units if u['unit_id'] not in parents]
     complete=[n for n in range(1,source['page_count']+1) if all(u['unit_id'] in records for u in leaves if u['pdf_page']==n) and any(u['pdf_page']==n for u in leaves)]
     metadata_pages={n for n in complete if all(records[u['unit_id']]['extraction']['page_kind']=='metadata_index_only'
@@ -612,9 +617,9 @@ def export(run,units,identity,status,costs,compare):
         dump(run/'full/pages'/f'p{n:04}.json',merged)
     dump(run/'full/summary.json',dict(document_id=docid,processed_content_pages=len(set(complete)-metadata_pages),
         metadata_only_pages=sorted(metadata_pages),review_status='proposed_not_engineer_verified'))
-    links='<p><a href="source.pdf">Original PDF</a> · <a href="coverage.json">Coverage</a> · <a href="cost_summary.json">Costs</a> · <a href="data/components.json">Components (JSON)</a></p>'
+    links='<p><a href="source.pdf">Original PDF</a> · <a href="coverage.json">Coverage</a> · <a href="cost_summary.json">Costs</a> · <a href="data/internal/components.json">Components (JSON)</a></p>'
     body='<p class="notice">Proposed knowledge. No human engineering approvals. '+html.escape(status)+'</p>'+links
-    body+='<p><a href="data/article_db.json"><b>ARTICLE DB</b></a> · <a href="data/assembly_db.json"><b>ASSEMBLY DB</b></a> · <a href="data/article_database.json">Article records (internal)</a> · <a href="data/assembly_database.json">Assembly Database (JSON)</a> · <a href="data/detail_outputs.json">Per-detail outputs (JSON)</a> · <a href="data/article_index.json">Article index</a> · <a href="data/reference_links.json">Cross-references</a></p>'
+    body+='<p><a href="data/article_db.json"><b>ARTICLE DB</b></a> · <a href="data/assembly_db.json"><b>ASSEMBLY DB</b></a> · <a href="data/questions.json"><b>Open questions</b></a> · <a href="data/internal/article_database.json">Article records (internal)</a> · <a href="data/internal/assembly_database.json">Assembly Database (JSON)</a> · <a href="data/internal/detail_outputs.json">Per-detail outputs (JSON)</a> · <a href="data/internal/article_index.json">Article index</a> · <a href="data/internal/reference_links.json">Cross-references</a></p>'
     body+=f'<p>{len(complete)}/{source["page_count"]} pages have complete proposal coverage. {len(components)} article records; {len(relations)} relationships; {len(rows)} table rows.</p>'
     body+='<input id="search" aria-label="Search records" placeholder="Search article, description or source">'
     body+=table([dict(article_id=c['article_id'],description='; '.join(o['label'] for o in c['observations']),source_pages=sorted({o['provenance']['pdf_page'] for o in c['observations']})) for c in components],['article_id','description','source_pages'])

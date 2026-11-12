@@ -58,7 +58,7 @@ def test_article_and_assembly_databases_publish_and_replay(tmp_path):
         out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: CatalogueBackend(calls),
     )(pdf_url=pdf.as_uri())
     snapshot = Path(run.snapshot_directory)
-    articles = read(snapshot / 'data/article_database.json')
+    articles = read(snapshot / 'data/internal/article_database.json')
     plate = next(row for row in articles if row['profile_id'] == 'A100')
     assert plate['profile_role'] == 'pressure_plate'
     assert plate['finish'] == 'Anodised'
@@ -70,7 +70,7 @@ def test_article_and_assembly_databases_publish_and_replay(tmp_path):
     assert [(row['value'], row['edge_reference']['rail_end']) for row in plate['edge_spacing']] == [(17, 'x0'), (None, 'x1')]
     assert plate['table_observations'][0]['fields'][-1]['value'] == 'Fixture note'
     assert plate['quantity'][0]['value'] == 2
-    relationships = read(snapshot / 'data/assembly_database.json')
+    relationships = read(snapshot / 'data/internal/assembly_database.json')
     fixing = next(row for row in relationships if row['relation'] == 'fixed')
     assert fixing['fastener_assigned']['profile_id'] == 'V100'
     assert fixing['fastener_assigned']['type'] == 'fastener'
@@ -82,5 +82,5 @@ def test_article_and_assembly_databases_publish_and_replay(tmp_path):
         out=tmp_path / 'replay', reuse=snapshot, replay=True, backend_factory=forbidden,
     )(pdf_url=pdf.as_uri())
     replay_data = Path(replay.snapshot_directory) / 'data'
-    assert read(replay_data / 'article_database.json') == articles
-    assert read(replay_data / 'assembly_database.json') == relationships
+    assert read(replay_data / 'internal' / 'article_database.json') == articles
+    assert read(replay_data / 'internal' / 'assembly_database.json') == relationships

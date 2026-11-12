@@ -107,8 +107,8 @@ def test_export_keeps_ids_and_never_promotes_unresolved_relations(tmp_path):
     run = Path(FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10,
                                      backend_factory=lambda r, b: Mixed([]))(pdf_url=pdf.as_uri()).output_directory)
     data = run / 'data'
-    assert {c['article_id'] for c in read(data / 'components.json')} >= {'A100', 'V100', '030.6400.--'}
-    relations = read(data / 'relationships.json')
+    assert {c['article_id'] for c in read(data / 'internal' / 'components.json')} >= {'A100', 'V100', '030.6400.--'}
+    relations = read(data / 'internal' / 'relationships.json')
     by_predicate = {}
     for r in relations:
         by_predicate.setdefault(r['predicate'], set()).add(r['relationship_status'])
@@ -127,9 +127,9 @@ def test_unsupported_verdict_removes_relationship_from_graph(tmp_path):
     calls = []
     run = Path(FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10,
                backend_factory=lambda r, b: FakeBackend(calls, 'relation_unsupported'))(pdf_url=pdf.as_uri()).output_directory)
-    relations = read(run / 'data/relationships.json')
+    relations = read(run / 'data/internal/relationships.json')
     assert relations and all(r['relationship_status'] == 'invalid' and r['verification'] == 'unsupported' for r in relations)
-    assert read(run / 'data/graph_relationships.json') == []
+    assert read(run / 'data/internal/graph_relationships.json') == []
     assert calls.count('relation_check') == 2
 
 
@@ -138,7 +138,7 @@ def test_simple_brand_keeps_previous_component_keys(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     run = Path(FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10,
                                      backend_factory=lambda r, b: FakeBackend([]))(pdf_url=pdf.as_uri()).output_directory)
-    components = {c['article_id']: c for c in read(run / 'data/components.json')}
+    components = {c['article_id']: c for c in read(run / 'data/internal/components.json')}
     # Same formula and inputs as before: case-folded brand and system for names without spaces or legal suffixes.
     assert components['A100']['canonical_id'] == canonical_id('component', 'system', 'demo', 'demo:facade', 'A100')
     assert components['A100']['component_id'] == 'demo:demo:facade:A100'

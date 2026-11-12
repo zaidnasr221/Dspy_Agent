@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .publication import published_directory
 from .rules import article_key, norm
-from .storage import dump, read
+from .storage import dump, read, intermediate
 
 MEASUREMENTS = ('depth', 'spacing', 'edge_spacing', 'quantity')
 SCORE_FIELDS = ('articles', 'assemblies', 'relationships', 'fixings', 'fixing_paths', 'measurements')
@@ -83,7 +83,7 @@ def compare_runs(baseline, rerun, pages):
     left, right = (published_directory(path) for path in (baseline, rerun))
     if read(left/'document.json')['sha256'] != read(right/'document.json')['sha256']:
         raise ValueError('The runs must refer to the same source PDF')
-    before, after = (read(folder/'data/detail_outputs.json') for folder in (left, right))
+    before, after = (read(intermediate(folder, 'detail_outputs')) for folder in (left, right))
     coverage = [set(read(folder/'coverage.json')['complete_proposal_pages']) for folder in (left, right)]
     results = []
     for page in pages:

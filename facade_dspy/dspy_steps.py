@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 
 from . import deliverables, rules
 from .schema import validate_output
-from .storage import dump, read
+from .storage import dump, read, intermediate
 
 RELATIONS = ('clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other')
 VIEWS = ('profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table')
@@ -296,7 +296,7 @@ def main():
     source = published_directory(args.run)
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    outputs = read(source / 'data/detail_outputs.json')
+    outputs = read(intermediate(source, 'detail_outputs'))
     images = {int(p.stem[1:]): p for p in (source / 'images').glob('p*.png')}
     # The page's own transcription (Stage 1 source_text), used to check that quoted evidence is printed.
     text = {}
@@ -309,7 +309,7 @@ def main():
     completed, log = complete(outputs, backend, out / 'steps', images, page_text, args.max_calls)
     catalogue = completed[0]['catalogue'] if completed else source.name
     article_db, assembly_db = deliverables.build(catalogue, completed)
-    dump(out / 'data/detail_outputs.json', completed)
+    dump(out / 'data/internal/detail_outputs.json', completed)
     dump(out / 'data/article_db.json', article_db)
     dump(out / 'data/assembly_db.json', assembly_db)
     dump(out / 'dspy_steps_log.json', log)

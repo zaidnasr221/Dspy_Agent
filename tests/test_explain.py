@@ -6,17 +6,17 @@ from facade_dspy.storage import dump
 
 
 def test_explanation_preserves_field_sources_and_variant_candidates(tmp_path):
-    dump(tmp_path/'data/detail_outputs.json', [
+    dump(tmp_path/'data/internal/detail_outputs.json', [
         dict(page=51, detail_id='d', title='Thermal section', system={'type': 'CC', 'evidence':['printed heading']},
              article_database=[dict(profile_id='235918', occurrence_id='entity:a', label='Nose adaptor',
                                     depth={'value':14.5,'evidence':[{'page':51,'bbox':[.1,.2,.3,.4]}]},
                                     conflicts=[], missing_information=[])],
              assembly_database=[], unresolved=[])])
-    dump(tmp_path/'data/article_database.json', [
+    dump(tmp_path/'data/internal/article_database.json', [
         dict(profile_id='235918', table_observations=[
             dict(provenance={'pdf_page':62}, fields=[{'header':'Shape','value':'18.5mm'}]),
             dict(provenance={'pdf_page':62}, fields=[{'header':'Shape','value':'14.5mm'}])])])
-    dump(tmp_path/'data/relationships.json', [])
+    dump(tmp_path/'data/internal/relationships.json', [])
     result = page_explanation(tmp_path,51)
     assert result['details'][0]['articles'][0]['facts']['depth']['value'] == 14.5
     assert result['details'][0]['articles'][0]['facts']['depth']['evidence'][0]['page'] == 51

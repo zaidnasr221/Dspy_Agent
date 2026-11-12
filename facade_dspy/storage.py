@@ -27,6 +27,14 @@ def dump(path,obj):
 
 
 def read(path):return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def intermediate(folder, name):
+    """Path of an intermediate dataset in a results folder: data/internal/<name>.json, or the
+    data/<name>.json location used by results exported before data/ held only the deliverables."""
+    current = Path(folder) / 'data' / 'internal' / f'{name}.json'
+    legacy = Path(folder) / 'data' / f'{name}.json'
+    return current if current.exists() or not legacy.exists() else legacy
 def filehash(path):
     with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def objecthash(value):return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,allow_nan=False).encode()).hexdigest()

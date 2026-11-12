@@ -81,14 +81,16 @@ assert read(snapshot/'cost_summary.json')['reported_cost_usd']==0
 assert filehash(snapshot/'source.pdf')==filehash(pdf)
 data=snapshot/'data'
 datasets={}
-for path in sorted(data.glob('*.json')):
+paths={}
+for path in sorted([*data.glob('*.json'), *(data/'internal').glob('*.json')]):
     name=path.stem
+    paths[name]=path.relative_to(snapshot)
     count=len(read(path))
     datasets[name]=count
-entities={v['canonical_id']:v for v in read(data/'entities.json')}
-details={v['canonical_id']:v for v in read(data/'details.json')}
-tables={v['canonical_id']:v for v in read(data/'tables.json')}
-components={v['canonical_id']:v for v in read(data/'components.json')}
+entities={v['canonical_id']:v for v in read(data / 'internal' / 'entities.json')}
+details={v['canonical_id']:v for v in read(data / 'internal' / 'details.json')}
+tables={v['canonical_id']:v for v in read(data / 'internal' / 'tables.json')}
+components={v['canonical_id']:v for v in read(data / 'internal' / 'components.json')}
 assert len(entities)==datasets['entities'] and len(details)==datasets['details']
 for e in entities.values():
     assert details[e['canonical_detail_id']]['id']==e['detail_id']
@@ -100,13 +102,13 @@ ungrounded={e['article_id'] for e in entities.values() if e['article_status']=='
 assert ungrounded=={'V100'}, ungrounded
 assert {c['article_id'] for c in components.values()}=={'A100'}
 assert any(q['category']=='ungrounded_article' and q['message']=='V100' for q in read(data/'questions.json'))
-for v in read(data/'relationships.json'):
+for v in read(data / 'internal' / 'relationships.json'):
     for key in ('source','target'):
         e=entities[v['canonical_'+key+'_id']]
         assert e['id']==v[key] and e['provenance']['region_id']==v['provenance']['region_id']
-for v in read(data/'measurements.json'):
+for v in read(data / 'internal' / 'measurements.json'):
     assert entities[v['canonical_subject_id']]['id']==v['subject']
-for v in read(data/'table_rows.json'):
+for v in read(data / 'internal' / 'table_rows.json'):
     assert tables[v['canonical_table_id']]['id']==v['original_table_id']
 for n in range(1,6):
     merged=read(snapshot/'full'/'pages'/f'p{n:04}.json')
@@ -115,7 +117,7 @@ for n in range(1,6):
 assert (snapshot/'review.html').is_file()
 for name in ('article_database','assembly_database','detail_outputs'):
     assert datasets[name]>0
-predictions=read(data/'all_proposals.json')
+predictions=read(data / 'internal' / 'all_proposals.json')
 cases=[]
 for proposal in predictions:
     unit=proposal['unit']
@@ -144,11 +146,11 @@ units=read(root/'units.json')
 assert [u['unit_id'] for u in units]==[f'p{n:04}:full' for n in range(1,6)] # drawing pages are read whole
 # 5 index + identity + 5 extractions + 5 relationship checks + 3 pilot-review attempts (one failed).
 assert len(attempts)==19, len(attempts)
-relations=read(data/'relationships.json')
+relations=read(data / 'internal' / 'relationships.json')
 # Verified by the (fake) reader, but the target 'V100' is not printed on the page: kept out of the graph.
 assert relations and all(r['verification']=='supported' for r in relations)
 assert all(not r['graph_eligible'] and 'target_article_ungrounded' in r['status_reasons'] for r in relations)
-assert read(data/'graph_relationships.json')==[]
+assert read(data / 'internal' / 'graph_relationships.json')==[]
 assert all(a in attempts for a in before_resume)
 assert all(sum(other['job_id']==a['job_id'] for other in attempts)==1 for a in committed_before)
 completed=[a for a in attempts if a['status']=='completed']
@@ -160,11 +162,11 @@ second=run()
 assert calls==before and read(root/'work'/'attempts.json')==attempts
 second_snapshot=Path(second.snapshot_directory)
 for name in datasets:
-    assert read(second_snapshot/'data'/f'{name}.json')==read(data/f'{name}.json')
+    assert read(second_snapshot/paths[name])==read(snapshot/paths[name])
 replayed=FacadeExtractionAgent(out=out/'replay',reuse=second.output_directory,replay=True)(pdf_url=pdf.as_uri())
 replay_snapshot=Path(replayed.snapshot_directory)
 for name in ('relationships','graph_relationships','article_database','assembly_database','detail_outputs'):
-    assert read(replay_snapshot/'data'/f'{name}.json')==read(data/f'{name}.json')
+    assert read(replay_snapshot/paths[name])==read(snapshot/paths[name])
 for directory in ('reviews','verifications'):
     evidence=lambda snap:{p.name:p.read_bytes() for p in (snap/directory).glob('*.json')}
     assert evidence(second_snapshot) and evidence(second_snapshot)==evidence(replay_snapshot)

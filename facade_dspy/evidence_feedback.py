@@ -12,7 +12,7 @@ from .budget import Budget, BudgetStopped
 from .compare_batch import difference, page_records
 from .openai_api import OpenAIResponses
 from .publication import published_directory
-from .storage import dump, objecthash, read
+from .storage import dump, objecthash, read, intermediate
 
 State = Literal['visible', 'missing', 'contradicted']
 CHECKS = {
@@ -185,7 +185,7 @@ def main():
     snapshot, baseline = (published_directory(p) for p in (args.run, args.baseline))
     if read(snapshot/'document.json')['sha256'] != read(baseline/'document.json')['sha256']:
         parser.error('Saved runs must refer to the same PDF')
-    details, reference = (read(p/'data/detail_outputs.json') for p in (snapshot, baseline))
+    details, reference = (read(intermediate(p, 'detail_outputs')) for p in (snapshot, baseline))
     plan = read(snapshot/'coverage.json').get('support_pages', {})
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)

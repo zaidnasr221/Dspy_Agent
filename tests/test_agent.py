@@ -97,8 +97,8 @@ def test_url_to_dspy_tool_checks_and_formats(tmp_path):
         # Drawing pages are read whole: one region per page, each with a relationship check.
         assert calls.count('extraction')==2 and calls.count('review')==2 and calls.count('relation_check')==2
         assert '?' not in read(run/'source.json')['source_url']
-        assert (run/'data/components.json').exists() and not (run/'data/components.parquet').exists()
-        assert len(read(run/'data/components.json'))==2
+        assert (run/'data/internal/components.json').exists() and not (run/'data/components.parquet').exists()
+        assert len(read(run/'data/internal/components.json'))==2
         assert '<html lang="en">' in (run/'review.html').read_text(encoding='utf-8')
         before=len(calls);again=agent(pdf_url=url);assert len(calls)==before
         assert read(run/'coverage.json')['complete_proposal_pages']==[1,2]
@@ -116,7 +116,7 @@ def test_profiling_reports_stages_without_changing_extraction_outputs(tmp_path):
     result=agent(pdf_url=pdf.as_uri())
     assert result.coverage==baseline.coverage
     for name in ['components','entities','relationships','measurements','table_rows']:
-        assert read(Path(result.output_directory)/'data'/f'{name}.json')==read(Path(baseline.output_directory)/'data'/f'{name}.json')
+        assert read(Path(result.output_directory)/'data'/'internal'/f'{name}.json')==read(Path(baseline.output_directory)/'data'/'internal'/f'{name}.json')
     report=agent.profiling.report_path
     assert report.is_file() and not report.is_relative_to(Path(result.output_directory))
     summary=read(report.with_name('summary.json'))
@@ -339,7 +339,7 @@ def test_cross_document_boundaries_and_conflicting_claims(tmp_path):
         dump(base/'document.json',dict(document_id=name,sha256='synthetic-other-source',manufacturer_brand=brand,system_id='demo:facade',edition='2025'))
         dump(base/'components.json',[dict(article_id='A100',observations=[dict(label='Prior fixture claim',material='steel',pdf_page=1,edition='2025')])])
     result=FacadeExtractionAgent(out=tmp_path/'runs',replay=True,reuse=saved,compare=[tmp_path/'same_system',tmp_path/'other_manufacturer'])(pdf_url=pdf.as_uri())
-    run=Path(result.output_directory);links=read(run/'data/cross_document_links.json');comparison=read(run/'data/cross_document_comparison.json')
+    run=Path(result.output_directory);links=read(run/'data/internal/cross_document_links.json');comparison=read(run/'data/internal/cross_document_comparison.json')
     assert len(links)==1 and links[0]['compatibility'] is None
     material=next(r for r in comparison if r['property_relationship']=='material')
     assert material['assessment']=='conflict' and material['old_claim']==['steel'] and material['new_evidence']==['aluminium']

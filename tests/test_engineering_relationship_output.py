@@ -87,7 +87,7 @@ def test_rich_output_verification_and_replay(tmp_path):
     result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: Backend([]))(
         pdf_url=pdf.as_uri())
     snapshot = Path(result.snapshot_directory)
-    outputs = read(snapshot / 'data/detail_outputs.json')
+    outputs = read(snapshot / 'data/internal/detail_outputs.json')
     section = next(d for d in outputs if d['page'] == 1)
     assert section['view_type'] == 'assembly_section_2d' and section['position'] == 'Transom'
     assert section['system']['type'] == 'CC'
@@ -114,4 +114,4 @@ def test_rich_output_verification_and_replay(tmp_path):
 
     replay = FacadeExtractionAgent(out=tmp_path / 'replay', reuse=snapshot, replay=True,
                                    backend_factory=forbidden)(pdf_url=pdf.as_uri())
-    assert read(Path(replay.snapshot_directory) / 'data/detail_outputs.json') == outputs
+    assert read(Path(replay.snapshot_directory) / 'data/internal/detail_outputs.json') == outputs
