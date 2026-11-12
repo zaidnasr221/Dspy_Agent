@@ -19,3 +19,11 @@ test_results/
 mlruns/
 build/
 dist/
+
+refactor_backups/
+refactor_tmp/
+refactor_cache/
+refactor_reports/
+cleanup_*.log
+cleanup_refactor.ps1
+cleanup_unused.ps1

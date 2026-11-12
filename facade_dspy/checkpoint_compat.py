@@ -218,6 +218,33 @@ CHECKPOINT_UPGRADES = {
 }
 
 
+# T5: new export-only reviewed evidence; existing extraction checkpoints remain reusable.
+CHECKPOINT_UPGRADES['code:knowledge/reviewed_corrections.json'] = ((), ('38ff87ab53e419ecb607ec9e9a70179a426ff8fda73ab5d05657d8ba05c5852f', 'b917d9063c5f230b70d38ff6dd4f150bc8cbc1a5da76ca3eb122d79fbe332051'))
+
+
+# T2: typed transport preserves extraction schemas/prompts; no paid reread on resume.
+CHECKPOINT_UPGRADES['code:rules.py'] = (CHECKPOINT_UPGRADES.get('code:rules.py', ((), ()))[0] + CHECKPOINT_UPGRADES.get('code:rules.py', ((), ()))[1] + ('9bdcd79cfb2ef7eafd94ab9f9f9d6123dad7f6d81170afcea15f30ecf476432a', 'fdd60163e8222c47f2da9803a3d2760f4d3a2010a74f514eaae7b92728d6cc1e'), ('91dd59bea2d7ec1504db2b2b800d244ebc3ccc81b788a372746c659da6dcadb6', 'c87f45cdf7f9587686a6c778d9c930c551c05a569b8b2544b1847a6da4673d87'))
+CHECKPOINT_UPGRADES['code:program.py'] = (CHECKPOINT_UPGRADES.get('code:program.py', ((), ()))[0] + CHECKPOINT_UPGRADES.get('code:program.py', ((), ()))[1] + ('3b48783354723b1ff9cd05afe558f64f9c5662fb030f052d622a5f8fa4b6b1a5', '852a4e7e5033d362c291464e1742a15db741a346320fcf909a0d864770930b6e'), ('8c7df21ad35d1f61edf2dca678767cca8b76e645bce62cbd5c7b23625c72897e', 'd0217f19c0a9ca5a218e91cc96996af3ab375b2cbf2b987add9aea4d1e799f3b'))
+
+# T6: output validation/field aliases only; extraction schema unchanged. Keep existing reads.
+CHECKPOINT_UPGRADES['code:schema.py'] = (CHECKPOINT_UPGRADES.get('code:schema.py', ((), ()))[0] + CHECKPOINT_UPGRADES.get('code:schema.py', ((), ()))[1] + ('c42c8e1696294f4ea2dffcc81516c0193a20778206932b8e7ede85518994a2b1', 'cd945bb4ef67ff603862a7946f36778ccf38132853e69de250ab37e477f1ef5a'), ('a771b885e529f73a0d3b006e422dd08fc7c0a773b8cf1b4a5238335b53c54f74', 'b957b84e4b887cec65d0264b3a36ac3b6b40fe88a91da93facb66c47652bbd93'))
+CHECKPOINT_UPGRADES['code:knowledge/field_aliases.json'] = (CHECKPOINT_UPGRADES.get('code:knowledge/field_aliases.json', ((), ()))[0] + CHECKPOINT_UPGRADES.get('code:knowledge/field_aliases.json', ((), ()))[1] + (), ('be62be5156e407e85e7d163bf6c4af261dbed1a847755442f7b7cc9b9af84a41', 'e0c525e6d67f3d4c5ef2b7a168f4f9e93cc653aa17b28528a00009192ceed6f5'))
+
+# T6b: reviewer projection schema only, no new extraction fields.
+CHECKPOINT_UPGRADES['code:schema.py'] = (CHECKPOINT_UPGRADES['code:schema.py'][0] + CHECKPOINT_UPGRADES['code:schema.py'][1] + ('a771b885e529f73a0d3b006e422dd08fc7c0a773b8cf1b4a5238335b53c54f74', 'b957b84e4b887cec65d0264b3a36ac3b6b40fe88a91da93facb66c47652bbd93'), ('0dc90e72120bbe3caf3dab59aa482408fa9d941e5defc360cca94ceb2c9bc16b', '4498c6225dc4f68905d216f84bfe3dfd018f7228883efecb92b78526b5c8e34e'))
+
+# T7: track typed transport; retain completed jobs that predate that input.
+CHECKPOINT_UPGRADES['code:program.py'] = (CHECKPOINT_UPGRADES.get('code:program.py', ((), ()))[0] + CHECKPOINT_UPGRADES.get('code:program.py', ((), ()))[1] + ('8c7df21ad35d1f61edf2dca678767cca8b76e645bce62cbd5c7b23625c72897e', 'd0217f19c0a9ca5a218e91cc96996af3ab375b2cbf2b987add9aea4d1e799f3b'), ('3be7d9738e429cb192bd38446408da4c0ef080ac13dadee1bda7ff76cc77a8da', 'bfa1765fe4b243fce14d75b8fc59c940630b1c5b20692c7032b5752af0885b34'))
+CHECKPOINT_UPGRADES['code:queue.py'] = (CHECKPOINT_UPGRADES.get('code:queue.py', ((), ()))[0] + CHECKPOINT_UPGRADES.get('code:queue.py', ((), ()))[1] + ('a9c508ca9c2b2d25892594dbb037c7f96b9674018b76e0fe76b027fe58d7d458', 'e4e29c755055d01c80325484fabfb83f8faf5e4cbb6c48e7ad27c457a3fd29a7'), ('78061a3ff9c6490a341d58b28e3dce69dd30b76b9e3fc4d03f9bfd4d6d2b56d7', 'b6924d8585481dfde0a5bd95fde817da25f10eee7e576f2905116b90cc45ad4f'))
+CHECKPOINT_UPGRADES['code:dspy_steps.py'] = (CHECKPOINT_UPGRADES.get('code:dspy_steps.py', ((), ()))[0] + CHECKPOINT_UPGRADES.get('code:dspy_steps.py', ((), ()))[1] + (), ('19efba6c86284b7b6a0c56a181f52d2a24b970b746e6ba0f95a52024af29225b', '689f42c1c9acfbe89ea5decd0294425d3220a49df3ecd1a7ab16409c8dbbddb0'))
+
+# Final T2 evidence gate: supplementary rewards only; production transport unchanged.
+CHECKPOINT_UPGRADES['code:dspy_steps.py'] = (CHECKPOINT_UPGRADES['code:dspy_steps.py'][0] + CHECKPOINT_UPGRADES['code:dspy_steps.py'][1] + ('19efba6c86284b7b6a0c56a181f52d2a24b970b746e6ba0f95a52024af29225b', '689f42c1c9acfbe89ea5decd0294425d3220a49df3ecd1a7ab16409c8dbbddb0'), ('20d1013ead677889c35fcd0f8848d06ef33c9fbf75e7c9c3720c77243ae9da0e', 'd68d6195c361fcdb302e2db12ebdb510731927fdbdc79f3490f64fceda6ca756'))
+
+# Complete-unit evidence checks affect supplementary completion/export, not committed extraction.
+CHECKPOINT_UPGRADES['code:rules.py'] = (CHECKPOINT_UPGRADES['code:rules.py'][0] + CHECKPOINT_UPGRADES['code:rules.py'][1], ('ba6f7186b06f500744f2c8c2d89119ce1cd405d3ee0a1e1c78bb4e839113136b', 'be9623dfa98f957076212d55f45aee0deb1df4d5abf1f775ed6ab94862b6ff6f'))
+CHECKPOINT_UPGRADES['code:dspy_steps.py'] = (CHECKPOINT_UPGRADES['code:dspy_steps.py'][0] + CHECKPOINT_UPGRADES['code:dspy_steps.py'][1], ('644d8782c44f7fffc57c650b3ee9d6969ae465bcc5e524200009fa4576410396', 'b0c88176be876b6c3681ecebde2b55d00668456708856a73065cf04b3ada7ecb'))
+
 def compatible_code(ref, previous, current):
     if previous == current:
         return True
@@ -225,10 +252,16 @@ def compatible_code(ref, previous, current):
         root = Path(__file__).resolve().parent
         local = (root / ref[5:]).resolve()
         if local.is_relative_to(root) and local.is_file():
-            normalized = local.read_bytes().replace(b'\r\n', b'\n')
-            hashes = {sha256(value).hexdigest() for value in (normalized, normalized.replace(b'\n', b'\r\n'))}
+            raw = local.read_bytes()
+            normalized = raw.replace(b'\r\n', b'\n')
+            hashes = {sha256(value).hexdigest() for value in (raw, normalized, normalized.replace(b'\n', b'\r\n'))}
             if previous in hashes and current in hashes:
                 return True
     upgrade = CHECKPOINT_UPGRADES.get(ref)
     return upgrade is not None and current in upgrade[1] and (
         previous in upgrade[0] or previous in upgrade[1])
+
+# T8: new whole-page extraction fields require a fresh, separately budget-approved read.
+# Main pipeline checkpoints are unaffected. Legacy whole-page results are never auto-reread.
+WHOLE_PAGE_READING_VERSION = 2
+WHOLE_PAGE_REREAD_REASON = 'Part fabrication/printed properties, spacing/quantity and fastener paths were not requested in v1. Signature fingerprints also invalidate changed dependency semantics; qualified facts cannot silently become exact dimensions.'

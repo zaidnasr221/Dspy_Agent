@@ -6,12 +6,12 @@ import json
 import sys
 from pathlib import Path
 
-from .schema import ArticleDB, AssemblyDB, AssemblyRecord, ArticleRecord, DetailOutput, PageResult
+from .schema import ArticleDB, AssemblyDB, AssemblyRecord, ArticleRecord, DetailOutput, PageResult, ReviewView
 
 CONTRACTS = {
     'page_result': PageResult,
     'article_record': ArticleRecord, 'assembly_record': AssemblyRecord, 'detail_output': DetailOutput,
-    'article_db': ArticleDB, 'assembly_db': AssemblyDB,
+    'article_db': ArticleDB, 'assembly_db': AssemblyDB, 'review': ReviewView,
 }
 
 

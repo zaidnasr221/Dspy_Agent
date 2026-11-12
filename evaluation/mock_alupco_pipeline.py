@@ -1,6 +1,6 @@
 """MOCK pipeline run on the real 5-page ALUPCO subset (pages 1, 12-15). Fake model, no network.
 
-Run from the project folder: FACADE_MOCK_OUT=<new folder> python -B evaluation/mock_alupco_pipeline.py
+Run: python evaluation/mock_alupco_pipeline.py --pdf <source.pdf> --pages 1 12 13 14 15 --out <new folder>
 """
 import os, sys, socket
 from pathlib import Path
@@ -24,24 +24,27 @@ from facade_dspy.storage import read,dump,filehash
 from facade_dspy.schema import validate
 import zipfile,hashlib
 
-original=Path('test_results/alupco_5pages_f5f8e9170c664c6ba0d2ce0bf77d926e') # optional saved page subset
-pdf=(original/'selected_pages.pdf').resolve()
-out=Path(os.environ['FACADE_MOCK_OUT']).resolve()
+# Always cut the explicitly selected source fresh; historical subsets are never reused.
+import argparse
+parser=argparse.ArgumentParser(description='Offline five-page simulation with a fake model; never an accuracy benchmark.')
+parser.add_argument('--pdf',type=Path,required=True)
+parser.add_argument('--pages',type=int,nargs=5,required=True,help='Five physical PDF pages in order')
+parser.add_argument('--out',type=Path,default=os.environ.get('FACADE_MOCK_OUT'))
+args=parser.parse_args()
+if args.out is None:parser.error('--out or FACADE_MOCK_OUT is required')
+source=args.pdf.resolve()
+if not source.is_file():parser.error('Source PDF does not exist')
+out=args.out.resolve()
 out.mkdir(parents=True,exist_ok=False)
+import pymupdf
+pdf=out/'selected_pages.pdf'
+with pymupdf.open(source) as full,pymupdf.open() as selected:
+    if any(not 1<=number<=len(full) for number in args.pages):parser.error('Page out of range')
+    for number in args.pages:selected.insert_pdf(full,from_page=number-1,to_page=number-1)
+    selected.save(pdf)
+dump(out/'page_selection.json',dict(original_pdf=str(source),original_pdf_sha256=filehash(source),
+    pages=[dict(test_pdf_page=i,original_pdf_page=n) for i,n in enumerate(args.pages,1)]))
 print(out,flush=True)
-if pdf.is_file():
-    dump(out/'page_selection.json',read(original/'page_selection.json'))
-else:
-    import pymupdf
-    source=Path(os.environ.get('FACADE_MOCK_PDF', 'data/50SG ALUPCO PDF COMBINED.pdf')).resolve()
-    pdf=out/'selected_pages.pdf'
-    pages=[1,12,13,14,15]
-    with pymupdf.open(source) as full, pymupdf.open() as selected:
-        for number in pages:
-            selected.insert_pdf(full,from_page=number-1,to_page=number-1)
-        selected.save(pdf)
-    dump(out/'page_selection.json',dict(original_pdf=str(source),original_pdf_sha256=filehash(source),
-        pages=[dict(test_pdf_page=i,original_pdf_page=n) for i,n in enumerate(pages,1)]))
 from facade_dspy.tool_protocol import InsufficientCredits
 calls=[]
 interrupt=[True]
@@ -85,7 +88,8 @@ paths={}
 for path in sorted([*data.glob('*.json'), *(data/'internal').glob('*.json')]):
     name=path.stem
     paths[name]=path.relative_to(snapshot)
-    count=len(read(path))
+    value=read(path)
+    count=len(value.get('articles', value.get('assemblies', []))) if isinstance(value,dict) and name in ('article_db','assembly_db','review') else len(value)
     datasets[name]=count
 entities={v['canonical_id']:v for v in read(data / 'internal' / 'entities.json')}
 details={v['canonical_id']:v for v in read(data / 'internal' / 'details.json')}
@@ -175,7 +179,7 @@ with zipfile.ZipFile(archive) as z:
     assert z.testzip() is None
     manifest=__import__('json').loads(z.read('FILE_MANIFEST.json'))
     assert all(hashlib.sha256(z.read(name)).hexdigest()==sha for name,sha in manifest.items())
-dump(out/'mock_summary.json',dict(mode='MOCK synthetic knowledge on actual five-page subset', coverage=coverage,
+dump(out/'mock_summary.json',dict(mode='MOCK synthetic knowledge on explicitly supplied five-page subset', coverage=coverage,
     calls=before, committed_attempts=len(completed), mock_failed_attempts=len(failed), preserved_commits_after_interrupt=len(committed_before), network_calls=0, datasets=datasets, snapshot=str(second_snapshot),
     archive=str(archive), archive_hashed_entries=len(manifest), replay_snapshot=str(replay_snapshot)))
 print(read(out/'mock_summary.json'),flush=True)

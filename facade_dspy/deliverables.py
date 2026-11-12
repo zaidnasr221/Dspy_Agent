@@ -10,9 +10,72 @@ Built only from validated per-detail outputs, so nothing here is new extraction:
 merge of what each detail proved. Disagreeing values are never averaged or chosen silently;
 the first explicit value is kept and every other one is listed in 'conflicts' with its page.
 """
-from .schema import validate_deliverables
+from copy import deepcopy
+import json
+from .articles import _field_name
+from .schema import validate_deliverables, ReviewView
 
 FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
+
+
+def _review_value(fact):
+    if not fact or fact.get('value') is None:
+        return None
+    value = fact['value']
+    values = value if isinstance(value, list) else [value]
+    text = '-'.join(str(int(item)) if isinstance(item, float) and item.is_integer() else str(item) for item in values)
+    if fact.get('unit'):
+        text += ' ' + fact['unit']
+    prefix = {'maximum': 'max ', 'minimum': 'min '}.get(fact.get('bound'), '')
+    text = prefix + text
+    if fact.get('condition'):
+        text += ' (' + fact['condition'] + ')'
+    return text
+
+
+def review_view(article_db, assembly_db):
+    """Project the two databases into the fixed, evidence-free reviewer contract."""
+    articles = []
+    for article in article_db['articles']:
+        profile_id = article['profile_id']
+        if profile_id is None:
+            continue
+        role = article['profile_role']
+        if role == 'other':
+            role = article.get('role_clarification') or 'other'
+        record = dict(profile_id=profile_id, profile_role=role, article_type=article['article_type'])
+        for field in FIELDS:
+            record[field] = _review_value(article.get(field))
+        if article['article_type'] != 'piece':
+            record['edge_spacing'] = record['spacing'] = None
+        record['other'] = {
+            key: _review_value(value) for key, value in article.get('other', {}).items()
+            if key not in ('material', 'finish', 'color') and _review_value(value) is not None
+        }
+        record['pages'] = sorted({item['page'] for item in article['occurrences']})
+        record['relations'] = []
+        for assembly in assembly_db['assemblies']:
+            for position, participant in enumerate(assembly['participants']):
+                if participant['article'] != profile_id:
+                    continue
+                relation = assembly['relation']
+                if relation == 'other':
+                    relation += ': ' + assembly['relation_clarification']
+                item = dict(relation=relation, role=participant['role'])
+                item['with'] = [p['article'] for i, p in enumerate(assembly['participants']) if i != position]
+                fastener = assembly.get('fastener_assigned')
+                if assembly['relation'] == 'fixed' and fastener and (fastener.get('article_id') or fastener.get('type')):
+                    item['fastener'] = fastener.get('article_id') or fastener.get('type')
+                item['page'] = assembly['page']
+                if assembly.get('system_part'):
+                    item['system'] = assembly['system_part']
+                record['relations'].append(item)
+        if article.get('conflicts'):
+            record['conflicts'] = list(article['conflicts'])
+        articles.append(record)
+    result = dict(catalogue=article_db['catalogue'], articles=articles)
+    ReviewView.model_validate(result)
+    return result
 
 
 def _key(row, output):
@@ -23,7 +86,8 @@ def _key(row, output):
 
 
 def _same(a, b):
-    return (a or {}).get('value') == (b or {}).get('value') and (a or {}).get('unit') == (b or {}).get('unit')
+    return {k:v for k,v in (a or {}).items() if k != 'evidence' and v is not None} == {
+        k:v for k,v in (b or {}).items() if k != 'evidence' and v is not None}
 
 
 def _rank(row):
@@ -54,20 +118,27 @@ def _merge(rows):
             if not value:
                 continue
             if chosen is None:
-                chosen = value
+                chosen = deepcopy(value)
             elif not _same(chosen, value):
-                record['conflicts'].append(f"{field}: {value.get('value')} {value.get('unit') or ''} on page {output['page']}".strip())
+                record['conflicts'].append(f"{field}: {json.dumps({k:v for k,v in value.items() if k != 'evidence' and v is not None}, ensure_ascii=False)} on page {output['page']}")
+            else:
+                chosen.setdefault('evidence', []).extend(e for e in value.get('evidence', []) if e not in chosen['evidence'])
         record[field] = chosen
         if chosen is None:
             record['missing_information'].append(field)
     if record['article_type'] not in (None, 'piece'):
         record['missing_information'] = [m for m in record['missing_information'] if m not in ('edge_spacing', 'spacing')]
     for row, output in rows:
+        record['conflicts'] += row.get('conflicts', [])
         for name, value in row.get('other', {}).items():
+            name = _field_name(name)
             if name not in record['other']:
-                record['other'][name] = value
+                record['other'][name] = deepcopy(value)
             elif not _same(record['other'][name], value):
-                record['conflicts'].append(f"{name}: {value.get('value')} on page {output['page']}")
+                record['conflicts'].append(f"{name}: {json.dumps({k:v for k,v in value.items() if k != 'evidence' and v is not None}, ensure_ascii=False)} on page {output['page']}")
+            else:
+                kept = record['other'][name]
+                kept.setdefault('evidence', []).extend(e for e in value.get('evidence', []) if e not in kept['evidence'])
         record['systems'] = sorted(set(record['systems']) | set(row.get('system') or []))
         record['occurrences'].append(dict(page=output['page'], detail_id=output['detail_id'],
                                           occurrence_id=row.get('occurrence_id'), label=row['label'],

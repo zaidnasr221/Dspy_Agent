@@ -20,7 +20,8 @@ SIZE_VALUE = r'(\d+(?:[.,]\d+)?)\s*\(?\s*mm\b'
 
 
 def _field_name(text):
-    return rules.norm(text).replace(' ', '_')
+    name = re.sub(r'[\W_]+', '_', rules.norm(text)).strip('_')
+    return rules.knowledge('field_aliases').get(name, name)
 
 
 def article_column(header, headers):

@@ -128,12 +128,13 @@ def main():
     parser.add_argument('--workers', type=int, choices=range(1,17), default=8)
     args = parser.parse_args()
     load_dotenv()
-    raw = read(args.run / 'pilot.json')
+    internal = args.run / 'data' / 'internal'
+    raw = read(internal / 'pilot.json' if (internal / 'pilot.json').is_file() else args.run / 'pilot.json')
     pages = raw['pages']
     if raw.get('errors'):
         parser.error('Complete the page reads before checking hosts')
     index = build_article_index(pages)
-    dump(args.run / 'article_occurrence_index.json', index)
+    dump(internal / 'article_occurrence_index.json', index)
     out = args.run / 'host_checks'
     out.mkdir(exist_ok=True)
     budget = Budget(args.run, args.budget_usd, .06)

@@ -370,3 +370,26 @@ def semi_axes(parts_by_axis):
     if len(per_axis) == 2 and len(set(per_axis.values())) == 1:
         issues.append('semi_sg_same_system_on_both_axes')
     return per_axis, issues
+
+
+def located_quote(quote, spans, detail_bbox):
+    """A literal quote with a nonempty transcription box wholly inside this detail."""
+    if not quote or not detail_bbox or len(detail_bbox) != 4:
+        return False
+    a, b, c, d = detail_bbox
+    for span in spans or []:
+        box = span.get('bbox')
+        if not box or len(box) != 4:
+            continue
+        x0, y0, x1, y1 = box
+        if (0 <= a <= x0 < x1 <= c <= 1 and 0 <= b <= y0 < y1 <= d <= 1
+                and norm(quote) in norm(span.get('text') or '')):
+            return True
+    return False
+
+
+def printed_unit(unit, quote):
+    """Match a complete unit symbol; m is not evidence for cm or mm (or vice versa)."""
+    if not unit or not unit.strip():
+        return False
+    return bool(re.search(r'(?<![A-Za-z])' + re.escape(unit.strip()) + r'(?![A-Za-z])', quote or '', re.I))

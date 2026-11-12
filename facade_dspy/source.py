@@ -186,7 +186,7 @@ def catalogue_support(run, pages, targets):
                 explicit[hits[0]] = dict(pdf_page=hits[0], articles=[], reason='printed_reference')
         for candidate in support_pages(rows, target, article_mentions(text)):
             explicit.setdefault(candidate['pdf_page'], candidate)
-        plan[str(target)] = list(explicit.values())[:2]
+        plan[str(target)] = list(explicit.values())
     return plan
 
 
