@@ -42,7 +42,7 @@ def test_located_evidence_survives_completion(tmp_path):
 
 
 def test_proposal_boxes_use_exported_detail_identity():
-    from facade_dspy.exports import canonical_id
+    from facade_dspy.output.relationship_status import canonical_id
     record=dict(unit=dict(unit_id='u'),metadata=dict(source_sha256='abc'),
                 extraction=dict(details=[dict(id='d',bbox=[.1,.1,.5,.5])]))
     assert dspy_steps.proposal_boxes(record)=={canonical_id('detail','pdf:abc','u','d'):[.1,.1,.5,.5]}

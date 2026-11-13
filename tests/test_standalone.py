@@ -14,7 +14,7 @@ def test_page_ranges_preserve_requested_order_and_remove_duplicates():
 def test_full_page_reader_prepares_target_and_indexed_support(tmp_path):
     import pymupdf
 
-    from facade_dspy.index_dspy_pilot import prepare_pdf
+    from facade_dspy.whole_page.reader import prepare_pdf
 
     pdf = tmp_path / 'catalogue.pdf'
     with pymupdf.open() as document:

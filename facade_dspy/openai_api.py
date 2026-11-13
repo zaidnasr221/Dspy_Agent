@@ -8,8 +8,8 @@ from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from .storage import dump, objecthash
-from .tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, RateLimitFailure, ToolFailure, redact
+from facade_dspy.core.storage import dump, objecthash
+from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, RateLimitFailure, ToolFailure, redact
 
 
 class OpenAIResponses:

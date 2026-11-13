@@ -1,11 +1,12 @@
 from copy import deepcopy
 from pathlib import Path
 
-from facade_dspy import articles, rules
+from facade_dspy.catalogue import articles
+from facade_dspy import rules
 from facade_dspy.contract_files import CONTRACTS
-from facade_dspy.metric import score_detail
+from facade_dspy.evaluation.metric import score_detail
 from facade_dspy.program import FacadeExtractionAgent
-from facade_dspy.storage import read
+from facade_dspy.core.storage import read
 from test_agent import pdf_file
 from test_relationship_pipeline import PipelineBackend, cc_section, gold_detail, node, BOX, record
 

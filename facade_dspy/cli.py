@@ -6,11 +6,11 @@ import zipfile
 from urllib.parse import urlsplit
 from contextlib import redirect_stdout
 import sys
-from .program import FacadeExtractionAgent
-from .storage import filehash
-from .model import add_model_arguments
-from .rules import page_numbers
-from .publication import published_directory
+from facade_dspy.program import FacadeExtractionAgent
+from facade_dspy.core.storage import filehash
+from facade_dspy.model import add_model_arguments
+from facade_dspy.rules import page_numbers
+from facade_dspy.output.publication import published_directory
 
 
 def zip_results(run,destination,snapshot=None):

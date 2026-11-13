@@ -3,9 +3,9 @@ from pathlib import Path
 import pytest
 
 from facade_dspy import rules
-from facade_dspy.exports import relationship_status
+from facade_dspy.output.relationship_status import relationship_status
 from facade_dspy.program import FacadeExtractionAgent, READING_RULES, RELATION_RULES
-from facade_dspy.storage import read
+from facade_dspy.core.storage import read
 from test_agent import FakeBackend, pdf_file
 
 
@@ -134,7 +134,7 @@ def test_unsupported_verdict_removes_relationship_from_graph(tmp_path):
 
 
 def test_simple_brand_keeps_previous_component_keys(tmp_path):
-    from facade_dspy.exports import canonical_id
+    from facade_dspy.output.relationship_status import canonical_id
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     run = Path(FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10,
                                      backend_factory=lambda r, b: FakeBackend([]))(pdf_url=pdf.as_uri()).output_directory)

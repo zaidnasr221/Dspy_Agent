@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from facade_dspy.program import FacadeExtractionAgent
-from facade_dspy.storage import dump, read
+from facade_dspy.core.storage import dump, read
 from test_agent import FakeBackend, pdf_file
 
 
@@ -74,7 +74,7 @@ def test_checkpoints_from_the_profile_era_resume_without_new_model_calls(tmp_pat
     """Region jobs committed while manufacturer profiles existed listed manufacturers.py and the pin file."""
     import json
     from facade_dspy.queue import WorkQueue
-    from facade_dspy.storage import objecthash
+    from facade_dspy.core.storage import objecthash
     pdf=pdf_file(tmp_path/'fixture.pdf')
     calls=[]
     def run():
@@ -112,7 +112,7 @@ def test_checkpoints_from_the_profile_era_resume_without_new_model_calls(tmp_pat
 
 
 def test_replay_legacy_proposals_without_reviews_are_ineligible(tmp_path):
-    from facade_dspy.storage import filehash
+    from facade_dspy.core.storage import filehash
     from test_agent import page_result
 
     pdf=pdf_file(tmp_path/'fixture.pdf',pages=1)
@@ -157,7 +157,7 @@ def test_alupco_system_and_numeric_first_ids():
 
 
 def test_full_page_placeholder_evidence_is_ineligible():
-    from facade_dspy.exports import relationship_status
+    from facade_dspy.output.relationship_status import relationship_status
     edge=dict(source='a',target='b',predicate='fixed_to',basis='drawing_reading',bbox=[0,0,1,1])
     endpoint=dict(kind='profile',detail_id='detail',bbox=[.1,.1,.2,.2])
     status,reasons=relationship_status(edge,endpoint,endpoint,False,scope=[0,0,1,1])
@@ -165,7 +165,7 @@ def test_full_page_placeholder_evidence_is_ineligible():
 
 
 def test_benchmark_rejects_drawing_references_as_articles():
-    from facade_dspy.benchmark import evaluate
+    from facade_dspy.evaluation.benchmark import evaluate
     from test_benchmark import inputs
 
     truth,prediction=inputs()
@@ -200,7 +200,7 @@ def test_unattributed_review_error_disputes_no_relationship_but_still_stops(tmp_
 
 
 def test_finding_claims_need_both_endpoints():
-    from facade_dspy.exports import finding_claims
+    from facade_dspy.output.relationship_status import finding_claims
     nodes={'l50SG03':dict(id='l50SG03',article_id='50SG03'),'l50SG01':dict(id='l50SG01',article_id='50SG01'),
            'lframe':dict(id='lframe',article_id=None)}
     box=[.1,.1,.2,.2]
@@ -213,7 +213,7 @@ def test_finding_claims_need_both_endpoints():
 
 
 def test_only_a_relationship_finding_can_clear_a_pilot_error():
-    from facade_dspy.exports import finding_claims, unresolved_errors
+    from facade_dspy.output.relationship_status import finding_claims, unresolved_errors
 
     nodes={'a':dict(id='a',article_id='235 918'),'b':dict(id='b',article_id='V100')}
     box=[.1,.1,.2,.2]
@@ -231,8 +231,8 @@ def test_only_a_relationship_finding_can_clear_a_pilot_error():
 
 
 def test_pilot_uses_only_committed_relationship_verdicts(tmp_path):
-    from facade_dspy.storage import objecthash
-    from facade_dspy.tool_protocol import IncompleteRead
+    from facade_dspy.core.storage import objecthash
+    from facade_dspy.core.tool_protocol import IncompleteRead
 
     class OrphanVerdict(NamedReviewError):
         def execute(self,task,prompt,schema,folder,heartbeat=lambda:None):
@@ -281,7 +281,7 @@ def test_duplicate_graph_edges_keep_candidate_and_distinct_conditions(tmp_path,r
 
 
 def test_non_component_kind_uses_normalized_spelling():
-    from facade_dspy.exports import relationship_status
+    from facade_dspy.output.relationship_status import relationship_status
 
     edge=dict(source='a',target='b',predicate='fixed_to',basis='drawing_reading',evidence='leader')
     status,reasons=relationship_status(edge,dict(kind='profile'),dict(kind=' Drawing reference '),False)

@@ -17,10 +17,10 @@ for name in ('OPENAI_API_KEY','ANTHROPIC_API_KEY'):
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0,str(Path('tests').resolve()))
 from test_agent import FakeBackend, page_result
-from facade_dspy.benchmark import evaluate
+from facade_dspy.evaluation.benchmark import evaluate
 from facade_dspy.cli import zip_results
 from facade_dspy.program import FacadeExtractionAgent
-from facade_dspy.storage import read,dump,filehash
+from facade_dspy.core.storage import read, dump, filehash
 from facade_dspy.schema import validate
 import zipfile,hashlib
 
@@ -45,7 +45,7 @@ with pymupdf.open(source) as full,pymupdf.open() as selected:
 dump(out/'page_selection.json',dict(original_pdf=str(source),original_pdf_sha256=filehash(source),
     pages=[dict(test_pdf_page=i,original_pdf_page=n) for i,n in enumerate(args.pages,1)]))
 print(out,flush=True)
-from facade_dspy.tool_protocol import InsufficientCredits
+from facade_dspy.core.tool_protocol import InsufficientCredits
 calls=[]
 interrupt=[True]
 class MockBackend(FakeBackend):

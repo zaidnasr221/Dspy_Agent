@@ -1,7 +1,7 @@
 from copy import deepcopy
 from pathlib import Path
 
-from facade_dspy.exports import reviewed_mirror_article, apply_reviewed_dimensions
+from facade_dspy.output.corrections import reviewed_mirror_article, apply_reviewed_dimensions
 
 
 SOURCE = '4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff'
@@ -25,7 +25,7 @@ def test_export_only_knowledge_preserves_existing_run_without_model_calls(tmp_pa
 def test_corrections_live_in_knowledge_not_python_constants():
     root = Path(__file__).parents[1] / 'facade_dspy'
     assert (root / 'knowledge/reviewed_corrections.json').is_file()
-    text = (root / 'exports.py').read_text(encoding='utf-8')
+    text = (root / 'output' / 'export.py').read_text(encoding='utf-8')
     assert SOURCE not in text and '32477' not in text
 
 

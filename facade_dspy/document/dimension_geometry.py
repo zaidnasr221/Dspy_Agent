@@ -1,7 +1,7 @@
 """Recover profile depths from dimension bars and matching PDF contours."""
 import re
 
-from . import rules
+from facade_dspy import rules
 
 
 def axis_lines(page):

@@ -1,7 +1,7 @@
 """Replay published regions and their committed reviews, with a legacy page fallback."""
-from .storage import dump,read,objecthash,filehash,safe_path
-from .schema import validate, VisualReview, RelationCheck
-from .publication import copy_file
+from facade_dspy.core.storage import dump, read, objecthash, filehash, safe_path
+from facade_dspy.schema import validate, VisualReview, RelationCheck
+from facade_dspy.output.publication import copy_file
 
 
 def snapshot_plan(folder):
@@ -52,7 +52,7 @@ def copy_receipt(folder,run,receipt):
 
 
 def import_regions(run,folder,source,queue,units,profile=None):
-    from .storage import result_path
+    from facade_dspy.core.storage import result_path
     for unit in units:
         if not unit['imported']:
             continue
@@ -100,7 +100,7 @@ def import_regions(run,folder,source,queue,units,profile=None):
 
 
 def import_pages(run,bundle,source,identity,queue,units,profile=None):
-    from .storage import result_path
+    from facade_dspy.core.storage import result_path
     folder,doc,pages,metadata=bundle;imported=set()
     for unit in units:
         if not unit['imported']:continue

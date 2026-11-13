@@ -10,13 +10,13 @@ import pymupdf
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
-from .budget import Budget
-from .openai_api import OpenAIResponses
-from .publication import published_directory
-from .rules import article_key
-from .storage import dump, filehash, read, intermediate, objecthash
-from .tool_protocol import IncompleteRead
-from .schema import ProfileRole, ArticleType, EdgeReference, ViewType, SystemType
+from facade_dspy.budget import Budget
+from facade_dspy.openai_api import OpenAIResponses
+from facade_dspy.output.publication import published_directory
+from facade_dspy.rules import article_key
+from facade_dspy.core.storage import dump, filehash, read, intermediate, objecthash
+from facade_dspy.core.tool_protocol import IncompleteRead
+from facade_dspy.schema import ProfileRole, ArticleType, EdgeReference, ViewType, SystemType
 
 
 class Part(BaseModel):
@@ -182,7 +182,7 @@ def same_value(a, b):
 
 def reading_contract(page, source, index):
     """Only reading inputs invalidate a saved read; exports can be regenerated without calls."""
-    from .checkpoint_compat import WHOLE_PAGE_READING_VERSION
+    from facade_dspy.core.checkpoint_compat import WHOLE_PAGE_READING_VERSION
     support = {fact.get('page') for row in index.values() for facts in row.get('properties', {}).values()
                for fact in facts if fact.get('portable') and isinstance(fact.get('page'), int)}
     images = {str(p): filehash(source / 'images' / f'p{p:04}.png')
@@ -355,7 +355,7 @@ def main():
                   f"({len(pages)} complete, {len(errors)} need attention)", flush=True)
     if errors:
         raise SystemExit(1)  # Keep previously published DBs intact on a failed resume.
-    from .whole_page_output import export_pages
+    from facade_dspy.whole_page.output import export_pages
     export_pages(args.catalogue.stem, [pages[p] for p in sorted(pages)], out, errors)
     print(out / 'data' / 'review.json')
     if errors:

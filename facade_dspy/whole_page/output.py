@@ -2,11 +2,12 @@
 from copy import deepcopy
 import re
 
-from . import deliverables, rules
-from .articles import _field_name
-from .catalogue_databases import _edge_distance
-from .schema import validate_output
-from .storage import dump
+from facade_dspy.catalogue import deliverables
+from facade_dspy import rules
+from facade_dspy.catalogue.articles import _field_name
+from facade_dspy.catalogue.catalogue_databases import _edge_distance
+from facade_dspy.schema import validate_output
+from facade_dspy.core.storage import dump
 
 
 def _source(page, text):
@@ -152,7 +153,7 @@ def detail_outputs(catalogue, result):
 
 
 def export_pages(catalogue, results, out, errors=None):
-    from .articles import build_article_index
+    from facade_dspy.catalogue.articles import build_article_index
     data=out/'data';internal=data/'internal';outputs=[];questions=[]
     for result in results:
         rows,unresolved=detail_outputs(catalogue,result);outputs.extend(rows);questions.extend(unresolved)

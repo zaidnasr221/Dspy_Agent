@@ -10,12 +10,12 @@ import dspy
 from dotenv import load_dotenv
 from pydantic import BaseModel
 
-from .budget import Budget
-from .index_dspy_pilot import DrawingAdapter
-from .openai_api import OpenAIResponses
-from .rules import article_key
-from .articles import build_article_index
-from .storage import dump, objecthash, read
+from facade_dspy.budget import Budget
+from facade_dspy.whole_page.reader import DrawingAdapter
+from facade_dspy.openai_api import OpenAIResponses
+from facade_dspy.rules import article_key
+from facade_dspy.catalogue.articles import build_article_index
+from facade_dspy.core.storage import dump, objecthash, read
 
 
 class HostDecision(BaseModel):

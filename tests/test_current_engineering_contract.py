@@ -1,8 +1,8 @@
 """Independent acceptance cases for the published engineering JSON contracts."""
 
-from facade_dspy.assembly import _edge
-from facade_dspy.catalogue_databases import _edge_distance
-from facade_dspy.exports import relationship_status
+from facade_dspy.catalogue.assembly import _edge
+from facade_dspy.catalogue.catalogue_databases import _edge_distance
+from facade_dspy.output.relationship_status import relationship_status
 from facade_dspy.rules import detail_system
 from facade_dspy.schema import EdgeSpacing, Measurement, Relation
 

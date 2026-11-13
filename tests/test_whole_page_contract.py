@@ -1,8 +1,8 @@
 from copy import deepcopy
 from pathlib import Path
 import pytest
-from facade_dspy import index_dspy_pilot as pilot
-from facade_dspy.storage import read,dump
+from facade_dspy.whole_page import reader as pilot
+from facade_dspy.core.storage import read, dump
 
 
 def observation():
@@ -57,7 +57,7 @@ def test_whole_page_cli_exports_contract_and_resumes_without_calls(tmp_path,monk
     assert rel['relation']=='fixed' and rel['fastener_assigned']['article_id']=='SCREW-C'
     assert rel['fastener_assigned']['passes_through']==['CLIP-A'] and rel['fastener_assigned']['engages_in']=='BAR-B'
     assert any('contact' in str(q) for q in read(data/'questions.json'))
-    from facade_dspy.deliverables import review_view
+    from facade_dspy.catalogue.deliverables import review_view
     assert read(data/'review.json')==review_view(adb,read(data/'assembly_db.json'))
     before=list(backend.calls);monkeypatch.setattr(sys,'argv',args+['--resume']);pilot.main();assert backend.calls==before
 
@@ -76,7 +76,7 @@ def test_whole_page_changed_evidence_and_legacy_contract_refuse_calls(tmp_path):
 
 @pytest.mark.parametrize('unprinted_unit',['cm','m'])
 def test_unprinted_values_do_not_enter_database_or_dependency_index(tmp_path,unprinted_unit):
-    from facade_dspy.whole_page_output import export_pages
+    from facade_dspy.whole_page.output import export_pages
     raw=observation();raw['measurements'][0]['value']=999
     raw['measurements'][4]['unit']=unprinted_unit  # evidence says mm
     raw['parts'][0]['color']='red'  # evidence says black
@@ -107,7 +107,7 @@ def test_dependency_integer_fact_matches_typed_float_without_inventing_data(tmp_
 
 
 def test_supported_fixing_with_unknown_path_is_kept_with_question(tmp_path):
-    from facade_dspy.whole_page_output import export_pages
+    from facade_dspy.whole_page.output import export_pages
     raw=observation();raw['interfaces'][0]['engages_in']=None
     result=dict(page=1,observations=pilot.Observations.model_validate(raw).model_dump(),resolution=dict(measurements=[],unresolved=[]))
     _,sdb=export_pages('test',[result],tmp_path)
@@ -117,7 +117,7 @@ def test_supported_fixing_with_unknown_path_is_kept_with_question(tmp_path):
 
 
 def test_single_profile_view_keeps_articles_but_no_assemblies(tmp_path):
-    from facade_dspy.whole_page_output import export_pages
+    from facade_dspy.whole_page.output import export_pages
     raw=observation();raw['details'][0]['view_type']='profile_2d'
     result=dict(page=1,observations=pilot.Observations.model_validate(raw).model_dump(),resolution=dict(measurements=[],unresolved=[]))
     adb,sdb=export_pages('test',[result],tmp_path)
@@ -139,14 +139,14 @@ def test_failed_resume_preserves_published_databases(tmp_path,monkeypatch):
 
 
 def test_unsigned_quote_does_not_support_negative_quantity(tmp_path):
-    from facade_dspy.whole_page_output import export_pages
+    from facade_dspy.whole_page.output import export_pages
     raw=observation();raw['measurements'][3]['value']=-2
     result=dict(page=1,observations=pilot.Observations.model_validate(raw).model_dump(),resolution=dict(measurements=[],unresolved=[]))
     adb,_=export_pages('test',[result],tmp_path)
     assert next(a for a in adb['articles'] if a['profile_id']=='CLIP-A')['quantity'] is None
 
 def test_qualified_dimensions_preserve_index_semantics_and_are_not_global_facts(tmp_path):
-    from facade_dspy.whole_page_output import export_pages
+    from facade_dspy.whole_page.output import export_pages
     raw=observation();raw['measurements'][0].update(bound='maximum',condition='at left end',evidence='max 12 mm at left end')
     result=dict(page=1,observations=pilot.Observations.model_validate(raw).model_dump(),resolution=dict(measurements=[],unresolved=[]))
     export_pages('test',[result],tmp_path)

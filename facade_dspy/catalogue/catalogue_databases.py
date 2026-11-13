@@ -2,7 +2,7 @@
 from collections import defaultdict
 import math
 
-from . import rules
+from facade_dspy import rules
 
 
 ARTICLE_FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')

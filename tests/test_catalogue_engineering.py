@@ -2,12 +2,12 @@
 from pathlib import Path
 
 from facade_dspy.program import FacadeExtractionAgent
-from facade_dspy.storage import read
+from facade_dspy.core.storage import read
 from test_agent import pdf_file
 from test_relationship_pipeline import PipelineBackend, semi_section
-from facade_dspy.assembly import _piece_only
+from facade_dspy.catalogue.assembly import _piece_only
 from facade_dspy.source import catalogue_support
-from facade_dspy.storage import dump
+from facade_dspy.core.storage import dump
 
 
 def test_supported_fixing_keeps_unknown_engagement_path_as_question(tmp_path):

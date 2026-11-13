@@ -5,9 +5,9 @@
 import json
 import sys
 from pathlib import Path
-from .core.code_refs import PROJECT_ROOT
+from facade_dspy.core.code_refs import PROJECT_ROOT
 
-from .schema import ArticleDB, AssemblyDB, AssemblyRecord, ArticleRecord, DetailOutput, PageResult, ReviewView
+from facade_dspy.schema import ArticleDB, AssemblyDB, AssemblyRecord, ArticleRecord, DetailOutput, PageResult, ReviewView
 
 CONTRACTS = {
     'page_result': PageResult,

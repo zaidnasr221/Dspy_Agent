@@ -88,7 +88,7 @@ def test_stage1_relation_fastener_path_must_reference_nodes():
     with pytest.raises(ValueError, match='fastener path'):
         validate(page(relation_type='fixed', engages_in='missing'), 1)
     # A missing clarification never fails the region; it keeps the relationship out of the graph.
-    from facade_dspy.exports import relationship_status
+    from facade_dspy.output.relationship_status import relationship_status
     relation = validate(page(relation_type='other'), 1)['relations'][0]
     node = dict(kind='part', bbox=BOX, detail_id='d')
     assert 'other_relation_without_clarification' in relationship_status(relation, node, node | dict(), False)[1]

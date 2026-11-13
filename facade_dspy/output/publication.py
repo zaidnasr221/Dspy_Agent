@@ -5,7 +5,7 @@ import shutil
 import tempfile
 import uuid
 
-from .storage import dump, filehash, objecthash, read, safe_path, published_directory
+from facade_dspy.core.storage import dump, filehash, objecthash, read, safe_path, published_directory
 
 
 
@@ -42,7 +42,7 @@ def mirror_file(source, target):
 
 def publish(run, queue, units, identity, status, costs, compare):
     """Stage outputs under the controller's run lock, then advance one pointer."""
-    from .exports import export
+    from facade_dspy.output.export import export
 
     previous = published_directory(run)
     snapshot = run / 'snapshots' / uuid.uuid4().hex

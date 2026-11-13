@@ -1,4 +1,4 @@
-from facade_dspy.exports import verified_contacts, verified_insertions
+from facade_dspy.output.relationship_status import verified_contacts, verified_insertions
 
 
 BOX = [.2, .2, .3, .3]

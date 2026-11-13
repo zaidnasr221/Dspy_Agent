@@ -1,7 +1,7 @@
 """Download once, bind evidence to the PDF hash, and prepare local reference units."""
 from collections import defaultdict
 from pathlib import Path
-from .core.code_refs import code_file
+from facade_dspy.core.code_refs import code_file
 from urllib.parse import urlsplit,urlunsplit
 from urllib.request import Request,urlopen
 import hashlib
@@ -11,7 +11,7 @@ import shutil
 import tempfile
 import traceback
 import pymupdf
-from .storage import dump,read,filehash
+from facade_dspy.core.storage import dump, read, filehash
 
 INDEX_VERSION='native-images-regions-1'
 REFERENCE=re.compile(r'\b(?:geff[fpc]\d+|K\d{7}|[A-Z]{1,4}\d{3,8}|\d{3}[ \u00a0]?\d{3})\b')
@@ -140,7 +140,7 @@ def support_pages(pages, target, articles, limit=2):
 
 def catalogue_support(run, pages, targets):
     """Search the whole catalogue. OCR is a retrieval aid; a crop remains the visual evidence."""
-    from .references import PAGE, RELATIVE
+    from facade_dspy.document.references import PAGE, RELATIVE
 
     cache = run/'search_ocr_v1'
     rows = []

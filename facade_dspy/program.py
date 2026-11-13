@@ -1,6 +1,6 @@
 """Bounded DSPy agent: deterministic checks control the selected visual backend."""
 from pathlib import Path
-from .core.code_refs import PROJECT_ROOT,code_file
+from facade_dspy.core.code_refs import PROJECT_ROOT, code_file
 import json
 import re
 import shutil
@@ -9,23 +9,23 @@ from contextlib import redirect_stdout,redirect_stderr
 from datetime import datetime,timezone
 import dspy
 from dotenv import load_dotenv
-from .storage import dump,read,filehash,objecthash,safe_path
-from .queue import WorkQueue
-from .source import acquire,index,make_units,split_unit,prepare_images,catalogue_support
-from .schema import Identity,PageResult,VisualResult,VisualReview,RelationCheck,validate
-from .normalize import normalize
-from . import rules
-from .budget import Budget,BudgetStopped
-from .tool_protocol import AuthenticationFailure,IncompleteRead,InsufficientCredits,RateLimitFailure
-from .openai_retry_guard import BILLING
-from .model import resolve_model
-from .backend_factory import make_backend_factory
-from .storage import result_path
-from .locking import exclusive_lock
-from .profiling import PipelineProfiler
-from .publication import publish,published_directory
-from .fixing_trace import trace_empty_paths
-from .dspy_steps import execute_typed
+from facade_dspy.core.storage import dump, read, filehash, objecthash, safe_path
+from facade_dspy.queue import WorkQueue
+from facade_dspy.source import acquire, index, make_units, split_unit, prepare_images, catalogue_support
+from facade_dspy.schema import Identity, PageResult, VisualResult, VisualReview, RelationCheck, validate
+from facade_dspy.normalize import normalize
+from facade_dspy import rules
+from facade_dspy.budget import Budget, BudgetStopped
+from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, RateLimitFailure
+from facade_dspy.openai_retry_guard import BILLING
+from facade_dspy.model import resolve_model
+from facade_dspy.backend_factory import make_backend_factory
+from facade_dspy.core.storage import result_path
+from facade_dspy.core.locking import exclusive_lock
+from facade_dspy.core.profiling import PipelineProfiler
+from facade_dspy.output.publication import publish, published_directory
+from facade_dspy.fixing_trace import trace_empty_paths
+from facade_dspy.dspy_steps import execute_typed
 
 READING_RULES='''You are reading one region of a facade/curtain-wall system catalogue page.
 Goal: a faithful record of what the page shows: every part, every printed value, and how the parts
@@ -356,14 +356,14 @@ class FacadeExtractionAgent(dspy.Module):
 
     def candidate_relations(self,record):
         """Relationships that pass every static rule; only these are worth a verification call."""
-        from .exports import relationship_status
+        from facade_dspy.output.relationship_status import relationship_status
         value=record['extraction'];nodes={n['id']:n for n in value['nodes']}
         return [(rules.claim_id(i),r) for i,r in enumerate(value['relations']) if relationship_status(r,nodes[r['source']],nodes[r['target']],False,
                 scope=record['unit']['bbox'],nodes=nodes)[0]=='proposed']
 
     def _verify_relations(self,unit_id:str, feedback:dict|None=None)->dict:
         """Ask the reader to confirm each statically valid relationship against the page images."""
-        from .exports import _inside,_no_locator,_overlap
+        from facade_dspy.output.relationship_status import _inside, _no_locator, _overlap
         unit=next(u for u in self.units if u['unit_id']==unit_id);record=read(result_path(self.run,unit))
         input_directory = 'relation_feedback_inputs' if feedback is not None else 'relation_inputs'
         folder = self.run/input_directory/objecthash(unit_id)[:20]
@@ -454,7 +454,7 @@ class FacadeExtractionAgent(dspy.Module):
     def _critical_review_errors(self,unit,jid,review):
         """Review errors still open after relationship verification. An error whose named relationships the
         verifier already rejected is settled (that relationship is excluded) and does not stop the document."""
-        from .exports import unresolved_errors
+        from facade_dspy.output.relationship_status import unresolved_errors
         record=self.queue.committed_json(jid,result_path(self.run,unit))
         if record is None:return [f for f in review['findings'] if f['severity']=='error']
         check=self.run/'verifications'/(objecthash(unit['unit_id'])[:24]+'.json')
@@ -590,7 +590,7 @@ class FacadeExtractionAgent(dspy.Module):
             print('[local_index] completed:',len(pages),'pages',flush=True)
             bundle=existing_bundle(self.reuse,source_sha) if self.reuse else None
             if self.replay and not bundle:raise ValueError('Replay requires a matching saved-results folder')
-            from .importer import import_pages,import_regions,snapshot_plan
+            from facade_dspy.importer import import_pages, import_regions, snapshot_plan
             replay_units=snapshot_plan(bundle[0]) if bundle else None
             if not self.replay and not self.index_only:
                 if self.cap is None:raise ValueError('Supply an explicit cumulative --budget-usd; no historic balance is assumed')

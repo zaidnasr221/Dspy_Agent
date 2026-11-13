@@ -137,7 +137,7 @@ class PageResult(Record):
 
 
 def _drawing_patterns():
-    from . import rules
+    from facade_dspy import rules
     return rules.DRAWING_REFERENCE_PATTERNS
 
 

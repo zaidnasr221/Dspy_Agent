@@ -5,11 +5,11 @@ def make_backend_factory(config,command=None,cli_budget=.15,accept_estimates=Fal
     """Keep the existing (run, budget) factory injection contract."""
     def factory(run,budget):
         if config.backend=='openai':
-            from .openai_api import OpenAIResponses
+            from facade_dspy.openai_api import OpenAIResponses
             return OpenAIResponses(run,budget,config.model)
         if config.backend=='claude-code':
-            from .claude_tool import ClaudeCode
+            from facade_dspy.claude_tool import ClaudeCode
             return ClaudeCode(run,budget,command,config.model,cli_budget,accept_estimates=accept_estimates)
-        from .opencode_tool import OpenCode
+        from facade_dspy.opencode_tool import OpenCode
         return OpenCode(run,budget,command=command,model=config.model,accept_estimates=accept_estimates)
     return factory

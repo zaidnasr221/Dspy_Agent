@@ -1,8 +1,8 @@
 from hashlib import sha256
 from pathlib import Path
-from facade_dspy import checkpoint_compat
+from facade_dspy.core import checkpoint_compat
 from facade_dspy.program import FacadeExtractionAgent
-from facade_dspy.storage import read
+from facade_dspy.core.storage import read
 from test_agent import FakeBackend, pdf_file
 
 
@@ -36,8 +36,8 @@ def test_mock_requires_explicit_source_and_pages(tmp_path):
 
 def test_pre_adapter_checkpoints_resume_without_calls(tmp_path):
     import json
-    from facade_dspy.queue import WorkQueue,digest
-    from facade_dspy.storage import dump
+    from facade_dspy.queue import WorkQueue, digest
+    from facade_dspy.core.storage import dump
     calls=[];pdf=pdf_file(tmp_path/'fixture.pdf',pages=2)
     def run():
         return FacadeExtractionAgent(out=tmp_path/'run',budget_usd=1,backend_factory=lambda *_:FakeBackend(calls))(pdf_url=pdf.as_uri())

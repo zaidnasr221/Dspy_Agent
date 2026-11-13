@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 
 from facade_dspy import rules
-from facade_dspy.exports import relationship_status
+from facade_dspy.output.relationship_status import relationship_status
 from facade_dspy.program import FacadeExtractionAgent
-from facade_dspy.storage import read
+from facade_dspy.core.storage import read
 from test_agent import FakeBackend, pdf_file
 
 ALUPCO = dict(manufacturer_brand='ALUPCO', legal_manufacturer=None, system_id='50 SG',

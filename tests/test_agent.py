@@ -15,13 +15,13 @@ import pytest
 import pymupdf
 import polars as pl
 import dspy
-from facade_dspy.program import FacadeExtractionAgent,existing_bundle
-from facade_dspy.storage import dump,read,filehash
+from facade_dspy.program import FacadeExtractionAgent, existing_bundle
+from facade_dspy.core.storage import dump, read, filehash
 from facade_dspy.queue import WorkQueue
 from facade_dspy.schema import validate
 from facade_dspy.source import acquire
-from facade_dspy.budget import Budget,BudgetStopped
-from facade_dspy.claude_tool import ClaudeCode,IncompleteRead,ToolFailure,decode_events
+from facade_dspy.budget import Budget, BudgetStopped
+from facade_dspy.claude_tool import ClaudeCode, IncompleteRead, ToolFailure, decode_events
 from facade_dspy.cli import zip_results
 
 
@@ -153,7 +153,7 @@ def test_failed_local_stage_keeps_profile_and_original_exception(tmp_path,monkey
 
 def test_profile_report_failure_does_not_fail_pipeline(tmp_path,monkeypatch):
     """A disk/renderer failure must not turn successful indexing into a pipeline error."""
-    from facade_dspy.profiling import PipelineProfiler
+    from facade_dspy.core.profiling import PipelineProfiler
     pdf=pdf_file(tmp_path/'fixture.pdf',pages=1)
     def fail_report(*args):raise OSError('profiling fixture report write failure')
     monkeypatch.setattr(PipelineProfiler,'_write_report',fail_report)

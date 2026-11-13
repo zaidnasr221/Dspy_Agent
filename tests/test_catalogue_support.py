@@ -10,7 +10,7 @@ def test_support_search_matches_printed_article_tokens_and_keeps_original_pages(
 
 
 def test_scoped_variant_uses_the_occurrence_that_prints_the_size():
-    from facade_dspy import articles
+    from facade_dspy.catalogue import articles
     base = {'profile_id': '235918', 'record_id': 'base', 'occurrences': [
         {'label': 'Polyamide nose adaptor', 'callout': '235918 (14.5mm Isolator)', 'provenance': {'pdf_page': 51}},
         {'label': '235918', 'provenance': {'pdf_page': 52}},
@@ -26,7 +26,7 @@ def test_scoped_variant_uses_the_occurrence_that_prints_the_size():
 
 def test_target_page_reads_support_image_and_records_original_scope(tmp_path, monkeypatch):
     from facade_dspy.program import FacadeExtractionAgent
-    from facade_dspy.storage import read
+    from facade_dspy.core.storage import read
     from test_agent import pdf_file
     from test_relationship_pipeline import PipelineBackend
 
@@ -50,7 +50,7 @@ def test_target_page_reads_support_image_and_records_original_scope(tmp_path, mo
 
 
 def test_repeated_base_id_table_rows_keep_the_target_variant_size():
-    from facade_dspy import articles
+    from facade_dspy.catalogue import articles
     def row(size, y):
         return dict(provenance={'pdf_page': 62, 'bbox': [0.1, y, 0.9, y + .02]},
                     fields=[{'header': 'Shape annotation', 'value': f'{size}mm', 'unit': None}])
@@ -67,7 +67,7 @@ def test_repeated_base_id_table_rows_keep_the_target_variant_size():
 
 
 def test_conventional_glazing_heading_needs_verified_fixing_and_visible_glass():
-    from facade_dspy.assembly import conventional_glazing
+    from facade_dspy.catalogue.assembly import conventional_glazing
     detail = dict(system_type='CC', provenance={'pdf_page': 51})
     nodes = [{'id': 'glass', 'kind': 'glass'}]
     fix = dict(graph_eligible=True, relation='fixed', fastener_assigned={'type': 'screw'},
@@ -81,6 +81,6 @@ def test_conventional_glazing_heading_needs_verified_fixing_and_visible_glass():
 
 
 def test_number_header_identifies_article_only_in_parts_table():
-    from facade_dspy.articles import article_column
+    from facade_dspy.catalogue.articles import article_column
     assert article_column('Number', ['Shape annotation', 'Description', 'Number', 'Material'])
     assert not article_column('Number', ['Number', 'Drawing', 'Scale'])

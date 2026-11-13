@@ -1,4 +1,4 @@
-from facade_dspy.index_host_check import build_article_index, questions_for_page
+from facade_dspy.whole_page.host_check import build_article_index, questions_for_page
 
 
 def page(number, articles, edge=None):

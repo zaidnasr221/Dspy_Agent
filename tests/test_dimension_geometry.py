@@ -1,4 +1,4 @@
-from facade_dspy.dimension_geometry import dimension_bars, profile_owners
+from facade_dspy.document.dimension_geometry import dimension_bars, profile_owners
 
 
 def test_dimension_bar_rejoins_around_printed_value():

@@ -1,10 +1,10 @@
 """Fixed v2 deliverable contract, including the reviewer projection."""
 from pathlib import Path
 
-from facade_dspy import deliverables
+from facade_dspy.catalogue import deliverables
 from facade_dspy.program import FacadeExtractionAgent
 from facade_dspy.schema import CatalogueArticle, CatalogueAssembly
-from facade_dspy.storage import read
+from facade_dspy.core.storage import read
 from test_agent import FakeBackend, pdf_file
 
 

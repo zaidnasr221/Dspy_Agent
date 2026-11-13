@@ -7,10 +7,10 @@ import pymupdf
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
-from . import rules
-from .budget import Budget
-from .publication import published_directory
-from .storage import dump, objecthash, read
+from facade_dspy import rules
+from facade_dspy.budget import Budget
+from facade_dspy.output.publication import published_directory
+from facade_dspy.core.storage import dump, objecthash, read
 
 
 class Trace(BaseModel):
@@ -93,10 +93,10 @@ def trace_empty_paths(value, pdf_path, output, backend, heartbeat):
 
 
 def main():
-    from .openai_api import OpenAIResponses
-    from .storage import result_path
-    from .exports import export_with_context
-    from .schema import validate
+    from facade_dspy.openai_api import OpenAIResponses
+    from facade_dspy.core.storage import result_path
+    from facade_dspy.output.export import export_with_context
+    from facade_dspy.schema import validate
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run', type=Path)

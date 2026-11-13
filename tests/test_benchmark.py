@@ -20,7 +20,7 @@ def inputs():
 
 
 def test_benchmark_scores_each_metric_independently_of_model_local_ids():
-    from facade_dspy.benchmark import evaluate
+    from facade_dspy.evaluation.benchmark import evaluate
     truth, prediction = inputs()
     value = prediction['extraction']
     value['nodes'][0]['id'] = 'other-local-id'
@@ -43,7 +43,7 @@ def test_benchmark_scores_each_metric_independently_of_model_local_ids():
 
 
 def test_benchmark_reports_missing_regions_and_rejects_ambiguous_predictions():
-    from facade_dspy.benchmark import evaluate
+    from facade_dspy.evaluation.benchmark import evaluate
     truth, prediction = inputs()
     prediction['unit']['bbox'] = [0, .5, 1, 1]
     report = evaluate(truth, [prediction])
@@ -55,7 +55,7 @@ def test_benchmark_reports_missing_regions_and_rejects_ambiguous_predictions():
 
 
 def test_benchmark_distinguishes_matching_articles_in_different_details():
-    from facade_dspy.benchmark import evaluate
+    from facade_dspy.evaluation.benchmark import evaluate
     truth, prediction = inputs()
     expected = truth['cases'][0]['expected']
     for value in (expected, prediction['extraction']):
@@ -74,7 +74,7 @@ def test_benchmark_cli_reads_saved_json_without_extraction(tmp_path):
     predictions = tmp_path / 'proposals.json'
     labels.write_text(json.dumps(truth), encoding='utf-8')
     predictions.write_text(json.dumps([prediction]), encoding='utf-8')
-    result = subprocess.run([sys.executable, '-B', '-m', 'facade_dspy.benchmark',
+    result = subprocess.run([sys.executable, '-B', '-m', 'facade_dspy.evaluation.benchmark',
         '--ground-truth', str(labels), '--predictions', str(predictions)],
         capture_output=True, text=True, encoding='utf-8', timeout=45)
     assert result.returncode == 0, result.stderr

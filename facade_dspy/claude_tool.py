@@ -1,6 +1,6 @@
 """A read-only Claude Code subprocess tool; never calls another model provider."""
 from pathlib import Path
-from .core.code_refs import PROJECT_ROOT
+from facade_dspy.core.code_refs import PROJECT_ROOT
 import json
 import os
 import re
@@ -8,9 +8,9 @@ import shutil
 import subprocess
 import time
 import uuid
-from .storage import dump,read,filehash,objecthash
-from .model import DEFAULT_MODELS
-from .tool_protocol import ToolFailure,IncompleteRead,redact,required_read_files
+from facade_dspy.core.storage import dump, read, filehash, objecthash
+from facade_dspy.model import DEFAULT_MODELS
+from facade_dspy.core.tool_protocol import ToolFailure, IncompleteRead, redact, required_read_files
 
 
 def decode_events(text,folder=None):
@@ -69,7 +69,7 @@ class ClaudeCode:
             saved=read(cache)
             if saved.get('request_hash')!=request_hash or saved.get('output_sha256')!=objecthash(saved.get('output')):
                 raise ToolFailure('Cached structured output changed; no new generation was started')
-            from .storage import safe_path
+            from facade_dspy.core.storage import safe_path
             original=safe_path(self.run,saved['raw_response'])
             if not original.exists() or filehash(original)!=saved.get('raw_sha256'):raise ToolFailure('Cached raw evidence changed; no new generation was started')
             return {**saved,'cache_hit':True}

@@ -55,7 +55,7 @@ accepted only when the number is printed in a quote located on the page.
 **Whole-page reader (alternative entry point)**
 
 ```powershell
-.\.venv\Scripts\python.exe -m facade_dspy.index_dspy_pilot "data/<catalogue>.pdf" `
+.\.venv\Scripts\python.exe -m facade_dspy.whole_page.reader "data/<catalogue>.pdf" `
     --pages 51 62 --out runs/<name>_page --budget-usd 3 --reasoning-effort low
 ```
 

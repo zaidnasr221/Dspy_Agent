@@ -5,10 +5,10 @@ import json
 import re
 from pathlib import Path
 
-from .publication import published_directory
-from . import rules
-from .schema import validate
-from .storage import read, intermediate
+from facade_dspy.output.publication import published_directory
+from facade_dspy import rules
+from facade_dspy.schema import validate
+from facade_dspy.core.storage import read, intermediate
 
 
 METRICS = ('article_ids', 'components', 'dimensions', 'units', 'table_structure', 'table_cells', 'relationships',

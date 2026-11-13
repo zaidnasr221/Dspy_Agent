@@ -1,6 +1,6 @@
 """Read-only OpenCode/OpenAI adapter, independent of the Claude Code transport."""
 from pathlib import Path
-from .core.code_refs import PROJECT_ROOT
+from facade_dspy.core.code_refs import PROJECT_ROOT
 import json
 import math
 import os
@@ -9,10 +9,10 @@ import shutil
 import subprocess
 import time
 from jsonschema import Draft202012Validator,ValidationError
-from .model import DEFAULT_MODELS,resolve_model
-from .storage import dump,read,filehash,objecthash,safe_path
-from .tool_protocol import AuthenticationFailure,IncompleteRead,InsufficientCredits,RateLimitFailure,ToolFailure,redact,required_read_files
-from .openai_retry_guard import BILLING,RATE_LIMIT,openai_retry_guard
+from facade_dspy.model import DEFAULT_MODELS, resolve_model
+from facade_dspy.core.storage import dump, read, filehash, objecthash, safe_path
+from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, RateLimitFailure, ToolFailure, redact, required_read_files
+from facade_dspy.openai_retry_guard import BILLING, RATE_LIMIT, openai_retry_guard
 
 
 AUTH_ERROR = re.compile(

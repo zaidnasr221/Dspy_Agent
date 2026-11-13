@@ -1,8 +1,8 @@
 """Cumulative scheduling reservations; CLI-reported costs are estimates."""
 import math
 import uuid
-from .locking import exclusive_lock
-from .storage import dump,read
+from facade_dspy.core.locking import exclusive_lock
+from facade_dspy.core.storage import dump, read
 
 
 class BudgetStopped(RuntimeError):pass

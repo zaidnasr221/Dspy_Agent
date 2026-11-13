@@ -7,12 +7,14 @@ from typing import get_args
 
 import pytest
 
-from facade_dspy import articles, references, rules
+from facade_dspy.catalogue import articles
+from facade_dspy.document import references
+from facade_dspy import rules
 from facade_dspy.contract_files import CONTRACTS, render
-from facade_dspy.metric import score, score_detail
+from facade_dspy.evaluation.metric import score, score_detail
 from facade_dspy.program import FacadeExtractionAgent, READING_RULES
 from facade_dspy.schema import ProfileRole, validate_output
-from facade_dspy.storage import read
+from facade_dspy.core.storage import read
 from test_agent import FakeBackend, pdf_file
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -281,7 +283,7 @@ def test_prompts_carry_the_output_contract():
 
 
 def test_fixed_to_with_fastener_is_one_fixing_relationship():
-    from facade_dspy.exports import relationship_status
+    from facade_dspy.output.relationship_status import relationship_status
     nodes = dict(p=dict(kind='part', label='Pressure plate'), t=dict(kind='part', label='Transom'))
     rel = dict(source='p', predicate='fixed_to', target='t', basis='drawing_reading', evidence='screw drawn',
                bbox=[.1, .1, .2, .2], fastener_id='p')
@@ -419,7 +421,7 @@ def test_deliverables_reject_spacing_on_bars_and_fastener_on_non_fixed():
 
 
 def test_tools_read_old_and_new_result_layouts(tmp_path):
-    from facade_dspy.storage import dump, intermediate
+    from facade_dspy.core.storage import dump, intermediate
     old, new = tmp_path / 'old', tmp_path / 'new'
     dump(old / 'data/detail_outputs.json', [])
     dump(new / 'data/internal/detail_outputs.json', [])

@@ -8,8 +8,8 @@ import sys
 import pytest
 from facade_dspy.program import FacadeExtractionAgent
 from facade_dspy.budget import Budget
-from facade_dspy.claude_tool import ToolFailure,IncompleteRead
-from facade_dspy.storage import read,dump
+from facade_dspy.claude_tool import ToolFailure, IncompleteRead
+from facade_dspy.core.storage import read, dump
 from test_agent import pdf_file,page_result
 
 
@@ -251,7 +251,7 @@ def test_opencode_429_classification_and_reservations(tmp_path,mode,kind,held):
     ('billing_review','selected_source_verification'),
 ])
 def test_billing_stops_run_and_next_invocation_resumes(tmp_path,mode,stage):
-    from facade_dspy.tool_protocol import InsufficientCredits
+    from facade_dspy.core.tool_protocol import InsufficientCredits
     pdf=pdf_file(tmp_path/'fixture.pdf',pages=1)
     options=dict(out=tmp_path/'runs',budget_usd=1,accept_cli_estimates=True)
     first=FacadeExtractionAgent(**options,command=fake_cli(tmp_path,mode=mode))

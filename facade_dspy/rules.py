@@ -10,7 +10,7 @@ import re
 from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
-from .core.code_refs import PACKAGE_ROOT
+from facade_dspy.core.code_refs import PACKAGE_ROOT
 
 KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 

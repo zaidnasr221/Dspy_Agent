@@ -2,11 +2,11 @@
 from contextlib import contextmanager
 from datetime import datetime,timezone
 from pathlib import Path
-from .core.code_refs import PACKAGE_ROOT,code_ref,code_path,code_file
+from facade_dspy.core.code_refs import PACKAGE_ROOT, code_ref, code_path, code_file
 import hashlib,json,sqlite3,time,traceback,uuid
 import polars as pl
-from .storage import dump
-from .checkpoint_compat import compatible_code
+from facade_dspy.core.storage import dump
+from facade_dspy.core.checkpoint_compat import compatible_code
 QUEUE_VERSION='2.0-portable'
 WORKER_VERSION='dspy-claude-code-1'
 def stamp():return datetime.now(timezone.utc).isoformat()
@@ -46,7 +46,7 @@ class WorkQueue:
     def path(self,ref):
         kind,relative=ref.split(':',1)
         if kind not in ['run','code']:raise ValueError('Historical absolute checkpoint path; import evidence into a new run instead')
-        from .storage import safe_path
+        from facade_dspy.core.storage import safe_path
         return safe_path(self.workspace,relative) if kind=='run' else code_path(ref)
 
     def snapshot(self):

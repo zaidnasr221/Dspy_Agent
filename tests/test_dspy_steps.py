@@ -101,7 +101,7 @@ def test_command_runs_on_a_saved_run_and_writes_the_deliverables(tmp_path, monke
     import sys
     from facade_dspy import openai_api
     from facade_dspy.program import FacadeExtractionAgent
-    from facade_dspy.storage import read
+    from facade_dspy.core.storage import read
     from test_agent import pdf_file
     from test_relationship_pipeline import PipelineBackend
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)

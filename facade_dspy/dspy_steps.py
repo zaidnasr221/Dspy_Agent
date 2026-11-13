@@ -23,9 +23,10 @@ from typing import Literal
 import dspy
 from pydantic import BaseModel, Field
 
-from . import deliverables, rules
-from .schema import validate_output
-from .storage import dump, read, intermediate
+from facade_dspy.catalogue import deliverables
+from facade_dspy import rules
+from facade_dspy.schema import validate_output
+from facade_dspy.core.storage import dump, read, intermediate
 
 RELATIONS = ('clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other')
 VIEWS = ('profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table')
@@ -217,7 +218,7 @@ def _evidence(page, text, located):
 
 
 def proposal_boxes(record):
-    from .exports import canonical_id
+    from facade_dspy.output.relationship_status import canonical_id
     docid = 'pdf:' + record['metadata']['source_sha256']
     return {canonical_id('detail', docid, record['unit']['unit_id'], detail['id']): detail['bbox']
             for detail in record['extraction']['details']}
@@ -308,9 +309,9 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
 def main():
     from dotenv import load_dotenv
 
-    from .budget import Budget
-    from .openai_api import OpenAIResponses
-    from .publication import published_directory
+    from facade_dspy.budget import Budget
+    from facade_dspy.openai_api import OpenAIResponses
+    from facade_dspy.output.publication import published_directory
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('run', type=Path)

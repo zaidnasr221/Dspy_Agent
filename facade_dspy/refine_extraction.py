@@ -7,19 +7,20 @@ import dspy
 from dotenv import load_dotenv
 from pydantic import BaseModel
 
-from . import rules
-from .budget import Budget
-from .compare_batch import difference, page_records
-from .evidence_feedback import EvidenceResponse, VerifyDrawingEvidence, normalize_checks
-from .exports import export, relationship_status
-from .openai_api import OpenAIResponses
-from .program import READING_RULES
-from .storage import result_path
-from .exports import export_with_context
-from .publication import published_directory
-from .schema import Identity, Measurement, Relation, validate
-from .source import prepare_images
-from .storage import dump, read, intermediate
+from facade_dspy import rules
+from facade_dspy.budget import Budget
+from facade_dspy.evaluation.compare_batch import difference, page_records
+from facade_dspy.evidence_feedback import EvidenceResponse, VerifyDrawingEvidence, normalize_checks
+from facade_dspy.output.export import export
+from facade_dspy.output.relationship_status import relationship_status
+from facade_dspy.openai_api import OpenAIResponses
+from facade_dspy.program import READING_RULES
+from facade_dspy.core.storage import result_path
+from facade_dspy.output.export import export_with_context
+from facade_dspy.output.publication import published_directory
+from facade_dspy.schema import Identity, Measurement, Relation, validate
+from facade_dspy.source import prepare_images
+from facade_dspy.core.storage import dump, read, intermediate
 
 
 class RelationEdit(BaseModel):

@@ -8,11 +8,11 @@ import dspy
 from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
-from .budget import Budget, BudgetStopped
-from .compare_batch import difference, page_records
-from .openai_api import OpenAIResponses
-from .publication import published_directory
-from .storage import dump, objecthash, read, intermediate
+from facade_dspy.budget import Budget, BudgetStopped
+from facade_dspy.evaluation.compare_batch import difference, page_records
+from facade_dspy.openai_api import OpenAIResponses
+from facade_dspy.output.publication import published_directory
+from facade_dspy.core.storage import dump, objecthash, read, intermediate
 
 State = Literal['visible', 'missing', 'contradicted']
 CHECKS = {
