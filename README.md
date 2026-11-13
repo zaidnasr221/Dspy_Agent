@@ -45,7 +45,7 @@ saved checkpoints without paying again for completed work.
 **Fill missing fields with DSPy (after a main run)**
 
 ```powershell
-.\.venv\Scripts\python.exe -m facade_dspy.dspy_steps runs/<name>/<run-id> `
+.\.venv\Scripts\python.exe -m facade_dspy.extraction.dspy_steps runs/<name>/<run-id> `
     --out runs/<name>_dspy --budget-usd 1 --max-calls 50
 ```
 
@@ -97,7 +97,7 @@ are in `schemas/`:
 | `article_db.schema.json`, `assembly_db.schema.json` | the two deliverables |
 | `review.schema.json` | reviewer view |
 
-`python -m facade_dspy.contract_files` regenerates them from the Pydantic models in
+`python -m facade_dspy.contracts.contract_files` regenerates them from the Pydantic models in
 `facade_dspy/schema.py`; a test fails if they drift.
 
 ## Rules worth knowing

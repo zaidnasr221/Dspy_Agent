@@ -4,7 +4,7 @@ from pathlib import Path
 import dotenv
 import dotenv.main
 import pytest
-from facade_dspy import program
+from facade_dspy.pipeline import agent as program
 
 
 def test_real_dotenv_is_blocked_through_all_loaders(monkeypatch):

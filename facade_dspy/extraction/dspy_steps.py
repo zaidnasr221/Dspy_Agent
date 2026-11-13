@@ -12,7 +12,7 @@ A step's answer is accepted only when its reward is 1 (every value printed in th
 vocabulary respected, required clarification present). Accepted answers are marked
 evidence_status 'visual' with the step name in inference_reason; rejected ones change nothing.
 
-    python -m facade_dspy.dspy_steps <run-or-snapshot> --out <new folder> --budget-usd 1
+    python -m facade_dspy.extraction.dspy_steps <run-or-snapshot> --out <new folder> --budget-usd 1
 """
 import argparse
 import re
@@ -24,8 +24,8 @@ import dspy
 from pydantic import BaseModel, Field
 
 from facade_dspy.catalogue import deliverables
-from facade_dspy import rules
-from facade_dspy.schema import validate_output
+from facade_dspy.knowledge import rules
+from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import dump, read, intermediate
 
 RELATIONS = ('clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other')
@@ -309,8 +309,8 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
 def main():
     from dotenv import load_dotenv
 
-    from facade_dspy.budget import Budget
-    from facade_dspy.openai_api import OpenAIResponses
+    from facade_dspy.backends.budget import Budget
+    from facade_dspy.backends.openai_api import OpenAIResponses
     from facade_dspy.output.publication import published_directory
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

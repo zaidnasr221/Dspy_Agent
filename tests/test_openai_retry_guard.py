@@ -3,7 +3,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from facade_dspy import openai_retry_guard as guard
+from facade_dspy.backends import openai_retry_guard as guard
 
 
 @pytest.mark.parametrize('status,content_type,body,billing', [

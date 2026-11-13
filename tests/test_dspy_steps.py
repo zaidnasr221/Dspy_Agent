@@ -2,8 +2,8 @@
 from copy import deepcopy
 from pathlib import Path
 
-from facade_dspy import dspy_steps
-from facade_dspy.schema import validate_output
+from facade_dspy.extraction import dspy_steps
+from facade_dspy.contracts.schema import validate_output
 
 BOX = [.1, .1, .2, .2]
 
@@ -99,8 +99,8 @@ def test_rewards_are_deterministic():
 
 def test_command_runs_on_a_saved_run_and_writes_the_deliverables(tmp_path, monkeypatch):
     import sys
-    from facade_dspy import openai_api
-    from facade_dspy.program import FacadeExtractionAgent
+    from facade_dspy.backends import openai_api
+    from facade_dspy.pipeline.agent import FacadeExtractionAgent
     from facade_dspy.core.storage import read
     from test_agent import pdf_file
     from test_relationship_pipeline import PipelineBackend

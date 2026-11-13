@@ -8,7 +8,7 @@ SOURCE = '4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff'
 
 
 def test_export_only_knowledge_preserves_existing_run_without_model_calls(tmp_path):
-    from facade_dspy.program import FacadeExtractionAgent
+    from facade_dspy.pipeline.agent import FacadeExtractionAgent
     from test_agent import FakeBackend, pdf_file
     source = pdf_file(tmp_path / 'source.pdf', pages=2)
     calls = []

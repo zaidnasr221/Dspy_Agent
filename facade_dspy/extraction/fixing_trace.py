@@ -7,8 +7,8 @@ import pymupdf
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
-from facade_dspy import rules
-from facade_dspy.budget import Budget
+from facade_dspy.knowledge import rules
+from facade_dspy.backends.budget import Budget
 from facade_dspy.output.publication import published_directory
 from facade_dspy.core.storage import dump, objecthash, read
 
@@ -93,10 +93,10 @@ def trace_empty_paths(value, pdf_path, output, backend, heartbeat):
 
 
 def main():
-    from facade_dspy.openai_api import OpenAIResponses
+    from facade_dspy.backends.openai_api import OpenAIResponses
     from facade_dspy.core.storage import result_path
     from facade_dspy.output.export import export_with_context
-    from facade_dspy.schema import validate
+    from facade_dspy.contracts.schema import validate
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run', type=Path)

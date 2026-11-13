@@ -1,5 +1,5 @@
 from facade_dspy.output.relationship_status import occurrence_keys
-from facade_dspy.source import band_split
+from facade_dspy.document.source import band_split
 
 
 def test_record_keys_do_not_depend_on_list_order():

@@ -8,7 +8,7 @@ import shutil
 import sys
 import traceback
 import uuid
-from facade_dspy.model import add_model_arguments
+from facade_dspy.backends.model import add_model_arguments
 
 
 def main():
@@ -29,7 +29,7 @@ def main():
     with (test/'console.log').open('w',encoding='utf-8',buffering=1) as log,redirect_stdout(log),redirect_stderr(log):
         try:
             import pymupdf
-            from facade_dspy.program import FacadeExtractionAgent
+            from facade_dspy.pipeline.agent import FacadeExtractionAgent
             from facade_dspy.cli import zip_results
             source=args.pdf.resolve();subset=test/'selected_page.pdf'
             with pymupdf.open(source) as original:

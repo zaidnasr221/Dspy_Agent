@@ -8,7 +8,7 @@ def normalize(parsed):
     notes=[]
     extras=[]
     # Optional schema fields are kept as returned; derived from schema.py so the two never drift.
-    from facade_dspy.schema import Detail, Measurement, Node, Relation
+    from facade_dspy.contracts.schema import Detail, Measurement, Node, Relation
     optional={kind:{name for name,field in model.model_fields.items() if not field.is_required()}
               for kind,model in (('detail',Detail),('node',Node),('relation',Relation),('measurement',Measurement))}
     shapes={

@@ -1,6 +1,6 @@
 import re
 from collections import Counter, defaultdict
-from facade_dspy import rules
+from facade_dspy.knowledge import rules
 from facade_dspy.core.storage import objecthash
 
 

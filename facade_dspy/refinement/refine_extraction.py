@@ -7,19 +7,19 @@ import dspy
 from dotenv import load_dotenv
 from pydantic import BaseModel
 
-from facade_dspy import rules
-from facade_dspy.budget import Budget
+from facade_dspy.knowledge import rules
+from facade_dspy.backends.budget import Budget
 from facade_dspy.evaluation.compare_batch import difference, page_records
-from facade_dspy.evidence_feedback import EvidenceResponse, VerifyDrawingEvidence, normalize_checks
+from facade_dspy.refinement.evidence_feedback import EvidenceResponse, VerifyDrawingEvidence, normalize_checks
 from facade_dspy.output.export import export
 from facade_dspy.output.relationship_status import relationship_status
-from facade_dspy.openai_api import OpenAIResponses
-from facade_dspy.program import READING_RULES
+from facade_dspy.backends.openai_api import OpenAIResponses
+from facade_dspy.pipeline.agent import READING_RULES
 from facade_dspy.core.storage import result_path
 from facade_dspy.output.export import export_with_context
 from facade_dspy.output.publication import published_directory
-from facade_dspy.schema import Identity, Measurement, Relation, validate
-from facade_dspy.source import prepare_images
+from facade_dspy.contracts.schema import Identity, Measurement, Relation, validate
+from facade_dspy.document.source import prepare_images
 from facade_dspy.core.storage import dump, read, intermediate
 
 

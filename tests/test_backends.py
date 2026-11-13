@@ -6,9 +6,9 @@ import socket
 import subprocess
 import sys
 import pytest
-from facade_dspy.program import FacadeExtractionAgent
-from facade_dspy.budget import Budget
-from facade_dspy.claude_tool import ToolFailure, IncompleteRead
+from facade_dspy.pipeline.agent import FacadeExtractionAgent
+from facade_dspy.backends.budget import Budget
+from facade_dspy.backends.claude_tool import ToolFailure, IncompleteRead
 from facade_dspy.core.storage import read, dump
 from test_agent import pdf_file,page_result
 
@@ -98,7 +98,7 @@ else:print(json.dumps({'type':'result','is_error':False,'structured_output':outp
 
 
 def test_central_selection_and_environment_precedence(monkeypatch):
-    from facade_dspy.model import resolve_model
+    from facade_dspy.backends.model import resolve_model
     assert resolve_model().backend=='opencode'
     assert resolve_model().model=='openai/gpt-6.1-sol'
     monkeypatch.setenv('FACADE_BACKEND','opencode')
@@ -113,7 +113,7 @@ def test_central_selection_and_environment_precedence(monkeypatch):
 
 
 def test_project_dotenv_selects_opencode_without_constructing_live_backend(tmp_path,monkeypatch):
-    import facade_dspy.program as program
+    import facade_dspy.pipeline.agent as program
     project=tmp_path/'project';(project/'facade_dspy').mkdir(parents=True)
     (project/'.env').write_text('OPENAI_API_KEY=offline-openai-fixture-not-a-real-key\n',encoding='utf-8')
     monkeypatch.setattr(program,'PROJECT_ROOT',project)
@@ -127,7 +127,7 @@ def test_project_dotenv_selects_opencode_without_constructing_live_backend(tmp_p
 
 
 def test_opencode_missing_inputs_do_not_reserve_cost(tmp_path):
-    from facade_dspy.opencode_tool import OpenCode
+    from facade_dspy.backends.opencode_tool import OpenCode
     budget=Budget(tmp_path,1,.5)
     folder=tmp_path/'inputs';folder.mkdir();(folder/'source.png').write_bytes(b'fixture')
     adapter=OpenCode(tmp_path,budget,command=fake_cli(tmp_path),accept_estimates=True)
@@ -138,7 +138,7 @@ def test_opencode_missing_inputs_do_not_reserve_cost(tmp_path):
 
 @pytest.mark.parametrize('value', [None, '  ', 'contains whitespace'])
 def test_opencode_missing_key_fails_before_starting_cli(tmp_path,monkeypatch,value):
-    from facade_dspy.opencode_tool import OpenCode
+    from facade_dspy.backends.opencode_tool import OpenCode
     if value is None:
         monkeypatch.delenv('OPENAI_API_KEY')
     else:
@@ -185,7 +185,7 @@ def test_switch_backends_preserves_shared_pipeline_and_outputs(tmp_path,backend,
 
 @pytest.mark.parametrize('mode',['ok','duplicate_finish','missing_read','wrong_path','missing_finish','unfinished_tail','bad_schema','malformed','length','error','stderr_error','zero_cost'])
 def test_opencode_protocol_cache_failures_and_costs(tmp_path,mode):
-    from facade_dspy.opencode_tool import OpenCode
+    from facade_dspy.backends.opencode_tool import OpenCode
     folder=tmp_path/'inputs';folder.mkdir()
     for name in ['source.png','focus.png']:(folder/name).write_bytes(b'offline image fixture')
     budget=Budget(tmp_path,1,.5)
@@ -231,7 +231,7 @@ def test_opencode_auth_failure_during_review_reaches_the_caller(tmp_path):
     ('billing_partial','InsufficientCredits',.5),
 ])
 def test_opencode_429_classification_and_reservations(tmp_path,mode,kind,held):
-    from facade_dspy.opencode_tool import OpenCode
+    from facade_dspy.backends.opencode_tool import OpenCode
     folder=tmp_path/'inputs';folder.mkdir()
     for name in ('source.png','focus.png'):(folder/name).write_bytes(b'image')
     budget=Budget(tmp_path,1,.5)

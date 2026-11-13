@@ -15,13 +15,13 @@ import pytest
 import pymupdf
 import polars as pl
 import dspy
-from facade_dspy.program import FacadeExtractionAgent, existing_bundle
+from facade_dspy.pipeline.agent import FacadeExtractionAgent, existing_bundle
 from facade_dspy.core.storage import dump, read, filehash
-from facade_dspy.queue import WorkQueue
-from facade_dspy.schema import validate
-from facade_dspy.source import acquire
-from facade_dspy.budget import Budget, BudgetStopped
-from facade_dspy.claude_tool import ClaudeCode, IncompleteRead, ToolFailure, decode_events
+from facade_dspy.core.queue import WorkQueue
+from facade_dspy.contracts.schema import validate
+from facade_dspy.document.source import acquire
+from facade_dspy.backends.budget import Budget, BudgetStopped
+from facade_dspy.backends.claude_tool import ClaudeCode, IncompleteRead, ToolFailure, decode_events
 from facade_dspy.cli import zip_results
 
 
@@ -136,7 +136,7 @@ def test_profiling_reports_stages_without_changing_extraction_outputs(tmp_path):
 
 def test_failed_local_stage_keeps_profile_and_original_exception(tmp_path,monkeypatch):
     """A failed indexing attempt must still leave timing/error evidence."""
-    import facade_dspy.program as program
+    import facade_dspy.pipeline.agent as program
     pdf=pdf_file(tmp_path/'fixture.pdf')
     def fail_index(*args):raise RuntimeError('profiling fixture indexing failure')
     monkeypatch.setattr(program,'index',fail_index)
@@ -165,7 +165,7 @@ def test_profile_report_failure_does_not_fail_pipeline(tmp_path,monkeypatch):
 
 
 def test_project_dotenv_loads_without_overriding_environment(tmp_path,monkeypatch):
-    import facade_dspy.program as program
+    import facade_dspy.pipeline.agent as program
     project=tmp_path/'project';project.mkdir()
     (project/'.env').write_text('ANTHROPIC_API_KEY=offline-fixture-value\n',encoding='utf-8')
     monkeypatch.setattr(program,'PROJECT_ROOT',project)
@@ -382,7 +382,7 @@ def test_windows_powershell_stop_does_not_abort_on_layout_notice(tmp_path):
 
 
 def test_local_failure_has_traceback_and_stage_log(tmp_path,monkeypatch,capsys):
-    import facade_dspy.program as program
+    import facade_dspy.pipeline.agent as program
     pdf=pdf_file(tmp_path/'fixture.pdf',pages=1)
     def broken_index(run,queue):
         print('Third-party diagnostic',file=sys.stderr)

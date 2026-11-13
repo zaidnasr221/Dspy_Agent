@@ -3,8 +3,8 @@ from copy import deepcopy
 
 import pytest
 
-from facade_dspy import rules
-from facade_dspy.schema import PageResult, validate, validate_output
+from facade_dspy.knowledge import rules
+from facade_dspy.contracts.schema import PageResult, validate, validate_output
 
 BOX = [.1, .1, .2, .2]
 SRC = [dict(page=42, kind='detail', bbox=BOX, text='A1')]

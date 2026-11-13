@@ -16,10 +16,10 @@ from collections import Counter
 from pydantic import ValidationError
 
 from facade_dspy.catalogue import articles as article_index
-from facade_dspy import rules
+from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.catalogue_databases import _article_fields
 from facade_dspy.core.storage import objecthash
-from facade_dspy.schema import ArticleRecord, AssemblyRecord, DetailOutput, validate_output
+from facade_dspy.contracts.schema import ArticleRecord, AssemblyRecord, DetailOutput, validate_output
 
 FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity')
 ROLE_BY_PREDICATE = {

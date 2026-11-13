@@ -1,7 +1,7 @@
 from copy import deepcopy
 import pytest
 from facade_dspy.catalogue import deliverables, articles
-from facade_dspy.schema import validate_output, validate_deliverables
+from facade_dspy.contracts.schema import validate_output, validate_deliverables
 from test_output_contract import detail
 
 

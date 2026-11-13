@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from facade_dspy.catalogue.catalogue_databases import _edge_distance
-from facade_dspy.program import FacadeExtractionAgent
+from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
 from test_agent import FakeBackend, pdf_file
 

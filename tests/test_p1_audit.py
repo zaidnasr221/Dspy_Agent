@@ -4,9 +4,9 @@ import hashlib
 import pymupdf
 import pytest
 
-from facade_dspy import rules
-from facade_dspy.program import FacadeExtractionAgent
-from facade_dspy.source import content_box
+from facade_dspy.knowledge import rules
+from facade_dspy.pipeline.agent import FacadeExtractionAgent
+from facade_dspy.document.source import content_box
 from facade_dspy.core.storage import read
 from test_agent import FakeBackend, pdf_file
 
@@ -50,7 +50,7 @@ def test_legacy_verdicts_cannot_confirm_an_ambiguous_claim():
 @pytest.mark.parametrize('name',['budget.py','model.py'])
 def test_checkpoint_accepts_equivalent_line_endings(name):
     from facade_dspy.core.checkpoint_compat import compatible_code
-    code=(Path(__file__).resolve().parents[1]/'facade_dspy'/name).read_bytes().replace(b'\r\n',b'\n')
+    code=(Path(__file__).resolve().parents[1]/'facade_dspy'/'backends'/name).read_bytes().replace(b'\r\n',b'\n')
     lf,crlf=(hashlib.sha256(value).hexdigest() for value in (code,code.replace(b'\n',b'\r\n')))
     assert compatible_code('code:'+name,lf,crlf)
     assert compatible_code('code:'+name,crlf,lf)
@@ -84,9 +84,9 @@ def test_distinct_claims_with_the_same_endpoints_keep_separate_verdicts_on_repla
 
 @pytest.mark.parametrize('backend', ['opencode','claude'])
 def test_review_adapters_require_the_claim_file_before_launch(tmp_path,monkeypatch,backend):
-    from facade_dspy.budget import Budget
-    from facade_dspy.claude_tool import ClaudeCode
-    from facade_dspy.opencode_tool import OpenCode
+    from facade_dspy.backends.budget import Budget
+    from facade_dspy.backends.claude_tool import ClaudeCode
+    from facade_dspy.backends.opencode_tool import OpenCode
     from facade_dspy.core.tool_protocol import ToolFailure
     from test_backends import fake_cli
 

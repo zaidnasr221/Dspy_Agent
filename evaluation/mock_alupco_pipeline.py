@@ -19,9 +19,9 @@ sys.path.insert(0,str(Path('tests').resolve()))
 from test_agent import FakeBackend, page_result
 from facade_dspy.evaluation.benchmark import evaluate
 from facade_dspy.cli import zip_results
-from facade_dspy.program import FacadeExtractionAgent
+from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read, dump, filehash
-from facade_dspy.schema import validate
+from facade_dspy.contracts.schema import validate
 import zipfile,hashlib
 
 # Always cut the explicitly selected source fresh; historical subsets are never reused.

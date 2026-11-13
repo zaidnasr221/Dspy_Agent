@@ -3,10 +3,10 @@ from copy import deepcopy
 import re
 
 from facade_dspy.catalogue import deliverables
-from facade_dspy import rules
+from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.catalogue_databases import _edge_distance
-from facade_dspy.schema import validate_output
+from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import dump
 
 

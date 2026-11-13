@@ -4,7 +4,7 @@ from urllib.error import URLError
 import pytest
 
 from facade_dspy.cli import page_numbers
-from facade_dspy.openai_api import OpenAIResponses
+from facade_dspy.backends.openai_api import OpenAIResponses
 
 
 def test_page_ranges_preserve_requested_order_and_remove_duplicates():
@@ -37,7 +37,7 @@ def test_responses_retries_dns_but_does_not_repeat_ambiguous_generation(monkeypa
             raise URLError(gaierror('DNS lookup failed'))
         return {'status': 'completed'}
 
-    monkeypatch.setattr('facade_dspy.openai_api.sleep', lambda delay: None)
+    monkeypatch.setattr('facade_dspy.backends.openai_api.sleep', lambda delay: None)
     monkeypatch.setattr(backend, '_send', send_after_dns_failure)
     assert backend.request('', {}) == {'status': 'completed'}
     assert len(calls) == 2

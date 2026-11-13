@@ -1,4 +1,5 @@
-from facade_dspy import rules, dspy_steps
+from facade_dspy.knowledge import rules
+from facade_dspy.extraction import dspy_steps
 from pydantic import BaseModel
 
 class Identity(BaseModel):

@@ -1,4 +1,4 @@
-from facade_dspy.source import article_mentions, support_pages
+from facade_dspy.document.source import article_mentions, support_pages
 
 
 def test_support_search_matches_printed_article_tokens_and_keeps_original_pages():
@@ -25,7 +25,7 @@ def test_scoped_variant_uses_the_occurrence_that_prints_the_size():
 
 
 def test_target_page_reads_support_image_and_records_original_scope(tmp_path, monkeypatch):
-    from facade_dspy.program import FacadeExtractionAgent
+    from facade_dspy.pipeline.agent import FacadeExtractionAgent
     from facade_dspy.core.storage import read
     from test_agent import pdf_file
     from test_relationship_pipeline import PipelineBackend
@@ -37,7 +37,7 @@ def test_target_page_reads_support_image_and_records_original_scope(tmp_path, mo
                 assert read(folder / 'support_pages.json')[0]['pdf_page'] == 2
             return super().execute(task, prompt, schema, folder, heartbeat)
 
-    monkeypatch.setattr('facade_dspy.program.catalogue_support',
+    monkeypatch.setattr('facade_dspy.pipeline.agent.catalogue_support',
                         lambda *_: {'1': [{'pdf_page': 2, 'articles': ['PP100'], 'reason': 'article_match'}]})
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
     calls = []

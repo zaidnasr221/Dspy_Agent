@@ -8,8 +8,8 @@ itself prints the variant's size, and every linked value keeps its source page.
 import re
 from collections import defaultdict
 
-from facade_dspy import rules
-from facade_dspy.rules import article_key
+from facade_dspy.knowledge import rules
+from facade_dspy.knowledge.rules import article_key
 
 VARIANT = re.compile(r'^(?P<base>.+?)-(?P<size>\d+(?:\.\d+)?)$')
 INSTALLATION_FIELDS = {'edge_spacing', 'spacing', 'quantity'}

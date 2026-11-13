@@ -10,13 +10,13 @@ import pymupdf
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
-from facade_dspy.budget import Budget
-from facade_dspy.openai_api import OpenAIResponses
+from facade_dspy.backends.budget import Budget
+from facade_dspy.backends.openai_api import OpenAIResponses
 from facade_dspy.output.publication import published_directory
-from facade_dspy.rules import article_key
+from facade_dspy.knowledge.rules import article_key
 from facade_dspy.core.storage import dump, filehash, read, intermediate, objecthash
 from facade_dspy.core.tool_protocol import IncompleteRead
-from facade_dspy.schema import ProfileRole, ArticleType, EdgeReference, ViewType, SystemType
+from facade_dspy.contracts.schema import ProfileRole, ArticleType, EdgeReference, ViewType, SystemType
 
 
 class Part(BaseModel):

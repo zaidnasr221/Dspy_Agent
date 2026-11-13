@@ -1,4 +1,4 @@
-from facade_dspy import rules
+from facade_dspy.knowledge import rules
 from facade_dspy.output.relationship_status import canonical_id
 
 

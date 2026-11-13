@@ -13,7 +13,7 @@ the first explicit value is kept and every other one is listed in 'conflicts' wi
 from copy import deepcopy
 import json
 from facade_dspy.catalogue.articles import _field_name
-from facade_dspy.schema import validate_deliverables, ReviewView
+from facade_dspy.contracts.schema import validate_deliverables, ReviewView
 
 FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
 

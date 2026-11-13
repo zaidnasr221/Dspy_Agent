@@ -10,22 +10,22 @@ from datetime import datetime,timezone
 import dspy
 from dotenv import load_dotenv
 from facade_dspy.core.storage import dump, read, filehash, objecthash, safe_path
-from facade_dspy.queue import WorkQueue
-from facade_dspy.source import acquire, index, make_units, split_unit, prepare_images, catalogue_support
-from facade_dspy.schema import Identity, PageResult, VisualResult, VisualReview, RelationCheck, validate
-from facade_dspy.normalize import normalize
-from facade_dspy import rules
-from facade_dspy.budget import Budget, BudgetStopped
+from facade_dspy.core.queue import WorkQueue
+from facade_dspy.document.source import acquire, index, make_units, split_unit, prepare_images, catalogue_support
+from facade_dspy.contracts.schema import Identity, PageResult, VisualResult, VisualReview, RelationCheck, validate
+from facade_dspy.contracts.normalize import normalize
+from facade_dspy.knowledge import rules
+from facade_dspy.backends.budget import Budget, BudgetStopped
 from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, RateLimitFailure
-from facade_dspy.openai_retry_guard import BILLING
-from facade_dspy.model import resolve_model
-from facade_dspy.backend_factory import make_backend_factory
+from facade_dspy.backends.openai_retry_guard import BILLING
+from facade_dspy.backends.model import resolve_model
+from facade_dspy.backends.backend_factory import make_backend_factory
 from facade_dspy.core.storage import result_path
 from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.core.profiling import PipelineProfiler
 from facade_dspy.output.publication import publish, published_directory
-from facade_dspy.fixing_trace import trace_empty_paths
-from facade_dspy.dspy_steps import execute_typed
+from facade_dspy.extraction.fixing_trace import trace_empty_paths
+from facade_dspy.extraction.dspy_steps import execute_typed
 
 READING_RULES='''You are reading one region of a facade/curtain-wall system catalogue page.
 Goal: a faithful record of what the page shows: every part, every printed value, and how the parts
@@ -590,7 +590,7 @@ class FacadeExtractionAgent(dspy.Module):
             print('[local_index] completed:',len(pages),'pages',flush=True)
             bundle=existing_bundle(self.reuse,source_sha) if self.reuse else None
             if self.replay and not bundle:raise ValueError('Replay requires a matching saved-results folder')
-            from facade_dspy.importer import import_pages, import_regions, snapshot_plan
+            from facade_dspy.pipeline.importer import import_pages, import_regions, snapshot_plan
             replay_units=snapshot_plan(bundle[0]) if bundle else None
             if not self.replay and not self.index_only:
                 if self.cap is None:raise ValueError('Supply an explicit cumulative --budget-usd; no historic balance is assumed')

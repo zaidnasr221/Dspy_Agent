@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from facade_dspy.program import FacadeExtractionAgent
+from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import dump, read
 from test_agent import FakeBackend, pdf_file
 
@@ -73,7 +73,7 @@ def test_resume_and_replay_keep_results_and_relationship_checks(tmp_path):
 def test_checkpoints_from_the_profile_era_resume_without_new_model_calls(tmp_path):
     """Region jobs committed while manufacturer profiles existed listed manufacturers.py and the pin file."""
     import json
-    from facade_dspy.queue import WorkQueue
+    from facade_dspy.core.queue import WorkQueue
     from facade_dspy.core.storage import objecthash
     pdf=pdf_file(tmp_path/'fixture.pdf')
     calls=[]
@@ -94,7 +94,7 @@ def test_checkpoints_from_the_profile_era_resume_without_new_model_calls(tmp_pat
             checkpoint=queue.db.execute('SELECT checkpoint FROM attempts WHERE job_id=? ORDER BY ordinal DESC LIMIT 1',(row['id'],)).fetchone()[0]
             receipt=read(queue.path(checkpoint));receipt['spec']=spec;dump(queue.path(checkpoint),receipt)
         # Keep dependents' receipts consistent with the rewritten checkpoints, as in a real historical run.
-        from facade_dspy.queue import digest
+        from facade_dspy.core.queue import digest
         for row in queue.db.execute("SELECT job_id,checkpoint FROM attempts WHERE status='completed'").fetchall():
             receipt=read(queue.path(row['checkpoint']))
             for dep in receipt.get('dependency_checkpoint_hashes',{}):
@@ -126,7 +126,7 @@ def test_replay_legacy_proposals_without_reviews_are_ineligible(tmp_path):
 
 
 def test_checkpoint_audit_can_refuse_changed_inputs_without_losing_commit(tmp_path):
-    from facade_dspy.queue import WorkQueue
+    from facade_dspy.core.queue import WorkQueue
 
     source=tmp_path/'input.json'
     output=tmp_path/'output.json'
@@ -147,7 +147,7 @@ def test_checkpoint_audit_can_refuse_changed_inputs_without_losing_commit(tmp_pa
 
 
 def test_alupco_system_and_numeric_first_ids():
-    from facade_dspy import rules
+    from facade_dspy.knowledge import rules
     assert rules.identity_keys({'manufacturer_brand':'ALUPCO','system_id':'50SG'})==rules.identity_keys(
         {'manufacturer_brand':'Alupco LLC','system_id':'50 SG'})==('alupco','50sg')
     assert rules.literal_article('50SG02','gasket')

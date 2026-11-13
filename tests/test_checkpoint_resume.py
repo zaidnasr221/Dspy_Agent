@@ -1,14 +1,15 @@
 from hashlib import sha256
 from pathlib import Path
 from facade_dspy.core import checkpoint_compat
-from facade_dspy.program import FacadeExtractionAgent
+from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
 from test_agent import FakeBackend, pdf_file
 
 
 def test_mixed_line_endings_are_equivalent_but_changed_code_is_not(tmp_path,monkeypatch):
     raw=b'first\r\nsecond\nthird\r\n'
-    (tmp_path/'rules.py').write_bytes(raw)
+    (tmp_path/'knowledge').mkdir()
+    (tmp_path/'knowledge'/'rules.py').write_bytes(raw)
     from facade_dspy.core import code_refs
     monkeypatch.setattr(code_refs,'PACKAGE_ROOT',tmp_path)
     digest=lambda b:sha256(b).hexdigest()
@@ -36,7 +37,7 @@ def test_mock_requires_explicit_source_and_pages(tmp_path):
 
 def test_pre_adapter_checkpoints_resume_without_calls(tmp_path):
     import json
-    from facade_dspy.queue import WorkQueue, digest
+    from facade_dspy.core.queue import WorkQueue, digest
     from facade_dspy.core.storage import dump
     calls=[];pdf=pdf_file(tmp_path/'fixture.pdf',pages=2)
     def run():

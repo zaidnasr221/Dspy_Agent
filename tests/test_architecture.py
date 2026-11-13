@@ -42,13 +42,8 @@ def test_no_import_cycles():
 def test_layers():
     layers = {'core': 0, 'knowledge': 1, 'contracts': 2, 'document': 3,
               'backends': 4, 'catalogue': 5, 'output': 6, 'extraction': 7,
-              'pipeline': 8, 'whole_page': 8, 'evaluation': 9}
-    flat = {'rules': 1, 'schema': 2, 'normalize': 2, 'contract_files': 2,
-            'source': 3, 'model': 4, 'backend_factory': 4, 'budget': 4,
-            'openai_api': 4, 'opencode_tool': 4, 'claude_tool': 4,
-            'openai_retry_guard': 4, 'dspy_steps': 7, 'fixing_trace': 7,
-            'refine_extraction': 7, 'evidence_feedback': 7, 'program': 8,
-            'importer': 8, 'queue': 0, 'cli': 10, '__main__': 10}
+              'pipeline': 8, 'whole_page': 8, 'evaluation': 9, 'refinement': 10}
+    flat = {'cli': 11, '__main__': 11, '__init__': 11}
     violations = []
     def layer(name):
         parts = name.split('.')[1:]
@@ -57,10 +52,9 @@ def test_layers():
         return layers.get(parts[0], flat.get(parts[0]))
     for path in PACKAGE_ROOT.rglob('*.py'):
         relative = path.relative_to(PACKAGE_ROOT)
-        if len(relative.parts) < 2:
-            continue  # Phase C: enforce sources moved so far.
         source = 'facade_dspy.' + '.'.join(relative.with_suffix('').parts)
         current = layer(source)
+        assert current is not None, source
         package = source.rpartition('.')[0]
         for node in ast.walk(ast.parse(path.read_text(encoding='utf-8-sig'))):
             targets = []

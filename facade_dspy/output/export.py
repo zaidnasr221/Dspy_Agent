@@ -16,11 +16,11 @@ from facade_dspy.catalogue import assembly as detail_assembly
 from facade_dspy.document import references as cross_references
 from facade_dspy.catalogue import deliverables
 from facade_dspy.core.storage import read, dump, objecthash
-from facade_dspy.schema import validate
+from facade_dspy.contracts.schema import validate
 from facade_dspy.core.storage import published_directory, result_path
-from facade_dspy.schema import Identity
+from facade_dspy.contracts.schema import Identity
 import shutil
-from facade_dspy import rules
+from facade_dspy.knowledge import rules
 
 
 

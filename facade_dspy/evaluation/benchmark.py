@@ -6,8 +6,8 @@ import re
 from pathlib import Path
 
 from facade_dspy.output.publication import published_directory
-from facade_dspy import rules
-from facade_dspy.schema import validate
+from facade_dspy.knowledge import rules
+from facade_dspy.contracts.schema import validate
 from facade_dspy.core.storage import read, intermediate
 
 

@@ -1,6 +1,6 @@
 """Replay published regions and their committed reviews, with a legacy page fallback."""
 from facade_dspy.core.storage import dump, read, objecthash, filehash, safe_path
-from facade_dspy.schema import validate, VisualReview, RelationCheck
+from facade_dspy.contracts.schema import validate, VisualReview, RelationCheck
 from facade_dspy.output.publication import copy_file
 
 

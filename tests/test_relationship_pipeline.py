@@ -9,11 +9,11 @@ import pytest
 
 from facade_dspy.catalogue import articles
 from facade_dspy.document import references
-from facade_dspy import rules
-from facade_dspy.contract_files import CONTRACTS, render
+from facade_dspy.knowledge import rules
+from facade_dspy.contracts.contract_files import CONTRACTS, render
 from facade_dspy.evaluation.metric import score, score_detail
-from facade_dspy.program import FacadeExtractionAgent, READING_RULES
-from facade_dspy.schema import ProfileRole, validate_output
+from facade_dspy.pipeline.agent import FacadeExtractionAgent, READING_RULES
+from facade_dspy.contracts.schema import ProfileRole, validate_output
 from facade_dspy.core.storage import read
 from test_agent import FakeBackend, pdf_file
 
@@ -72,8 +72,8 @@ def test_assembly_issues():
 def test_drawing_reference_conventions_are_data():
     conventions = json.loads((ROOT / 'facade_dspy/knowledge/catalogue_conventions.json').read_text(encoding='utf-8'))
     assert rules.DRAWING_REFERENCE_PATTERNS == tuple(conventions['drawing_reference_patterns'])
-    assert 'K\\d{7}' not in (ROOT / 'facade_dspy/rules.py').read_text(encoding='utf-8')
-    assert 'geff' not in (ROOT / 'facade_dspy/schema.py').read_text(encoding='utf-8')
+    assert 'K\\d{7}' not in (ROOT / 'facade_dspy/knowledge/rules.py').read_text(encoding='utf-8')
+    assert 'geff' not in (ROOT / 'facade_dspy/contracts/schema.py').read_text(encoding='utf-8')
 
 
 # --- article index and cross-page links ---------------------------------------------------------
@@ -271,7 +271,7 @@ def test_schemas_folder_has_only_the_published_contracts():
 
 
 def test_prompts_carry_the_output_contract():
-    from facade_dspy.program import RELATION_RULES, REVIEW_RULES
+    from facade_dspy.pipeline.agent import RELATION_RULES, REVIEW_RULES
     for word in ('system_type', 'semi-SG', 'profile_role', 'article_type', 'relation_type', 'passes_through',
                  'engages_in', 'edge_reference', 'FIXINGS', 'page_kind', 'Never measure'):
         assert word in READING_RULES, word
@@ -407,7 +407,7 @@ def test_fwr_types_follow_the_process():
 
 
 def test_deliverables_reject_spacing_on_bars_and_fastener_on_non_fixed():
-    from facade_dspy.schema import validate_deliverables
+    from facade_dspy.contracts.schema import validate_deliverables
     art = dict(profile_id='A', profile_role='mullion', article_type='bar', evidence_status='explicit',
                occurrences=[dict(page=1, detail_id='d')], spacing=dict(value=300, unit='mm'))
     with pytest.raises(ValueError, match='only belong to pieces'):

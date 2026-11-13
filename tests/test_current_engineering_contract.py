@@ -3,8 +3,8 @@
 from facade_dspy.catalogue.assembly import _edge
 from facade_dspy.catalogue.catalogue_databases import _edge_distance
 from facade_dspy.output.relationship_status import relationship_status
-from facade_dspy.rules import detail_system
-from facade_dspy.schema import EdgeSpacing, Measurement, Relation
+from facade_dspy.knowledge.rules import detail_system
+from facade_dspy.contracts.schema import EdgeSpacing, Measurement, Relation
 
 
 def test_edge_distance_carries_rail_datum_bound_and_source():

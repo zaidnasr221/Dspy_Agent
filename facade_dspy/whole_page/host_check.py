@@ -10,10 +10,10 @@ import dspy
 from dotenv import load_dotenv
 from pydantic import BaseModel
 
-from facade_dspy.budget import Budget
+from facade_dspy.backends.budget import Budget
 from facade_dspy.whole_page.reader import DrawingAdapter
-from facade_dspy.openai_api import OpenAIResponses
-from facade_dspy.rules import article_key
+from facade_dspy.backends.openai_api import OpenAIResponses
+from facade_dspy.knowledge.rules import article_key
 from facade_dspy.catalogue.articles import build_article_index
 from facade_dspy.core.storage import dump, objecthash, read
 

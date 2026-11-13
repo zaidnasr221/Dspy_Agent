@@ -6,7 +6,7 @@ invented engineering fact is worse than a missing one.
 """
 from collections import Counter
 
-from facade_dspy import rules
+from facade_dspy.knowledge import rules
 
 ARTICLE_FIELDS = ('profile_role', 'article_type', 'depth', 'edge_spacing', 'spacing', 'quantity',
                   'material', 'finish', 'color')
