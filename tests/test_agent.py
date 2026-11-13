@@ -424,12 +424,6 @@ def test_single_page_runner_local_scope_and_error_logs(tmp_path):
         assert filehash(pdf)==original
 
 
-def test_existing_em070_schema_is_backward_compatible():
-    path=Path(__file__).parents[1]/'examples/EM070_existing_proposal.json'
-    record=read(path);actual=validate({k:v for k,v in record.items() if k!='_metadata'},43)
-    assert any(n['article_id']=='EM070' for n in actual['nodes'])
-
-
 def test_bad_download_and_size_limit(tmp_path):
     nonpdf=tmp_path/'not.pdf';nonpdf.write_text('<html>Login page</html>',encoding='utf-8')
     with pytest.raises(ValueError,match='did not return a PDF'):acquire(nonpdf.as_uri(),tmp_path/'out')

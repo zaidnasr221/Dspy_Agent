@@ -68,7 +68,9 @@ def test_compat_table_preserves_all_hashes():
         raw = code_refs.code_path(ref).read_bytes()
         lf = raw.replace(b'\r\n', b'\n')
         actual = tuple(dict.fromkeys(sha256(value).hexdigest() for value in (raw, lf, lf.replace(b'\n', b'\r\n'))))
-        assert tuple(hashes) == tuple(value for value in actual if value not in old + accepted)
+        # Line endings may change on checkout (core.autocrlf); compatibility is line-ending-insensitive.
+        assert set(actual) - set(old + accepted) <= set(hashes)
+        assert sha256(lf).hexdigest() in set(old + accepted + tuple(hashes))
         expected[ref] = (old, accepted + tuple(hashes))
     assert checkpoint_compat.CHECKPOINT_UPGRADES == expected
     tree = ast.parse(Path(checkpoint_compat.__file__).read_text(encoding='utf-8'))
