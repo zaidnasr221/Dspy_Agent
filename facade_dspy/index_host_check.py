@@ -14,6 +14,7 @@ from .budget import Budget
 from .index_dspy_pilot import DrawingAdapter
 from .openai_api import OpenAIResponses
 from .rules import article_key
+from .articles import build_article_index
 from .storage import dump, objecthash, read
 
 
@@ -46,14 +47,6 @@ HOST_LABEL = re.compile(r'\b(?:frame|sash|adaptor|adapter|mullion|transom|profil
 CLEAT_LABEL = re.compile(r'\bcleat\b', re.I)
 
 
-def build_article_index(results):
-    index = defaultdict(list)
-    for result in results:
-        for part in result['observations']['parts']:
-            if part['article_id']:
-                index[article_key(part['article_id'])].append(dict(
-                    page=result['page'], occurrence=part['id'], label=part['label'], location=part['location']))
-    return dict(sorted(index.items()))
 
 
 def questions_for_page(result, index):

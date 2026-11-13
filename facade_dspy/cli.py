@@ -9,6 +9,7 @@ import sys
 from .program import FacadeExtractionAgent
 from .storage import filehash
 from .model import add_model_arguments
+from .rules import page_numbers
 from .publication import published_directory
 
 
@@ -32,20 +33,6 @@ def zip_results(run,destination,snapshot=None):
     return destination
 
 
-def page_numbers(value):
-    """Parse physical page numbers and inclusive ranges in requested order."""
-    pages = {}
-    try:
-        for item in value.split(','):
-            first, separator, last = item.strip().partition('-')
-            start = int(first)
-            stop = int(last) if separator else start
-            if not 1 <= start <= stop <= 2000:
-                raise ValueError
-            pages.update(dict.fromkeys(range(start, stop + 1)))
-    except ValueError as error:
-        raise argparse.ArgumentTypeError('Use page numbers or ranges such as 10-19,51') from error
-    return list(pages)
 
 
 def build_parser():

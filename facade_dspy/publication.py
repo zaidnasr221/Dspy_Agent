@@ -5,19 +5,9 @@ import shutil
 import tempfile
 import uuid
 
-from .storage import dump, filehash, objecthash, read, safe_path
+from .storage import dump, filehash, objecthash, read, safe_path, published_directory
 
 
-def published_directory(run):
-    """Pin the current generation, with a fallback for historical bundles."""
-    run = Path(run).resolve()
-    pointer = run / 'publication.json'
-    if not pointer.exists():
-        return run
-    snapshot = safe_path(run, read(pointer)['snapshot'])
-    if snapshot.parent != (run / 'snapshots') or not (snapshot / 'document.json').is_file():
-        raise ValueError('Invalid publication pointer')
-    return snapshot
 
 
 def copy_file(source, target):

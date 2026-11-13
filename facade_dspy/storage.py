@@ -44,3 +44,18 @@ def safe_path(root,relative):
     root=Path(root).resolve();path=(root/relative).resolve()
     if not path.is_relative_to(root):raise ValueError('Path leaves its document workspace')
     return path
+
+
+def published_directory(run):
+    """Pin the current generation, with a fallback for historical bundles."""
+    run = Path(run).resolve()
+    pointer = run / 'publication.json'
+    if not pointer.exists():
+        return run
+    snapshot = safe_path(run, read(pointer)['snapshot'])
+    if snapshot.parent != (run / 'snapshots') or not (snapshot / 'document.json').is_file():
+        raise ValueError('Invalid publication pointer')
+    return snapshot
+
+
+def result_path(run,unit):return run/'proposals'/(objecthash(unit['unit_id'])[:24]+'.json')

@@ -13,7 +13,9 @@ from .compare_batch import difference, page_records
 from .evidence_feedback import EvidenceResponse, VerifyDrawingEvidence, normalize_checks
 from .exports import export, relationship_status
 from .openai_api import OpenAIResponses
-from .program import READING_RULES, result_path
+from .program import READING_RULES
+from .storage import result_path
+from .exports import export_with_context
 from .publication import published_directory
 from .schema import Identity, Measurement, Relation, validate
 from .source import prepare_images
@@ -273,27 +275,6 @@ def finish(out, source, baseline, units, pages, result, costs):
     print(out / 'report.json')
 
 
-def export_with_context(out, source, units, costs, status):
-    document = read(source / 'document.json')
-    identity = Identity.model_validate({key: document[key] for key in Identity.model_fields}).model_dump()
-    # Preserve the saved catalogue context so cross-page links and dimensions
-    # still resolve when only a few target pages were re-extracted.
-    refined_units = {unit['unit_id'] for unit in units}
-    all_units = read(source / 'units.json')
-    for unit in all_units:
-        original = result_path(source, unit)
-        if unit['unit_id'] in refined_units or not original.is_file():
-            continue
-        shutil.copy2(original, result_path(out, unit))
-        for name in ('reviews', 'verifications'):
-            artifact = source / name / original.name
-            if artifact.is_file():
-                shutil.copy2(artifact, out / name / artifact.name)
-        image = f"p{unit['pdf_page']:04}.png"
-        if not (out / 'images' / image).is_file():
-            shutil.copy2(source / 'images' / image, out / 'images' / image)
-    dump(out / 'units.json', all_units)
-    export(out, all_units, identity, status, costs, [])
 
 
 if __name__ == '__main__':

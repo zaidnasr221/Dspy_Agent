@@ -94,8 +94,8 @@ def trace_empty_paths(value, pdf_path, output, backend, heartbeat):
 
 def main():
     from .openai_api import OpenAIResponses
-    from .program import result_path
-    from .refine_extraction import export_with_context
+    from .storage import result_path
+    from .exports import export_with_context
     from .schema import validate
 
     parser = argparse.ArgumentParser(description=__doc__)

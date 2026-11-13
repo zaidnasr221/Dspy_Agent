@@ -18,7 +18,9 @@ from . import rules
 from .budget import Budget,BudgetStopped
 from .tool_protocol import AuthenticationFailure,IncompleteRead,InsufficientCredits,RateLimitFailure
 from .openai_retry_guard import BILLING
-from .model import resolve_model,make_backend_factory
+from .model import resolve_model
+from .backend_factory import make_backend_factory
+from .storage import result_path
 from .locking import exclusive_lock
 from .profiling import PipelineProfiler
 from .publication import publish,published_directory
@@ -219,7 +221,6 @@ class CatalogueSignature(dspy.Signature):
     coverage:dict=dspy.OutputField()
 
 
-def result_path(run,unit):return run/'proposals'/(objecthash(unit['unit_id'])[:24]+'.json')
 
 
 def existing_bundle(folder,source_sha):

@@ -152,7 +152,7 @@ def detail_outputs(catalogue, result):
 
 
 def export_pages(catalogue, results, out, errors=None):
-    from .index_host_check import build_article_index
+    from .articles import build_article_index
     data=out/'data';internal=data/'internal';outputs=[];questions=[]
     for result in results:
         rows,unresolved=detail_outputs(catalogue,result);outputs.extend(rows);questions.extend(unresolved)

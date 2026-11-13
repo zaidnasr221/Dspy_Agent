@@ -14,7 +14,9 @@ from . import references as cross_references
 from . import deliverables
 from .storage import read,dump,objecthash
 from .schema import validate
-from .publication import published_directory
+from .storage import published_directory, result_path
+from .schema import Identity
+import shutil
 from . import rules
 
 STYLE='body{font:16px system-ui;line-height:1.5;max-width:1200px;margin:30px auto;padding:18px;color:#24374b}a{color:#006599}table{border-collapse:collapse;width:100%}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}.scroll{overflow:auto}img{max-width:100%;height:auto}input{padding:12px;width:90%}.notice{padding:16px;background:#fff2cc}pre{white-space:pre-wrap;overflow-wrap:anywhere}'
@@ -641,3 +643,26 @@ def export(run,units,identity,status,costs,compare):
     body+='<script>document.getElementById("search").oninput=function(){const query=this.value.toLowerCase();document.querySelectorAll("tbody tr").forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(query));};</script>'
     write_report(run/'review.html',identity.get('document_name') or 'PDF knowledge review',body)
     return coverage
+
+
+def export_with_context(out, source, units, costs, status):
+    document = read(source / 'document.json')
+    identity = Identity.model_validate({key: document[key] for key in Identity.model_fields}).model_dump()
+    # Preserve the saved catalogue context so cross-page links and dimensions
+    # still resolve when only a few target pages were re-extracted.
+    refined_units = {unit['unit_id'] for unit in units}
+    all_units = read(source / 'units.json')
+    for unit in all_units:
+        original = result_path(source, unit)
+        if unit['unit_id'] in refined_units or not original.is_file():
+            continue
+        shutil.copy2(original, result_path(out, unit))
+        for name in ('reviews', 'verifications'):
+            artifact = source / name / original.name
+            if artifact.is_file():
+                shutil.copy2(artifact, out / name / artifact.name)
+        image = f"p{unit['pdf_page']:04}.png"
+        if not (out / 'images' / image).is_file():
+            shutil.copy2(source / 'images' / image, out / 'images' / image)
+    dump(out / 'units.json', all_units)
+    export(out, all_units, identity, status, costs, [])

@@ -52,7 +52,7 @@ def copy_receipt(folder,run,receipt):
 
 
 def import_regions(run,folder,source,queue,units,profile=None):
-    from .program import result_path
+    from .storage import result_path
     for unit in units:
         if not unit['imported']:
             continue
@@ -100,7 +100,7 @@ def import_regions(run,folder,source,queue,units,profile=None):
 
 
 def import_pages(run,bundle,source,identity,queue,units,profile=None):
-    from .program import result_path
+    from .storage import result_path
     folder,doc,pages,metadata=bundle;imported=set()
     for unit in units:
         if not unit['imported']:continue

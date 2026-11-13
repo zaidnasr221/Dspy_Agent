@@ -101,7 +101,7 @@ def main():
     parser.add_argument('--pages', default='10-19')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
-    from .cli import page_numbers
+    from .rules import page_numbers
 
     try:
         pages = page_numbers(args.pages)
