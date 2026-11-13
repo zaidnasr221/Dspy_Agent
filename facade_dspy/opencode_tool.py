@@ -1,5 +1,6 @@
 """Read-only OpenCode/OpenAI adapter, independent of the Claude Code transport."""
 from pathlib import Path
+from .core.code_refs import PROJECT_ROOT
 import json
 import math
 import os
@@ -24,7 +25,7 @@ AUTH_ERROR = re.compile(
 
 def find_command():
     """Resolve an installed native binary without invoking Windows shell shims."""
-    local=Path(__file__).parents[1]/'.local_setup/opencode/node_modules/opencode-ai/bin'
+    local=PROJECT_ROOT/'.local_setup/opencode/node_modules/opencode-ai/bin'
     names=[local/('opencode.exe' if os.name=='nt' else 'opencode')]
     found=shutil.which('opencode')
     if found:

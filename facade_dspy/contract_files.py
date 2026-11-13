@@ -5,6 +5,7 @@
 import json
 import sys
 from pathlib import Path
+from .core.code_refs import PROJECT_ROOT
 
 from .schema import ArticleDB, AssemblyDB, AssemblyRecord, ArticleRecord, DetailOutput, PageResult, ReviewView
 
@@ -28,4 +29,4 @@ def write(directory):
 
 
 if __name__ == '__main__':
-    print(write(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / 'schemas'))
+    print(write(sys.argv[1] if len(sys.argv) > 1 else PROJECT_ROOT / 'schemas'))

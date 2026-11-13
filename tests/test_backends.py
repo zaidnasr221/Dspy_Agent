@@ -116,7 +116,8 @@ def test_project_dotenv_selects_opencode_without_constructing_live_backend(tmp_p
     import facade_dspy.program as program
     project=tmp_path/'project';(project/'facade_dspy').mkdir(parents=True)
     (project/'.env').write_text('OPENAI_API_KEY=offline-openai-fixture-not-a-real-key\n',encoding='utf-8')
-    monkeypatch.setattr(program,'__file__',str(project/'facade_dspy/program.py'))
+    monkeypatch.setattr(program,'PROJECT_ROOT',project)
+    assert program.PROJECT_ROOT.resolve().is_relative_to(tmp_path.resolve())
     monkeypatch.delenv('OPENAI_API_KEY',raising=False)
     monkeypatch.delenv('PYTHON_DOTENV_DISABLED',raising=False)
     agent=program.FacadeExtractionAgent(index_only=True)

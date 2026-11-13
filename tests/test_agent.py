@@ -168,7 +168,8 @@ def test_project_dotenv_loads_without_overriding_environment(tmp_path,monkeypatc
     import facade_dspy.program as program
     project=tmp_path/'project';project.mkdir()
     (project/'.env').write_text('ANTHROPIC_API_KEY=offline-fixture-value\n',encoding='utf-8')
-    monkeypatch.setattr(program,'__file__',str(project/'facade_dspy'/'program.py'))
+    monkeypatch.setattr(program,'PROJECT_ROOT',project)
+    assert program.PROJECT_ROOT.resolve().is_relative_to(tmp_path.resolve())
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv('ANTHROPIC_API_KEY',raising=False)
     monkeypatch.delenv('PYTHON_DOTENV_DISABLED',raising=False)

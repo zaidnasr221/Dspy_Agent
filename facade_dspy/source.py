@@ -1,6 +1,7 @@
 """Download once, bind evidence to the PDF hash, and prepare local reference units."""
 from collections import defaultdict
 from pathlib import Path
+from .core.code_refs import code_file
 from urllib.parse import urlsplit,urlunsplit
 from urllib.request import Request,urlopen
 import hashlib
@@ -98,7 +99,7 @@ def index(run,queue):
                     ocr_status='Not performed by local indexing; visual reading is tracked by region jobs')
                 dump(cache,record)
             jid=f'p{number:04}:index'
-            queue.register(jid,'local_index',str(number),[cache,image,run/'source.json',Path(__file__)])
+            queue.register(jid,'local_index',str(number),[cache,image,run/'source.json',code_file('source.py')])
             state=queue.db.execute('SELECT status FROM jobs WHERE id=?',(jid,)).fetchone()[0]
             if state=='pending':queue.run(jid,lambda spec,c=cache,i=image:{'outputs':[c,i],'new_api_cost_usd':0})
             elif state=='stale':raise ValueError('Index checkpoint is stale; inspect the saved evidence before continuing')

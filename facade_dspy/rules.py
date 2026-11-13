@@ -9,8 +9,9 @@ import re
 from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
+from .core.code_refs import PACKAGE_ROOT
 
-KNOWLEDGE_DIR = Path(__file__).with_name('knowledge')
+KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 
 
 @lru_cache(maxsize=None)

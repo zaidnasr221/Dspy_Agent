@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from datetime import datetime,timezone
 from pathlib import Path
+from .core.code_refs import PACKAGE_ROOT,code_ref,code_path,code_file
 import hashlib,json,sqlite3,time,traceback,uuid
 import polars as pl
 from .storage import dump
@@ -38,15 +39,15 @@ class WorkQueue:
     def ref(self,path):
         path=Path(path).resolve()
         if path.is_relative_to(self.workspace):return 'run:'+path.relative_to(self.workspace).as_posix()
-        code=Path(__file__).parent.resolve()
-        if path.is_relative_to(code):return 'code:'+path.relative_to(code).as_posix()
+        code=PACKAGE_ROOT.resolve()
+        if path.is_relative_to(code):return code_ref(path)
         raise ValueError('Copy evidence into the document workspace before registering it')
 
     def path(self,ref):
         kind,relative=ref.split(':',1)
         if kind not in ['run','code']:raise ValueError('Historical absolute checkpoint path; import evidence into a new run instead')
         from .storage import safe_path
-        return safe_path(self.workspace if kind=='run' else Path(__file__).parent,relative)
+        return safe_path(self.workspace,relative) if kind=='run' else code_path(ref)
 
     def snapshot(self):
         rows=[dict(r) for r in self.db.execute('SELECT * FROM jobs ORDER BY id')]
@@ -104,7 +105,7 @@ class WorkQueue:
 
     def register(self, job_id, stage, subject, inputs, dependencies=(), params=None):
         spec = {'version': QUEUE_VERSION, 'worker_version': WORKER_VERSION,
-                'worker_code_sha256': digest(Path(__file__)),
+                'worker_code_sha256': digest(code_file('queue.py')),
                 'stage': stage, 'subject': subject,
                 'inputs': {self.ref(p): digest(p) for p in inputs},
                 'dependencies': sorted(dependencies), 'params': params or {}}
@@ -276,7 +277,7 @@ class WorkQueue:
         changed = []
         for job in self.db.execute("SELECT * FROM jobs WHERE status IN ('completed','needs_review')").fetchall():
             spec = json.loads(job['spec'])
-            bad = (not compatible_code('code:queue.py',spec['worker_code_sha256'],digest(Path(__file__)))
+            bad = (not compatible_code('code:queue.py',spec['worker_code_sha256'],digest(code_file('queue.py')))
                    or any(not self.path(p).exists() or not compatible_code(p,sha,digest(self.path(p)))
                           for p,sha in spec['inputs'].items() if p not in RETIRED_INPUTS))
             row = self.db.execute('SELECT id,checkpoint FROM attempts WHERE job_id=? ORDER BY ordinal DESC LIMIT 1', (job['id'],)).fetchone()

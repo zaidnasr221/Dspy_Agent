@@ -1,5 +1,6 @@
 """A read-only Claude Code subprocess tool; never calls another model provider."""
 from pathlib import Path
+from .core.code_refs import PROJECT_ROOT
 import json
 import os
 import re
@@ -37,7 +38,7 @@ class ClaudeCode:
         if not 0<cli_budget<budget.reserve_amount:raise ValueError('CLI stop threshold must be below the reserved headroom')
         if not os.environ.get('ANTHROPIC_API_KEY'):raise ValueError('Claude Code bare mode requires a fresh locally configured ANTHROPIC_API_KEY; subscription login is not used in this mode')
         self.run=run;self.budget=budget;self.model=model or DEFAULT_MODELS['claude-code'];self.cli_budget=cli_budget;self.timeout=timeout
-        local=Path(__file__).parents[1]/'.local_setup/claude/node_modules/@anthropic-ai/claude-code/bin'/('claude.exe' if os.name=='nt' else 'claude')
+        local=PROJECT_ROOT/'.local_setup/claude/node_modules/@anthropic-ai/claude-code/bin'/('claude.exe' if os.name=='nt' else 'claude')
         found=shutil.which('claude')
         self.command=command or ([str(local)] if local.exists() else [found] if found else None)
         if not self.command:raise FileNotFoundError('Claude Code is not installed. Install/authenticate it, or use replay mode.')

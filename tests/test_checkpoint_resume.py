@@ -9,7 +9,8 @@ from test_agent import FakeBackend, pdf_file
 def test_mixed_line_endings_are_equivalent_but_changed_code_is_not(tmp_path,monkeypatch):
     raw=b'first\r\nsecond\nthird\r\n'
     (tmp_path/'rules.py').write_bytes(raw)
-    monkeypatch.setattr(checkpoint_compat,'__file__',str(tmp_path/'checkpoint_compat.py'))
+    from facade_dspy.core import code_refs
+    monkeypatch.setattr(code_refs,'PACKAGE_ROOT',tmp_path)
     digest=lambda b:sha256(b).hexdigest()
     assert checkpoint_compat.compatible_code('code:rules.py',digest(raw.replace(b'\r\n',b'\n')),digest(raw))
     assert not checkpoint_compat.compatible_code('code:rules.py',digest(b'changed'),digest(raw))
