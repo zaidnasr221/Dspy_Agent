@@ -7,6 +7,7 @@ itself prints the variant's size, and every linked value keeps its source page.
 """
 import re
 from collections import defaultdict
+from facade_dspy.catalogue.lengths import comparison_key
 
 from facade_dspy.knowledge import rules
 from facade_dspy.knowledge.rules import article_key
@@ -22,7 +23,10 @@ SIZE_VALUE = r'(\d+(?:[.,]\d+)?)\s*\(?\s*mm\b'
 
 def _field_name(text):
     name = re.sub(r'[\W_]+', '_', rules.norm(text)).strip('_')
-    return rules.knowledge('field_aliases').get(name, name)
+    aliases = rules.knowledge('field_aliases')
+    while name in aliases and name != aliases[name]:
+        name = aliases[name]
+    return name
 
 
 def article_column(header, headers):
@@ -37,6 +41,7 @@ def property_cells(table):
 
 
 def _facts(record, field):
+    field = _field_name(field)
     if field in {'material', 'finish', 'color'}:
         return record.get(field + '_observations') or []
     if field in STANDARD_FIELDS:
@@ -102,9 +107,13 @@ def build_index(article_database):
             index[base]['variants'] = sorted({i['key'] for i in items})
     for entry in index.values():
         for field, facts in entry['properties'].items():
-            values = {(str(f['value']), f.get('unit')) for f in facts if f['value'] is not None}
+            values = {}
+            for fact in facts:
+                value, unit = fact['value'], fact.get('unit')
+                if value is not None:
+                    values.setdefault(comparison_key(field, value, unit, fact.get('bound')), (str(value), unit))
             if len(values) > 1:
-                entry['conflicts'].append(dict(field=field, claims=sorted(values, key=lambda v:(v[0],v[1] or ''))))
+                entry['conflicts'].append(dict(field=field, claims=sorted(values.values(), key=lambda v:(v[0],v[1] or ''))))
     return index
 
 
@@ -193,10 +202,12 @@ def for_occurrence(record, occurrence, index):
 
 def _table_sizes(table):
     dimensions = set()
+    size_headers = {_field_name(name) for name in
+                    ('shape', 'printed_size', 'description', 'size', 'depth', 'profile_depth', 'article_depth')}
     for cell in table['fields']:
         header = _field_name(cell['header'])
         value = str(cell.get('value') or '')
-        if header not in {'shape','shape_annotation','description','size','depth','profile_depth','article_depth'}:
+        if header not in size_headers:
             continue
         if rules.norm(cell.get('unit') or '') == 'mm' and re.fullmatch(r'\d+(?:[.,]\d+)?', value.strip()):
             value += ' mm'
@@ -206,6 +217,7 @@ def _table_sizes(table):
 
 def linked_facts(record, index, field):
     """Facts for one field from the record itself, then from linked records on other pages (with pages)."""
+    field = _field_name(field)
     facts = list(_facts(record, field))
     if field in INSTALLATION_FIELDS:
         return facts

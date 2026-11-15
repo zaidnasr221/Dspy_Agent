@@ -1,0 +1,490 @@
+{
+  "$defs": {
+    "FlatArticle": {
+      "additionalProperties": false,
+      "properties": {
+        "profile_id": {
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "profile_role": {
+          "enum": [
+            "mullion",
+            "transom",
+            "pressure_plate",
+            "cover_cap",
+            "end_cap",
+            "isolator",
+            "gasket_internal",
+            "gasket_external",
+            "structural_silicone",
+            "weather_seal",
+            "toggle",
+            "spacer",
+            "glass_support",
+            "glazing_adaptor",
+            "cleat",
+            "bracket",
+            "sleeve",
+            "screw",
+            "bolt",
+            "rivet",
+            "anchor",
+            "washer",
+            "nut",
+            "glass",
+            "infill",
+            "sealing_tape",
+            "other"
+          ],
+          "title": "Profile Role",
+          "type": "string"
+        },
+        "article_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "bar",
+                "piece",
+                "parameter"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Article Type"
+        },
+        "rail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rail"
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Condition"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Depth"
+        },
+        "edge_spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RailEnds"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Spacing"
+        },
+        "spacing_bound": {
+          "anyOf": [
+            {
+              "enum": [
+                "exact",
+                "max",
+                "min"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Spacing Bound"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quantity"
+        },
+        "quantity_bound": {
+          "anyOf": [
+            {
+              "enum": [
+                "exact",
+                "max",
+                "min"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quantity Bound"
+        },
+        "quantity_per": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quantity Per"
+        },
+        "quantity_source": {
+          "anyOf": [
+            {
+              "enum": [
+                "explicit",
+                "derived",
+                "rule"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quantity Source"
+        },
+        "material": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Material"
+        },
+        "finish": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Finish"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Color"
+        },
+        "edge_spacing_rule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RailEndRules"
+            },
+            {
+              "$ref": "#/$defs/UnknownRailEndRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Edge Spacing Rule"
+        },
+        "spacing_rule": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Spacing Rule"
+        },
+        "quantity_rule": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quantity Rule"
+        },
+        "conflicts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "pages": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Pages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "profile_id",
+        "profile_role",
+        "article_type",
+        "rail",
+        "condition",
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "spacing_bound",
+        "quantity",
+        "quantity_bound",
+        "quantity_per",
+        "quantity_source",
+        "material",
+        "finish",
+        "color",
+        "edge_spacing_rule",
+        "spacing_rule",
+        "quantity_rule",
+        "conflicts",
+        "pages"
+      ],
+      "title": "FlatArticle",
+      "type": "object"
+    },
+    "RailEndRules": {
+      "additionalProperties": false,
+      "properties": {
+        "x0": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "X0"
+        },
+        "x1": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "X1"
+        }
+      },
+      "required": [
+        "x0",
+        "x1"
+      ],
+      "title": "RailEndRules",
+      "type": "object"
+    },
+    "RailEnds": {
+      "additionalProperties": false,
+      "properties": {
+        "x0": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "X0"
+        },
+        "x1": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "X1"
+        }
+      },
+      "required": [
+        "x0",
+        "x1"
+      ],
+      "title": "RailEnds",
+      "type": "object"
+    },
+    "UnknownRailEndRule": {
+      "additionalProperties": false,
+      "properties": {
+        "unknown_end": {
+          "title": "Unknown End",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unknown_end"
+      ],
+      "title": "UnknownRailEndRule",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "catalogue": {
+      "title": "Catalogue",
+      "type": "string"
+    },
+    "articles": {
+      "items": {
+        "$ref": "#/$defs/FlatArticle"
+      },
+      "title": "Articles",
+      "type": "array"
+    }
+  },
+  "required": [
+    "catalogue",
+    "articles"
+  ],
+  "title": "FlatArticleDB",
+  "type": "object"
+}

@@ -18,5 +18,9 @@
   "code:program.py": [
     "150e0723f7a09cbab80b598b2fcef5e88a9021f59e3623b8f41e4a6689248210",
     "1bd26b5da00d8068be0a5d61d25cd685bac7cb428add41b70b8044270752719d"
+  ],
+  "code:knowledge/field_aliases.json": [
+    "433ebaae45b2a691c28550b95ce95ae41045e7f890ab772e375f388aa9806f96",
+    "5e062b74499cb57cbcfd85924c662fb241bcfec81835aafd001c2d5f5ead3b7d"
   ]
 }

@@ -1,4 +1,5 @@
 """Source-scoped analytical exports and an offline searchable HTML review."""
+from facade_dspy.output.flat import build_flat
 from facade_dspy.output.files import write_report, table, dataset
 from facade_dspy.output.relationship_status import literal_article, _inside, _no_locator, relationship_status, _mentions, _overlap, _tagged_claim, finding_claims, disputed_claims, unresolved_errors, _relationship_evidence_key, verified_contacts, verified_insertions, canonical_id, occurrence_keys
 from facade_dspy.output.corrections import _reviewed_corrections, _matches_ranges, reviewed_mirror_article, apply_reviewed_dimensions
@@ -317,6 +318,7 @@ def export(run,units,identity,status,costs,compare):
         questions.append(dict(category='deliverable_invalid',message=str(error)[:500],provenance=dict(pdf_page=None)))
         dataset(run,'questions',questions)
     dump(run/'data/article_db.json',article_db)
+    dump(run/'data/article_db_flat.json', build_flat(article_db, measurements))
     dump(run/'data/assembly_db.json',assembly_db)
     dump(run/'data/review.json',deliverables.review_view(article_db,assembly_db))
     for output in outputs:dump(run/'data/internal/details'/detail_assembly.file_name(output),output)

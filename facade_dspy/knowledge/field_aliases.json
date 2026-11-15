@@ -1,4 +1,10 @@
 {
   "shape_printed_size_or_range": "printed_range",
-  "printed_size_or_range": "printed_range"
+  "printed_size_or_range": "printed_range",
+  "shape_annotation": "printed_size",
+  "shape_printed_size": "printed_size",
+  "size_designation": "printed_size",
+  "printed_range": "printed_size",
+  "printed_range_beside_shape": "printed_size",
+  "dimension_across_profile": "printed_size"
 }

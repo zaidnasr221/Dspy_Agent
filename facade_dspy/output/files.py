@@ -14,7 +14,7 @@ def table(rows,columns):
     return '<div class="scroll"><table><thead><tr>'+''.join('<th>'+html.escape(c.replace('_',' '))+'</th>' for c in columns)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+html.escape(str(r.get(c) if r.get(c) is not None else 'Unknown'))+'</td>' for c in columns)+'</tr>' for r in rows)+'</tbody></table></div>'
 
 
-DELIVERABLE_FILES = ('article_db.json', 'assembly_db.json', 'questions.json', 'review.json')
+DELIVERABLE_FILES = ('article_db.json', 'article_db_flat.json', 'assembly_db.json', 'questions.json', 'review.json')
 
 
 def dataset(run,name,rows):

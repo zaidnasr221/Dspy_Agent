@@ -53,20 +53,33 @@ def _clean(value):
     return value if isinstance(value, (str, bool)) or value is None else str(value)
 
 
-def _pick(facts, occurrence_ids):
+def _pick(facts, occurrence_ids, field=None):
     """Facts printed for this occurrence first, then the rest; returns (chosen, conflicting values)."""
     local = [f for f in facts if f.get('canonical_subject_id') in occurrence_ids or f.get('occurrence_id') in occurrence_ids]
     ordered = local + [f for f in facts if f not in local]
     usable = [f for f in ordered if f.get('value') is not None or f.get('source_value') is not None]
     if not usable:
         return None, []
-    values = {str((f.get('value'), f.get('unit'))) for f in usable}
-    return usable[0], (sorted(values) if len(values) > 1 else [])
+    from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key
+
+    values = {}
+    for fact in usable:
+        value, unit = fact.get('value'), fact.get('unit')
+        values.setdefault(comparison_key(field, value, unit, fact.get('bound')), str((value, unit)))
+    chosen = usable[0]
+    if field in LENGTH_FIELDS and len(usable) > 1:
+        key = comparison_key(field, chosen.get('value'), chosen.get('unit'), chosen.get('bound'))
+        chosen = dict(chosen, equivalent_evidence=[
+            _fact_ref(fact) for fact in usable
+            if comparison_key(field, fact.get('value'), fact.get('unit'), fact.get('bound')) == key
+        ])
+    return chosen, (sorted(values.values()) if len(values) > 1 else [])
 
 
 def _value(fact, **extra):
     return dict(value=_clean(fact.get('value')), unit=fact.get('unit'), bound=fact.get('bound'),
-                condition=fact.get('condition'), datum=fact.get('datum'), evidence=[_fact_ref(fact)], **extra)
+                condition=fact.get('condition'), datum=fact.get('datum'),
+                evidence=fact.get('equivalent_evidence') or [_fact_ref(fact)], **extra)
 
 
 def _edge(fact):
@@ -124,7 +137,7 @@ def _article(record, nodes, index, used):
         if field == 'quantity':
             # A stated quantity rule takes precedence over the count seen in a drawing.
             facts = [f for f in facts if 'canonical_subject_id' in f]
-        fact, conflicts = _pick(facts, ids)
+        fact, conflicts = _pick(facts, ids, field)
         if fact is None:
             item['missing_information'].append(field)
             continue
@@ -159,7 +172,7 @@ def _article(record, nodes, index, used):
                                          evidence=[_ref(table['provenance'], 'table', cell['header'])])
     for field in article_index.other_fields(record, index):
         facts = article_index.linked_facts(record, index, field)
-        fact, conflicts = _pick(facts, ids)
+        fact, conflicts = _pick(facts, ids, field)
         if fact is not None:
             item['other'][field] = _value(fact)
             item['conflicts'] += [f'{field}: {c}' for c in conflicts]

@@ -1,0 +1,92 @@
+{
+  "_doc": "How catalogues print fixing positions. Generic; add a convention here, never in Python.",
+  "rail_end_convention": {
+    "horizontal": {
+      "x0": "left",
+      "x1": "right"
+    },
+    "vertical": {
+      "x0": "bottom",
+      "x1": "top"
+    }
+  },
+  "panel_sides": [
+    "top",
+    "bottom",
+    "left",
+    "right"
+  ],
+  "rail_aliases": {
+    "top": [
+      "top",
+      "upper",
+      "head",
+      "top rail"
+    ],
+    "bottom": [
+      "bottom",
+      "lower",
+      "sill",
+      "bottom rail"
+    ],
+    "left": [
+      "left",
+      "left side"
+    ],
+    "right": [
+      "right",
+      "right side"
+    ]
+  },
+  "minimum_markers": [
+    "min",
+    "min.",
+    "minimum",
+    ">=",
+    "≥",
+    "not less than",
+    "at least"
+  ],
+  "maximum_markers": [
+    "max",
+    "max.",
+    "maximum",
+    "<=",
+    "≤",
+    "not more than",
+    "up to"
+  ],
+  "spacing_markers": [
+    "c/c",
+    "ctrs",
+    "centres",
+    "centers",
+    "@",
+    "spacing",
+    "pitch",
+    "distance between fixation points"
+  ],
+  "edge_markers": [
+    "from end",
+    "from the end",
+    "first fixing",
+    "end distance",
+    "edge distance"
+  ],
+  "count_markers": [
+    "minimum {n} per",
+    "{n} per",
+    "{n} x",
+    "x {n}",
+    "{n} no.",
+    "{n} pcs"
+  ],
+  "symbol_examples": [
+    "d",
+    "d/2",
+    "n.d",
+    "m.d",
+    "L - 52",
+    "2L / 2H"
+  ]
+}

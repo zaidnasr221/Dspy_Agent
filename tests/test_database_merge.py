@@ -31,7 +31,7 @@ def test_same_number_different_bound_is_a_conflict_and_equal_facts_keep_sources(
 
 def test_headers_clean_and_aliases_collapse_without_losing_distinct_dimensions():
     assert articles._field_name('Non thermal break — Mullion acces.')=='non_thermal_break_mullion_acces'
-    assert articles._field_name('Shape: printed size or range')=='printed_range'
+    assert articles._field_name('Shape: printed size or range')=='printed_size'
     value=validate_output(detail())
     value['article_database'][0]['other']={
         'shape:_printed_size_or_range':dict(value='5-7',evidence=[]),
@@ -39,4 +39,4 @@ def test_headers_clean_and_aliases_collapse_without_losing_distinct_dimensions()
         'width':dict(value=26,unit='mm',evidence=[]),
         'height':dict(value=26,unit='mm',evidence=[])}
     adb,_=deliverables.build('test',[value])
-    assert set(adb['articles'][0]['other'])=={'printed_range','width','height'}
+    assert set(adb['articles'][0]['other'])=={'printed_size','width','height'}

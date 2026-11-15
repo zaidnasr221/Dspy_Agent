@@ -12,7 +12,9 @@ the first explicit value is kept and every other one is listed in 'conflicts' wi
 """
 from copy import deepcopy
 import json
+import re
 from facade_dspy.catalogue.articles import _field_name
+from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key
 from facade_dspy.contracts.schema import validate_deliverables, ReviewView
 
 FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
@@ -85,9 +87,15 @@ def _key(row, output):
     return f"local:{output['detail_id']}:{row['occurrence_id'] or row['label']}"
 
 
-def _same(a, b):
-    return {k:v for k,v in (a or {}).items() if k != 'evidence' and v is not None} == {
-        k:v for k,v in (b or {}).items() if k != 'evidence' and v is not None}
+def _same(a, b, field):
+    def comparable(fact):
+        fields = {k: v for k, v in (fact or {}).items() if k != 'evidence' and v is not None}
+        if field in LENGTH_FIELDS and 'value' in fields:
+            fields['value'] = comparison_key(field, fields['value'], fields.pop('unit', None),
+                                             fields.pop('bound', None))
+        return fields
+
+    return comparable(a) == comparable(b)
 
 
 def _rank(row):
@@ -119,7 +127,7 @@ def _merge(rows):
                 continue
             if chosen is None:
                 chosen = deepcopy(value)
-            elif not _same(chosen, value):
+            elif not _same(chosen, value, field):
                 record['conflicts'].append(f"{field}: {json.dumps({k:v for k,v in value.items() if k != 'evidence' and v is not None}, ensure_ascii=False)} on page {output['page']}")
             else:
                 chosen.setdefault('evidence', []).extend(e for e in value.get('evidence', []) if e not in chosen['evidence'])
@@ -134,7 +142,7 @@ def _merge(rows):
             name = _field_name(name)
             if name not in record['other']:
                 record['other'][name] = deepcopy(value)
-            elif not _same(record['other'][name], value):
+            elif not _same(record['other'][name], value, name):
                 record['conflicts'].append(f"{name}: {json.dumps({k:v for k,v in value.items() if k != 'evidence' and v is not None}, ensure_ascii=False)} on page {output['page']}")
             else:
                 kept = record['other'][name]
@@ -152,6 +160,29 @@ def _merge(rows):
     return record
 
 
+def _printed_depth(article, rows):
+    if article['depth'] is not None or article['article_type'] not in ('bar', 'piece'):
+        return
+    sizes = {}
+    for row, _ in rows:
+        for name, fact in row.get('other', {}).items():
+            if _field_name(name) != 'printed_size' or fact.get('unit') not in (None, '', 'mm'):
+                continue
+            evidence = [item for item in fact.get('evidence', []) if item['kind'] == 'table']
+            if not evidence:
+                continue
+            match = re.fullmatch(r'\s*(\d+(?:[.,]\d+)?)\s*(?:mm)?\s*', str(fact['value']), re.I)
+            if not match:
+                return
+            value = float(match[1].replace(',', '.'))
+            sources = sizes.setdefault(value, [])
+            sources.extend(item for item in evidence if item not in sources)
+    if len(sizes) == 1:
+        value, evidence = next(iter(sizes.items()))
+        article['depth'] = dict(value=value, unit='mm', evidence=evidence)
+        article['missing_information'].remove('depth')
+
+
 def build(catalogue, outputs):
     """(article_db, assembly_db) for one catalogue, validated against the deliverable contract."""
     grouped, order = {}, []
@@ -163,6 +194,12 @@ def build(catalogue, outputs):
                 order.append(key)
             grouped[key].append((row, output))
     articles = [_merge(grouped[key]) for key in order]
+    for article, key in zip(articles, order):
+        _printed_depth(article, grouped[key])
+        for field in FIELDS:
+            extra, core = article['other'].get(field), article.get(field)
+            if extra and core and extra['value'] == core['value']:
+                del article['other'][field]
     labels = {a['label'] for a in articles}
     assemblies = []
     for output in outputs:

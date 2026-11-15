@@ -8,6 +8,7 @@ from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.catalogue_databases import _edge_distance
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import dump
+from facade_dspy.output.flat import build_flat
 
 
 def _source(page, text):
@@ -100,9 +101,13 @@ def detail_outputs(catalogue, result):
                     target=row['other'];fact={k:v for k,v in fact.items() if k not in ('edge_reference','printed_value','offset_applied')}
                     fact['value']=m['value']
                     row['missing_information'].append(field + ': piece assignment unresolved')
-                if target.get(field) is not None and not deliverables._same(target[field],fact):
+                previous = target.get(field)
+                if previous is None:
+                    target[field] = fact
+                elif not deliverables._same(previous, fact, field):
                     row['conflicts'].append(f"{field}: {m['value']} on page {m['source_page']}")
-                else:target[field]=fact
+                else:
+                    previous['evidence'].extend(e for e in fact['evidence'] if e not in previous['evidence'])
             for field in deliverables.FIELDS:
                 if row.get(field) is None and not (field in ('spacing','edge_spacing') and row['article_type']!='piece'):
                     row['missing_information'].append(field)
@@ -161,6 +166,7 @@ def export_pages(catalogue, results, out, errors=None):
     adb,sdb=deliverables.build(catalogue,outputs)
     for name,value in [('article_db',adb),('assembly_db',sdb),('questions',questions),('review',deliverables.review_view(adb,sdb))]:
         dump(data/f'{name}.json',value)
+    dump(data/'article_db_flat.json', build_flat(adb, []))
     dump(internal/'detail_outputs.json',outputs)
     dump(internal/'article_database.json',[a for output in outputs for a in output['article_database']])
     dump(internal/'assembly_database.json',[a for output in outputs for a in output['assembly_database']])
