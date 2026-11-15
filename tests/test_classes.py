@@ -57,6 +57,19 @@ def test_every_class_has_description_and_article_type():
         assert spec['article_type'] in {'bar', 'piece', 'parameter'}
 
 
+def test_longest_synonym_wins_across_kind_and_label():
+    assert rules.family({'kind': 'clip', 'label': 'toggle clip'}) == 'toggle'
+    assert rules.family({'label': 'setting block'}) == 'setting_block'
+
+
+def test_ambiguous_label_blocks_synonyms_and_preserves_explicit_role():
+    node = {'label': 'Upper glass-holder (left)', 'kind': 'glass'}
+    assert rules.family(node) is None
+    assert rules.family(dict(node, profile_role='glass_support')) == 'glass_support'
+    assert rules.family(dict(node, profile_role='toggle')) == 'toggle'
+    assert rules.family({'label': 'glass'}) == 'glass'
+
+
 def test_system_profiles_reference_only_known_classes():
     profiles = rules.knowledge('system_profiles')
     assert 'families' not in profiles

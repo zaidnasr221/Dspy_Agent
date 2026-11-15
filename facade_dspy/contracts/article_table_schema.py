@@ -17,7 +17,7 @@ class UnknownRailEndRule(Record):
     unknown_end: str
 
 
-class FlatArticle(Record):
+class ArticleTableRow(Record):
     profile_id: str
     profile_role: ProfileRole
     article_type: ArticleType | None
@@ -41,6 +41,6 @@ class FlatArticle(Record):
     pages: list[int]
 
 
-class FlatArticleDB(Record):
+class ArticleTable(Record):
     catalogue: str
-    articles: list[FlatArticle]
+    articles: list[ArticleTableRow]

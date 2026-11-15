@@ -124,7 +124,9 @@ def _article(record, nodes, index, used):
     node = nodes[0]
     record = article_index.for_occurrence(record, node, index)
     ids = {n['canonical_id'] for n in nodes}
-    name = rules.family(node) or rules.family(dict(kind=record.get('profile_role') or ''))
+    name = rules.family(node)
+    if name is None and not rules.ambiguous_class_label(node.get('label')):
+        name = rules.family(dict(kind=record.get('profile_role') or ''))
     item = dict(profile_id=record.get('profile_id'), label=_label(node, used),
                 occurrence_id=node['canonical_id'],
                 profile_role=name or 'other', role_clarification=None if name else (node.get('kind') or node.get('label')),

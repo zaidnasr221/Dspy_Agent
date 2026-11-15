@@ -1,5 +1,5 @@
 """Source-scoped analytical exports and an offline searchable HTML review."""
-from facade_dspy.output.flat import build_flat
+from facade_dspy.output.article_table import build_article_table, article_table_review_questions, article_table_summary
 from facade_dspy.output.files import write_report, table, dataset
 from facade_dspy.output.relationship_status import literal_article, _inside, _no_locator, relationship_status, _mentions, _overlap, _tagged_claim, finding_claims, disputed_claims, unresolved_errors, _relationship_evidence_key, verified_contacts, verified_insertions, canonical_id, occurrence_keys
 from facade_dspy.output.corrections import _reviewed_corrections, _matches_ranges, reviewed_mirror_article, apply_reviewed_dimensions
@@ -298,6 +298,9 @@ def export(run,units,identity,status,costs,compare):
     # Material conflicts are review questions, not a separate file.
     questions.extend(dict(category='material_conflict',message=f"{c['article_id']}: {', '.join(c['claims'])}",
                           provenance=c['evidence'][0]['provenance']) for c in conflicts)
+    piece_layout_pages = {record['extraction']['pdf_page'] for record in records.values()
+                          if record['extraction']['page_kind'] == 'piece_layout'}
+    questions.extend(article_table_review_questions(outputs, measurements, piece_layout_pages))
     # Only what the output and its review need. Entity sub-lists (drawing instances, tools ...), the
     # transcription, crop list and page index are already inside entities/proposals/the run folder.
     collections=dict(components=components,entities=entities,details=details,relationships=relations,
@@ -318,7 +321,9 @@ def export(run,units,identity,status,costs,compare):
         questions.append(dict(category='deliverable_invalid',message=str(error)[:500],provenance=dict(pdf_page=None)))
         dataset(run,'questions',questions)
     dump(run/'data/article_db.json',article_db)
-    dump(run/'data/article_db_flat.json', build_flat(article_db, measurements, reference_links))
+    table_data = build_article_table(article_db, measurements, reference_links)
+    dump(run/'data/article_table.json', table_data)
+    (run/'article_table_summary.md').write_text(article_table_summary(table_data), encoding='utf-8')
     dump(run/'data/assembly_db.json',assembly_db)
     dump(run/'data/review.json',deliverables.review_view(article_db,assembly_db))
     for output in outputs:dump(run/'data/internal/details'/detail_assembly.file_name(output),output)

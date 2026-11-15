@@ -1,6 +1,6 @@
 {
   "$defs": {
-    "FlatArticle": {
+    "ArticleTableRow": {
       "additionalProperties": false,
       "properties": {
         "profile_id": {
@@ -292,7 +292,7 @@
         "conflicts",
         "pages"
       ],
-      "title": "FlatArticle",
+      "title": "ArticleTableRow",
       "type": "object"
     },
     "RailEndRules": {
@@ -480,7 +480,7 @@
     },
     "articles": {
       "items": {
-        "$ref": "#/$defs/FlatArticle"
+        "$ref": "#/$defs/ArticleTableRow"
       },
       "title": "Articles",
       "type": "array"
@@ -490,6 +490,6 @@
     "catalogue",
     "articles"
   ],
-  "title": "FlatArticleDB",
+  "title": "ArticleTable",
   "type": "object"
 }

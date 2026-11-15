@@ -79,11 +79,14 @@ A run folder is bound to one backend/model; switching needs a new folder.
 ```
 <out>/<run-id>/data/
   article_db.json      ARTICLE DB
+  article_table.json   article values grouped by profile_id, rail, and condition
   assembly_db.json     ASSEMBLY DB
   questions.json       values the source does not settle, for a reviewer
   review.json          reviewer view: one entry per profile_id with its values and relations
   internal/            intermediate files (detail outputs, article index, per-detail JSON)
 ```
+
+The run root also contains `article_table_summary.md` with the article table grouped by page.
 
 `review.json` is a pure projection of the two DB files: plain string values
 (e.g. `"6 mm"`, `"max 300 mm"`), no boxes and no internal IDs. Its schema and the others
@@ -94,7 +97,8 @@ are in `schemas/`:
 | `page_result.schema.json` | model reading of one page region |
 | `article_record.schema.json`, `assembly_record.schema.json` | per-detail records |
 | `detail_output.schema.json` | one detail (articles + assemblies) |
-| `article_db.schema.json`, `assembly_db.schema.json` | the two deliverables |
+| `article_db.schema.json`, `assembly_db.schema.json` | article and assembly databases |
+| `article_table.schema.json` | article values by rail and condition |
 | `review.schema.json` | reviewer view |
 
 `python -m facade_dspy.contracts.contract_files` regenerates them from the Pydantic models in

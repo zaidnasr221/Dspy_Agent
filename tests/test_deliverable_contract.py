@@ -13,7 +13,7 @@ ARTICLE_FIELDS = (
     'spacing', 'quantity', 'material', 'finish', 'color', 'other',
 )
 REVIEW_FIELDS = (*ARTICLE_FIELDS, 'pages', 'relations')
-DELIVERABLES = {'article_db.json', 'article_db_flat.json', 'assembly_db.json', 'questions.json', 'review.json'}
+DELIVERABLES = {'article_db.json', 'article_table.json', 'assembly_db.json', 'questions.json', 'review.json'}
 
 
 def test_database_field_contract():

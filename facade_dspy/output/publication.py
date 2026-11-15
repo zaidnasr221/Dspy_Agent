@@ -17,7 +17,7 @@ def copy_file(source, target):
 
 def mirror_legacy_paths(snapshot, run, previous):
     """Keep legacy root paths available for callers that predate snapshots."""
-    for name in ('coverage.json', 'cost_summary.json', 'document.json', 'components.json', 'review.html'):
+    for name in ('coverage.json', 'cost_summary.json', 'document.json', 'components.json', 'review.html', 'article_table_summary.md'):
         mirror_file(snapshot / name, run / name)
     for name in ('data', 'full', 'crops'):
         for source in (snapshot / name).rglob('*'):

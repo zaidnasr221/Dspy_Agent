@@ -111,9 +111,14 @@ Work in this order:
    Keep value as the printed distance. For a dimension line give a positive offset if the line is
    inward from that rail end, or negative if outward. Leave uncertain direction, value or units unknown.
 PIECE LAYOUT. For each rail and piece article on a piece_layout page, record Measurement rows
-   with rail and condition. Record edge_spacing per end with edge_reference.rail_end using the
-   convention below, measured_from, a printed offset if any, and the printed bound. Record spacing
-   with its bound and quantity with per and per_node_id when identified.
+   with rail and condition. Use the drawing's section heading, such as the glazing type, as the
+   condition. Record edge_spacing for every rail shown and each applicable end, including symbolic
+   bounds. Use edge_reference.rail_end for the end, and keep end labels out of condition.
+   Put a printed offset between the piece and the dimension line directly in edge_reference.offset
+   of that edge_spacing, with measured_from and offset_unit when supported. Do not emit it as a
+   separate measurement. Record spacing with its bound and quantity with per and per_node_id
+   when identified. A numbered block or pad against the glass is a separate part. Do not assign
+   the glass role to a numbered article.
    Copy symbolic values verbatim as strings. Never calculate a symbolic expression. For a printed
    definition of a spacing symbol, record the printed number as spacing with the exact symbol in
    datum, its printed condition, and the evidence quote.

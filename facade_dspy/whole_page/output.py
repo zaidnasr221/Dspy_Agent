@@ -8,7 +8,7 @@ from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.catalogue_databases import _edge_distance
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import dump
-from facade_dspy.output.flat import build_flat
+from facade_dspy.output.article_table import build_article_table, article_table_review_questions, article_table_summary
 
 
 def _source(page, text):
@@ -163,10 +163,13 @@ def export_pages(catalogue, results, out, errors=None):
     for result in results:
         rows,unresolved=detail_outputs(catalogue,result);outputs.extend(rows);questions.extend(unresolved)
     questions.extend(dict(page=int(page),message=message) for page,message in (errors or {}).items())
+    questions.extend(article_table_review_questions(outputs, [], ()))
     adb,sdb=deliverables.build(catalogue,outputs)
     for name,value in [('article_db',adb),('assembly_db',sdb),('questions',questions),('review',deliverables.review_view(adb,sdb))]:
         dump(data/f'{name}.json',value)
-    dump(data/'article_db_flat.json', build_flat(adb, []))
+    table_data = build_article_table(adb, [])
+    dump(data/'article_table.json', table_data)
+    (out/'article_table_summary.md').write_text(article_table_summary(table_data), encoding='utf-8')
     dump(internal/'detail_outputs.json',outputs)
     dump(internal/'article_database.json',[a for output in outputs for a in output['article_database']])
     dump(internal/'assembly_database.json',[a for output in outputs for a in output['assembly_database']])

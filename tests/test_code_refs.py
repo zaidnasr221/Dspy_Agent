@@ -68,7 +68,7 @@ def test_compat_table_preserves_all_hashes():
         for name in ('checkpoint_relocation_hashes.json', 'checkpoint_flat_layout_hashes.json')
     ]
     newest = {ref: index for index, layer in enumerate(layers) for ref in layer}
-    changed_extraction_inputs = {'code:program.py', 'code:rules.py'}
+    changed_extraction_inputs = {'code:program.py', 'code:rules.py', 'code:knowledge/field_aliases.json'}
     for index, layer in enumerate(layers):
         for ref, hashes in layer.items():
             old, accepted = expected[ref]

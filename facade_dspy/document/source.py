@@ -77,7 +77,7 @@ def index(run,queue):
                 text=page.get_text();image.parent.mkdir(exist_ok=True)
                 page.get_pixmap(matrix=pymupdf.Matrix(2000/max(w,h),2000/max(w,h)),alpha=False).save(image)
                 footers=[a['text'] for a in lines if a['bbox'][1]>.94]
-                labels=re.findall(r'\bD-\d+\b',' '.join(footers)) or [t.strip() for t in footers if re.fullmatch(r'\d{1,3}',t.strip())]
+                labels=re.findall(r'\bD-\d+\b',' '.join(footers))
                 tables=[]
                 print(f'[local_index] page {number}: table candidates (native characters: {len(text)})',flush=True)
                 try:
@@ -105,6 +105,7 @@ def index(run,queue):
             elif state=='stale':raise ValueError('Index checkpoint is stale; inspect the saved evidence before continuing')
             pages.append(record)
             print(f'[local_index] page {number}: checkpoint completed',flush=True)
+    pages = enrich_printed_page_index(run, pages)
     dump(run/'reference_index.json',pages)
     return pages
 
@@ -138,9 +139,62 @@ def support_pages(pages, target, articles, limit=2):
     return chosen
 
 
+def _ocr_margin_label(found, width, height):
+    from facade_dspy.core.page_numbers import margin_page_number
+
+    return margin_page_number([
+        dict(text=text, bbox=[min(p[0] for p in box)/width, min(p[1] for p in box)/height,
+                              max(p[0] for p in box)/width, max(p[1] for p in box)/height])
+        for box, text, confidence in found or [] if confidence >= .60
+    ])
+
+
+def enrich_printed_page_index(run, pages, *, read_legacy_ocr=False):
+    """Read page labels from native margins or cached OCR evidence, then infer missing labels."""
+    from facade_dspy.core.page_numbers import infer_printed_pages, margin_page_number
+
+    rows = [dict(page) for page in pages]
+    legacy = []
+    for page in rows:
+        native = margin_page_number(page.get('native_lines', []))
+        if native is not None:
+            page.update(printed_page=native, printed_page_source='native')
+            continue
+        if page.get('printed_page') is not None and page.get('printed_page_source') != 'inferred':
+            continue
+        path = run/'search_ocr_v1'/f"p{page['pdf_page']:04}.json"
+        if not path.is_file():
+            continue
+        evidence = read(path)
+        if evidence.get('printed_page') is not None:
+            page.update(printed_page=evidence['printed_page'], printed_page_source='ocr')
+        elif read_legacy_ocr and evidence.get('method') == 'ocr' and 'printed_page' not in evidence:
+            legacy.append(page)
+    if legacy:
+        from rapidocr_onnxruntime import RapidOCR
+
+        ocr = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
+        with pymupdf.open(run/'source.pdf') as pdf:
+            for record in legacy:
+                page = pdf[record['pdf_page'] - 1]
+                box = page.rect
+                zoom = 1700 / max(box.width, box.height)
+                labels = set()
+                for top, bottom in ((0, .06), (.94, 1)):
+                    clip = pymupdf.Rect(0, box.height * top, box.width, box.height * bottom)
+                    image = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip)
+                    found, _ = ocr(image.tobytes('png'))
+                    labels.update(text.strip() for _, text, confidence in found or []
+                                  if confidence >= .60 and text.strip().isdecimal())
+                if len(labels) == 1:
+                    record.update(printed_page=next(iter(labels)), printed_page_source='ocr')
+    return infer_printed_pages(rows)
+
+
 def catalogue_support(run, pages, targets):
     """Search the whole catalogue. OCR is a retrieval aid; a crop remains the visual evidence."""
     from facade_dspy.document.references import PAGE, RELATIVE
+    from facade_dspy.core.page_numbers import printed_page_map
 
     cache = run/'search_ocr_v1'
     rows = []
@@ -163,16 +217,16 @@ def catalogue_support(run, pages, targets):
                         ocr = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
                     page = pdf[number-1]
                     zoom = 1700/max(page.rect.width,page.rect.height)
-                    image = page.get_pixmap(matrix=pymupdf.Matrix(zoom,zoom)).tobytes('png')
-                    found, _ = ocr(image)
+                    image = page.get_pixmap(matrix=pymupdf.Matrix(zoom,zoom))
+                    found, _ = ocr(image.tobytes('png'))
                     dump(path, {'text': '\n'.join(row[1] for row in (found or []) if row[2]>=.60),
-                                'method': 'ocr'})
+                                'method': 'ocr',
+                                'printed_page': _ocr_margin_label(found, image.width, image.height)})
             rows.append(dict(pdf_page=number, text=native+'\n'+read(path)['text']))
     by_page = {row['pdf_page']: row['text'] for row in rows}
-    printed = defaultdict(list)
-    for record in pages:
-        if record.get('printed_page') is not None:
-            printed[str(record['printed_page'])].append(record['pdf_page'])
+    pages[:] = enrich_printed_page_index(run, pages, read_legacy_ocr=True)
+    dump(run/'reference_index.json', pages)
+    printed = printed_page_map(pages)
     plan = {}
     for target in targets:
         text = by_page[target]
@@ -182,9 +236,9 @@ def catalogue_support(run, pages, targets):
             if target+step in by_page:
                 explicit[target+step] = dict(pdf_page=target+step, articles=[], reason='printed_reference')
         for match in PAGE.finditer(text):
-            hits = printed[match['page']]
-            if len(hits)==1 and hits[0]!=target:
-                explicit[hits[0]] = dict(pdf_page=hits[0], articles=[], reason='printed_reference')
+            physical = printed.get(int(match['page']))
+            if physical in by_page and physical != target:
+                explicit[physical] = dict(pdf_page=physical, articles=[], reason='printed_reference')
         for candidate in support_pages(rows, target, article_mentions(text)):
             explicit.setdefault(candidate['pdf_page'], candidate)
         plan[str(target)] = list(explicit.values())

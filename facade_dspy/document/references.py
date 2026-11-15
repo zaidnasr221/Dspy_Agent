@@ -6,9 +6,16 @@ that points to a page or detail present in the document is 'resolved'; otherwise
 """
 import re
 
+from facade_dspy.core.page_numbers import printed_page_map
+from facade_dspy.knowledge.rules import knowledge
+
 RELATIVE = re.compile(r'\b(?:see|refer(?:\s+to)?|continued\s+on|cont\.?\s+on)\s+(?:the\s+)?'
                       r'(?P<where>next|following|previous|preceding)\s+(?:page|sheet)', re.I)
-PAGE = re.compile(r'\b(?:see|refer(?:\s+to)?|continued\s+on|as\s+defined\s+(?:at|on))\s+(?:page|p\.|pg\.?|sheet)\s*(?P<page>\d{1,4})\b', re.I)
+_PAGE_MARKERS = '|'.join(r'\s+'.join(map(re.escape, marker.split()))
+                         for marker in knowledge('spacing_notation')['reference_markers'])
+PAGE = re.compile(r'\b(?:' + _PAGE_MARKERS
+                  + r'|(?:see|refer(?:\s+to)?|continued\s+on|as\s+defined\s+(?:at|on))'
+                  r'\s+(?:page|p\.|pg\.?|sheet))\s*(?P<page>\d{1,4})\b', re.I)
 DETAIL = re.compile(r'\b(?:see|refer(?:\s+to)?)\s+(?:the\s+)?(?P<kind>detail|section|view)\s*[-:]?\s*'
                     r'(?P<name>[A-Z0-9][A-Za-z0-9.\-]{0,12})\b', re.I)
 
@@ -34,10 +41,7 @@ def _texts(details, instructions, questions, source_text, relations, measurement
 def find(details, instructions, questions, source_text, relations, measurements, reference_index):
     """All explicit references with their resolution. reference_index maps pdf pages to printed pages."""
     pdf_pages = {p['pdf_page'] for p in reference_index}
-    printed = {}
-    for p in reference_index:
-        if p.get('printed_page') is not None:
-            printed.setdefault(str(p['printed_page']), p['pdf_page'])
+    printed = printed_page_map(reference_index)
     names = {}
     for d in details:
         for token in re.findall(r'[A-Za-z0-9.\-]+', d['title'] or ''):
@@ -53,8 +57,9 @@ def find(details, instructions, questions, source_text, relations, measurements,
             target = page + step
             found.append((m.group(0), 'page', [target] if target in pdf_pages else []))
         for m in PAGE.finditer(text):
-            number = m['page']
-            target = printed.get(number) or (int(number) if int(number) in pdf_pages and not printed else None)
+            number = int(m['page'])
+            target = (printed.get(number) if knowledge('catalogue_conventions')['page_references'] == 'printed'
+                      else number if number in pdf_pages else None)
             found.append((m.group(0).strip(), 'page', [target] if target else []))
         for m in DETAIL.finditer(text):
             hits = sorted(p for p, _ in names.get(m['name'].casefold(), set()) if p != page)

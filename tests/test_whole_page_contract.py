@@ -45,7 +45,7 @@ def test_whole_page_cli_exports_contract_and_resumes_without_calls(tmp_path,monk
     args=['pilot',str(pdf),'--pages','1','--out',str(out),'--budget-usd','1']
     monkeypatch.setattr(sys,'argv',args);pilot.main()
     data=out/'data'
-    assert {p.name for p in data.iterdir()}=={'article_db.json','article_db_flat.json','assembly_db.json','questions.json','review.json','internal'}
+    assert {p.name for p in data.iterdir()}=={'article_db.json','article_table.json','assembly_db.json','questions.json','review.json','internal'}
     assert {'detail_outputs.json','article_database.json','assembly_database.json','article_index.json','details','page-1','article_occurrence_index.json'} <= {p.name for p in (data/'internal').iterdir()}
     adb=read(data/'article_db.json');parts={a['profile_id']:a for a in adb['articles']}
     clip=parts['CLIP-A'];assert clip['profile_role']=='cleat' and clip['article_type']=='piece'

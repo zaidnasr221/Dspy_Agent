@@ -1,5 +1,6 @@
 {
   "_doc": "Single source of profile_role values. Each class has an article type, English whole-word synonyms, a description and an optional fabrication class name (aya).",
+  "ambiguous_terms": ["glass holder"],
   "classes": {
     "mullion": {
       "synonyms": [
@@ -142,7 +143,6 @@
       "synonyms": [
         "glass support",
         "glazing support",
-        "setting block",
         "glass carrier"
       ],
       "article_type": "piece",

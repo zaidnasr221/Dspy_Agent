@@ -4,8 +4,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from facade_dspy.contracts.flat_schema import FlatArticleDB
-from facade_dspy.output.flat import build_flat
+from facade_dspy.contracts.article_table_schema import ArticleTable
+from facade_dspy.output.article_table import build_article_table
 
 
 @pytest.mark.parametrize(('left', 'right', 'equivalent'), [
@@ -50,7 +50,7 @@ def measurement(property, value, rail='top', condition='single glazing', page=23
 
 
 def project(measurements, articles=None):
-    return build_flat(dict(catalogue='Fixture', articles=articles or [article()]), measurements)
+    return build_article_table(dict(catalogue='Fixture', articles=articles or [article()]), measurements)
 
 
 def test_four_rails_symbols_offsets_and_panel_quantity():
@@ -77,9 +77,9 @@ def test_four_rails_symbols_offsets_and_panel_quantity():
                        quantity=8, quantity_per='panel', quantity_source='derived',
                        edge_spacing_rule=None, spacing_rule=None, quantity_rule='2 per side × 4 sides'))
     assert data == dict(catalogue='Fixture', articles=wanted)
-    schema = Path(__file__).resolve().parents[1] / 'schemas/article_db_flat.schema.json'
+    schema = Path(__file__).resolve().parents[1] / 'schemas/article_table.schema.json'
     jsonschema.Draft202012Validator(json.loads(schema.read_text(encoding='utf-8'))).validate(data)
-    assert FlatArticleDB.model_validate(data).model_dump(mode='json') == data
+    assert ArticleTable.model_validate(data).model_dump(mode='json') == data
 
 
 def test_exact_edges_and_max_spacing():
@@ -120,7 +120,7 @@ def test_measurement_string_evidence_uses_provenance_page():
     assert row['pages'] == [8, 23, 51]
 
 
-def test_flat_nulls_article_material_conflict_and_keeps_occurrence_pages():
+def test_article_table_nulls_article_material_conflict_and_keeps_occurrence_pages():
     row, = project([], [article(
         material=dict(value='EPDM', evidence=[dict(page=49)]),
         occurrences=[dict(page=51), dict(page=53), dict(page=51)],
@@ -132,7 +132,7 @@ def test_flat_nulls_article_material_conflict_and_keeps_occurrence_pages():
     assert row['pages'] == [49, 51, 53]
 
 
-def test_flat_keeps_occurrence_page_without_measurements():
+def test_article_table_keeps_occurrence_page_without_measurements():
     row, = project([], [article('32374', occurrences=[dict(page=51)])])['articles']
     assert row['pages'] == [51]
 
@@ -151,11 +151,117 @@ def test_spacing_definition_follows_document_reference(condition, expected):
         measurement('spacing', 180, page=8, condition='double glazing', datum='d',
                     canonical_subject_id='entity:definition'),
     ]
-    links = find([], [], [], [], [], facts, [{'pdf_page': 8}, {'pdf_page': 23}])
+    links = find([], [], [], [], [], facts, [{'pdf_page': 8, 'printed_page': '8'}, {'pdf_page': 23}])
     assert links[0]['target_pages'] == [8]
-    result = build_flat(dict(catalogue='Fixture', articles=[article()]), facts, links)['articles'][0]
+    result = build_article_table(dict(catalogue='Fixture', articles=[article()]), facts, links)['articles'][0]
     assert (result['spacing'], result['spacing_rule']) == expected
     assert result['pages'] == [8, 23]
+
+
+def test_printed_reference_resolves_to_different_physical_page():
+    from facade_dspy.document.references import find
+
+    facts = [measurement('spacing', 'd', evidence='d as defined at page 8; see page 8')]
+    links = find([], [], [], [], [], facts,
+                 [{'pdf_page': 8}, {'pdf_page': 10, 'printed_page': '8'}, {'pdf_page': 23}])
+    assert [(link['status'], link['target_pages']) for link in links] == [('resolved', [10])] * 2
+
+
+def test_fragmented_rail_measurements_merge_with_shared_quantity_and_offset():
+    facts = [
+        measurement('edge_spacing', 100, 'Top panel edge', 'Single glazing, left end',
+                    edge_reference={'rail_end': 'x0', 'offset': None}),
+        measurement('edge_spacing', 150, 'top', 'Single glazing, right end',
+                    edge_reference={'rail_end': 'x1', 'offset': None}),
+        measurement('spacing', 300, 'top', 'single glazing'),
+        measurement('quantity', 2, None, 'For each side', per='side'),
+        measurement('Offset between piece and fixation datum', 30, 'top'),
+    ]
+    row, = project(facts)['articles']
+    assert (row['rail'], row['condition']) == ('top', 'Single glazing')
+    assert row['edge_spacing'] == {'x0': [130, 130], 'x1': [180, 180]}
+    assert (row['spacing'], row['quantity'], row['quantity_per']) == (300, 2, 'side')
+    assert facts[0]['condition'] == 'Single glazing, left end'
+    assert facts[0]['edge_reference']['offset'] is None
+    facts.append(measurement('Offset between piece and dimension datum', 40, 'top'))
+    ambiguous, = project(facts)['articles']
+    assert ambiguous['edge_spacing'] == {'x0': None, 'x1': None}
+    assert ambiguous['conflicts'] == ['edge_spacing_offset: 30 (p23) vs 40 (p23)']
+
+
+def test_unmatched_rail_keeps_printed_text():
+    row, = project([measurement('spacing', 150, 'Custom Rail')])['articles']
+    assert row['rail'] == 'Custom Rail'
+
+
+def test_all_rail_spacing_applies_to_matching_rail_without_separate_row():
+    facts = [
+        measurement('edge_spacing', 100, 'At Horizontal Upper Edge of panel',
+                    'Single glazing, left end', edge_reference={'rail_end': 'x0'}),
+        measurement('edge_spacing', 150, 'top', 'single glazing, right end',
+                    edge_reference={'rail_end': 'x1'}),
+        measurement('spacing', 'd', 'Panel edge', 'Along horizontal and vertical panel edges'),
+        measurement('quantity', 2, None, 'For each side', per='side', bound='minimum'),
+    ]
+    row, = project(facts)['articles']
+    assert (row['rail'], row['condition']) == ('top', 'Single glazing')
+    assert row['edge_spacing'] == {'x0': [100, 100], 'x1': [150, 150]}
+    assert (row['spacing'], row['spacing_rule'], row['quantity']) == (None, 'd', 2)
+    right, = project([measurement('spacing', 120, 'Fixing at right jamb')])['articles']
+    assert right['rail'] == 'right'
+
+
+def test_notation_matches_alternative_offset_end_and_count_wording():
+    facts = [
+        measurement('edge spacing', 120, 'upper edge', condition='Single glazing',
+                    evidence='First fixing from each-end'),
+        measurement('toggle offset', 30, 'upper edge', evidence='toggle offset 30'),
+        measurement('quantity', 4, None, condition='Required per EDGE', per='edge'),
+    ]
+    row, = project(facts)['articles']
+    assert row['edge_spacing'] == {'x0': [150, 150], 'x1': [150, 150]}
+    assert (row['quantity'], row['quantity_per']) == (4, 'side')
+
+
+def test_article_table_review_checks_numbered_glass_and_piece_layout_rails_without_edits():
+    from facade_dspy.output.article_table import article_table_review_questions
+
+    parts = [
+        dict(profile_id='TEST-GLASS', profile_role='glass', article_type='parameter', label='Pad'),
+        dict(profile_id='TEST-INFILL', profile_role='infill', article_type='parameter', label='Infill'),
+        dict(profile_id='TEST-PIECE', profile_role='toggle', article_type='piece', label='Toggle'),
+        dict(profile_id='TEST-EDGE', profile_role='toggle', article_type='piece',
+             label='Toggle with rail', occurrence_id='entity:a'),
+    ]
+    outputs = [dict(page=23, article_database=parts)]
+    questions = list(article_table_review_questions(outputs, [measurement('spacing', 120)], {23}))
+    assert [(q['profile_id'], q['message']) for q in questions] == [
+        ('TEST-GLASS', 'numbered article given glass role'),
+        ('TEST-INFILL', 'numbered article given glass role'),
+        ('TEST-PIECE', 'no rail recorded on piece_layout page'),
+    ]
+    assert [p['profile_role'] for p in parts] == ['glass', 'infill', 'toggle', 'toggle']
+    assert len(list(article_table_review_questions(outputs, [], set()))) == 2
+
+
+def test_article_table_summary_renders_each_page_and_symbolic_spacing():
+    from facade_dspy.output.article_table import article_table_summary
+
+    data = project([measurement('spacing', 'd')],
+                   [article(occurrences=[dict(occurrence_id='entity:a', detail_id='D1', page=8)])])
+    summary = article_table_summary(data)
+    assert '## Page 8' in summary and '## Page 23' in summary
+    assert summary.count('| LA026 | top | single glazing |  |  | d |') == 2
+
+
+def test_quantity_count_markers_are_data_driven(monkeypatch):
+    from facade_dspy.output import article_table
+
+    assert article_table._quantity({'value': '4pcs'}) == 4
+    assert article_table._quantity({'value': 'x 5'}) == 5
+    monkeypatch.setattr(article_table, 'COUNT', article_table._count_pattern(['{n} units']))
+    assert article_table._quantity({'value': '6 units'}) == 6
+    assert article_table._quantity({'value': '4pcs'}) is None
 
 
 def test_table_size_and_unnumbered_articles(monkeypatch):
@@ -169,7 +275,7 @@ def test_table_size_and_unnumbered_articles(monkeypatch):
     assert bar['depth']['value'] == 23.5 and gasket['depth'] is None
 
     def forbidden(*args, **kwargs):
-        raise AssertionError('build_flat must not read files')
+        raise AssertionError('build_article_table must not read files')
 
     monkeypatch.setattr('builtins.open', forbidden)
     monkeypatch.setattr(Path, 'read_text', forbidden)

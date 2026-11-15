@@ -21,21 +21,38 @@
       "top",
       "upper",
       "head",
-      "top rail"
+      "top rail",
+      "top panel edge",
+      "upper edge",
+      "horizontal upper edge"
     ],
     "bottom": [
       "bottom",
       "lower",
       "sill",
-      "bottom rail"
+      "bottom rail",
+      "bottom panel edge",
+      "lower edge",
+      "horizontal lower edge"
     ],
     "left": [
       "left",
-      "left side"
+      "left side",
+      "left panel edge",
+      "jamb",
+      "left jamb"
     ],
     "right": [
       "right",
-      "right side"
+      "right side",
+      "right panel edge",
+      "right jamb"
+    ],
+    "all_rails": [
+      "panel edge",
+      "all edges",
+      "each side",
+      "perimeter"
     ]
   },
   "minimum_markers": [
@@ -64,7 +81,9 @@
     "@",
     "spacing",
     "pitch",
-    "distance between fixation points"
+    "distance between fixation points",
+    "distance between toggles",
+    "distance between glass holders"
   ],
   "edge_markers": [
     "from end",
@@ -88,5 +107,34 @@
     "m.d",
     "L - 52",
     "2L / 2H"
+  ],
+  "offset_markers": [
+    "offset",
+    "from datum",
+    "-{n}-"
+  ],
+  "end_words": ["left end", "right end", "top end", "bottom end"],
+  "rail_condition_markers": [
+    "top edge", "bottom edge", "left edge", "right edge",
+    "top panel edge", "bottom panel edge", "left panel edge", "right panel edge",
+    "top rail", "bottom rail", "left rail", "right rail"
+  ],
+  "dimension_note_markers": ["dimension ends at"],
+  "per_side_markers": ["each side", "per side", "per edge", "each edge"],
+  "per_side_units": ["side", "edge"],
+  "both_ends_markers": ["both ends", "each end", "each ends"],
+  "rail_scope_markers": ["along", "on", "for"],
+  "condition_headings": [
+    "single glazing",
+    "double glazing",
+    "insulated glazing",
+    "monolithic glazing",
+    "spandrel"
+  ],
+  "reference_markers": [
+    "as defined at page",
+    "see page",
+    "refer to page",
+    "according to page"
   ]
 }

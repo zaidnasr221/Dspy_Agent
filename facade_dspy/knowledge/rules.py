@@ -248,6 +248,16 @@ def _profiles():
     return knowledge('system_profiles')
 
 
+def ambiguous_class_label(label):
+    words = re.compile(r'[^\W_]+')
+    text = ' ' + ' '.join(words.findall(norm(label or ''))) + ' '
+    for term in knowledge('classes').get('ambiguous_terms', ()):
+        phrase = ' '.join(words.findall(norm(term)))
+        if phrase and f' {phrase} ' in text:
+            return True
+    return False
+
+
 def family(node):
     """Generic family of a part: the model's profile_role when given, else a whole-word synonym match
     on its kind/label. Returns None when nothing identifies it (e.g. a bare 'silicone')."""
@@ -255,6 +265,8 @@ def family(node):
     role = (node.get('profile_role') or '').strip()
     if role in families:
         return role
+    if ambiguous_class_label(node.get('label')):
+        return None
     best = None
     for field in ('kind', 'label'):
         text = ' ' + re.sub(r'[_\s]+', ' ', norm(node.get(field) or '')) + ' '
@@ -262,9 +274,7 @@ def family(node):
             for synonym in spec['synonyms']:
                 if f' {synonym} ' in text and (best is None or len(synonym) > best[1]):
                     best = (name, len(synonym))
-        if best:
-            return best[0]
-    return None
+    return best[0] if best else None
 
 
 def default_article_type(name):
