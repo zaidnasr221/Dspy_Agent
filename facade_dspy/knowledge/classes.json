@@ -289,6 +289,52 @@
       "article_type": "parameter",
       "description": "Tape applied to seal a joint or interface.",
       "aya": null
+    },
+    "clip": {
+      "synonyms": [
+        "glazing clip",
+        "fixing clip",
+        "clip"
+      ],
+      "article_type": "piece",
+      "description": "Discrete clip securing glazing or another part.",
+      "aya": null
+    },
+    "glazing_bead": {
+      "synonyms": [
+        "glazing bead"
+      ],
+      "article_type": "bar",
+      "description": "Linear bead that retains glazing.",
+      "aya": null
+    },
+    "setting_block": {
+      "synonyms": [
+        "setting block",
+        "glazing setting block"
+      ],
+      "article_type": "piece",
+      "description": "Block supporting and positioning the glazing.",
+      "aya": null
+    },
+    "angle": {
+      "synonyms": [
+        "angle profile",
+        "angle section",
+        "angle"
+      ],
+      "article_type": "bar",
+      "description": "Linear profile with an angled cross-section.",
+      "aya": null
+    },
+    "back_pan": {
+      "synonyms": [
+        "back pan",
+        "backpan"
+      ],
+      "article_type": "parameter",
+      "description": "Panel lining the back of a facade assembly.",
+      "aya": null
     }
   }
 }

@@ -318,7 +318,7 @@ def export(run,units,identity,status,costs,compare):
         questions.append(dict(category='deliverable_invalid',message=str(error)[:500],provenance=dict(pdf_page=None)))
         dataset(run,'questions',questions)
     dump(run/'data/article_db.json',article_db)
-    dump(run/'data/article_db_flat.json', build_flat(article_db, measurements))
+    dump(run/'data/article_db_flat.json', build_flat(article_db, measurements, reference_links))
     dump(run/'data/assembly_db.json',assembly_db)
     dump(run/'data/review.json',deliverables.review_view(article_db,assembly_db))
     for output in outputs:dump(run/'data/internal/details'/detail_assembly.file_name(output),output)

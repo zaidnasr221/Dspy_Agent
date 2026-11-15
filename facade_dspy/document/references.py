@@ -8,7 +8,7 @@ import re
 
 RELATIVE = re.compile(r'\b(?:see|refer(?:\s+to)?|continued\s+on|cont\.?\s+on)\s+(?:the\s+)?'
                       r'(?P<where>next|following|previous|preceding)\s+(?:page|sheet)', re.I)
-PAGE = re.compile(r'\b(?:see|refer(?:\s+to)?|continued\s+on)\s+(?:page|p\.|pg\.?|sheet)\s*(?P<page>\d{1,4})\b', re.I)
+PAGE = re.compile(r'\b(?:see|refer(?:\s+to)?|continued\s+on|as\s+defined\s+(?:at|on))\s+(?:page|p\.|pg\.?|sheet)\s*(?P<page>\d{1,4})\b', re.I)
 DETAIL = re.compile(r'\b(?:see|refer(?:\s+to)?)\s+(?:the\s+)?(?P<kind>detail|section|view)\s*[-:]?\s*'
                     r'(?P<name>[A-Z0-9][A-Za-z0-9.\-]{0,12})\b', re.I)
 
@@ -67,4 +67,6 @@ def find(details, instructions, questions, source_text, relations, measurements,
             links.append(dict(from_page=page, from_detail=detail_id, quote=quote, kind=kind,
                               target_pages=targets, status='resolved' if targets else 'unresolved',
                               provenance=provenance))
+            if quote.lower().startswith('as defined'):
+                links[-1]['definition_note'] = text
     return links

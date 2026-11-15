@@ -32,7 +32,7 @@ def region_key(source_sha, page, unit_id, bbox):
 def observations(result):
     """Use source semantics as match keys because model-local IDs can change.
 
-    Article IDs compare by their registry key ('235 918' == '235918'); relationships compare by
+    Article IDs compare by their normalized registry key; relationships compare by
     canonical predicate ('fits_into' == 'inserted_into') and endpoint article keys. 'components'
     counts distinct literal component article IDs from nodes and article columns of tables, which is
     what the exported component registry is built from.

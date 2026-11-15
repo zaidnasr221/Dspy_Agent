@@ -1,7 +1,7 @@
 """Catalogue-wide article index and cross-page linking.
 
-Article facts are spread over pages: a detail prints only a callout ('235918'), while a table or a
-profile sheet elsewhere gives its name, size, weight or variant ('235 918-14.5'). Linking is
+Article facts are spread over pages: a detail prints only a callout, while a table or a
+profile sheet elsewhere gives its name, size, weight or variant. Linking is
 deterministic (no model): IDs are normalised, a base ID is linked to a variant only when the detail
 itself prints the variant's size, and every linked value keeps its source page.
 """
@@ -63,7 +63,7 @@ def _own_other_fields(record):
 
 
 def article_base(value):
-    """('235918', '14.5') for '235 918-14.5'; ('32374', None) for '32374'."""
+    """Return the normalized base ID and its printed variant suffix, if any."""
     key = rules.article_key(value) if value else None
     if not key:
         return None, None

@@ -255,12 +255,46 @@ def _multiply(row, fact, host):
     row['pages'] = sorted(set(row['pages']) | set(host['pages']) | _pages(fact))
 
 
-def build_flat(article_db: dict, measurements: list[dict]) -> dict:
+def _resolve_spacing(row, facts, links, definitions):
+    symbol = row['spacing_rule']
+    if symbol is None:
+        return
+    pages = {_page(fact) for fact in facts
+             if _field_name(fact['property']) == 'spacing' and fact['value'] == symbol}
+    pattern = re.compile(r'(?<![\w./])' + re.escape(symbol) + r'(?![\w./])')
+    targets = {page for link in links
+               if link['from_page'] in pages and link.get('status') == 'resolved'
+               and pattern.search(link.get('definition_note', ''))
+               for page in link['target_pages']}
+    if len(targets) != 1:
+        return
+    page = next(iter(targets))
+    options = definitions.get((page, symbol), [])
+    matching = {(value, bound) for value, bound, condition in options
+                if _condition(condition) == _condition(row['condition'])}
+    if len(matching) == 1:
+        row['spacing'], row['spacing_bound'] = next(iter(matching))
+        row['spacing_rule'] = f'{symbol} (p{page})'
+        row['pages'] = sorted(set(row['pages']) | {page})
+    elif len(options) > 1:
+        conditions = sorted({condition for _, _, condition in options if condition})
+        if conditions:
+            row['spacing_rule'] = f"{symbol}: see p{page} (depends on {' / '.join(conditions)})"
+            row['pages'] = sorted(set(row['pages']) | {page})
+
+
+def build_flat(article_db: dict, measurements: list[dict], reference_links=()) -> dict:
     """Project numbered articles by rail and condition without file I/O."""
     by_occurrence = defaultdict(list)
+    definitions = defaultdict(list)
     for fact in measurements:
         subject = fact.get('canonical_subject_id')
-        if subject and _field_name(fact['property']) in FIELDS and (fact.get('rail') or fact.get('condition')):
+        field = _field_name(fact['property'])
+        if field == 'spacing' and fact.get('datum'):
+            value = _mm(fact['value'], fact.get('unit'))
+            if value is not None:
+                definitions[_page(fact), fact['datum']].append((value, _bound(fact), fact.get('condition')))
+        if subject and field in FIELDS and (fact.get('rail') or fact.get('condition')):
             by_occurrence[subject].append(fact)
     records = []
     hosts = defaultdict(list)
@@ -278,6 +312,7 @@ def build_flat(article_db: dict, measurements: list[dict]) -> dict:
                 groups[ALIASES.get(rail, rail), condition].append(fact)
         for (rail, condition), facts in (groups or {(None, None): []}).items():
             row = _record(article, rail, conditions.get(condition), facts, not groups)
+            _resolve_spacing(row, facts, reference_links, definitions)
             records.append(row)
             for fact in facts:
                 subject = fact['canonical_subject_id']

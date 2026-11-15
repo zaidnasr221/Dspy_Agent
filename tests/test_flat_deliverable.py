@@ -137,6 +137,27 @@ def test_flat_keeps_occurrence_page_without_measurements():
     assert row['pages'] == [51]
 
 
+@pytest.mark.parametrize(('condition', 'expected'), [
+    ('single glazing', (150, 'd (p8)')),
+    ('triple glazing', (None, 'd: see p8 (depends on double glazing / single glazing)')),
+])
+def test_spacing_definition_follows_document_reference(condition, expected):
+    from facade_dspy.document.references import find
+
+    facts = [
+        measurement('spacing', 'd', condition=condition, evidence='d as defined at page 8'),
+        measurement('spacing', 150, page=8, condition='single glazing', datum='d',
+                    canonical_subject_id='entity:definition'),
+        measurement('spacing', 180, page=8, condition='double glazing', datum='d',
+                    canonical_subject_id='entity:definition'),
+    ]
+    links = find([], [], [], [], [], facts, [{'pdf_page': 8}, {'pdf_page': 23}])
+    assert links[0]['target_pages'] == [8]
+    result = build_flat(dict(catalogue='Fixture', articles=[article()]), facts, links)['articles'][0]
+    assert (result['spacing'], result['spacing_rule']) == expected
+    assert result['pages'] == [8, 23]
+
+
 def test_table_size_and_unnumbered_articles(monkeypatch):
     from facade_dspy.catalogue.deliverables import _printed_depth
 

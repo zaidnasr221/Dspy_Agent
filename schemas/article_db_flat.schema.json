@@ -35,6 +35,11 @@
             "glass",
             "infill",
             "sealing_tape",
+            "clip",
+            "glazing_bead",
+            "setting_block",
+            "angle",
+            "back_pan",
             "other"
           ],
           "title": "Profile Role",

@@ -26,10 +26,10 @@ DRAWING_REFERENCE_PATTERNS = tuple(knowledge('catalogue_conventions')['drawing_r
 
 ARTICLE_PATTERNS = (
     r'[A-Za-z][A-Za-z0-9_.-]{2,24}',                                    # EM070, ALU-50-123
-    r'\d{1,3}[A-Za-z]{1,4}\d{1,6}',                                     # 50SG02
+    r'\d{1,3}[A-Za-z]{1,4}\d{1,6}',
     r'[A-Za-z][A-Za-z0-9_.-]*(?:[  ][A-Za-z0-9_.-]+){1,3}',        # ALU 1234
-    r'\d{3}[  ]?\d{3}(?:-\d+(?:\.\d+)?)?',                         # 235 918, 235 918-11.5
-    r'\d{5,10}(?:-\d+(?:\.\d+)?)?',                                     # 32476, 235918-20.5
+    r'\d{3}[  ]?\d{3}(?:-\d+(?:\.\d+)?)?',                         # spaced article IDs with optional variant suffix
+    r'\d{5,10}(?:-\d+(?:\.\d+)?)?',                                     # compact article IDs with optional variant suffix
     r'\d{2,}(?:[.\-/]\d+){1,4}(?:[.\-][A-Za-z0-9-]+)?',                # 030.6400.--
 )
 TOOL_ARTICLE_PATTERNS = (r'\d{4}',)
@@ -119,7 +119,7 @@ def article_key(value):
     """Registry key for a literal article ID; callers keep the literal text separately.
 
     Outer whitespace removed, inner spacing normalised, and spaces between digit groups
-    dropped, so '235 918', '235 918' and '235918' are one component.
+    dropped so equivalent printed spellings resolve to one component.
     """
     text = re.sub(r'[  ]+', ' ', str(value).strip())
     return re.sub(r'(?<=\d) (?=\d)', '', text)
