@@ -48,6 +48,7 @@
             "setting_block",
             "angle",
             "back_pan",
+            "fixation_point",
             "other"
           ],
           "title": "Profile Role",

@@ -1,4 +1,5 @@
 from typing import Literal
+from pydantic import ConfigDict, model_validator
 
 from facade_dspy.contracts.schema import ArticleType, ProfileRole, Record
 
@@ -18,7 +19,11 @@ class UnknownRailEndRule(Record):
 
 
 class ArticleTableRow(Record):
-    profile_id: str
+    model_config = ConfigDict(json_schema_extra={
+        'if': {'properties': {'profile_id': {'type': 'null'}}},
+        'then': {'properties': {'profile_role': {'const': 'fixation_point'}}},
+    })
+    profile_id: str | None
     profile_role: ProfileRole
     article_type: ArticleType | None
     rail: str | None
@@ -36,9 +41,17 @@ class ArticleTableRow(Record):
     color: str | None
     edge_spacing_rule: RailEndRules | UnknownRailEndRule | None
     spacing_rule: str | None
+    spacing_span_rule: str | None
     quantity_rule: str | None
     conflicts: list[str]
     pages: list[int]
+    evidence: list[str]
+
+    @model_validator(mode='after')
+    def numbered_except_fixation_points(self):
+        if self.profile_id is None and self.profile_role != 'fixation_point':
+            raise ValueError('profile_id is required except for fixation_point')
+        return self
 
 
 class ArticleTable(Record):

@@ -32,7 +32,7 @@ def test_prompts_and_page_schema_only_change_for_piece_layout():
     schema = PageResult.model_json_schema()
     roles = schema['$defs']['Node']['properties']['profile_role']['anyOf'][0]['enum']
     baseline = expected['page_schema']['$defs']['Node']['properties']['profile_role']['anyOf'][0]['enum']
-    added = ['clip', 'glazing_bead', 'setting_block', 'angle', 'back_pan']
+    added = ['clip', 'glazing_bead', 'setting_block', 'angle', 'back_pan', 'fixation_point']
     assert roles == baseline[:-1] + added + baseline[-1:]
     roles[:] = [role for role in roles if role not in added]
     assert json.dumps(schema, ensure_ascii=False) == json.dumps(expected['page_schema'], ensure_ascii=False)

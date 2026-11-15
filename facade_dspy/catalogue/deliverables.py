@@ -11,11 +11,12 @@ merge of what each detail proved. Disagreeing values are never averaged or chose
 the first explicit value is kept and every other one is listed in 'conflicts' with its page.
 """
 from copy import deepcopy
-import json
 import re
 from facade_dspy.catalogue.articles import _field_name
-from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key
+from facade_dspy.catalogue.conflicts import conflict_text, consolidate_conflicts, is_ditto
+from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables, ReviewView
+from facade_dspy.knowledge.rules import classes
 
 FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
 
@@ -43,8 +44,7 @@ def review_view(article_db, assembly_db):
         if profile_id is None:
             continue
         role = article['profile_role']
-        if role == 'other':
-            role = article.get('role_clarification') or 'other'
+        role = role if role in classes() else 'other'
         record = dict(profile_id=profile_id, profile_role=role, article_type=article['article_type'])
         for field in FIELDS:
             record[field] = _review_value(article.get(field))
@@ -54,6 +54,9 @@ def review_view(article_db, assembly_db):
             key: _review_value(value) for key, value in article.get('other', {}).items()
             if key not in ('material', 'finish', 'color') and _review_value(value) is not None
         }
+        label = article.get('role_clarification') or (article.get('label') if role == 'other' else None)
+        if label:
+            record['other']['label'] = label
         record['pages'] = sorted({item['page'] for item in article['occurrences']})
         record['relations'] = []
         for assembly in assembly_db['assemblies']:
@@ -102,6 +105,15 @@ def _rank(row):
     return 0 if row['evidence_status'] == 'explicit' else 1
 
 
+def nonnumeric_depth(fact):
+    return fact and fact.get('value') is not None and type(fact['value']) not in (int, float)
+
+
+def _append_conflict(record, field, left, right, left_page, right_page):
+    if text := conflict_text(left, right, left_page, right_page):
+        record['conflicts'].append(f'{field}: {text}')
+
+
 def _merge(rows):
     rows = sorted(rows, key=lambda pair: _rank(pair[0]))
     first, _ = rows[0]
@@ -109,26 +121,34 @@ def _merge(rows):
                   role_clarification=first.get('role_clarification'), article_type=first['article_type'],
                   label=first['label'], other={}, systems=[], occurrences=[], sources=[], conflicts=[],
                   missing_information=[], evidence_status=first['evidence_status'])
-    roles = {r['profile_role'] for r, _ in rows if r['profile_role'] != 'other'}
-    if len(roles) > 1:
-        record['conflicts'].append('profile_role: ' + ', '.join(sorted(roles)))
+    roles = {r['profile_role']: out['page'] for r, out in reversed(rows) if r['profile_role'] != 'other'}
+    types = {r['article_type']: out['page'] for r, out in reversed(rows) if r['article_type']}
+    for field, claims in [('profile_role', roles), ('article_type', types)]:
+        if claims:
+            first_value, page = next(iter(claims.items()))
+            for value, other_page in list(claims.items())[1:]:
+                _append_conflict(record, field, {'value': first_value}, {'value': value}, page, other_page)
     if record['profile_role'] == 'other' and roles:
         record['profile_role'], record['role_clarification'] = sorted(roles)[0], None
-    types = {r['article_type'] for r, _ in rows if r['article_type']}
-    if len(types) > 1:
-        record['conflicts'].append('article_type: ' + ', '.join(sorted(types)))
     if record['article_type'] is None and types:
         record['article_type'] = sorted(types)[0]
+    observed = [(field, {'value': row[field]}, output['page'])
+                for row, output in rows for field, claims in [('profile_role', roles), ('article_type', types)]
+                if row[field] in claims]
     for field in FIELDS:
         chosen = None
+        chosen_page = None
         for row, output in rows:
             value = row.get(field)
-            if not value:
+            if (not value or is_ditto(value.get('value')) or (field == 'depth' and nonnumeric_depth(value))
+                    or (field == 'spacing' and is_repeat_span(value.get('value')))):
                 continue
+            observed.append((field, value, output['page']))
             if chosen is None:
                 chosen = deepcopy(value)
+                chosen_page = output['page']
             elif not _same(chosen, value, field):
-                record['conflicts'].append(f"{field}: {json.dumps({k:v for k,v in value.items() if k != 'evidence' and v is not None}, ensure_ascii=False)} on page {output['page']}")
+                _append_conflict(record, field, chosen, value, chosen_page, output['page'])
             else:
                 chosen.setdefault('evidence', []).extend(e for e in value.get('evidence', []) if e not in chosen['evidence'])
         record[field] = chosen
@@ -136,14 +156,22 @@ def _merge(rows):
             record['missing_information'].append(field)
     if record['article_type'] not in (None, 'piece'):
         record['missing_information'] = [m for m in record['missing_information'] if m not in ('edge_spacing', 'spacing')]
+    other_pages = {}
     for row, output in rows:
         record['conflicts'] += row.get('conflicts', [])
-        for name, value in row.get('other', {}).items():
+        extras = list(row.get('other', {}).items())
+        if nonnumeric_depth(row.get('depth')):
+            extras.append(('length', row['depth']))
+        for name, value in extras:
             name = _field_name(name)
+            if is_ditto(value.get('value')):
+                continue
+            observed.append((name, value, output['page']))
             if name not in record['other']:
                 record['other'][name] = deepcopy(value)
+                other_pages[name] = output['page']
             elif not _same(record['other'][name], value, name):
-                record['conflicts'].append(f"{name}: {json.dumps({k:v for k,v in value.items() if k != 'evidence' and v is not None}, ensure_ascii=False)} on page {output['page']}")
+                _append_conflict(record, name, record['other'][name], value, other_pages[name], output['page'])
             else:
                 kept = record['other'][name]
                 kept.setdefault('evidence', []).extend(e for e in value.get('evidence', []) if e not in kept['evidence'])
@@ -156,7 +184,7 @@ def _merge(rows):
                                           if m not in FIELDS and m not in record['missing_information']]
     if any(r['evidence_status'] == 'explicit' for r, _ in rows):
         record['evidence_status'] = 'explicit'
-    record['conflicts'] = list(dict.fromkeys(record['conflicts']))
+    record['conflicts'] = consolidate_conflicts(record['conflicts'], observed)
     return record
 
 

@@ -40,3 +40,36 @@ def test_headers_clean_and_aliases_collapse_without_losing_distinct_dimensions()
         'height':dict(value=26,unit='mm',evidence=[])}
     adb,_=deliverables.build('test',[value])
     assert set(adb['articles'][0]['other'])=={'printed_size','width','height'}
+
+
+def test_symbolic_depth_kept_as_length_and_reported_for_review():
+    from facade_dspy.output.article_table import article_table_review_questions
+
+    output = validate_output(detail())
+    part = output['article_database'][0]
+    part['depth'] = dict(value='d - 115', evidence=[])
+    adb, _ = deliverables.build('test', [output])
+    merged = adb['articles'][0]
+    assert merged['depth'] is None
+    assert merged['other']['length']['value'] == 'd - 115'
+    assert any(q['category'] == 'symbolic_depth_is_length'
+               for q in article_table_review_questions([output], [], ()))
+
+
+def test_unresolved_measurements_do_not_conflict():
+    from facade_dspy.catalogue.conflicts import conflict_text
+
+    assert conflict_text(dict(value=None, bound='minimum'),
+                         dict(value=None, bound='maximum'), 2, 2) is None
+
+
+def test_conflicts_merge_equivalent_values_and_all_source_pages():
+    from facade_dspy.catalogue.conflicts import claim_conflict, consolidate_conflicts
+
+    assert claim_conflict([(dict(value='14.5mm'), 2), (dict(value=14.5, unit='MM'), 4)]) is None
+    assert claim_conflict([(dict(value='- do -'), 2), (dict(value='Aluminium'), 4)]) is None
+    assert consolidate_conflicts([
+        'material: PVC (p2) | Polyamide (p2, p4)',
+        'material: Polyamide (p6) | PVC (p2)',
+        'material: ditto (p3) | PVC (p2)',
+    ]) == ['material: PVC (p2) | Polyamide (p2, p4, p6)']

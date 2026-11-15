@@ -16,6 +16,7 @@ from facade_dspy.catalogue import articles as article_index
 from facade_dspy.catalogue import assembly as detail_assembly
 from facade_dspy.document import references as cross_references
 from facade_dspy.catalogue import deliverables
+from facade_dspy.catalogue.conflicts import is_ditto
 from facade_dspy.core.storage import read, dump, objecthash
 from facade_dspy.contracts.schema import validate
 from facade_dspy.core.storage import published_directory, result_path
@@ -243,7 +244,8 @@ def export(run,units,identity,status,costs,compare):
         article_id=a,manufacturer_brand=brand,system_id=system,observations=obs,review_status='proposed') for a,obs in sorted(registry.items())]
     conflicts=[]
     for c in components:
-        materials=sorted({o['material'].casefold().strip() for o in c['observations'] if o.get('material')})
+        materials=sorted({o['material'].casefold().strip() for o in c['observations']
+                          if o.get('material') and not is_ditto(o['material'])})
         if len(materials)>1:conflicts.append(dict(article_id=c['article_id'],property='material',claims=materials,evidence=c['observations'],status='potential_conflict_or_variant; source review required'))
     cross=[];comparisons=[]
     for directory in compare:
@@ -301,6 +303,15 @@ def export(run,units,identity,status,costs,compare):
     piece_layout_pages = {record['extraction']['pdf_page'] for record in records.values()
                           if record['extraction']['page_kind'] == 'piece_layout'}
     questions.extend(article_table_review_questions(outputs, measurements, piece_layout_pages))
+    for row in rows:
+        for field, value in zip(row['headers'], row['cells']):
+            if is_ditto(value):
+                questions.append(dict(category='unresolved_ditto', message='Ditto mark needs a source value',
+                                      field=field, mark=value, provenance=row['provenance']))
+    for fact in measurements:
+        if is_ditto(fact.get('value')):
+            questions.append(dict(category='unresolved_ditto', message='Ditto mark needs a source value',
+                                  field=fact['property'], mark=fact['value'], provenance=fact['provenance']))
     # Only what the output and its review need. Entity sub-lists (drawing instances, tools ...), the
     # transcription, crop list and page index are already inside entities/proposals/the run folder.
     collections=dict(components=components,entities=entities,details=details,relationships=relations,

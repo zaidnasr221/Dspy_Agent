@@ -65,7 +65,8 @@ def test_four_rails_symbols_offsets_and_panel_quantity():
     data = project(facts, [article(depth=dict(value=60, unit='mm', evidence=[dict(page=23)]))])
     common = dict(profile_id='LA026', profile_role='toggle', article_type='piece',
                   condition='single glazing', depth=60.0, spacing=None, spacing_bound=None,
-                  quantity_bound='min', material=None, finish=None, color=None, conflicts=[], pages=[23])
+                  quantity_bound='min', material=None, finish=None, color=None, conflicts=[], pages=[23],
+                  spacing_span_rule=None, evidence=[])
     wanted = []
     for rail in ('bottom', 'left', 'right', 'top'):
         limits = [130.0, None if rail == 'left' else 180.0]
@@ -92,7 +93,8 @@ def test_exact_edges_and_max_spacing():
                           condition='single glazing', depth=None, edge_spacing=dict(x0=[50., 50.], x1=[50., 50.]),
                           spacing=300., spacing_bound='max', quantity=None, quantity_bound=None,
                           quantity_per=None, quantity_source=None, material=None, finish=None,
-                          color=None, edge_spacing_rule=None, spacing_rule=None, quantity_rule=None, conflicts=[], pages=[23])
+                          color=None, edge_spacing_rule=None, spacing_rule=None, spacing_span_rule=None,
+                          quantity_rule=None, conflicts=[], pages=[23], evidence=[])
 
 
 def test_conflicts_conditions_units_and_unknown_end():
@@ -105,7 +107,7 @@ def test_conflicts_conditions_units_and_unknown_end():
     assert (double['condition'], double['spacing'], double['quantity']) == ('Double glazing', 15., None)
     assert single['depth'] is None
     assert single['edge_spacing'] == dict(x0=None, x1=None)
-    assert single['conflicts'] == ['depth: 60 (p23) vs 62 (p8)']
+    assert single['conflicts'] == ['depth: 62 (p8) | 60 (p23)']
     assert single['edge_spacing_rule'] == {'unknown_end': '50'}
     assert single['pages'] == [8, 23]
 
@@ -128,7 +130,7 @@ def test_article_table_nulls_article_material_conflict_and_keeps_occurrence_page
                    "material: ('Rubber', None)", 'suppliers: A (p49) vs B (p53)'],
     )])['articles']
     assert row['material'] is None
-    assert row['conflicts'] == ['material: EPDM (p49) vs Rubber (p53)']
+    assert row['conflicts'] == ['material: EPDM (p49) | Rubber (p53)']
     assert row['pages'] == [49, 51, 53]
 
 
@@ -186,7 +188,7 @@ def test_fragmented_rail_measurements_merge_with_shared_quantity_and_offset():
     facts.append(measurement('Offset between piece and dimension datum', 40, 'top'))
     ambiguous, = project(facts)['articles']
     assert ambiguous['edge_spacing'] == {'x0': None, 'x1': None}
-    assert ambiguous['conflicts'] == ['edge_spacing_offset: 30 (p23) vs 40 (p23)']
+    assert ambiguous['conflicts'] == ['edge_spacing_offset: 30 (p23) | 40 (p23)']
 
 
 def test_unmatched_rail_keeps_printed_text():
@@ -262,6 +264,44 @@ def test_quantity_count_markers_are_data_driven(monkeypatch):
     monkeypatch.setattr(article_table, 'COUNT', article_table._count_pattern(['{n} units']))
     assert article_table._quantity({'value': '6 units'}) == 6
     assert article_table._quantity({'value': '4pcs'}) is None
+
+
+@pytest.mark.parametrize('span', ['n.d', 'm.d', '2d', '3 x d', 'n×d'])
+@pytest.mark.parametrize('limit', [150, 'd/2'])
+def test_repeat_span_is_separate_and_produces_unevaluated_quantity_rule(span, limit):
+    from facade_dspy.output.article_table import article_table_summary
+
+    data = project([
+        measurement('edge_spacing', 100, evidence='minimum at each end', bound='minimum'),
+        measurement('edge_spacing', limit, evidence='maximum at each end', bound='maximum'),
+        measurement('spacing', 'd'), measurement('spacing', span),
+    ])
+    row, = data['articles']
+    assert (row['spacing_rule'], row['spacing_span_rule'], row['quantity'], row['conflicts']) == ('d', span, None, [])
+    assert row['quantity_rule'] == f'(L - {limit} - {limit}) / d + 1 per rail (L = rail length; round up)'
+    if isinstance(limit, str):
+        assert '100 – d/2' in article_table_summary(data)
+
+
+def test_unnamed_fixation_count_is_shared_per_rail_with_evidence():
+    quote = 'For each side minimum 2 fixation points'
+    data = project([measurement('spacing', 'd', 'top', evidence=quote),
+                    measurement('spacing', 'd', 'left', evidence=quote)])
+    numbered = [r for r in data['articles'] if r['profile_id']]
+    fixation = [r for r in data['articles'] if r['profile_id'] is None]
+    assert all(r['quantity'] is None for r in numbered)
+    assert [(r['rail'], r['profile_role'], r['quantity'], r['quantity_bound'], r['quantity_per'],
+             r['quantity_source'], r['pages'], r['evidence']) for r in fixation] == [
+        (rail, 'fixation_point', 2, 'min', 'side', 'explicit', [23], [quote])
+        for rail in ('left', 'top')]
+    ArticleTable.model_validate(data)
+    with pytest.raises(ValueError, match='profile_id is required'):
+        ArticleTable.model_validate(dict(data, articles=[dict(numbered[0], profile_id=None)]))
+
+
+def test_distinct_symbolic_spacing_conflict_uses_pages_and_values():
+    row, = project([measurement('spacing', 'd'), measurement('spacing', 's', page=24)])['articles']
+    assert row['conflicts'] == ['spacing: d (p23) | s (p24)']
 
 
 def test_table_size_and_unnumbered_articles(monkeypatch):

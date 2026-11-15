@@ -34,7 +34,8 @@ def test_review_projection_contract():
     result = deliverables.review_view(adb, sdb)
     assert list(result) == ['catalogue', 'articles']
     assert tuple(result['articles'][0]) == REVIEW_FIELDS
-    assert result['articles'][0]['profile_role'] == 'Test clip'
+    assert result['articles'][0]['profile_role'] == 'other'
+    assert result['articles'][0]['other']['label'] == 'Test clip'
     assert result['articles'][0]['pages'] == [1, 2]
     assert result == deliverables.review_view(adb, sdb)
 

@@ -3,6 +3,7 @@ from copy import deepcopy
 import re
 
 from facade_dspy.catalogue import deliverables
+from facade_dspy.catalogue.conflicts import conflict_text, is_ditto
 from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.catalogue_databases import _edge_distance
@@ -74,6 +75,10 @@ def detail_outputs(catalogue, result):
             for m in measurements:
                 if m['occurrence'] != part['id']:continue
                 field, quote = _field_name(m['field']), m['evidence']
+                if is_ditto(m['value']):
+                    question('Ditto mark needs a source value', occurrence=part['id'],
+                             field=field, mark=m['value'])
+                    continue
                 if (not _printed_value(m['value'], quote)
                         or m.get('unit') and not rules.printed_unit(m['unit'], quote)
                         or m.get('bound') == 'maximum' and 'max' not in rules.norm(quote)
@@ -105,7 +110,8 @@ def detail_outputs(catalogue, result):
                 if previous is None:
                     target[field] = fact
                 elif not deliverables._same(previous, fact, field):
-                    row['conflicts'].append(f"{field}: {m['value']} on page {m['source_page']}")
+                    if conflict := conflict_text(previous, fact, page, m['source_page']):
+                        row['conflicts'].append(f'{field}: {conflict}')
                 else:
                     previous['evidence'].extend(e for e in fact['evidence'] if e not in previous['evidence'])
             for field in deliverables.FIELDS:

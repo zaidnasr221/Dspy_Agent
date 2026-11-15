@@ -16,6 +16,8 @@ from collections import Counter
 from pydantic import ValidationError
 
 from facade_dspy.catalogue import articles as article_index
+from facade_dspy.catalogue.conflicts import claim_conflict, is_ditto
+from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.catalogue_databases import _article_fields
 from facade_dspy.core.storage import objecthash
@@ -53,19 +55,18 @@ def _clean(value):
     return value if isinstance(value, (str, bool)) or value is None else str(value)
 
 
-def _pick(facts, occurrence_ids, field=None):
+def _pick(facts, occurrence_ids, field=None, page=None):
     """Facts printed for this occurrence first, then the rest; returns (chosen, conflicting values)."""
     local = [f for f in facts if f.get('canonical_subject_id') in occurrence_ids or f.get('occurrence_id') in occurrence_ids]
     ordered = local + [f for f in facts if f not in local]
-    usable = [f for f in ordered if f.get('value') is not None or f.get('source_value') is not None]
+    usable = [f for f in ordered if (f.get('value') is not None or f.get('source_value') is not None)
+              and not is_ditto(f.get('value'))]
     if not usable:
         return None, []
-    from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key
-
     values = {}
     for fact in usable:
         value, unit = fact.get('value'), fact.get('unit')
-        values.setdefault(comparison_key(field, value, unit, fact.get('bound')), str((value, unit)))
+        values.setdefault(comparison_key(field, value, unit, fact.get('bound')), fact)
     chosen = usable[0]
     if field in LENGTH_FIELDS and len(usable) > 1:
         key = comparison_key(field, chosen.get('value'), chosen.get('unit'), chosen.get('bound'))
@@ -73,7 +74,8 @@ def _pick(facts, occurrence_ids, field=None):
             _fact_ref(fact) for fact in usable
             if comparison_key(field, fact.get('value'), fact.get('unit'), fact.get('bound')) == key
         ])
-    return chosen, (sorted(values.values()) if len(values) > 1 else [])
+    conflict = claim_conflict((fact, page) for fact in usable) if len(values) > 1 else None
+    return chosen, [conflict] if conflict else []
 
 
 def _value(fact, **extra):
@@ -136,6 +138,8 @@ def _article(record, nodes, index, used):
         facts = article_index.linked_facts(record, index, field)
         if field in article_index.INSTALLATION_FIELDS:
             facts = [f for f in facts if f.get('canonical_subject_id') in ids or f.get('occurrence_id') in ids]
+        if field == 'spacing':
+            facts = [fact for fact in facts if not is_repeat_span(fact.get('value'))]
         if field == 'quantity':
             # A stated quantity rule takes precedence over the count seen in a drawing.
             facts = [f for f in facts if 'canonical_subject_id' in f]
@@ -168,7 +172,7 @@ def _article(record, nodes, index, used):
     for table in record.get('table_observations', []):
         for cell in article_index.property_cells(table):
             header = article_index._field_name(cell['header'])
-            if not cell['value'] or header in item['other']:
+            if not cell['value'] or is_ditto(cell['value']) or header in item['other']:
                 continue
             item['other'][header] = dict(value=_clean(cell['value']), unit=cell.get('unit'),
                                          evidence=[_ref(table['provenance'], 'table', cell['header'])])

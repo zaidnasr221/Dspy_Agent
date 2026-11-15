@@ -120,6 +120,12 @@ PIECE LAYOUT. For each rail and piece article on a piece_layout page, record Mea
    when identified. A numbered block or pad against the glass is a separate part. Do not assign
    the glass role to a numbered article.
    Copy symbolic values verbatim as strings. Never calculate a symbolic expression. For a printed
+   repeat span consisting of a count multiplied by spacing, use property spacing_span instead
+   of spacing. Put a cut length or length rule of a bar in property length, never depth.
+   Record shared counts of fixation points as quantity measurements with a fixation_point node
+   as subject. Preserve their printed rail scope. Assign them to a numbered article only if the
+   page explicitly gives that article the count.
+   For a printed
    definition of a spacing symbol, record the printed number as spacing with the exact symbol in
    datum, its printed condition, and the evidence quote.
    Copy notes, including cross-references such as "as defined at page N", verbatim into source_text

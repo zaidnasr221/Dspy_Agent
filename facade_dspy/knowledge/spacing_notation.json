@@ -136,5 +136,11 @@
     "see page",
     "refer to page",
     "according to page"
-  ]
+  ],
+  "repeat_span_patterns": {
+    "separators": [".", "x", "×", "*"],
+    "multiplier": "(?:[0-9]+|[A-Za-z])",
+    "symbol": "[A-Za-z]",
+    "numeric_multiplier_without_separator": true
+  }
 }

@@ -7,6 +7,7 @@ itself prints the variant's size, and every linked value keeps its source page.
 """
 import re
 from collections import defaultdict
+from facade_dspy.catalogue.conflicts import is_ditto
 from facade_dspy.catalogue.lengths import comparison_key
 
 from facade_dspy.knowledge import rules
@@ -43,16 +44,16 @@ def property_cells(table):
 def _facts(record, field):
     field = _field_name(field)
     if field in {'material', 'finish', 'color'}:
-        return record.get(field + '_observations') or []
+        return [fact for fact in record.get(field + '_observations') or [] if not is_ditto(fact.get('value'))]
     if field in STANDARD_FIELDS:
-        return record.get(field) or []
+        return [fact for fact in record.get(field) or [] if not is_ditto(fact.get('value'))]
     facts = [m for m in record.get('measurements', []) if _field_name(m['property']) == field]
     facts += [dict(value=cell['value'], unit=cell.get('unit'), provenance=table['provenance'],
                    source_header=cell['header'], footnotes=table.get('footnotes', []))
               for table in record.get('table_observations', []) for cell in property_cells(table)
               if _field_name(cell['header']) == field
               and cell['value'] is not None]
-    return facts
+    return [fact for fact in facts if not is_ditto(fact.get('value'))]
 
 
 def _own_other_fields(record):

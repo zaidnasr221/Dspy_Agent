@@ -1,11 +1,23 @@
 """Canonical comparison keys for printed length facts."""
 import re
+from facade_dspy.knowledge.rules import knowledge
 
 
 LENGTH_FIELDS = {'printed_size', 'depth', 'edge_spacing', 'spacing'}
 FACTORS = {'mm': 1, 'cm': 10, 'm': 1000}
 NUMBER = r'[+-]?\d+(?:[.,]\d+)?'
 LENGTH = re.compile(rf'\s*({NUMBER})(?:\s*[-–]\s*({NUMBER}))?\s*(mm|cm|m)?\s*', re.I)
+_SPAN = knowledge('spacing_notation')['repeat_span_patterns']
+_SEPARATOR = '|'.join(map(re.escape, _SPAN['separators']))
+_REPEAT_SPAN = re.compile(
+    rf"(?:{_SPAN['multiplier']}\s*(?:{_SEPARATOR})\s*{_SPAN['symbol']}"
+    + (rf"|[0-9]+{_SPAN['symbol']}" if _SPAN['numeric_multiplier_without_separator'] else '') + ')',
+    re.I,
+)
+
+
+def is_repeat_span(value):
+    return isinstance(value, str) and _REPEAT_SPAN.fullmatch(value.strip()) is not None
 
 
 def length_key(value, unit=None):

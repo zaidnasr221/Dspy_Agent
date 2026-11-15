@@ -335,6 +335,12 @@
       "article_type": "parameter",
       "description": "Panel lining the back of a facade assembly.",
       "aya": null
+    },
+    "fixation_point": {
+      "synonyms": ["fixation point", "fixing point", "fixing position"],
+      "article_type": "piece",
+      "description": "A position where a part is fixed.",
+      "aya": null
     }
   }
 }

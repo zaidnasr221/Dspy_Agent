@@ -2,10 +2,24 @@
   "$defs": {
     "ArticleTableRow": {
       "additionalProperties": false,
+      "if": {
+        "properties": {
+          "profile_id": {
+            "type": "null"
+          }
+        }
+      },
       "properties": {
         "profile_id": {
-          "title": "Profile Id",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Profile Id"
         },
         "profile_role": {
           "enum": [
@@ -40,6 +54,7 @@
             "setting_block",
             "angle",
             "back_pan",
+            "fixation_point",
             "other"
           ],
           "title": "Profile Role",
@@ -243,6 +258,17 @@
           ],
           "title": "Spacing Rule"
         },
+        "spacing_span_rule": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Spacing Span Rule"
+        },
         "quantity_rule": {
           "anyOf": [
             {
@@ -267,6 +293,13 @@
           },
           "title": "Pages",
           "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
         }
       },
       "required": [
@@ -288,10 +321,19 @@
         "color",
         "edge_spacing_rule",
         "spacing_rule",
+        "spacing_span_rule",
         "quantity_rule",
         "conflicts",
-        "pages"
+        "pages",
+        "evidence"
       ],
+      "then": {
+        "properties": {
+          "profile_role": {
+            "const": "fixation_point"
+          }
+        }
+      },
       "title": "ArticleTableRow",
       "type": "object"
     },
