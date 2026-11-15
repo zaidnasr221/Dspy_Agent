@@ -1,0 +1,22 @@
+{
+  "code:knowledge/system_profiles.json": [
+    "f8fe7b07db763d18c23a6f47b86bad8c6c5e4e0d0dd38a3eaf7f22c903f06a85",
+    "918eda3ad8e9360fccc26af6ba9edac70bce306eef0d9b8a2dab17daa5cac7a7"
+  ],
+  "code:schema.py": [
+    "ede8c74f13a9c5a340bc89ae3d291531a437188746ea5f057be5b05ac492e54f",
+    "73fc46050fa9a2aa1e5e8b56a8e8d33c574a52dff0dd9aea83e4f0da3a94bda2"
+  ],
+  "code:rules.py": [
+    "2c24617254c0eff15798a9e3dc785081ca75904952af10a2389c3e600d36a164",
+    "fafdc8578edfac3f87605c34c598856624b7964ab7622b7eef9a04d064e24b27"
+  ],
+  "code:queue.py": [
+    "3cb32411203e4b7402f79648ab1f3d697e7e33de5707a96046b0a149c6f16e0d",
+    "5c0189f14a576f606ebf5909f79cbbdae2b393080597b146951ebe5b52862cef"
+  ],
+  "code:program.py": [
+    "150e0723f7a09cbab80b598b2fcef5e88a9021f59e3623b8f41e4a6689248210",
+    "1bd26b5da00d8068be0a5d61d25cd685bac7cb428add41b70b8044270752719d"
+  ]
+}

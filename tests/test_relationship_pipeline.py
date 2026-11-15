@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # --- knowledge and system type ----------------------------------------------------------------
 
 def test_knowledge_roles_match_the_output_contract_and_prompt():
-    families = set(rules.knowledge('system_profiles')['families'])
+    families = set(rules.classes())
     assert families | {'other'} == set(get_args(ProfileRole))
     assert all(name in READING_RULES for name in families)
 

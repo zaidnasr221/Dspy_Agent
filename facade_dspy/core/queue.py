@@ -18,7 +18,7 @@ def digest(path):
 RETIRED_INPUTS=frozenset({'code:manufacturers.py','run:manufacturer_profile.json'})
 # Inputs added to region extraction after checkpoints already existed.
 ADDED_EXTRACTION_INPUTS=frozenset({'code:dspy_steps.py','code:rules.py','code:knowledge/system_profiles.json',
-                                   'code:knowledge/catalogue_conventions.json'})
+                                   'code:knowledge/classes.json','code:knowledge/catalogue_conventions.json'})
 
 
 def compatible_spec(old,new):

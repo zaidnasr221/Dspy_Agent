@@ -1,0 +1,294 @@
+{
+  "_doc": "Single source of profile_role values. Each class has an article type, English whole-word synonyms, a description and an optional fabrication class name (aya).",
+  "classes": {
+    "mullion": {
+      "synonyms": [
+        "mullion",
+        "mullion profile",
+        "half mullion",
+        "corner mullion"
+      ],
+      "article_type": "bar",
+      "description": "Vertical framing member carrying the infill.",
+      "aya": null
+    },
+    "transom": {
+      "synonyms": [
+        "transom",
+        "transom profile",
+        "half transom"
+      ],
+      "article_type": "bar",
+      "description": "Horizontal framing member between mullions.",
+      "aya": null
+    },
+    "pressure_plate": {
+      "synonyms": [
+        "pressure plate",
+        "pressure-plate",
+        "clamping plate",
+        "clamp plate"
+      ],
+      "article_type": "bar",
+      "description": "Plate that clamps the infill to the frame.",
+      "aya": null
+    },
+    "cover_cap": {
+      "synonyms": [
+        "cover cap",
+        "cover-cap",
+        "capping",
+        "snap cap",
+        "face cap"
+      ],
+      "article_type": "bar",
+      "description": "Cover fitted over the exposed frame or pressure plate.",
+      "aya": null
+    },
+    "end_cap": {
+      "synonyms": [
+        "end cap",
+        "end-cap",
+        "end plug"
+      ],
+      "article_type": "piece",
+      "description": "Closure for the end of a profile.",
+      "aya": null
+    },
+    "isolator": {
+      "synonyms": [
+        "isolator",
+        "thermal break",
+        "thermal isolator",
+        "thermal separator",
+        "insulator strip"
+      ],
+      "article_type": "bar",
+      "description": "Part that separates members or limits thermal transfer.",
+      "aya": null
+    },
+    "gasket_internal": {
+      "synonyms": [
+        "inner gasket",
+        "internal gasket",
+        "inner glazing gasket",
+        "internal glazing gasket",
+        "backing gasket"
+      ],
+      "article_type": "parameter",
+      "description": "Gasket on the inside of the infill assembly.",
+      "aya": null
+    },
+    "gasket_external": {
+      "synonyms": [
+        "outer gasket",
+        "external gasket",
+        "outer glazing gasket",
+        "external glazing gasket",
+        "wedge gasket"
+      ],
+      "article_type": "parameter",
+      "description": "Gasket on the outside of the infill assembly.",
+      "aya": null
+    },
+    "structural_silicone": {
+      "synonyms": [
+        "structural silicone",
+        "structural sealant",
+        "structural adhesive",
+        "structural bond"
+      ],
+      "article_type": "parameter",
+      "description": "Silicone used as a structural bond.",
+      "aya": null
+    },
+    "weather_seal": {
+      "synonyms": [
+        "weather seal",
+        "weatherseal",
+        "weather sealant",
+        "silicone sealant",
+        "weather silicone"
+      ],
+      "article_type": "parameter",
+      "description": "Seal at an exposed joint against weather.",
+      "aya": null
+    },
+    "toggle": {
+      "synonyms": [
+        "toggle",
+        "toggle clip",
+        "glazing toggle",
+        "retaining clip"
+      ],
+      "article_type": "piece",
+      "description": "Discrete retainer that holds the infill.",
+      "aya": null
+    },
+    "spacer": {
+      "synonyms": [
+        "spacer",
+        "u-insert",
+        "u insert",
+        "d/g spacer",
+        "spacer tape",
+        "spacer profile"
+      ],
+      "article_type": "piece",
+      "description": "Part that maintains a gap between components.",
+      "aya": null
+    },
+    "glass_support": {
+      "synonyms": [
+        "glass support",
+        "glazing support",
+        "setting block",
+        "glass carrier"
+      ],
+      "article_type": "piece",
+      "description": "Part that supports the weight of glazing.",
+      "aya": null
+    },
+    "glazing_adaptor": {
+      "synonyms": [
+        "glazing adaptor",
+        "glazing adapter",
+        "adaptor",
+        "adapter"
+      ],
+      "article_type": "bar",
+      "description": "Profile that adapts the frame to the glazing.",
+      "aya": null
+    },
+    "cleat": {
+      "synonyms": [
+        "cleat",
+        "transom cleat",
+        "corner cleat",
+        "connector",
+        "transom connector",
+        "spigot"
+      ],
+      "article_type": "piece",
+      "description": "Connector that joins or locates framing members.",
+      "aya": null
+    },
+    "bracket": {
+      "synonyms": [
+        "bracket",
+        "anchor bracket",
+        "floor bracket",
+        "fixing bracket"
+      ],
+      "article_type": "piece",
+      "description": "Mounting part that attaches or supports another member.",
+      "aya": null
+    },
+    "sleeve": {
+      "synonyms": [
+        "sleeve",
+        "expansion sleeve",
+        "splice sleeve",
+        "spigot sleeve"
+      ],
+      "article_type": "piece",
+      "description": "Insert used to join or reinforce members.",
+      "aya": null
+    },
+    "screw": {
+      "synonyms": [
+        "screw",
+        "self tapping screw",
+        "self-tapping screw",
+        "machine screw",
+        "fastener"
+      ],
+      "article_type": "piece",
+      "description": "Threaded fastener driven into a member.",
+      "aya": null
+    },
+    "bolt": {
+      "synonyms": [
+        "bolt",
+        "threaded rod",
+        "stud"
+      ],
+      "article_type": "piece",
+      "description": "Threaded fastener used with a nut or threaded receiver.",
+      "aya": null
+    },
+    "rivet": {
+      "synonyms": [
+        "rivet",
+        "blind rivet"
+      ],
+      "article_type": "piece",
+      "description": "Permanent fastener formed in the joint.",
+      "aya": null
+    },
+    "anchor": {
+      "synonyms": [
+        "anchor",
+        "anchor bolt",
+        "expansion anchor",
+        "cast-in channel"
+      ],
+      "article_type": "piece",
+      "description": "Fastener that secures an assembly to its support.",
+      "aya": null
+    },
+    "washer": {
+      "synonyms": [
+        "washer",
+        "serrated washer"
+      ],
+      "article_type": "piece",
+      "description": "Part that distributes load under a fastener.",
+      "aya": null
+    },
+    "nut": {
+      "synonyms": [
+        "nut"
+      ],
+      "article_type": "piece",
+      "description": "Internally threaded fastener for a mating bolt.",
+      "aya": null
+    },
+    "glass": {
+      "synonyms": [
+        "glass",
+        "glazing unit",
+        "igu",
+        "double glazed unit",
+        "dgu",
+        "spandrel glass",
+        "insulated glass"
+      ],
+      "article_type": "parameter",
+      "description": "Glass pane used as infill.",
+      "aya": null
+    },
+    "infill": {
+      "synonyms": [
+        "infill",
+        "panel",
+        "spandrel panel",
+        "insulated panel"
+      ],
+      "article_type": "parameter",
+      "description": "Panel or other material occupying a frame opening.",
+      "aya": null
+    },
+    "sealing_tape": {
+      "synonyms": [
+        "butyl tape",
+        "butyle tape",
+        "sealing tape",
+        "foam tape"
+      ],
+      "article_type": "parameter",
+      "description": "Tape applied to seal a joint or interface.",
+      "aya": null
+    }
+  }
+}

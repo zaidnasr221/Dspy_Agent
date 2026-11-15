@@ -1,6 +1,7 @@
 """Schemas and structural validator adapted from the existing catalogue worker."""
 import json,math,re
 from typing import Literal
+from facade_dspy.knowledge import rules
 from pydantic import BaseModel,ConfigDict,Field,model_validator
 
 class Record(BaseModel):
@@ -9,10 +10,7 @@ class Record(BaseModel):
 # Generic vocabularies (manufacturer independent). 'other' is always allowed with a clarification.
 SystemType=Literal['SG','CC','semi-SG']
 ArticleType=Literal['bar','piece','parameter']
-ProfileRole=Literal['mullion','transom','pressure_plate','cover_cap','end_cap','isolator','gasket_internal',
-                    'gasket_external','structural_silicone','weather_seal','toggle','spacer','glass_support',
-                    'glazing_adaptor','cleat','bracket','sleeve','screw','bolt','rivet','anchor','washer','nut',
-                    'glass','infill','sealing_tape','other']
+ProfileRole=Literal[tuple([*rules.classes(),'other'])]
 RelationType=Literal['clamped','bonded','fixed','supported','movement','insertion','other']
 EvidenceStatus=Literal['explicit','visual','unresolved']
 InsertionDirection=Literal['exterior_to_interior','interior_to_exterior','top_down','bottom_up','side','other']

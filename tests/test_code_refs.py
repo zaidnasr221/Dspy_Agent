@@ -62,16 +62,25 @@ def test_compat_table_preserves_all_hashes():
     frozen = json.loads((Path(__file__).parent / 'fixtures' / 'checkpoint_compat_frozen.json').read_text(encoding='utf-8'))
     expected = {ref: tuple(tuple(hashes) for hashes in pair) for ref, pair in frozen.items()}
     from hashlib import sha256
-    additions = json.loads((Path(__file__).parent / 'fixtures' / 'checkpoint_relocation_hashes.json').read_text(encoding='utf-8'))
-    for ref, hashes in additions.items():
-        old, accepted = expected[ref]
-        raw = code_refs.code_path(ref).read_bytes()
-        lf = raw.replace(b'\r\n', b'\n')
-        actual = tuple(dict.fromkeys(sha256(value).hexdigest() for value in (raw, lf, lf.replace(b'\n', b'\r\n'))))
-        # Line endings may change on checkout (core.autocrlf); compatibility is line-ending-insensitive.
-        assert set(actual) - set(old + accepted) <= set(hashes)
-        assert sha256(lf).hexdigest() in set(old + accepted + tuple(hashes))
-        expected[ref] = (old, accepted + tuple(hashes))
+    fixtures = Path(__file__).parent / 'fixtures'
+    layers = [
+        json.loads((fixtures / name).read_text(encoding='utf-8'))
+        for name in ('checkpoint_relocation_hashes.json', 'checkpoint_flat_layout_hashes.json')
+    ]
+    newest = {ref: index for index, layer in enumerate(layers) for ref in layer}
+    for index, layer in enumerate(layers):
+        for ref, hashes in layer.items():
+            old, accepted = expected[ref]
+            if newest[ref] == index:
+                raw = code_refs.code_path(ref).read_bytes()
+                lf = raw.replace(b'\r\n', b'\n')
+                actual = {sha256(value).hexdigest() for value in (raw, lf, lf.replace(b'\n', b'\r\n'))}
+                # Check both line endings because core.autocrlf can change the checkout.
+                assert actual - set(old + accepted) <= set(hashes)
+                assert sha256(lf).hexdigest() in set(old + accepted + tuple(hashes))
+                if index == len(layers) - 1:
+                    assert actual - set(old + accepted) == set(hashes)
+            expected[ref] = (old, accepted + tuple(hashes))
     assert checkpoint_compat.CHECKPOINT_UPGRADES == expected
     tree = ast.parse(Path(checkpoint_compat.__file__).read_text(encoding='utf-8'))
     assignments = [node for node in tree.body if isinstance(node, ast.Assign)
@@ -96,7 +105,8 @@ def test_extraction_keeps_legacy_code_reference_set(tmp_path):
     expected = {'code:program.py', 'code:dspy_steps.py', 'code:schema.py', 'code:normalize.py',
                 'code:source.py', 'code:claude_tool.py', 'code:opencode_tool.py', 'code:model.py',
                 'code:tool_protocol.py', 'code:budget.py', 'code:importer.py', 'code:rules.py',
-                'code:knowledge/system_profiles.json', 'code:knowledge/catalogue_conventions.json'}
+                'code:knowledge/system_profiles.json', 'code:knowledge/catalogue_conventions.json',
+                'code:knowledge/classes.json'}
     assert specs
     for spec in specs:
         assert {ref for ref in spec['inputs'] if ref.startswith('code:')} == expected

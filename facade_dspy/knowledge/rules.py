@@ -239,7 +239,10 @@ def relation_verdicts(relations, verdicts):
 
 
 # ---------------------------------------------------------------------------------------------
-# System type (SG / CC / semi-SG) and part families, from knowledge/system_profiles.json.
+# System types and part classes are stored in separate knowledge files.
+def classes():
+    return knowledge('classes')['classes']
+
 
 def _profiles():
     return knowledge('system_profiles')
@@ -248,7 +251,7 @@ def _profiles():
 def family(node):
     """Generic family of a part: the model's profile_role when given, else a whole-word synonym match
     on its kind/label. Returns None when nothing identifies it (e.g. a bare 'silicone')."""
-    families = _profiles()['families']
+    families = classes()
     role = (node.get('profile_role') or '').strip()
     if role in families:
         return role
@@ -265,7 +268,7 @@ def family(node):
 
 
 def default_article_type(name):
-    spec = _profiles()['families'].get(name or '')
+    spec = classes().get(name or '')
     return spec['article_type'] if spec else None
 
 
