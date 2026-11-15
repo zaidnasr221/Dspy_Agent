@@ -260,7 +260,8 @@
                 "exact",
                 "minimum",
                 "maximum",
-                "interval"
+                "interval",
+                "approx"
               ],
               "type": "string"
             },
@@ -437,7 +438,8 @@
                 "exact",
                 "minimum",
                 "maximum",
-                "interval"
+                "interval",
+                "approx"
               ],
               "type": "string"
             },
@@ -792,7 +794,8 @@
                 "exact",
                 "minimum",
                 "maximum",
-                "interval"
+                "interval",
+                "approx"
               ],
               "type": "string"
             },
@@ -978,7 +981,8 @@
                 "exact",
                 "minimum",
                 "maximum",
-                "interval"
+                "interval",
+                "approx"
               ],
               "type": "string"
             },
@@ -1084,7 +1088,8 @@
                 "exact",
                 "minimum",
                 "maximum",
-                "interval"
+                "interval",
+                "approx"
               ],
               "type": "string"
             },

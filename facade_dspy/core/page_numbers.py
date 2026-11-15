@@ -20,6 +20,21 @@ def infer_printed_pages(index):
             row.update(printed_page=None, printed_page_source=None)
     observations = {row['pdf_page']: int(str(row['printed_page']).strip()) for row in rows
                     if str(row.get('printed_page', '')).strip().isdecimal()}
+    rejected = {page for page, label in observations.items()
+                if 1900 <= label <= 2100 and any(other <= 999 for other in observations.values())}
+    candidates = sorted(set(observations) - rejected)
+    for left, middle, right in zip(candidates, candidates[1:], candidates[2:]):
+        if observations[left] < observations[right] and not (
+            observations[left] < observations[middle] < observations[right]
+        ):
+            # A label supported by an adjacent offset may start a new section.
+            offset = middle - observations[middle]
+            if offset not in (left - observations[left], right - observations[right]):
+                rejected.add(middle)
+    for row in rows:
+        if row['pdf_page'] in rejected:
+            observations.pop(row['pdf_page'], None)
+            row.update(printed_page=None, printed_page_source=None)
     known = sorted(observations)
     for row in rows:
         if row.get('printed_page') is not None:
@@ -44,6 +59,35 @@ def printed_page_map(index):
         if label.isdecimal():
             targets[int(label)].add(record['pdf_page'])
     return {number: next(iter(pages)) for number, pages in targets.items() if len(pages) == 1}
+
+
+def printed_page_resolver(index):
+    """Resolve duplicate labels within the referring page's local offset run."""
+    targets = defaultdict(list)
+    sections = {}
+    section = 0
+    previous_offset = None
+    for row in sorted(index, key=lambda item: item['pdf_page']):
+        label = str(row.get('printed_page') or '').strip()
+        if not label.isdecimal():
+            continue
+        page = row['pdf_page']
+        offset = page - int(label)
+        if offset != previous_offset:
+            section += 1
+        sections[page] = section
+        previous_offset = offset
+        targets[int(label)].append(page)
+
+    def resolve(label, from_page):
+        pages = targets.get(label, ())
+        if len(pages) == 1:
+            return pages[0]
+        origin = sections.get(from_page)
+        candidates = [page for page in pages if origin is not None and sections[page] == origin]
+        return candidates[0] if len(candidates) == 1 else None
+
+    return resolve
 
 def page_numbers(value):
     """Parse physical page numbers and inclusive ranges in requested order."""

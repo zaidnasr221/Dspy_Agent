@@ -68,7 +68,8 @@ def test_compat_table_preserves_all_hashes():
         for name in ('checkpoint_relocation_hashes.json', 'checkpoint_flat_layout_hashes.json')
     ]
     newest = {ref: index for index, layer in enumerate(layers) for ref in layer}
-    changed_extraction_inputs = {'code:program.py', 'code:rules.py', 'code:knowledge/field_aliases.json'}
+    changed_extraction_inputs = {'code:program.py', 'code:rules.py', 'code:schema.py', 'code:dspy_steps.py',
+                                 'code:knowledge/field_aliases.json'}
     for index, layer in enumerate(layers):
         for ref, hashes in layer.items():
             old, accepted = expected[ref]
@@ -110,7 +111,7 @@ def test_extraction_keeps_legacy_code_reference_set(tmp_path):
                 'code:source.py', 'code:claude_tool.py', 'code:opencode_tool.py', 'code:model.py',
                 'code:tool_protocol.py', 'code:budget.py', 'code:importer.py', 'code:rules.py',
                 'code:knowledge/system_profiles.json', 'code:knowledge/catalogue_conventions.json',
-                'code:knowledge/classes.json', 'code:knowledge/spacing_notation.json'}
+                'code:knowledge/classes.json', 'code:knowledge/spacing_notation.json', 'code:knowledge/numbers.py'}
     assert specs
     for spec in specs:
         assert {ref for ref in spec['inputs'] if ref.startswith('code:')} == expected

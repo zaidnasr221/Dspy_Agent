@@ -83,14 +83,21 @@
     "pitch",
     "distance between fixation points",
     "distance between toggles",
-    "distance between glass holders"
+    "distance between glass holders",
+    "every",
+    "span",
+    "max. span",
+    "at centres"
   ],
   "edge_markers": [
     "from end",
     "from the end",
     "first fixing",
     "end distance",
-    "edge distance"
+    "edge distance",
+    "start point",
+    "starting at",
+    "first at"
   ],
   "count_markers": [
     "minimum {n} per",
@@ -98,7 +105,17 @@
     "{n} x",
     "x {n}",
     "{n} no.",
-    "{n} pcs"
+    "{n} pcs",
+    "{n} nos",
+    "{n} nos.",
+    "{n} nos./",
+    "{n} no./",
+    "{n} pieces",
+    "{n} off",
+    "{n} per panel",
+    "{n} nos./panel",
+    "{n} per side",
+    "{n} per edge"
   ],
   "symbol_examples": [
     "d",
@@ -113,17 +130,52 @@
     "from datum",
     "-{n}-"
   ],
-  "end_words": ["left end", "right end", "top end", "bottom end"],
-  "rail_condition_markers": [
-    "top edge", "bottom edge", "left edge", "right edge",
-    "top panel edge", "bottom panel edge", "left panel edge", "right panel edge",
-    "top rail", "bottom rail", "left rail", "right rail"
+  "end_words": [
+    "left end",
+    "right end",
+    "top end",
+    "bottom end"
   ],
-  "dimension_note_markers": ["dimension ends at"],
-  "per_side_markers": ["each side", "per side", "per edge", "each edge"],
-  "per_side_units": ["side", "edge"],
-  "both_ends_markers": ["both ends", "each end", "each ends"],
-  "rail_scope_markers": ["along", "on", "for"],
+  "rail_condition_markers": [
+    "top edge",
+    "bottom edge",
+    "left edge",
+    "right edge",
+    "top panel edge",
+    "bottom panel edge",
+    "left panel edge",
+    "right panel edge",
+    "top rail",
+    "bottom rail",
+    "left rail",
+    "right rail"
+  ],
+  "dimension_note_markers": [
+    "dimension ends at"
+  ],
+  "per_side_markers": [
+    "each side",
+    "per side",
+    "per edge",
+    "each edge"
+  ],
+  "per_side_units": [
+    "side",
+    "edge"
+  ],
+  "both_ends_markers": [
+    "both ends",
+    "each end",
+    "each ends",
+    "ends",
+    "at both ends",
+    "from each end"
+  ],
+  "rail_scope_markers": [
+    "along",
+    "on",
+    "for"
+  ],
   "condition_headings": [
     "single glazing",
     "double glazing",
@@ -138,9 +190,109 @@
     "according to page"
   ],
   "repeat_span_patterns": {
-    "separators": [".", "x", "×", "*"],
+    "separators": [
+      ".",
+      "x",
+      "×",
+      "*"
+    ],
     "multiplier": "(?:[0-9]+|[A-Za-z])",
     "symbol": "[A-Za-z]",
     "numeric_multiplier_without_separator": true
+  },
+  "approximate_markers": [
+    "~",
+    "≈",
+    "approx.",
+    "approx",
+    "ca.",
+    "ca",
+    "nominal"
+  ],
+  "member_rails": {
+    "mullion": [
+      "mullion",
+      "along the mullion",
+      "on mullion",
+      "mullion ends"
+    ],
+    "transom": [
+      "transom",
+      "along the transom",
+      "on transom",
+      "transom ends"
+    ],
+    "pressure plate": [
+      "pressure plate",
+      "along the pressure plate",
+      "on pressure plate",
+      "pressure plate ends"
+    ],
+    "cover cap": [
+      "cover cap",
+      "along the cover cap",
+      "on cover cap",
+      "cover cap ends"
+    ],
+    "sill": [
+      "sill",
+      "along the sill",
+      "on sill",
+      "sill ends"
+    ],
+    "head": [
+      "head",
+      "along the head",
+      "on head",
+      "head ends"
+    ],
+    "frame": [
+      "frame",
+      "along the frame",
+      "on frame",
+      "frame ends"
+    ],
+    "bar": [
+      "bar",
+      "along the bar",
+      "on bar",
+      "bar ends"
+    ],
+    "profile": [
+      "profile",
+      "along the profile",
+      "on profile",
+      "profile ends"
+    ]
+  },
+  "panel_count_markers": [
+    "{n} per panel",
+    "{n} nos./panel"
+  ],
+  "number_words": {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12
+  },
+  "units": {
+    "mm": 1,
+    "cm": 10,
+    "m": 1000,
+    "metre": 1000,
+    "meter": 1000,
+    "millimetre": 1,
+    "in": 25.4,
+    "inch": 25.4,
+    "\"": 25.4,
+    "ft": 304.8
   }
 }

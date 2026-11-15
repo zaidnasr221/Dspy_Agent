@@ -80,7 +80,7 @@ def test_four_rails_symbols_offsets_and_panel_quantity():
     assert data == dict(catalogue='Fixture', articles=wanted)
     schema = Path(__file__).resolve().parents[1] / 'schemas/article_table.schema.json'
     jsonschema.Draft202012Validator(json.loads(schema.read_text(encoding='utf-8'))).validate(data)
-    assert ArticleTable.model_validate(data).model_dump(mode='json') == data
+    assert ArticleTable.model_validate(data).model_dump(mode='json', exclude_unset=True) == data
 
 
 def test_exact_edges_and_max_spacing():
@@ -108,7 +108,7 @@ def test_conflicts_conditions_units_and_unknown_end():
     assert single['depth'] is None
     assert single['edge_spacing'] == dict(x0=None, x1=None)
     assert single['conflicts'] == ['depth: 62 (p8) | 60 (p23)']
-    assert single['edge_spacing_rule'] == {'unknown_end': '50'}
+    assert single['edge_spacing_rule'] == {'unknown_end': ['50']}
     assert single['pages'] == [8, 23]
 
 
@@ -261,6 +261,7 @@ def test_quantity_count_markers_are_data_driven(monkeypatch):
 
     assert article_table._quantity({'value': '4pcs'}) == 4
     assert article_table._quantity({'value': 'x 5'}) == 5
+    assert article_table._quantity({'value': '1,200 pieces'}) == 1200
     monkeypatch.setattr(article_table, 'COUNT', article_table._count_pattern(['{n} units']))
     assert article_table._quantity({'value': '6 units'}) == 6
     assert article_table._quantity({'value': '4pcs'}) is None
@@ -302,6 +303,75 @@ def test_unnamed_fixation_count_is_shared_per_rail_with_evidence():
 def test_distinct_symbolic_spacing_conflict_uses_pages_and_values():
     row, = project([measurement('spacing', 'd'), measurement('spacing', 's', page=24)])['articles']
     assert row['conflicts'] == ['spacing: d (p23) | s (p24)']
+
+
+def test_layout_formula_preserves_explicit_quantity():
+    row, = project([
+        measurement('edge_spacing', 100, evidence='at both ends'),
+        measurement('spacing', 'd'), measurement('spacing', 'n.d'),
+        measurement('quantity', 3, per='side', bound='minimum'),
+    ])['articles']
+    assert (row['quantity'], row['quantity_bound'], row['quantity_per'], row['quantity_source']) == (
+        3, 'min', 'side', 'explicit')
+    assert row['quantity_rule'].startswith('(L - 100 - 100) / d')
+
+
+@pytest.mark.parametrize('value', ['~ 300', '≈300', 'approx. 300', 'ca. 300', 'nominal 300'])
+def test_approximate_spacing_is_numeric_with_bound(value):
+    row, = project([measurement('spacing', value)])['articles']
+    assert (row['spacing'], row['spacing_bound'], row['spacing_rule']) == (300, 'approx', None)
+
+
+def test_member_rail_offset_and_ends_from_printed_measurement():
+    row, = project([
+        measurement('edge_spacing', 'Secure at 30mm at pressure plate ends', rail=None),
+    ])['articles']
+    assert row['rail'] == 'pressure plate'
+    assert row['edge_spacing'] == {'x0': [30, 30], 'x1': [30, 30]}
+
+
+@pytest.mark.parametrize(('value', 'per'), [('2 Nos./panel', 'panel'), ('two per side', 'side')])
+def test_printed_count_forms_and_scope(value, per):
+    row, = project([measurement('quantity', value)])['articles']
+    assert (row['quantity'], row['quantity_per']) == (2, per)
+
+
+def test_missing_rail_does_not_drop_shared_count_or_unknown_end_values():
+    from facade_dspy.output.article_table import article_table_value_questions
+
+    data = project([measurement('quantity', 2, rail=None,
+                                evidence='For each side minimum two fixation points')])
+    fixation, = [r for r in data['articles'] if r['profile_role'] == 'fixation_point']
+    assert (fixation['rail'], fixation['quantity']) == (None, 2)
+    assert list(article_table_value_questions(data))[0]['category'] == 'fixation_points_missing_rail'
+    data = project([measurement('edge_spacing', n) for n in (40, 50)])
+    assert data['articles'][0]['edge_spacing_rule'] == {'unknown_end': ['40', '50']}
+    assert list(article_table_value_questions(data))[0]['values'] == ['40', '50']
+
+
+def test_shared_numeric_parser_distinguishes_grouping_decimals_and_units():
+    from facade_dspy.catalogue.conflicts import claim_text
+    from facade_dspy.catalogue.lengths import length_key
+    from facade_dspy.knowledge.numbers import cued_lengths, parse_length
+    from facade_dspy.output.article_table import _mm
+
+    for text, value in [('1,200 mm', 1200), ('1,20 mm', 1.2), ('1,200.5 mm', 1200.5),
+                        ('1 metre max', 1000), ('2 inches'.removesuffix('es'), 50.8), ('2"', 50.8)]:
+        assert _mm(text, None) == value
+        assert length_key(text) == ((value,), 'mm')
+    assert claim_text({'value': '1,200 MM'}) == '1200 mm'
+    assert parse_length('1 metre max') == (1000, 'maximum')
+    for text in ('0.6m daN', '200 N', '200 kg', '200 °', '200 Pa'):
+        assert _mm(text, None) is None and length_key(text) is None
+    assert cued_lengths('150mm start point, 500mm max. span') == [
+        ('edge_spacing', 150, None), ('spacing', 500, 'maximum')]
+    assert cued_lengths('screws every 300mm') == [('spacing', 300, None)]
+
+
+def test_bare_do_is_not_a_ditto_mark():
+    from facade_dspy.catalogue.conflicts import is_ditto
+    assert not is_ditto('DO')
+    assert is_ditto('do.') and is_ditto('- do -')
 
 
 def test_table_size_and_unnumbered_articles(monkeypatch):

@@ -23,18 +23,22 @@ def _kind(value):
 
 
 def _edge_distance(measurement):
+    from facade_dspy.knowledge.numbers import length_units
+
     value = measurement['value']
     reference = measurement.get('edge_reference') or {}
     values = value if isinstance(value, list) else [value]
     numeric = len(values) in (1, 2) and all(type(v) in (int, float) and v >= 0 for v in values)
     distance = None
-    if numeric and values == sorted(values) and reference.get('rail_end') and measurement['unit']:
+    units = length_units()
+    factor = units.get(rules.norm(measurement.get('unit') or ''))
+    offset_factor = units.get(rules.norm(reference.get('offset_unit') or ''))
+    if numeric and values == sorted(values) and reference.get('rail_end') and factor:
         if reference.get('measured_from') == 'rail_end':
             distance = value
         elif (reference.get('measured_from') == 'dimension_line'
               and type(reference.get('offset')) in (int, float)
-              and measurement['unit'] and reference.get('offset_unit')
-              and rules.norm(measurement['unit']) == rules.norm(reference['offset_unit'])):
+              and factor == offset_factor):
             corrected = [v + reference['offset'] for v in values]
             if all(math.isfinite(v) and v >= 0 for v in corrected):
                 distance = corrected if isinstance(value, list) else corrected[0]

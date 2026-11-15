@@ -25,11 +25,9 @@ def test_inference_requires_two_agreeing_reads_and_retracts_if_offsets_conflict(
     assert infer_printed_pages(rows)[1]['printed_page'] is None
     inferred = infer_printed_pages(rows + [{'pdf_page': 12, 'printed_page': '10'}])
     assert inferred[1]['printed_page'] == '9'
-    conflicting = infer_printed_pages(inferred + [
-        {'pdf_page': 11, 'printed_page': '5'}, {'pdf_page': 13, 'printed_page': None},
-        {'pdf_page': 14, 'printed_page': '12'}])
+    conflicting = infer_printed_pages(rows + [
+        {'pdf_page': 12, 'printed_page': '9'}, {'pdf_page': 14, 'printed_page': '11'}])
     assert conflicting[1]['printed_page'] is None
-    assert printed_page_map(conflicting) == {5: 11, 8: 10, 10: 12, 11: 13, 12: 14}
 
 
 def test_local_offsets_allow_gaps_inside_sections_but_not_across_them():
@@ -40,3 +38,19 @@ def test_local_offsets_allow_gaps_inside_sections_but_not_across_them():
         9: None, 10: '8', 11: '9', 12: '10', 13: None, 14: None,
         15: '11', 16: '12', 17: '13', 18: None,
     }
+
+
+def test_margin_year_and_isolated_out_of_order_read_are_rejected():
+    labels = {10: '8', 11: '2021', 12: '10', 13: '99', 14: '12'}
+    rows = infer_printed_pages([dict(pdf_page=p, printed_page=label) for p, label in labels.items()])
+    assert [r['printed_page'] for r in rows] == ['8', '9', '10', '11', '12']
+    assert rows[1]['printed_page_source'] == rows[3]['printed_page_source'] == 'inferred'
+
+
+def test_repeated_printed_pages_resolve_only_in_the_referring_section():
+    from facade_dspy.document.references import find
+
+    index = [dict(pdf_page=p, printed_page=n) for p, n in [(10, 1), (11, 2), (20, 1), (21, 2)]]
+    facts = [dict(evidence='See page 1', provenance={'pdf_page': p}) for p in (11, 21, 15)]
+    links = find([], [], [], [], [], facts, index)
+    assert [link['target_pages'] for link in links] == [[10], [20], []]

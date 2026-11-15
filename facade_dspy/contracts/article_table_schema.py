@@ -15,7 +15,9 @@ class RailEndRules(Record):
 
 
 class UnknownRailEndRule(Record):
-    unknown_end: str
+    unknown_end: list[str]
+    x0: tuple[str | None, str | None] | None = None
+    x1: tuple[str | None, str | None] | None = None
 
 
 class ArticleTableRow(Record):
@@ -29,11 +31,13 @@ class ArticleTableRow(Record):
     rail: str | None
     condition: str | None
     depth: float | None
+    depth_bound: Literal['approx'] | None = None
     edge_spacing: RailEnds | None
+    edge_spacing_bound: dict[Literal['x0', 'x1'], Literal['approx']] | None = None
     spacing: float | None
-    spacing_bound: Literal['exact', 'max', 'min'] | None
+    spacing_bound: Literal['exact', 'max', 'min', 'approx'] | None
     quantity: int | None
-    quantity_bound: Literal['exact', 'min', 'max'] | None
+    quantity_bound: Literal['exact', 'min', 'max', 'approx'] | None
     quantity_per: str | None
     quantity_source: Literal['explicit', 'derived', 'rule'] | None
     material: str | None

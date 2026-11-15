@@ -105,14 +105,20 @@ Work in this order:
    Assign the measurement to the relevant article node and quote the evidence. Identify the rail
    if stated or identifiable. For edge_spacing give edge_reference.rail_end (x0 or x1 if known),
    measured_from (rail_end or dimension_line), and the printed offset and its unit if applicable.
-   Preserve a printed bound as exact, minimum, maximum or interval ('max. 300' -> 300, maximum).
+   Preserve a printed bound as exact, minimum, maximum, interval or approx. An approximate marker
+   such as the one listed below qualifies a numeric value; keep the number and set bound to approx.
    For a count per part, subject is the counted part, per is the printed denominator (e.g. cleat),
    and per_node_id is that part's local ID when identified. Do not put a part count on the detail.
    Keep value as the printed distance. For a dimension line give a positive offset if the line is
    inward from that rail end, or negative if outward. Leave uncertain direction, value or units unknown.
 PIECE LAYOUT. For each rail and piece article on a piece_layout page, record Measurement rows
    with rail and condition. Use the drawing's section heading, such as the glazing type, as the
-   condition. Record edge_spacing for every rail shown and each applicable end, including symbolic
+   condition.
+   For a dimension chain along a rail, record each printed segment verbatim as its own measurement
+   in order: edge segment from the end or axis, then the spacings between pieces. Preserve each
+   segment's bound, including approximate values. Never add segments together. A segment to a
+   datum or anything other than a neighbouring piece is an offset or note.
+   Record edge_spacing for every rail shown and each applicable end, including symbolic
    bounds. Use edge_reference.rail_end for the end, and keep end labels out of condition.
    Put a printed offset between the piece and the dimension line directly in edge_reference.offset
    of that edge_spacing, with measured_from and offset_unit when supported. Do not emit it as a
@@ -590,7 +596,7 @@ class FacadeExtractionAgent(dspy.Module):
         self.queue.register(jid,'region_extraction',unit['unit_id'],evidence+[path,self.run/'index'/f'p{unit["pdf_page"]:04}.json',
             self.run/'identity.json',code_file('program.py')]+[code_file(name) for name in
             ['dspy_steps.py','schema.py','normalize.py','source.py','claude_tool.py','opencode_tool.py','model.py','tool_protocol.py','budget.py','importer.py','rules.py']]+
-            [code_file('knowledge/'+name) for name in ('system_profiles.json','classes.json','spacing_notation.json','catalogue_conventions.json')]+
+            [code_file('knowledge/'+name) for name in ('system_profiles.json','classes.json','spacing_notation.json','catalogue_conventions.json','numbers.py')]+
             ([self.run/'model_selection.json'] if (self.run/'model_selection.json').exists() else []),
             [f'p{unit["pdf_page"]:04}:index']+[f'p{item["pdf_page"]:04}:index' for item in support],
             {'scope':unit, **({'trace_fixing_paths': True} if self.trace_fixing_paths else {})})

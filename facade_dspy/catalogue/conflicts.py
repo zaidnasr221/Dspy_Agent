@@ -1,8 +1,8 @@
 """Render distinct sourced claims in a common review format."""
 from collections import defaultdict
-from decimal import Decimal
 import re
 
+from facade_dspy.knowledge.numbers import NUMBER, printed_number
 from facade_dspy.knowledge.rules import knowledge, norm
 
 
@@ -13,10 +13,10 @@ def is_ditto(value):
 
 
 def _numeric_text(value):
-    match = re.fullmatch(r'([+-]?\d+(?:[.,]\d+)?)\s*([a-zA-Z]+)?', value.strip())
+    match = re.fullmatch(rf'({NUMBER})\s*([a-zA-Z]+|")?', value.strip())
     if not match:
         return value
-    number = format(Decimal(match[1].replace(',', '.')), 'f')
+    number = format(printed_number(match[1]), 'f')
     if '.' in number:
         number = number.rstrip('0').rstrip('.')
     if number == '-0':
@@ -32,7 +32,8 @@ def claim_text(fact):
         value = str(value)
     else:
         value = str(value)
-    bound = {'minimum': 'min', 'maximum': 'max', 'min': 'min', 'max': 'max'}.get(fact.get('bound'))
+    bound = {'minimum': 'min', 'maximum': 'max', 'min': 'min', 'max': 'max',
+             'approx': 'approx'}.get(fact.get('bound'))
     value = _numeric_text(' '.join(str(item) for item in (value, fact.get('unit')) if item))
     return ' '.join(item for item in (bound, value) if item)
 

@@ -97,7 +97,7 @@ class Measurement(Record):
     evidence:str|None=None
     rail:str|None=None
     edge_reference:EdgeReference|None=None
-    bound:Literal['exact','minimum','maximum','interval']|None=None
+    bound:Literal['exact','minimum','maximum','interval','approx']|None=None
     per:str|None=None
     per_node_id:str|None=None
 
@@ -261,7 +261,7 @@ class SourceRef(Record):
 class Value(Record):
     value:float|str|list[float]|bool|None
     unit:str|None=None
-    bound:Literal['exact','minimum','maximum','interval']|None=None
+    bound:Literal['exact','minimum','maximum','interval','approx']|None=None
     condition:str|None=None
     datum:str|None=None
     evidence:list[SourceRef]=Field(default_factory=list)

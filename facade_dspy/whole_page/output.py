@@ -5,6 +5,7 @@ import re
 from facade_dspy.catalogue import deliverables
 from facade_dspy.catalogue.conflicts import conflict_text, is_ditto
 from facade_dspy.knowledge import rules
+from facade_dspy.knowledge.numbers import NUMBER, printed_number
 from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.catalogue_databases import _edge_distance
 from facade_dspy.contracts.schema import validate_output
@@ -20,7 +21,7 @@ def _printed_value(value, quote):
     if value is None or not quote.strip():
         return False
     values = value if isinstance(value, list) else [value]
-    numbers = [float(n) for n in re.findall(r'(?<![\d.])-?\d+(?:\.\d+)?', quote.replace('−', '-'))]
+    numbers = [float(printed_number(n)) for n in re.findall(r'(?<![\d.,])' + NUMBER, quote)]
     return all(any(float(v) == n for n in numbers) if isinstance(v, (int, float))
                else bool(re.search(r'(?<!\w)' + re.escape(rules.norm(str(v))) + r'(?!\w)', rules.norm(quote)))
                for v in values)

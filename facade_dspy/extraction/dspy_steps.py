@@ -25,12 +25,13 @@ from pydantic import BaseModel, Field
 
 from facade_dspy.catalogue import deliverables
 from facade_dspy.knowledge import rules
+from facade_dspy.knowledge.numbers import NUMBER as PRINTED_NUMBER, printed_number
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import dump, read, intermediate
 
 RELATIONS = ('clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other')
 VIEWS = ('profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table')
-NUMBER = re.compile(r'(?<![\d.])\d+(?:\.\d+)?')
+NUMBER = re.compile(r'(?<![\d.,])' + PRINTED_NUMBER)
 
 
 # --- typed outputs -------------------------------------------------------------------------------
@@ -58,7 +59,7 @@ class EdgeReading(BaseModel):
 class SpacingReading(BaseModel):
     value: float
     unit: str
-    bound: Literal['exact', 'minimum', 'maximum', 'interval'] | None = None
+    bound: Literal['exact', 'minimum', 'maximum', 'interval', 'approx'] | None = None
 
 
 class PieceSpacing(BaseModel):
@@ -133,7 +134,7 @@ def fwr_reward(args, pred):
 
 def _printed(value, text):
     # Signs are directions (inward/outward), not printed characters: compare magnitudes.
-    return any(abs(float(n) - abs(float(value))) < 1e-6 for n in NUMBER.findall(text or ''))
+    return any(abs(abs(float(printed_number(n))) - abs(float(value))) < 1e-6 for n in NUMBER.findall(text or ''))
 
 
 def spacing_reward(args, pred):

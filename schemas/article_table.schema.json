@@ -109,6 +109,19 @@
           ],
           "title": "Depth"
         },
+        "depth_bound": {
+          "anyOf": [
+            {
+              "const": "approx",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depth Bound"
+        },
         "edge_spacing": {
           "anyOf": [
             {
@@ -118,6 +131,28 @@
               "type": "null"
             }
           ]
+        },
+        "edge_spacing_bound": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "const": "approx",
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "x0",
+                  "x1"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edge Spacing Bound"
         },
         "spacing": {
           "anyOf": [
@@ -136,7 +171,8 @@
               "enum": [
                 "exact",
                 "max",
-                "min"
+                "min",
+                "approx"
               ],
               "type": "string"
             },
@@ -163,7 +199,8 @@
               "enum": [
                 "exact",
                 "max",
-                "min"
+                "min",
+                "approx"
               ],
               "type": "string"
             },
@@ -503,8 +540,83 @@
       "additionalProperties": false,
       "properties": {
         "unknown_end": {
+          "items": {
+            "type": "string"
+          },
           "title": "Unknown End",
-          "type": "string"
+          "type": "array"
+        },
+        "x0": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "X0"
+        },
+        "x1": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "X1"
         }
       },
       "required": [

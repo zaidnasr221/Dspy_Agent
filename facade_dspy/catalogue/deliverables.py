@@ -11,12 +11,12 @@ merge of what each detail proved. Disagreeing values are never averaged or chose
 the first explicit value is kept and every other one is listed in 'conflicts' with its page.
 """
 from copy import deepcopy
-import re
 from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.conflicts import conflict_text, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables, ReviewView
 from facade_dspy.knowledge.rules import classes
+from facade_dspy.knowledge.numbers import length_units, parse_length
 
 FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
 
@@ -106,7 +106,8 @@ def _rank(row):
 
 
 def nonnumeric_depth(fact):
-    return fact and fact.get('value') is not None and type(fact['value']) not in (int, float)
+    return (fact and fact.get('value') is not None and type(fact['value']) not in (int, float)
+            and parse_length(fact['value'], fact.get('unit')) is None)
 
 
 def _append_conflict(record, field, left, right, left_page, right_page):
@@ -143,6 +144,10 @@ def _merge(rows):
             if (not value or is_ditto(value.get('value')) or (field == 'depth' and nonnumeric_depth(value))
                     or (field == 'spacing' and is_repeat_span(value.get('value')))):
                 continue
+            if field in LENGTH_FIELDS and isinstance(value.get('value'), str):
+                parsed = parse_length(value['value'], value.get('unit'))
+                if parsed is not None:
+                    value = dict(value, value=parsed[0], unit='mm', bound=parsed[1] or value.get('bound'))
             observed.append((field, value, output['page']))
             if chosen is None:
                 chosen = deepcopy(value)
@@ -194,20 +199,23 @@ def _printed_depth(article, rows):
     sizes = {}
     for row, _ in rows:
         for name, fact in row.get('other', {}).items():
-            if _field_name(name) != 'printed_size' or fact.get('unit') not in (None, '', 'mm'):
+            if _field_name(name) != 'printed_size' or length_units().get(
+                (fact.get('unit') or 'mm').lower()
+            ) != 1:
                 continue
             evidence = [item for item in fact.get('evidence', []) if item['kind'] == 'table']
             if not evidence:
                 continue
-            match = re.fullmatch(r'\s*(\d+(?:[.,]\d+)?)\s*(?:mm)?\s*', str(fact['value']), re.I)
-            if not match:
+            parsed = parse_length(fact['value'], fact.get('unit') or 'mm')
+            if parsed is None or parsed[0] < 0 or parsed[1] not in (None, 'approx'):
                 return
-            value = float(match[1].replace(',', '.'))
-            sources = sizes.setdefault(value, [])
+            sources = sizes.setdefault(parsed, [])
             sources.extend(item for item in evidence if item not in sources)
     if len(sizes) == 1:
-        value, evidence = next(iter(sizes.items()))
+        (value, bound), evidence = next(iter(sizes.items()))
         article['depth'] = dict(value=value, unit='mm', evidence=evidence)
+        if bound:
+            article['depth']['bound'] = bound
         article['missing_information'].remove('depth')
 
 

@@ -6,7 +6,7 @@ that points to a page or detail present in the document is 'resolved'; otherwise
 """
 import re
 
-from facade_dspy.core.page_numbers import printed_page_map
+from facade_dspy.core.page_numbers import printed_page_resolver
 from facade_dspy.knowledge.rules import knowledge
 
 RELATIVE = re.compile(r'\b(?:see|refer(?:\s+to)?|continued\s+on|cont\.?\s+on)\s+(?:the\s+)?'
@@ -41,7 +41,7 @@ def _texts(details, instructions, questions, source_text, relations, measurement
 def find(details, instructions, questions, source_text, relations, measurements, reference_index):
     """All explicit references with their resolution. reference_index maps pdf pages to printed pages."""
     pdf_pages = {p['pdf_page'] for p in reference_index}
-    printed = printed_page_map(reference_index)
+    printed = printed_page_resolver(reference_index)
     names = {}
     for d in details:
         for token in re.findall(r'[A-Za-z0-9.\-]+', d['title'] or ''):
@@ -58,7 +58,7 @@ def find(details, instructions, questions, source_text, relations, measurements,
             found.append((m.group(0), 'page', [target] if target in pdf_pages else []))
         for m in PAGE.finditer(text):
             number = int(m['page'])
-            target = (printed.get(number) if knowledge('catalogue_conventions')['page_references'] == 'printed'
+            target = (printed(number, page) if knowledge('catalogue_conventions')['page_references'] == 'printed'
                       else number if number in pdf_pages else None)
             found.append((m.group(0).strip(), 'page', [target] if target else []))
         for m in DETAIL.finditer(text):

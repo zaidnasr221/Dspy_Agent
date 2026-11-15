@@ -1,12 +1,11 @@
 """Canonical comparison keys for printed length facts."""
 import re
 from facade_dspy.knowledge.rules import knowledge
+from facade_dspy.knowledge.numbers import NUMBER, alternatives, length_units, parse_length
 
 
 LENGTH_FIELDS = {'printed_size', 'depth', 'edge_spacing', 'spacing'}
-FACTORS = {'mm': 1, 'cm': 10, 'm': 1000}
-NUMBER = r'[+-]?\d+(?:[.,]\d+)?'
-LENGTH = re.compile(rf'\s*({NUMBER})(?:\s*[-–]\s*({NUMBER}))?\s*(mm|cm|m)?\s*', re.I)
+LENGTH = re.compile(rf'\s*({NUMBER})\s*[-–]\s*({NUMBER})\s*({alternatives(length_units())})?\s*', re.I)
 _SPAN = knowledge('spacing_notation')['repeat_span_patterns']
 _SEPARATOR = '|'.join(map(re.escape, _SPAN['separators']))
 _REPEAT_SPAN = re.compile(
@@ -25,18 +24,18 @@ def length_key(value, unit=None):
         parts = value
         embedded = None
     else:
+        direct = parse_length(value, unit)
+        if direct is not None:
+            return (direct[0],), 'mm'
         match = LENGTH.fullmatch(str(value))
         if not match:
             return None
         parts = [part for part in match.groups()[:2] if part is not None]
         embedded = match[3]
-    unit = (unit or embedded or 'mm').strip().lower()
-    if unit not in FACTORS or (embedded and embedded.lower() != unit):
-        return None
-    try:
-        return tuple(float(str(part).replace(',', '.')) * FACTORS[unit] for part in parts), 'mm'
-    except ValueError:
-        return None
+    parsed = [parse_length(part, embedded or unit) for part in parts]
+    if all(result is not None for result in parsed):
+        return tuple(result[0] for result in parsed), 'mm'
+    return None
 
 
 def comparison_key(field, value, unit=None, bound=None):
@@ -45,6 +44,7 @@ def comparison_key(field, value, unit=None, bound=None):
         if key is not None:
             numbers, unit_mm = key
             default = "interval" if len(numbers) == 2 else "exact"
-            return numbers, unit_mm, bound or default
+            parsed = parse_length(value, unit)
+            return numbers, unit_mm, (parsed[1] if parsed else None) or bound or default
         return str(value), unit, bound
     return str(value), unit

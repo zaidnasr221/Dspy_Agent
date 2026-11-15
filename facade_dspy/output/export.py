@@ -1,5 +1,5 @@
 """Source-scoped analytical exports and an offline searchable HTML review."""
-from facade_dspy.output.article_table import build_article_table, article_table_review_questions, article_table_summary
+from facade_dspy.output.article_table import build_article_table, article_table_review_questions, article_table_summary, article_table_value_questions
 from facade_dspy.output.files import write_report, table, dataset
 from facade_dspy.output.relationship_status import literal_article, _inside, _no_locator, relationship_status, _mentions, _overlap, _tagged_claim, finding_claims, disputed_claims, unresolved_errors, _relationship_evidence_key, verified_contacts, verified_insertions, canonical_id, occurrence_keys
 from facade_dspy.output.corrections import _reviewed_corrections, _matches_ranges, reviewed_mirror_article, apply_reviewed_dimensions
@@ -316,7 +316,7 @@ def export(run,units,identity,status,costs,compare):
     # transcription, crop list and page index are already inside entities/proposals/the run folder.
     collections=dict(components=components,entities=entities,details=details,relationships=relations,
         graph_relationships=[r for r in relations if r['graph_eligible']],measurements=measurements,
-        tables=tables,table_rows=rows,instructions=instructions,questions=questions)
+        tables=tables,table_rows=rows,instructions=instructions)
     if compare:collections.update(cross_document_links=cross,cross_document_comparison=comparisons)
     for name,data in collections.items():dataset(run,name,data)
     dump(run/'data/internal/article_database.json', article_database)
@@ -330,9 +330,10 @@ def export(run,units,identity,status,costs,compare):
     except ValueError as error:
         article_db,assembly_db=dict(catalogue=catalogue_name,articles=[]),dict(catalogue=catalogue_name,assemblies=[])
         questions.append(dict(category='deliverable_invalid',message=str(error)[:500],provenance=dict(pdf_page=None)))
-        dataset(run,'questions',questions)
     dump(run/'data/article_db.json',article_db)
     table_data = build_article_table(article_db, measurements, reference_links)
+    questions.extend(article_table_value_questions(table_data))
+    dataset(run,'questions',questions)
     dump(run/'data/article_table.json', table_data)
     (run/'article_table_summary.md').write_text(article_table_summary(table_data), encoding='utf-8')
     dump(run/'data/assembly_db.json',assembly_db)

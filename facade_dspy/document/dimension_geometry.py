@@ -2,6 +2,7 @@
 import re
 
 from facade_dspy.knowledge import rules
+from facade_dspy.knowledge.numbers import NUMBER, printed_number
 
 
 def axis_lines(page):
@@ -81,9 +82,9 @@ def recover_depths(value, source_text, page):
     resolved = {}
     for span in source_text:
         text = span['text'].strip()
-        if not re.fullmatch(r'\d+(?:[.,]\d+)?', text):
+        if not re.fullmatch(NUMBER, text):
             continue
-        number = float(text.replace(',', '.'))
+        number = float(printed_number(text))
         box = span['bbox']
         x, y = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
         candidates = [m for m in loose if number in (m['value'] if isinstance(m['value'], list) else [m['value']])

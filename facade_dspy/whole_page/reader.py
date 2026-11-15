@@ -61,7 +61,7 @@ class Measurement(BaseModel):
     unit: str | None
     source_page: int
     evidence: str
-    bound: Literal['exact','minimum','maximum','interval'] | None = None
+    bound: Literal['exact','minimum','maximum','interval','approx'] | None = None
     edge_reference: EdgeReference | None = None
     basis: str | None = None
     condition: str | None = None

@@ -11,6 +11,7 @@ from facade_dspy.catalogue.conflicts import is_ditto
 from facade_dspy.catalogue.lengths import comparison_key
 
 from facade_dspy.knowledge import rules
+from facade_dspy.knowledge.numbers import NUMBER, alternatives, length_units, parse_length, printed_number
 from facade_dspy.knowledge.rules import article_key
 
 VARIANT = re.compile(r'^(?P<base>.+?)-(?P<size>\d+(?:\.\d+)?)$')
@@ -19,7 +20,7 @@ INSTALLATION_TERMS = {'spacing', 'pitch', 'offset', 'quantity', 'qty', 'count', 
 PORTABLE_MEASUREMENTS = {'depth', 'width', 'height', 'thickness', 'weight', 'weight_per_metre',
                          'mass_per_metre', 'cross_sectional_area', 'second_moment_of_area'}
 STANDARD_FIELDS = INSTALLATION_FIELDS | {'depth', 'material', 'finish', 'color'}
-SIZE_VALUE = r'(\d+(?:[.,]\d+)?)\s*\(?\s*mm\b'
+SIZE_VALUE = rf'({NUMBER})\s*\(?\s*({alternatives(length_units())})(?!\w)'
 
 
 def _field_name(text):
@@ -124,12 +125,12 @@ def _printed_sizes(record):
                          + SIZE_VALUE, re.I)
     texts = [re.sub(r'(?<=\d)[ \u00a0]+(?=\d{3}(?![\d.,]))', '', o.get(field) or '')
              for o in record.get('occurrences', []) for field in ('label', 'callout')]
-    sizes = {float(size.replace(',', '.')) for text in texts for size in pattern.findall(text)}
+    sizes = {parse_length(size, unit)[0] for text in texts for size, unit in pattern.findall(text)}
     if not sizes:
         for occurrence in record.get('occurrences', []):
             if occurrence.get('article_id') and rules.article_key(occurrence['article_id']) == article:
-                sizes.update(float(value.replace(',', '.')) for field in ('callout', 'label')
-                             for value in re.findall(SIZE_VALUE, occurrence.get(field) or '', re.I))
+                sizes.update(parse_length(value, unit)[0] for field in ('callout', 'label')
+                             for value, unit in re.findall(SIZE_VALUE, occurrence.get(field) or '', re.I))
     return sizes
 
 
@@ -156,7 +157,7 @@ def link(article_database, index):
             sizes_by_occurrence = [_printed_sizes(dict(record, occurrences=[occurrence]))
                                    for occurrence in record.get('occurrences', [])]
             sizes = set.intersection(*sizes_by_occurrence) if sizes_by_occurrence else set()
-            chosen = [c for c in candidates if article_base(c)[1] and float(article_base(c)[1]) in sizes]
+            chosen = [c for c in candidates if article_base(c)[1] and float(printed_number(article_base(c)[1])) in sizes]
             if len(chosen) == 1:
                 target = index[chosen[0]]
                 record['linked'].append(dict(article_key=chosen[0], pages=target['seen_on'], basis='printed_size',
@@ -210,9 +211,10 @@ def _table_sizes(table):
         value = str(cell.get('value') or '')
         if header not in size_headers:
             continue
-        if rules.norm(cell.get('unit') or '') == 'mm' and re.fullmatch(r'\d+(?:[.,]\d+)?', value.strip()):
-            value += ' mm'
-        dimensions.update(float(match.replace(',', '.')) for match in re.findall(SIZE_VALUE, value, re.I))
+        if cell.get('unit') and (parsed := parse_length(value, cell['unit'])):
+            dimensions.add(parsed[0])
+        dimensions.update(parse_length(number, unit)[0]
+                          for number, unit in re.findall(SIZE_VALUE, value, re.I))
     return dimensions
 
 

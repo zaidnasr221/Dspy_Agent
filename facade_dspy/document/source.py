@@ -194,7 +194,7 @@ def enrich_printed_page_index(run, pages, *, read_legacy_ocr=False):
 def catalogue_support(run, pages, targets):
     """Search the whole catalogue. OCR is a retrieval aid; a crop remains the visual evidence."""
     from facade_dspy.document.references import PAGE, RELATIVE
-    from facade_dspy.core.page_numbers import printed_page_map
+    from facade_dspy.core.page_numbers import printed_page_resolver
 
     cache = run/'search_ocr_v1'
     rows = []
@@ -226,7 +226,7 @@ def catalogue_support(run, pages, targets):
     by_page = {row['pdf_page']: row['text'] for row in rows}
     pages[:] = enrich_printed_page_index(run, pages, read_legacy_ocr=True)
     dump(run/'reference_index.json', pages)
-    printed = printed_page_map(pages)
+    printed = printed_page_resolver(pages)
     plan = {}
     for target in targets:
         text = by_page[target]
@@ -236,7 +236,7 @@ def catalogue_support(run, pages, targets):
             if target+step in by_page:
                 explicit[target+step] = dict(pdf_page=target+step, articles=[], reason='printed_reference')
         for match in PAGE.finditer(text):
-            physical = printed.get(int(match['page']))
+            physical = printed(int(match['page']), target)
             if physical in by_page and physical != target:
                 explicit[physical] = dict(pdf_page=physical, articles=[], reason='printed_reference')
         for candidate in support_pages(rows, target, article_mentions(text)):
