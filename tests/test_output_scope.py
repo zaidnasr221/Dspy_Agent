@@ -58,6 +58,8 @@ def test_door_and_window_details_are_other_unless_seen_in_curtain_wall():
     article = deliverables.build('test', [curtain, vent])[0]['articles'][0]
     assert article['profile_role'] == role and 'scope' not in article['other']
     assert non_curtain_wall('Pxi open out door') and not non_curtain_wall('Mullion arrangement')
+    assert non_curtain_wall('Machining for locking wedge on upper transom')
+    assert deliverables.out_of_scope_ids([vent]) >= {vent['detail_id']} and not deliverables.out_of_scope_ids([curtain])
     assert is_tool('Sealant gun') and not is_tool('screw')
     assert canonical_material('Inox') == 'stainless steel'
 

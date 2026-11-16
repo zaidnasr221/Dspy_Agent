@@ -4,7 +4,8 @@
     "door", "doors", "window", "windows", "vent", "vents", "opening light", "opening frame",
     "opening vent", "top-hung", "top hung", "bottom-hung", "bottom hung", "side-hung", "side hung",
     "tilt-and-turn", "tilt and turn", "tilt & turn", "casement", "sash", "friction stay",
-    "espagnolette", "hinge", "hinges"
+    "espagnolette", "hinge", "hinges", "lock", "locking", "keep", "keeps",
+    "handle", "handles"
   ],
   "non_curtain_wall_page_share": 0.5,
   "tool_markers": [

@@ -239,6 +239,17 @@ def _out_of_scope_outputs(outputs):
     return found
 
 
+def out_of_scope_ids(outputs):
+    """Detail IDs and occurrence IDs of door/window/vent details: their facts stay out of the table."""
+    outside = _out_of_scope_outputs(outputs)
+    ids = set()
+    for output in outputs:
+        if id(output) in outside:
+            ids.add(output['detail_id'])
+            ids.update(row['occurrence_id'] for row in output['article_database'] if row.get('occurrence_id'))
+    return ids
+
+
 def _out_of_scope_row(row, output):
     row = deepcopy(row)
     evidence = [dict(page=output['page'], kind='detail', bbox=None, text=output.get('title'))]
