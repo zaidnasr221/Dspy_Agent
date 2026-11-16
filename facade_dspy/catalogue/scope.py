@@ -1,0 +1,93 @@
+"""Output-side scope and wording rules from knowledge/scope_rules.json.
+
+Nothing here is an extraction input: changing these rules only changes how saved readings are
+exported, never what the model is asked or which pages are re-read.
+"""
+import re
+from functools import lru_cache
+
+from facade_dspy.knowledge.numbers import count_token, printed_count
+from facade_dspy.knowledge.rules import knowledge, norm
+
+
+def _rules():
+    return knowledge('scope_rules')
+
+
+@lru_cache(maxsize=None)
+def _words(name):
+    words = sorted(_rules()[name], key=len, reverse=True)
+    return r'(?:' + '|'.join(re.escape(w).replace(r'\ ', r'[\s-]+') for w in words) + r')'
+
+
+def _has(name, text):
+    return bool(text) and re.search(r'(?<![\w])' + _words(name) + r'(?![\w])', str(text), re.I) is not None
+
+
+def non_curtain_wall(text):
+    """True when a detail title/heading names a door, window, vent or their hardware."""
+    return _has('non_curtain_wall_markers', text)
+
+
+def page_share():
+    return float(_rules()['non_curtain_wall_page_share'])
+
+
+def is_tool(text):
+    return _has('tool_markers', text)
+
+
+@lru_cache(maxsize=None)
+def _count_pattern():
+    unit = _words('count_unit_words')
+    per = _words('count_per_words')
+    low = _words('count_minimum_words')
+    high = _words('count_maximum_words')
+    return re.compile(
+        rf'^\s*(?:(?P<low>{low})\s*)?(?:(?P<high>{high})\s*)?(?P<n>{count_token()})\s*(?:{unit}\b\.?)?\s*'
+        rf'(?:(?:{per})\s*(?P<per>[^\d].*?))?\s*$', re.I)
+
+
+def parse_count(text):
+    """'2 per transom' -> (2, 'minimum'|'maximum'|None, 'transom'); None when not a count."""
+    if text is None or isinstance(text, bool):
+        return None
+    if isinstance(text, (int, float)):
+        return (int(text), None, None) if float(text).is_integer() else None
+    match = _count_pattern().fullmatch(str(text).strip())
+    if not match:
+        return None
+    count = printed_count(match['n'])
+    if count is None:
+        return None
+    bound = 'minimum' if match['low'] else 'maximum' if match['high'] else None
+    per = norm(match['per']).strip(' .') if match['per'] else None
+    return count, bound, per or None
+
+
+def is_quantity_rule(text):
+    return isinstance(text, str) and _has('quantity_rule_markers', text) and parse_count(text) is None
+
+
+@lru_cache(maxsize=None)
+def _material_map():
+    mapping = {}
+    for canonical, aliases in _rules()['material_aliases'].items():
+        for alias in [canonical, *aliases]:
+            mapping[norm(alias)] = canonical
+    return mapping
+
+
+def canonical_material(text):
+    if not isinstance(text, str):
+        return text
+    return _material_map().get(norm(text), norm(text))
+
+
+@lru_cache(maxsize=None)
+def _boilerplate():
+    return re.compile('|'.join(_rules()['boilerplate_question_patterns']), re.I)
+
+
+def boilerplate(message):
+    return isinstance(message, str) and _boilerplate().search(message) is not None

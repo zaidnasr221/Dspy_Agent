@@ -51,7 +51,8 @@ def test_symbolic_depth_kept_as_length_and_reported_for_review():
     adb, _ = deliverables.build('test', [output])
     merged = adb['articles'][0]
     assert merged['depth'] is None
-    assert merged['other']['length']['value'] == 'd - 115'
+    assert merged['other']['length_rule']['value'] == 'd - 115'
+    assert 'length' not in merged['other']
     assert any(q['category'] == 'symbolic_depth_is_length'
                for q in article_table_review_questions([output], [], ()))
 

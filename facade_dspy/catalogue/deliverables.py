@@ -10,6 +10,8 @@ Built only from validated per-detail outputs, so nothing here is new extraction:
 merge of what each detail proved. Disagreeing values are never averaged or chosen silently;
 the first explicit value is kept and every other one is listed in 'conflicts' with its page.
 """
+import re
+from collections import defaultdict
 from copy import deepcopy
 from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.conflicts import conflict_text, consolidate_conflicts, is_ditto
@@ -17,6 +19,7 @@ from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repe
 from facade_dspy.contracts.schema import validate_deliverables, ReviewView
 from facade_dspy.knowledge.rules import classes
 from facade_dspy.knowledge.numbers import length_units, parse_length
+from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_count, is_quantity_rule
 
 FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
 
@@ -144,6 +147,11 @@ def _merge(rows):
             if (not value or is_ditto(value.get('value')) or (field == 'depth' and nonnumeric_depth(value))
                     or (field == 'spacing' and is_repeat_span(value.get('value')))):
                 continue
+            if field == 'quantity' and isinstance(value.get('value'), str):
+                count = parse_count(value['value'])
+                if count is not None:
+                    value = dict(value, value=float(count[0]), bound=count[1] or value.get('bound'),
+                                 per=count[2] or value.get('per'))
             if field in LENGTH_FIELDS and isinstance(value.get('value'), str):
                 parsed = parse_length(value['value'], value.get('unit'))
                 if parsed is not None:
@@ -219,18 +227,112 @@ def _printed_depth(article, rows):
         article['missing_information'].remove('depth')
 
 
+def _out_of_scope_outputs(outputs):
+    """Details that show doors, windows, vents or their hardware (not curtain wall)."""
+    by_page = defaultdict(list)
+    for output in outputs:
+        by_page[output['page']].append(output)
+    found = set()
+    for items in by_page.values():
+        hits = [o for o in items if non_curtain_wall(o.get('title'))]
+        found.update(id(o) for o in (items if len(hits) >= page_share() * len(items) and hits else hits))
+    return found
+
+
+def _out_of_scope_row(row, output):
+    row = deepcopy(row)
+    evidence = [dict(page=output['page'], kind='detail', bbox=None, text=output.get('title'))]
+    row['other'] = dict(row.get('other') or {})
+    if row['profile_role'] != 'other':
+        row['other']['model_role'] = dict(value=row['profile_role'], evidence=evidence)
+    row['other']['scope'] = dict(value='non_curtain_wall', evidence=evidence)
+    row['profile_role'] = 'other'
+    return row
+
+
+def _compact_ids(outputs):
+    """'VE 116' is the article 'VE116' when the joined form is printed elsewhere in the document."""
+    ids = {row['profile_id'] for output in outputs for row in output['article_database'] if row['profile_id']}
+    joined = {re.sub(r'\s+', '', i): i for i in ids if not re.search(r'\s', i)}
+    return {i: joined[re.sub(r'\s+', '', i)] for i in ids
+            if re.search(r'\s', i) and re.sub(r'\s+', '', i) in joined}
+
+
+def _quantity_text(article):
+    """A count printed as text ('2 per transom') is the quantity; a rule ('As per grids') is a rule."""
+    core = article.get('quantity')
+    if core and isinstance(core.get('value'), str) and parse_count(core['value']) is None:
+        article['other'].setdefault('quantity_rule', {k: v for k, v in core.items()
+                                                      if k not in ('per', 'per_article', 'per_occurrence_id')})
+        article['quantity'] = None
+        if 'quantity' not in article['missing_information']:
+            article['missing_information'].append('quantity')
+    extra = article['other'].get('quantity')
+    if not extra:
+        return
+    count = parse_count(extra.get('value'))
+    if count is not None:
+        if article.get('quantity') is None:
+            article['quantity'] = dict(extra, value=float(count[0]), bound=count[1] or extra.get('bound'),
+                                       per=count[2], per_article=None, per_occurrence_id=None)
+            article['missing_information'] = [m for m in article['missing_information'] if m != 'quantity']
+        del article['other']['quantity']
+    elif is_quantity_rule(extra.get('value')) or isinstance(extra.get('value'), str):
+        article['other'].setdefault('quantity_rule', extra)
+        del article['other']['quantity']
+
+
+def _length_rule(article):
+    """Cutting formulas and printed length rules become one verbatim, unevaluated length_rule."""
+    other = article['other']
+    candidates = []
+    for name in ('cutting_formula', 'length'):
+        fact = other.get(name)
+        if not fact or not isinstance(fact.get('value'), str) or parse_length(fact['value'], fact.get('unit')):
+            continue
+        first, _, rest = fact['value'].partition('\n')
+        candidates.append((name, dict(fact, value=first.strip(), condition=fact.get('condition') or rest.strip() or None)))
+    if not candidates:
+        return
+    rule = deepcopy(candidates[0][1])
+    for name, fact in candidates:
+        if fact['value'] == rule['value']:
+            rule['evidence'] += [e for e in fact.get('evidence', []) if e not in rule['evidence']]
+            del other[name]
+    other['length_rule'] = rule
+    moved = tuple(f'{name}: ' for name, _ in candidates)
+    article['conflicts'] = [('length_rule: ' + c.split(': ', 1)[1]) if c.startswith(moved) else c
+                            for c in article['conflicts']]
+
+
 def build(catalogue, outputs):
     """(article_db, assembly_db) for one catalogue, validated against the deliverable contract."""
-    grouped, order = {}, []
+    outside = _out_of_scope_outputs(outputs)
+    aliases = _compact_ids(outputs)
+    grouped, order, in_scope = {}, [], defaultdict(bool)
     for output in outputs:
         for row in output['article_database']:
+            if row['profile_id'] in aliases:
+                row = dict(row, profile_id=aliases[row['profile_id']])
+            if id(output) in outside:
+                row = _out_of_scope_row(row, output)
             key = _key(row, output)
+            in_scope[key] |= id(output) not in outside
             if key not in grouped:
                 grouped[key] = []
                 order.append(key)
             grouped[key].append((row, output))
     articles = [_merge(grouped[key]) for key in order]
     for article, key in zip(articles, order):
+        if in_scope[key]:
+            # Seen in a curtain-wall detail: keep its curtain-wall role, drop the out-of-scope notes.
+            for name in ('scope', 'model_role'):
+                article['other'].pop(name, None)
+            article['conflicts'] = [c for c in article['conflicts'] if not c.startswith(('scope:', 'model_role:'))]
+        else:
+            article['conflicts'] = [c for c in article['conflicts'] if not c.startswith('model_role:')]
+        _quantity_text(article)
+        _length_rule(article)
         _printed_depth(article, grouped[key])
         for field in FIELDS:
             extra, core = article['other'].get(field), article.get(field)
@@ -240,6 +342,12 @@ def build(catalogue, outputs):
     assemblies = []
     for output in outputs:
         for item in output['assembly_database']:
+            item = deepcopy(item)
+            for participant in item['participants']:
+                participant['article'] = aliases.get(participant['article'], participant['article'])
+            fastener = item.get('fastener_assigned')
+            if fastener and fastener.get('article_id') in aliases:
+                fastener['article_id'] = aliases[fastener['article_id']]
             assemblies.append(dict(item, catalogue=catalogue, detail_title=output.get('title')))
     # A participant without a printed ID is named by its label; keep it resolvable in the Article DB.
     missing = {p['article'] for a in assemblies for p in a['participants']} - labels - {a['profile_id'] for a in articles}

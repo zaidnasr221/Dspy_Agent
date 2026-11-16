@@ -1,0 +1,71 @@
+"""Output-side scope and wording rules (knowledge/scope_rules.json): no page is re-read for these."""
+from copy import deepcopy
+from facade_dspy.catalogue import deliverables
+from facade_dspy.catalogue.conflicts import consolidate_conflicts
+from facade_dspy.catalogue.scope import parse_count, is_quantity_rule, non_curtain_wall, is_tool, canonical_material
+from facade_dspy.contracts.schema import validate_output
+from facade_dspy.output.export import tidy_questions
+from test_output_contract import detail
+
+
+def test_count_text_parsing():
+    assert parse_count('2 per transom') == (2, None, 'transom')
+    assert parse_count('4 per shadow box frame') == (4, None, 'shadow box frame')
+    assert parse_count('minimum 2 per side') == (2, 'minimum', 'side')
+    assert parse_count('two per side') == (2, None, 'side')
+    assert parse_count('2 pieces') == (2, None, None)
+    assert parse_count('3 nos./panel') == (3, None, 'panel')
+    assert parse_count('12.5 mm') is None and parse_count('2 x M6') is None
+    assert is_quantity_rule('As per toggle distribution') and not is_quantity_rule('2 per panel')
+
+
+def test_count_text_becomes_quantity_and_rule_text_becomes_quantity_rule():
+    value = validate_output(detail())
+    value['article_database'][0]['other'] = {'quantity': dict(value='2 per transom', evidence=[dict(page=1, kind='table', text='Quantity')])}
+    adb, _ = deliverables.build('test', [value])
+    article = adb['articles'][0]
+    assert article['quantity']['value'] == 2 and article['quantity']['per'] == 'transom'
+    assert 'quantity' not in article['other'] and 'quantity' not in article['missing_information']
+    value['article_database'][0]['other'] = {'quantity': dict(value='As per grids', evidence=[])}
+    article = deliverables.build('test', [value])[0]['articles'][0]
+    assert article['other']['quantity_rule']['value'] == 'As per grids' and 'quantity' not in article['other']
+
+
+def test_wording_variants_are_not_conflicts():
+    assert consolidate_conflicts(['quantity: 2 (p25) | 2 pieces (p67)']) == []
+    assert consolidate_conflicts(['material: stainless (p57) | stainless steel (p58)']) == []
+    assert consolidate_conflicts(['material: EPDM (p49) | rubber (p53)']) == ['material: EPDM (p49) | rubber (p53)']
+
+
+def test_spaced_article_number_joins_the_printed_compact_one():
+    first = validate_output(detail())
+    second = deepcopy(first); second.update(page=2, detail_id='d2', assembly_database=[])
+    compact = first['article_database'][0]['profile_id']
+    spaced = compact[:2] + ' ' + compact[2:]
+    second['article_database'][0]['profile_id'] = spaced
+    adb, _ = deliverables.build('test', [first, second])
+    ids = [a['profile_id'] for a in adb['articles'] if a['profile_id']]
+    assert spaced not in ids and ids.count(compact) == 1
+
+
+def test_door_and_window_details_are_other_unless_seen_in_curtain_wall():
+    curtain = validate_output(detail())
+    vent = deepcopy(curtain); vent.update(page=2, detail_id='d2', title='Top-hung vent corner', assembly_database=[])
+    role = curtain['article_database'][0]['profile_role']
+    article = deliverables.build('test', [vent])[0]['articles'][0]
+    assert article['profile_role'] == 'other' and article['other']['scope']['value'] == 'non_curtain_wall'
+    assert article['other']['model_role']['value'] == role
+    article = deliverables.build('test', [curtain, vent])[0]['articles'][0]
+    assert article['profile_role'] == role and 'scope' not in article['other']
+    assert non_curtain_wall('Pxi open out door') and not non_curtain_wall('Mullion arrangement')
+    assert is_tool('Sealant gun') and not is_tool('screw')
+    assert canonical_material('Inox') == 'stainless steel'
+
+
+def test_questions_drop_boilerplate_and_duplicates_and_sort_by_page():
+    p = lambda n: dict(pdf_page=n)
+    questions = [dict(category='source_or_model_question', message='Proposal for engineering review, not approved fact.', provenance=p(3)),
+                 dict(category='x', message='same', provenance=p(9)), dict(category='x', message='same', provenance=p(9)),
+                 dict(category='a', message='first', provenance=p(2))]
+    kept, notes = tidy_questions(questions)
+    assert [q['message'] for q in kept] == ['first', 'same'] and len(notes) == 1

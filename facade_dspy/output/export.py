@@ -80,6 +80,24 @@ from facade_dspy.knowledge import rules
 
 
 
+def tidy_questions(questions):
+    """Open questions only: boilerplate model notes go to data/internal/model_notes.json,
+    identical questions on the same page are listed once, ordered by page then category."""
+    from facade_dspy.catalogue.scope import boilerplate
+    notes,kept,seen=[],[],set()
+    for q in questions:
+        if q.get('category')=='source_or_model_question' and boilerplate(q.get('message')):
+            notes.append(q);continue
+        page=(q.get('provenance') or {}).get('pdf_page') if isinstance(q.get('provenance'),dict) else None
+        key=(q.get('category'),str(q.get('message')),page)
+        if key in seen:continue
+        seen.add(key);kept.append(q)
+    def order(q):
+        page=(q.get('provenance') or {}).get('pdf_page') if isinstance(q.get('provenance'),dict) else None
+        return (page if isinstance(page,int) else 10**9, str(q.get('category')))
+    return sorted(kept,key=order),notes
+
+
 def export(run,units,identity,status,costs,compare):
     source=read(run/'source.json');docid='pdf:'+source['source_sha256'];brand=identity.get('manufacturer_brand');system=identity.get('system_id')
     brand_key,system_key=rules.identity_keys(identity)
@@ -333,6 +351,8 @@ def export(run,units,identity,status,costs,compare):
     dump(run/'data/article_db.json',article_db)
     table_data = build_article_table(article_db, measurements, reference_links)
     questions.extend(article_table_value_questions(table_data))
+    questions,model_notes=tidy_questions(questions)
+    dump(run/'data/internal/model_notes.json',model_notes)
     dataset(run,'questions',questions)
     dump(run/'data/article_table.json', table_data)
     (run/'article_table_summary.md').write_text(article_table_summary(table_data), encoding='utf-8')

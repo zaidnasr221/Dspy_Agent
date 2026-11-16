@@ -4,6 +4,7 @@ import re
 
 from facade_dspy.knowledge.numbers import NUMBER, printed_number
 from facade_dspy.knowledge.rules import knowledge, norm
+from facade_dspy.catalogue.scope import canonical_material, parse_count
 
 
 def is_ditto(value):
@@ -74,19 +75,36 @@ def conflict_text(left, right, left_page=None, right_page=None):
 _CLAIM = re.compile(r'(.+?) \((p(?:\d+|\?)(?:, p(?:\d+|\?))*)\)$')
 
 
+def _canonical(field, value):
+    """Same printed meaning, different wording ('2' / '2 pieces', 'stainless' / 'stainless steel')."""
+    name = field.split('_')[0] if field else ''
+    if name == 'quantity':
+        bound, _, text = value.partition(' ') if value.split(' ', 1)[0] in ('min', 'max') else ('', '', value)
+        count = parse_count(text)
+        if count is not None:
+            return f"{bound} {count[0]} {count[2] or ''}".strip()
+    if field == 'material':
+        return canonical_material(value)
+    return value
+
+
 def consolidate_conflicts(lines, facts=()):
     """Merge already sourced conflicts by field, supplementing their page evidence."""
     fields = defaultdict(lambda: defaultdict(set))
+    shown = defaultdict(dict)
     for line in lines:
         field, _, body = line.partition(': ')
         for fragment in re.split(r' \| | vs ', body):
             match = _CLAIM.fullmatch(fragment)
             if match and not is_ditto(match[1]):
                 value = _numeric_text(match[1])
-                fields[field][value].update(int(n) for n in re.findall(r'p(\d+)', match[2]))
+                key = _canonical(field, value)
+                shown[field].setdefault(key, value)
+                fields[field][key].update(int(n) for n in re.findall(r'p(\d+)', match[2]))
     for field, fact, page in facts:
         if field in fields and fact.get('value') is not None and not is_ditto(fact['value']):
-            value = claim_text(fact)
-            if value in fields[field]:
-                fields[field][value].update(claim_pages(fact, page))
-    return [f'{field}: {_format_claims(values)}' for field, values in sorted(fields.items()) if len(values) > 1]
+            key = _canonical(field, claim_text(fact))
+            if key in fields[field]:
+                fields[field][key].update(claim_pages(fact, page))
+    return [f'{field}: {_format_claims({shown[field][key]: pages for key, pages in values.items()})}'
+            for field, values in sorted(fields.items()) if len(values) > 1]
