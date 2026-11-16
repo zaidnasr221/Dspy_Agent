@@ -349,6 +349,7 @@ def export(run,units,identity,status,costs,compare):
         article_db,assembly_db=dict(catalogue=catalogue_name,articles=[]),dict(catalogue=catalogue_name,assemblies=[])
         questions.append(dict(category='deliverable_invalid',message=str(error)[:500],provenance=dict(pdf_page=None)))
     dump(run/'data/article_db.json',article_db)
+    questions.extend(deliverables.numbered_role_questions(article_db))
     outside=deliverables.out_of_scope_ids(outputs)
     table_data = build_article_table(article_db, [m for m in measurements if m.get('canonical_subject_id') not in outside], reference_links, transcription)
     questions.extend(article_table_value_questions(table_data))

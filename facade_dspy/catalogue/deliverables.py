@@ -19,7 +19,7 @@ from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repe
 from facade_dspy.contracts.schema import validate_deliverables, ReviewView
 from facade_dspy.knowledge.rules import classes
 from facade_dspy.knowledge.numbers import length_units, parse_length
-from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_count, is_quantity_rule
+from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_count, is_quantity_rule, unnumbered_roles
 
 FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
 
@@ -316,6 +316,55 @@ def _length_rule(article):
                             for c in article['conflicts']]
 
 
+def _numbered_role(article, rows):
+    """A part with a printed article number is never the infill itself (glass, panel...).
+
+    Its role comes from the other details where it is read as a part; when none exists it is
+    'other' with the model's reading kept in other.model_role for the engineer to classify."""
+    banned = unnumbered_roles()
+    if not article['profile_id'] or article['profile_role'] not in banned:
+        return
+    read_as = article['profile_role']
+    seen = {}
+    for row, output in sorted(rows, key=lambda pair: _rank(pair[0])):
+        role = row['profile_role']
+        if role not in banned and role != 'other':
+            seen.setdefault(role, []).append(output['page'])
+    evidence = [dict(page=output['page'], kind='detail', bbox=None, text=output.get('title'))
+                for row, output in rows if row['profile_role'] == read_as]
+    if seen:
+        # Most details agree first; ties keep the explicit/first-read order.
+        role = max(seen, key=lambda r: len(seen[r]))
+        article['profile_role'], article['role_clarification'] = role, None
+    else:
+        article['profile_role'] = 'other'
+        article['role_clarification'] = (f"numbered article read as '{read_as}'; a printed article is a part "
+                                          f"used with the {read_as}, not the {read_as} itself - class to be confirmed")
+    article['other']['model_role'] = dict(value=read_as, condition='numbered article cannot be the infill itself',
+                                          evidence=evidence)
+    article['conflicts'] = [c for c in article['conflicts'] if not c.startswith('profile_role:')]
+    if 'profile_role' not in article['missing_information'] and article['profile_role'] == 'other':
+        article['missing_information'].append('profile_role')
+
+
+def numbered_role_questions(article_db):
+    """One open question per numbered article whose model role was the infill itself."""
+    questions = []
+    for article in article_db.get('articles', []):
+        read = (article.get('other') or {}).get('model_role')
+        if not article.get('profile_id') or not read or read.get('condition') != 'numbered article cannot be the infill itself':
+            continue
+        pages = sorted({e['page'] for e in read.get('evidence', []) if e.get('page') is not None})
+        kept = article['profile_role']
+        message = (f"{article['profile_id']} ({article.get('label')}): read as '{read['value']}', but a numbered "
+                   f"article is a part, not the {read['value']} itself. "
+                   + (f"Using '{kept}' from its other details; confirm." if kept != 'other'
+                      else 'Which class is it?'))
+        questions.append(dict(category='numbered_article_role', message=message,
+                              provenance=dict(pdf_page=pages[0] if pages else None, pages=pages)))
+    return questions
+
+
 def build(catalogue, outputs):
     """(article_db, assembly_db) for one catalogue, validated against the deliverable contract."""
     outside = _out_of_scope_outputs(outputs)
@@ -342,6 +391,7 @@ def build(catalogue, outputs):
             article['conflicts'] = [c for c in article['conflicts'] if not c.startswith(('scope:', 'model_role:'))]
         else:
             article['conflicts'] = [c for c in article['conflicts'] if not c.startswith('model_role:')]
+        _numbered_role(article, grouped[key])
         _quantity_text(article)
         _length_rule(article)
         _printed_depth(article, grouped[key])

@@ -33,6 +33,11 @@ def page_share():
     return float(_rules()['non_curtain_wall_page_share'])
 
 
+def unnumbered_roles():
+    """Roles a part with a printed article number never takes (the infill itself, not a part)."""
+    return frozenset(_rules().get('unnumbered_roles', ()))
+
+
 def is_tool(text):
     return _has('tool_markers', text)
 
