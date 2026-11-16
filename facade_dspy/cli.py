@@ -53,6 +53,7 @@ def build_parser():
     parser.add_argument('--relation-feedback',action='store_true',help='Recheck uncertain or unanswered relationship claims once')
     parser.add_argument('--trace-fixing-paths',action='store_true',help='Trace empty fixing paths in tight crops before relationship verification')
     parser.add_argument('--target-pages',type=page_numbers,help='Physical page numbers or ranges, e.g. 10-19,51')
+    parser.add_argument('--workers',type=int,default=1,help='Read this many regions at once after the pilot (1-8, default 1); budget and queue stay exact')
     parser.add_argument('--mlflow-db',type=Path,help='Optional local MLflow SQLite database for DSPy and pipeline traces')
     parser.add_argument('--compare',action='append',default=[],help='Existing other-document results; manufacturer/system matching is mandatory')
     parser.add_argument('--export-zip',help='Create a data-only results ZIP at this new path')
@@ -66,6 +67,7 @@ def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.claude_executable and args.backend_executable:parser.error('Use only one executable override')
+    if not 1<=args.workers<=8:parser.error('--workers must be between 1 and 8')
     if args.claude_executable and args.backend=='opencode':parser.error('--claude-executable is only for Claude Code; use --backend-executable')
     url=args.pdf_url
     if urlsplit(url).scheme not in ['http','https','file'] and Path(url).is_file():url=Path(url).resolve().as_uri()
@@ -81,7 +83,7 @@ def main(argv=None):
         command=[args.backend_executable or args.claude_executable] if args.backend_executable or args.claude_executable else None,
         accept_cli_estimates=args.accept_cli_cost_estimates,reuse=args.reuse,replay=args.replay,pilot_pages=args.pilot_pages,
         compare=args.compare,index_only=args.index_only,profile=args.profile,target_pages=args.target_pages,trace=bool(args.mlflow_db),
-        relation_feedback=args.relation_feedback,trace_fixing_paths=args.trace_fixing_paths)
+        relation_feedback=args.relation_feedback,trace_fixing_paths=args.trace_fixing_paths,workers=args.workers)
     try:
         with redirect_stdout(sys.stderr):result=program(pdf_url=url)
         output=dict(output_directory=result.output_directory,snapshot_directory=result.snapshot_directory,coverage=result.coverage)

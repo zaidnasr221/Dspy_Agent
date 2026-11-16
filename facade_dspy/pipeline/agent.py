@@ -4,7 +4,9 @@ from facade_dspy.core.code_refs import PROJECT_ROOT, code_file
 import json
 import re
 import shutil
+import threading
 import traceback
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import redirect_stdout,redirect_stderr
 from datetime import datetime,timezone
 import dspy
@@ -305,8 +307,11 @@ class FacadeExtractionAgent(dspy.Module):
     def __init__(self,out='runs',budget_usd=None,reserve_usd=.5,cli_budget_usd=.15,model=None,
                  command=None,accept_cli_estimates=False,reuse=None,replay=False,pilot_pages=None,compare=None,
                  index_only=False,backend_factory=None,profile=False,backend=None,target_pages=None,trace=False,relation_feedback=False,
-                 trace_fixing_paths=False):
+                 trace_fixing_paths=False,workers=1):
         super().__init__()
+        self._tls=threading.local()
+        self.workers=max(1,int(workers or 1))
+        if profile:self.workers=1 # the profiler records one call stack at a time
         load_dotenv(PROJECT_ROOT/'.env', override=False)
         self.model_config=resolve_model(backend,model)
         self.out=Path(out);self.cap=budget_usd;self.reserve=reserve_usd;self.cli_cap=cli_budget_usd
@@ -328,6 +333,17 @@ class FacadeExtractionAgent(dspy.Module):
         self.claude_code=self.read_region # Preserve the original public Python attribute.
         self.review_source=dspy.Tool(self._review_visual,name='verify_region',desc='Compare a proposed region against its source image; report questions/errors, never engineering approval.')
         self.verify_relations=dspy.Tool(self._verify_relations,name='verify_relationships',desc='Confirm or reject each statically valid relationship in a region against its source images.')
+
+    @property
+    def queue(self):
+        """The queue connection of the current thread (SQLite connections are per thread)."""
+        tls=self.__dict__.get('_tls')
+        local=getattr(tls,'queue',None) if tls is not None else None
+        return local if local is not None else self.__dict__.get('_main_queue')
+
+    @queue.setter
+    def queue(self,value):
+        self.__dict__['_main_queue']=value
 
     def _heartbeat(self):
         active=self.queue.db.execute("SELECT id,active_attempt FROM jobs WHERE status='running'").fetchall()
@@ -724,12 +740,82 @@ class FacadeExtractionAgent(dspy.Module):
                             scheduled.add(unit['unit_id'])
         return order, pilot
 
+    def _extraction_handler(self, u):
+        def extract(spec):
+            record=self.profiling.call('region_extraction',self.read_region,unit_id=u['unit_id']);target=result_path(self.run,u);dump(target,record)
+            receipt=record['metadata']['tool_receipt']
+            outputs=[target]
+            if receipt.get('raw_response'):outputs.append(safe_path(self.run,receipt['raw_response']))
+            traces = record['metadata'].get('fixing_traces', [])
+            for trace in traces:
+                outputs.extend(safe_path(self.run, path) for path in [trace['receipt'], *trace['artifacts']])
+            cost = 0 if receipt.get('cache_hit') else receipt.get('reported_cost_usd') or 0
+            return {'outputs':outputs,'new_api_cost_usd':cost + sum(t['reported_cost_usd'] for t in traces),
+                    'review_status':'proposed'}
+        return extract
+
+    def _parallel_unit(self, unit):
+        """One non-pilot unit in a worker thread, on its own queue connection (closed by that thread)."""
+        self._tls.queue=WorkQueue(self.run/'work')
+        try:
+            return self._parallel_unit_work(unit)
+        finally:
+            self._tls.queue.db.close();self._tls.queue=None
+
+    def _parallel_unit_work(self, unit):
+        jid=self._seed(unit)
+        state=self._resumable_job_state(jid)
+        if state in ['failed','stale']:
+            return 'skip',None # Explicit recovery or valid cached replay is required; no blind paid retry.
+        if state!='completed':
+            try:
+                self.queue.run(jid,self._extraction_handler(unit))
+            except BudgetStopped:return 'stop','budget_stopped'
+            except (AuthenticationFailure,InsufficientCredits,RateLimitFailure):raise
+            except IncompleteRead:return 'split',split_unit(unit)
+            except Exception:return 'skip',None
+        if (not unit['imported'] and self._resumable_job_state(jid)=='completed'
+                and (not self.target_pages or unit['pdf_page'] in self.target_pages)):
+            stopped=self._relation_job(unit,jid)
+            if stopped:return 'stop',stopped
+        return 'ok',None
+
+    def _extract_parallel(self, units, pilot_failure):
+        """--workers N: independent units run concurrently. Each job is claimed once in the queue, every
+        model call reserves from the shared file-locked budget, and a stop drains the calls in flight."""
+        pending=list(units);running={};stop=None;failure=None
+        print(f'[extract] {len(pending)} units with {self.workers} workers',flush=True)
+        with ThreadPoolExecutor(max_workers=self.workers) as pool:
+            while pending or running:
+                while pending and len(running)<self.workers and stop is None and failure is None:
+                    unit=pending.pop(0);running[pool.submit(self._parallel_unit,unit)]=unit
+                if not running:break
+                done,_=wait(running,return_when=FIRST_COMPLETED)
+                for future in done:
+                    unit=running.pop(future)
+                    try:kind,value=future.result()
+                    except (AuthenticationFailure,InsufficientCredits,RateLimitFailure) as exc:
+                        failure=failure or exc;continue
+                    if kind=='stop':stop=stop or value
+                    elif kind=='split' and value:
+                        self.units.extend(value);dump(self.run/'units.json',self.units);pending[0:0]=value
+        if failure is not None:raise failure
+        if stop:return self._finish(stop)
+        return self._finish(pilot_failure or 'processing_finished_with_coverage_report')
+
     def _extract_units(self, order, pilot):
         reviewed = set()
         pilot_failure=None
         position=0
+        if self.workers>1:
+            # Pilot units keep their sequential source check; everything after them can run in parallel.
+            order=[u for u in order if u['unit_id'] in pilot]+[u for u in order if u['unit_id'] not in pilot]
         while position<len(order):
-            unit=order[position];position+=1;jid=self._seed(unit)
+            unit=order[position];position+=1
+            if (self.workers>1 and unit['unit_id'] not in pilot
+                    and (self.target_pages or pilot.issubset(reviewed))):
+                return self._extract_parallel(order[position-1:],pilot_failure)
+            jid=self._seed(unit)
             if not self.target_pages and unit['unit_id'] not in pilot and not pilot.issubset(reviewed):return self._finish('pilot_not_validated')
             state=self._resumable_job_state(jid)
             if state=='completed':pass
@@ -739,18 +825,7 @@ class FacadeExtractionAgent(dspy.Module):
                 continue # Explicit recovery or valid cached replay is required; no blind paid retry.
             else:
                 try:
-                    def extract(spec,u=unit):
-                        record=self.profiling.call('region_extraction',self.read_region,unit_id=u['unit_id']);target=result_path(self.run,u);dump(target,record)
-                        receipt=record['metadata']['tool_receipt']
-                        outputs=[target]
-                        if receipt.get('raw_response'):outputs.append(safe_path(self.run,receipt['raw_response']))
-                        traces = record['metadata'].get('fixing_traces', [])
-                        for trace in traces:
-                            outputs.extend(safe_path(self.run, path) for path in [trace['receipt'], *trace['artifacts']])
-                        cost = 0 if receipt.get('cache_hit') else receipt.get('reported_cost_usd') or 0
-                        return {'outputs':outputs,'new_api_cost_usd':cost + sum(t['reported_cost_usd'] for t in traces),
-                                'review_status':'proposed'}
-                    self.queue.run(jid,extract)
+                    self.queue.run(jid,self._extraction_handler(unit))
                 except BudgetStopped:return self._finish('budget_stopped')
                 except (AuthenticationFailure,InsufficientCredits,RateLimitFailure):raise
                 except IncompleteRead:

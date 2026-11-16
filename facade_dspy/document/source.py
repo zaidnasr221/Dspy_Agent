@@ -191,38 +191,109 @@ def enrich_printed_page_index(run, pages, *, read_legacy_ocr=False):
     return infer_printed_pages(rows)
 
 
+OCR_ZOOM_PIXELS = 1700
+OCR_MIN_CONFIDENCE = .60
+_OCR_ENGINE = None
+
+
+def _ocr_settings():
+    """Everything that changes a search-OCR result; part of the shared cache key."""
+    try:
+        from importlib.metadata import version
+        engine = 'rapidocr_onnxruntime-' + version('rapidocr_onnxruntime')
+    except Exception:
+        engine = 'rapidocr_onnxruntime-unknown'
+    return f'{engine}_px{OCR_ZOOM_PIXELS}_c{OCR_MIN_CONFIDENCE}_v1'
+
+
+def _shared_ocr_dir(run):
+    """Search OCR shared by every run of the same PDF bytes (outside run folders, never committed)."""
+    from facade_dspy.core.code_refs import PROJECT_ROOT
+    base = Path(os.environ.get('FACADE_OCR_CACHE') or PROJECT_ROOT/'.cache'/'search_ocr')
+    return base/read(run/'source.json')['source_sha256']/_ocr_settings()
+
+
+def _ocr_page(pdf_path, number):
+    """OCR one page (runs in a worker process; one engine per process)."""
+    global _OCR_ENGINE
+    if _OCR_ENGINE is None:
+        try:
+            from rapidocr_onnxruntime import RapidOCR
+        except ImportError as error:
+            raise RuntimeError('Catalogue dependency search requires the OCR extra') from error
+        _OCR_ENGINE = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
+    with pymupdf.open(pdf_path) as pdf:
+        page = pdf[number-1]
+        zoom = OCR_ZOOM_PIXELS/max(page.rect.width,page.rect.height)
+        image = page.get_pixmap(matrix=pymupdf.Matrix(zoom,zoom))
+        found, _ = _OCR_ENGINE(image.tobytes('png'))
+    return {'text': '\n'.join(row[1] for row in (found or []) if row[2]>=OCR_MIN_CONFIDENCE),
+            'method': 'ocr',
+            'printed_page': _ocr_margin_label(found, image.width, image.height)}
+
+
+def ocr_workers():
+    value = os.environ.get('FACADE_OCR_WORKERS')
+    if value:
+        return max(1, int(value))
+    return max(1, min(4, (os.cpu_count() or 2) - 1))
+
+
+def _search_ocr(run, pages):
+    """Fill run/search_ocr_v1: native text, then the shared cache, then local OCR in parallel."""
+    cache = run/'search_ocr_v1'
+    shared = None
+    missing = []
+    for record in pages:
+        number = record['pdf_page']
+        path = cache/f'p{number:04}.json'
+        if path.exists():
+            continue
+        native = record['native_text']
+        # A title or footer alone doesn't make drawing callouts searchable.
+        if len(native.strip()) >= 180 and article_mentions(native):
+            dump(path, {'text': '', 'method': 'native'})
+        else:
+            shared = shared or _shared_ocr_dir(run)
+            if (shared/path.name).is_file():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(shared/path.name, path)
+            else:
+                missing.append(number)
+    if not missing:
+        return
+    workers = min(ocr_workers(), len(missing))
+    if workers == 1:
+        results = ((number, _ocr_page(run/'source.pdf', number)) for number in missing)
+    else:
+        from concurrent.futures import ProcessPoolExecutor
+        pool = ProcessPoolExecutor(max_workers=workers)
+        futures = [(number, pool.submit(_ocr_page, run/'source.pdf', number)) for number in missing]
+        results = ((number, future.result()) for number, future in futures)
+    try:
+        for number, value in results:  # written in page order, whatever finished first
+            path = cache/f'p{number:04}.json'
+            dump(path, value)
+            try:
+                shared.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, shared/path.name)
+            except OSError:
+                pass  # the shared cache is only a speed-up
+    finally:
+        if workers > 1:
+            pool.shutdown()
+
+
 def catalogue_support(run, pages, targets):
     """Search the whole catalogue. OCR is a retrieval aid; a crop remains the visual evidence."""
     from facade_dspy.document.references import PAGE, RELATIVE
     from facade_dspy.core.page_numbers import printed_page_resolver
 
     cache = run/'search_ocr_v1'
-    rows = []
-    ocr = None
-    with pymupdf.open(run/'source.pdf') as pdf:
-        for record in pages:
-            number = record['pdf_page']
-            native = record['native_text']
-            path = cache/f'p{number:04}.json'
-            if not path.exists():
-                # A title or footer alone doesn't make drawing callouts searchable.
-                if len(native.strip()) >= 180 and article_mentions(native):
-                    dump(path, {'text': '', 'method': 'native'})
-                else:
-                    if ocr is None:
-                        try:
-                            from rapidocr_onnxruntime import RapidOCR
-                        except ImportError as error:
-                            raise RuntimeError('Catalogue dependency search requires the OCR extra') from error
-                        ocr = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
-                    page = pdf[number-1]
-                    zoom = 1700/max(page.rect.width,page.rect.height)
-                    image = page.get_pixmap(matrix=pymupdf.Matrix(zoom,zoom))
-                    found, _ = ocr(image.tobytes('png'))
-                    dump(path, {'text': '\n'.join(row[1] for row in (found or []) if row[2]>=.60),
-                                'method': 'ocr',
-                                'printed_page': _ocr_margin_label(found, image.width, image.height)})
-            rows.append(dict(pdf_page=number, text=native+'\n'+read(path)['text']))
+    _search_ocr(run, pages)
+    rows = [dict(pdf_page=record['pdf_page'],
+                 text=record['native_text']+'\n'+read(cache/f"p{record['pdf_page']:04}.json")['text'])
+            for record in pages]
     by_page = {row['pdf_page']: row['text'] for row in rows}
     pages[:] = enrich_printed_page_index(run, pages, read_legacy_ocr=True)
     dump(run/'reference_index.json', pages)
