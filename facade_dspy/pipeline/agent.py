@@ -114,6 +114,10 @@ Work in this order:
 PIECE LAYOUT. For each rail and piece article on a piece_layout page, record Measurement rows
    with rail and condition. Use the drawing's section heading, such as the glazing type, as the
    condition.
+   Every edge_spacing, spacing and spacing_span measurement on a piece_layout page must have rail
+   set to the side or member the dimension runs along (horizontal or vertical edge, or the member
+   name). Never leave rail empty: horizontal and vertical rails often print different limits, and
+   a value without its rail cannot be used.
    For a dimension chain along a rail, record each printed segment verbatim as its own measurement
    in order: edge segment from the end or axis, then the spacings between pieces. Preserve each
    segment's bound, including approximate values. Never add segments together. A segment to a

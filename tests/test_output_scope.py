@@ -71,3 +71,22 @@ def test_questions_drop_boilerplate_and_duplicates_and_sort_by_page():
                  dict(category='a', message='first', provenance=p(2))]
     kept, notes = tidy_questions(questions)
     assert [q['message'] for q in kept] == ['first', 'same'] and len(notes) == 1
+
+
+def test_empty_unknown_reply_keys_are_dropped_but_valued_ones_still_fail():
+    import pytest
+    from pydantic import BaseModel, ConfigDict, ValidationError
+    from facade_dspy.extraction.dspy_steps import drop_empty_extra_keys
+
+    class Node(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        id: str
+
+    class Reply(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        nodes: list[Node]
+
+    cleaned = drop_empty_extra_keys(Reply, {'nodes': [{'id': 'n1'}, {'id': 'n2', 'surprise': None}]})
+    assert Reply.model_validate(cleaned).nodes[1].id == 'n2'
+    with pytest.raises(ValidationError):
+        Reply.model_validate(drop_empty_extra_keys(Reply, {'nodes': [{'id': 'n1', 'surprise': 'value'}]}))

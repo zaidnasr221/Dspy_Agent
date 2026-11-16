@@ -366,7 +366,30 @@ class ProductionAdapter(dspy.JSONAdapter):
     def __call__(self, lm, lm_kwargs, signature, demos, inputs):
         self.reply = self.backend.execute(self.task, inputs['prompt'], self.model.model_json_schema(),
                                           self.folder, self.heartbeat)
-        return [dict(result=self.model.model_validate(self.reply['output']))]
+        return [dict(result=self.model.model_validate(drop_empty_extra_keys(self.model, self.reply['output'])))]
+
+
+def drop_empty_extra_keys(model, output):
+    """A reply key the schema does not know, holding no value (null/empty), carries no reading:
+    drop it instead of rejecting the whole page. Unknown keys WITH a value still fail validation."""
+    from pydantic import ValidationError
+    try:
+        model.model_validate(output)
+        return output
+    except ValidationError as error:
+        problems = error.errors()
+    if not problems or any(p['type'] != 'extra_forbidden' or p.get('input') not in (None, '', [], {})
+                           for p in problems):
+        return output
+    import copy
+    output = copy.deepcopy(output)
+    for problem in problems:
+        *path, key = problem['loc']
+        holder = output
+        for step in path:
+            holder = holder[step]
+        holder.pop(key, None)
+    return output
 
 
 def execute_typed(backend, task, prompt, model, folder, heartbeat):
