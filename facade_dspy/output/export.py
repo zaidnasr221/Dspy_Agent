@@ -350,7 +350,7 @@ def export(run,units,identity,status,costs,compare):
         questions.append(dict(category='deliverable_invalid',message=str(error)[:500],provenance=dict(pdf_page=None)))
     dump(run/'data/article_db.json',article_db)
     outside=deliverables.out_of_scope_ids(outputs)
-    table_data = build_article_table(article_db, [m for m in measurements if m.get('canonical_subject_id') not in outside], reference_links)
+    table_data = build_article_table(article_db, [m for m in measurements if m.get('canonical_subject_id') not in outside], reference_links, transcription)
     questions.extend(article_table_value_questions(table_data))
     questions,model_notes=tidy_questions(questions)
     dump(run/'data/internal/model_notes.json',model_notes)

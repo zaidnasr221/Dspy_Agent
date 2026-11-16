@@ -536,6 +536,69 @@
       "title": "RailEnds",
       "type": "object"
     },
+    "SymbolDefinition": {
+      "additionalProperties": false,
+      "description": "What a printed symbol (e.g. a spacing written as a letter) means, copied verbatim from the pages\nthat define it. Nothing is computed: values are the printed options.",
+      "properties": {
+        "symbol": {
+          "title": "Symbol",
+          "type": "string"
+        },
+        "used_on_pages": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Used On Pages",
+          "type": "array"
+        },
+        "defined_on_pages": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Defined On Pages",
+          "type": "array"
+        },
+        "definition": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Definition",
+          "type": "array"
+        },
+        "formulas": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Formulas",
+          "type": "array"
+        },
+        "printed_values": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Printed Values",
+          "type": "array"
+        },
+        "related_notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Related Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "symbol",
+        "used_on_pages",
+        "defined_on_pages",
+        "definition",
+        "formulas",
+        "printed_values",
+        "related_notes"
+      ],
+      "title": "SymbolDefinition",
+      "type": "object"
+    },
     "UnknownRailEndRule": {
       "additionalProperties": false,
       "properties": {
@@ -637,6 +700,14 @@
         "$ref": "#/$defs/ArticleTableRow"
       },
       "title": "Articles",
+      "type": "array"
+    },
+    "symbol_definitions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SymbolDefinition"
+      },
+      "title": "Symbol Definitions",
       "type": "array"
     }
   },

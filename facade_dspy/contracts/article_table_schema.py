@@ -58,6 +58,19 @@ class ArticleTableRow(Record):
         return self
 
 
+class SymbolDefinition(Record):
+    """What a printed symbol (e.g. a spacing written as a letter) means, copied verbatim from the pages
+    that define it. Nothing is computed: values are the printed options."""
+    symbol: str
+    used_on_pages: list[int]
+    defined_on_pages: list[int]
+    definition: list[str]
+    formulas: list[str]
+    printed_values: list[str]
+    related_notes: list[str]
+
+
 class ArticleTable(Record):
     catalogue: str
     articles: list[ArticleTableRow]
+    symbol_definitions: list[SymbolDefinition] = []

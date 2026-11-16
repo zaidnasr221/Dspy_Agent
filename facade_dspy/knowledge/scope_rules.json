@@ -24,6 +24,11 @@
     "galvanised steel": ["galvanised steel", "galvanized steel", "galvanised", "galvanized"],
     "polyamide": ["polyamide", "pa", "pa66", "polyamide 6.6"]
   },
+  "all_sides_patterns": [
+    "\\b(?:each|every|all|both)\\s+(?:panel\\s+)?(?:sides?|edges?)\\b",
+    "\\bper\\s+(?:panel\\s+)?(?:side|edge)\\b"
+  ],
+  "definition_cues": ["is noted", "is defined", "is the", "denotes", "means", "stands for", "is equal to", "refers to"],
   "boilerplate_question_patterns": [
     "proposal for engineering review",
     "not approved fact",

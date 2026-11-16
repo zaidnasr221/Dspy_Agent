@@ -131,7 +131,7 @@ def _edges(row, facts):
                 number = _mm(printed, fact.get('unit'))
                 name = prefix + '_' + limit
                 if number is None:
-                    expressions[name].append((str(printed) + (f' + {offset:g}' if offset is not None else ''), fact))
+                    expressions[name].append((str(printed) + (f' {"-" if offset < 0 else "+"} {abs(offset):g}' if offset is not None else ''), fact))
                     continue
                 slots[name].append((number + (_mm(offset, reference.get('offset_unit')) or 0), fact))
     rules = {}
@@ -387,12 +387,17 @@ def _condition(text):
     return ' '.join(text.lower().split()) if text else None
 
 
+ALL_SIDES = re.compile('|'.join(knowledge('scope_rules')['all_sides_patterns']), re.I)
+
+
 def _rail(text):
     if not text or not text.strip():
         return None
     normalized = _condition(text)
     if normalized in ALIASES:
         return ALIASES[normalized]
+    if ALL_SIDES.search(normalized):
+        return 'all_rails'
     return next((rail for pattern, rail in RAIL_MATCHERS if pattern.search(normalized)), text)
 
 
@@ -484,7 +489,72 @@ def _resolve_spacing(row, facts, links, definitions):
             row['pages'] = sorted(set(row['pages']) | {page})
 
 
-def build_article_table(article_db: dict, measurements: list[dict], reference_links=()) -> dict:
+SYMBOL = re.compile(r'^[A-Za-z]$')
+
+
+def _rule_symbols(row):
+    """Single-letter symbols printed in a row's spacing or edge rules ('d', 'd/2 + 30', 'n.d')."""
+    texts = [row.get('spacing_rule'), row.get('spacing_span_rule')]
+    rules_ = row.get('edge_spacing_rule') or {}
+    for end in ('x0', 'x1'):
+        texts.extend(rules_.get(end) or ())
+    texts.extend(rules_.get('unknown_end') or ())
+    found = set()
+    for text in filter(None, texts):
+        found.update(token for token in re.findall(r'(?<![A-Za-z])[A-Za-z](?![A-Za-z])', str(text)))
+    return found
+
+
+def symbol_definitions(rows, reference_links, transcription):
+    """For each symbol used in the table, the printed definition, formula and printed values found on the
+    pages that use it and the pages they reference. Verbatim text only; nothing is evaluated."""
+    cues = knowledge('scope_rules')['definition_cues']
+    cue = re.compile(r'(?<!\w)(?:' + '|'.join(re.escape(c) for c in cues) + r')(?!\w)', re.I)
+    texts = defaultdict(list)
+    for span in transcription:
+        page = (span.get('provenance') or {}).get('pdf_page')
+        text = ' '.join(str(span.get('text') or '').split())
+        if page is not None and text and text not in texts[page]:
+            texts[page].append(text)
+    links = defaultdict(set)
+    for link in reference_links:
+        if link.get('status') == 'resolved':
+            links[link['from_page']].update(link.get('target_pages') or ())
+    used = defaultdict(set)
+    for row in rows:
+        for symbol in _rule_symbols(row):
+            used[symbol].update(row['pages'])
+    result = []
+    for symbol in sorted(used):
+        token = re.compile(r'(?<![A-Za-z])' + re.escape(symbol) + r'(?![A-Za-z])')
+        value = re.compile(r'^\s*' + re.escape(symbol) + r'\s*=\s*[\d.,]+\s*[A-Za-z]*\s*$')
+        candidates = sorted(used[symbol] | {t for p in used[symbol] for t in links[p]})
+        entry = dict(symbol=symbol, used_on_pages=sorted(used[symbol]), defined_on_pages=[], definition=[],
+                     formulas=[], printed_values=[], related_notes=[])
+        for page in candidates:
+            hit = False
+            for text in texts[page]:
+                if not token.search(text):
+                    continue
+                if value.match(text):
+                    entry['printed_values'].append(text); hit = True
+                elif cue.search(text) and len(text) > 15:
+                    entry['definition'].append(text); hit = True
+                elif '=' in text and re.search(r'[/*·×÷^]', text):
+                    entry['formulas'].append(text); hit = True
+            if hit:
+                entry['defined_on_pages'].append(page)
+                letters = {l for f in entry['formulas'] for l in re.findall(r'(?<![A-Za-z])[A-Z](?![a-z])', f)}
+                for text in texts[page]:
+                    if (re.match(r'^[A-Z]\s+is\s', text) and text[0] in letters
+                            and text not in entry['related_notes']):
+                        entry['related_notes'].append(text)
+        if entry['defined_on_pages']:
+            result.append(entry)
+    return result
+
+
+def build_article_table(article_db: dict, measurements: list[dict], reference_links=(), transcription=()) -> dict:
     """Project numbered articles by rail and condition without file I/O."""
     by_occurrence = defaultdict(list)
     offset_facts = defaultdict(list)
@@ -609,7 +679,8 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
     records.extend(_fixation_rows(shared_fixations, rails))
     records.sort(key=lambda r: (r['profile_id'] is None, r['profile_id'] or '', r['rail'] is None, r['rail'] or '',
                                 r['condition'] is None, _condition(r['condition']) or ''))
-    return dict(catalogue=article_db['catalogue'], articles=records)
+    return dict(catalogue=article_db['catalogue'], articles=records,
+                symbol_definitions=symbol_definitions(records, reference_links, transcription))
 
 
 def article_table_review_questions(outputs, measurements, piece_layout_pages):
@@ -679,4 +750,10 @@ def article_table_summary(table_data):
                       *edges, spacing, article['quantity'],
                       '; '.join(article['conflicts'])]
             lines.append('| ' + ' | '.join(map(cell, values)) + ' |')
+    for item in table_data.get('symbol_definitions', []):
+        lines.extend(['', f"## Symbol {item['symbol']} (used on pages {', '.join(map(str, item['used_on_pages']))};"
+                      f" defined on pages {', '.join(map(str, item['defined_on_pages']))})", ''])
+        for label in ('definition', 'formulas', 'printed_values', 'related_notes'):
+            if item[label]:
+                lines.append(f"- {label.replace('_', ' ')}: " + ' | '.join(cell(t) for t in item[label]))
     return '\n'.join(lines) + '\n'

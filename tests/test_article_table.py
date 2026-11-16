@@ -77,7 +77,7 @@ def test_four_rails_symbols_offsets_and_panel_quantity():
     wanted.append(dict(common, rail=None, edge_spacing=dict(x0=None, x1=None),
                        quantity=8, quantity_per='panel', quantity_source='derived',
                        edge_spacing_rule=None, spacing_rule=None, quantity_rule='2 per side × 4 sides'))
-    assert data == dict(catalogue='Fixture', articles=wanted)
+    assert data == dict(catalogue='Fixture', articles=wanted, symbol_definitions=[])
     schema = Path(__file__).resolve().parents[1] / 'schemas/article_table.schema.json'
     jsonschema.Draft202012Validator(json.loads(schema.read_text(encoding='utf-8'))).validate(data)
     assert ArticleTable.model_validate(data).model_dump(mode='json', exclude_unset=True) == data
