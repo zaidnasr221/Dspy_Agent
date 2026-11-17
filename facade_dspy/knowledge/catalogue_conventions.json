@@ -1,10 +1,15 @@
 {
   "_doc": "Catalogue conventions that are data, not code. Drawing/sheet-number patterns are never article IDs. Add a manufacturer's convention here instead of in Python.",
   "drawing_reference_patterns": ["K\\d{7}", "geff[fpc]?\\d*"],
+  "_index_drawing_reference_patterns": "Drawing/sheet numbers the local index collects as page references, tried before the article shapes. Narrower than drawing_reference_patterns on purpose (geff needs a letter and digits), so the index finds what it always found.",
+  "index_drawing_reference_patterns": ["geff[fpc]\\d+", "K\\d{7}"],
+  "_drawing_candidate_prefixes": "A page gets a drawing_candidate region when one of its references starts with one of these (case-insensitive), e.g. K12345678 starts with K\\d{7}.",
+  "drawing_candidate_prefixes": ["K\\d{7}", "geff"],
   "_article_reference_patterns": "Shapes of printed article numbers collected as page references by the local index.",
   "article_reference_patterns": ["[A-Z]{1,4}\\d{3,8}", "\\d{3}[ \\u00a0]?\\d{3}"],
   "_page_label_patterns": "Printed page labels in the page footer (bottom 6% of the page), e.g. D-12. The last match is the printed page.",
   "page_label_patterns": ["\\bD-\\d+\\b"],
+  "_patterns": "Every pattern list is matched with finditer and the whole match is kept, so a pattern may use groups. The local index records a hash of these lists only: editing the _ notes does not refuse an existing index, changing a list does.",
   "page_references": "printed",
   "ditto_markers": ["- do -", "do.", "ditto", "〃", "\""]
 }

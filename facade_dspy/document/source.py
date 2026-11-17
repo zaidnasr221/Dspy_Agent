@@ -16,17 +16,30 @@ from facade_dspy.core.storage import dump, read, filehash
 INDEX_VERSION='native-images-regions-1'
 
 
+INDEX_PATTERN_KEYS=('index_drawing_reference_patterns','article_reference_patterns','drawing_candidate_prefixes',
+                    'page_label_patterns')
+
+
 def index_conventions():
     """Reference, drawing and page-label patterns of the local index, read from
     knowledge/catalogue_conventions.json: a manufacturer's convention is data, never code.
-    Returns (reference regex, drawing-reference patterns, page-label regex, sha256 of the file)."""
+    Returns (reference regex, drawing-candidate prefix regex, page-label regex, sha256 of the pattern lists).
+    The hash covers the pattern lists only, so editing a note in the file keeps existing indexes valid."""
     from facade_dspy.knowledge.rules import KNOWLEDGE_DIR
-    raw=(KNOWLEDGE_DIR/'catalogue_conventions.json').read_bytes()
-    conventions=json.loads(raw)
-    drawing=list(conventions['drawing_reference_patterns'])
-    reference=re.compile(r'\b(?:'+'|'.join(drawing+list(conventions['article_reference_patterns']))+r')\b')
-    labels=re.compile('|'.join(f'(?:{p})' for p in conventions['page_label_patterns']))
-    return reference,drawing,labels,hashlib.sha256(raw.replace(b'\r\n',b'\n')).hexdigest()
+    conventions=json.loads((KNOWLEDGE_DIR/'catalogue_conventions.json').read_text(encoding='utf-8'))
+    patterns={key:list(conventions[key]) for key in INDEX_PATTERN_KEYS}
+    either=lambda items:'|'.join(f'(?:{p})' for p in items)
+    reference=re.compile(r'\b(?:'+either(patterns['index_drawing_reference_patterns']+patterns['article_reference_patterns'])+r')\b')
+    drawing=re.compile(either(patterns['drawing_candidate_prefixes']),re.I)
+    labels=re.compile(either(patterns['page_label_patterns']))
+    sha=hashlib.sha256(json.dumps(patterns,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+    return reference,drawing,labels,sha
+
+
+def matches(pattern,text):
+    """Whole matches in order. finditer + group(0), so a pattern with a capturing group still yields
+    the whole reference (findall would return the group)."""
+    return [m.group(0) for m in pattern.finditer(text)]
 
 
 def acquire(pdf_url,out,max_bytes=300_000_000):
@@ -79,8 +92,12 @@ def index(run,queue):
                 record=read(cache)
                 if record['source_sha256']!=source['source_sha256'] or record['index_version']!=INDEX_VERSION:
                     raise ValueError('Index configuration/source changed; create a new workspace')
-                # Records written before the conventions were data carry no hash; they used the same patterns.
-                if record.get('conventions_sha256',conventions_sha)!=conventions_sha:
+                # Records written before the conventions were data carry no hash and used the same patterns.
+                # Records with conventions_sha256 (a hash of the whole file) were built with broader drawing
+                # patterns than the index uses now, so they are refused too.
+                if 'conventions_sha256' in record and 'index_patterns_sha256' not in record:
+                    raise ValueError('This index was built with earlier catalogue_conventions.json patterns; create a new workspace')
+                if record.get('index_patterns_sha256',conventions_sha)!=conventions_sha:
                     raise ValueError('catalogue_conventions.json changed since this index was built; create a new workspace')
                 if not image.exists() or filehash(image)!=record['image_sha256']:raise ValueError('Source image changed or missing')
             else:
@@ -93,7 +110,7 @@ def index(run,queue):
                 text=page.get_text();image.parent.mkdir(exist_ok=True)
                 page.get_pixmap(matrix=pymupdf.Matrix(2000/max(w,h),2000/max(w,h)),alpha=False).save(image)
                 footers=[a['text'] for a in lines if a['bbox'][1]>.94]
-                labels=page_labels.findall(' '.join(footers))
+                labels=matches(page_labels,' '.join(footers))
                 tables=[]
                 print(f'[local_index] page {number}: table candidates (native characters: {len(text)})',flush=True)
                 try:
@@ -104,12 +121,12 @@ def index(run,queue):
                     traceback.print_exc()
                     tables=[{'triage_error':type(exc).__name__}]
                 # The body fallback preserves coverage outside any heuristic table boundaries.
-                refs=sorted(set(reference.findall(text)))
+                refs=sorted(set(matches(reference,text)))
                 regions=[dict(kind='table_candidate',boundary_status='unverified_text_alignment',**t) for t in tables]
-                if any(re.match(p+r'(?:\b|$)',r,re.I) for r in refs for p in drawing):regions.append(dict(kind='drawing_candidate',bbox=[.015,.05,.985,.94],boundary_status='coarse_unverified'))
+                if any(drawing.match(r) for r in refs):regions.append(dict(kind='drawing_candidate',bbox=[.015,.05,.985,.94],boundary_status='coarse_unverified'))
                 regions.append(dict(kind='full_page_coverage_fallback',bbox=[0,0,1,1],boundary_status='coverage_only'))
                 record=dict(source_sha256=source['source_sha256'],index_version=INDEX_VERSION,pdf_page=number,
-                    printed_page=labels[-1] if labels else None,native_text=text,native_lines=lines,conventions_sha256=conventions_sha,
+                    printed_page=labels[-1] if labels else None,native_text=text,native_lines=lines,index_patterns_sha256=conventions_sha,
                     reference_candidates=refs,table_candidates=tables,region_candidates=regions,
                     image_sha256=filehash(image),image=f'images/{image.name}',
                     ocr_status='Not performed by local indexing; visual reading is tracked by region jobs')
