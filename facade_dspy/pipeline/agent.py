@@ -959,6 +959,7 @@ class FacadeExtractionAgent(dspy.Module):
 
     def _finish(self,status):
         print('[export] generating outputs:',status,flush=True)
+        if hasattr(self,'budget'):self.budget.release_unverified()  # sent without reply: released, kept as unverified
         costs=self.budget.summary() if hasattr(self,'budget') else dict(reported_cost_usd=0,model_calls_this_run=0)
         if self.model_config.backend in ('openai','anthropic') and hasattr(self,'budget'):
             costs.update(input_precount_available=True,

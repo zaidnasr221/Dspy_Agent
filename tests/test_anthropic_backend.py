@@ -161,7 +161,49 @@ def test_a_timeout_after_sending_keeps_the_reservation(tmp_path, monkeypatch):
     (folder / 'scope.json').write_text('{}', encoding='utf-8')
     with pytest.raises(URLError):
         api.execute('extraction', 'read', {}, folder, lambda: None)
-    assert Budget(tmp_path, 5, .5).summary()['outstanding_reservations_usd'] > 0   # it may have been billed
+    budget = Budget(tmp_path, 5, .5)
+    held = budget.summary()['outstanding_reservations_usd']
+    assert held > 0                                        # held while the run goes on: it may have been billed
+    assert read(tmp_path / 'cost_ledger.json')[0]['outcome'] == 'sent_without_reply'
+    budget.release_unverified()                            # end of the run
+    summary = budget.summary()
+    assert summary['outstanding_reservations_usd'] == 0
+    assert summary['unverified_calls'] == 1 and summary['unverified_reserved_usd'] == pytest.approx(held)
+
+
+def test_a_read_timeout_while_waiting_is_marked_too(tmp_path, monkeypatch):
+    monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-key')
+    api = AnthropicMessages(tmp_path, Budget(tmp_path, 5, .5), 'claude-sonnet-5-5')
+
+    def urlopen(req, timeout):
+        if req.full_url.endswith('/count_tokens'):
+            return io.BytesIO(json.dumps({'input_tokens': 1000}).encode())
+        raise TimeoutError('The read operation timed out')    # not wrapped in URLError
+    monkeypatch.setattr(anthropic_api, 'urlopen', urlopen)
+    folder = tmp_path / 'inputs'
+    folder.mkdir()
+    (folder / 'scope.json').write_text('{}', encoding='utf-8')
+    with pytest.raises(TimeoutError):
+        api.execute('extraction', 'read', {}, folder, lambda: None)
+    assert read(tmp_path / 'cost_ledger.json')[0]['outcome'] == 'sent_without_reply'
+
+
+def test_the_reply_timeout_grows_with_the_output_cap(tmp_path, monkeypatch):
+    monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-key')
+    api = AnthropicMessages(tmp_path, Budget(tmp_path, 5, .5), 'claude-sonnet-5-5')
+    waits = {}
+
+    def urlopen(req, timeout):
+        waits[req.full_url.rsplit('/', 1)[-1]] = timeout
+        if req.full_url.endswith('/count_tokens'):
+            return io.BytesIO(json.dumps({'input_tokens': 1000}).encode())
+        return io.BytesIO(json.dumps(reply()).encode())
+    monkeypatch.setattr(anthropic_api, 'urlopen', urlopen)
+    folder = tmp_path / 'inputs'
+    folder.mkdir()
+    (folder / 'scope.json').write_text('{}', encoding='utf-8')
+    api.execute('extraction', 'read', {}, folder, lambda: None)
+    assert waits == {'count_tokens': 60, 'messages': 120 + 32000 // 40}   # 920 s for the 32000-token cap
 
 
 def test_a_refusal_has_its_own_error_and_is_not_paid_again(tmp_path, monkeypatch):
@@ -215,3 +257,30 @@ print(json.dumps({{'type':'result','is_error':False,'structured_output':{{'ok':T
     backend.execute('extraction', 'Read the fixture', {'type': 'object'}, folder)
     names = set(json.loads(seen.read_text()))
     assert 'OPENAI_API_KEY' not in names and 'ANTHROPIC_API_KEY' in names
+
+
+def test_the_run_releases_what_a_timed_out_call_held(tmp_path):
+    """Agent level: a call sent without reply holds its reservation until the end of the run, then it is
+    released and reported as unverified in cost_summary.json."""
+    from pathlib import Path
+    from facade_dspy.pipeline.agent import FacadeExtractionAgent
+    from helpers.pipeline import FakeBackend, pdf_file
+
+    class TimesOutOnPage2(FakeBackend):
+        def __init__(self, calls, budget):
+            super().__init__(calls)
+            self.budget = budget
+
+        def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+            if task == 'extraction' and read(folder / 'scope.json')['pdf_page'] == 2:
+                attempt = self.budget.reserve('page-2', dict(backend='fake'), amount=.2)
+                self.budget.mark_sent_without_reply(attempt, 'fake timeout')
+                raise TimeoutError('The read operation timed out')
+            return super().execute(task, prompt, schema, folder, heartbeat)
+
+    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
+    result = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, reserve_usd=.1,
+                                   backend_factory=lambda run, budget: TimesOutOnPage2([], budget))(pdf_url=pdf.as_uri())
+    summary = read(Path(result.output_directory) / 'cost_summary.json')
+    assert summary['outstanding_reservations_usd'] == 0
+    assert summary['unverified_calls'] == 1 and summary['unverified_reserved_usd'] == pytest.approx(.2)

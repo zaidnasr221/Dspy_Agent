@@ -130,7 +130,11 @@ Then, to re-check ambiguous cleat hosts on the reader's output:
 `openai` and `anthropic` call the provider's API directly (OpenAI Responses, Anthropic
 Messages): one call per read with the images, the input tokens are counted first, the exact
 cost is reserved and the output is capped (`max_output_tokens` / `max_tokens`), so
-`--budget-usd` is a real cap; the cost is settled from the reply's usage.
+`--budget-usd` is a real cap; the cost is settled from the reply's usage. An error status from the
+provider releases the reservation. A request that was sent but got no reply (a timeout) keeps its
+reservation until the end of the run, then it is released and listed in `cost_summary.json` as
+`unverified_calls` / `unverified_reserved_usd`: its real cost is unknown, so check it on the provider's
+usage page.
 
 The CLI backends are experiments with estimated costs:
 

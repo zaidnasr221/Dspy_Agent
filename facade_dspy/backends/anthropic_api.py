@@ -36,11 +36,14 @@ class AnthropicMessages:
             raise AuthenticationFailure('Set ANTHROPIC_API_KEY for the Anthropic backend')
 
     def request(self, endpoint, payload):
+        # Replies are not streamed, so the wait grows with the output cap: 32000 tokens at ~40 tokens/s plus
+        # time to read the images. Counting tokens is quick.
+        timeout = 60 if endpoint == '/count_tokens' else max(300, 120 + payload.get('max_tokens', 0) // 40)
         req = Request(API + endpoint, json.dumps(payload).encode(),
                       {'x-api-key': self.key, 'anthropic-version': VERSION, 'content-type': 'application/json'})
         for delay in (2, 4, 8, 16, None):
             try:
-                return self._send(req)
+                return self._send(req, timeout)
             except URLError as error:
                 safe_to_retry = isinstance(error.reason, gaierror) or (
                     endpoint == '/count_tokens' and 'EOF occurred' in str(error.reason))
@@ -49,9 +52,9 @@ class AnthropicMessages:
                 sleep(delay)
 
     @staticmethod
-    def _send(req):
+    def _send(req, timeout=300):
         try:
-            with urlopen(req, timeout=300) as response:
+            with urlopen(req, timeout=timeout) as response:
                 return json.load(response)
         except HTTPError as error:
             message = redact(error.read().decode(errors='replace')[:2000])
@@ -138,6 +141,11 @@ class AnthropicMessages:
             # because the model may have run and been billed.
             if isinstance(error.reason, (gaierror, ConnectionRefusedError)):
                 self.budget.release_unused(attempt, 'Could not connect to Anthropic; nothing was sent')
+            else:
+                self.budget.mark_sent_without_reply(attempt, 'Anthropic request sent, no reply: ' + str(error.reason)[:200])
+            raise
+        except OSError as error:  # a read timeout or reset while waiting for the reply
+            self.budget.mark_sent_without_reply(attempt, 'Anthropic request sent, no reply: ' + str(error)[:200])
             raise
         raw = self.run / 'raw_responses' / (attempt + '.json')
         dump(raw, response)

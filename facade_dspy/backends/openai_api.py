@@ -150,6 +150,11 @@ class OpenAIResponses:
             # because the model may have run and been billed.
             if isinstance(error.reason, (gaierror, ConnectionRefusedError)):
                 self.budget.release_unused(attempt, 'Could not connect to OpenAI; nothing was sent')
+            else:
+                self.budget.mark_sent_without_reply(attempt, 'OpenAI request sent, no reply: ' + str(error.reason)[:200])
+            raise
+        except OSError as error:  # a read timeout or reset while waiting for the reply
+            self.budget.mark_sent_without_reply(attempt, 'OpenAI request sent, no reply: ' + str(error)[:200])
             raise
         raw = self.run / 'raw_responses' / (attempt + '.json')
         dump(raw, response)

@@ -51,9 +51,33 @@ class Budget:
                 row.update(status='settled',reported_cost_usd=0,usage=None,reason=reason)
                 dump(self.path,rows)
 
+    def mark_sent_without_reply(self,ident,reason):
+        """The request was sent but no reply came back (timeout, reset): the model may have run and been
+        billed, so the reservation stays held for the rest of the run."""
+        with exclusive_lock(self.lock):
+            rows,_,_=self.state();row=next(r for r in rows if r['attempt_id']==ident)
+            if row['status']=='reserved':
+                row.update(outcome='sent_without_reply',reason=reason)
+                dump(self.path,rows)
+
+    def release_unverified(self):
+        """End of a run: release what calls sent without a reply still hold, so it does not count against
+        --budget-usd for good. Their real cost is unknown (no usage receipt came back); the released amount
+        stays in the ledger and in summary() as unverified_reserved_usd, to check on the provider's usage page."""
+        with exclusive_lock(self.lock):
+            rows,_,_=self.state();changed=False
+            for row in rows:
+                if row['status']=='reserved' and row.get('outcome')=='sent_without_reply':
+                    row.update(status='settled',reported_cost_usd=0,unverified=True,
+                               reason=row.get('reason','sent without reply')+'; released after the run, usage unknown')
+                    changed=True
+            if changed:dump(self.path,rows)
+
     def summary(self):
-        _,spent,held=self.state()
+        rows,spent,held=self.state()
+        unverified=[r for r in rows if r.get('unverified')]
         return dict(authorized_cumulative_budget_usd=self.cap,reported_cost_usd=spent,outstanding_reservations_usd=held,
+            unverified_calls=len(unverified),unverified_reserved_usd=sum(r['reserved_usd'] for r in unverified),
             committed_estimate_usd=spent+held,headroom_usd=self.cap-spent-held,
             full_cli_precount_available=False,provider_hard_cost_guarantee=False,
             limit='CLI caps can be exceeded within a request and estimates may differ from billing. Strict pre-counting requires the existing direct API path.')
