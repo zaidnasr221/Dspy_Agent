@@ -10,7 +10,7 @@ import time
 import uuid
 from facade_dspy.core.storage import dump, read, filehash, objecthash
 from facade_dspy.backends.model import DEFAULT_MODELS
-from facade_dspy.core.tool_protocol import ToolFailure, IncompleteRead, MalformedReply, redact, required_read_files
+from facade_dspy.core.tool_protocol import FRESH_READ, ToolFailure, IncompleteRead, MalformedReply, redact, required_read_files
 
 
 def decode_events(text,folder=None):
@@ -65,7 +65,7 @@ class ClaudeCode:
         payload=dict(task=task,prompt=prompt,schema=schema,inputs=inputs,model=self.model,version=self.version,
                      tool_policy='restricted Read only; bare; fresh session',cli_stop_usd=self.cli_budget,max_turns=6)
         request_hash=objecthash(payload);cache=self.run/'tool_cache'/f'{request_hash}.json'
-        if cache.exists():
+        if cache.exists() and not FRESH_READ.get():
             saved=read(cache)
             if saved.get('request_hash')!=request_hash or saved.get('output_sha256')!=objecthash(saved.get('output')):
                 raise ToolFailure('Cached structured output changed; no new generation was started')

@@ -55,6 +55,7 @@ def build_parser():
     parser.add_argument('--target-pages',type=page_numbers,help='Physical page numbers or ranges, e.g. 10-19,51')
     parser.add_argument('--retry-failed',action='store_true',help='Read again every failed job in this --out folder (paid unless a saved reply exists)')
     parser.add_argument('--retry-pages',type=page_numbers,help='Read again the failed jobs of these pages only, e.g. 51,62 or 10-15')
+    parser.add_argument('--fresh-read',action='store_true',help='With --retry-failed/--retry-pages: pay for a new read of the retried regions instead of replaying their saved reply')
     parser.add_argument('--workers',type=int,default=1,help='Read this many regions at once after the pilot (1-8, default 1); budget and queue stay exact')
     parser.add_argument('--mlflow-db',type=Path,help='Optional local MLflow SQLite database for DSPy and pipeline traces')
     parser.add_argument('--compare',action='append',default=[],help='Existing other-document results; manufacturer/system matching is mandatory')
@@ -86,7 +87,7 @@ def main(argv=None):
         accept_cli_estimates=args.accept_cli_cost_estimates,reuse=args.reuse,replay=args.replay,pilot_pages=args.pilot_pages,
         compare=args.compare,index_only=args.index_only,profile=args.profile,target_pages=args.target_pages,trace=bool(args.mlflow_db),
         relation_feedback=args.relation_feedback,trace_fixing_paths=args.trace_fixing_paths,workers=args.workers,
-        retry_failed=args.retry_failed,retry_pages=args.retry_pages)
+        retry_failed=args.retry_failed,retry_pages=args.retry_pages,fresh_read=args.fresh_read)
     try:
         with redirect_stdout(sys.stderr):result=program(pdf_url=url)
         output=dict(output_directory=result.output_directory,snapshot_directory=result.snapshot_directory,coverage=result.coverage)

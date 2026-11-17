@@ -10,7 +10,7 @@ from urllib.request import Request, urlopen
 
 from facade_dspy.backends.model import openai_prices
 from facade_dspy.core.storage import dump, filehash, objecthash, read
-from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure, ToolFailure, redact
+from facade_dspy.core.tool_protocol import AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure, ToolFailure, redact
 
 
 class OpenAIResponses:
@@ -127,7 +127,7 @@ class OpenAIResponses:
                    'review': 12000 if self.reasoning_effort == 'medium' else 5000,
                    'coverage_check': 2000}[task]
         request_hash = objecthash(base)
-        saved = self.saved_reply(task, request_hash)
+        saved = None if FRESH_READ.get() else self.saved_reply(task, request_hash)
         if saved is not None:
             return saved  # the same request was paid before: replay its reply at no cost
         heartbeat()

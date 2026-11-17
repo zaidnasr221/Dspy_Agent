@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 
 from facade_dspy.backends.model import model_prices, prices_for_prompt
 from facade_dspy.core.storage import dump, filehash, objecthash, read
-from facade_dspy.core.tool_protocol import (AuthenticationFailure, IncompleteRead, InsufficientCredits, MalformedReply,
+from facade_dspy.core.tool_protocol import (AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits, MalformedReply,
                                             RateLimitFailure, ToolFailure, redact)
 
 API = 'https://api.anthropic.com/v1/messages'
@@ -105,7 +105,7 @@ class AnthropicMessages:
         base = dict(model=self.model, messages=[dict(role='user', content=content)])
         maximum = MAX_OUTPUT[task]
         request_hash = objecthash(dict(base, max_tokens=maximum))
-        saved = self.saved_reply(request_hash)
+        saved = None if FRESH_READ.get() else self.saved_reply(request_hash)
         if saved is not None:
             return saved
         heartbeat()

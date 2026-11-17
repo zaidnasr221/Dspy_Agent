@@ -147,3 +147,118 @@ def test_a_clean_region_is_unchanged_and_a_wrong_page_still_fails():
     assert notes == [] and value == page
     with pytest.raises(ValueError, match='Wrong source page'):
         validate(prune(page_result(5))[0], 6)
+
+
+# ---------- review of 362b430 ----------
+
+def test_a_duplicated_part_id_drops_what_uses_it_instead_of_relinking():
+    """n1 the mullion and n1 the screw: a relation or measurement meant for one must not land on the other."""
+    page = page_result(7)
+    page['nodes'][1]['id'] = 'a'                     # the screw reuses the connector's ID
+    page['relations'][0].update(source='a', target='a')
+    value, notes = prune(page)
+    assert [n['label'] for n in value['nodes']] == ['Fixture connector']
+    assert value['relations'] == [] and value['measurements'] == []
+    assert any('used twice' in note for note in notes)
+    validate(value, 7)
+
+
+def test_empty_fastener_references_are_not_missing_parts():
+    page = page_result(7)
+    page['relations'][0].update(engages_in='', fastener_id='', passes_through=[])
+    value, notes = prune(page)
+    assert len(value['relations']) == 1 and notes == []
+
+
+class MessyPage(FakeBackend):
+    """Extraction replies with good parts plus: a part off the page, a drawing number as article on a
+    detail that does not exist, and a relation to the part that will be dropped."""
+    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+        reply = super().execute(task, prompt, schema, folder, heartbeat)
+        if task == 'extraction':
+            page = reply['output']['extraction']
+            box = page['nodes'][0]['bbox']
+            page['nodes'] += [dict(page['nodes'][0], id='off', bbox=[1.2, .1, 1.4, .2]),
+                              dict(page['nodes'][0], id='dwg', article_id='K1234567', detail_id='missing', bbox=box)]
+            page['relations'].append(dict(page['relations'][0], target='off'))
+        return reply
+
+
+def test_a_messy_page_completes_through_the_pipeline_with_its_good_parts(tmp_path):
+    """Agent-level: removing the prune step from the pipeline makes this region fail."""
+    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
+    result = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1,
+                                   backend_factory=lambda *_: MessyPage([]))(pdf_url=pdf.as_uri())
+    assert result.coverage['complete_proposal_pages'] == [1, 2]
+    from pathlib import Path
+    proposal = read(next((Path(result.output_directory) / 'proposals').glob('*.json')))
+    nodes = {n['id']: n for n in proposal['extraction']['nodes']}
+    assert set(nodes) == {'a', 's', 'dwg'}                       # the part off the page is gone
+    assert nodes['dwg']['kind'] == 'drawing_reference' and nodes['dwg']['article_id'] is None
+    assert sum('Dropped' in note for note in proposal['extraction']['unresolved']) == 2   # the part and its relation
+
+
+class OffPage(FakeBackend):
+    """Every box of page 2 is off the page on the first read."""
+    def __init__(self, calls, bad=True):
+        super().__init__(calls);self.bad = bad
+
+    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+        reply = super().execute(task, prompt, schema, folder, heartbeat)
+        if task == 'extraction' and self.bad and reply['output']['extraction']['pdf_page'] == 2:
+            page = reply['output']['extraction']
+            for item in page['details'] + page['nodes'] + page['tables']:
+                item['bbox'] = [1.5, 1.5, 1.6, 1.6]
+        return reply
+
+
+def test_a_reply_with_every_box_off_the_page_fails_and_stays_retryable(tmp_path):
+    first = run(tmp_path, OffPage([]))
+    assert first.coverage['complete_proposal_pages'] == [1, 3, 4]
+    result = run(tmp_path, OffPage([], bad=False), retry_pages=[2])
+    assert result.coverage['complete_proposal_pages'] == [1, 2, 3, 4]
+
+
+class SeesFreshRead(FakeBackend):
+    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+        from facade_dspy.core.tool_protocol import FRESH_READ
+        if task == 'extraction':
+            self.calls.append((read(folder / 'scope.json')['pdf_page'], FRESH_READ.get()))
+        return super().execute(task, prompt, schema, folder, heartbeat)
+
+
+@pytest.mark.parametrize('fresh', [False, True])
+def test_fresh_read_applies_only_to_the_retried_regions(tmp_path, fresh):
+    run(tmp_path, FailPages([], [3]))
+    calls = []
+    run(tmp_path, SeesFreshRead(calls), retry_pages=[3], fresh_read=fresh)
+    assert [c for c in calls if isinstance(c, tuple)] == [(3, fresh)]
+
+
+def test_fresh_read_needs_a_retry():
+    with pytest.raises(ValueError, match='--fresh-read'):
+        FacadeExtractionAgent(out='unused', budget_usd=1, fresh_read=True)
+
+
+def test_fresh_read_pays_again_instead_of_replaying_the_saved_reply(tmp_path, monkeypatch):
+    from facade_dspy.core.tool_protocol import FRESH_READ
+    sent = []
+    backend = openai_backend(tmp_path, monkeypatch, sent)
+    backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+    assert backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)['cache_hit']
+    token = FRESH_READ.set(True)
+    try:
+        again = backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+    finally:
+        FRESH_READ.reset(token)
+    assert not again['cache_hit'] and sent.count('') == 2
+
+
+def test_retry_pages_uses_physical_page_numbers_past_nine(tmp_path):
+    pdf = tmp_path / 'fixture.pdf'
+    pdf_file(pdf, pages=12)
+    first = run(tmp_path, FailPages([], [11]))
+    assert 11 in first.coverage['remaining_pages'] or 11 not in first.coverage['complete_proposal_pages']
+    calls = []
+    result = run(tmp_path, FailPages(calls, []), retry_pages=[11])
+    assert reads(calls) == [11] and 11 in result.coverage['complete_proposal_pages']

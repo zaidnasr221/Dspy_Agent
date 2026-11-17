@@ -11,7 +11,7 @@ import time
 from jsonschema import Draft202012Validator,ValidationError
 from facade_dspy.backends.model import DEFAULT_MODELS, resolve_model
 from facade_dspy.core.storage import dump, read, filehash, objecthash, safe_path
-from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure, ToolFailure, redact, required_read_files
+from facade_dspy.core.tool_protocol import AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure, ToolFailure, redact, required_read_files
 from facade_dspy.backends.openai_retry_guard import BILLING, RATE_LIMIT, openai_retry_guard
 
 
@@ -153,7 +153,7 @@ class OpenCode:
         payload=dict(backend='opencode',provider='openai',task=task,prompt=prompt,schema=schema,inputs=inputs,
                      model=self.model,version=self.version,tool_policy='exact read allowlist; pure; isolated state; max 6 steps')
         key=objecthash(payload);cache=self.run/'tool_cache'/f'{key}.json'
-        if cache.exists():
+        if cache.exists() and not FRESH_READ.get():
             saved=read(cache);raw=safe_path(self.run,saved['raw_response'])
             if saved.get('request_hash')!=key or saved.get('output_sha256')!=objecthash(saved.get('output')):
                 raise ToolFailure('Cached structured output changed; no generation started')

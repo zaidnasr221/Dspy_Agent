@@ -83,8 +83,8 @@ def test_the_same_comments_blocked_a_run_written_before_contracts(tmp_path, monk
 
 @pytest.mark.parametrize('change,reason', [
     (lambda mp: mp.setattr(agent, 'READING_RULES', agent.READING_RULES + '\nRead every label twice.'), 'prompt_sha256'),
-    (lambda mp: mp.setitem(reading_contract.STAGE_VERSIONS, 'region_extraction', 2), 'stage_version'),
-    (lambda mp: mp.setitem(reading_contract.BACKEND_REQUEST_VERSIONS, 'openai', 2), 'backend_request_version'),
+    (lambda mp: mp.setitem(reading_contract.STAGE_VERSIONS, 'region_extraction', reading_contract.STAGE_VERSIONS['region_extraction'] + 1), 'stage_version'),
+    (lambda mp: mp.setitem(reading_contract.BACKEND_REQUEST_VERSIONS, 'openai', reading_contract.BACKEND_REQUEST_VERSIONS['openai'] + 1), 'backend_request_version'),
 ], ids=['prompt', 'stage-version', 'backend-request'])
 def test_what_decides_a_reading_refuses_the_resume_with_the_reason(tmp_path, monkeypatch, change, reason):
     run_path, run, calls = first_run(tmp_path)

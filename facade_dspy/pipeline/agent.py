@@ -19,7 +19,7 @@ from facade_dspy.contracts.schema import Identity, PageResult, VisualResult, Vis
 from facade_dspy.contracts.normalize import normalize
 from facade_dspy.knowledge import rules
 from facade_dspy.backends.budget import Budget, BudgetStopped
-from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure
+from facade_dspy.core.tool_protocol import AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure
 from facade_dspy.backends.openai_retry_guard import BILLING
 from facade_dspy.backends.model import resolve_model
 from facade_dspy.backends.backend_factory import make_backend_factory
@@ -316,7 +316,7 @@ class FacadeExtractionAgent(dspy.Module):
     def __init__(self,out='runs',budget_usd=None,reserve_usd=.5,cli_budget_usd=.15,model=None,
                  command=None,accept_cli_estimates=False,reuse=None,replay=False,pilot_pages=None,compare=None,
                  index_only=False,backend_factory=None,profile=False,backend=None,target_pages=None,trace=False,relation_feedback=False,
-                 trace_fixing_paths=False,workers=1,retry_failed=False,retry_pages=None):
+                 trace_fixing_paths=False,workers=1,retry_failed=False,retry_pages=None,fresh_read=False):
         super().__init__()
         self._tls=threading.local()
         self.workers=max(1,int(workers or 1))
@@ -335,6 +335,11 @@ class FacadeExtractionAgent(dspy.Module):
         self.retry_failed=bool(retry_failed);self.retry_pages=tuple(dict.fromkeys(retry_pages or ()))
         if (self.retry_failed or self.retry_pages) and (replay or index_only):
             raise ValueError('Retrying failed pages needs a model run; not with --replay or --index-only')
+        # A retried region replays its saved reply for free (useful after a validator fix); --fresh-read
+        # pays for a new read of the retried regions instead, e.g. when the saved reply itself is bad.
+        self.fresh_read=bool(fresh_read);self.retried=set()
+        if self.fresh_read and not (self.retry_failed or self.retry_pages):
+            raise ValueError('--fresh-read applies to retried regions; use it with --retry-failed or --retry-pages')
         self.trace_fixing_paths = trace_fixing_paths
         if trace_fixing_paths and self.model_config.backend != 'openai':
             raise ValueError('Tight-crop fixing traces require the direct OpenAI backend')
@@ -393,14 +398,20 @@ class FacadeExtractionAgent(dspy.Module):
         visual=self.profiling.call('response_schema_validation',VisualResult.model_validate,reply['output'])
         if visual.unit_id!=unit_id:raise ValueError('Response belongs to a different region')
         value,repairs=self.profiling.call('normalization',normalize,visual.extraction.model_dump())
+        # One bad box or reference drops that item, not the region; this runs before any repair below
+        # reads the reply, so a part on an unknown detail is dropped instead of failing the region.
+        content=sum(len(value.get(key) or []) for key in ('details','nodes','tables'))
+        value,dropped=prune(value)
+        repairs['notes']+=dropped
+        if content and not (value['details'] or value['nodes'] or value['tables']):
+            raise ValueError('Every detail, part and table of the reply was dropped ('+'; '.join(dropped[:3])+
+                             '); the region stays failed and can be read again with --retry-pages')
         # A drawing number can be retained as a drawing reference, never a component identity.
         for node in value['nodes']:
             if node['article_id'] and rules.drawing_reference(node['article_id']):
                 code=node['article_id'];node['article_id']=None;node['kind']='drawing_reference'
                 repairs['notes'].append('Drawing reference '+code+' removed from article field; original reply retained.')
                 next(d for d in value['details'] if d['id']==node['detail_id'])['drawing_refs'].append(code)
-        value,dropped=prune(value)  # one bad box or reference drops that item, not the region
-        repairs['notes']+=dropped
         value=self.profiling.call('structural_validation',validate,value,unit['pdf_page'])
         fixing_traces = []
         if self.trace_fixing_paths:
@@ -594,6 +605,7 @@ class FacadeExtractionAgent(dspy.Module):
         chosen=[row['id'] for row in failed
                 if self.retry_failed or page(row['subject']) in self.retry_pages]
         for jid in chosen:self.queue.retry(jid)
+        self.retried=set(chosen)
         print(f'[retry] {len(chosen)} failed job(s) set to pending'+(': '+', '.join(chosen) if chosen else ''),flush=True)
         return chosen
 
@@ -777,7 +789,13 @@ class FacadeExtractionAgent(dspy.Module):
 
     def _extraction_handler(self, u):
         def extract(spec):
-            record=self.profiling.call('region_extraction',self.read_region,unit_id=u['unit_id']);target=result_path(self.run,u);dump(target,record)
+            # --fresh-read: a retried region is read again instead of replaying its saved (paid) reply.
+            fresh=FRESH_READ.set(self.fresh_read and u['unit_id']+':extract' in self.retried)
+            try:
+                record=self.profiling.call('region_extraction',self.read_region,unit_id=u['unit_id'])
+            finally:
+                FRESH_READ.reset(fresh)
+            target=result_path(self.run,u);dump(target,record)
             receipt=record['metadata']['tool_receipt']
             outputs=[target]
             if receipt.get('raw_response'):outputs.append(safe_path(self.run,receipt['raw_response']))

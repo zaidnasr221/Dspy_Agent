@@ -173,6 +173,12 @@ def prune(result):
             if item.get('id') in seen:drop(kind,item,'duplicate ID');continue
             seen.add(item.get('id'));kept.append(item)
         return kept
+    def repeated(items):
+        ids=[item.get('id') for item in items]
+        return {i for i in ids if ids.count(i)>1}
+    # A reference to a repeated ID cannot tell which item it meant (n1 the mullion or n1 the screw):
+    # everything that uses it is dropped too, never relinked to the item that was kept.
+    twice_details=repeated(value.get('details') or []);twice_nodes=repeated(value.get('nodes') or [])
     def keep(kind,items,problem):
         kept=[]
         for item in items:
@@ -185,22 +191,26 @@ def prune(result):
     details={d['id'] for d in value['details']}
     value['nodes']=keep('part',unique('part',value.get('nodes') or []),
                         lambda n:'box is not on the page' if _bad_box(n) else
+                                 f"its detail ID {n.get('detail_id')} is used twice" if n.get('detail_id') in twice_details else
                                  None if n.get('detail_id') in details else 'its detail is not on this region')
     nodes={n['id'] for n in value['nodes']}
     def relation_problem(r):
         if _bad_box(r):return 'box is not on the page'
         path=[r.get('source'),r.get('target'),*(r.get('passes_through') or []),r.get('engages_in'),r.get('fastener_id'),
               *(p.get('node_id') for p in r.get('participants') or [])]
-        missing=[x for x in path if x is not None and x not in nodes]
+        twice=[x for x in path if x and x in twice_nodes]
+        if twice:return 'refers to a part ID used twice ('+', '.join(map(str,twice))+')'
+        missing=[x for x in path if x and x not in nodes]  # an empty reference names no part
         return 'refers to a part that is not on this region ('+', '.join(map(str,missing))+')' if missing else None
     value['relations']=keep('relation',value.get('relations') or [],relation_problem)
     value['measurements']=keep('measurement',value.get('measurements') or [],
         lambda m:'box is not on the page' if _bad_box(m) else
+                 'its subject ID is used twice' if m.get('subject') in twice_nodes|twice_details or m.get('per_node_id') in twice_nodes else
                  'its subject is not on this region' if m.get('subject') not in nodes|details else
                  'its per-part reference is not on this region' if m.get('per_node_id') not in (None,*nodes) else None)
     value['instructions']=keep('instruction',value.get('instructions') or [],
-        lambda i:'box is not on the page' if _bad_box(i) else None if i.get('detail_id') in details
-                 else 'its detail is not on this region')
+        lambda i:'box is not on the page' if _bad_box(i) else 'its detail ID is used twice' if i.get('detail_id') in twice_details
+                 else None if i.get('detail_id') in details else 'its detail is not on this region')
     tables=unique('table',value.get('tables') or [])
     for table in tables:
         table['rows']=keep(f"row of table {table.get('id')}",table.get('rows') or [],

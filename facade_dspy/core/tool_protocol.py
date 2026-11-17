@@ -3,6 +3,8 @@ import os
 import re
 
 class ToolFailure(RuntimeError):pass
+# --fresh-read: while set, backends send a new (paid) request instead of replaying a saved reply.
+FRESH_READ=__import__('contextvars').ContextVar('fresh_read',default=False)
 class IncompleteRead(ToolFailure):pass # the reply was cut short by its size: a smaller region may fit
 class MalformedReply(ToolFailure):pass # the reply was complete but not valid JSON for the schema: read again, never split
 class AuthenticationFailure(ToolFailure):pass

@@ -20,7 +20,8 @@ from facade_dspy.core.storage import dump, read
 
 KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 
-STAGE_VERSIONS = {'document_identity': 1, 'region_extraction': 1, 'selected_source_verification': 1,
+# region_extraction 2: prune drops every reference to a repeated ID instead of relinking it.
+STAGE_VERSIONS = {'document_identity': 1, 'region_extraction': 2, 'selected_source_verification': 1,
                   'relationship_verification': 1}
 BACKEND_REQUEST_VERSIONS = {'openai': 1, 'anthropic': 1, 'opencode': 1, 'claude-code': 1}
 # Knowledge files that shape a reading or the checks applied to it (the same set the source-hash
