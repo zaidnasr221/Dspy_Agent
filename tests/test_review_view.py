@@ -3,7 +3,7 @@ import pytest
 from facade_dspy.catalogue import deliverables
 from facade_dspy.contracts import schema
 from facade_dspy.contracts.contract_files import CONTRACTS
-from test_output_contract import detail
+from helpers.contracts import detail
 
 
 def databases():
@@ -15,8 +15,12 @@ def test_review_schema_registered_and_validates_projection():
     view=deliverables.review_view(adb,sdb)
     assert CONTRACTS['review'] is schema.ReviewView
     schema.ReviewView.model_validate(view)
+    # Internal metadata inside 'other' is refused by the review contract's own rule ...
+    bad=deepcopy(view);bad['articles'][0]['other']['bbox']='0 0 1 1'
+    with pytest.raises(ValueError,match='Internal metadata is not reviewer data'):schema.ReviewView.model_validate(bad)
+    # ... and an unknown top-level key by the model itself (extra='forbid').
     bad=deepcopy(view);bad['articles'][0]['bbox']=[0,0,1,1]
-    with pytest.raises(ValueError):schema.ReviewView.model_validate(bad)
+    with pytest.raises(ValueError,match='Extra inputs are not permitted'):schema.ReviewView.model_validate(bad)
 
 
 def test_review_relations_ids_unknown_labels_and_optional_keys():

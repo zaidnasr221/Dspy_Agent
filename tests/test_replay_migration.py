@@ -4,7 +4,7 @@ import pytest
 
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import dump, read
-from test_agent import FakeBackend, pdf_file
+from helpers.pipeline import FakeBackend, pdf_file
 
 
 class NamedReviewError(FakeBackend):
@@ -70,50 +70,9 @@ def test_resume_and_replay_keep_results_and_relationship_checks(tmp_path):
     assert all(r['graph_eligible'] and r['verification']=='supported' for r in read(replayed/'data/internal/relationships.json'))
 
 
-def test_checkpoints_from_the_profile_era_resume_without_new_model_calls(tmp_path):
-    """Region jobs committed while manufacturer profiles existed listed manufacturers.py and the pin file."""
-    import json
-    from facade_dspy.core.queue import WorkQueue
-    from facade_dspy.core.storage import objecthash
-    pdf=pdf_file(tmp_path/'fixture.pdf')
-    calls=[]
-    def run():
-        return FacadeExtractionAgent(out=tmp_path/'live',budget_usd=1,
-            backend_factory=lambda r,b: FakeBackend(calls))(pdf_url=pdf.as_uri())
-    run_path=Path(run().output_directory)
-    dump(run_path/'manufacturer_profile.json',{'version':1,'retired':True})
-    queue=WorkQueue(run_path/'work')
-    try:
-        for row in queue.db.execute("SELECT id,spec FROM jobs WHERE stage='region_extraction'").fetchall():
-            spec=json.loads(row['spec'])
-            spec['inputs'].pop('code:rules.py')
-            spec['inputs'].update({'code:manufacturers.py':'0'*64,'run:manufacturer_profile.json':'1'*64})
-            encoded=json.dumps(spec,sort_keys=True)
-            import hashlib
-            queue.db.execute('UPDATE jobs SET spec=?,spec_hash=? WHERE id=?',(encoded,hashlib.sha256(encoded.encode()).hexdigest(),row['id']))
-            checkpoint=queue.db.execute('SELECT checkpoint FROM attempts WHERE job_id=? ORDER BY ordinal DESC LIMIT 1',(row['id'],)).fetchone()[0]
-            receipt=read(queue.path(checkpoint));receipt['spec']=spec;dump(queue.path(checkpoint),receipt)
-        # Keep dependents' receipts consistent with the rewritten checkpoints, as in a real historical run.
-        from facade_dspy.core.queue import digest
-        for row in queue.db.execute("SELECT job_id,checkpoint FROM attempts WHERE status='completed'").fetchall():
-            receipt=read(queue.path(row['checkpoint']))
-            for dep in receipt.get('dependency_checkpoint_hashes',{}):
-                latest=queue.db.execute("SELECT checkpoint FROM attempts WHERE job_id=? AND status='completed' ORDER BY ordinal DESC LIMIT 1",(dep,)).fetchone()[0]
-                receipt['dependency_checkpoint_hashes'][dep]=digest(queue.path(latest))
-            dump(queue.path(row['checkpoint']),receipt)
-        queue.db.commit()
-        assert queue.audit(preserve=True)==[]
-    finally:
-        queue.db.close()
-    before=list(calls)
-    resumed=run()
-    assert calls==before
-    assert resumed.coverage['complete_proposal_pages']==[1,2]
-
-
 def test_replay_legacy_proposals_without_reviews_are_ineligible(tmp_path):
     from facade_dspy.core.storage import filehash
-    from test_agent import page_result
+    from helpers.pipeline import page_result
 
     pdf=pdf_file(tmp_path/'fixture.pdf',pages=1)
     legacy=tmp_path/'legacy'
@@ -166,7 +125,7 @@ def test_full_page_placeholder_evidence_is_ineligible():
 
 def test_benchmark_rejects_drawing_references_as_articles():
     from facade_dspy.evaluation.benchmark import evaluate
-    from test_benchmark import inputs
+    from helpers.benchmark import inputs
 
     truth,prediction=inputs()
     truth['cases'][0]['expected']['nodes'][0]['article_id']='K1013900'

@@ -34,7 +34,7 @@ def test_spacing_reward_rejects_unlocated_quote():
     assert dspy_steps.spacing_reward(dict(piece=dict(page_text='300 mm')),pred)==0
 
 def test_located_evidence_survives_completion(tmp_path):
-    from test_dspy_steps import output, GOOD, SPANS, Backend
+    from helpers.dspy_steps import output, GOOD, SPANS, Backend
     from copy import deepcopy
     result,_=dspy_steps.complete([output()],Backend(deepcopy(GOOD)),tmp_path,{},
         {7:'150 mm max. 300 mm offset 10 mm'},page_spans=SPANS,detail_boxes={'d7':[0,0,1,1]})

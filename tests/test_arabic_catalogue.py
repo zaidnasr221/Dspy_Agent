@@ -5,7 +5,7 @@ import pytest
 
 from facade_dspy.contracts.schema import validate
 from facade_dspy.knowledge import rules
-from test_agent import page_result
+from helpers.pipeline import page_result
 
 
 def arabic_page():

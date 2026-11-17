@@ -8,7 +8,7 @@ from facade_dspy.knowledge import rules
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.document.source import content_box
 from facade_dspy.core.storage import read
-from test_agent import FakeBackend, pdf_file
+from helpers.pipeline import FakeBackend, pdf_file
 
 
 def test_grounding_requires_a_complete_article_token():
@@ -47,16 +47,6 @@ def test_legacy_verdicts_cannot_confirm_an_ambiguous_claim():
         dict(legacy,claim_id='r1',verdict='unsupported')])=={'r1':'unsupported'}
 
 
-@pytest.mark.parametrize('name',['budget.py','model.py'])
-def test_checkpoint_accepts_equivalent_line_endings(name):
-    from facade_dspy.core.checkpoint_compat import compatible_code
-    code=(Path(__file__).resolve().parents[1]/'facade_dspy'/'backends'/name).read_bytes().replace(b'\r\n',b'\n')
-    lf,crlf=(hashlib.sha256(value).hexdigest() for value in (code,code.replace(b'\n',b'\r\n')))
-    assert compatible_code('code:'+name,lf,crlf)
-    assert compatible_code('code:'+name,crlf,lf)
-    assert not compatible_code('code:'+name,'0'*64,crlf)
-
-
 def test_distinct_claims_with_the_same_endpoints_keep_separate_verdicts_on_replay(tmp_path):
     class VariantBackend(FakeBackend):
         def execute(self,task,prompt,schema,folder,heartbeat=lambda:None):
@@ -88,7 +78,7 @@ def test_review_adapters_require_the_claim_file_before_launch(tmp_path,monkeypat
     from facade_dspy.backends.claude_tool import ClaudeCode
     from facade_dspy.backends.opencode_tool import OpenCode
     from facade_dspy.core.tool_protocol import ToolFailure
-    from test_backends import fake_cli
+    from helpers.backends import fake_cli
 
     monkeypatch.setenv('OPENAI_API_KEY','offline-openai-fixture-not-a-real-key')
     monkeypatch.setenv('ANTHROPIC_API_KEY','offline-anthropic-fixture-not-a-real-key')

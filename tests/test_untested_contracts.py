@@ -9,7 +9,7 @@ from facade_dspy.contracts import schema
 from facade_dspy.core.storage import read
 from facade_dspy.knowledge.rules import detail_system
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from test_agent import FakeBackend, page_result, pdf_file
+from helpers.pipeline import FakeBackend, page_result, pdf_file
 
 
 # --- 1. budget stop in the pipeline ------------------------------------------------------------

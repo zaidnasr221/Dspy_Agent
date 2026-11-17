@@ -2,7 +2,7 @@ from copy import deepcopy
 import pytest
 from facade_dspy.catalogue import deliverables, articles
 from facade_dspy.contracts.schema import validate_output, validate_deliverables
-from test_output_contract import detail
+from helpers.contracts import detail
 
 
 def test_unknown_fwr_cannot_have_core_spacing():

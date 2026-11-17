@@ -8,7 +8,7 @@ from facade_dspy.core.tool_protocol import ToolFailure
 from facade_dspy.contracts.schema import prune, validate
 from facade_dspy.core.storage import read
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from test_agent import FakeBackend, page_result, pdf_file
+from helpers.pipeline import FakeBackend, page_result, pdf_file
 
 
 # ---------- --retry-failed / --retry-pages ----------

@@ -15,7 +15,8 @@ from facade_dspy.evaluation.metric import score, score_detail
 from facade_dspy.pipeline.agent import FacadeExtractionAgent, READING_RULES
 from facade_dspy.contracts.schema import ProfileRole, validate_output
 from facade_dspy.core.storage import read
-from test_agent import FakeBackend, pdf_file
+from helpers.pipeline import FakeBackend, pdf_file
+from helpers.relationships import PipelineBackend, gold_detail, node, record, semi_section
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,15 +41,29 @@ def test_family_is_generic_and_by_role(node, expected):
     assert rules.family(node) == expected
 
 
-@pytest.mark.parametrize('labels, expected', [
-    (['Mullion', 'Pressure plate', 'Cover cap', 'screw'], None),
-    (['Mullion', 'Structural silicone', 'Toggle', 'glass'], None),
-    (['Mullion', 'Structural silicone', 'Pressure plate'], None),
-    (['Mullion', 'glass', 'silicone'], None),
-])
-def test_system_type_is_unresolved_from_part_names_alone(labels, expected):
-    nodes = [dict(kind='part', label=x) for x in labels]
-    assert rules.detail_system(nodes)['type'] == expected
+def _retention(source, predicate, target):
+    return dict(source=source, predicate=predicate, target=target, basis='explicit_text',
+                evidence='printed note', graph_eligible=True)
+
+
+@pytest.mark.parametrize('labels, relations, expected', [
+    # Part names alone, however typical of a system, never decide it.
+    (['Mullion', 'Pressure plate', 'Cover cap', 'screw', 'glass'], [], None),
+    (['Mullion', 'Structural silicone', 'Toggle', 'glass'], [], None),
+    (['Mullion', 'Structural silicone', 'Pressure plate', 'glass'], [], None),
+    (['Mullion', 'glass', 'silicone'], [], None),
+    # The retention relation does: SG-looking parts held by a pressure plate are CC ...
+    (['Mullion', 'Structural silicone', 'Toggle', 'glass', 'Pressure plate'], [('n3', 'clamped_by', 'n4')], 'CC'),
+    # ... and CC-looking parts are SG when the glass is bonded with structural silicone or held by a toggle.
+    (['Mullion', 'Pressure plate', 'Cover cap', 'glass', 'Structural silicone'], [('n3', 'bonded_to', 'n4')], 'SG'),
+    (['Mullion', 'Pressure plate', 'glass', 'Toggle'], [('n2', 'clamped_by', 'n3')], 'SG'),
+    (['Mullion', 'Pressure plate', 'glass', 'Structural silicone'],
+     [('n2', 'clamped_by', 'n1'), ('n2', 'bonded_to', 'n3')], 'semi-SG'),
+], ids=['cc-names', 'sg-names', 'mixed-names', 'bare-silicone', 'sg-names-cc-relation',
+        'cc-names-silicone-relation', 'cc-names-toggle-relation', 'both-relations'])
+def test_system_type_comes_from_retention_relations_not_part_names(labels, relations, expected):
+    nodes = [dict(id=f'n{i}', kind='part', label=x) for i, x in enumerate(labels)]
+    assert rules.detail_system(nodes, [_retention(*r) for r in relations])['type'] == expected
 
 
 def test_declared_system_type_is_checked_not_trusted():
@@ -77,11 +92,6 @@ def test_drawing_reference_conventions_are_data():
 
 
 # --- article index and cross-page links ---------------------------------------------------------
-
-def record(pid, pages, label='', record_id=None, **fields):
-    occ = [dict(label=label, callout=None, canonical_id=f'{pid}:{p}', canonical_detail_id=f'd{p}',
-                provenance=dict(pdf_page=p, bbox=[.1, .1, .2, .2])) for p in pages]
-    return dict(profile_id=pid, record_id=record_id or pid, occurrences=occ, table_observations=[], **fields)
 
 
 def test_article_base_and_variant():
@@ -140,21 +150,6 @@ def test_schema_files_are_in_sync_with_models():
         assert json.loads(path.read_text(encoding='utf-8')) == json.loads(render(model)), name
 
 
-def gold_detail():
-    src = [dict(page=42, kind='detail')]
-    return validate_output(dict(
-        catalogue='demo', page=42, detail_id='d', title='Transom', system=dict(type='CC', evidence_status='explicit'),
-        article_database=[
-            dict(profile_id='32374', profile_role='pressure_plate', article_type='bar', evidence_status='explicit', sources=src,
-                 depth=dict(value=11, unit='mm')),
-            dict(profile_id=None, label='Transom', profile_role='transom', article_type='bar', evidence_status='explicit', sources=src),
-            dict(profile_id=None, label='screw', profile_role='screw', article_type='piece', evidence_status='visual',
-                 inference_reason='drawn', sources=src)],
-        assembly_database=[dict(assembly_id='a', detail_id='d', page=42, relation='fixed', evidence=src, evidence_status='visual',
-                                inference_reason='drawn', participants=[dict(article='32374', role='fixed_part'), dict(article='Transom', role='host')],
-                                fastener_assigned=dict(article_id=None, type='screw', engages_in='Transom'))]))
-
-
 def test_metric_rewards_exact_and_zeroes_invented_values():
     gold = gold_detail()
     assert score_detail(gold, deepcopy(gold))['score'] == 1.0
@@ -169,60 +164,6 @@ def test_metric_rewards_exact_and_zeroes_invented_values():
 
 
 # --- end to end: mock backend, no API -----------------------------------------------------------
-
-BOX = [.1, .1, .6, .6]
-
-
-def node(i, label, article=None, kind='part', **kw):
-    return dict(dict(id=i, detail_id='d', article_id=article, kind=kind, label=label, material=None, quantity=None,
-                     callout=article, bbox=BOX), **kw)
-
-
-def cc_section():
-    nodes = [node('pp', 'Pressure plate', 'PP100', article_type='bar'), node('cc', 'Cover cap', 'CC200'),
-             node('iso', '235918 14.5(mm)', '235918', kind='isolator'), node('tr', 'Transom'),
-             node('sc', 'screw', kind='fastener'), node('gl', 'glass', kind='glass')]
-    relations = [
-        dict(source='pp', predicate='fixed_to', target='tr', basis='drawing_reading', condition=None, bbox=BOX,
-             evidence='screw drawn through pressure plate and isolator into transom', relation_type='fixed',
-             fastener_id='sc', passes_through=['pp', 'iso'], engages_in='tr', insertion_direction='exterior_to_interior'),
-        dict(source='cc', predicate='clipped_into', target='pp', basis='drawing_reading', condition=None, bbox=BOX,
-             evidence='cover cap legs engaged on pressure plate', relation_type='insertion'),
-        dict(source='gl', predicate='clamped_by', target='pp', basis='drawing_reading', condition=None, bbox=BOX,
-             evidence='glass edge between gasket and pressure plate', relation_type='clamped')]
-    measurements = [dict(subject='pp', property='spacing', value=300, unit='mm', datum=None, condition=None, bbox=BOX,
-                         evidence='max 300 c/c', bound='maximum'),
-                    dict(subject='sc', property='edge_spacing', value=50, unit='mm', datum=None, condition=None, bbox=BOX,
-                         evidence='50 to dimension line', edge_reference=dict(rail_end='x0', measured_from='dimension_line',
-                                                                              offset=-5, offset_unit='mm'))]
-    return dict(pdf_page=1, page_kind='detail',
-                details=[dict(id='d', title='Transom section', drawing_refs=[], bbox=BOX, system_type='CC', view_type='assembly_section_2d')],
-                nodes=nodes, relations=relations, measurements=measurements, tables=[],
-                instructions=[dict(detail_id='d', sequence=None, text='Refer next page for isolator sizes', condition=None,
-                                   article_refs=['235918'], bbox=BOX)], unresolved=[])
-
-
-def table_page():
-    rows = [dict(cells=['235 918-14.5', 'Isolator 14.5mm', '10'], bbox=BOX), dict(cells=['235 918-11.4', 'Isolator 11.5mm', '10'], bbox=BOX),
-            dict(cells=['PP100', 'Pressure plate', '11'], bbox=BOX)]
-    return dict(pdf_page=2, page_kind='table', details=[dict(id='d', title='Profile table', drawing_refs=[], bbox=BOX, view_type='table')],
-                nodes=[], relations=[], measurements=[], instructions=[], unresolved=[],
-                tables=[dict(id='t', title='Profiles', columns=['Art.No.', 'Description', 'Depth'], units=[None, None, 'mm'],
-                             rows=rows, footnotes=[], bbox=BOX)])
-
-
-class PipelineBackend(FakeBackend):
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-        reply = super().execute(task, prompt, schema, folder, heartbeat)
-        if task == 'identity':
-            reply['output']['evidence_pages'] = [1]
-        if task == 'extraction':
-            unit = read(folder / 'scope.json')
-            page = cc_section() if unit['pdf_page'] == 1 else table_page()
-            texts = ['PP100', 'CC200', '235918', '235 918-14.5', '235 918-11.4']
-            reply['output'] = dict(unit_id=unit['unit_id'], extraction=page,
-                                   source_text=[dict(text=t, bbox=BOX) for t in texts])
-        return reply
 
 
 def test_end_to_end_detail_outputs_without_api(tmp_path):
@@ -304,22 +245,6 @@ def test_semi_sg_is_split_by_axis():
     assert rules.semi_axes({'vertical': {'SG'}, 'horizontal': {'CC'}}) == ({'vertical': 'SG', 'horizontal': 'CC'}, [])
     assert rules.semi_axes({'vertical': {'SG', 'CC'}})[1] == ['semi_sg_both_systems_on_vertical_axis']
     assert rules.semi_axes({'vertical': {'CC'}, 'horizontal': {'CC'}})[1] == ['semi_sg_same_system_on_both_axes']
-
-
-def semi_section():
-    page = cc_section()
-    page['nodes'] += [node('mu', 'Mullion'), node('ss', 'Structural silicone', kind='sealant'),
-                      node('gs', 'Glass support', kind='setting block')]
-    page['details'][0]['system_type'] = 'semi-SG'
-    page['relations'] += [
-        dict(source='gl', predicate='bonded_to', target='mu', basis='drawing_reading', condition=None, bbox=BOX,
-             evidence='structural silicone bead between glass and mullion', relation_type='bonded',
-             participants=[dict(node_id=n,role=r) for n,r in [('gl','infill'),('mu','host'),('ss','structural_bond')]]),
-        dict(source='ss', predicate='bonded_to', target='mu', basis='drawing_reading', condition=None, bbox=BOX,
-             evidence='silicone bead on mullion face', relation_type='bonded'),
-        dict(source='gs', predicate='supports', target='gl', basis='drawing_reading', condition=None, bbox=BOX,
-             evidence='glass support under glass at transom', relation_type='supported')]
-    return page
 
 
 def test_semi_sg_detail_gets_per_axis_systems_and_parts(tmp_path):

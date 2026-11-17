@@ -39,7 +39,7 @@ def test_whole_page_models_retain_the_required_printed_fields():
 
 
 def test_whole_page_cli_exports_contract_and_resumes_without_calls(tmp_path,monkeypatch):
-    from test_agent import pdf_file
+    from helpers.pipeline import pdf_file
     import sys
     pdf=pdf_file(tmp_path/'source.pdf',pages=1);out=tmp_path/'out';backend=Backend()
     monkeypatch.setattr(openai_api,'OpenAIResponses',lambda *a,**k:backend)
@@ -126,7 +126,7 @@ def test_single_profile_view_keeps_articles_but_no_assemblies(tmp_path):
     assert any('view' in q['message'] for q in read(tmp_path/'data/questions.json'))
 
 def test_failed_resume_preserves_published_databases(tmp_path,monkeypatch):
-    from test_agent import pdf_file
+    from helpers.pipeline import pdf_file
     import sys
     pdf=pdf_file(tmp_path/'source.pdf',pages=1);out=tmp_path/'out';backend=Backend()
     monkeypatch.setattr(openai_api,'OpenAIResponses',lambda *a,**k:backend)
@@ -178,7 +178,7 @@ def test_dependency_bound_cannot_turn_into_exact_value(tmp_path,bound,accepted):
 
 
 def test_subset_resume_keeps_all_completed_pages(tmp_path,monkeypatch):
-    from test_agent import pdf_file
+    from helpers.pipeline import pdf_file
     import sys
     class Pages(Backend):
         def execute(self,task,prompt,schema,folder,heartbeat):

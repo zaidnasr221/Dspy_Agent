@@ -8,7 +8,7 @@ from facade_dspy.backends.budget import BudgetStopped
 from facade_dspy.core.storage import read
 from facade_dspy.core.tool_protocol import AuthenticationFailure, InsufficientCredits, ToolFailure
 from facade_dspy.extraction import dspy_steps
-from test_dspy_steps import GOOD, SPANS, Backend, output
+from helpers.dspy_steps import GOOD, SPANS, Backend, output
 
 TEXT = {7: 'toggles: 150 mm max. 300 mm offset 10 mm'}
 BOXES = {'d7': [0, 0, 1, 1]}
@@ -85,8 +85,8 @@ def test_saved_step_is_redone_when_its_inputs_change(tmp_path):
 def test_command_reruns_in_the_same_out_folder(tmp_path, monkeypatch):
     from facade_dspy.backends import openai_api
     from facade_dspy.pipeline.agent import FacadeExtractionAgent
-    from test_agent import pdf_file
-    from test_relationship_pipeline import PipelineBackend
+    from helpers.pipeline import pdf_file
+    from helpers.relationships import PipelineBackend
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
     result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1,
                                    backend_factory=lambda *_: PipelineBackend([]))(pdf_url=pdf.as_uri())

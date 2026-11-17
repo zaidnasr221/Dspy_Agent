@@ -5,18 +5,8 @@ import subprocess
 import sys
 
 import pytest
-from test_agent import page_result
-
-
-def inputs():
-    expected = page_result(1)
-    expected['measurements'][0]['unit'] = 'mm'
-    truth = {'version': 1, 'cases': [{'id': 'fixture-top', 'reviewed_by': 'synthetic fixture author',
-        'source_sha256': 'a' * 64, 'unit_id': 'p0001:top', 'bbox': [0, 0, 1, .5],
-        'expected': expected}]}
-    prediction = {'unit': {'unit_id': 'p0001:top', 'pdf_page': 1, 'bbox': [0, 0, 1, .5]},
-        'metadata': {'source_sha256': 'a' * 64}, 'extraction': deepcopy(expected)}
-    return truth, prediction
+from helpers.pipeline import page_result
+from helpers.benchmark import inputs
 
 
 def test_benchmark_scores_each_metric_independently_of_model_local_ids():

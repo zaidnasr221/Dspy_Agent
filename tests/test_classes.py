@@ -20,25 +20,16 @@ def test_roles_come_only_from_classes_json():
                 assert len(names.intersection(classes)) < 5, (path, node.lineno)
 
 
-def test_prompts_and_page_schema_only_change_for_piece_layout():
-    fixture = Path(__file__).parent / 'fixtures' / 'prompts_before_flat_layout.json'
-    expected = json.loads(fixture.read_text(encoding='utf-8'))
-    actual = {name: getattr(agent, name) for name in
-              ('READING_RULES', 'REVIEW_RULES', 'RELATION_RULES')}
-    after = json.loads(fixture.with_name('prompts_after_phase3.json').read_text(encoding='utf-8'))
-    assert actual['READING_RULES'] == after['READING_RULES']
-    for name in ('REVIEW_RULES', 'RELATION_RULES'):
-        assert actual[name] == expected[name]
-    schema = PageResult.model_json_schema()
-    roles = schema['$defs']['Node']['properties']['profile_role']['anyOf'][0]['enum']
-    baseline = expected['page_schema']['$defs']['Node']['properties']['profile_role']['anyOf'][0]['enum']
-    added = ['clip', 'glazing_bead', 'setting_block', 'angle', 'back_pan', 'fixation_point']
-    assert roles == baseline[:-1] + added + baseline[-1:]
-    roles[:] = [role for role in roles if role not in added]
-    bounds = schema['$defs']['Measurement']['properties']['bound']['anyOf'][0]['enum']
-    assert bounds[-1] == 'approx'
-    bounds.pop()
-    assert json.dumps(schema, ensure_ascii=False) == json.dumps(expected['page_schema'], ensure_ascii=False)
+def test_page_schema_vocabularies_come_from_the_contract():
+    """Structure only: prompt wording may change freely (a change to agent.py is caught by the
+    checkpoint hash tests), but the page schema must offer exactly the roles and bounds of the contract."""
+    page = PageResult.model_json_schema()['$defs']
+    roles = page['Node']['properties']['profile_role']['anyOf'][0]['enum']
+    assert roles == [*rules.knowledge('classes')['classes'], 'other'] == list(get_args(ProfileRole))
+    bounds = page['Measurement']['properties']['bound']['anyOf'][0]['enum']
+    assert bounds == ['exact', 'minimum', 'maximum', 'interval', 'approx']
+    for name in ('READING_RULES', 'REVIEW_RULES', 'RELATION_RULES'):
+        assert getattr(agent, name).strip(), name
 
 
 def test_piece_layout_prompt_reads_notation_and_classes(monkeypatch):

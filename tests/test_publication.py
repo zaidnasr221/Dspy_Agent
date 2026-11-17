@@ -6,7 +6,7 @@ import pytest
 from facade_dspy.cli import zip_results
 from facade_dspy.pipeline.agent import FacadeExtractionAgent, result_path
 from facade_dspy.core.storage import dump, read
-from test_agent import FakeBackend, page_result, pdf_file
+from helpers.pipeline import FakeBackend, page_result, pdf_file
 
 
 class GraphFixture(FakeBackend):

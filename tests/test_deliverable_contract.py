@@ -5,7 +5,7 @@ from facade_dspy.catalogue import deliverables
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.contracts.schema import CatalogueArticle, CatalogueAssembly
 from facade_dspy.core.storage import read
-from test_agent import FakeBackend, pdf_file
+from helpers.pipeline import FakeBackend, pdf_file
 
 
 ARTICLE_FIELDS = (

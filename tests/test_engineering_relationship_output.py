@@ -7,8 +7,8 @@ from facade_dspy.contracts.contract_files import CONTRACTS
 from facade_dspy.evaluation.metric import score_detail
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
-from test_agent import pdf_file
-from test_relationship_pipeline import PipelineBackend, cc_section, gold_detail, node, BOX, record
+from helpers.pipeline import pdf_file
+from helpers.relationships import PipelineBackend, cc_section, gold_detail, node, BOX, record
 
 
 def test_classification_needs_glass_retention():

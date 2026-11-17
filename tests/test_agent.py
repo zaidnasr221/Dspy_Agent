@@ -23,55 +23,7 @@ from facade_dspy.document.source import acquire
 from facade_dspy.backends.budget import Budget, BudgetStopped
 from facade_dspy.backends.claude_tool import ClaudeCode, IncompleteRead, ToolFailure, decode_events
 from facade_dspy.cli import zip_results
-
-
-@pytest.fixture(autouse=True)
-def no_external_network(monkeypatch):
-    connect=socket.socket.connect
-    def guarded(sock,address):
-        if isinstance(address,tuple) and address[0] not in ['127.0.0.1','::1','localhost']:
-            raise AssertionError('External network/model calls are forbidden in tests')
-        return connect(sock,address)
-    monkeypatch.setattr(socket.socket,'connect',guarded)
-
-
-def pdf_file(path,pages=2):
-    doc=pymupdf.open()
-    for n in range(pages):
-        page=doc.new_page();page.insert_text((50,70),f'Demo manufacturer / Demo system / 2026\nPage {n+1}\nA100 connector 52 mm; V100 screw, material unknown')
-    doc.save(path);doc.close();return path
-
-
-def page_result(number,unit=None):
-    y=.12 if not unit else (unit['bbox'][1]+unit['bbox'][3])/2
-    box=[.1,max(0,y-.03),.5,min(1,y+.03)]
-    return dict(pdf_page=number,page_kind='detail',details=[dict(id='d',title='Synthetic fixture detail',drawing_refs=[],bbox=box)],
-        nodes=[dict(id='a',detail_id='d',article_id='A100',kind='component_instance',label='Fixture connector',material=None,quantity=None,callout=None,bbox=box),
-               dict(id='s',detail_id='d',article_id='V100',kind='fastener',label='Fixture screw',material=None,quantity=1,callout='2',bbox=box)],
-        relations=[dict(source='a',predicate='fastened_by',target='s',basis='drawing_reading',condition='Fixture only',bbox=box,evidence='Leader from screw callout 2 to connector A100')],
-        measurements=[dict(subject='a',property='width',value=52,unit=None,datum=None,condition=None,bbox=box)],
-        tables=[dict(id='t',title='Synthetic table',columns=['Article','Value'],units=[None,None],rows=[dict(cells=['A100','52'],bbox=box)],footnotes=['Unit is unknown in this fixture'],bbox=box)],
-        instructions=[],unresolved=['Material and engineering applicability remain unknown'])
-
-
-class FakeBackend:
-    def __init__(self,calls,mode=None):self.calls=calls;self.mode=mode
-    def execute(self,task,prompt,schema,folder,heartbeat=lambda:None):
-        self.calls.append(task)
-        if task=='identity':output=dict(manufacturer_brand='Demo',legal_manufacturer=None,system_id='demo:facade',document_name='Synthetic fixture catalogue',edition='2026',copyright_notice=None,evidence_pages=[1,2],unresolved=[])
-        elif task=='extraction':
-            unit=read(folder/'scope.json')
-            if self.mode=='truncate_once' and self.calls.count('extraction')==1:raise IncompleteRead('Synthetic truncation')
-            output=dict(unit_id=unit['unit_id'],source_text=[],extraction=page_result(unit['pdf_page'],unit))
-        elif task=='relation_check':
-            unit=read(folder/'scope.json')
-            verdict='unsupported' if self.mode=='relation_unsupported' else 'supported'
-            output=dict(unit_id=unit['unit_id'],verdicts=[dict(claim_id=c['claim_id'],source=c['source'],predicate=c['predicate'],target=c['target'],
-                verdict=verdict,reason='Test simulation',bbox=c['bbox']) for c in read(folder/'relations.json')])
-        else:
-            unit=read(folder/'scope.json')
-            output=dict(unit_id=unit['unit_id'],findings=[dict(severity='error',message='Synthetic unsupported unit',bbox=unit['bbox'])] if self.mode=='review_error' else [],scope='Test simulation, not a real model review')
-        return dict(output=output,reported_cost_usd=0,cache_hit=False,model='test fake; no actual model call')
+from helpers.pipeline import FakeBackend, no_external_network, page_result, pdf_file  # noqa: F401  (autouse fixture)
 
 
 @contextmanager
@@ -355,11 +307,26 @@ def test_own_complete_exports_can_be_replayed(tmp_path):
     assert not (Path(replay.output_directory)/'cost_ledger.json').exists()
 
 
+CHILD_NETWORK_GUARD='''import runpy,socket,sys
+connect=socket.socket.connect
+def guarded(sock,address):
+    if isinstance(address,tuple) and address[0] not in ('127.0.0.1','::1','localhost'):
+        raise AssertionError('External network/model calls are forbidden in tests')
+    return connect(sock,address)
+socket.socket.connect=guarded
+sys.argv=['facade_dspy',*sys.argv[1:]]
+runpy.run_module('facade_dspy',run_name='__main__')'''
+
+
 def test_cli_url_index_only_never_requires_a_model(tmp_path):
     pdf=pdf_file(tmp_path/'fixture.pdf')
     with serve_pdf(pdf) as url:
-        result=subprocess.run([sys.executable,'-m','facade_dspy',url,'--index-only','--out',str(tmp_path/'runs'),
-            '--export-zip',str(tmp_path/'indexed.zip')],capture_output=True,text=True,encoding='utf-8',timeout=45)
+        # The child gets the same local-only network guard as the tests, no API key, no .env and the
+        # local LiteLLM price map; its timeout is longer than the 45 s download timeout in source.py.
+        env={k:v for k,v in os.environ.items() if k not in ('OPENAI_API_KEY','ANTHROPIC_API_KEY')}
+        env.update(PYTHON_DOTENV_DISABLED='1',LITELLM_LOCAL_MODEL_COST_MAP='True')
+        result=subprocess.run([sys.executable,'-c',CHILD_NETWORK_GUARD,url,'--index-only','--out',str(tmp_path/'runs'),
+            '--export-zip',str(tmp_path/'indexed.zip')],capture_output=True,text=True,encoding='utf-8',timeout=120,env=env)
     assert result.returncode==0,result.stderr
     output=json.loads(result.stdout)
     assert output['coverage']['status']=='indexed_only'

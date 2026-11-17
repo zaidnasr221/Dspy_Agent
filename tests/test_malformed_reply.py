@@ -10,7 +10,7 @@ from facade_dspy.core.storage import read
 from facade_dspy.core.tool_protocol import IncompleteRead, MalformedReply, ToolFailure
 from facade_dspy.document.source import drawing_cut, split_unit
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from test_agent import FakeBackend, pdf_file
+from helpers.pipeline import FakeBackend, pdf_file
 
 
 class Malformed(FakeBackend):
@@ -127,7 +127,7 @@ def test_malformed_reply_is_not_an_incomplete_read():
                                         ('length', IncompleteRead)])
 def test_opencode_separates_malformed_from_cut_short(tmp_path, monkeypatch, mode, error):
     from facade_dspy.backends.opencode_tool import OpenCode
-    from test_backends import fake_cli
+    from helpers.backends import fake_cli
     monkeypatch.setenv('OPENAI_API_KEY', 'offline-openai-fixture-not-a-real-key')
     folder = tmp_path / 'inputs'
     folder.mkdir()
@@ -141,7 +141,7 @@ def test_opencode_separates_malformed_from_cut_short(tmp_path, monkeypatch, mode
 
 
 def test_anthropic_reply_without_json_is_malformed(tmp_path, monkeypatch):
-    from test_anthropic_backend import backend, reply
+    from helpers.anthropic import backend, reply
     api, folder = backend(tmp_path, monkeypatch, [], answer=reply(text='no json here'))
     with pytest.raises(MalformedReply):
         api.execute('extraction', 'read', {}, folder, lambda: None)

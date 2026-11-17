@@ -27,8 +27,8 @@ def test_scoped_variant_uses_the_occurrence_that_prints_the_size():
 def test_target_page_reads_support_image_and_records_original_scope(tmp_path, monkeypatch):
     from facade_dspy.pipeline.agent import FacadeExtractionAgent
     from facade_dspy.core.storage import read
-    from test_agent import pdf_file
-    from test_relationship_pipeline import PipelineBackend
+    from helpers.pipeline import pdf_file
+    from helpers.relationships import PipelineBackend
 
     class Backend(PipelineBackend):
         def execute(self, task, prompt, schema, folder, heartbeat):

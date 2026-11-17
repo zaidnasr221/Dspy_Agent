@@ -8,7 +8,7 @@ from facade_dspy.core import queue as queue_module
 from facade_dspy.core.queue import WorkQueue
 from facade_dspy.core.storage import read
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from test_agent import FakeBackend, pdf_file
+from helpers.pipeline import FakeBackend, pdf_file
 
 LOG = []  # ('expect', thread, job) before a backend beats; ('renew', thread, job) for each renewal
 

@@ -6,7 +6,7 @@ import pytest
 from facade_dspy.core.queue import WorkQueue
 from facade_dspy.core.tool_protocol import AuthenticationFailure
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from test_agent import FakeBackend, pdf_file
+from helpers.pipeline import FakeBackend, pdf_file
 
 
 class StopOnce(FakeBackend):

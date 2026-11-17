@@ -5,7 +5,7 @@ from facade_dspy.catalogue.conflicts import consolidate_conflicts
 from facade_dspy.catalogue.scope import parse_count, is_quantity_rule, non_curtain_wall, is_tool, canonical_material
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.output.export import tidy_questions
-from test_output_contract import detail
+from helpers.contracts import detail
 
 
 def test_count_text_parsing():

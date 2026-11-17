@@ -3,8 +3,8 @@ from pathlib import Path
 
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
-from test_agent import pdf_file
-from test_relationship_pipeline import PipelineBackend, semi_section
+from helpers.pipeline import pdf_file
+from helpers.relationships import PipelineBackend, semi_section
 from facade_dspy.catalogue.assembly import _piece_only
 from facade_dspy.document.source import catalogue_support
 from facade_dspy.core.storage import dump

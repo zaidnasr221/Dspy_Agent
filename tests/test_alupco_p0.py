@@ -11,7 +11,7 @@ from facade_dspy.knowledge import rules
 from facade_dspy.output.relationship_status import relationship_status
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
-from test_agent import FakeBackend, pdf_file
+from helpers.pipeline import FakeBackend, pdf_file
 
 ALUPCO = dict(manufacturer_brand='ALUPCO', legal_manufacturer=None, system_id='50 SG',
               document_name='4-Sided Structural Glazing 50 SG', edition=None, copyright_notice=None,

@@ -16,7 +16,7 @@ for name in ('OPENAI_API_KEY','ANTHROPIC_API_KEY'):
     os.environ.pop(name,None)
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0,str(Path('tests').resolve()))
-from test_agent import FakeBackend, page_result
+from helpers.pipeline import FakeBackend, page_result
 from facade_dspy.evaluation.benchmark import evaluate
 from facade_dspy.cli import zip_results
 from facade_dspy.pipeline.agent import FacadeExtractionAgent

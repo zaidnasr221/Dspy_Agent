@@ -4,45 +4,7 @@ from pathlib import Path
 
 from facade_dspy.extraction import dspy_steps
 from facade_dspy.contracts.schema import validate_output
-
-BOX = [.1, .1, .2, .2]
-
-
-def output():
-    src = [dict(page=7, kind='detail')]
-    return validate_output(dict(
-        catalogue='demo', page=7, detail_id='d7', title='Toggle elevation', view_type=None,
-        system=dict(type='SG', evidence_status='explicit'),
-        article_database=[
-            dict(profile_id='T1', label='Toggle', profile_role='toggle', article_type='piece', evidence_status='explicit', sources=src),
-            dict(profile_id='X9', label='Unknown insert', profile_role='other', role_clarification='insert',
-                 article_type=None, evidence_status='explicit', sources=src),
-            dict(profile_id='M1', label='Mullion', profile_role='mullion', article_type='bar', evidence_status='explicit', sources=src)],
-        assembly_database=[dict(assembly_id='a1', detail_id='d7', page=7, relation='other', relation_clarification='toggle on mullion',
-                                participants=[dict(article='T1', role='source'), dict(article='M1', role='target')],
-                                evidence=[dict(page=7, kind='detail', text='toggle drawn in mullion groove')], evidence_status='visual',
-                                inference_reason='drawn')]))
-
-
-class Backend:
-    def __init__(self, answers):
-        self.answers, self.calls = answers, []
-
-    def execute(self, task, prompt, schema, folder, heartbeat):
-        self.calls.append(schema['title'])
-        answer = self.answers[schema['title']]
-        return dict(output=answer.pop(0) if isinstance(answer, list) else answer, raw_response=None)
-
-
-SPANS = {7: [dict(text='Elevation Insert 150 mm max. 300 mm offset 10 mm toggle clipped into mullion groove screw through toggle into mullion', bbox=BOX)]}
-
-GOOD = {
-    'DrawingDecision': dict(view_type='assembly_orthographic', reason='elevation of a mullion with toggles', evidence='Elevation'),
-    'FWRDecision': dict(article_type='piece', reason='discrete insert placed at intervals', evidence='Insert'),
-    'PieceSpacing': dict(edge_spacing=dict(printed_value=150, unit='mm', rail_end='x0', measured_from='dimension_line', offset=-10),
-                         spacing=dict(value=300, unit='mm', bound='maximum'), evidence='150 mm max. 300 mm offset 10 mm'),
-    'RelationDecision': dict(relation='insertion', evidence='toggle clipped into mullion groove'),
-}
+from helpers.dspy_steps import BOX, Backend, GOOD, SPANS, output
 
 
 def test_steps_fill_gaps_with_the_deliverable_vocabulary(tmp_path):
@@ -102,8 +64,8 @@ def test_command_runs_on_a_saved_run_and_writes_the_deliverables(tmp_path, monke
     from facade_dspy.backends import openai_api
     from facade_dspy.pipeline.agent import FacadeExtractionAgent
     from facade_dspy.core.storage import read
-    from test_agent import pdf_file
-    from test_relationship_pipeline import PipelineBackend
+    from helpers.pipeline import pdf_file
+    from helpers.relationships import PipelineBackend
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
     result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1,
                                    backend_factory=lambda *_: PipelineBackend([]))(pdf_url=pdf.as_uri())

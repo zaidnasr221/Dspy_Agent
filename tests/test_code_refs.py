@@ -102,7 +102,7 @@ def test_extraction_keeps_legacy_code_reference_set(tmp_path):
     import json
     from facade_dspy.pipeline.agent import FacadeExtractionAgent
     from facade_dspy.core.storage import read
-    from test_agent import FakeBackend, pdf_file
+    from helpers.pipeline import FakeBackend, pdf_file
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
     result = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1,
                                   backend_factory=lambda *_: FakeBackend([]))(pdf_url=pdf.as_uri())
