@@ -10,7 +10,7 @@ from urllib.request import Request, urlopen
 
 from facade_dspy.backends.model import openai_prices
 from facade_dspy.core.storage import dump, filehash, objecthash, read
-from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, RateLimitFailure, ToolFailure, redact
+from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure, ToolFailure, redact
 
 
 class OpenAIResponses:
@@ -162,11 +162,18 @@ class OpenAIResponses:
                     + usage['output_tokens'] * price['output_per_million']) / 1_000_000
             self.budget.settle(attempt, dict(total_cost_usd=cost, usage=usage))
         if response.get('status') != 'completed':
-            raise IncompleteRead(f'OpenAI {task} incomplete: {response.get("incomplete_details")}')
+            details = response.get('incomplete_details')
+            if (details or {}).get('reason') == 'max_output_tokens':
+                raise IncompleteRead(f'OpenAI {task} incomplete: {details}')  # cut short by size
+            raise ToolFailure(f'OpenAI {task} not completed: {details}')
         outputs = [part['text'] for item in response.get('output', []) if item['type'] == 'message'
                    for part in item.get('content', []) if part['type'] == 'output_text']
         if not outputs:
             raise ToolFailure('OpenAI completed without JSON output')
-        return dict(output=json.loads(''.join(outputs)), raw_response=raw.relative_to(self.run).as_posix(),
+        try:
+            output = json.loads(''.join(outputs))
+        except ValueError as error:
+            raise MalformedReply(f'OpenAI {task} reply is not valid JSON; raw response retained: {raw.name}') from error
+        return dict(output=output, raw_response=raw.relative_to(self.run).as_posix(),
                     usage=usage, reported_cost_usd=cost, cache_hit=False,
                     backend='openai', model=self.model, reasoning_effort=self.reasoning_effort)

@@ -11,7 +11,7 @@ import time
 from jsonschema import Draft202012Validator,ValidationError
 from facade_dspy.backends.model import DEFAULT_MODELS, resolve_model
 from facade_dspy.core.storage import dump, read, filehash, objecthash, safe_path
-from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, RateLimitFailure, ToolFailure, redact, required_read_files
+from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure, ToolFailure, redact, required_read_files
 from facade_dspy.backends.openai_retry_guard import BILLING, RATE_LIMIT, openai_retry_guard
 
 
@@ -251,7 +251,7 @@ class OpenCode:
             if not isinstance(output,dict):raise ValueError('Expected a JSON object')
             Draft202012Validator(schema).validate(output)
         except (ValueError,ValidationError) as exc:
-            raise IncompleteRead('OpenCode returned invalid structured output; raw response retained: '+str(raw)) from exc
+            raise MalformedReply('OpenCode returned invalid structured output; raw response retained: '+str(raw)) from exc
         reply=dict(output=output,raw_response='raw_responses/'+raw.name,request_hash=key,usage=result['usage'],
             model_usage={self.model:dict(costUSD=result['total_cost_usd'],usage=result['usage'])},
             reported_cost_usd=result['total_cost_usd'],successful_image_reads=sorted(result['reads']&images),

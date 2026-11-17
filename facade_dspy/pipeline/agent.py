@@ -13,12 +13,12 @@ import dspy
 from dotenv import load_dotenv
 from facade_dspy.core.storage import dump, read, filehash, objecthash, safe_path
 from facade_dspy.core.queue import WorkQueue
-from facade_dspy.document.source import acquire, index, make_units, split_unit, prepare_images, catalogue_support
+from facade_dspy.document.source import acquire, index, make_units, split_unit, drawing_unit, drawing_cut, prepare_images, catalogue_support
 from facade_dspy.contracts.schema import Identity, PageResult, VisualResult, VisualReview, RelationCheck, prune, validate
 from facade_dspy.contracts.normalize import normalize
 from facade_dspy.knowledge import rules
 from facade_dspy.backends.budget import Budget, BudgetStopped
-from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, RateLimitFailure
+from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure
 from facade_dspy.backends.openai_retry_guard import BILLING
 from facade_dspy.backends.model import resolve_model
 from facade_dspy.backends.backend_factory import make_backend_factory
@@ -794,6 +794,28 @@ class FacadeExtractionAgent(dspy.Module):
         finally:
             self._tls.queue.db.close();self._tls.queue=None
 
+    def _run_extraction(self, jid, unit):
+        """One extraction job. A complete but malformed reply (invalid JSON, schema mismatch) is read
+        again once for the same whole region; if that fails too the job stays failed for --retry-failed.
+        It is never split: only a reply cut short by its size (IncompleteRead) leads to smaller regions."""
+        try:
+            self.queue.run(jid,self._extraction_handler(unit))
+        except MalformedReply as exc:
+            print(f'[malformed] {unit["unit_id"]}: {str(exc)[:160]}; reading the same region once more',flush=True)
+            self.queue.retry(jid)
+            self.queue.run(jid,self._extraction_handler(unit))
+
+    def _split(self, unit):
+        """Smaller regions after a reply cut short by its size. A drawing region is cut only through an
+        empty band between details; with no such band it is not split and the job stays failed."""
+        cut=None
+        if drawing_unit(unit):
+            cut=drawing_cut(self.run,unit)
+            if cut is None:
+                print(f'[split] {unit["unit_id"]}: no empty band between details; not split, left for review',flush=True)
+                return []
+        return split_unit(unit,cut)
+
     def _parallel_unit_work(self, unit):
         jid=self._seed(unit)
         state=self._resumable_job_state(jid)
@@ -801,10 +823,10 @@ class FacadeExtractionAgent(dspy.Module):
             return 'skip',None # Explicit recovery or valid cached replay is required; no blind paid retry.
         if state!='completed':
             try:
-                self.queue.run(jid,self._extraction_handler(unit))
+                self._run_extraction(jid,unit)
             except BudgetStopped:return 'stop','budget_stopped'
             except (AuthenticationFailure,InsufficientCredits,RateLimitFailure):raise
-            except IncompleteRead:return 'split',split_unit(unit)
+            except IncompleteRead:return 'split',self._split(unit)
             except Exception:return 'skip',None
         if (not unit['imported'] and self._resumable_job_state(jid)=='completed'
                 and (not self.target_pages or unit['pdf_page'] in self.target_pages)):
@@ -857,16 +879,16 @@ class FacadeExtractionAgent(dspy.Module):
                 continue # Explicit recovery or valid cached replay is required; no blind paid retry.
             else:
                 try:
-                    self.queue.run(jid,self._extraction_handler(unit))
+                    self._run_extraction(jid,unit)
                 except BudgetStopped:return self._finish('budget_stopped')
                 except (AuthenticationFailure,InsufficientCredits,RateLimitFailure):raise
                 except IncompleteRead:
-                    children=split_unit(unit)
+                    children=self._split(unit)
                     if children:
                         self.units.extend(children);dump(self.run/'units.json',self.units);order[position:position]=children
-                        if unit['unit_id'] in pilot:
-                            if not self.target_pages:return self._finish('pilot_incomplete_requires_source_review')
-                            pilot_failure='pilot_incomplete_requires_source_review'
+                    if unit['unit_id'] in pilot:
+                        if not self.target_pages:return self._finish('pilot_incomplete_requires_source_review')
+                        pilot_failure='pilot_incomplete_requires_source_review'
                     continue
                 except Exception:
                     if unit['unit_id'] in pilot:

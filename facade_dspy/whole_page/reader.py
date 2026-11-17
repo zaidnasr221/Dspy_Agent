@@ -142,9 +142,7 @@ class DrawingAdapter(dspy.JSONAdapter):
         try:
             receipt = self.backend.execute('review', signature.instructions, schema.model_json_schema(),
                                            self.folder, lambda: None)
-        except IncompleteRead as exc:
-            if 'max_output_tokens' not in str(exc):
-                raise
+        except IncompleteRead:  # cut short by its size: read again with the larger extraction limit
             receipt = self.backend.execute('extraction', signature.instructions, schema.model_json_schema(),
                                            self.folder, lambda: None)
         self.receipts.append(receipt['raw_response'])

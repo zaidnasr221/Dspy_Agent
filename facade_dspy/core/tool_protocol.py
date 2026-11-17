@@ -3,7 +3,8 @@ import os
 import re
 
 class ToolFailure(RuntimeError):pass
-class IncompleteRead(ToolFailure):pass
+class IncompleteRead(ToolFailure):pass # the reply was cut short by its size: a smaller region may fit
+class MalformedReply(ToolFailure):pass # the reply was complete but not valid JSON for the schema: read again, never split
 class AuthenticationFailure(ToolFailure):pass
 class InsufficientCredits(ToolFailure):pass
 class RateLimitFailure(ToolFailure):pass

@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 
 from facade_dspy.backends.model import model_prices, prices_for_prompt
 from facade_dspy.core.storage import dump, filehash, objecthash, read
-from facade_dspy.core.tool_protocol import (AuthenticationFailure, IncompleteRead, InsufficientCredits,
+from facade_dspy.core.tool_protocol import (AuthenticationFailure, IncompleteRead, InsufficientCredits, MalformedReply,
                                             RateLimitFailure, ToolFailure, redact)
 
 API = 'https://api.anthropic.com/v1/messages'
@@ -71,7 +71,7 @@ class AnthropicMessages:
         text = ''.join(block.get('text', '') for block in response.get('content', []) if block.get('type') == 'text')
         output = parse_json(text)
         if output is None:
-            raise ToolFailure('Anthropic completed without one JSON object')
+            raise MalformedReply('Anthropic completed without one JSON object')
         return dict(output=output, raw_response=raw.relative_to(self.run).as_posix(), usage=response.get('usage'),
                     reported_cost_usd=cost, cache_hit=cache_hit, backend='anthropic', model=self.model)
 

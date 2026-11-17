@@ -10,7 +10,7 @@ import time
 import uuid
 from facade_dspy.core.storage import dump, read, filehash, objecthash
 from facade_dspy.backends.model import DEFAULT_MODELS
-from facade_dspy.core.tool_protocol import ToolFailure, IncompleteRead, redact, required_read_files
+from facade_dspy.core.tool_protocol import ToolFailure, IncompleteRead, MalformedReply, redact, required_read_files
 
 
 def decode_events(text,folder=None):
@@ -130,7 +130,7 @@ class ClaudeCode:
         if result is None or proc.returncode or result.get('is_error'):
             raise IncompleteRead('Incomplete Claude Code response retained: '+raw.name)
         output=result.get('structured_output')
-        if not isinstance(output,dict):raise IncompleteRead('No structured output; raw response retained')
+        if not isinstance(output,dict):raise MalformedReply('No structured output; raw response retained')
         if missing:raise ToolFailure('Source file Read receipts missing: '+', '.join(missing)+'; inspect '+str(validation))
         reply=dict(output=output,raw_response='raw_responses/'+raw.name,request_hash=request_hash,
                    usage=result.get('usage'),model_usage=result.get('modelUsage'),reported_cost_usd=result.get('total_cost_usd'),

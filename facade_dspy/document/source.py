@@ -375,9 +375,46 @@ def make_units(run,pages,imported_pages=()):
     dump(path,units);return units
 
 
-def split_unit(unit):
+def drawing_unit(unit):
+    """A region of a page read whole (a drawing page), or a part cut from one."""
+    return unit['unit_id'].split(':')[1]=='full'
+
+
+def drawing_cut(run,unit,min_gap=.01,window=(.25,.75),edge=.05):
+    """Height (page fraction) of an empty horizontal band inside the unit, nearest its middle, or None.
+    Text, paths and images that cross a band would be cut in two, so only a band that nothing crosses
+    is used: details on either side stay whole. Ignored: anything covering 90% of the region (a page
+    background or frame) and a line running the full height along the region's left or right edge (a
+    frame side). The band must be at least min_gap of the page high and lie in the middle window."""
+    x0,y0,x1,y1=unit['bbox'];width,height=x1-x0,y1-y0;spans=[]
+    with pymupdf.open(run/'source.pdf') as pdf:
+        page=pdf[unit['pdf_page']-1];w,h=page.rect.width,page.rect.height
+        for _,rect in page.get_bboxlog():
+            r=(pymupdf.Rect(rect)*page.rotation_matrix)&page.rect
+            if r.is_empty and not (r.width or r.height):continue
+            a0,b0,a1,b1=max(r.x0/w,x0),max(r.y0/h,y0),min(r.x1/w,x1),min(r.y1/h,y1)
+            if a1<a0 or b1<b0:continue
+            if (a1-a0)*(b1-b0)>=.9*width*height:continue
+            if b1-b0>=.95*height and (a1<=x0+edge*width or a0>=x1-edge*width):continue
+            spans.append((b0,b1))
+    gaps=[];cursor=y0
+    for b0,b1 in sorted(spans):
+        if b0>cursor:gaps.append((cursor,b0))
+        cursor=max(cursor,b1)
+    if cursor<y1:gaps.append((cursor,y1))
+    lo,hi,mid=y0+height*window[0],y0+height*window[1],(y0+y1)/2;best=None
+    for g0,g1 in gaps:
+        if g1-g0<min_gap:continue
+        cut=min(max(mid,g0+min_gap/2),g1-min_gap/2)
+        if lo<=cut<=hi and (best is None or abs(cut-mid)<abs(best-mid)):best=cut
+    return best
+
+
+def split_unit(unit,cut=None):
+    """Top and bottom parts of a region whose reply was cut short by its size (depth 2 at most).
+    cut: height to split at; the middle when not given."""
     if unit['depth']>=2:return []
-    x0,y0,x1,y1=unit['bbox'];mid=(y0+y1)/2
+    x0,y0,x1,y1=unit['bbox'];mid=(y0+y1)/2 if cut is None else cut
     return [dict(unit_id=unit['unit_id']+f':{i}',pdf_page=unit['pdf_page'],bbox=box,depth=unit['depth']+1,parent=unit['unit_id'],imported=False)
             for i,box in enumerate([[x0,y0,x1,mid],[x0,mid,x1,y1]],1)]
 

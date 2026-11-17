@@ -70,7 +70,7 @@ def test_compat_table_preserves_all_hashes():
     newest = {ref: index for index, layer in enumerate(layers) for ref in layer}
     changed_extraction_inputs = {'code:program.py', 'code:rules.py', 'code:schema.py', 'code:dspy_steps.py',
                                  'code:knowledge/field_aliases.json', 'code:queue.py',
-                                 'code:fixing_trace.py', 'code:claude_tool.py'}
+                                 'code:fixing_trace.py', 'code:claude_tool.py', 'code:opencode_tool.py'}
     for index, layer in enumerate(layers):
         for ref, hashes in layer.items():
             old, accepted = expected[ref]
