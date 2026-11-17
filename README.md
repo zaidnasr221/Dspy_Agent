@@ -232,9 +232,17 @@ fails if they drift.
   a new `--out` to read again. When code changes **what a stage produces** without changing its
   prompt or schema (parsing, pruning, validation, normalisation, verdict rules), bump that stage in
   `STAGE_VERSIONS`, or a backend's request in `BACKEND_REQUEST_VERSIONS`, in
-  `facade_dspy/core/reading_contract.py`.
-- Runs written before reading contracts migrate on their first resume when their recorded source
-  files still match (`facade_dspy/core/checkpoint_compat.py` is frozen and gets no new entries).
+  `facade_dspy/core/reading_contract.py`. `tests/test_stage_versions.py` pins the code of each stage
+  (comments and docstrings excluded) and fails when it changes while the version does not; then bump
+  the version and run `python tests/helpers/stage_pins.py`, or, for a change that cannot alter the
+  output, `python tests/helpers/stage_pins.py --output-unchanged <stage>` and say why in the commit.
+- Every resume checks all four stage contracts (identity, extraction, review, relation check), even
+  for a stage that never ran in that run: editing `REVIEW_RULES`, for example, refuses the whole run.
+- With `--trace-fixing-paths`, the extraction contract also holds the fixing-trace prompt and schema.
+- Runs written before reading contracts migrate once on their first resume, only when every source
+  file they recorded is the last version before contracts (`facade_dspy/core/legacy_checkpoints.py`,
+  frozen) and their stage contract has not changed since contracts were introduced. Otherwise the
+  run is refused with the reason, before any model call; use a new `--out`.
 
 ## Tests
 

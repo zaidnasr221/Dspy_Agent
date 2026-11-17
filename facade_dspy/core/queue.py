@@ -6,7 +6,7 @@ from facade_dspy.core.code_refs import PACKAGE_ROOT, code_ref, code_path, code_f
 import hashlib,json,sqlite3,time,traceback,uuid
 import polars as pl
 from facade_dspy.core.storage import dump
-from facade_dspy.core.checkpoint_compat import compatible_code
+from facade_dspy.core.checkpoint_compat import compatible_code, legacy_source_ok
 QUEUE_VERSION='2.0-portable'
 WORKER_VERSION='dspy-claude-code-1'
 def stamp():return datetime.now(timezone.utc).isoformat()
@@ -26,28 +26,55 @@ def legacy_spec(spec):
     return 'worker_code_sha256' in spec or any(ref.startswith('code:') for ref in spec['inputs'])
 
 
-def legacy_matches(old,new):
-    """A legacy checkpoint stays valid under a contract spec when every source file it recorded is
-    equivalent to the current file (same bytes, other line endings, or the frozen CHECKPOINT_UPGRADES
-    table), its run evidence is unchanged and only the stage contract is new. It is then migrated once."""
+def legacy_code_problems(spec):
+    """Source files a legacy spec recorded that are not the last version before reading contracts
+    (core/legacy_checkpoints.py). Empty for a spec written with contracts."""
+    recorded=[(ref,sha) for ref,sha in spec['inputs'].items() if ref.startswith('code:') and ref not in RETIRED_INPUTS]
+    if 'worker_code_sha256' in spec:
+        recorded.append(('code:queue.py',spec['worker_code_sha256']))
+    return sorted(ref[5:] for ref,sha in recorded if not legacy_source_ok(ref,sha))
+
+
+def contract_changes(stage,saved):
+    """What changed in a stage contract since 99083d7 wrote the first ones (core/legacy_checkpoints.py),
+    for a legacy checkpoint of that stage. saved is the run's contracts/<stage>.json."""
+    from facade_dspy.core.legacy_checkpoints import FIRST_CONTRACTS, FIRST_BACKEND_REQUEST_VERSIONS
+    first=FIRST_CONTRACTS.get(stage)
+    if first is None:
+        return []
+    changed=[key for key in ('stage_version','prompt_sha256','schema_sha256') if saved.get(key)!=first[key]]
+    if saved.get('backend_request_version')!=FIRST_BACKEND_REQUEST_VERSIONS.get(saved.get('backend')):
+        changed.append('backend_request_version')
+    changed+=[f'knowledge/{name}' for name in sorted(first['knowledge'].keys()|saved.get('knowledge',{}).keys())
+              if first['knowledge'].get(name)!=saved.get('knowledge',{}).get(name)]
+    if 'settings' in saved:
+        changed.append('settings')
+    return changed
+
+
+def legacy_matches(old,new,read_contract):
+    """A legacy checkpoint is migrated once to its stage contract when every source file it recorded is
+    the last version before contracts, its run evidence is unchanged, only the stage contract is new, and
+    that contract is still the one the first contract code wrote. Returns (matches, reason)."""
     fields=old.keys()-{'inputs','worker_code_sha256'}
     if fields!=new.keys()-{'inputs'} or any(old[k]!=new[k] for k in fields):
-        return False
-    if 'worker_code_sha256' in old and not compatible_code('code:queue.py',old['worker_code_sha256'],digest(code_file('queue.py'))):
-        return False
+        return False,'its job settings changed'
+    problems=legacy_code_problems(old)
+    if problems:
+        return False,'it was written by code older than the last version before reading contracts ('+', '.join(problems)+')'
     for ref,sha in old['inputs'].items():
-        if ref in RETIRED_INPUTS:
+        if ref in RETIRED_INPUTS or ref.startswith('code:'):
             continue
-        if ref.startswith('code:'):
-            try:
-                path=code_path(ref)
-            except ValueError:
-                return False
-            if not path.is_file() or not compatible_code(ref,sha,digest(path)):
-                return False
-        elif new['inputs'].get(ref)!=sha:
-            return False
-    return all(ref.startswith('run:contracts/') for ref in new['inputs'].keys()-old['inputs'].keys())
+        if new['inputs'].get(ref)!=sha:
+            return False,'its run evidence changed ('+ref[4:]+')'
+    added=new['inputs'].keys()-old['inputs'].keys()
+    if not all(ref.startswith('run:contracts/') for ref in added):
+        return False,'its inputs changed'
+    for ref in added:
+        changed=contract_changes(old['stage'],read_contract(ref))
+        if changed:
+            return False,f"{old['stage']} changed since reading contracts were introduced ("+', '.join(changed)+')'
+    return True,None
 
 
 def spec_hash(spec):
@@ -153,7 +180,13 @@ class WorkQueue:
                 raise RuntimeError(f'Cannot change running job {job_id}')
             if old and old['spec_hash'] == hashed:
                 return
-            if old and legacy_spec(json.loads(old['spec'])) and legacy_matches(json.loads(old['spec']),spec):
+            if old and legacy_spec(json.loads(old['spec'])):
+                matches,reason=legacy_matches(json.loads(old['spec']),spec,
+                                              lambda ref:json.loads(self.path(ref).read_text(encoding='utf-8')))
+                if not matches:
+                    # Never re-read a paid legacy checkpoint silently: say why, keep the run as it is.
+                    raise ValueError(f'Checkpoint {job_id} was written before reading contracts and cannot be '
+                                     f'migrated: {reason}. Preserve this run and use a new --out to read again.')
                 # Migrate once: the committed receipt keeps its legacy spec, the event links the two.
                 self.db.execute('UPDATE jobs SET spec=?,spec_hash=?,updated_at=? WHERE id=?',(encoded,hashed,stamp(),job_id))
                 self.event(job_id,'contract_migration',{'legacy_spec_sha256':old['spec_hash'],'spec_sha256':hashed})
@@ -327,12 +360,17 @@ class WorkQueue:
 
     def audit(self, *, preserve=False):
         changed = []
+        self.legacy_problems = {}   # job id -> source files written by code older than the last pre-contract version
         for job in self.db.execute("SELECT * FROM jobs WHERE status IN ('completed','needs_review')").fetchall():
             spec = json.loads(job['spec'])
-            bad = (('worker_code_sha256' in spec
-                    and not compatible_code('code:queue.py',spec['worker_code_sha256'],digest(code_file('queue.py'))))
-                   or any(not self.path(p).exists() or not compatible_code(p,sha,digest(self.path(p)))
-                          for p,sha in spec['inputs'].items() if p not in RETIRED_INPUTS))
+            # A legacy spec's source files are checked against their last version before contracts, never
+            # against today's files; its run evidence is checked as usual.
+            problems = legacy_code_problems(spec)
+            if problems:
+                self.legacy_problems[job['id']] = problems
+            bad = (bool(problems)
+                   or any(not self.path(p).exists() or digest(self.path(p)) != sha
+                          for p,sha in spec['inputs'].items() if p not in RETIRED_INPUTS and not p.startswith('code:')))
             row = self.db.execute('SELECT id,checkpoint FROM attempts WHERE job_id=? ORDER BY ordinal DESC LIMIT 1', (job['id'],)).fetchone()
             if not row or not row['checkpoint'] or not self.path(row['checkpoint']).exists():
                 bad = True

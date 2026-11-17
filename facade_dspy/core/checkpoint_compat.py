@@ -2,8 +2,9 @@
 
 Checkpoints written since reading contracts (core/reading_contract.py) depend on the stage contract, not
 on source-file bytes, so this table gets no new entries. It only lets runs written before that migrate:
-on their first resume, a checkpoint whose recorded source files are equivalent to the current ones (same
-bytes, other line endings, or listed here) is moved to its stage contract (queue.legacy_matches).
+on their first resume, a checkpoint whose recorded source files are the last version before contracts
+(core/legacy_checkpoints.py), directly or through this table, is moved to its stage contract when that
+contract has not changed since (queue.legacy_matches).
 Earlier and accepted-current hashes retain their original compatibility direction.
 The literal includes every historical entry, including mixed-line-ending variants.
 """
@@ -313,6 +314,18 @@ CHECKPOINT_UPGRADES = {'code:budget.py': (('75e60f96331d23bef4749b12aa1c46a9cce5
 
 WHOLE_PAGE_READING_VERSION = 2
 WHOLE_PAGE_REREAD_REASON = 'Part fabrication/printed properties, spacing/quantity and fastener paths were not requested in v1. Signature fingerprints also invalidate changed dependency semantics; qualified facts cannot silently become exact dimensions.'
+
+
+def legacy_source_ok(ref, recorded):
+    """A source-file hash recorded by a legacy checkpoint is the file as it was in the last commit before
+    reading contracts (core/legacy_checkpoints.LAST_SOURCE_HASHES), directly or through this table.
+    Never compared with today's files: they keep changing and say nothing about an old reading."""
+    from facade_dspy.core.legacy_checkpoints import LAST_SOURCE_HASHES
+    last = set(LAST_SOURCE_HASHES.get(ref, ()))
+    if recorded in last:
+        return True
+    upgrade = CHECKPOINT_UPGRADES.get(ref)
+    return upgrade is not None and bool(last & set(upgrade[1])) and recorded in set(upgrade[0]) | set(upgrade[1])
 
 
 def compatible_code(ref, previous, current):

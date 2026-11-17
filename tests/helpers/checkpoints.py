@@ -2,7 +2,7 @@
 import hashlib
 import json
 
-from facade_dspy.core.code_refs import code_file, code_path
+from facade_dspy.core import legacy_checkpoints
 from facade_dspy.core.queue import WorkQueue, digest
 from facade_dspy.core.storage import dump, read
 
@@ -19,12 +19,30 @@ LEGACY_CODE = {
 }
 
 
+def last(name):
+    """sha256 of a source file as the last code before reading contracts had it (99083d7^), the hash a
+    real legacy run recorded; never today's file, which has changed since."""
+    return legacy_checkpoints.LAST_SOURCE_HASHES['code:' + name][0]
+
+
 def as_legacy(spec):
     """The spec this job had when checkpoints hashed source files: the files of its stage instead of the
-    stage contract, plus the queue worker's own hash. Hashes are those of the current files."""
+    stage contract, plus the queue worker's own hash, as the last code before contracts recorded them."""
     spec['inputs'] = {ref: sha for ref, sha in spec['inputs'].items() if not ref.startswith('run:contracts/')}
-    spec['inputs'].update({'code:' + name: digest(code_file(name)) for name in LEGACY_CODE[spec['stage']]})
-    spec['worker_code_sha256'] = digest(code_path('code:queue.py'))
+    spec['inputs'].update({'code:' + name: last(name) for name in LEGACY_CODE[spec['stage']]})
+    spec['worker_code_sha256'] = last('queue.py')
+
+
+def contracts_unchanged_since_legacy(monkeypatch, run_path):
+    """Pretend no stage contract changed since contracts were introduced (FIRST_CONTRACTS = this run's
+    contracts), the only case where a legacy checkpoint may be migrated."""
+    first, requests = {}, {}
+    for path in (run_path / 'contracts').glob('*.json'):
+        saved = read(path)
+        first[saved['stage']] = {key: saved[key] for key in ('stage_version', 'prompt_sha256', 'schema_sha256', 'knowledge')}
+        requests[saved['backend']] = saved['backend_request_version']
+    monkeypatch.setattr(legacy_checkpoints, 'FIRST_CONTRACTS', first)
+    monkeypatch.setattr(legacy_checkpoints, 'FIRST_BACKEND_REQUEST_VERSIONS', requests)
 
 
 def rewrite_specs(work, change, stages=('region_extraction',), audit=False):

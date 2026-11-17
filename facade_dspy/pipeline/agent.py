@@ -13,7 +13,7 @@ import dspy
 from dotenv import load_dotenv
 from facade_dspy.core.storage import dump, read, filehash, objecthash, safe_path
 from facade_dspy.core.queue import WorkQueue
-from facade_dspy.core.reading_contract import contract, write_contract
+from facade_dspy.core.reading_contract import contract, text_hash, write_contract
 from facade_dspy.document.source import acquire, index, make_units, split_unit, drawing_unit, drawing_cut, prepare_images, catalogue_support
 from facade_dspy.contracts.schema import Identity, PageResult, VisualResult, VisualReview, RelationCheck, prune, validate
 from facade_dspy.contracts.normalize import UNASSIGNED_DETAIL, normalize
@@ -637,7 +637,13 @@ class FacadeExtractionAgent(dspy.Module):
         selection=self.model_config.as_dict()
         stages={'document_identity':(IDENTITY_RULES,Identity),'region_extraction':(READING_RULES,VisualResult),
                 'selected_source_verification':(REVIEW_RULES,VisualReview),'relationship_verification':(RELATION_RULES,RelationCheck)}
-        self.contracts={stage:write_contract(self.run,contract(stage,prompt,model.model_json_schema(),selection))
+        settings={stage:{} for stage in stages}
+        if self.trace_fixing_paths:
+            # The region job also sends the fixing-trace prompt and schema: they decide its result too.
+            from facade_dspy.extraction import fixing_trace
+            settings['region_extraction']=dict(fixing_trace_prompt_sha256=text_hash(fixing_trace.PROMPT),
+                                               fixing_trace_schema_sha256=text_hash(fixing_trace.Trace.model_json_schema()))
+        self.contracts={stage:write_contract(self.run,contract(stage,prompt,model.model_json_schema(),selection,**settings[stage]))
                         for stage,(prompt,model) in stages.items()}
 
     def _read_identity(self)->dict:
@@ -698,7 +704,13 @@ class FacadeExtractionAgent(dspy.Module):
         self.queue=WorkQueue(self.run/'work');self.queue.recover()
         try:
             source_sha=self.source['source_sha256']
-            if self.profiling.call('checkpoint_audit',self.queue.audit,preserve=True):raise ValueError('Checkpoint inputs/outputs changed; preserve this run and inspect it before resuming')
+            if self.profiling.call('checkpoint_audit',self.queue.audit,preserve=True):
+                legacy=sorted({name for names in self.queue.legacy_problems.values() for name in names})
+                if legacy:
+                    raise ValueError('This run was written before reading contracts by code older than the last version '
+                                     'they can migrate from ('+', '.join(legacy)+'), so its checkpoints cannot be verified. '
+                                     'Preserve this run and use a new --out to read again.')
+                raise ValueError('Checkpoint inputs/outputs changed; preserve this run and inspect it before resuming')
             if self.retry_failed or self.retry_pages:self._retry_requested()
             print('[local_index] started',flush=True)
             pages=self.profiling.call('local_index',index,self.run,self.queue)

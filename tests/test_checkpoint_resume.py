@@ -5,7 +5,7 @@ from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
 import pytest
 from facade_dspy.core.storage import dump
-from helpers.checkpoints import legacy_run
+from helpers.checkpoints import contracts_unchanged_since_legacy, legacy_run
 from helpers.pipeline import FakeBackend, pdf_file
 
 
@@ -67,8 +67,9 @@ def _first_run(tmp_path):
 
 
 @pytest.mark.parametrize('change',[_without_typed_adapter,_profile_era],ids=['before-typed-adapter','profile-era'])
-def test_historical_checkpoints_resume_without_calls(tmp_path,change):
+def test_historical_checkpoints_resume_without_calls(tmp_path,monkeypatch,change):
     run_path,run,calls=_first_run(tmp_path)
+    contracts_unchanged_since_legacy(monkeypatch,run_path)
     legacy_run(run_path/'work',lambda spec:change(run_path,spec) if spec['stage']=='region_extraction' else None,audit=True)
     before=list(calls);resumed=run()
     assert calls==before
@@ -78,8 +79,9 @@ def test_historical_checkpoints_resume_without_calls(tmp_path,change):
 @pytest.mark.parametrize('listed',[True,False],ids=['listed-old-hash','unlisted-old-hash'])
 def test_old_code_hash_is_reused_only_when_listed_in_checkpoint_upgrades(tmp_path,monkeypatch,listed):
     """Behaviour of CHECKPOINT_UPGRADES: a checkpoint made by an older rules.py is reused only when that
-    old hash is listed as upgradeable to the current one; otherwise its reading is not trusted."""
+    old hash is listed as upgradeable to the last pre-contract one; otherwise its reading is not trusted."""
     run_path,run,calls=_first_run(tmp_path)
+    contracts_unchanged_since_legacy(monkeypatch,run_path)
     old,current='a'*64,{}
     def change(spec):
         if 'code:rules.py' in spec['inputs']:
@@ -91,7 +93,7 @@ def test_old_code_hash_is_reused_only_when_listed_in_checkpoint_upgrades(tmp_pat
     if listed:
         assert run().coverage['complete_proposal_pages']==[1,2]
     else:   # refused before any model call: the run is kept for inspection, nothing is re-read silently
-        with pytest.raises(ValueError,match='Checkpoint inputs/outputs changed'):
+        with pytest.raises(ValueError,match=r'older than the last version they can migrate from \(rules.py\)'):
             run()
     assert calls==before
 

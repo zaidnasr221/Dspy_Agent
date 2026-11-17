@@ -11,7 +11,7 @@ from facade_dspy.core import code_refs, reading_contract
 from facade_dspy.core.storage import read
 from facade_dspy.pipeline import agent
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from helpers.checkpoints import legacy_run
+from helpers.checkpoints import contracts_unchanged_since_legacy, legacy_run
 from helpers.pipeline import FakeBackend, pdf_file
 
 STAGES = ('document_identity', 'region_extraction', 'selected_source_verification', 'relationship_verification')
@@ -72,13 +72,37 @@ def test_comments_and_unused_backend_changes_do_not_block_resume(tmp_path, monke
     assert calls == before
 
 
-def test_the_same_comments_blocked_a_run_written_before_contracts(tmp_path, monkeypatch):
-    """The problem this replaces: with source-file hashes, a comment refuses the paid run."""
+def test_a_legacy_run_is_checked_against_the_last_pre_contract_code_not_todays_files(tmp_path, monkeypatch):
+    """A legacy run recorded the source files as they were then. Today's files have changed since (and
+    keep changing), so they are never the reference: an edit today neither blocks nor unblocks it."""
     run_path, run, calls = first_run(tmp_path)
-    legacy_run(run_path / 'work')
+    contracts_unchanged_since_legacy(monkeypatch, run_path)
+    legacy_run(run_path / 'work', audit=True)
     edited_package(tmp_path, monkeypatch, COMMENTS)
-    with pytest.raises(ValueError, match='Checkpoint inputs/outputs changed'):
+    before = list(calls)
+    assert run().coverage['complete_proposal_pages'] == [1, 2]
+    assert calls == before
+
+
+def test_a_legacy_run_from_older_code_is_refused_and_names_the_files(tmp_path):
+    run_path, run, calls = first_run(tmp_path)
+    legacy_run(run_path / 'work', lambda spec: spec['inputs'].update({'code:program.py': 'a' * 64})
+               if 'code:program.py' in spec['inputs'] else None)
+    before = list(calls)
+    with pytest.raises(ValueError, match=r'written before reading contracts by code older .*\(program.py\)'):
         run()
+    assert calls == before                        # refused before any model call, the run is kept
+
+
+def test_a_legacy_run_is_refused_when_its_stage_changed_since_contracts(tmp_path):
+    """Real FIRST_CONTRACTS: region_extraction moved on since contracts were introduced (stage version,
+    knowledge files), so its legacy readings are not reused under today's rules."""
+    run_path, run, calls = first_run(tmp_path)
+    legacy_run(run_path / 'work', audit=True)
+    before = list(calls)
+    with pytest.raises(ValueError, match=r'cannot be migrated: \w+ changed since reading contracts were introduced \('):
+        run()
+    assert calls == before
 
 
 @pytest.mark.parametrize('change,reason', [
@@ -130,6 +154,7 @@ def test_line_endings_of_a_knowledge_file_do_not_matter(tmp_path, monkeypatch):
 
 def test_a_run_written_before_contracts_migrates_once_and_then_ignores_source_changes(tmp_path, monkeypatch):
     run_path, run, calls = first_run(tmp_path)
+    contracts_unchanged_since_legacy(monkeypatch, run_path)
     legacy_run(run_path / 'work', audit=True)
     assert any(ref.startswith('code:') for spec in specs(run_path) for ref in spec['inputs'])
     before = list(calls)
@@ -146,4 +171,25 @@ def test_a_run_written_before_contracts_migrates_once_and_then_ignores_source_ch
     assert migrated and migrated <= completed
     edited_package(tmp_path, monkeypatch, COMMENTS)                 # after migration a comment is harmless
     assert run().coverage['complete_proposal_pages'] == [1, 2]
+    assert calls == before
+
+
+def test_the_fixing_trace_prompt_and_schema_are_in_the_region_contract(tmp_path, monkeypatch):
+    """With --trace-fixing-paths the region job also sends fixing_trace.PROMPT and the Trace schema."""
+    from facade_dspy.extraction import fixing_trace
+    calls, pdf = [], pdf_file(tmp_path / 'fixture.pdf', pages=2)
+
+    def run(trace, out):
+        return FacadeExtractionAgent(out=tmp_path / out, budget_usd=1, trace_fixing_paths=trace,
+                                     backend_factory=lambda *_: FakeBackend(calls))(pdf_url=pdf.as_uri())
+    traced = Path(run(True, 'traced').output_directory)
+    plain = Path(run(False, 'plain').output_directory)
+    assert set(read(traced / 'contracts' / 'region_extraction.json')['settings']) == {
+        'fixing_trace_prompt_sha256', 'fixing_trace_schema_sha256'}
+    assert 'settings' not in read(plain / 'contracts' / 'region_extraction.json')
+    monkeypatch.setattr(fixing_trace, 'PROMPT', fixing_trace.PROMPT + ' Trace twice.')
+    before = list(calls)
+    run(False, 'plain')                                    # without the flag the trace prompt is not used
+    with pytest.raises(ValueError, match='region_extraction .*settings'):
+        run(True, 'traced')
     assert calls == before
