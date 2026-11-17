@@ -139,6 +139,13 @@ def _drawing_patterns():
     return rules.DRAWING_REFERENCE_PATTERNS
 
 
+def foreign_letters(value):
+    """True when a controlled value or unit holds a letter outside English (Arabic, Cyrillic, accented...).
+    Symbols are fine: degrees (45°), powers (mm², cm⁴) and the micro sign (µm)."""
+    import unicodedata
+    return any(not ch.isascii() and ch not in 'µμ' and unicodedata.category(ch).startswith('L') for ch in value or '')
+
+
 def _bad_box(value):
     """True when this item, or anything inside it, carries a bbox that is not on the page."""
     if isinstance(value,dict):
@@ -203,8 +210,18 @@ def prune(result):
         missing=[x for x in path if x and x not in nodes]  # an empty reference names no part
         return 'refers to a part that is not on this region ('+', '.join(map(str,missing))+')' if missing else None
     value['relations']=keep('relation',value.get('relations') or [],relation_problem)
+    for relation in value['relations']:
+        offsets=relation.get('distance_offsets') or []
+        kept=[o for o in offsets if not foreign_letters(o.get('unit'))]
+        if len(kept)<len(offsets):
+            notes.append(f"Dropped {len(offsets)-len(kept)} fixing offset(s) of {relation.get('source')} -{relation.get('predicate')}-> "
+                         f"{relation.get('target')}: unit is not English; original reply retained.")
+            relation['distance_offsets']=kept
     value['measurements']=keep('measurement',value.get('measurements') or [],
         lambda m:'box is not on the page' if _bad_box(m) else
+                 f"unit {m.get('unit')!r} is not English" if foreign_letters(m.get('unit')) else
+                 f"offset unit {(m.get('edge_reference') or {}).get('offset_unit')!r} is not English"
+                 if foreign_letters((m.get('edge_reference') or {}).get('offset_unit')) else
                  'its subject ID is used twice' if m.get('subject') in twice_nodes|twice_details or m.get('per_node_id') in twice_nodes else
                  'its subject is not on this region' if m.get('subject') not in nodes|details else
                  'its per-part reference is not on this region' if m.get('per_node_id') not in (None,*nodes) else None)
@@ -275,7 +292,8 @@ def validate(result,n,drawing_patterns=None):
     if len({t.id for t in obj.tables})!=len(obj.tables):raise ValueError('Duplicate table IDs within one region')
     # Catalogues are read in English. A stray non-English printed word (a label, a title) does not reject
     # the page, but controlled vocabulary and units written as free strings must be English so the rules
-    # can read them.
+    # can read them. Unit symbols (°, ², ⁴, µ) are fine; prune() drops a measurement with a non-English unit
+    # before this check, so only that measurement is lost, never the region.
     controlled=[('page_kind',obj.page_kind)]
     controlled+=[('node kind',n.kind) for n in obj.nodes]
     controlled+=[('predicate',r.predicate) for r in obj.relations]
@@ -285,7 +303,7 @@ def validate(result,n,drawing_patterns=None):
     controlled+=[('unit',m.unit) for m in obj.measurements]
     controlled+=[('unit',m.edge_reference.offset_unit) for m in obj.measurements if m.edge_reference]
     for name,value in controlled:
-        if value and re.search('[^\x00-\x7f]',value):
+        if foreign_letters(value):
             raise ValueError(f'{name} must use the English vocabulary: {value!r}')
     return obj.model_dump()
 

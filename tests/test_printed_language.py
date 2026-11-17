@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from facade_dspy.contracts.schema import validate
+from facade_dspy.contracts.schema import prune, validate
 from facade_dspy.knowledge import rules
 from facade_dspy.knowledge.numbers import parse_length
 from facade_dspy.pipeline import agent
@@ -59,6 +59,9 @@ def test_shipped_knowledge_and_prompts_have_no_arabic():
     ('m', 'length 3 m', True),
     ('mm', '150mm', True),
     ('mm', '150 mm.', True),
+    ('m', '5 µm', False),       # a non-ASCII letter next to it is another unit (the old Latin-only check said True)
+    ('m', '2 m²', False),       # m is not evidence for m² (another unit)
+    ('m²', '2 m²', True),
 ])
 def test_a_unit_is_printed_only_as_a_whole_symbol(unit, quote, printed):
     assert rules.printed_unit(unit, quote) is printed
@@ -68,3 +71,19 @@ def test_labels_are_compared_in_lower_case_with_single_spaces():
     assert rules.label_words('Corner  Mullion_profile') == 'corner mullion profile'
     assert rules.family({'label': 'corner mullion'}) == 'mullion'
     assert rules.family({'label': 'silicone'}) is None
+
+
+@pytest.mark.parametrize('unit', ['45°', '°', 'mm²', 'cm⁴', 'µm', 'kg/m'])
+def test_unit_symbols_are_english(unit):
+    page = page_result(3)
+    page['measurements'][0].update(unit=unit)
+    assert validate(page, 3)['measurements'][0]['unit'] == unit
+
+
+def test_a_non_english_unit_drops_only_its_measurement():
+    page = page_result(3)
+    page['measurements'].append(dict(page['measurements'][0], property='depth', unit='мм'))
+    value, notes = prune(page)
+    assert [m['property'] for m in value['measurements']] == ['width']
+    assert any("unit 'мм' is not English" in note for note in notes)
+    validate(value, 3)
