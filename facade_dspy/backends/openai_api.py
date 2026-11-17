@@ -8,7 +8,7 @@ from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from facade_dspy.core.storage import dump, objecthash
+from facade_dspy.core.storage import dump, filehash, objecthash, read
 from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, RateLimitFailure, ToolFailure, redact
 
 
@@ -73,6 +73,43 @@ class OpenAIResponses:
                                  'mlflow.chat.tokenUsage':result.get('usage') or {}})
             return result
 
+    def _cache_path(self, request_hash):
+        return self.run / 'tool_cache' / f'openai-{request_hash}.json'
+
+    def _completed(self, task, raw):
+        response = read(raw)
+        outputs = [part['text'] for item in response.get('output', []) if item['type'] == 'message'
+                   for part in item.get('content', []) if part['type'] == 'output_text']
+        if response.get('status') != 'completed' or not outputs:
+            return None
+        try:
+            output = json.loads(''.join(outputs))
+        except ValueError:
+            return None  # not JSON: nothing to replay, the next request is paid
+        return dict(output=output, raw_response=raw.relative_to(self.run).as_posix(),
+                    usage=response.get('usage'), reported_cost_usd=0, cache_hit=True,
+                    backend='openai', model=self.model, reasoning_effort=self.reasoning_effort)
+
+    def saved_reply(self, task, request_hash):
+        """A complete reply already paid for this exact request (same prompt, images, model, settings).
+        Recorded in tool_cache with the raw file's hash; replies paid before that index existed are
+        found through the budget ledger, which records each request's hash and attempt."""
+        index = self._cache_path(request_hash)
+        if index.exists():
+            saved = read(index)
+            raw = self.run / saved['raw_response']
+            if saved.get('request_hash') != request_hash or not raw.exists() or filehash(raw) != saved.get('raw_sha256'):
+                raise ToolFailure('Saved OpenAI reply changed; no request sent')
+            return self._completed(task, raw)
+        ledger = self.run / 'cost_ledger.json'
+        for row in reversed(read(ledger) if ledger.exists() else []):
+            raw = self.run / 'raw_responses' / (row['attempt_id'] + '.json')
+            if row.get('request_hash') == request_hash and row.get('status') == 'settled' and raw.exists():
+                reply = self._completed(task, raw)
+                if reply is not None:
+                    return reply
+        return None
+
     def _execute(self, task, prompt, schema, folder, heartbeat):
         files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix in {'.png', '.json', '.txt'})
         content = [{'type': 'input_text', 'text': prompt + '\nReturn one JSON object matching this schema: '
@@ -90,6 +127,9 @@ class OpenAIResponses:
                    'review': 12000 if self.reasoning_effort == 'medium' else 5000,
                    'coverage_check': 2000}[task]
         request_hash = objecthash(base)
+        saved = self.saved_reply(task, request_hash)
+        if saved is not None:
+            return saved  # the same request was paid before: replay its reply at no cost
         heartbeat()
         count = self.request('/input_tokens', {k: base[k] for k in ('model', 'input', 'text')})['input_tokens']
         if count > 272000:
@@ -109,6 +149,9 @@ class OpenAIResponses:
             raise
         raw = self.run / 'raw_responses' / (attempt + '.json')
         dump(raw, response)
+        dump(self._cache_path(request_hash), dict(request_hash=request_hash, attempt_id=attempt,
+                                                    raw_response=raw.relative_to(self.run).as_posix(),
+                                                    raw_sha256=filehash(raw)))
         usage = response.get('usage')
         cost = None
         if usage:

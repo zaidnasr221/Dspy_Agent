@@ -139,6 +139,77 @@ def _drawing_patterns():
     return rules.DRAWING_REFERENCE_PATTERNS
 
 
+def _bad_box(value):
+    """True when this item, or anything inside it, carries a bbox that is not on the page."""
+    if isinstance(value,dict):
+        box=value.get('bbox')
+        if box is not None:
+            try:
+                a,b,c,d=(float(x) for x in box)
+            except (TypeError,ValueError):
+                return True
+            if not all(math.isfinite(x) for x in [a,b,c,d]) or not(0<=a<=c<=1 and 0<=b<=d<=1):
+                return True
+        return any(_bad_box(v) for k,v in value.items() if k!='bbox')
+    if isinstance(value,list):
+        return any(_bad_box(v) for v in value)
+    return False
+
+
+def prune(result):
+    """Drop only the items validate() would reject (a box off the page, a duplicate ID, a reference to
+    a part or detail that is not on this region) instead of the whole region. Returns the pruned
+    result and one note per dropped item; the original reply is kept by the caller."""
+    import copy
+    value=copy.deepcopy(result);notes=[]
+    def drop(kind,item,why):
+        label=item.get('id') or item.get('label') or item.get('title') or ''
+        if kind=='relation':label=f"{item.get('source')} -{item.get('predicate')}-> {item.get('target')}"
+        if kind=='measurement':label=f"{item.get('subject')} {item.get('property')}"
+        notes.append(f'Dropped {kind} {label}: {why}; original reply retained.')
+    def unique(kind,items):
+        kept,seen=[],set()
+        for item in items:
+            if item.get('id') in seen:drop(kind,item,'duplicate ID');continue
+            seen.add(item.get('id'));kept.append(item)
+        return kept
+    def keep(kind,items,problem):
+        kept=[]
+        for item in items:
+            why=problem(item)
+            if why:drop(kind,item,why)
+            else:kept.append(item)
+        return kept
+    value['details']=keep('detail',unique('detail',value.get('details') or []),
+                          lambda d:'box is not on the page' if _bad_box(d) else None)
+    details={d['id'] for d in value['details']}
+    value['nodes']=keep('part',unique('part',value.get('nodes') or []),
+                        lambda n:'box is not on the page' if _bad_box(n) else
+                                 None if n.get('detail_id') in details else 'its detail is not on this region')
+    nodes={n['id'] for n in value['nodes']}
+    def relation_problem(r):
+        if _bad_box(r):return 'box is not on the page'
+        path=[r.get('source'),r.get('target'),*(r.get('passes_through') or []),r.get('engages_in'),r.get('fastener_id'),
+              *(p.get('node_id') for p in r.get('participants') or [])]
+        missing=[x for x in path if x is not None and x not in nodes]
+        return 'refers to a part that is not on this region ('+', '.join(map(str,missing))+')' if missing else None
+    value['relations']=keep('relation',value.get('relations') or [],relation_problem)
+    value['measurements']=keep('measurement',value.get('measurements') or [],
+        lambda m:'box is not on the page' if _bad_box(m) else
+                 'its subject is not on this region' if m.get('subject') not in nodes|details else
+                 'its per-part reference is not on this region' if m.get('per_node_id') not in (None,*nodes) else None)
+    value['instructions']=keep('instruction',value.get('instructions') or [],
+        lambda i:'box is not on the page' if _bad_box(i) else None if i.get('detail_id') in details
+                 else 'its detail is not on this region')
+    tables=unique('table',value.get('tables') or [])
+    for table in tables:
+        table['rows']=keep(f"row of table {table.get('id')}",table.get('rows') or [],
+                           lambda r:'box is not on the page' if _bad_box(r) else None)
+    value['tables']=keep('table',tables,lambda t:'box is not on the page' if _bad_box({k:v for k,v in t.items() if k!='rows'}) else None)
+    if notes:value['unresolved']=list(value.get('unresolved') or [])+notes
+    return value,notes
+
+
 def validate(result,n,drawing_patterns=None):
     obj=PageResult.model_validate(result)
     if obj.pdf_page!=n:

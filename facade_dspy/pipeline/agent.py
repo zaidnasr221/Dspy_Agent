@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 from facade_dspy.core.storage import dump, read, filehash, objecthash, safe_path
 from facade_dspy.core.queue import WorkQueue
 from facade_dspy.document.source import acquire, index, make_units, split_unit, prepare_images, catalogue_support
-from facade_dspy.contracts.schema import Identity, PageResult, VisualResult, VisualReview, RelationCheck, validate
+from facade_dspy.contracts.schema import Identity, PageResult, VisualResult, VisualReview, RelationCheck, prune, validate
 from facade_dspy.contracts.normalize import normalize
 from facade_dspy.knowledge import rules
 from facade_dspy.backends.budget import Budget, BudgetStopped
@@ -310,7 +310,7 @@ class FacadeExtractionAgent(dspy.Module):
     def __init__(self,out='runs',budget_usd=None,reserve_usd=.5,cli_budget_usd=.15,model=None,
                  command=None,accept_cli_estimates=False,reuse=None,replay=False,pilot_pages=None,compare=None,
                  index_only=False,backend_factory=None,profile=False,backend=None,target_pages=None,trace=False,relation_feedback=False,
-                 trace_fixing_paths=False,workers=1):
+                 trace_fixing_paths=False,workers=1,retry_failed=False,retry_pages=None):
         super().__init__()
         self._tls=threading.local()
         self.workers=max(1,int(workers or 1))
@@ -325,6 +325,10 @@ class FacadeExtractionAgent(dspy.Module):
         if self.target_pages and (replay or reuse):
             raise ValueError("Target pages require a fresh extraction; replay the published snapshot without target pages")
         self.relation_feedback = relation_feedback
+        # Failed jobs are never retried blindly; these ask for it explicitly (same --out folder).
+        self.retry_failed=bool(retry_failed);self.retry_pages=tuple(dict.fromkeys(retry_pages or ()))
+        if (self.retry_failed or self.retry_pages) and (replay or index_only):
+            raise ValueError('Retrying failed pages needs a model run; not with --replay or --index-only')
         self.trace_fixing_paths = trace_fixing_paths
         if trace_fixing_paths and self.model_config.backend != 'openai':
             raise ValueError('Tight-crop fixing traces require the direct OpenAI backend')
@@ -389,6 +393,8 @@ class FacadeExtractionAgent(dspy.Module):
                 code=node['article_id'];node['article_id']=None;node['kind']='drawing_reference'
                 repairs['notes'].append('Drawing reference '+code+' removed from article field; original reply retained.')
                 next(d for d in value['details'] if d['id']==node['detail_id'])['drawing_refs'].append(code)
+        value,dropped=prune(value)  # one bad box or reference drops that item, not the region
+        repairs['notes']+=dropped
         value=self.profiling.call('structural_validation',validate,value,unit['pdf_page'])
         fixing_traces = []
         if self.trace_fixing_paths:
@@ -573,6 +579,18 @@ class FacadeExtractionAgent(dspy.Module):
             return {'outputs':outputs,'new_api_cost_usd':0 if value['tool_receipt'].get('cache_hit') else value['tool_receipt'].get('reported_cost_usd',0)}
         self.queue.run(jid,inspect);return read(path)
 
+    def _retry_requested(self):
+        """--retry-failed / --retry-pages: put the selected failed jobs back to pending."""
+        failed=self.queue.db.execute("SELECT id,subject FROM jobs WHERE status='failed' ORDER BY id").fetchall()
+        def page(subject):
+            match=re.match(r'p(\d+)(?::|$)',subject or '')
+            return int(match[1]) if match else None
+        chosen=[row['id'] for row in failed
+                if self.retry_failed or page(row['subject']) in self.retry_pages]
+        for jid in chosen:self.queue.retry(jid)
+        print(f'[retry] {len(chosen)} failed job(s) set to pending'+(': '+', '.join(chosen) if chosen else ''),flush=True)
+        return chosen
+
     def _resumable_job_state(self,jid):
         """Retry a failed job whose last attempt was stopped from outside (Ctrl-C, killed process,
         budget, credits, rate limit, rejected key); other failures need an explicit decision."""
@@ -660,6 +678,7 @@ class FacadeExtractionAgent(dspy.Module):
         try:
             source_sha=self.source['source_sha256']
             if self.profiling.call('checkpoint_audit',self.queue.audit,preserve=True):raise ValueError('Checkpoint inputs/outputs changed; preserve this run and inspect it before resuming')
+            if self.retry_failed or self.retry_pages:self._retry_requested()
             print('[local_index] started',flush=True)
             pages=self.profiling.call('local_index',index,self.run,self.queue)
             print('[local_index] completed:',len(pages),'pages',flush=True)
