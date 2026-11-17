@@ -194,10 +194,9 @@ PIECE LAYOUT. For each rail and piece article on a piece_layout page, record Mea
 8. UNRESOLVED: list anything unreadable, ambiguous, or assumed.
 
 Rules: descriptions and questions in English. Printed text keeps the source language (for example
-Arabic): source_text, labels, titles, table cells and evidence quotes are copied as printed. Controlled
-values are always the English values listed here, whatever the page language: page_kind, kind,
-profile_role, article_type, predicate, relation_type, participant role, property and unit (write a
-printed Arabic millimetre or centimetre symbol as mm or cm). Local callout
+Arabic): source_text, labels, titles, table cells, evidence quotes and units are copied as printed.
+Controlled values are always the English values listed here, whatever the page language: page_kind,
+kind, profile_role, article_type, predicate, relation_type, participant role and property. Local callout
 numbers and drawing numbers are separate namespaces. Do not infer compatibility from co-occurrence,
 matching IDs, another edition or another manufacturer. Do not sum alternative illustrations.
 Never use general product knowledge to fill a value the page does not print.

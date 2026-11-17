@@ -35,8 +35,7 @@ def test_controlled_values_stay_english():
     for change in (lambda page: page.update(page_kind='تفصيلة'),
                    lambda page: page['nodes'][0].update(kind='قطاع'),
                    lambda page: page['relations'][0].update(predicate='مثبت بـ'),
-                   lambda page: page['measurements'][0].update(property='عرض'),
-                   lambda page: page['measurements'][0].update(unit='مم')):
+                   lambda page: page['measurements'][0].update(property='عرض')):
         page = arabic_page()
         change(page)
         with pytest.raises(ValueError, match='English vocabulary'):
@@ -46,7 +45,19 @@ def test_controlled_values_stay_english():
 def test_prompt_keeps_printed_text_and_english_vocabulary():
     from facade_dspy.pipeline.agent import READING_RULES
     assert 'Printed text keeps the source language' in READING_RULES
-    assert 'Controlled\nvalues are always the English values' in READING_RULES
+    assert 'Controlled values are always the English values' in READING_RULES
+    assert 'evidence quotes and units are copied as printed' in READING_RULES
+
+
+def test_arabic_units_are_accepted_and_read():
+    from facade_dspy.knowledge.numbers import parse_length
+    page = arabic_page()
+    page['measurements'][0].update(unit='مم')
+    assert validate(page, 3)['measurements'][0]['unit'] == 'مم'
+    assert parse_length('150 مم')[0] == 150
+    assert parse_length('15', 'سم')[0] == 150
+    assert parse_length('2 متر')[0] == 2000
+    assert parse_length('150 mm')[0] == 150
 
 
 @pytest.mark.parametrize('label, role', [
