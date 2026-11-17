@@ -67,6 +67,9 @@ class WorkQueue:
         self.root = Path(root).resolve()
         self.workspace = self.root.parent
         self.root.mkdir(parents=True, exist_ok=True)
+        # (job_id, attempt) this connection is running now; one connection per thread, so the
+        # heartbeat of a thread renews its own job only.
+        self.active = None
         self.db = sqlite3.connect(self.root / 'queue.sqlite', timeout=30, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.execute('PRAGMA journal_mode=WAL')
@@ -212,6 +215,7 @@ class WorkQueue:
         job, spec, attempt, ordinal = self.claim(job_id)
         folder = self.root / 'checkpoints' / hashlib.sha256(job_id.encode()).hexdigest()[:16] / f'attempt-{ordinal:03}'
         folder.mkdir(parents=True, exist_ok=True)
+        previous, self.active = self.active, (job_id, attempt)
         try:
             result = handler(spec)
             if result.get('status', 'completed') not in ('completed', 'needs_review'):
@@ -250,6 +254,8 @@ class WorkQueue:
                                 (stamp(), job_id, attempt))
                 self.event(job_id, 'failed', err, attempt)
             raise
+        finally:
+            self.active = previous
 
     def committed_json(self, job_id, path):
         """Read the exact artifact covered by the latest successful commit."""

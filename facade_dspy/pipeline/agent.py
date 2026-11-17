@@ -349,8 +349,10 @@ class FacadeExtractionAgent(dspy.Module):
         self.__dict__['_main_queue']=value
 
     def _heartbeat(self):
-        active=self.queue.db.execute("SELECT id,active_attempt FROM jobs WHERE status='running'").fetchall()
-        for row in active:self.queue.heartbeat(row['id'],row['active_attempt'],lease_seconds=600)
+        """Renew the lease of the job this thread is running, and no other: with --workers a thread
+        never touches another thread's job, and a stuck thread's lease expires so recover() sees it."""
+        active=self.queue.active
+        if active:self.queue.heartbeat(*active,lease_seconds=600)
 
     def _support_inputs(self, unit, folder):
         candidates = self.support_plan.get(str(unit['pdf_page']), [])
