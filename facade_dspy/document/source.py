@@ -156,6 +156,27 @@ def support_pages(pages, target, articles, limit=2):
     return chosen
 
 
+def ocr_engine():
+    """The local OCR engine (rapidocr 3 on ONNX Runtime, the optional `ocr` extra), two threads per process."""
+    try:
+        from rapidocr import RapidOCR
+    except ImportError as error:
+        raise RuntimeError('Catalogue dependency search requires the OCR extra: pip install -e ".[ocr]"') from error
+    return RapidOCR(params={'Global.log_level': 'warning',  # no per-model INFO lines in pipeline.log
+                            'EngineConfig.onnxruntime.intra_op_num_threads': 2,
+                            'EngineConfig.onnxruntime.inter_op_num_threads': 1})
+
+
+def ocr_rows(engine, png):
+    """OCR one PNG image: a list of (box of 4 points, text, confidence), the shape the evidence code reads."""
+    result = engine(png)
+    texts = getattr(result, 'txts', None)
+    if not texts:
+        return []
+    boxes = result.boxes.tolist() if getattr(result, 'boxes', None) is not None else [None] * len(texts)
+    return [(box, text, float(score)) for box, text, score in zip(boxes, texts, result.scores)]
+
+
 def _ocr_margin_label(found, width, height):
     from facade_dspy.core.page_numbers import margin_page_number
 
@@ -188,9 +209,7 @@ def enrich_printed_page_index(run, pages, *, read_legacy_ocr=False):
         elif read_legacy_ocr and evidence.get('method') == 'ocr' and 'printed_page' not in evidence:
             legacy.append(page)
     if legacy:
-        from rapidocr_onnxruntime import RapidOCR
-
-        ocr = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
+        ocr = ocr_engine()
         with pymupdf.open(run/'source.pdf') as pdf:
             for record in legacy:
                 page = pdf[record['pdf_page'] - 1]
@@ -200,7 +219,7 @@ def enrich_printed_page_index(run, pages, *, read_legacy_ocr=False):
                 for top, bottom in ((0, .06), (.94, 1)):
                     clip = pymupdf.Rect(0, box.height * top, box.width, box.height * bottom)
                     image = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip)
-                    found, _ = ocr(image.tobytes('png'))
+                    found = ocr_rows(ocr, image.tobytes('png'))
                     labels.update(text.strip() for _, text, confidence in found or []
                                   if confidence >= .60 and text.strip().isdecimal())
                 if len(labels) == 1:
@@ -217,9 +236,9 @@ def _ocr_settings():
     """Everything that changes a search-OCR result; part of the shared cache key."""
     try:
         from importlib.metadata import version
-        engine = 'rapidocr_onnxruntime-' + version('rapidocr_onnxruntime')
+        engine = 'rapidocr-' + version('rapidocr')
     except Exception:
-        engine = 'rapidocr_onnxruntime-unknown'
+        engine = 'rapidocr-unknown'
     return f'{engine}_px{OCR_ZOOM_PIXELS}_c{OCR_MIN_CONFIDENCE}_v1'
 
 
@@ -234,16 +253,12 @@ def _ocr_page(pdf_path, number):
     """OCR one page (runs in a worker process; one engine per process)."""
     global _OCR_ENGINE
     if _OCR_ENGINE is None:
-        try:
-            from rapidocr_onnxruntime import RapidOCR
-        except ImportError as error:
-            raise RuntimeError('Catalogue dependency search requires the OCR extra') from error
-        _OCR_ENGINE = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
+        _OCR_ENGINE = ocr_engine()
     with pymupdf.open(pdf_path) as pdf:
         page = pdf[number-1]
         zoom = OCR_ZOOM_PIXELS/max(page.rect.width,page.rect.height)
         image = page.get_pixmap(matrix=pymupdf.Matrix(zoom,zoom))
-        found, _ = _OCR_ENGINE(image.tobytes('png'))
+        found = ocr_rows(_OCR_ENGINE, image.tobytes('png'))
     return {'text': '\n'.join(row[1] for row in (found or []) if row[2]>=OCR_MIN_CONFIDENCE),
             'method': 'ocr',
             'printed_page': _ocr_margin_label(found, image.width, image.height)}

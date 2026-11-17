@@ -170,8 +170,8 @@
             {
               "enum": [
                 "exact",
-                "max",
                 "min",
+                "max",
                 "approx"
               ],
               "type": "string"
@@ -198,8 +198,8 @@
             {
               "enum": [
                 "exact",
-                "max",
                 "min",
+                "max",
                 "approx"
               ],
               "type": "string"

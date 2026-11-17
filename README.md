@@ -21,10 +21,10 @@ synonyms, fastener families, axes) lives in `facade_dspy/knowledge/*.json`, not 
 
 ## Setup
 
-Python 3.11 or later, from the repository root:
+Python 3.14 or later (as the rest of CWC), from the repository root:
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[test,ocr]"
 Copy-Item .env.example .env   # then set OPENAI_API_KEY (or ANTHROPIC_API_KEY)
 ```

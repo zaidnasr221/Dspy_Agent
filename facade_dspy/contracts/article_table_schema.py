@@ -3,6 +3,10 @@ from pydantic import ConfigDict, model_validator
 
 from facade_dspy.contracts.schema import ArticleType, ProfileRole, Record
 
+# One Literal for every bound field: two Literals with the same values in another order are the same
+# type to typing's cache, so their order in the JSON Schema would depend on the Python version.
+Bound = Literal['exact', 'min', 'max', 'approx']
+
 
 class RailEnds(Record):
     x0: tuple[float | None, float | None] | None
@@ -35,9 +39,9 @@ class ArticleTableRow(Record):
     edge_spacing: RailEnds | None
     edge_spacing_bound: dict[Literal['x0', 'x1'], Literal['approx']] | None = None
     spacing: float | None
-    spacing_bound: Literal['exact', 'max', 'min', 'approx'] | None
+    spacing_bound: Bound | None
     quantity: int | None
-    quantity_bound: Literal['exact', 'min', 'max', 'approx'] | None
+    quantity_bound: Bound | None
     quantity_per: str | None
     quantity_source: Literal['explicit', 'derived', 'rule'] | None
     material: str | None
