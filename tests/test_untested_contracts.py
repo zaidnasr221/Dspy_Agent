@@ -126,7 +126,7 @@ def test_validate_rejects(change, message):
         schema.validate(value, 7)
 
 
-def test_validate_keeps_printed_arabic_text():
+def test_validate_keeps_a_stray_non_english_printed_word():
     value = page_result(7)
     value['nodes'][0]['label'] = 'ماسك زجاج'
     value['tables'][0]['rows'][0]['cells'] = ['A100', '٥٢ مم']

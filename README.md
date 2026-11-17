@@ -213,8 +213,8 @@ fails if they drift.
   any printed spacing is kept in `other`.
 - System (CC / SG / semi-SG) is decided per detail from the parts present; semi-SG is
   split by axis (mullion vertical, transom horizontal).
-- Printed text keeps its language (Arabic catalogues are read as printed); controlled values
-  (roles, relation types, page kinds) are always the English vocabulary.
+- Catalogues are read in English. A stray non-English printed word does not reject a page, but
+  controlled values (roles, relation types, page kinds) and units are always the English vocabulary.
 - Reviewed corrections live in `facade_dspy/knowledge/reviewed_corrections.json` and apply
   only to the document with the matching hash.
 - Checkpoints depend on each stage's **reading contract** (`<run-id>/contracts/<stage>.json`): the

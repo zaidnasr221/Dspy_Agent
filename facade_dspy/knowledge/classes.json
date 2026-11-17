@@ -1,17 +1,13 @@
 {
-  "_doc": "Single source of profile_role values. Each class has an article type, whole-word synonyms (English and Arabic, as printed) and a description.",
-  "ambiguous_terms": ["glass holder", "ماسك زجاج"],
+  "_doc": "Single source of profile_role values. Each class has an article type, English whole-word synonyms and a description.",
+  "ambiguous_terms": ["glass holder"],
   "classes": {
     "mullion": {
       "synonyms": [
         "mullion",
         "mullion profile",
         "half mullion",
-        "corner mullion",
-        "قائم",
-        "قائم رأسي",
-        "عمود رأسي",
-        "مليون"
+        "corner mullion"
       ],
       "article_type": "bar",
       "description": "Vertical framing member carrying the infill."
@@ -20,10 +16,7 @@
       "synonyms": [
         "transom",
         "transom profile",
-        "half transom",
-        "عارضة",
-        "عارضة أفقية",
-        "ترانزوم"
+        "half transom"
       ],
       "article_type": "bar",
       "description": "Horizontal framing member between mullions."
@@ -33,10 +26,7 @@
         "pressure plate",
         "pressure-plate",
         "clamping plate",
-        "clamp plate",
-        "شريحة ضغط",
-        "لوح ضغط",
-        "بريشر بليت"
+        "clamp plate"
       ],
       "article_type": "bar",
       "description": "Plate that clamps the infill to the frame."
@@ -47,10 +37,7 @@
         "cover-cap",
         "capping",
         "snap cap",
-        "face cap",
-        "غطاء خارجي",
-        "كفر كاب",
-        "غطاء الضغط"
+        "face cap"
       ],
       "article_type": "bar",
       "description": "Cover fitted over the exposed frame or pressure plate."
@@ -59,9 +46,7 @@
       "synonyms": [
         "end cap",
         "end-cap",
-        "end plug",
-        "غطاء نهاية",
-        "طبة"
+        "end plug"
       ],
       "article_type": "piece",
       "description": "Closure for the end of a profile."
@@ -72,9 +57,7 @@
         "thermal break",
         "thermal isolator",
         "thermal separator",
-        "insulator strip",
-        "عازل حراري",
-        "فاصل حراري"
+        "insulator strip"
       ],
       "article_type": "bar",
       "description": "Part that separates members or limits thermal transfer."
@@ -85,10 +68,7 @@
         "internal gasket",
         "inner glazing gasket",
         "internal glazing gasket",
-        "backing gasket",
-        "جوان داخلي",
-        "حشية داخلية",
-        "كاوتش داخلي"
+        "backing gasket"
       ],
       "article_type": "parameter",
       "description": "Gasket on the inside of the infill assembly."
@@ -99,10 +79,7 @@
         "external gasket",
         "outer glazing gasket",
         "external glazing gasket",
-        "wedge gasket",
-        "جوان خارجي",
-        "حشية خارجية",
-        "كاوتش خارجي"
+        "wedge gasket"
       ],
       "article_type": "parameter",
       "description": "Gasket on the outside of the infill assembly."
@@ -112,9 +89,7 @@
         "structural silicone",
         "structural sealant",
         "structural adhesive",
-        "structural bond",
-        "سيليكون إنشائي",
-        "سيليكون هيكلي"
+        "structural bond"
       ],
       "article_type": "parameter",
       "description": "Silicone used as a structural bond."
@@ -125,9 +100,7 @@
         "weatherseal",
         "weather sealant",
         "silicone sealant",
-        "weather silicone",
-        "سيليكون عزل",
-        "مانع تسرب"
+        "weather silicone"
       ],
       "article_type": "parameter",
       "description": "Seal at an exposed joint against weather."
@@ -137,8 +110,7 @@
         "toggle",
         "toggle clip",
         "glazing toggle",
-        "retaining clip",
-        "توجل"
+        "retaining clip"
       ],
       "article_type": "piece",
       "description": "Discrete retainer that holds the infill."
@@ -150,9 +122,7 @@
         "u insert",
         "d/g spacer",
         "spacer tape",
-        "spacer profile",
-        "فاصل",
-        "سبيسر"
+        "spacer profile"
       ],
       "article_type": "piece",
       "description": "Part that maintains a gap between components."
@@ -161,9 +131,7 @@
       "synonyms": [
         "glass support",
         "glazing support",
-        "glass carrier",
-        "حامل زجاج",
-        "كرسي زجاج"
+        "glass carrier"
       ],
       "article_type": "piece",
       "description": "Part that supports the weight of glazing."
@@ -173,9 +141,7 @@
         "glazing adaptor",
         "glazing adapter",
         "adaptor",
-        "adapter",
-        "أدابتور",
-        "محول تزجيج"
+        "adapter"
       ],
       "article_type": "bar",
       "description": "Profile that adapts the frame to the glazing."
@@ -187,9 +153,7 @@
         "corner cleat",
         "connector",
         "transom connector",
-        "spigot",
-        "كليت",
-        "وصلة ركن"
+        "spigot"
       ],
       "article_type": "piece",
       "description": "Connector that joins or locates framing members."
@@ -199,9 +163,7 @@
         "bracket",
         "anchor bracket",
         "floor bracket",
-        "fixing bracket",
-        "كانة",
-        "براكيت"
+        "fixing bracket"
       ],
       "article_type": "piece",
       "description": "Mounting part that attaches or supports another member."
@@ -211,9 +173,7 @@
         "sleeve",
         "expansion sleeve",
         "splice sleeve",
-        "spigot sleeve",
-        "جلبة",
-        "سليف"
+        "spigot sleeve"
       ],
       "article_type": "piece",
       "description": "Insert used to join or reinforce members."
@@ -224,9 +184,7 @@
         "self tapping screw",
         "self-tapping screw",
         "machine screw",
-        "fastener",
-        "مسمار",
-        "برغي"
+        "fastener"
       ],
       "article_type": "piece",
       "description": "Threaded fastener driven into a member."
@@ -235,9 +193,7 @@
       "synonyms": [
         "bolt",
         "threaded rod",
-        "stud",
-        "مسمار ملولب",
-        "بولت"
+        "stud"
       ],
       "article_type": "piece",
       "description": "Threaded fastener used with a nut or threaded receiver."
@@ -245,9 +201,7 @@
     "rivet": {
       "synonyms": [
         "rivet",
-        "blind rivet",
-        "برشام",
-        "مسمار برشام"
+        "blind rivet"
       ],
       "article_type": "piece",
       "description": "Permanent fastener formed in the joint."
@@ -257,9 +211,7 @@
         "anchor",
         "anchor bolt",
         "expansion anchor",
-        "cast-in channel",
-        "خابور",
-        "انكور"
+        "cast-in channel"
       ],
       "article_type": "piece",
       "description": "Fastener that secures an assembly to its support."
@@ -267,16 +219,14 @@
     "washer": {
       "synonyms": [
         "washer",
-        "serrated washer",
-        "وردة"
+        "serrated washer"
       ],
       "article_type": "piece",
       "description": "Part that distributes load under a fastener."
     },
     "nut": {
       "synonyms": [
-        "nut",
-        "صامولة"
+        "nut"
       ],
       "article_type": "piece",
       "description": "Internally threaded fastener for a mating bolt."
@@ -289,10 +239,7 @@
         "double glazed unit",
         "dgu",
         "spandrel glass",
-        "insulated glass",
-        "زجاج",
-        "زجاج مزدوج",
-        "لوح زجاج"
+        "insulated glass"
       ],
       "article_type": "parameter",
       "description": "Glass pane used as infill."
@@ -302,9 +249,7 @@
         "infill",
         "panel",
         "spandrel panel",
-        "insulated panel",
-        "حشوة",
-        "لوح حشو"
+        "insulated panel"
       ],
       "article_type": "parameter",
       "description": "Panel or other material occupying a frame opening."
@@ -314,9 +259,7 @@
         "butyl tape",
         "butyle tape",
         "sealing tape",
-        "foam tape",
-        "شريط عزل",
-        "شريط بيوتيل"
+        "foam tape"
       ],
       "article_type": "parameter",
       "description": "Tape applied to seal a joint or interface."
@@ -325,18 +268,14 @@
       "synonyms": [
         "glazing clip",
         "fixing clip",
-        "clip",
-        "كليب",
-        "مشبك"
+        "clip"
       ],
       "article_type": "piece",
       "description": "Discrete clip securing glazing or another part."
     },
     "glazing_bead": {
       "synonyms": [
-        "glazing bead",
-        "بيدنج",
-        "شريحة تثبيت الزجاج"
+        "glazing bead"
       ],
       "article_type": "bar",
       "description": "Linear bead that retains glazing."
@@ -344,9 +283,7 @@
     "setting_block": {
       "synonyms": [
         "setting block",
-        "glazing setting block",
-        "قاعدة زجاج",
-        "سيتنج بلوك"
+        "glazing setting block"
       ],
       "article_type": "piece",
       "description": "Block supporting and positioning the glazing."
@@ -355,8 +292,7 @@
       "synonyms": [
         "angle profile",
         "angle section",
-        "angle",
-        "زاوية"
+        "angle"
       ],
       "article_type": "bar",
       "description": "Linear profile with an angled cross-section."
@@ -364,14 +300,13 @@
     "back_pan": {
       "synonyms": [
         "back pan",
-        "backpan",
-        "لوح خلفي"
+        "backpan"
       ],
       "article_type": "parameter",
       "description": "Panel lining the back of a facade assembly."
     },
     "fixation_point": {
-      "synonyms": ["fixation point", "fixing point", "fixing position", "نقطة تثبيت"],
+      "synonyms": ["fixation point", "fixing point", "fixing position"],
       "article_type": "piece",
       "description": "A position where a part is fixed."
     }

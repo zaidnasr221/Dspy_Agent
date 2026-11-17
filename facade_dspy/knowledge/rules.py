@@ -258,21 +258,9 @@ def ambiguous_class_label(label):
     return False
 
 
-_ARABIC_MARKS = re.compile('[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]')
-_ARABIC_LETTERS = str.maketrans({'\u0623': '\u0627', '\u0625': '\u0627', '\u0622': '\u0627', '\u0671': '\u0627',
-                                 '\u0649': '\u064a', '\u0629': '\u0647'})
-_ARABIC_ARTICLE = re.compile('(?<![\\w])(?:\u0648|\u0641|\u0628|\u0643)?\u0627\u0644(?=\\w{2,})')
-
-
 def label_words(text):
-    """Comparable form of a printed label: lower case, single spaces; Arabic letters folded
-    (diacritics, hamza/alef forms, final ya/ta marbuta, the definite article) so a synonym
-    matches however the catalogue spells it. Text without Arabic letters is unchanged."""
-    text = re.sub(r'[_\s]+', ' ', norm(text or ''))
-    if not re.search('[\u0600-\u06ff]', text):
-        return text
-    text = _ARABIC_MARKS.sub('', text).translate(_ARABIC_LETTERS)
-    return _ARABIC_ARTICLE.sub('', text)
+    """Comparable form of a printed label: lower case, single spaces."""
+    return re.sub(r'[_\s]+', ' ', norm(text or ''))
 
 
 def family(node):
@@ -421,9 +409,10 @@ def located_quote(quote, spans, detail_bbox):
 
 
 def printed_unit(unit, quote):
-    """Match a complete unit symbol; m is not evidence for cm or mm (or vice versa)."""
+    """Match a complete unit symbol; m is not evidence for cm or mm (or vice versa): any letter next
+    to it means another unit."""
     if not unit or not unit.strip():
         return False
-    return bool(re.search(r'(?<![A-Za-z])' + re.escape(unit.strip()) + r'(?![A-Za-z])', quote or '', re.I))
+    return bool(re.search(r'(?<![^\W\d_])' + re.escape(unit.strip()) + r'(?![^\W\d_])', quote or '', re.I))
 
 
