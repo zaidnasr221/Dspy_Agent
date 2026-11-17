@@ -12,7 +12,8 @@ from pydantic import BaseModel
 
 from facade_dspy.backends.budget import Budget
 from facade_dspy.whole_page.reader import DrawingAdapter
-from facade_dspy.backends.openai_api import OpenAIResponses
+from facade_dspy.backends.backend_factory import side_tool_backend
+from facade_dspy.backends.model import add_side_backend_arguments
 from facade_dspy.knowledge.rules import article_key
 from facade_dspy.catalogue.articles import build_article_index
 from facade_dspy.core.storage import dump, objecthash, read
@@ -91,7 +92,7 @@ def check_page(page, questions, images, out, backend):
         name = f'p{number:04}.png'
         shutil.copyfile(images / name, folder / name)
     receipts = []
-    with dspy.context(lm=dspy.LM('openai/gpt-6.1-sol', cache=False),
+    with dspy.context(lm=dspy.LM('openai/catalogue-backend', cache=False),
                       adapter=DrawingAdapter(backend, folder, receipts)):
         answer = dspy.Predict(CheckHosts)(page=page, support_pages=support, questions=questions).answer
     by_source = defaultdict(list)
@@ -119,6 +120,7 @@ def main():
     parser.add_argument('--images', type=Path, required=True)
     parser.add_argument('--budget-usd', type=float, required=True)
     parser.add_argument('--workers', type=int, choices=range(1,17), default=8)
+    add_side_backend_arguments(parser)
     args = parser.parse_args()
     load_dotenv()
     internal = args.run / 'data' / 'internal'
@@ -131,7 +133,7 @@ def main():
     out = args.run / 'host_checks'
     out.mkdir(exist_ok=True)
     budget = Budget(args.run, args.budget_usd, .06)
-    backend = OpenAIResponses(args.run, budget, 'gpt-6.1-sol', reasoning_effort='low')
+    backend = side_tool_backend(args, args.run, args.run, budget, reasoning_effort='low')
     jobs = {p['page']: questions_for_page(p,index) for p in pages}
     results, errors = {}, {}
     with ThreadPoolExecutor(max_workers=args.workers) as pool:

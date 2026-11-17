@@ -1,0 +1,12 @@
+{
+  "_doc": "Prices of the direct OpenAI backend in USD per million tokens, one entry per model. The budget reserves and settles with these numbers, and a model that is not listed is refused. Update an entry when OpenAI changes a price; add a line to use another vision model. Prices change cost accounting only, never what is read.",
+  "models": {
+    "gpt-6.1-sol": {
+      "vision": true,
+      "input_per_million": 2.0,
+      "cached_input_per_million": 0.10,
+      "output_per_million": 10.0,
+      "max_standard_input_tokens": 272000
+    }
+  }
+}

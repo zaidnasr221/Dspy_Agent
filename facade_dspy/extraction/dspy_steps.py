@@ -311,7 +311,8 @@ def main():
     from dotenv import load_dotenv
 
     from facade_dspy.backends.budget import Budget
-    from facade_dspy.backends.openai_api import OpenAIResponses
+    from facade_dspy.backends.backend_factory import side_tool_backend
+    from facade_dspy.backends.model import add_side_backend_arguments
     from facade_dspy.output.publication import published_directory
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -319,6 +320,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--budget-usd', type=float, required=True)
     parser.add_argument('--max-calls', type=int, default=50)
+    add_side_backend_arguments(parser)
     args = parser.parse_args()
     load_dotenv()
     source = published_directory(args.run)
@@ -335,7 +337,7 @@ def main():
         boxes.update(proposal_boxes(record))
         text.setdefault(page, []).extend(item.get('text', '') for item in record.get('source_text', []))
     page_text = {page: '\n'.join(lines) for page, lines in text.items()}
-    backend = OpenAIResponses(out, Budget(out, args.budget_usd, .1), 'gpt-6.1-sol')
+    backend = side_tool_backend(args, args.run, out, Budget(out, args.budget_usd, .1))
     completed, log = complete(outputs, backend, out / 'steps', images, page_text, args.max_calls, page_spans=spans, detail_boxes=boxes)
     catalogue = completed[0]['catalogue'] if completed else source.name
     article_db, assembly_db = deliverables.build(catalogue, completed)

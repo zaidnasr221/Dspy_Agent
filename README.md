@@ -77,6 +77,15 @@ is a real cap. `opencode` is kept only as an experiment: it can take up to 6 ste
 reserves a flat estimate (needs `--accept-cli-cost-estimates`) and needs Node and the
 `opencode-ai` package. Use it only when you choose it explicitly.
 
+Direct OpenAI prices (input, cached input, output per million tokens, and the input limit) are
+in `facade_dspy/knowledge/model_prices.json`. Any vision model listed there can be used with
+`--model`; an unlisted model is refused, so the budget is never computed with wrong prices.
+
+Side tools (`extraction.dspy_steps`, `extraction.fixing_trace`, `whole_page.reader`,
+`whole_page.host_check`, `refinement.*`) use the backend and model of the run they read
+(its `model_selection.json`), or the defaults when they read a PDF directly. Override with
+`--backend` / `--model` (CLI backends also need `--accept-cli-cost-estimates`).
+
 `--model` overrides the default. `FACADE_BACKEND` / `FACADE_MODEL` can be set in `.env`.
 A run folder is bound to one backend/model; switching needs a new folder.
 

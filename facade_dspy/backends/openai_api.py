@@ -8,6 +8,7 @@ from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from facade_dspy.backends.model import openai_prices
 from facade_dspy.core.storage import dump, filehash, objecthash, read
 from facade_dspy.core.tool_protocol import AuthenticationFailure, IncompleteRead, InsufficientCredits, RateLimitFailure, ToolFailure, redact
 
@@ -16,8 +17,7 @@ class OpenAIResponses:
     def __init__(self, run, budget, model, *, reasoning_effort='low'):
         self.run, self.budget, self.model = run, budget, model.removeprefix('openai/')
         self.reasoning_effort = reasoning_effort
-        if self.model != 'gpt-6.1-sol':
-            raise ValueError('The direct OpenAI backend budgets gpt-6.1-sol only')
+        self.prices = openai_prices(self.model)  # refuses a model without prices
         self.key = os.environ.get('OPENAI_API_KEY', '').strip()
         if not self.key:
             raise AuthenticationFailure('Set OPENAI_API_KEY for the OpenAI backend')
@@ -132,10 +132,11 @@ class OpenAIResponses:
             return saved  # the same request was paid before: replay its reply at no cost
         heartbeat()
         count = self.request('/input_tokens', {k: base[k] for k in ('model', 'input', 'text')})['input_tokens']
-        if count > 272000:
+        price = self.prices
+        if count > price['max_standard_input_tokens']:
             raise ToolFailure('OpenAI input exceeds the standard-rate token threshold')
         # Bound input at the uncached rate and output at the enforced token limit.
-        reserve = (count * 2 + maximum * 10) / 1_000_000
+        reserve = (count * price['input_per_million'] + maximum * price['output_per_million']) / 1_000_000
         attempt = self.budget.reserve(request_hash, dict(backend='OpenAI Responses', model=self.model,
                                       input_tokens=count, max_output_tokens=maximum), amount=reserve)
         try:
@@ -156,7 +157,9 @@ class OpenAIResponses:
         cost = None
         if usage:
             cached = (usage.get('input_tokens_details') or {}).get('cached_tokens', 0)
-            cost = ((usage['input_tokens'] - cached) * 2 + cached * .10 + usage['output_tokens'] * 10) / 1_000_000
+            cost = ((usage['input_tokens'] - cached) * price['input_per_million']
+                    + cached * price['cached_input_per_million']
+                    + usage['output_tokens'] * price['output_per_million']) / 1_000_000
             self.budget.settle(attempt, dict(total_cost_usd=cost, usage=usage))
         if response.get('status') != 'completed':
             raise IncompleteRead(f'OpenAI {task} incomplete: {response.get("incomplete_details")}')

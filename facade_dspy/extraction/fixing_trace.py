@@ -93,7 +93,8 @@ def trace_empty_paths(value, pdf_path, output, backend, heartbeat):
 
 
 def main():
-    from facade_dspy.backends.openai_api import OpenAIResponses
+    from facade_dspy.backends.backend_factory import side_tool_backend
+    from facade_dspy.backends.model import add_side_backend_arguments
     from facade_dspy.core.storage import result_path
     from facade_dspy.output.export import export_with_context
     from facade_dspy.contracts.schema import validate
@@ -103,6 +104,7 @@ def main():
     parser.add_argument('--pages', type=int, nargs='+', required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--budget-usd', type=float, required=True)
+    add_side_backend_arguments(parser)
     args = parser.parse_args()
     load_dotenv()
     source = published_directory(args.run)
@@ -113,7 +115,7 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     budget = Budget(out, args.budget_usd, .05)
-    backend = OpenAIResponses(out, budget, 'gpt-6.1-sol')
+    backend = side_tool_backend(args, args.run, out, budget)
     for name in ('source.json', 'source.pdf', 'reference_index.json'):
         shutil.copy2(source / name, out / name)
     shutil.copytree(source / 'index', out / 'index')

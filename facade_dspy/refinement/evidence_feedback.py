@@ -10,7 +10,8 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 from facade_dspy.backends.budget import Budget, BudgetStopped
 from facade_dspy.evaluation.compare_batch import difference, page_records
-from facade_dspy.backends.openai_api import OpenAIResponses
+from facade_dspy.backends.backend_factory import side_tool_backend
+from facade_dspy.backends.model import add_side_backend_arguments
 from facade_dspy.output.publication import published_directory
 from facade_dspy.core.storage import dump, objecthash, read, intermediate
 
@@ -180,6 +181,7 @@ def main():
     parser.add_argument('--pages', type=int, nargs='+', required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--budget-usd', type=float, required=True)
+    add_side_backend_arguments(parser)
     args = parser.parse_args()
     load_dotenv()
     snapshot, baseline = (published_directory(p) for p in (args.run, args.baseline))
@@ -190,7 +192,7 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     budget = Budget(out, args.budget_usd, .1)
-    audit = EvidenceAudit(OpenAIResponses(out, budget, 'gpt-6.1-sol'), snapshot, out)
+    audit = EvidenceAudit(side_tool_backend(args, args.run, out, budget), snapshot, out)
     report = {}
     for page in args.pages:
         selected = [row for row in details if row['page']==page]

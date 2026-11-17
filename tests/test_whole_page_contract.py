@@ -2,6 +2,7 @@ from copy import deepcopy
 from pathlib import Path
 import pytest
 from facade_dspy.whole_page import reader as pilot
+from facade_dspy.backends import openai_api
 from facade_dspy.core.storage import read, dump
 
 
@@ -41,7 +42,7 @@ def test_whole_page_cli_exports_contract_and_resumes_without_calls(tmp_path,monk
     from test_agent import pdf_file
     import sys
     pdf=pdf_file(tmp_path/'source.pdf',pages=1);out=tmp_path/'out';backend=Backend()
-    monkeypatch.setattr(pilot,'OpenAIResponses',lambda *a,**k:backend)
+    monkeypatch.setattr(openai_api,'OpenAIResponses',lambda *a,**k:backend)
     args=['pilot',str(pdf),'--pages','1','--out',str(out),'--budget-usd','1']
     monkeypatch.setattr(sys,'argv',args);pilot.main()
     data=out/'data'
@@ -128,7 +129,7 @@ def test_failed_resume_preserves_published_databases(tmp_path,monkeypatch):
     from test_agent import pdf_file
     import sys
     pdf=pdf_file(tmp_path/'source.pdf',pages=1);out=tmp_path/'out';backend=Backend()
-    monkeypatch.setattr(pilot,'OpenAIResponses',lambda *a,**k:backend)
+    monkeypatch.setattr(openai_api,'OpenAIResponses',lambda *a,**k:backend)
     args=['pilot',str(pdf),'--pages','1','--out',str(out),'--budget-usd','1']
     monkeypatch.setattr(sys,'argv',args);pilot.main()
     original=(out/'data/article_db.json').read_bytes();before=list(backend.calls)
@@ -186,7 +187,7 @@ def test_subset_resume_keeps_all_completed_pages(tmp_path,monkeypatch):
             for m in raw['measurements']:m['source_page']=page
             return dict(output=raw,raw_response='fake')
     pdf=pdf_file(tmp_path/'source.pdf',pages=2);out=tmp_path/'out';backend=Pages()
-    monkeypatch.setattr(pilot,'OpenAIResponses',lambda *a,**k:backend)
+    monkeypatch.setattr(openai_api,'OpenAIResponses',lambda *a,**k:backend)
     def args(pages):return ['pilot',str(pdf),'--pages',*map(str,pages),'--out',str(out),'--budget-usd','1']
     monkeypatch.setattr(sys,'argv',args([1,2]));pilot.main()
     before=(out/'data/article_db.json').read_bytes();calls=list(backend.calls)

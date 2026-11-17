@@ -10,6 +10,41 @@ DEFAULT_MODELS={'claude-code':'claude-sonnet-5-5','opencode':'openai/gpt-6.1-sol
 API_KEY_ENV={'claude-code':'ANTHROPIC_API_KEY','opencode':'OPENAI_API_KEY','openai':'OPENAI_API_KEY'}
 
 
+def openai_prices(model):
+    """Per-million-token prices of a direct OpenAI model from knowledge/model_prices.json."""
+    from facade_dspy.knowledge.rules import knowledge
+    name=str(model or '').removeprefix('openai/')
+    models=knowledge('model_prices')['models']
+    if name not in models or not models[name].get('vision'):
+        raise ValueError(f"No prices for the vision model '{name}': add it to knowledge/model_prices.json "
+                         f"(listed: {', '.join(sorted(models))})")
+    return models[name]
+
+
+def side_tool_config(run=None,backend=None,model=None):
+    """Backend and model for a side tool: --backend/--model if given, else the ones of the main run it
+    works on (its model_selection.json, also found from a published snapshot), else the defaults.
+    So a side tool runs with the same settings as the pipeline that produced its input."""
+    if not backend and run is not None:
+        from pathlib import Path
+        from facade_dspy.core.storage import read
+        for folder in [Path(run),*Path(run).resolve().parents[:2]]:
+            selection=folder/'model_selection.json'
+            if selection.is_file():
+                saved=read(selection)
+                backend,model=saved.get('backend'),model or saved.get('model')
+                break
+    return resolve_model(backend,model)
+
+
+def add_side_backend_arguments(parser):
+    parser.add_argument('--backend',choices=tuple(DEFAULT_MODELS),help="Default: the main run's backend, else "+DEFAULT_BACKEND)
+    parser.add_argument('--model',help="Default: the main run's model, else the backend default "
+                                       '(openai models must be listed in knowledge/model_prices.json)')
+    parser.add_argument('--backend-executable',help='Native executable for a CLI backend; never a shell command')
+    parser.add_argument('--accept-cli-cost-estimates',action='store_true',help='Required by CLI backends (Claude Code, OpenCode)')
+
+
 @dataclass(frozen=True)
 class ModelConfig:
     backend:str
@@ -26,6 +61,8 @@ def resolve_model(backend=None,model=None):
     if not model or re.search(r'\s',model):raise ValueError('Model must be a non-empty identifier without whitespace')
     if backend=='opencode' and not re.fullmatch(r'openai/[A-Za-z0-9_.:-]+',model):
         raise ValueError('OpenCode uses the OpenAI API: select a vision/tool-capable openai/<model>')
+    if backend=='openai':
+        openai_prices(model)
     if backend=='claude-code' and model.startswith('openai/'):
         raise ValueError('An openai/<model> requires the opencode backend')
     return ModelConfig(backend,model,API_KEY_ENV[backend])

@@ -11,7 +11,8 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 from facade_dspy.backends.budget import Budget
-from facade_dspy.backends.openai_api import OpenAIResponses
+from facade_dspy.backends.backend_factory import side_tool_backend
+from facade_dspy.backends.model import add_side_backend_arguments
 from facade_dspy.output.publication import published_directory
 from facade_dspy.knowledge.rules import article_key
 from facade_dspy.core.storage import dump, filehash, read, intermediate, objecthash
@@ -210,7 +211,7 @@ def run_page(page, source, out, backend, index):
     image = source / 'images' / f'p{page:04}.png'
     shutil.copyfile(image, read_folder / image.name)
     receipts = []
-    lm = dspy.LM('openai/gpt-6.1-sol', cache=False)
+    lm = dspy.LM('openai/catalogue-backend', cache=False)  # a name only: the adapter calls the backend
     checkpoint = folder / 'observations.json'
     if checkpoint.exists():
         observations = Observations.model_validate(read(checkpoint))
@@ -306,6 +307,7 @@ def main():
     parser.add_argument('--index', type=Path, help='Article index JSON for the same catalogue')
     parser.add_argument('--workers', type=int, choices=range(1, 17), default=1)
     parser.add_argument('--resume', action='store_true')
+    add_side_backend_arguments(parser)
     args = parser.parse_args()
     load_dotenv()
     out = args.out.resolve()
@@ -320,7 +322,8 @@ def main():
         index_path = args.index or intermediate(source, 'article_index')
         index = read(index_path) if args.index or index_path.is_file() else {}
     budget = Budget(out, args.budget_usd, .06)
-    backend = OpenAIResponses(out, budget, 'gpt-6.1-sol', reasoning_effort=args.reasoning_effort)
+    backend = side_tool_backend(args, None if args.catalogue.is_file() else args.catalogue, out, budget,
+                                reasoning_effort=args.reasoning_effort)
     def extract(page):
         return run_page(page, source, out, backend, index)
 

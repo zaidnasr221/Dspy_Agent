@@ -13,7 +13,8 @@ from facade_dspy.evaluation.compare_batch import difference, page_records
 from facade_dspy.refinement.evidence_feedback import EvidenceResponse, VerifyDrawingEvidence, normalize_checks
 from facade_dspy.output.export import export
 from facade_dspy.output.relationship_status import relationship_status
-from facade_dspy.backends.openai_api import OpenAIResponses
+from facade_dspy.backends.backend_factory import side_tool_backend
+from facade_dspy.backends.model import add_side_backend_arguments
 from facade_dspy.pipeline.agent import READING_RULES
 from facade_dspy.core.storage import result_path
 from facade_dspy.output.export import export_with_context
@@ -192,7 +193,7 @@ def refine_region(backend, folder, record, feedback, pages):
                              extraction=adapter.receipt['raw_response']))
         return reward(args, prediction)
 
-    with dspy.context(lm=dspy.LM('openai/gpt-6.1-sol', cache=False, rollout_id=0), adapter=adapter):
+    with dspy.context(lm=dspy.LM('openai/catalogue-backend', cache=False, rollout_id=0), adapter=adapter):
         refined = dspy.Refine(module=RegionExtraction(), N=2, reward_fn=evaluate, threshold=1)
         best = refined(proposal=proposal, evidence_feedback=feedback)
     if not receipts:
@@ -208,6 +209,7 @@ def main():
     parser.add_argument('--pages', type=int, nargs='+', required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--budget-usd', type=float, required=True)
+    add_side_backend_arguments(parser)
     args = parser.parse_args()
     load_dotenv()
     source, baseline = (published_directory(path) for path in (args.run, args.baseline))
@@ -216,7 +218,7 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     budget = Budget(out, args.budget_usd, .1)
-    backend = OpenAIResponses(out, budget, 'gpt-6.1-sol')
+    backend = side_tool_backend(args, args.run, out, budget)
     for name in ('source.json', 'source.pdf', 'reference_index.json'):
         shutil.copy2(source / name, out / name)
     shutil.copytree(source / 'index', out / 'index')
