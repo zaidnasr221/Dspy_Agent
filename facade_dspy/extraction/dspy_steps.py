@@ -12,9 +12,15 @@ A step's answer is accepted only when its reward is 1 (every value printed in th
 vocabulary respected, required clarification present). Accepted answers are marked
 evidence_status 'visual' with the step name in inference_reason; rejected ones change nothing.
 
-    python -m facade_dspy.extraction.dspy_steps <run-or-snapshot> --out <new folder> --budget-usd 1
+Each finished step is saved as it completes; rerunning with the same --out reuses the saved steps and
+only runs the rest. --budget-usd is the cumulative cap for that folder. A budget or credential error
+stops the run at once instead of being retried.
+
+    python -m facade_dspy.extraction.dspy_steps <run-or-snapshot> --out <folder> --budget-usd 1
 """
 import argparse
+import hashlib
+import json
 import re
 import shutil
 from pathlib import Path
@@ -23,15 +29,19 @@ from typing import Literal
 import dspy
 from pydantic import BaseModel, Field
 
+from facade_dspy.backends.budget import BudgetStopped
 from facade_dspy.catalogue import deliverables
 from facade_dspy.knowledge import rules
 from facade_dspy.knowledge.numbers import NUMBER as PRINTED_NUMBER, printed_number
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import dump, read, intermediate
+from facade_dspy.core.tool_protocol import AuthenticationFailure, InsufficientCredits
 
 RELATIONS = ('clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other')
 VIEWS = ('profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table')
 NUMBER = re.compile(r'(?<![\d.,])' + PRINTED_NUMBER)
+# Errors that end the run: BestOfN must not retry or swallow them.
+FATAL = (BudgetStopped, AuthenticationFailure, InsufficientCredits)
 
 
 # --- typed outputs -------------------------------------------------------------------------------
@@ -176,28 +186,40 @@ def relation_reward(args, pred):
 
 class BackendAdapter(dspy.JSONAdapter):
     """Sends the signature's instructions, typed inputs and output schema to the project's budgeted
-    vision backend (one call per attempt), so DSPy modules run on the same receipts and budget."""
+    vision backend (one call per attempt), so DSPy modules run on the same receipts and budget.
+    Each attempt, failed ones included, gets its own numbered folder. A budget or credential error is
+    kept in `fatal` and refuses every later attempt, so run_step can stop the run with it."""
 
     def __init__(self, backend=None, folder=None):
         super().__init__()
-        self.backend, self.folder, self.receipts = backend, folder, []
+        self.backend, self.folder, self.receipts, self.fatal = backend, folder, [], None
 
     def __call__(self, lm, lm_kwargs, signature, demos, inputs):
         name, model = next((field, out) for sig, (field, out) in OUTPUTS.items()
                            if set(sig.output_fields) == set(signature.output_fields) == {field}
                            and sig.instructions == signature.instructions)
-        attempt = self.folder / f"attempt-{len(self.receipts):02}"
-        attempt.mkdir(parents=True, exist_ok=False)
+        if self.fatal is not None:
+            raise self.fatal
+        self.folder.mkdir(parents=True, exist_ok=True)
+        attempt = self.folder / f"attempt-{len(list(self.folder.glob('attempt-*'))):02}"
+        attempt.mkdir(exist_ok=False)
         for image in self.folder.glob('*.png'):
             shutil.copy2(image, attempt / image.name)
         dump(attempt / 'inputs.json', {k: v for k, v in inputs.items()})
-        reply = self.backend.execute('review', signature.instructions, model.model_json_schema(), attempt, lambda: None)
+        try:
+            reply = self.backend.execute('review', signature.instructions, model.model_json_schema(), attempt, lambda: None)
+        except Exception as error:
+            if isinstance(error, FATAL):
+                self.fatal = error
+            self.receipts.append(dict(folder=str(attempt), error=type(error).__name__ + ': ' + str(error)[:200]))
+            raise
         self.receipts.append(dict(folder=str(attempt), raw_response=reply.get('raw_response')))
         return [{name: model.model_validate(reply['output'])}]
 
 
 def run_step(signature, reward, backend, folder, n=2, **inputs):
-    """BestOfN over the backend; returns (output or None, receipts). None unless the reward is 1."""
+    """BestOfN over the backend; returns (output or None, receipts). None unless the reward is 1.
+    A budget or credential error raised by any attempt is raised again here and stops the run."""
     adapter = BackendAdapter(backend, folder)
     field = OUTPUTS[signature][0]
     with dspy.context(lm=dspy.LM('openai/catalogue-backend', cache=False), adapter=adapter):
@@ -205,7 +227,13 @@ def run_step(signature, reward, backend, folder, n=2, **inputs):
         try:
             prediction = module(**inputs)
         except Exception as error:  # every attempt failed to parse or the backend refused
+            if adapter.fatal is not None:
+                raise adapter.fatal
             return None, adapter.receipts + [dict(error=type(error).__name__ + ': ' + str(error)[:200])]
+    if adapter.fatal is not None:
+        raise adapter.fatal
+    if prediction is None:  # BestOfN caught every attempt's error
+        return None, adapter.receipts
     accepted = reward(inputs, prediction) == 1.0
     return (getattr(prediction, field) if accepted else None), adapter.receipts
 
@@ -230,8 +258,37 @@ def _mark(target, step, reason):
     target['inference_reason'] = f'{step}: {reason}'.strip()
 
 
+def _saved_step(signature, folder, inputs):
+    """(output, receipts) of a step finished earlier with the same inputs, else None."""
+    path = folder / 'step.json'
+    if not path.exists():
+        return None
+    record = read(path)
+    if record.get('inputs') != json.loads(json.dumps(inputs, default=str)):
+        return None
+    value = record['output']
+    return (OUTPUTS[signature][1].model_validate(value) if value is not None else None), record['receipts']
+
+
+def _step(signature, reward, backend, folder, **inputs):
+    """run_step, saved as soon as it finishes. A step with at least one answered attempt (accepted or
+    rejected) is stored in step.json and reused on a rerun with the same inputs, so it is not paid twice;
+    a step whose every attempt failed is not stored and is tried again on the next run.
+    Returns (output or None, receipts, resumed)."""
+    saved = _saved_step(signature, folder, inputs)
+    if saved is not None:
+        return saved + (True,)
+    value, receipts = run_step(signature, reward, backend, folder, **inputs)
+    if any('error' not in receipt for receipt in receipts):
+        dump(folder / 'step.json', dict(step=signature.__name__, inputs=inputs,
+                                        output=value.model_dump(mode='json') if value is not None else None,
+                                        receipts=receipts))
+    return value, receipts, False
+
+
 def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, page_spans=None, detail_boxes=None):
-    """Fill gaps in validated detail outputs. images: {page: Path to page PNG}. Returns (outputs, log)."""
+    """Fill gaps in validated detail outputs. images: {page: Path to page PNG}. Returns (outputs, log).
+    Each finished step is saved in its folder under workdir, so a rerun on the same workdir resumes."""
     page_text = page_text or {}
     page_spans = page_spans or {}
     detail_boxes = detail_boxes or {}
@@ -239,40 +296,46 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
 
     def folder_for(name, page):
         folder = workdir / name
-        folder.mkdir(parents=True, exist_ok=False)
-        if page in images:
+        folder.mkdir(parents=True, exist_ok=True)
+        if page in images and not (folder / 'source.png').exists():
             shutil.copy2(images[page], folder / 'source.png')
         return folder
 
+    def run(signature, reward, folder, **inputs):
+        value, receipts, resumed = _step(signature, reward, backend, folder, **inputs)
+        return value, receipts, (dict(resumed=True) if resumed else {})
+
     for output in outputs:
         page, did = output['page'], output['detail_id']
-        tag = re.sub(r'[^A-Za-z0-9]+', '_', did.split(':')[-1])[:24]
+        # Readable local id plus a short hash of the full id, so two details never share a step folder.
+        tag = (re.sub(r'[^A-Za-z0-9]+', '_', did.split(':')[-1])[:24] + '_'
+               + hashlib.sha256(did.encode()).hexdigest()[:8])
         located = dict(source_text=page_spans.get(page, []), bbox=detail_boxes.get(did))
         if output.get('view_type') is None and calls < max_calls:
             calls += 1
-            decision, receipts = run_step(ClassifyDrawing, drawing_reward, backend, folder_for(f'{tag}_drawing', page),
+            decision, receipts, resumed = run(ClassifyDrawing, drawing_reward, folder_for(f'{tag}_drawing', page),
                                           detail=dict(title=output.get('title'), page=page, **located))
-            log.append(dict(step='ClassifyDrawing', detail_id=did, accepted=decision is not None, receipts=receipts))
+            log.append(dict(step='ClassifyDrawing', detail_id=did, accepted=decision is not None, receipts=receipts, **resumed))
             if decision:
                 output['view_type'] = decision.view_type
         for i, article in enumerate(output['article_database']):
             name = article['profile_id'] or article['label']
             if article['article_type'] is None and calls < max_calls:
                 calls += 1
-                decision, receipts = run_step(ClassifyFWR, fwr_reward, backend, folder_for(f'{tag}_fwr_{i}', page),
+                decision, receipts, resumed = run(ClassifyFWR, fwr_reward, folder_for(f'{tag}_fwr_{i}', page),
                                               article=dict(profile_id=article['profile_id'], label=article['label'],
                                                            role=article['profile_role'], other=article['other'], **located))
-                log.append(dict(step='ClassifyFWR', detail_id=did, article=name, accepted=decision is not None, receipts=receipts))
+                log.append(dict(step='ClassifyFWR', detail_id=did, article=name, accepted=decision is not None, receipts=receipts, **resumed))
                 if decision:
                     article['article_type'] = decision.article_type
                     article.setdefault('other', {})['fwr_reason'] = dict(value=decision.reason, evidence=_evidence(page, decision.evidence, located))
             if (article['article_type'] == 'piece' and not article.get('edge_spacing') and not article.get('spacing')
                     and calls < max_calls):
                 calls += 1
-                reading, receipts = run_step(ExtractPieceSpacing, spacing_reward, backend, folder_for(f'{tag}_spacing_{i}', page),
+                reading, receipts, resumed = run(ExtractPieceSpacing, spacing_reward, folder_for(f'{tag}_spacing_{i}', page),
                                              piece=dict(profile_id=article['profile_id'], label=article['label'],
                                                         role=article['profile_role'], page_text=page_text.get(page, ''), **located))
-                log.append(dict(step='ExtractPieceSpacing', detail_id=did, article=name, accepted=reading is not None, receipts=receipts))
+                log.append(dict(step='ExtractPieceSpacing', detail_id=did, article=name, accepted=reading is not None, receipts=receipts, **resumed))
                 if reading:
                     edge = reading.edge_spacing
                     if edge:
@@ -292,11 +355,11 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
             if item['relation'] != 'other' or calls >= max_calls:
                 continue
             calls += 1
-            decision, receipts = run_step(ClassifyRelation, relation_reward, backend, folder_for(f'{tag}_relation_{j}', page),
+            decision, receipts, resumed = run(ClassifyRelation, relation_reward, folder_for(f'{tag}_relation_{j}', page),
                                           claim=dict(participants=item['participants'], clarification=item.get('relation_clarification'),
                                                      evidence=[e.get('text') for e in item['evidence']], **located))
             log.append(dict(step='ClassifyRelation', detail_id=did, assembly_id=item['assembly_id'],
-                            accepted=decision is not None, receipts=receipts))
+                            accepted=decision is not None, receipts=receipts, **resumed))
             if decision and decision.relation != 'other':
                 item['relation'], item['relation_clarification'] = decision.relation, None
                 if decision.relation == 'fixed' and decision.fastener_type and not item.get('fastener_assigned'):
@@ -325,7 +388,7 @@ def main():
     load_dotenv()
     source = published_directory(args.run)
     out = args.out.resolve()
-    out.mkdir(parents=True, exist_ok=False)
+    out.mkdir(parents=True, exist_ok=True)  # an existing --out resumes: finished steps are reused
     outputs = read(intermediate(source, 'detail_outputs'))
     images = {int(p.stem[1:]): p for p in (source / 'images').glob('p*.png')}
     # The page's own transcription (Stage 1 source_text), used to check that quoted evidence is printed.
