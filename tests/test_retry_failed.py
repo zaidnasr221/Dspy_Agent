@@ -284,3 +284,56 @@ def test_openai_error_status_releases_the_reservation(tmp_path, monkeypatch, cod
     with pytest.raises(ProviderRejected):
         backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
     assert Budget(tmp_path, 5, .5).summary()['outstanding_reservations_usd'] == 0
+
+
+# ---------- second review of 7457679 ----------
+
+def test_empty_entries_in_a_path_or_participants_are_removed_not_fatal():
+    page = page_result(7)
+    page['relations'][0].update(passes_through=[''], participants=[dict(node_id='', role='source'),
+                                                                   dict(node_id='a', role='target')])
+    value, notes = prune(page)
+    relation = value['relations'][0]
+    assert relation['passes_through'] == [] and [p['node_id'] for p in relation['participants']] == ['a']
+    assert any('empty part references' in note for note in notes)
+    validate(value, 7)                                  # the region no longer fails
+
+
+class OffPageWithUnknownDetail(OffPage):
+    """Every box off the page, plus a part naming a detail that does not exist (normalize moves it
+    to its review bucket, whose box is the whole page)."""
+    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+        reply = super().execute(task, prompt, schema, folder, heartbeat)
+        if task == 'extraction' and self.bad and reply['output']['extraction']['pdf_page'] == 2:
+            page = reply['output']['extraction']
+            page['nodes'].append(dict(page['nodes'][0], id='lost', detail_id='nowhere'))
+        return reply
+
+
+def test_a_reply_left_with_only_the_review_bucket_fails(tmp_path):
+    first = run(tmp_path, OffPageWithUnknownDetail([]))
+    assert 2 not in first.coverage['complete_proposal_pages']
+    from pathlib import Path
+    errors = [p.read_text(encoding='utf-8') for p in (Path(first.output_directory) / 'work').rglob('error.json')]
+    assert any('--fresh-read' in error for error in errors)     # the message names the flag that really reads again
+
+
+class DrawingNumberOffPage(FakeBackend):
+    """A part off the page whose article field holds a drawing number."""
+    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+        reply = super().execute(task, prompt, schema, folder, heartbeat)
+        if task == 'extraction':
+            page = reply['output']['extraction']
+            page['nodes'].append(dict(page['nodes'][0], id='dwg', article_id='K1234567', bbox=[1.2, .1, 1.4, .2]))
+        return reply
+
+
+def test_prune_runs_before_the_drawing_reference_repair(tmp_path):
+    """With the old order the repair copied the drawing number of a part that prune then dropped."""
+    from pathlib import Path
+    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
+    result = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1,
+                                   backend_factory=lambda *_: DrawingNumberOffPage([]))(pdf_url=pdf.as_uri())
+    proposal = read(next((Path(result.output_directory) / 'proposals').glob('*.json')))
+    assert 'dwg' not in {n['id'] for n in proposal['extraction']['nodes']}
+    assert all('K1234567' not in d['drawing_refs'] for d in proposal['extraction']['details'])

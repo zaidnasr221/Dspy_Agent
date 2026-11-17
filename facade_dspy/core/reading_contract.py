@@ -22,7 +22,8 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 
 # region_extraction 2: prune drops every reference to a repeated ID instead of relinking it.
 # region_extraction 3: a measurement or fixing offset with a non-English unit is dropped, not the region.
-STAGE_VERSIONS = {'document_identity': 1, 'region_extraction': 3, 'selected_source_verification': 1,
+# region_extraction 4: empty entries in a fastener path or participant list are removed, not fatal.
+STAGE_VERSIONS = {'document_identity': 1, 'region_extraction': 4, 'selected_source_verification': 1,
                   'relationship_verification': 1}
 # anthropic 2: larger max_tokens for default thinking, output_config.effort low.
 BACKEND_REQUEST_VERSIONS = {'openai': 1, 'anthropic': 2, 'opencode': 1, 'claude-code': 1}

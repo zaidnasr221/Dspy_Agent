@@ -16,7 +16,7 @@ from facade_dspy.core.queue import WorkQueue
 from facade_dspy.core.reading_contract import contract, write_contract
 from facade_dspy.document.source import acquire, index, make_units, split_unit, drawing_unit, drawing_cut, prepare_images, catalogue_support
 from facade_dspy.contracts.schema import Identity, PageResult, VisualResult, VisualReview, RelationCheck, prune, validate
-from facade_dspy.contracts.normalize import normalize
+from facade_dspy.contracts.normalize import UNASSIGNED_DETAIL, normalize
 from facade_dspy.knowledge import rules
 from facade_dspy.backends.budget import Budget, BudgetStopped
 from facade_dspy.core.tool_protocol import AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure
@@ -398,12 +398,18 @@ class FacadeExtractionAgent(dspy.Module):
         value,repairs=self.profiling.call('normalization',normalize,visual.extraction.model_dump())
         # One bad box or reference drops that item, not the region; this runs before any repair below
         # reads the reply, so a part on an unknown detail is dropped instead of failing the region.
-        content=sum(len(value.get(key) or []) for key in ('details','nodes','tables'))
+        def content(v):
+            # normalize's review bucket and the placeholder parts it creates for unresolved references
+            # are not page content: a reply left with only those has nothing to publish.
+            return ([d for d in v.get('details') or [] if d['id']!=UNASSIGNED_DETAIL]
+                    +[n for n in v.get('nodes') or [] if n.get('kind')!='unresolved_reference']+list(v.get('tables') or []))
+        had=content(value)
         value,dropped=prune(value)
         repairs['notes']+=dropped
-        if content and not (value['details'] or value['nodes'] or value['tables']):
+        if had and not content(value):
             raise ValueError('Every detail, part and table of the reply was dropped ('+'; '.join(dropped[:3])+
-                             '); the region stays failed and can be read again with --retry-pages')
+                             '); the region stays failed: read it again with --retry-pages '+str(unit['pdf_page'])+
+                             ' --fresh-read (without --fresh-read the same saved reply is replayed)')
         # A drawing number can be retained as a drawing reference, never a component identity.
         for node in value['nodes']:
             if node['article_id'] and rules.drawing_reference(node['article_id']):

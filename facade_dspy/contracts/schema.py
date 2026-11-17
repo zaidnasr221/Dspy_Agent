@@ -201,6 +201,16 @@ def prune(result):
                                  f"its detail ID {n.get('detail_id')} is used twice" if n.get('detail_id') in twice_details else
                                  None if n.get('detail_id') in details else 'its detail is not on this region')
     nodes={n['id'] for n in value['nodes']}
+    for relation in value.get('relations') or []:
+        # An empty entry in a fastener path or participant list names no part: remove the entry, as validate()
+        # would otherwise refuse it (empty engages_in / fastener_id are already accepted there).
+        path=relation.get('passes_through') or []
+        parts=relation.get('participants') or []
+        if '' in path or any(not p.get('node_id') for p in parts):
+            if relation.get('passes_through') is not None:relation['passes_through']=[x for x in path if x]
+            if relation.get('participants') is not None:relation['participants']=[p for p in parts if p.get('node_id')]
+            notes.append(f"Removed empty part references from {relation.get('source')} -{relation.get('predicate')}-> "
+                         f"{relation.get('target')}; original reply retained.")
     def relation_problem(r):
         if _bad_box(r):return 'box is not on the page'
         path=[r.get('source'),r.get('target'),*(r.get('passes_through') or []),r.get('engages_in'),r.get('fastener_id'),

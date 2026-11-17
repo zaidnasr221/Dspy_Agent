@@ -3,6 +3,10 @@ import json
 import re
 
 
+# Review bucket normalize() adds for references to a detail that is not on the region; not page content.
+UNASSIGNED_DETAIL='unassigned_references'
+
+
 def normalize(parsed):
     data=json.loads(json.dumps(parsed))
     notes=[]
@@ -67,7 +71,7 @@ def normalize(parsed):
             m['value']=json.dumps(v,ensure_ascii=False)
             notes.append(f'Measurement {m["property"]}: structured value preserved as literal JSON text.')
     dids={d['id'] for d in data['details']}
-    unassigned='unassigned_references'
+    unassigned=UNASSIGNED_DETAIL
     def detail(ref,box):
         if ref in dids:return ref
         matches=[x for x in dids if str(x).casefold()==str(ref).casefold()]
