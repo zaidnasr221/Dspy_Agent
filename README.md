@@ -12,8 +12,9 @@ deliverables per catalogue:
 
 Both are **proposals for a technical reviewer**. The reviewer checks `data/review.json`
 (the same content as plain strings) or `review.html` against the PDF, answers
-`data/questions.json`, and only then are the values accepted. Reviewed corrections go into
-`facade_dspy/knowledge/reviewed_corrections.json` (see *Rules worth knowing*).
+`data/questions.json`, and only then are the values accepted. The accepted `article_db.json` and
+`assembly_db.json` are meant to be loaded into a central database that is still being built;
+until it exists, the reviewed files themselves are the deliverable.
 
 The code is manufacturer-independent: system knowledge (CC / SG / semi-SG families,
 synonyms, fastener families, axes) lives in `facade_dspy/knowledge/*.json`, not in Python.
@@ -69,7 +70,7 @@ the same PDF always lands in the same folder.
 | `--export-zip <path>` | Also write a data-only ZIP of the results. |
 | `--profile` | Save stage timings and a Pyinstrument HTML report. |
 | `--mlflow-db <file>` | Log DSPy and pipeline traces to a local MLflow SQLite database. |
-| `--backend`, `--model`, `--reserve-usd`, `--accept-cli-cost-estimates` | See *Backends*. |
+| `--backend`, `--model`, `--reserve-usd`, `--cli-budget-usd`, `--accept-cli-cost-estimates` | See *Backends*. |
 
 `python -m facade_dspy --help` lists every flag.
 
@@ -79,8 +80,9 @@ and for `dspy_steps`; the whole-page reader needs `--resume`. A run folder is bo
 backend and model.
 
 **Cost.** With the default `gpt-6.1-sol` (reasoning `low`), a full 110-page catalogue cost
-**11.83 USD in 172 calls, about 0.11 USD per page**; a few selected pages cost well under
-1 USD. Set `--budget-usd` to about `0.15 × pages` for a first run. The run stops cleanly
+**11.83 USD in 172 calls, about 0.11 USD per page** (the full ALUPCO catalogue, run
+`test_results/alupco_full_api_classification`, from its `cost_summary.json`); a few selected
+pages cost well under 1 USD. Set `--budget-usd` to about `0.15 × pages` for a first run. The run stops cleanly
 (`budget_stopped`) when the next call would not fit, and a rerun with a higher budget
 continues. `cost_summary.json` shows what was spent.
 
@@ -138,6 +140,12 @@ The CLI backends are experiments with estimated costs:
 - `opencode` needs Node and the `opencode` binary from the npm package `opencode-ai`, version
   `>=1.19,<2` (`npm install -g opencode-ai@1`, or locally under `.local_setup/opencode/`). It
   can take up to 6 steps per read and reserves a flat estimate.
+
+Both CLI backends reserve `--reserve-usd` (default 0.5 USD) from the budget before each call,
+because their cost is only known afterwards; `--cli-budget-usd` (default 0.15 USD, below
+`--reserve-usd`) is the stop threshold passed to Claude Code. The direct-API backends ignore
+`--reserve-usd`: they reserve the exact maximum cost of each call (counted input plus the output
+cap at the table price).
 
 Direct-API prices (input, cached input, cache write, output per million tokens, the input limit
 and any long-prompt tier) are in `facade_dspy/knowledge/model_prices.json`, one entry per model
