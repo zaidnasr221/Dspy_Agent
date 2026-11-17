@@ -5,6 +5,7 @@ from facade_dspy.core.code_refs import code_file
 from urllib.parse import urlsplit,urlunsplit
 from urllib.request import Request,urlopen
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -14,7 +15,19 @@ import pymupdf
 from facade_dspy.core.storage import dump, read, filehash
 
 INDEX_VERSION='native-images-regions-1'
-REFERENCE=re.compile(r'\b(?:geff[fpc]\d+|K\d{7}|[A-Z]{1,4}\d{3,8}|\d{3}[ \u00a0]?\d{3})\b')
+
+
+def index_conventions():
+    """Reference, drawing and page-label patterns of the local index, read from
+    knowledge/catalogue_conventions.json: a manufacturer's convention is data, never code.
+    Returns (reference regex, drawing-reference patterns, page-label regex, sha256 of the file)."""
+    from facade_dspy.knowledge.rules import KNOWLEDGE_DIR
+    raw=(KNOWLEDGE_DIR/'catalogue_conventions.json').read_bytes()
+    conventions=json.loads(raw)
+    drawing=list(conventions['drawing_reference_patterns'])
+    reference=re.compile(r'\b(?:'+'|'.join(drawing+list(conventions['article_reference_patterns']))+r')\b')
+    labels=re.compile('|'.join(f'(?:{p})' for p in conventions['page_label_patterns']))
+    return reference,drawing,labels,hashlib.sha256(raw.replace(b'\r\n',b'\n')).hexdigest()
 
 
 def acquire(pdf_url,out,max_bytes=300_000_000):
@@ -58,6 +71,7 @@ def acquire(pdf_url,out,max_bytes=300_000_000):
 
 def index(run,queue):
     source=read(run/'source.json');pages=[]
+    reference,drawing,page_labels,conventions_sha=index_conventions()
     with pymupdf.open(run/'source.pdf') as pdf:
         for number,page in enumerate(pdf,1):
             print(f'[local_index] page {number}: native text and image',flush=True)
@@ -66,6 +80,9 @@ def index(run,queue):
                 record=read(cache)
                 if record['source_sha256']!=source['source_sha256'] or record['index_version']!=INDEX_VERSION:
                     raise ValueError('Index configuration/source changed; create a new workspace')
+                # Records written before the conventions were data carry no hash; they used the same patterns.
+                if record.get('conventions_sha256',conventions_sha)!=conventions_sha:
+                    raise ValueError('catalogue_conventions.json changed since this index was built; create a new workspace')
                 if not image.exists() or filehash(image)!=record['image_sha256']:raise ValueError('Source image changed or missing')
             else:
                 w,h=page.rect.width,page.rect.height;groups=defaultdict(list)
@@ -77,7 +94,7 @@ def index(run,queue):
                 text=page.get_text();image.parent.mkdir(exist_ok=True)
                 page.get_pixmap(matrix=pymupdf.Matrix(2000/max(w,h),2000/max(w,h)),alpha=False).save(image)
                 footers=[a['text'] for a in lines if a['bbox'][1]>.94]
-                labels=re.findall(r'\bD-\d+\b',' '.join(footers))
+                labels=page_labels.findall(' '.join(footers))
                 tables=[]
                 print(f'[local_index] page {number}: table candidates (native characters: {len(text)})',flush=True)
                 try:
@@ -88,12 +105,12 @@ def index(run,queue):
                     traceback.print_exc()
                     tables=[{'triage_error':type(exc).__name__}]
                 # The body fallback preserves coverage outside any heuristic table boundaries.
-                refs=sorted(set(REFERENCE.findall(text)))
+                refs=sorted(set(reference.findall(text)))
                 regions=[dict(kind='table_candidate',boundary_status='unverified_text_alignment',**t) for t in tables]
-                if any(re.match(r'K\d{7}|geff',r,re.I) for r in refs):regions.append(dict(kind='drawing_candidate',bbox=[.015,.05,.985,.94],boundary_status='coarse_unverified'))
+                if any(re.match(p+r'(?:\b|$)',r,re.I) for r in refs for p in drawing):regions.append(dict(kind='drawing_candidate',bbox=[.015,.05,.985,.94],boundary_status='coarse_unverified'))
                 regions.append(dict(kind='full_page_coverage_fallback',bbox=[0,0,1,1],boundary_status='coverage_only'))
                 record=dict(source_sha256=source['source_sha256'],index_version=INDEX_VERSION,pdf_page=number,
-                    printed_page=labels[-1] if labels else None,native_text=text,native_lines=lines,
+                    printed_page=labels[-1] if labels else None,native_text=text,native_lines=lines,conventions_sha256=conventions_sha,
                     reference_candidates=refs,table_candidates=tables,region_candidates=regions,
                     image_sha256=filehash(image),image=f'images/{image.name}',
                     ocr_status='Not performed by local indexing; visual reading is tracked by region jobs')
