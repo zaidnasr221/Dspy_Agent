@@ -124,7 +124,8 @@ def test_malformed_reply_is_not_an_incomplete_read():
 
 
 @pytest.mark.parametrize('mode,error', [('malformed', MalformedReply), ('bad_schema', MalformedReply),
-                                        ('length', IncompleteRead)])
+                                        ('length', IncompleteRead), ('crash', ToolFailure),
+                                        ('missing_finish', ToolFailure), ('unfinished_tail', ToolFailure)])
 def test_opencode_separates_malformed_from_cut_short(tmp_path, monkeypatch, mode, error):
     from facade_dspy.backends.opencode_tool import OpenCode
     from helpers.backends import fake_cli
@@ -171,3 +172,87 @@ def test_openai_only_the_output_limit_is_cut_short(tmp_path, monkeypatch, respon
     with pytest.raises(error) as raised:
         api.execute('extraction', 'read', {}, folder, lambda: None)
     assert type(raised.value) is error
+
+
+@pytest.mark.parametrize('mode,error', [('no_structured_output', MalformedReply), ('max_tokens', IncompleteRead),
+                                        ('crash', ToolFailure), ('is_error', ToolFailure)])
+def test_claude_code_separates_malformed_cut_short_and_crash(tmp_path, monkeypatch, mode, error):
+    """No structured output is a malformed reply; only a max_tokens stop is cut short by size; a crash
+    or an error result is a plain failure (never split, never re-read with a larger limit)."""
+    from facade_dspy.backends.claude_tool import ClaudeCode
+    from helpers.backends import fake_cli
+    monkeypatch.setenv('ANTHROPIC_API_KEY', 'offline-anthropic-fixture-not-a-real-key')
+    folder = tmp_path / 'inputs'
+    folder.mkdir()
+    for name in ['source.png', 'focus.png']:
+        (folder / name).write_bytes(b'offline image fixture')
+    backend = ClaudeCode(tmp_path, Budget(tmp_path, 1, .5), fake_cli(tmp_path, backend='claude-code', mode=mode),
+                         accept_estimates=True)
+    schema = {'type': 'object', 'properties': {'ok': {'type': 'boolean'}}, 'required': ['ok']}
+    with pytest.raises(error) as raised:
+        backend.execute('extraction', 'Read all images', schema, folder)
+    assert type(raised.value) is error
+
+
+def scanned_pdf(path, pages=2):
+    """Page 1 is one full-page image with two details drawn in it (a scan); page 2 is plain text."""
+    doc = pymupdf.open()
+    picture = pymupdf.open()
+    sheet = picture.new_page()
+    sheet.draw_rect(pymupdf.Rect(100, 80, 500, 330))
+    sheet.draw_rect(pymupdf.Rect(100, 500, 500, 760))
+    png = sheet.get_pixmap(dpi=40).tobytes('png')
+    page = doc.new_page()
+    page.insert_image(page.rect, stream=png)
+    for n in range(1, pages):
+        doc.new_page().insert_text((50, 70), f'Demo manufacturer / Demo system / 2026\nPage {n + 1}')
+    doc.save(path)
+    doc.close()
+    return path
+
+
+def test_scanned_page_is_never_cut(tmp_path):
+    scanned_pdf(tmp_path / 'source.pdf', pages=1)
+    assert drawing_cut(tmp_path, UNIT) is None
+
+
+def test_region_without_content_is_never_cut(tmp_path):
+    doc = pymupdf.open()
+    doc.new_page()
+    doc.save(tmp_path / 'source.pdf')
+    doc.close()
+    assert drawing_cut(tmp_path, UNIT) is None
+
+
+def test_truncated_scanned_drawing_is_not_split(tmp_path):
+    pdf = scanned_pdf(tmp_path / 'fixture.pdf')
+    calls = []
+    agent = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Truncating(calls))
+    result = agent(pdf_url=pdf.as_uri())
+    assert unit_ids(result) == ['p0001:full', 'p0002:full'] and calls.count('truncated') == 1
+
+
+def test_reader_does_not_pay_again_for_a_crash(tmp_path):
+    """whole_page.reader reads again with a larger limit only for a reply cut short by size."""
+    import dspy
+    from pydantic import BaseModel
+    from facade_dspy.whole_page.reader import DrawingAdapter
+
+    class Answer(BaseModel):
+        ok: bool
+
+    class Crashing:
+        def __init__(self):
+            self.tasks = []
+
+        def execute(self, task, prompt, schema, folder, heartbeat):
+            self.tasks.append(task)
+            raise ToolFailure('Claude Code stopped without a complete response (exit 1)')
+
+    backend = Crashing()
+    signature = dspy.Signature({'page': (int, dspy.InputField()), 'answer': (Answer, dspy.OutputField())},
+                               instructions='Read the page.')
+    adapter = DrawingAdapter(backend, tmp_path, [])
+    with pytest.raises(ToolFailure):
+        adapter(None, {}, signature, [], {'page': 1})
+    assert backend.tasks == ['review']

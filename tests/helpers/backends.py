@@ -43,6 +43,7 @@ if MODE in ('billing','rate_limit','billing_partial') or (
  print(json.dumps({'type':'error','error':{'name':'APIError','data':{
   'statusCode':429,'isRetryable':True,'message':message}}}));sys.exit(1)
 if BACKEND=='opencode':print(json.dumps({'type':'step_start','part':{'id':'start','messageID':'m'}}))
+if MODE=='crash':sys.exit(1)   # the CLI dies part-way: no reply, no finish, no result
 for i,item in enumerate(manifest.get('required_reads',manifest['required_image_reads'])):
  p=pathlib.Path(item['file_path']);p.read_bytes()
  if MODE=='missing_read':continue
@@ -71,7 +72,14 @@ if BACKEND=='opencode':
   print(json.dumps({'type':'step_finish','part':part}))
   if MODE=='duplicate_finish':print(json.dumps({'type':'step_finish','part':part}))
   if MODE=='unfinished_tail':print(json.dumps({'type':'step_start','part':{'id':'later-start','messageID':'later'}}))
-else:print(json.dumps({'type':'result','is_error':False,'structured_output':output,'total_cost_usd':.01,'usage':{'input_tokens':20,'output_tokens':5}}))
+else:
+ result={'type':'result','is_error':MODE=='is_error','total_cost_usd':.01,'usage':{'input_tokens':20,'output_tokens':5}}
+ if MODE=='max_tokens':
+  print(json.dumps({'type':'assistant','message':{'stop_reason':'max_tokens','content':[{'type':'text','text':'{"ok":'}]}}))
+  result.update(is_error=True,stop_reason='max_tokens')
+ elif MODE!='no_structured_output':result['structured_output']=output
+ print(json.dumps(result))
+ if result['is_error']:sys.exit(1)
 '''
     script.write_text(code.replace('__BACKEND__',repr(backend)).replace('__MODE__',repr(mode)).replace('__FIXTURE__',repr(str(fixture))),encoding='utf-8')
     return [sys.executable,str(script)]

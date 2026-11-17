@@ -127,8 +127,14 @@ class ClaudeCode:
         if api_error:
             reason=redact(str(result.get('result','Request rejected')))[:600]
             raise ToolFailure('Claude Code API error (HTTP '+str(api_status or 'unknown')+'): '+reason+'; inspect '+str(raw))
+        # Only a reply stopped by the output-token limit is "cut short by its size" (a smaller region may fit);
+        # a crash, a non-zero exit or an error result is a plain failure, never split and never re-read larger.
+        if (result or {}).get('stop_reason')=='max_tokens' or any(
+                isinstance(e.get('message'),dict) and e['message'].get('stop_reason')=='max_tokens' for e in events):
+            raise IncompleteRead('Claude Code reply stopped at max_tokens; raw response retained: '+raw.name)
         if result is None or proc.returncode or result.get('is_error'):
-            raise IncompleteRead('Incomplete Claude Code response retained: '+raw.name)
+            raise ToolFailure(f'Claude Code stopped without a complete response (exit {proc.returncode}); '
+                              'raw response retained: '+raw.name)
         output=result.get('structured_output')
         if not isinstance(output,dict):raise MalformedReply('No structured output; raw response retained')
         if missing:raise ToolFailure('Source file Read receipts missing: '+', '.join(missing)+'; inspect '+str(validation))

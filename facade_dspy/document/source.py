@@ -402,18 +402,23 @@ def drawing_cut(run,unit,min_gap=.01,window=(.25,.75),edge=.05):
     Text, paths and images that cross a band would be cut in two, so only a band that nothing crosses
     is used: details on either side stay whole. Ignored: anything covering 90% of the region (a page
     background or frame) and a line running the full height along the region's left or right edge (a
-    frame side). The band must be at least min_gap of the page high and lie in the middle window."""
+    frame side). The band must be at least min_gap of the page high and lie in the middle window.
+    A band is only trusted when it is found between real content: a region covered by one image (a
+    scanned page, whose details cannot be seen here) or with no content at all is never cut."""
     x0,y0,x1,y1=unit['bbox'];width,height=x1-x0,y1-y0;spans=[]
     with pymupdf.open(run/'source.pdf') as pdf:
         page=pdf[unit['pdf_page']-1];w,h=page.rect.width,page.rect.height
-        for _,rect in page.get_bboxlog():
+        for kind,rect in page.get_bboxlog():
             r=(pymupdf.Rect(rect)*page.rotation_matrix)&page.rect
             if r.is_empty and not (r.width or r.height):continue
             a0,b0,a1,b1=max(r.x0/w,x0),max(r.y0/h,y0),min(r.x1/w,x1),min(r.y1/h,y1)
             if a1<a0 or b1<b0:continue
-            if (a1-a0)*(b1-b0)>=.9*width*height:continue
+            if (a1-a0)*(b1-b0)>=.9*width*height:
+                if 'image' in kind:return None # a scanned region: its details are in the image, not visible here
+                continue
             if b1-b0>=.95*height and (a1<=x0+edge*width or a0>=x1-edge*width):continue
             spans.append((b0,b1))
+    if not spans:return None # no real content found: no band can be shown to fall between details
     gaps=[];cursor=y0
     for b0,b1 in sorted(spans):
         if b0>cursor:gaps.append((cursor,b0))

@@ -241,8 +241,13 @@ class OpenCode:
             raise RateLimitFailure('OpenAI API rate limit reached. Wait for the limit to reset, then rerun with '
                                    'the same PDF and --out. Evidence: '+str(raw))
         if result['errors']:raise ToolFailure('OpenCode error: '+redact(json.dumps(result['errors']))[:700]+'; inspect '+str(raw))
-        if proc.returncode or not result['terminal'] or result['terminal'].get('reason') not in ('stop','end_turn'):
-            raise IncompleteRead('Incomplete OpenCode terminal response retained: '+str(raw))
+        reason=(result['terminal'] or {}).get('reason')
+        if reason=='length': # stopped by the output-token limit: a smaller region may fit
+            raise IncompleteRead('OpenCode reply stopped at the output-token limit; raw response retained: '+str(raw))
+        if proc.returncode or not result['terminal'] or reason not in ('stop','end_turn'):
+            # A crash, a non-zero exit or an unfinished stream is a plain failure, never split.
+            raise ToolFailure(f'OpenCode stopped without a complete response (exit {proc.returncode}, reason {reason!r}); '
+                              'raw response retained: '+str(raw))
         if missing:raise ToolFailure('Source file Read receipts missing: '+', '.join(missing)+'; inspect '+str(validation))
         try:
             text=result['text']
