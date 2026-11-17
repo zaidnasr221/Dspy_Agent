@@ -86,6 +86,7 @@ class ClaudeCode:
         dump(rawdir/f'{attempt}.request.json',payload)
         # Do not put prompts, URLs or credentials into shell text. Each call has a fresh isolated input directory.
         env=os.environ.copy();env.pop('CLAUDECODE',None)
+        env.pop('OPENAI_API_KEY',None)  # Claude Code needs its own key only
         env['CLAUDE_CODE_SKIP_PROMPT_HISTORY']='1';env['DISABLE_NONESSENTIAL_TRAFFIC']='1'
         proc=None;first=True;start=time.monotonic();stdout='';stderr=''
         try:

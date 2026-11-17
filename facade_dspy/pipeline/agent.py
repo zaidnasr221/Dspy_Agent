@@ -407,7 +407,8 @@ class FacadeExtractionAgent(dspy.Module):
             if not 0<=a<=c<=1 or not 0<=b<=d<=1:raise ValueError('Invalid transcription locator')
         return dict(unit=unit,extraction=value,source_text=[s.model_dump() for s in visual.source_text],
             metadata=dict(source_sha256=self.source['source_sha256'],identity=self.identity,review_status='proposed',
-                method={'openai':'OpenAI Responses visual reading','opencode':'OpenCode/OpenAI visual reading',
+                method={'openai':'OpenAI Responses visual reading','anthropic':'Anthropic Messages visual reading',
+                        'opencode':'OpenCode/OpenAI visual reading',
                          'claude-code':'Claude Code visual reading'}[self.model_config.backend],
                 backend=self.model_config.backend,model=self.model,
                 representation_repairs=repairs,tool_receipt=reply,
@@ -567,7 +568,8 @@ class FacadeExtractionAgent(dspy.Module):
         images=[self.run/'images'/f'p{n:04}.png' for n in sorted({1,min(2,self.source['page_count']),self.source['page_count']})]
         self.queue.register(jid,'document_identity','document',[self.run/'source.json',self.run/'model_selection.json',code_file('program.py')]+
             [code_file(name) for name in ['model.py','tool_protocol.py','schema.py',
-             {'openai':'openai_api.py','opencode':'opencode_tool.py','claude-code':'claude_tool.py'}[self.model_config.backend]]]+images,
+             {'openai':'openai_api.py','anthropic':'anthropic_api.py','opencode':'opencode_tool.py',
+              'claude-code':'claude_tool.py'}[self.model_config.backend]]]+images,
                             [f'p{n:04}:index' for n in sorted({1,min(2,self.source['page_count']),self.source['page_count']})])
         state=self._resumable_job_state(jid)
         if state=='completed':return self.queue.committed_json(jid,path)
@@ -639,6 +641,7 @@ class FacadeExtractionAgent(dspy.Module):
             search=self.run/'search_ocr_v1'/f'p{unit["pdf_page"]:04}.json'
             if search.exists():evidence.append(search)
         if self.model_config.backend=='openai':evidence.append(code_file('openai_api.py'))
+        if self.model_config.backend=='anthropic':evidence.append(code_file('anthropic_api.py'))
         if self.trace_fixing_paths:
             evidence.append(code_file('fixing_trace.py'))
         self.queue.register(jid,'region_extraction',unit['unit_id'],evidence+[path,self.run/'index'/f'p{unit["pdf_page"]:04}.json',
@@ -910,8 +913,8 @@ class FacadeExtractionAgent(dspy.Module):
     def _finish(self,status):
         print('[export] generating outputs:',status,flush=True)
         costs=self.budget.summary() if hasattr(self,'budget') else dict(reported_cost_usd=0,model_calls_this_run=0)
-        if self.model_config.backend=='openai' and hasattr(self,'budget'):
+        if self.model_config.backend in ('openai','anthropic') and hasattr(self,'budget'):
             costs.update(input_precount_available=True,
-                         limit='Responses input token count and output cap reserve the standard-rate maximum. Usage receipts settle each call.')
+                         limit='The input token count and the output cap reserve the maximum at the listed prices. Usage receipts settle each call.')
         coverage,snapshot=self.profiling.call('reconciliation_and_exports',publish,self.run,self.queue,self.units,self.identity,status,costs,self.compare)
         return dspy.Prediction(output_directory=str(self.run),snapshot_directory=str(snapshot),coverage=coverage)

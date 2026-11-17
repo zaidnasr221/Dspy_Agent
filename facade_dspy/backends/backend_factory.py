@@ -7,6 +7,9 @@ def make_backend_factory(config,command=None,cli_budget=.15,accept_estimates=Fal
         if config.backend=='openai':
             from facade_dspy.backends.openai_api import OpenAIResponses
             return OpenAIResponses(run,budget,config.model,**({'reasoning_effort':reasoning_effort} if reasoning_effort else {}))
+        if config.backend=='anthropic':
+            from facade_dspy.backends.anthropic_api import AnthropicMessages
+            return AnthropicMessages(run,budget,config.model)
         if config.backend=='claude-code':
             from facade_dspy.backends.claude_tool import ClaudeCode
             return ClaudeCode(run,budget,command,config.model,cli_budget,accept_estimates=accept_estimates)

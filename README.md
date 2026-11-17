@@ -68,18 +68,23 @@ from the same run folder.
 | `--backend` | Default model | Key |
 |---|---|---|
 | `openai` (default) | `gpt-6.1-sol` | `OPENAI_API_KEY` |
-| `claude-code` | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
+| `anthropic` | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
+| `claude-code` (experimental) | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
 | `opencode` (experimental) | `openai/gpt-6.1-sol` | `OPENAI_API_KEY` |
 
-`openai` calls the OpenAI Responses API directly: one call per read, the input tokens are
-counted first, the exact cost is reserved and `max_output_tokens` is set, so `--budget-usd`
-is a real cap. `opencode` is kept only as an experiment: it can take up to 6 steps per read,
+`openai` and `anthropic` call the provider's API directly (OpenAI Responses, Anthropic
+Messages): one call per read with the images, the input tokens are counted first, the exact
+cost is reserved and the output is capped (`max_output_tokens` / `max_tokens`), so
+`--budget-usd` is a real cap; the cost is settled from the reply's usage. `claude-code` runs the
+`claude` CLI as a subprocess and is kept only as an experiment (estimated costs,
+`--accept-cli-cost-estimates`). `opencode` is kept only as an experiment: it can take up to 6 steps per read,
 reserves a flat estimate (needs `--accept-cli-cost-estimates`) and needs Node and the
 `opencode-ai` package. Use it only when you choose it explicitly.
 
-Direct OpenAI prices (input, cached input, output per million tokens, and the input limit) are
-in `facade_dspy/knowledge/model_prices.json`. Any vision model listed there can be used with
-`--model`; an unlisted model is refused, so the budget is never computed with wrong prices.
+Direct-API prices (input, cached input, cache write, output per million tokens, the input limit
+and any long-prompt tier) are in `facade_dspy/knowledge/model_prices.json`, one entry per model
+with its provider. Any vision model listed there can be used with `--model` on its own backend;
+an unlisted model is refused, so the budget is never computed with wrong prices.
 
 Side tools (`extraction.dspy_steps`, `extraction.fixing_trace`, `whole_page.reader`,
 `whole_page.host_check`, `refinement.*`) use the backend and model of the run they read

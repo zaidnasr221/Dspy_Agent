@@ -1,12 +1,46 @@
 {
-  "_doc": "Prices of the direct OpenAI backend in USD per million tokens, one entry per model. The budget reserves and settles with these numbers, and a model that is not listed is refused. Update an entry when OpenAI changes a price; add a line to use another vision model. Prices change cost accounting only, never what is read.",
+  "_doc": "Prices of the direct API backends in USD per million tokens, one entry per model; 'provider' says which backend may use it (openai or anthropic). The budget reserves and settles with these numbers, and a model that is not listed is refused. cached_input = cache reads/hits; cache_write = 5-minute cache writes (Anthropic). long_prompt holds the prices that apply when a prompt is over above_input_tokens. Update an entry when a provider changes a price; add an entry to use another vision model. Prices change cost accounting only, never what is read. Anthropic prices: platform.claude.com/docs/en/about-claude/pricing (checked 2026-11-17).",
   "models": {
     "gpt-6.1-sol": {
+      "provider": "openai",
       "vision": true,
       "input_per_million": 2.0,
       "cached_input_per_million": 0.10,
       "output_per_million": 10.0,
       "max_standard_input_tokens": 272000
+    },
+    "claude-sonnet-5-5": {
+      "provider": "anthropic",
+      "vision": true,
+      "input_per_million": 2.0,
+      "cache_write_per_million": 2.50,
+      "cached_input_per_million": 0.10,
+      "output_per_million": 10.0,
+      "max_standard_input_tokens": 1000000
+    },
+    "claude-opus-5-5": {
+      "provider": "anthropic",
+      "vision": true,
+      "input_per_million": 4.0,
+      "cache_write_per_million": 5.0,
+      "cached_input_per_million": 0.20,
+      "output_per_million": 20.0,
+      "max_standard_input_tokens": 1000000
+    },
+    "claude-haiku-5-5": {
+      "provider": "anthropic",
+      "vision": true,
+      "input_per_million": 0.10,
+      "cache_write_per_million": 0.125,
+      "cached_input_per_million": 0.01,
+      "output_per_million": 0.50,
+      "long_prompt": {
+        "above_input_tokens": 100000,
+        "input_per_million": 0.50,
+        "cache_write_per_million": 0.625,
+        "cached_input_per_million": 0.05,
+        "output_per_million": 2.50
+      }
     }
   }
 }
