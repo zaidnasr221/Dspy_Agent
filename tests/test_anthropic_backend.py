@@ -22,11 +22,12 @@ def test_one_call_with_images_counted_first_and_exact_reservation(tmp_path, monk
     result = api.execute('extraction', 'read the page', {'type': 'object'}, folder, lambda: None)
     assert [endpoint for endpoint, _ in sent] == ['/count_tokens', '']        # count, then one call
     message = sent[1][1]
-    assert message['model'] == 'claude-sonnet-5-5' and message['max_tokens'] == 16000
+    assert message['model'] == 'claude-sonnet-5-5' and message['max_tokens'] == 32000   # room for default thinking
+    assert message['output_config'] == {'effort': 'low'} and 'output_config' not in sent[0][1]
     images = [b for b in message['messages'][0]['content'] if b['type'] == 'image']
     assert len(images) == 2 and images[0]['source']['media_type'] == 'image/png'
     row = read(tmp_path / 'cost_ledger.json')[0]
-    assert row['reserved_usd'] == pytest.approx((1000 * 2.0 + 16000 * 10.0) / 1e6)
+    assert row['reserved_usd'] == pytest.approx((1000 * 2.0 + 32000 * 10.0) / 1e6)
     assert result['output'] == {'ok': True} and result['backend'] == 'anthropic'
     assert result['reported_cost_usd'] == pytest.approx((1000 * 2.0 + 200 * 10.0) / 1e6)
 
@@ -46,7 +47,7 @@ def test_long_prompt_tier_is_reserved_too(tmp_path, monkeypatch):
     sent = []
     api, folder = backend(tmp_path, monkeypatch, sent, model='claude-haiku-5-5', count=120_000)
     api.execute('review', 'check', {}, folder, lambda: None)
-    assert read(tmp_path / 'cost_ledger.json')[0]['reserved_usd'] == pytest.approx((120_000 * .50 + 5000 * 2.50) / 1e6)
+    assert read(tmp_path / 'cost_ledger.json')[0]['reserved_usd'] == pytest.approx((120_000 * .50 + 16000 * 2.50) / 1e6)
 
 
 def test_same_request_replays_the_saved_reply_at_no_cost(tmp_path, monkeypatch):
@@ -121,3 +122,96 @@ def test_claude_code_subprocess_no_longer_gets_the_openai_key():
     from facade_dspy.backends import claude_tool
     source = open(claude_tool.__file__, encoding='utf-8').read()
     assert "env.pop('OPENAI_API_KEY',None)" in source
+
+
+# ---------- review of 3b60620 ----------
+
+@pytest.mark.parametrize('code', [400, 404, 413, 500])
+def test_an_error_status_releases_the_reservation(tmp_path, monkeypatch, code):
+    from facade_dspy.core.tool_protocol import ProviderRejected
+    monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-key')
+    api = AnthropicMessages(tmp_path, Budget(tmp_path, 5, .5), 'claude-sonnet-5-5')
+
+    def urlopen(req, timeout):
+        if req.full_url.endswith('/count_tokens'):
+            return io.BytesIO(json.dumps({'input_tokens': 1000}).encode())
+        raise HTTPError(req.full_url, code, 'error', {}, io.BytesIO(b'{"error": {"type": "invalid_request_error"}}'))
+    monkeypatch.setattr(anthropic_api, 'urlopen', urlopen)
+    folder = tmp_path / 'inputs'
+    folder.mkdir()
+    (folder / 'scope.json').write_text('{}', encoding='utf-8')
+    with pytest.raises(ProviderRejected):
+        api.execute('extraction', 'read', {}, folder, lambda: None)
+    summary = Budget(tmp_path, 5, .5).summary()
+    assert summary['outstanding_reservations_usd'] == 0 and summary['reported_cost_usd'] == 0
+
+
+def test_a_timeout_after_sending_keeps_the_reservation(tmp_path, monkeypatch):
+    from urllib.error import URLError
+    monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-key')
+    api = AnthropicMessages(tmp_path, Budget(tmp_path, 5, .5), 'claude-sonnet-5-5')
+
+    def urlopen(req, timeout):
+        if req.full_url.endswith('/count_tokens'):
+            return io.BytesIO(json.dumps({'input_tokens': 1000}).encode())
+        raise URLError(TimeoutError('timed out'))
+    monkeypatch.setattr(anthropic_api, 'urlopen', urlopen)
+    folder = tmp_path / 'inputs'
+    folder.mkdir()
+    (folder / 'scope.json').write_text('{}', encoding='utf-8')
+    with pytest.raises(URLError):
+        api.execute('extraction', 'read', {}, folder, lambda: None)
+    assert Budget(tmp_path, 5, .5).summary()['outstanding_reservations_usd'] > 0   # it may have been billed
+
+
+def test_a_refusal_has_its_own_error_and_is_not_paid_again(tmp_path, monkeypatch):
+    from facade_dspy.core.tool_protocol import FRESH_READ, ModelRefusal
+    sent = []
+    api, folder = backend(tmp_path, monkeypatch, sent, answer=reply(text='I cannot help with that.', stop='refusal'))
+    with pytest.raises(ModelRefusal):
+        api.execute('extraction', 'read', {}, folder, lambda: None)
+    paid = len(sent)
+    with pytest.raises(ModelRefusal):                      # the retry replays the saved refusal for free
+        api.execute('extraction', 'read', {}, folder, lambda: None)
+    assert len(sent) == paid
+    token = FRESH_READ.set(True)
+    try:
+        with pytest.raises(ModelRefusal):                  # --fresh-read pays for a new attempt
+            api.execute('extraction', 'read', {}, folder, lambda: None)
+    finally:
+        FRESH_READ.reset(token)
+    assert len(sent) > paid
+
+
+def test_fixing_traces_work_with_any_backend():
+    from facade_dspy.pipeline.agent import FacadeExtractionAgent
+    agent = FacadeExtractionAgent(out='unused', budget_usd=1, backend='anthropic', trace_fixing_paths=True)
+    assert agent.trace_fixing_paths
+
+
+def test_claude_code_subprocess_environment_has_no_openai_key(tmp_path, monkeypatch):
+    """Checks the environment the claude subprocess actually receives, not the source text."""
+    import sys
+    from facade_dspy.backends.claude_tool import ClaudeCode
+    monkeypatch.setenv('ANTHROPIC_API_KEY', 'offline-anthropic-fixture-not-a-real-key')
+    monkeypatch.setenv('OPENAI_API_KEY', 'offline-openai-fixture-not-a-real-key')
+    seen = tmp_path / 'env.json'
+    script = tmp_path / 'fake_claude.py'
+    script.write_text(f"""import json,os,pathlib,sys
+if '--version' in sys.argv:print('2.1.318 (fake CLI, no model)');sys.exit(0)
+sys.stdin.read()
+pathlib.Path({str(seen)!r}).write_text(json.dumps(sorted(os.environ)))
+for i,name in enumerate(['source.png','focus.png']):
+ pathlib.Path(name).read_bytes()
+ print(json.dumps({{'type':'assistant','message':{{'content':[{{'type':'tool_use','id':str(i),'name':'Read','input':{{'file_path':name}}}}]}}}}))
+ print(json.dumps({{'type':'user','message':{{'content':[{{'type':'tool_result','tool_use_id':str(i),'is_error':False,'content':'fixture'}}]}}}}))
+print(json.dumps({{'type':'result','is_error':False,'structured_output':{{'ok':True}},'total_cost_usd':0.01,'usage':{{'input_tokens':20,'output_tokens':5}}}}))
+""", encoding='utf-8')
+    folder = tmp_path / 'input'
+    folder.mkdir()
+    (folder / 'source.png').write_bytes(b'fake')
+    (folder / 'focus.png').write_bytes(b'fake')
+    backend = ClaudeCode(tmp_path, Budget(tmp_path, 1, .5), [sys.executable, str(script)], accept_estimates=True)
+    backend.execute('extraction', 'Read the fixture', {'type': 'object'}, folder)
+    names = set(json.loads(seen.read_text()))
+    assert 'OPENAI_API_KEY' not in names and 'ANTHROPIC_API_KEY' in names

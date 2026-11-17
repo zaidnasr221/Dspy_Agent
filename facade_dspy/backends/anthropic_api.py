@@ -16,11 +16,15 @@ from urllib.request import Request, urlopen
 from facade_dspy.backends.model import model_prices, prices_for_prompt
 from facade_dspy.core.storage import dump, filehash, objecthash, read
 from facade_dspy.core.tool_protocol import (AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits, MalformedReply,
+                                            ModelRefusal, ProviderRejected,
                                             RateLimitFailure, ToolFailure, redact)
 
 API = 'https://api.anthropic.com/v1/messages'
 VERSION = '2023-06-01'
-MAX_OUTPUT = {'identity': 1500, 'extraction': 16000, 'relation_check': 8000, 'review': 5000, 'coverage_check': 2000}
+# Claude 5.5 models think by default and thinking counts against max_tokens, so the caps leave room for it;
+# the reservation uses the cap, the cost settles from the reply's usage.
+MAX_OUTPUT = {'identity': 8000, 'extraction': 32000, 'relation_check': 16000, 'review': 16000, 'coverage_check': 8000}
+EFFORT = 'low'  # output_config.effort: keeps thinking short; the reading is guided by the prompt
 
 
 class AnthropicMessages:
@@ -57,7 +61,7 @@ class AnthropicMessages:
                 raise InsufficientCredits('Anthropic credits rejected the request: ' + message) from None
             if error.code in (429, 529):
                 raise RateLimitFailure(f'Anthropic rate limit or overload ({error.code}): ' + message) from None
-            raise ToolFailure(f'Anthropic HTTP {error.code}: {message}') from None
+            raise ProviderRejected(f'Anthropic HTTP {error.code}: {message}') from None
 
     # --- saved replies -------------------------------------------------------------------------
 
@@ -68,6 +72,8 @@ class AnthropicMessages:
         response = read(raw)
         if response.get('stop_reason') == 'max_tokens':
             raise IncompleteRead(f'Anthropic reply stopped at max_tokens ({response.get("usage")})')
+        if response.get('stop_reason') == 'refusal':
+            raise ModelRefusal(f'Anthropic model declined to answer; raw response retained: {raw.name}')
         text = ''.join(block.get('text', '') for block in response.get('content', []) if block.get('type') == 'text')
         output = parse_json(text)
         if output is None:
@@ -86,6 +92,8 @@ class AnthropicMessages:
             raise ToolFailure('Saved Anthropic reply changed; no request sent')
         try:
             return self._reply(raw, 0, True)
+        except ModelRefusal:
+            raise  # the same request would be declined again: replay the refusal, use --fresh-read to pay again
         except (IncompleteRead, ToolFailure):
             return None  # nothing usable to replay: the next request is paid
 
@@ -104,7 +112,8 @@ class AnthropicMessages:
                 content[-1]['text'] += '\n' + path.read_text(encoding='utf-8')
         base = dict(model=self.model, messages=[dict(role='user', content=content)])
         maximum = MAX_OUTPUT[task]
-        request_hash = objecthash(dict(base, max_tokens=maximum))
+        settings = dict(max_tokens=maximum, output_config={'effort': EFFORT})
+        request_hash = objecthash(dict(base, **settings))
         saved = None if FRESH_READ.get() else self.saved_reply(request_hash)
         if saved is not None:
             return saved
@@ -119,13 +128,16 @@ class AnthropicMessages:
         attempt = self.budget.reserve(request_hash, dict(backend='Anthropic Messages', model=self.model,
                                       input_tokens=count, max_output_tokens=maximum), amount=reserve)
         try:
-            response = self.request('', dict(base, max_tokens=maximum))
-        except (AuthenticationFailure, InsufficientCredits, RateLimitFailure):
+            response = self.request('', dict(base, **settings))
+        except (AuthenticationFailure, InsufficientCredits, RateLimitFailure, ProviderRejected):
+            # The provider answered with an error status: nothing was generated, so nothing stays reserved.
             self.budget.release_unused(attempt, 'Anthropic rejected the request before generation')
             raise
         except URLError as error:
-            if isinstance(error.reason, gaierror):
-                self.budget.release_unused(attempt, 'DNS failed before connecting to Anthropic')
+            # Not connected: nothing was sent. A timeout or a reset after sending keeps the reservation,
+            # because the model may have run and been billed.
+            if isinstance(error.reason, (gaierror, ConnectionRefusedError)):
+                self.budget.release_unused(attempt, 'Could not connect to Anthropic; nothing was sent')
             raise
         raw = self.run / 'raw_responses' / (attempt + '.json')
         dump(raw, response)

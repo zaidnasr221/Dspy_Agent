@@ -341,8 +341,6 @@ class FacadeExtractionAgent(dspy.Module):
         if self.fresh_read and not (self.retry_failed or self.retry_pages):
             raise ValueError('--fresh-read applies to retried regions; use it with --retry-failed or --retry-pages')
         self.trace_fixing_paths = trace_fixing_paths
-        if trace_fixing_paths and self.model_config.backend != 'openai':
-            raise ValueError('Tight-crop fixing traces require the direct OpenAI backend')
         self.support_plan={}
         self.backend=None;self.queue=None;self.run=None
         self.profiling=PipelineProfiler(self.out,profile,'index_only' if index_only else 'replay' if replay else 'full',trace=trace)

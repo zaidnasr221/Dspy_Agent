@@ -10,7 +10,7 @@ from urllib.request import Request, urlopen
 
 from facade_dspy.backends.model import openai_prices
 from facade_dspy.core.storage import dump, filehash, objecthash, read
-from facade_dspy.core.tool_protocol import AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure, ToolFailure, redact
+from facade_dspy.core.tool_protocol import AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits, MalformedReply, ProviderRejected, RateLimitFailure, ToolFailure, redact
 
 
 class OpenAIResponses:
@@ -49,7 +49,7 @@ class OpenAIResponses:
                 raise InsufficientCredits('OpenAI quota rejected the request: ' + message) from None
             if error.code == 429:
                 raise RateLimitFailure('OpenAI rate limit: ' + message) from None
-            raise ToolFailure(f'OpenAI HTTP {error.code}: {message}') from None
+            raise ProviderRejected(f'OpenAI HTTP {error.code}: {message}') from None
 
     def execute(self, task, prompt, schema, folder, heartbeat):
         mlflow = sys.modules.get('mlflow')
@@ -141,12 +141,15 @@ class OpenAIResponses:
                                       input_tokens=count, max_output_tokens=maximum), amount=reserve)
         try:
             response = self.request('', dict(base, max_output_tokens=maximum, store=False))
-        except (AuthenticationFailure, InsufficientCredits, RateLimitFailure):
+        except (AuthenticationFailure, InsufficientCredits, RateLimitFailure, ProviderRejected):
+            # The provider answered with an error status: nothing was generated, so nothing stays reserved.
             self.budget.release_unused(attempt, 'OpenAI rejected the request before generation')
             raise
         except URLError as error:
-            if isinstance(error.reason, gaierror):
-                self.budget.release_unused(attempt, 'DNS failed before connecting to OpenAI')
+            # Not connected: nothing was sent. A timeout or a reset after sending keeps the reservation,
+            # because the model may have run and been billed.
+            if isinstance(error.reason, (gaierror, ConnectionRefusedError)):
+                self.budget.release_unused(attempt, 'Could not connect to OpenAI; nothing was sent')
             raise
         raw = self.run / 'raw_responses' / (attempt + '.json')
         dump(raw, response)

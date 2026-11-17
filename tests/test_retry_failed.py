@@ -262,3 +262,25 @@ def test_retry_pages_uses_physical_page_numbers_past_nine(tmp_path):
     calls = []
     result = run(tmp_path, FailPages(calls, []), retry_pages=[11])
     assert reads(calls) == [11] and 11 in result.coverage['complete_proposal_pages']
+
+
+@pytest.mark.parametrize('code', [400, 413, 500])
+def test_openai_error_status_releases_the_reservation(tmp_path, monkeypatch, code):
+    """Same gap as the Anthropic backend (#176): an error status from the provider bills nothing."""
+    import io
+    from urllib.error import HTTPError
+    from facade_dspy.backends import openai_api
+    from facade_dspy.core.tool_protocol import ProviderRejected
+    monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
+    backend = OpenAIResponses(tmp_path, Budget(tmp_path, 5, .5), 'gpt-6.1-sol')
+
+    def urlopen(req, timeout):
+        if req.full_url.endswith('/input_tokens'):
+            return io.BytesIO(b'{"input_tokens": 100}')
+        raise HTTPError(req.full_url, code, 'error', {}, io.BytesIO(b'{"error": {"message": "bad request"}}'))
+    monkeypatch.setattr(openai_api, 'urlopen', urlopen)
+    (tmp_path / 'inputs').mkdir()
+    (tmp_path / 'inputs' / 'scope.json').write_text('{}', encoding='utf-8')
+    with pytest.raises(ProviderRejected):
+        backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+    assert Budget(tmp_path, 5, .5).summary()['outstanding_reservations_usd'] == 0
