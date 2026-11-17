@@ -3,7 +3,9 @@ from dataclasses import asdict,dataclass
 import os
 import re
 
-DEFAULT_BACKEND='opencode'
+# The direct OpenAI backend: one call per read, exact input-token pre-count and output cap.
+# OpenCode and Claude Code stay available only when chosen explicitly.
+DEFAULT_BACKEND='openai'
 DEFAULT_MODELS={'claude-code':'claude-sonnet-5-5','opencode':'openai/gpt-6.1-sol','openai':'gpt-6.1-sol'}
 API_KEY_ENV={'claude-code':'ANTHROPIC_API_KEY','opencode':'OPENAI_API_KEY','openai':'OPENAI_API_KEY'}
 

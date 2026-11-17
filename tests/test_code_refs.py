@@ -112,6 +112,7 @@ def test_extraction_keeps_legacy_code_reference_set(tmp_path):
                 'code:tool_protocol.py', 'code:budget.py', 'code:importer.py', 'code:rules.py',
                 'code:knowledge/system_profiles.json', 'code:knowledge/catalogue_conventions.json',
                 'code:knowledge/classes.json', 'code:knowledge/spacing_notation.json', 'code:knowledge/numbers.py'}
+    expected |= {'code:openai_api.py'}  # the default backend (openai) adds its own transport
     assert specs
     for spec in specs:
         assert {ref for ref in spec['inputs'] if ref.startswith('code:')} == expected

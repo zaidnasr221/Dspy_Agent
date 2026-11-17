@@ -99,8 +99,9 @@ else:print(json.dumps({'type':'result','is_error':False,'structured_output':outp
 
 def test_central_selection_and_environment_precedence(monkeypatch):
     from facade_dspy.backends.model import resolve_model
-    assert resolve_model().backend=='opencode'
-    assert resolve_model().model=='openai/gpt-6.1-sol'
+    assert resolve_model().backend=='openai'
+    assert resolve_model().model=='gpt-6.1-sol'
+    assert resolve_model().api_key_env=='OPENAI_API_KEY'
     monkeypatch.setenv('FACADE_BACKEND','opencode')
     monkeypatch.setenv('FACADE_MODEL','openai/configured-test-model')
     config=resolve_model()
@@ -112,7 +113,7 @@ def test_central_selection_and_environment_precedence(monkeypatch):
     with pytest.raises(ValueError):resolve_model('missing-backend')
 
 
-def test_project_dotenv_selects_opencode_without_constructing_live_backend(tmp_path,monkeypatch):
+def test_project_dotenv_selects_openai_without_constructing_live_backend(tmp_path,monkeypatch):
     import facade_dspy.pipeline.agent as program
     project=tmp_path/'project';(project/'facade_dspy').mkdir(parents=True)
     (project/'.env').write_text('OPENAI_API_KEY=offline-openai-fixture-not-a-real-key\n',encoding='utf-8')
@@ -121,8 +122,8 @@ def test_project_dotenv_selects_opencode_without_constructing_live_backend(tmp_p
     monkeypatch.delenv('OPENAI_API_KEY',raising=False)
     monkeypatch.delenv('PYTHON_DOTENV_DISABLED',raising=False)
     agent=program.FacadeExtractionAgent(index_only=True)
-    assert agent.model_config.backend=='opencode'
-    assert agent.model=='openai/gpt-6.1-sol' and agent.backend is None
+    assert agent.model_config.backend=='openai'
+    assert agent.model=='gpt-6.1-sol' and agent.backend is None
     assert os.environ.get('OPENAI_API_KEY')=='offline-openai-fixture-not-a-real-key'
 
 
@@ -153,7 +154,7 @@ def test_switch_backends_preserves_shared_pipeline_and_outputs(tmp_path,backend,
     command=fake_cli(tmp_path,'opencode' if backend=='opencode' else 'claude')
     if backend=='opencode':
         monkeypatch.setenv('OPENCODE_CONFIG_CONTENT', '{"model":"openai/stale-test-model"}')
-    agent=FacadeExtractionAgent(out=tmp_path/'runs',backend=None if backend=='opencode' else backend,command=command,
+    agent=FacadeExtractionAgent(out=tmp_path/'runs',backend=backend,command=command,
                                 budget_usd=1,accept_cli_estimates=True)
     result=agent(pdf_url=pdf.as_uri());run=Path(result.output_directory)
     assert result.coverage['complete_proposal_pages']==[1]
@@ -216,7 +217,7 @@ def test_opencode_protocol_cache_failures_and_costs(tmp_path,mode):
 
 def test_opencode_auth_failure_during_review_reaches_the_caller(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
-    agent = FacadeExtractionAgent(out=tmp_path / 'runs',
+    agent = FacadeExtractionAgent(out=tmp_path / 'runs', backend='opencode',
         command=fake_cli(tmp_path, mode='error_review'),
         model='openai/offline-test-model', budget_usd=1, accept_cli_estimates=True)
     with pytest.raises(ToolFailure, match='OpenAI authentication failed.*OPENAI_API_KEY') as failure:
@@ -253,7 +254,7 @@ def test_opencode_429_classification_and_reservations(tmp_path,mode,kind,held):
 def test_billing_stops_run_and_next_invocation_resumes(tmp_path,mode,stage):
     from facade_dspy.core.tool_protocol import InsufficientCredits
     pdf=pdf_file(tmp_path/'fixture.pdf',pages=1)
-    options=dict(out=tmp_path/'runs',budget_usd=1,accept_cli_estimates=True)
+    options=dict(out=tmp_path/'runs',backend='opencode',budget_usd=1,accept_cli_estimates=True)
     first=FacadeExtractionAgent(**options,command=fake_cli(tmp_path,mode=mode))
     with pytest.raises(InsufficientCredits):
         first(pdf_url=pdf.as_uri())

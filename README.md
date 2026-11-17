@@ -35,7 +35,7 @@ saved checkpoints without paying again for completed work.
 
 ```powershell
 .\.venv\Scripts\python.exe -m facade_dspy "data/<catalogue>.pdf" `
-    --backend openai --target-pages 51,62 --budget-usd 3 --out runs/<name>
+    --target-pages 51,62 --budget-usd 3 --out runs/<name>
 ```
 
 - `--target-pages` takes physical PDF page numbers or ranges (`10-19,51`), not printed page numbers.
@@ -67,9 +67,15 @@ from the same run folder.
 
 | `--backend` | Default model | Key |
 |---|---|---|
-| `opencode` (default) | `openai/gpt-6.1-sol` | `OPENAI_API_KEY` |
-| `openai` | `gpt-6.1-sol` | `OPENAI_API_KEY` |
+| `openai` (default) | `gpt-6.1-sol` | `OPENAI_API_KEY` |
 | `claude-code` | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
+| `opencode` (experimental) | `openai/gpt-6.1-sol` | `OPENAI_API_KEY` |
+
+`openai` calls the OpenAI Responses API directly: one call per read, the input tokens are
+counted first, the exact cost is reserved and `max_output_tokens` is set, so `--budget-usd`
+is a real cap. `opencode` is kept only as an experiment: it can take up to 6 steps per read,
+reserves a flat estimate (needs `--accept-cli-cost-estimates`) and needs Node and the
+`opencode-ai` package. Use it only when you choose it explicitly.
 
 `--model` overrides the default. `FACADE_BACKEND` / `FACADE_MODEL` can be set in `.env`.
 A run folder is bound to one backend/model; switching needs a new folder.
