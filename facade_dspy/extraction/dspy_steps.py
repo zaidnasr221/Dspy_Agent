@@ -12,8 +12,10 @@ A step's answer is accepted only when its reward is 1 (every value printed in th
 vocabulary respected, required clarification present). Accepted answers are marked
 evidence_status 'visual' with the step name in inference_reason; rejected ones change nothing.
 
-Each finished step is saved as it completes; rerunning with the same --out reuses the saved steps and
-only runs the rest. --budget-usd is the cumulative cap for that folder. A budget or credential error
+Each accepted step is saved as it completes; rerunning with the same --out reuses the saved steps and
+only runs the rest (rejected and failed steps are tried again). A saved step is reused only while its
+step contract is unchanged (prompt, schema, backend, model, STEP_VERSION). --max-calls counts paid
+calls only, so reused steps never use it up. --budget-usd is the cumulative cap for that folder. A budget or credential error
 stops the run at once instead of being retried.
 
     python -m facade_dspy.extraction.dspy_steps <run-or-snapshot> --out <folder> --budget-usd 1
@@ -42,6 +44,8 @@ VIEWS = ('profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_or
 NUMBER = re.compile(r'(?<![\d.,])' + PRINTED_NUMBER)
 # Errors that end the run: BestOfN must not retry or swallow them.
 FATAL = (BudgetStopped, AuthenticationFailure, InsufficientCredits)
+# Bump by hand when a reward or the way an accepted answer is applied changes, so saved steps are read again.
+STEP_VERSION = 1
 
 
 # --- typed outputs -------------------------------------------------------------------------------
@@ -258,52 +262,63 @@ def _mark(target, step, reason):
     target['inference_reason'] = f'{step}: {reason}'.strip()
 
 
-def _saved_step(signature, folder, inputs):
-    """(output, receipts) of a step finished earlier with the same inputs, else None."""
+def step_contract(signature, backend):
+    """What decides a step's answer besides its inputs: the prompt and schema sent, the backend and model,
+    and STEP_VERSION. A saved step is reused only while this is unchanged."""
+    field, model = OUTPUTS[signature]
+    text = json.dumps(dict(instructions=signature.instructions, inputs=sorted(signature.input_fields),
+                           output=field, schema=model.model_json_schema()), sort_keys=True)
+    return dict(step=signature.__name__, prompt_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                backend=type(backend).__name__, model=getattr(backend, 'model', None), version=STEP_VERSION)
+
+
+def _saved_step(signature, folder, inputs, contract):
+    """(output, receipts) of a step accepted earlier with the same inputs and contract, else None."""
     path = folder / 'step.json'
     if not path.exists():
         return None
     record = read(path)
-    if record.get('inputs') != json.loads(json.dumps(inputs, default=str)):
+    if (record.get('inputs') != json.loads(json.dumps(inputs, default=str)) or record.get('contract') != contract
+            or record.get('output') is None):
         return None
-    value = record['output']
-    return (OUTPUTS[signature][1].model_validate(value) if value is not None else None), record['receipts']
+    return OUTPUTS[signature][1].model_validate(record['output']), record['receipts']
 
 
 def _step(signature, reward, backend, folder, **inputs):
-    """run_step, saved as soon as it finishes. A step with at least one answered attempt (accepted or
-    rejected) is stored in step.json and reused on a rerun with the same inputs, so it is not paid twice;
-    a step whose every attempt failed is not stored and is tried again on the next run.
-    Returns (output or None, receipts, resumed)."""
-    saved = _saved_step(signature, folder, inputs)
-    if saved is not None:
-        return saved + (True,)
+    """run_step, saved as soon as it finishes. Only an accepted step is stored in step.json and reused on
+    a rerun with the same inputs and contract, so it is not paid twice; a rejected or failed step is not
+    stored and is tried again on the next run. Returns (output or None, receipts)."""
     value, receipts = run_step(signature, reward, backend, folder, **inputs)
-    if any('error' not in receipt for receipt in receipts):
-        dump(folder / 'step.json', dict(step=signature.__name__, inputs=inputs,
-                                        output=value.model_dump(mode='json') if value is not None else None,
-                                        receipts=receipts))
-    return value, receipts, False
+    if value is not None:
+        dump(folder / 'step.json', dict(step=signature.__name__, contract=step_contract(signature, backend),
+                                        inputs=inputs, output=value.model_dump(mode='json'), receipts=receipts))
+    return value, receipts
 
 
 def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, page_spans=None, detail_boxes=None):
     """Fill gaps in validated detail outputs. images: {page: Path to page PNG}. Returns (outputs, log).
-    Each finished step is saved in its folder under workdir, so a rerun on the same workdir resumes."""
+    Each accepted step is saved in its folder under workdir, so a rerun on the same workdir resumes.
+    max_calls limits paid steps only: a step reused from an earlier run does not count."""
     page_text = page_text or {}
     page_spans = page_spans or {}
     detail_boxes = detail_boxes or {}
     log, calls = [], 0
 
-    def folder_for(name, page):
+    def run(signature, reward, name, page, **inputs):
+        """(output or None, receipts, log extras), or None when the step needs a paid call and
+        max_calls paid calls were already made."""
+        nonlocal calls
         folder = workdir / name
+        saved = _saved_step(signature, folder, inputs, step_contract(signature, backend))
+        if saved is not None:
+            return saved + (dict(resumed=True),)
+        if calls >= max_calls:
+            return None
+        calls += 1
         folder.mkdir(parents=True, exist_ok=True)
         if page in images and not (folder / 'source.png').exists():
             shutil.copy2(images[page], folder / 'source.png')
-        return folder
-
-    def run(signature, reward, folder, **inputs):
-        value, receipts, resumed = _step(signature, reward, backend, folder, **inputs)
-        return value, receipts, (dict(resumed=True) if resumed else {})
+        return _step(signature, reward, backend, folder, **inputs) + ({},)
 
     for output in outputs:
         page, did = output['page'], output['detail_id']
@@ -311,30 +326,31 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
         tag = (re.sub(r'[^A-Za-z0-9]+', '_', did.split(':')[-1])[:24] + '_'
                + hashlib.sha256(did.encode()).hexdigest()[:8])
         located = dict(source_text=page_spans.get(page, []), bbox=detail_boxes.get(did))
-        if output.get('view_type') is None and calls < max_calls:
-            calls += 1
-            decision, receipts, resumed = run(ClassifyDrawing, drawing_reward, folder_for(f'{tag}_drawing', page),
-                                          detail=dict(title=output.get('title'), page=page, **located))
+        step = output.get('view_type') is None and run(ClassifyDrawing, drawing_reward, f'{tag}_drawing', page,
+                                                       detail=dict(title=output.get('title'), page=page, **located))
+        if step:
+            decision, receipts, resumed = step
             log.append(dict(step='ClassifyDrawing', detail_id=did, accepted=decision is not None, receipts=receipts, **resumed))
             if decision:
                 output['view_type'] = decision.view_type
         for i, article in enumerate(output['article_database']):
             name = article['profile_id'] or article['label']
-            if article['article_type'] is None and calls < max_calls:
-                calls += 1
-                decision, receipts, resumed = run(ClassifyFWR, fwr_reward, folder_for(f'{tag}_fwr_{i}', page),
-                                              article=dict(profile_id=article['profile_id'], label=article['label'],
-                                                           role=article['profile_role'], other=article['other'], **located))
+            step = article['article_type'] is None and run(
+                ClassifyFWR, fwr_reward, f'{tag}_fwr_{i}', page,
+                article=dict(profile_id=article['profile_id'], label=article['label'],
+                             role=article['profile_role'], other=article['other'], **located))
+            if step:
+                decision, receipts, resumed = step
                 log.append(dict(step='ClassifyFWR', detail_id=did, article=name, accepted=decision is not None, receipts=receipts, **resumed))
                 if decision:
                     article['article_type'] = decision.article_type
                     article.setdefault('other', {})['fwr_reason'] = dict(value=decision.reason, evidence=_evidence(page, decision.evidence, located))
-            if (article['article_type'] == 'piece' and not article.get('edge_spacing') and not article.get('spacing')
-                    and calls < max_calls):
-                calls += 1
-                reading, receipts, resumed = run(ExtractPieceSpacing, spacing_reward, folder_for(f'{tag}_spacing_{i}', page),
-                                             piece=dict(profile_id=article['profile_id'], label=article['label'],
-                                                        role=article['profile_role'], page_text=page_text.get(page, ''), **located))
+            step = (article['article_type'] == 'piece' and not article.get('edge_spacing') and not article.get('spacing')
+                    and run(ExtractPieceSpacing, spacing_reward, f'{tag}_spacing_{i}', page,
+                            piece=dict(profile_id=article['profile_id'], label=article['label'],
+                                       role=article['profile_role'], page_text=page_text.get(page, ''), **located)))
+            if step:
+                reading, receipts, resumed = step
                 log.append(dict(step='ExtractPieceSpacing', detail_id=did, article=name, accepted=reading is not None, receipts=receipts, **resumed))
                 if reading:
                     edge = reading.edge_spacing
@@ -352,12 +368,13 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
                     article['missing_information'] = [m for m in article['missing_information'] if m not in ('edge_spacing', 'spacing')]
                     _mark(article, 'ExtractPieceSpacing', 'values printed on the page')
         for j, item in enumerate(output['assembly_database']):
-            if item['relation'] != 'other' or calls >= max_calls:
+            step = item['relation'] == 'other' and run(
+                ClassifyRelation, relation_reward, f'{tag}_relation_{j}', page,
+                claim=dict(participants=item['participants'], clarification=item.get('relation_clarification'),
+                           evidence=[e.get('text') for e in item['evidence']], **located))
+            if not step:
                 continue
-            calls += 1
-            decision, receipts, resumed = run(ClassifyRelation, relation_reward, folder_for(f'{tag}_relation_{j}', page),
-                                          claim=dict(participants=item['participants'], clarification=item.get('relation_clarification'),
-                                                     evidence=[e.get('text') for e in item['evidence']], **located))
+            decision, receipts, resumed = step
             log.append(dict(step='ClassifyRelation', detail_id=did, assembly_id=item['assembly_id'],
                             accepted=decision is not None, receipts=receipts, **resumed))
             if decision and decision.relation != 'other':

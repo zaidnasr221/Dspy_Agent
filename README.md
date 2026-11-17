@@ -93,6 +93,10 @@ continues. `cost_summary.json` shows what was spent.
     --out runs/<name>_dspy --budget-usd 1 --max-calls 50
 ```
 
+A rerun on the same `--out` reuses accepted steps (only while the prompt, schema, backend and model are
+unchanged) and tries rejected or failed steps again. `--max-calls` counts paid calls only, so with more
+gaps than `--max-calls` each rerun moves on to the next ones.
+
 Completes missing drawing classification, FWR type, piece spacing and relation type. A value
 is accepted only when the number is printed in a quote located on the page. Each finished step
 is saved as it completes; rerunning with the same `--out` only runs the rest.
