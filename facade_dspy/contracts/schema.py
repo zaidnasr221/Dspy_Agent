@@ -192,8 +192,19 @@ def validate(result,n,drawing_patterns=None):
             for v in value:finite(v)
     finite(obj.model_dump())
     if len({t.id for t in obj.tables})!=len(obj.tables):raise ValueError('Duplicate table IDs within one region')
-    if re.search('[\u0600-\u06ff]',json.dumps(obj.model_dump(),ensure_ascii=False)):
-        raise ValueError('Non-English output')
+    # Printed text (labels, titles, quotes, table cells) may be in any language, e.g. Arabic.
+    # Controlled vocabulary written as free strings stays English so the rules can read it.
+    controlled=[('page_kind',obj.page_kind)]
+    controlled+=[('node kind',n.kind) for n in obj.nodes]
+    controlled+=[('predicate',r.predicate) for r in obj.relations]
+    controlled+=[('participant role',p.role) for r in obj.relations for p in (r.participants or [])]
+    controlled+=[('fixing offset unit',o.unit) for r in obj.relations for o in (r.distance_offsets or [])]
+    controlled+=[('measurement property',m.property) for m in obj.measurements]
+    controlled+=[('unit',m.unit) for m in obj.measurements]
+    controlled+=[('unit',m.edge_reference.offset_unit) for m in obj.measurements if m.edge_reference]
+    for name,value in controlled:
+        if value and re.search('[\u0600-\u06ff]',value):
+            raise ValueError(f'{name} must use the English vocabulary: {value!r}')
     return obj.model_dump()
 
 class SourceText(Record):

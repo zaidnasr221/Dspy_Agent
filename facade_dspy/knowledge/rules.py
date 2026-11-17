@@ -250,12 +250,29 @@ def _profiles():
 
 def ambiguous_class_label(label):
     words = re.compile(r'[^\W_]+')
-    text = ' ' + ' '.join(words.findall(norm(label or ''))) + ' '
+    text = ' ' + ' '.join(words.findall(label_words(label))) + ' '
     for term in knowledge('classes').get('ambiguous_terms', ()):
-        phrase = ' '.join(words.findall(norm(term)))
+        phrase = ' '.join(words.findall(label_words(term)))
         if phrase and f' {phrase} ' in text:
             return True
     return False
+
+
+_ARABIC_MARKS = re.compile('[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]')
+_ARABIC_LETTERS = str.maketrans({'\u0623': '\u0627', '\u0625': '\u0627', '\u0622': '\u0627', '\u0671': '\u0627',
+                                 '\u0649': '\u064a', '\u0629': '\u0647'})
+_ARABIC_ARTICLE = re.compile('(?<![\\w])(?:\u0648|\u0641|\u0628|\u0643)?\u0627\u0644(?=\\w{2,})')
+
+
+def label_words(text):
+    """Comparable form of a printed label: lower case, single spaces; Arabic letters folded
+    (diacritics, hamza/alef forms, final ya/ta marbuta, the definite article) so a synonym
+    matches however the catalogue spells it. Text without Arabic letters is unchanged."""
+    text = re.sub(r'[_\s]+', ' ', norm(text or ''))
+    if not re.search('[\u0600-\u06ff]', text):
+        return text
+    text = _ARABIC_MARKS.sub('', text).translate(_ARABIC_LETTERS)
+    return _ARABIC_ARTICLE.sub('', text)
 
 
 def family(node):
@@ -269,9 +286,9 @@ def family(node):
         return None
     best = None
     for field in ('kind', 'label'):
-        text = ' ' + re.sub(r'[_\s]+', ' ', norm(node.get(field) or '')) + ' '
+        text = ' ' + label_words(node.get(field)) + ' '
         for name, spec in families.items():
-            for synonym in spec['synonyms']:
+            for synonym in map(label_words, spec['synonyms']):
                 if f' {synonym} ' in text and (best is None or len(synonym) > best[1]):
                     best = (name, len(synonym))
     return best[0] if best else None
