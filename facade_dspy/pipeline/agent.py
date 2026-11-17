@@ -572,13 +572,18 @@ class FacadeExtractionAgent(dspy.Module):
         self.queue.run(jid,inspect);return read(path)
 
     def _resumable_job_state(self,jid):
+        """Retry a failed job whose last attempt was stopped from outside (Ctrl-C, killed process,
+        budget, credits, rate limit, rejected key); other failures need an explicit decision."""
         state=self.queue.db.execute('SELECT status FROM jobs WHERE id=?',(jid,)).fetchone()[0]
         if state=='failed':
             last=self.queue.db.execute('SELECT error,status FROM attempts WHERE job_id=? ORDER BY ordinal DESC LIMIT 1',(jid,)).fetchone()
+            if last and last['status']=='interrupted':
+                self.queue.retry(jid)
+                return 'pending'
             error=json.loads(last['error'] or '{}') if last and last['status']=='failed' else {}
             kind=error.get('type')
             message=error.get('message','')
-            if kind in ('BudgetStopped','InsufficientCredits','RateLimitFailure') or (
+            if kind in ('BudgetStopped','InsufficientCredits','RateLimitFailure','KeyboardInterrupt','AuthenticationFailure') or (
                 kind=='ToolFailure' and message.startswith('OpenCode error: ') and BILLING.search(message)
             ):
                 self.queue.retry(jid)

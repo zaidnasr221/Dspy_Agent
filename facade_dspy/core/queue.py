@@ -202,7 +202,7 @@ class WorkQueue:
             expired = self.db.execute("SELECT id,active_attempt FROM jobs WHERE status='running' AND lease_until<?", (time.time(),)).fetchall()
             for job in expired:
                 self.db.execute("UPDATE attempts SET status='interrupted',finished_at=?,error=? WHERE id=?",
-                                (stamp(), 'Worker lease expired; explicit retry required', job['active_attempt']))
+                                (stamp(), 'Worker lease expired (process stopped); retried on the next run', job['active_attempt']))
                 self.db.execute("UPDATE jobs SET status='failed',lease_until=NULL,active_attempt=NULL,updated_at=? WHERE id=?",
                                 (stamp(), job['id']))
                 self.event(job['id'], 'interrupted', attempt=job['active_attempt'])
@@ -240,7 +240,7 @@ class WorkQueue:
                 self.db.execute('UPDATE jobs SET status=?,active_attempt=NULL,lease_until=NULL,updated_at=? WHERE id=?',
                                 (status, stamp(), job_id))
                 self.event(job_id, status, {'checkpoint': self.ref(checkpoint)}, attempt)
-        except Exception as exc:
+        except BaseException as exc:  # KeyboardInterrupt too: never leave the job 'running'
             err = {'type': type(exc).__name__, 'message': str(exc), 'traceback': traceback.format_exc()}
             dump(folder / 'error.json', err)
             with self.transaction():
