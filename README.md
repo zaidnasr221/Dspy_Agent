@@ -178,6 +178,7 @@ Environment variables (in `.env` or the shell):
   publication.json            which snapshot is the current published result
   snapshots/                  each published result, kept unchanged
   model_selection.json        backend and model the folder is bound to
+  contracts/                  reading contract of each stage (what its checkpoints depend on)
   source.pdf, images/, proposals/, reviews/, raw_responses/ ...   inputs, readings and receipts
 ```
 
@@ -208,11 +209,16 @@ fails if they drift.
   (roles, relation types, page kinds) are always the English vocabulary.
 - Reviewed corrections live in `facade_dspy/knowledge/reviewed_corrections.json` and apply
   only to the document with the matching hash.
-- Changing the prompts, `facade_dspy/pipeline/agent.py`, `facade_dspy/knowledge/rules.py`,
-  `facade_dspy/contracts/schema.py`, `facade_dspy/contracts/normalize.py`,
-  `facade_dspy/core/queue.py`, a backend or the knowledge files changes checkpoint hashes. Add
-  the compatibility entry in `facade_dspy/core/checkpoint_compat.py` (and the file in
-  `tests/test_code_refs.py`), or old runs will refuse to resume without re-reading.
+- Checkpoints depend on each stage's **reading contract** (`<run-id>/contracts/<stage>.json`): the
+  prompt text and JSON schema sent to the model, the backend and model in use, the knowledge files
+  and a stage version. Editing code (comments, refactors, an unused backend) never blocks a resume.
+  A changed prompt, schema, model or knowledge file refuses the resume and names what changed; use
+  a new `--out` to read again. When code changes **what a stage produces** without changing its
+  prompt or schema (parsing, pruning, validation, normalisation, verdict rules), bump that stage in
+  `STAGE_VERSIONS`, or a backend's request in `BACKEND_REQUEST_VERSIONS`, in
+  `facade_dspy/core/reading_contract.py`.
+- Runs written before reading contracts migrate on their first resume when their recorded source
+  files still match (`facade_dspy/core/checkpoint_compat.py` is frozen and gets no new entries).
 
 ## Tests
 

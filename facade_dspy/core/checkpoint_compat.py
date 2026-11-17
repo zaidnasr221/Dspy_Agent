@@ -1,5 +1,9 @@
-"""Known source revisions whose committed evidence can be reused unchanged.
+"""Known source revisions whose committed evidence can be reused unchanged (FROZEN).
 
+Checkpoints written since reading contracts (core/reading_contract.py) depend on the stage contract, not
+on source-file bytes, so this table gets no new entries. It only lets runs written before that migrate:
+on their first resume, a checkpoint whose recorded source files are equivalent to the current ones (same
+bytes, other line endings, or listed here) is moved to its stage contract (queue.legacy_matches).
 Earlier and accepted-current hashes retain their original compatibility direction.
 The literal includes every historical entry, including mixed-line-ending variants.
 """

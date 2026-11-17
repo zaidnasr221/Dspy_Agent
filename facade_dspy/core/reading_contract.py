@@ -1,0 +1,67 @@
+"""Reading contracts: what decides the result of a paid reading, recorded per stage in the run.
+
+A checkpoint depends on its stage's contract file (run/contracts/<stage>.json), not on the bytes of source
+files. The contract holds the hash of the prompt text and of the JSON schema sent to the model, the backend,
+model and request version actually in use, the hashes of the knowledge files the reading depends on, and the
+stage's output version. A comment, a refactor or a change in an unused backend leaves it unchanged, so the
+run resumes; a changed prompt, schema, model, knowledge file or version changes it, and the run is refused
+with the list of what changed (a fresh --out reads again).
+
+Bump a value below by hand when code changes what a stage produces without changing its prompt or schema:
+- STAGE_VERSIONS: how a reply is turned into the stored result (parsing, pruning, validation,
+  normalisation, verdict rules) for that stage;
+- BACKEND_REQUEST_VERSIONS: what that backend sends to the model (images, limits, parameters).
+"""
+import hashlib
+import json
+
+from facade_dspy.core.code_refs import PACKAGE_ROOT
+from facade_dspy.core.storage import dump, read
+
+KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
+
+STAGE_VERSIONS = {'document_identity': 1, 'region_extraction': 1, 'selected_source_verification': 1,
+                  'relationship_verification': 1}
+BACKEND_REQUEST_VERSIONS = {'openai': 1, 'anthropic': 1, 'opencode': 1, 'claude-code': 1}
+# Knowledge files that shape a reading or the checks applied to it (the same set the source-hash
+# checkpoints used); model prices and reviewed corrections do not change a reading.
+KNOWLEDGE_INPUTS = ('system_profiles.json', 'classes.json', 'spacing_notation.json', 'catalogue_conventions.json',
+                    'numbers.py')
+
+
+def text_hash(value):
+    """sha256 of text with normalised line endings, so a checkout's line endings never matter."""
+    if not isinstance(value, str):
+        value = json.dumps(value, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(value.replace('\r\n', '\n').encode('utf-8')).hexdigest()
+
+
+def knowledge_hashes(names=KNOWLEDGE_INPUTS):
+    return {name: text_hash((KNOWLEDGE_DIR / name).read_bytes().decode('utf-8')) for name in names}
+
+
+def contract(stage, prompt, schema, model_selection, **settings):
+    backend = model_selection['backend']
+    return dict(stage=stage, stage_version=STAGE_VERSIONS[stage], prompt_sha256=text_hash(prompt),
+                schema_sha256=text_hash(schema), backend=backend, model=model_selection['model'],
+                backend_request_version=BACKEND_REQUEST_VERSIONS[backend], knowledge=knowledge_hashes(),
+                **({'settings': settings} if settings else {}))
+
+
+def write_contract(run, value):
+    """Store a stage contract once per run. A different contract for an existing run is refused with the
+    fields that changed, because its saved readings were made under the old one."""
+    path = run / 'contracts' / f"{value['stage']}.json"
+    if path.exists():
+        saved = read(path)
+        if saved != value:
+            changed = sorted(key for key in saved.keys() | value.keys() if saved.get(key) != value.get(key))
+            if 'knowledge' in changed:
+                changed.remove('knowledge')
+                changed += [f'knowledge/{name}' for name in sorted(saved.get('knowledge', {}).keys() | value['knowledge'].keys())
+                            if saved.get('knowledge', {}).get(name) != value['knowledge'].get(name)]
+            raise ValueError(f"Reading contract changed for {value['stage']} ({', '.join(changed)}); its saved readings were "
+                             'made under the old contract. Preserve this run and use a new --out to read again.')
+        return path
+    dump(path, value)
+    return path

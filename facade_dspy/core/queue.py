@@ -21,6 +21,39 @@ ADDED_EXTRACTION_INPUTS=frozenset({'code:dspy_steps.py','code:rules.py','code:kn
                                    'code:knowledge/classes.json','code:knowledge/catalogue_conventions.json'})
 
 
+def legacy_spec(spec):
+    """A spec written while checkpoints depended on the bytes of source files (before reading contracts)."""
+    return 'worker_code_sha256' in spec or any(ref.startswith('code:') for ref in spec['inputs'])
+
+
+def legacy_matches(old,new):
+    """A legacy checkpoint stays valid under a contract spec when every source file it recorded is
+    equivalent to the current file (same bytes, other line endings, or the frozen CHECKPOINT_UPGRADES
+    table), its run evidence is unchanged and only the stage contract is new. It is then migrated once."""
+    fields=old.keys()-{'inputs','worker_code_sha256'}
+    if fields!=new.keys()-{'inputs'} or any(old[k]!=new[k] for k in fields):
+        return False
+    if 'worker_code_sha256' in old and not compatible_code('code:queue.py',old['worker_code_sha256'],digest(code_file('queue.py'))):
+        return False
+    for ref,sha in old['inputs'].items():
+        if ref in RETIRED_INPUTS:
+            continue
+        if ref.startswith('code:'):
+            try:
+                path=code_path(ref)
+            except ValueError:
+                return False
+            if not path.is_file() or not compatible_code(ref,sha,digest(path)):
+                return False
+        elif new['inputs'].get(ref)!=sha:
+            return False
+    return all(ref.startswith('run:contracts/') for ref in new['inputs'].keys()-old['inputs'].keys())
+
+
+def spec_hash(spec):
+    return hashlib.sha256(json.dumps(spec,sort_keys=True).encode()).hexdigest()
+
+
 def compatible_spec(old,new):
     old_refs=old['inputs'].keys()-RETIRED_INPUTS
     new_refs=new['inputs'].keys()
@@ -29,7 +62,7 @@ def compatible_spec(old,new):
         return False
     if any(not compatible_code(ref,sha,new['inputs'][ref]) for ref,sha in old['inputs'].items() if ref not in RETIRED_INPUTS):
         return False
-    if not compatible_code('code:queue.py',old['worker_code_sha256'],new['worker_code_sha256']):
+    if 'worker_code_sha256' in old and not compatible_code('code:queue.py',old['worker_code_sha256'],new.get('worker_code_sha256')):
         return False
     fields=old.keys()-{'inputs','worker_code_sha256'}
     return fields==new.keys()-{'inputs','worker_code_sha256'} and all(old[k]==new[k] for k in fields)
@@ -107,8 +140,8 @@ class WorkQueue:
                         (job, attempt, stamp(), event, json.dumps(data or {})))
 
     def register(self, job_id, stage, subject, inputs, dependencies=(), params=None):
+        # No source-file hash here: a stage's reading contract (run/contracts) carries what decides its result.
         spec = {'version': QUEUE_VERSION, 'worker_version': WORKER_VERSION,
-                'worker_code_sha256': digest(code_file('queue.py')),
                 'stage': stage, 'subject': subject,
                 'inputs': {self.ref(p): digest(p) for p in inputs},
                 'dependencies': sorted(dependencies), 'params': params or {}}
@@ -119,6 +152,11 @@ class WorkQueue:
             if old and old['status'] == 'running':
                 raise RuntimeError(f'Cannot change running job {job_id}')
             if old and old['spec_hash'] == hashed:
+                return
+            if old and legacy_spec(json.loads(old['spec'])) and legacy_matches(json.loads(old['spec']),spec):
+                # Migrate once: the committed receipt keeps its legacy spec, the event links the two.
+                self.db.execute('UPDATE jobs SET spec=?,spec_hash=?,updated_at=? WHERE id=?',(encoded,hashed,stamp(),job_id))
+                self.event(job_id,'contract_migration',{'legacy_spec_sha256':old['spec_hash'],'spec_sha256':hashed})
                 return
             if old and compatible_spec(json.loads(old['spec']),spec):
                 if old['status'] not in ('completed','needs_review'):
@@ -257,6 +295,14 @@ class WorkQueue:
         finally:
             self.active = previous
 
+    def receipt_matches(self, job_id, receipt_spec, spec):
+        """The receipt was committed under this spec, or under the legacy spec it was migrated from."""
+        if receipt_spec == spec:
+            return True
+        link = {'legacy_spec_sha256': spec_hash(receipt_spec), 'spec_sha256': spec_hash(spec)}
+        return any(json.loads(row['data']) == link for row in self.db.execute(
+            "SELECT data FROM events WHERE job_id=? AND event='contract_migration'", (job_id,)))
+
     def committed_json(self, job_id, path):
         """Read the exact artifact covered by the latest successful commit."""
         row = self.db.execute("""
@@ -269,7 +315,7 @@ class WorkQueue:
             return None
         receipt = json.loads(self.path(row['checkpoint']).read_text(encoding='utf-8'))
         if (receipt['job_id'] != job_id or receipt['attempt_id'] != row['attempt_id']
-                or receipt['spec'] != json.loads(row['spec'])):
+                or not self.receipt_matches(job_id, receipt['spec'], json.loads(row['spec']))):
             raise ValueError(f'Checkpoint identity changed for {job_id}')
         expected = receipt['outputs'].get(self.ref(path))
         if expected is None:
@@ -283,7 +329,8 @@ class WorkQueue:
         changed = []
         for job in self.db.execute("SELECT * FROM jobs WHERE status IN ('completed','needs_review')").fetchall():
             spec = json.loads(job['spec'])
-            bad = (not compatible_code('code:queue.py',spec['worker_code_sha256'],digest(code_file('queue.py')))
+            bad = (('worker_code_sha256' in spec
+                    and not compatible_code('code:queue.py',spec['worker_code_sha256'],digest(code_file('queue.py'))))
                    or any(not self.path(p).exists() or not compatible_code(p,sha,digest(self.path(p)))
                           for p,sha in spec['inputs'].items() if p not in RETIRED_INPUTS))
             row = self.db.execute('SELECT id,checkpoint FROM attempts WHERE job_id=? ORDER BY ordinal DESC LIMIT 1', (job['id'],)).fetchone()
@@ -292,7 +339,7 @@ class WorkQueue:
             else:
                 receipt = json.loads(self.path(row['checkpoint']).read_text(encoding='utf-8'))
                 bad |= (receipt.get('job_id')!=job['id'] or receipt.get('attempt_id')!=row['id']
-                        or receipt.get('spec')!=spec)
+                        or not self.receipt_matches(job['id'],receipt.get('spec'),spec))
                 bad |= any(not self.path(p).exists() or digest(self.path(p)) != sha for p, sha in receipt['outputs'].items())
                 for dep,expected in receipt.get('dependency_checkpoint_hashes',{}).items():
                     dependency=self.db.execute(

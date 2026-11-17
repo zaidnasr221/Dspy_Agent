@@ -56,36 +56,18 @@ def test_package_paths_are_centralized():
 
 
 
-def test_compat_table_preserves_all_hashes():
+def test_compat_table_is_frozen():
+    """Checkpoints now depend on reading contracts, not source bytes (core/reading_contract.py), so the
+    source-hash table only lets runs written before that migrate once. It never gets new entries: it must
+    stay exactly the recorded history (the frozen fixture plus its two relocation layers)."""
     import json
     from facade_dspy.core import checkpoint_compat
     frozen = json.loads((Path(__file__).parent / 'fixtures' / 'checkpoint_compat_frozen.json').read_text(encoding='utf-8'))
     expected = {ref: tuple(tuple(hashes) for hashes in pair) for ref, pair in frozen.items()}
-    from hashlib import sha256
     fixtures = Path(__file__).parent / 'fixtures'
-    layers = [
-        json.loads((fixtures / name).read_text(encoding='utf-8'))
-        for name in ('checkpoint_relocation_hashes.json', 'checkpoint_flat_layout_hashes.json')
-    ]
-    newest = {ref: index for index, layer in enumerate(layers) for ref in layer}
-    changed_extraction_inputs = {'code:program.py', 'code:rules.py', 'code:schema.py', 'code:dspy_steps.py',
-                                 'code:knowledge/field_aliases.json', 'code:queue.py',
-                                 'code:fixing_trace.py', 'code:claude_tool.py', 'code:opencode_tool.py'}
-    for index, layer in enumerate(layers):
-        for ref, hashes in layer.items():
+    for name in ('checkpoint_relocation_hashes.json', 'checkpoint_flat_layout_hashes.json'):
+        for ref, hashes in json.loads((fixtures / name).read_text(encoding='utf-8')).items():
             old, accepted = expected[ref]
-            if newest[ref] == index:
-                raw = code_refs.code_path(ref).read_bytes()
-                lf = raw.replace(b'\r\n', b'\n')
-                actual = {sha256(value).hexdigest() for value in (raw, lf, lf.replace(b'\n', b'\r\n'))}
-                if ref in changed_extraction_inputs:
-                    assert actual.isdisjoint(old + accepted + tuple(hashes))
-                else:
-                    # Check both line endings because core.autocrlf can change the checkout.
-                    assert actual - set(old + accepted) <= set(hashes)
-                    assert sha256(lf).hexdigest() in set(old + accepted + tuple(hashes))
-                    if index == len(layers) - 1:
-                        assert actual - set(old + accepted) == set(hashes)
             expected[ref] = (old, accepted + tuple(hashes))
     assert checkpoint_compat.CHECKPOINT_UPGRADES == expected
     tree = ast.parse(Path(checkpoint_compat.__file__).read_text(encoding='utf-8'))
@@ -98,7 +80,7 @@ def test_compat_table_preserves_all_hashes():
 
 
 
-def test_extraction_keeps_legacy_code_reference_set(tmp_path):
+def test_new_checkpoints_depend_on_no_source_file(tmp_path):
     import json
     from facade_dspy.pipeline.agent import FacadeExtractionAgent
     from facade_dspy.core.storage import read
@@ -107,13 +89,8 @@ def test_extraction_keeps_legacy_code_reference_set(tmp_path):
     result = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1,
                                   backend_factory=lambda *_: FakeBackend([]))(pdf_url=pdf.as_uri())
     jobs = read(Path(result.output_directory) / 'work' / 'queue.json')['jobs']
-    specs = [json.loads(job['spec']) for job in jobs if job['stage'] == 'region_extraction']
-    expected = {'code:program.py', 'code:dspy_steps.py', 'code:schema.py', 'code:normalize.py',
-                'code:source.py', 'code:claude_tool.py', 'code:opencode_tool.py', 'code:model.py',
-                'code:tool_protocol.py', 'code:budget.py', 'code:importer.py', 'code:rules.py',
-                'code:knowledge/system_profiles.json', 'code:knowledge/catalogue_conventions.json',
-                'code:knowledge/classes.json', 'code:knowledge/spacing_notation.json', 'code:knowledge/numbers.py'}
-    expected |= {'code:openai_api.py'}  # the default backend (openai) adds its own transport
-    assert specs
+    specs = [json.loads(job['spec']) for job in jobs]
+    assert {spec['stage'] for spec in specs} >= {'local_index', 'document_identity', 'region_extraction'}
     for spec in specs:
-        assert {ref for ref in spec['inputs'] if ref.startswith('code:')} == expected
+        assert not any(ref.startswith('code:') for ref in spec['inputs']), spec['stage']
+        assert 'worker_code_sha256' not in spec

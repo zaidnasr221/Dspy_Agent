@@ -5,7 +5,7 @@ from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
 import pytest
 from facade_dspy.core.storage import dump
-from helpers.checkpoints import rewrite_region_specs
+from helpers.checkpoints import legacy_run
 from helpers.pipeline import FakeBackend, pdf_file
 
 
@@ -30,7 +30,7 @@ def test_real_code_accepts_equivalent_line_endings_both_ways(ref):
     assert not checkpoint_compat.compatible_code(ref,'0'*64,crlf)
 
 
-def test_typed_adapter_is_checkpoint_input_and_resume_makes_no_calls(tmp_path):
+def test_extraction_checkpoints_depend_on_the_reading_contract_and_resume_makes_no_calls(tmp_path):
     calls=[];pdf=pdf_file(tmp_path/'fixture.pdf',pages=2)
     def run():
         return FacadeExtractionAgent(out=tmp_path/'run',budget_usd=1,backend_factory=lambda *_:FakeBackend(calls))(pdf_url=pdf.as_uri())
@@ -38,7 +38,7 @@ def test_typed_adapter_is_checkpoint_input_and_resume_makes_no_calls(tmp_path):
     queue=read(Path(first.output_directory)/'work/queue.json')
     import json
     specs=[json.loads(j['spec']) for j in queue['jobs'] if j['stage']=='region_extraction']
-    assert all('code:dspy_steps.py' in spec['inputs'] for spec in specs)
+    assert specs and all('run:contracts/region_extraction.json' in spec['inputs'] for spec in specs)
     run();assert calls==before
 
 def test_mock_requires_explicit_source_and_pages(tmp_path):
@@ -69,7 +69,7 @@ def _first_run(tmp_path):
 @pytest.mark.parametrize('change',[_without_typed_adapter,_profile_era],ids=['before-typed-adapter','profile-era'])
 def test_historical_checkpoints_resume_without_calls(tmp_path,change):
     run_path,run,calls=_first_run(tmp_path)
-    rewrite_region_specs(run_path/'work',lambda spec:change(run_path,spec),audit=True)
+    legacy_run(run_path/'work',lambda spec:change(run_path,spec) if spec['stage']=='region_extraction' else None,audit=True)
     before=list(calls);resumed=run()
     assert calls==before
     assert resumed.coverage['complete_proposal_pages']==[1,2]
@@ -82,8 +82,9 @@ def test_old_code_hash_is_reused_only_when_listed_in_checkpoint_upgrades(tmp_pat
     run_path,run,calls=_first_run(tmp_path)
     old,current='a'*64,{}
     def change(spec):
-        current['sha']=spec['inputs']['code:rules.py'];spec['inputs']['code:rules.py']=old
-    rewrite_region_specs(run_path/'work',change)
+        if 'code:rules.py' in spec['inputs']:
+            current['sha']=spec['inputs']['code:rules.py'];spec['inputs']['code:rules.py']=old
+    legacy_run(run_path/'work',change)
     if listed:
         monkeypatch.setitem(checkpoint_compat.CHECKPOINT_UPGRADES,'code:rules.py',((old,),(current['sha'],)))
     before=list(calls)
