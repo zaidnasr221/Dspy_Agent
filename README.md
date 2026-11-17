@@ -3,12 +3,17 @@
 Reads curtain-wall catalogue PDFs (drawings, tables and callouts) and produces two
 deliverables per catalogue:
 
-- **ARTICLE DB**: one record per `profile_id` with `profile_role`, `article_type`
-  (bar / piece / parameter), `depth`, `edge_spacing`, `spacing`, `quantity`, `material`,
-  `finish`, `color` and everything else found (`other`).
-- **ASSEMBLY DB**: one record per relationship between articles. `relation` is one of
-  `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or `other` (with a
-  clarification). `fastener_assigned` is present only when `relation = fixed`.
+- **ARTICLE DB** (`article_db.json`): one record per `profile_id` with `profile_role`,
+  `article_type` (bar / piece / parameter), `depth`, `edge_spacing`, `spacing`, `quantity`,
+  `material`, `finish`, `color` and everything else found (`other`).
+- **ASSEMBLY DB** (`assembly_db.json`): one record per relationship between articles.
+  `relation` is one of `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or
+  `other` (with a clarification). `fastener_assigned` is present only when `relation = fixed`.
+
+Both are **proposals for a technical reviewer**. The reviewer checks `data/review.json`
+(the same content as plain strings) or `review.html` against the PDF, answers
+`data/questions.json`, and only then are the values accepted. Reviewed corrections go into
+`facade_dspy/knowledge/reviewed_corrections.json` (see *Rules worth knowing*).
 
 The code is manufacturer-independent: system knowledge (CC / SG / semi-SG families,
 synonyms, fastener families, axes) lives in `facade_dspy/knowledge/*.json`, not in Python.
@@ -23,24 +28,61 @@ py -3.11 -m venv .venv
 Copy-Item .env.example .env   # then set OPENAI_API_KEY (or ANTHROPIC_API_KEY)
 ```
 
-`ocr` is required for `--target-pages` (catalogue dependency search).
+- `ocr` is required for `--target-pages` (catalogue dependency search).
+- The install adds a `facade-extract` command (same as `python -m facade_dspy`), and
+  `.\run.ps1 <args>` runs the main pipeline with the local `.venv`.
+- The default backend (`openai`) needs only the API key. The experimental CLI backends need
+  extra tools; see *Backends*.
 
 ## Run
 
-Every command that can call a model needs an explicit `--budget-usd`. Use a new
-`--out` folder for each run; re-running the same command and folder resumes from the
-saved checkpoints without paying again for completed work.
+Every command that can call a model needs an explicit `--budget-usd`: the **cumulative** cap
+for that output folder (all reruns of it together, read from its `cost_ledger.json`).
 
-**Main pipeline: selected pages of a local PDF**
+**Main pipeline**
 
 ```powershell
+# selected pages (physical PDF page numbers or ranges, not printed page numbers)
 .\.venv\Scripts\python.exe -m facade_dspy "data/<catalogue>.pdf" `
     --target-pages 51,62 --budget-usd 3 --out runs/<name>
+
+# a whole catalogue: leave out --target-pages; --workers reads regions in parallel after the pilot
+.\.venv\Scripts\python.exe -m facade_dspy "data/<catalogue>.pdf" `
+    --budget-usd 20 --workers 4 --out runs/<name>
 ```
 
-- `--target-pages` takes physical PDF page numbers or ranges (`10-19,51`), not printed page numbers.
-- `--index-only` builds the index locally with no model calls.
-- `--replay --reuse <results>` rebuilds the outputs from saved results with no model calls.
+The input can be a local path, a `file://` URL or an HTTP(S) URL. Results go to
+`<out>/<run-id>/`, where `<run-id>` is the first 20 hex characters of the PDF's SHA-256, so
+the same PDF always lands in the same folder.
+
+| Flag | What it does |
+|---|---|
+| `--target-pages 10-19,51` | Read only these pages (plus the pages they depend on, found by OCR search). |
+| `--pilot-pages 3,4` | Pages read first and source-checked before the rest; a failed pilot stops the run. |
+| `--workers N` | Read N regions at once after the pilot. |
+| `--retry-failed` / `--retry-pages 51,62` | Read again the failed jobs (all, or of these pages) in the same `--out`. |
+| `--relation-feedback` | Recheck uncertain or unanswered relations with one more model call. |
+| `--trace-fixing-paths` | Trace empty fixing paths in tight details. |
+| `--index-only` | Download, render and index locally, with no model calls. |
+| `--replay --reuse <results>` | Rebuild the outputs from saved results, with no model calls. |
+| `--compare <results>` | Compare with another document's results. |
+| `--export-zip <path>` | Also write a data-only ZIP of the results. |
+| `--profile` | Save stage timings and a Pyinstrument HTML report. |
+| `--mlflow-db <file>` | Log DSPy and pipeline traces to a local MLflow SQLite database. |
+| `--backend`, `--model`, `--reserve-usd`, `--accept-cli-cost-estimates` | See *Backends*. |
+
+`python -m facade_dspy --help` lists every flag.
+
+**Resuming.** Running the same command on the same `--out` resumes: completed work is reused
+from its checkpoints and saved replies and is not paid again. This holds for the main pipeline
+and for `dspy_steps`; the whole-page reader needs `--resume`. A run folder is bound to one
+backend and model.
+
+**Cost.** With the default `gpt-6.1-sol` (reasoning `low`), a full 110-page catalogue cost
+**11.83 USD in 172 calls, about 0.11 USD per page**; a few selected pages cost well under
+1 USD. Set `--budget-usd` to about `0.15 × pages` for a first run. The run stops cleanly
+(`budget_stopped`) when the next call would not fit, and a rerun with a higher budget
+continues. `cost_summary.json` shows what was spent.
 
 **Fill missing fields with DSPy (after a main run)**
 
@@ -49,8 +91,9 @@ saved checkpoints without paying again for completed work.
     --out runs/<name>_dspy --budget-usd 1 --max-calls 50
 ```
 
-Completes missing classification, FWR type, piece spacing and relation type. A value is
-accepted only when the number is printed in a quote located on the page.
+Completes missing drawing classification, FWR type, piece spacing and relation type. A value
+is accepted only when the number is printed in a quote located on the page. Each finished step
+is saved as it completes; rerunning with the same `--out` only runs the rest.
 
 **Whole-page reader (alternative entry point)**
 
@@ -59,27 +102,42 @@ accepted only when the number is printed in a quote located on the page.
     --pages 51 62 --out runs/<name>_page --budget-usd 3 --reasoning-effort low
 ```
 
-Add `--index <run>/data/internal/article_index.json` from the same catalogue to resolve
-dimensions printed on support pages. `index_host_check` re-checks ambiguous cleat hosts
-from the same run folder.
+- Add `--index <run>/data/internal/article_index.json` from a main run of the same catalogue
+  to resolve dimensions printed on support pages.
+- Add `--resume` to continue in an existing `--out`.
+
+Then, to re-check ambiguous cleat hosts on the reader's output:
+
+```powershell
+.\.venv\Scripts\python.exe -m facade_dspy.whole_page.host_check runs/<name>_page `
+    --images runs/<name>_page/source_input/images --budget-usd 1
+```
+
+`host_check` runs on the reader's `--out` (not on a main run); `--images` is a folder of
+`pNNNN.png` page images.
 
 ## Backends
 
-| `--backend` | Default model | Key |
-|---|---|---|
-| `openai` (default) | `gpt-6.1-sol` | `OPENAI_API_KEY` |
-| `anthropic` | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
-| `claude-code` (experimental) | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
-| `opencode` (experimental) | `openai/gpt-6.1-sol` | `OPENAI_API_KEY` |
+| `--backend` | Default model | Key | Extra requirement |
+|---|---|---|---|
+| `openai` (default) | `gpt-6.1-sol` | `OPENAI_API_KEY` | none |
+| `anthropic` | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` | none |
+| `claude-code` (experimental) | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` | `claude` CLI, `--accept-cli-cost-estimates` |
+| `opencode` (experimental) | `openai/gpt-6.1-sol` | `OPENAI_API_KEY` | `opencode` binary, `--accept-cli-cost-estimates` |
 
 `openai` and `anthropic` call the provider's API directly (OpenAI Responses, Anthropic
 Messages): one call per read with the images, the input tokens are counted first, the exact
 cost is reserved and the output is capped (`max_output_tokens` / `max_tokens`), so
-`--budget-usd` is a real cap; the cost is settled from the reply's usage. `claude-code` runs the
-`claude` CLI as a subprocess and is kept only as an experiment (estimated costs,
-`--accept-cli-cost-estimates`). `opencode` is kept only as an experiment: it can take up to 6 steps per read,
-reserves a flat estimate (needs `--accept-cli-cost-estimates`) and needs Node and the
-`opencode-ai` package. Use it only when you choose it explicitly.
+`--budget-usd` is a real cap; the cost is settled from the reply's usage.
+
+The CLI backends are experiments with estimated costs:
+
+- `claude-code` runs the `claude` CLI as a subprocess. Install it with
+  `npm install -g @anthropic-ai/claude-code` (or locally under
+  `.local_setup/claude/`); it uses `ANTHROPIC_API_KEY`, not a subscription login.
+- `opencode` needs Node and the `opencode` binary from the npm package `opencode-ai`, version
+  `>=1.19,<2` (`npm install -g opencode-ai@1`, or locally under `.local_setup/opencode/`). It
+  can take up to 6 steps per read and reserves a flat estimate.
 
 Direct-API prices (input, cached input, cache write, output per million tokens, the input limit
 and any long-prompt tier) are in `facade_dspy/knowledge/model_prices.json`, one entry per model
@@ -91,38 +149,52 @@ Side tools (`extraction.dspy_steps`, `extraction.fixing_trace`, `whole_page.read
 (its `model_selection.json`), or the defaults when they read a PDF directly. Override with
 `--backend` / `--model` (CLI backends also need `--accept-cli-cost-estimates`).
 
-`--model` overrides the default. `FACADE_BACKEND` / `FACADE_MODEL` can be set in `.env`.
-A run folder is bound to one backend/model; switching needs a new folder.
+Environment variables (in `.env` or the shell):
+
+| Variable | Use |
+|---|---|
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` | API keys. |
+| `FACADE_BACKEND`, `FACADE_MODEL` | Default backend and model instead of `openai` / `gpt-6.1-sol`. |
+| `FACADE_OCR_CACHE` | Folder for the OCR search cache (default `.cache/search_ocr`). |
+| `FACADE_OCR_WORKERS` | OCR processes for the dependency search (default: CPU count − 1, at most 4). |
 
 ## Output
 
 ```
-<out>/<run-id>/data/
-  article_db.json      ARTICLE DB
-  article_table.json   article values grouped by profile_id, rail, and condition
-  assembly_db.json     ASSEMBLY DB
-  questions.json       values the source does not settle, for a reviewer
-  review.json          reviewer view: one entry per profile_id with its values and relations
-  internal/            intermediate files (detail outputs, article index, per-detail JSON)
+<out>/pipeline.log            everything the run printed
+<out>/<run-id>/
+  data/
+    article_db.json           ARTICLE DB
+    assembly_db.json          ASSEMBLY DB
+    article_table.json        article values grouped by profile_id, rail and condition
+    review.json               reviewer view: one entry per profile_id with its values and relations
+    questions.json            values the source does not settle, for the reviewer
+    internal/                 intermediate files (detail outputs, article index, per-detail JSON)
+  review.html                 report for the reviewer (open this first)
+  article_table_summary.md    the article table grouped by page
+  coverage.json               status of the run and which pages are complete / remaining
+  cost_summary.json           budget, spent and reserved amounts
+  cost_ledger.json            one row per paid call
+  publication.json            which snapshot is the current published result
+  snapshots/                  each published result, kept unchanged
+  model_selection.json        backend and model the folder is bound to
+  source.pdf, images/, proposals/, reviews/, raw_responses/ ...   inputs, readings and receipts
 ```
 
-The run root also contains `article_table_summary.md` with the article table grouped by page.
-
 `review.json` is a pure projection of the two DB files: plain string values
-(e.g. `"6 mm"`, `"max 300 mm"`), no boxes and no internal IDs. Its schema and the others
-are in `schemas/`:
+(e.g. `"6 mm"`, `"max 300 mm"`), no boxes and no internal IDs. The JSON Schemas of the
+published files are in `schemas/`; each field of `review.schema.json` has a description:
 
 | Schema | File |
 |---|---|
-| `page_result.schema.json` | model reading of one page region |
-| `article_record.schema.json`, `assembly_record.schema.json` | per-detail records |
-| `detail_output.schema.json` | one detail (articles + assemblies) |
-| `article_db.schema.json`, `assembly_db.schema.json` | article and assembly databases |
-| `article_table.schema.json` | article values by rail and condition |
-| `review.schema.json` | reviewer view |
+| `article_db.schema.json` | `data/article_db.json` |
+| `assembly_db.schema.json` | `data/assembly_db.json` |
+| `article_table.schema.json` | `data/article_table.json` |
+| `review.schema.json` | `data/review.json` |
 
 `python -m facade_dspy.contracts.contract_files` regenerates them from the Pydantic models in
-`facade_dspy/schema.py`; a test fails if they drift.
+`facade_dspy/contracts/schema.py` and `facade_dspy/contracts/article_table_schema.py`; a test
+fails if they drift.
 
 ## Rules worth knowing
 
@@ -132,12 +204,15 @@ are in `schemas/`:
   any printed spacing is kept in `other`.
 - System (CC / SG / semi-SG) is decided per detail from the parts present; semi-SG is
   split by axis (mullion vertical, transom horizontal).
-- Extracted data is a proposal. A technical reviewer checks `review.json` against the PDF.
+- Printed text keeps its language (Arabic catalogues are read as printed); controlled values
+  (roles, relation types, page kinds) are always the English vocabulary.
 - Reviewed corrections live in `facade_dspy/knowledge/reviewed_corrections.json` and apply
   only to the document with the matching hash.
-- Changing prompts, `rules.py`, `schema.py`, `normalize.py`, `queue.py` or the knowledge
-  files changes checkpoint hashes. Add the compatibility entry in
-  `facade_dspy/checkpoint_compat.py`, or old runs will refuse to resume without re-reading.
+- Changing the prompts, `facade_dspy/pipeline/agent.py`, `facade_dspy/knowledge/rules.py`,
+  `facade_dspy/contracts/schema.py`, `facade_dspy/contracts/normalize.py`,
+  `facade_dspy/core/queue.py`, a backend or the knowledge files changes checkpoint hashes. Add
+  the compatibility entry in `facade_dspy/core/checkpoint_compat.py` (and the file in
+  `tests/test_code_refs.py`), or old runs will refuse to resume without re-reading.
 
 ## Tests
 
@@ -146,7 +221,15 @@ $env:PYTHON_DOTENV_DISABLED='1'; $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-Offline only: synthetic PDFs and a fake backend, no API calls. Passing tests prove the
-software contract, not extraction accuracy on a real catalogue.
-`evaluation/mock_alupco_pipeline.py` runs the whole pipeline on a synthetic 5-page PDF
-with zero network calls.
+Offline only: synthetic PDFs and a fake backend, no API calls; tests must never read the
+repository `.env`. Passing tests prove the software contract, not extraction accuracy on a real
+catalogue.
+
+`evaluation/mock_alupco_pipeline.py` runs the whole pipeline with a fake model and zero network
+calls on five pages of the real ALUPCO catalogue (`--pages` takes exactly five). Run it from the
+repository root:
+
+```powershell
+.\.venv\Scripts\python.exe evaluation/mock_alupco_pipeline.py --pdf "data/<alupco>.pdf" `
+    --pages 1 12 13 14 15 --out runs/mock
+```

@@ -574,13 +574,13 @@ def validate_deliverables(article_db, assembly_db):
 
 
 class ReviewRelation(Record):
-    relation:str
-    role:str
-    with_:list[str]=Field(alias='with')
-    fastener:str|None=None
-    page:int
-    system:SystemType|None=None
-
+    """One relationship of this article with other articles, as the reviewer checks it on the page."""
+    relation:str=Field(description='Relation type: clamped, bonded, fixed, supported, movement or insertion; "other: <clarification>" otherwise.')
+    role:str=Field(description='Role of this article in the relation, e.g. source or target.')
+    with_:list[str]=Field(alias='with',description='profile_id of the other articles in the relation.')
+    fastener:str|None=Field(default=None,description="Fastener article number, or its type when no article is printed; only for relation 'fixed', omitted when unknown.")
+    page:int=Field(description='Physical PDF page where the relation is shown.')
+    system:SystemType|None=Field(default=None,description='System part the relation belongs to (SG, CC or semi-SG); omitted when not stated.')
     @model_validator(mode='after')
     def optional_fields(self):
         for name in ('fastener', 'system'):
@@ -592,21 +592,22 @@ class ReviewRelation(Record):
 
 
 class ReviewArticle(Record):
-    profile_id:str
-    profile_role:str
-    article_type:ArticleType|None
-    depth:str|None
-    edge_spacing:str|None
-    spacing:str|None
-    quantity:str|None
-    material:str|None
-    finish:str|None
-    color:str|None
-    other:dict[str,str]
-    pages:list[int]
-    relations:list[ReviewRelation]
-    conflicts:list[str]|None=None
-
+    """One article (profile_id) with its values as printed strings and its relations. Check each value
+    against the listed pages of the PDF; null means the source does not settle it (see questions.json)."""
+    profile_id:str=Field(description='Article number as printed in the catalogue.')
+    profile_role:str=Field(description='Role of the article in the system (one of the roles in knowledge/classes.json, else other).')
+    article_type:ArticleType|None=Field(description='bar (cut to length), piece (discrete item placed at intervals) or parameter (e.g. a gasket length); null when not settled.')
+    depth:str|None=Field(description='Profile depth with its unit, e.g. "150 mm".')
+    edge_spacing:str|None=Field(description='Pieces only: distance from the rail end to the centre of the first piece.')
+    spacing:str|None=Field(description='Pieces only: centre-to-centre spacing, with its bound when printed, e.g. "max 300 mm".')
+    quantity:str|None=Field(description='Quantity with its basis when printed, e.g. "2 per joint".')
+    material:str|None=Field(description='Material as printed.')
+    finish:str|None=Field(description='Finish as printed.')
+    color:str|None=Field(description='Colour as printed.')
+    other:dict[str,str]=Field(description='Any other printed value of the article, by name (for bars and parameters this includes printed spacing).')
+    pages:list[int]=Field(description='Physical PDF pages where the article appears, sorted.')
+    relations:list[ReviewRelation]=Field(description='Relationships of this article with other articles.')
+    conflicts:list[str]|None=Field(default=None,description='Different values printed for the same field; omitted when there are none.')
     @model_validator(mode='after')
     def contract(self):
         if self.article_type != 'piece' and (self.edge_spacing is not None or self.spacing is not None):
@@ -623,8 +624,10 @@ class ReviewArticle(Record):
 
 
 class ReviewView(Record):
-    catalogue:str
-    articles:list[ReviewArticle]
+    """Reviewer view of one catalogue: a pure projection of article_db.json and assembly_db.json with plain
+    string values and no boxes or internal IDs. A technical reviewer checks it against the PDF."""
+    catalogue:str=Field(description='Catalogue name.')
+    articles:list[ReviewArticle]=Field(description='One entry per profile_id.')
 
     @model_validator(mode='after')
     def unique_articles(self):
