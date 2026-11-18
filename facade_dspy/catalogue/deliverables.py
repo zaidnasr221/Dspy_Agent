@@ -15,10 +15,10 @@ import re
 from collections import defaultdict
 from copy import deepcopy
 from facade_dspy.catalogue.articles import _field_name
-from facade_dspy.catalogue.conflicts import conflict_text, consolidate_conflicts, is_ditto
+from facade_dspy.catalogue.conflicts import claim_conflict, conflict_text, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables, ReviewView
-from facade_dspy.knowledge.rules import classes
+from facade_dspy.knowledge.rules import classes, knowledge
 from facade_dspy.knowledge.numbers import length_units, parse_length
 from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_count, is_quantity_rule, unnumbered_roles
 
@@ -270,6 +270,48 @@ def _printed_depth(article, rows):
         article['missing_information'].remove('depth')
 
 
+def _parameter_depth(article):
+    """A parameter (gasket, seal, tape...) is sized by the length printed beside it ("JM132 5 mm"): that size is
+    its depth (engineering decision). The size properties are knowledge/parameter_depth.json. One printed size
+    becomes depth; different sizes for the same article are a conflict, never a choice."""
+    if article['depth'] is not None or article['article_type'] != 'parameter':
+        return
+    sizes = {}
+    for name in knowledge('parameter_depth')['size_properties']:
+        fact = article['other'].get(name)
+        if not fact or fact.get('value') is None:
+            continue
+        values = fact['value'] if isinstance(fact['value'], list) else [fact['value']]
+        parsed = [parse_length(v, fact.get('unit')) for v in values]
+        if not parsed or len(parsed) > 2 or any(p is None or p[0] < 0 for p in parsed):
+            continue  # not a printed length
+        key = tuple(p[0] for p in parsed)
+        kept = sizes.setdefault(key, dict(fact=fact, evidence=[]))
+        kept['evidence'] += [e for e in fact.get('evidence', []) if e not in kept['evidence']]
+    if len(sizes) == 1:
+        key, found = next(iter(sizes.items()))
+        article['depth'] = dict(
+            value=list(key) if len(key) == 2 else key[0],
+            unit='mm',
+            bound='interval' if len(key) == 2 else found['fact'].get('bound') or 'exact',
+            evidence=found['evidence'],
+        )
+        if 'depth' in article['missing_information']:
+            article['missing_information'].remove('depth')
+    elif len(sizes) > 1:
+        claims = [
+            (
+                dict(
+                    value=list(key) if len(key) == 2 else key[0], unit='mm', bound='interval' if len(key) == 2 else None
+                ),
+                (found['evidence'] or [{}])[0].get('page'),
+            )
+            for key, found in sizes.items()
+        ]
+        if text := claim_conflict(claims):
+            article['conflicts'].append(f'depth: {text}')
+
+
 def _out_of_scope_outputs(outputs):
     """Details that show doors, windows, vents or their hardware (not curtain wall)."""
     by_page = defaultdict(list)
@@ -463,6 +505,7 @@ def build(catalogue, outputs):
         _quantity_text(article)
         _length_rule(article)
         _printed_depth(article, grouped[key])
+        _parameter_depth(article)
         for field in FIELDS:
             extra, core = article['other'].get(field), article.get(field)
             if extra and core and extra['value'] == core['value']:

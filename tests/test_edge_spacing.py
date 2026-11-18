@@ -240,3 +240,62 @@ def test_a_negative_printed_edge_value_is_treated_the_same_in_dspy_and_article_d
     db = _edge_distance(_fact(-50, 'mm', 'x0', None, None) | dict(edge_reference=dict(measured_from='rail_end')))
     assert dspy_value['value'] == db['value'] == 50 and dspy_value['abs_corrected']
     assert db['calculation_status'] == 'end_to_centre_abs'
+
+
+def _limit(bound, value, rail='top', end='x0', condition=None, subject='entity:a', page=1):
+    return dict(
+        property='edge_spacing',
+        value=value,
+        unit='mm',
+        bound=bound,
+        rail=rail,
+        condition=condition,
+        datum=None,
+        canonical_subject_id=subject,
+        edge_reference=dict(rail_end=end, measured_from='rail_end'),
+        provenance={'pdf_page': page},
+        evidence=f'{bound} {value}',
+    )
+
+
+def test_a_minimum_and_a_maximum_for_the_same_place_are_one_range():
+    from facade_dspy.catalogue.assembly import _merge_bounds
+
+    [merged] = _merge_bounds([_limit('minimum', 100), _limit('maximum', 150)])
+    assert (merged['value'], merged['bound']) == ([100, 150], 'interval')
+    assert [ref['text'] for ref in merged['equivalent_evidence']] == ['minimum 100', 'maximum 150']
+
+
+@pytest.mark.parametrize(
+    'facts',
+    [
+        [_limit('minimum', 100, rail='top'), _limit('maximum', 150, rail='left')],  # another rail
+        [_limit('minimum', 100, end='x0'), _limit('maximum', 150, end='x1')],  # another rail end
+        [_limit('minimum', 100, condition='A'), _limit('maximum', 150, condition='B')],  # another condition
+        [_limit('minimum', 100, page=1), _limit('maximum', 150, page=2)],  # another page
+        [_limit('minimum', 200), _limit('maximum', 150)],  # minimum above maximum
+        [_limit('minimum', 100), _limit('minimum', 90), _limit('maximum', 150)],  # two minimums
+        [_limit('minimum', 100), _limit('maximum', 'd/2')],  # a symbolic limit stays a rule
+    ],
+)
+def test_limits_of_different_places_or_unclear_pairs_are_not_merged(facts):
+    from facade_dspy.catalogue.assembly import _merge_bounds
+
+    assert sorted(map(id, _merge_bounds(facts))) == sorted(map(id, facts))
+
+
+def test_a_conflict_between_rails_does_not_hide_the_value_a_row_computed_for_its_own_rail():
+    from facade_dspy.output.article_table import _hide_conflicted_values
+
+    article = dict(
+        edge_spacing=dict(value=[100, 150], evidence=[]),
+        depth=dict(value=50, evidence=[]),
+        conflicts=['edge_spacing: 100 – 150 mm (p1) | min 100 mm (p1)', 'depth: 50 mm (p1) | 60 mm (p2)'],
+    )
+    row = dict(edge_spacing=dict(x0=[100, 150], x1=None), depth=50, conflicts=[])
+    _hide_conflicted_values(row, article, own_fields={'edge_spacing'})
+    assert row['edge_spacing'] == dict(x0=[100, 150], x1=None)  # computed from the row's own rail facts
+    assert row['depth'] is None and row['conflicts'] == ['depth: 50 mm (p1) | 60 mm (p2)']  # not per rail
+    row = dict(edge_spacing=dict(x0=[100, 150], x1=None), depth=50, conflicts=[])
+    _hide_conflicted_values(row, article)  # a row without its own edge facts still takes the article's conflict
+    assert row['edge_spacing'] is None

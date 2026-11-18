@@ -119,6 +119,13 @@ Work in this order:
      fasteners, with null article_id. Do not create a fastener from a fixing hole alone.
    - article_type: bar (extruded profile, isolator, cover cap), piece (discrete
      item: screw, cleat, bracket, toggle, block, end cap) or parameter (continuous gasket measured by length/perimeter, glass, sealant bead, gap).
+     Decide it from what the printed text says the part is, not from how often a layout draws it:
+     a part printed as continuous, running along an edge or member, integrated or inserted into a
+     sealant, joint or other part, or quantified per length, perimeter or running metre is a bar (or a
+     parameter if it is a gasket, sealant or tape), even when a layout shows it at several callouts.
+     A part printed as fitted at points - clipped, placed or fixed between parts or at each fixing
+     point - is a piece, even when its section looks like a profile. When the text says neither, decide
+     from the drawing as above.
    - profile_role: the part's function, one of {roles}; only when the printed name or the
      drawing makes it clear, otherwise null. A plain 'silicone' or 'gasket' does not decide a role:
      structural_silicone is only a structural glazing bond, weather_seal a joint sealant;

@@ -113,6 +113,9 @@ class ClassifyFWR(dspy.Signature):
     bar: linear profile cut to length (mullion, transom, pressure plate, cover).
     piece: item placed at intervals (clip, bracket, setting block, spacer, toggle, screw).
     parameter: quantified by a length or perimeter, not per piece (gasket, sealant).
+    The printed description decides over how often a layout draws the part: continuous, running along an
+    edge, integrated or inserted into a sealant or joint, or per length/perimeter means bar (parameter for a
+    gasket, sealant or tape); clipped, placed or fixed between parts or at each fixing point means piece.
     Use only the printed name, description and drawing; give the reason."""
 
     article: dict = dspy.InputField()

@@ -59,6 +59,46 @@ def _clean(value):
     return value if isinstance(value, (str, bool)) or value is None else str(value)
 
 
+def _merge_bounds(facts):
+    """A minimum and a maximum printed for the same place - same occurrence, page, rail, rail end, condition
+    and datum - are the two limits of one range, not two conflicting values: they become one interval.
+    Any catalogue: "Min 100 / Max 150" at a rail end is the range 100-150."""
+
+    def place(fact):
+        return (
+            fact.get('canonical_subject_id') or fact.get('occurrence_id'),
+            (fact.get('provenance') or {}).get('pdf_page'),
+            fact.get('rail'),
+            (fact.get('edge_reference') or {}).get('rail_end'),
+            fact.get('condition'),
+            fact.get('datum'),
+            fact.get('unit'),
+        )
+
+    limits = {}
+    for fact in facts:
+        if fact.get('bound') in ('minimum', 'maximum') and type(fact.get('value')) in (int, float):
+            limits.setdefault(place(fact), {}).setdefault(fact['bound'], []).append(fact)
+    merged, used = [], set()
+    for found in limits.values():
+        low, high = found.get('minimum', []), found.get('maximum', [])
+        if len(low) == 1 and len(high) == 1 and low[0]['value'] <= high[0]['value']:
+            used.update((id(low[0]), id(high[0])))
+            merged.append(
+                dict(
+                    low[0],
+                    value=[low[0]['value'], high[0]['value']],
+                    bound='interval',
+                    source_value=[
+                        low[0].get('source_value', low[0]['value']),
+                        high[0].get('source_value', high[0]['value']),
+                    ],
+                    equivalent_evidence=[_fact_ref(low[0]), _fact_ref(high[0])],
+                )
+            )
+    return merged + [fact for fact in facts if id(fact) not in used]
+
+
 def _pick(facts, occurrence_ids, field=None, page=None):
     """Facts printed for this occurrence first, then the rest; returns (chosen, conflicting values)."""
     local = [
@@ -166,6 +206,8 @@ def _article(record, nodes, index, used):
         if field == 'quantity':
             # A stated quantity rule takes precedence over the count seen in a drawing.
             facts = [f for f in facts if 'canonical_subject_id' in f]
+        if field in ('edge_spacing', 'spacing'):
+            facts = _merge_bounds(facts)
         fact, conflicts = _pick(facts, ids, field)
         if fact is None:
             item['missing_information'].append(field)

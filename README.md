@@ -197,6 +197,12 @@ fails if they drift.
 
 - Every value is evidence-based: printed on the page or explicitly derived. Unknowns stay
   empty and become questions; nothing is guessed.
+- A parameter (gasket, seal, tape...) is sized by the length printed beside it: that size is its `depth`
+  (`knowledge/parameter_depth.json` lists the size properties). Different printed sizes are a conflict.
+- A minimum and a maximum printed for the same place (rail, rail end, condition) are one interval.
+- `article_type` follows the printed description over how often a layout draws the part: continuous,
+  integrated into a sealant or joint, or per length means bar (parameter for gaskets, sealants, tapes);
+  clipped or fixed at points means piece. Same rule in the reading prompt and in dspy_steps' ClassifyFWR.
 - `spacing` and `edge_spacing` exist only for pieces. For bars and parameters (gaskets),
   any printed spacing is kept in `other`.
 - `edge_spacing` is end-to-centre (E/C) in mm, computed in one place

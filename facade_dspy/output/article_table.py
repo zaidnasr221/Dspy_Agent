@@ -253,8 +253,13 @@ def _article_conflicts(article):
                 yield field, f'{field}: {value} (p{left_page}) vs {alternative} (p{page})'
 
 
-def _hide_conflicted_values(row, article):
+def _hide_conflicted_values(row, article, own_fields=()):
+    """Article-level conflicts hide a row's value, except for a per-rail field the row computed from its own
+    rail facts: one article value cannot hold several rails, so a conflict between rails is not a conflict in
+    this row, and a conflict within the row's own facts is found by the row itself."""
     for field, conflict in _article_conflicts(article):
+        if field in own_fields:
+            continue
         if conflict not in row['conflicts']:
             row['conflicts'].append(conflict)
         row[field] = None
@@ -294,6 +299,7 @@ def _record(article, rail, condition, facts, fallback):
     by_field = defaultdict(list)
     for fact in facts:
         by_field[_field_name(fact['property'])].append(fact)
+    own_fields = {field for field in ('edge_spacing', 'spacing', 'quantity') if by_field[field]}
     if fallback:
         for field in FIELDS - {'depth'}:
             if article.get(field):
@@ -343,7 +349,7 @@ def _record(article, rail, condition, facts, fallback):
         if rule is not None:
             row['quantity_bound'] = None
             row['quantity_rule'] = rule
-    _hide_conflicted_values(row, article)
+    _hide_conflicted_values(row, article, own_fields)
     row['conflicts'] = consolidate_conflicts(row['conflicts'])
     return row
 
