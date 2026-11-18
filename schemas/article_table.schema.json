@@ -180,6 +180,25 @@
           "default": null,
           "title": "Edge Spacing Bound"
         },
+        "edge_spacing_abs_corrected": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "x0",
+                  "x1"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edge Spacing Abs Corrected"
+        },
         "spacing": {
           "anyOf": [
             {

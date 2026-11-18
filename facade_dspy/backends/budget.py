@@ -103,6 +103,19 @@ class Budget:
                 row.update(outcome='sent_without_reply', reason=reason)
                 dump(self.path, rows)
 
+    def recover_in_flight(self):
+        """Start of a run, under the run's controller lock: a reservation still in flight belongs to a process
+        that stopped (hard kill, power loss). Its model call may have run, so it is held as sent without reply
+        and released after this run as unverified (release_unverified), never kept reserved for good."""
+        with exclusive_lock(self.lock):
+            rows, _, _ = self.state()
+            stale = [r for r in rows if r['status'] == 'reserved' and not r.get('outcome')]
+            for row in stale:
+                row.update(outcome='sent_without_reply', reason='process stopped before the call was settled')
+            if stale:
+                dump(self.path, rows)
+        return len(stale)
+
     def release_unverified(self):
         """End of a run: release what calls sent without a reply still hold, so it does not count against
         --budget-usd for good. Their real cost is unknown (no usage receipt came back); the released amount

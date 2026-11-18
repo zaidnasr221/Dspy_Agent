@@ -35,6 +35,8 @@ class ArticleTableRow(Record):
     constraint: float | tuple[float, float] | None = None
     edge_spacing: RailEnds | None
     edge_spacing_bound: dict[Literal['x0', 'x1'], Literal['approx']] | None = None
+    # Rail ends whose end-to-centre result was negative and made positive (#179): the reading needs review.
+    edge_spacing_abs_corrected: list[Literal['x0', 'x1']] | None = None
     spacing: float | None
     spacing_bound: Bound | None
     quantity: int | None

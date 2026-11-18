@@ -290,23 +290,73 @@ def label_words(text):
     return re.sub(r'[_\s]+', ' ', norm(text or ''))
 
 
+HEAD_END = re.compile(r'\s(?:for|to|with|on|in|at|of|into|between|under|over|behind|as|per|from|according)\s|[,;(]')
+TRAILING_CODE = re.compile(r'^(?:[^\W\d_]*\d[\w./-]*|x|mm|cm|m|in|inch)$')
+
+
+# Nouns that name the form of a part, not its class: in 'Glass pane' or 'Mullion profile' the class is the
+# word before them.
+GENERIC_HEADS = frozenset(
+    'pane panes profile profiles section sections piece pieces part parts element elements component '
+    'components item items member members extrusion extrusions type unit units'.split()
+)
+
+
+def _class_ending(words):
+    best = None
+    for name, spec in classes().items():
+        for synonym in map(label_words, spec['synonyms']):
+            tail = synonym.split()
+            if tail and words[-len(tail) :] == tail and (best is None or len(tail) > best[1]):
+                best = (name, len(tail))
+    return best[0] if best else None
+
+
+def _is_code(token, mixed_case):
+    """A trailing token that names no class: a code or size ('MT-50', 'PP100', 'T', '50', 'mm'), or an
+    abbreviation in capitals ('EPDM', 'AL') inside a label that is not written in capitals throughout."""
+    bare = token.strip('.,;:-/()[]')
+    return (
+        not bare
+        or any(c.isdigit() for c in bare)
+        or len(bare) == 1
+        or bool(TRAILING_CODE.match(bare.lower()))
+        or (mixed_case and bare.isupper())
+    )
+
+
+def head_class(text):
+    """The class a printed description names: its head word decides ('Transom gasket' is a gasket, 'Screw
+    for mullion' a screw, 'Gasket roller' none). Trailing codes, sizes and abbreviations ('Mullion MT-50',
+    'Gasket EPDM'), and a generic form noun ('Glass pane', 'Mullion type A'), are not the head."""
+    text = str(text or '')
+    head = re.split(HEAD_END.pattern, ' ' + text + ' ', maxsplit=1, flags=re.I)[0]
+    tokens = head.split()
+    mixed_case = any(c.islower() for c in text)
+    while tokens:
+        while tokens and _is_code(tokens[-1], mixed_case):
+            tokens.pop()
+        name = _class_ending(label_words(' '.join(tokens)).split())
+        if name or not tokens or label_words(tokens[-1]) not in GENERIC_HEADS:
+            return name
+        tokens.pop()
+    return None
+
+
 def family(node):
-    """Generic family of a part: the model's profile_role when given, else a whole-word synonym match
-    on its kind/label. Returns None when nothing identifies it (e.g. a bare 'silicone')."""
-    families = classes()
+    """Generic family of a part: the model's profile_role when given, else the class its printed label
+    names, else the class its kind names (head-word rule, see head_class). Returns None when nothing
+    identifies it (e.g. a bare 'silicone', or a tool such as 'gasket roller')."""
     role = (node.get('profile_role') or '').strip()
-    if role in families:
+    if role in classes():
         return role
     if ambiguous_class_label(node.get('label')):
         return None
-    best = None
-    for field in ('kind', 'label'):
-        text = ' ' + label_words(node.get(field)) + ' '
-        for name, spec in families.items():
-            for synonym in map(label_words, spec['synonyms']):
-                if f' {synonym} ' in text and (best is None or len(synonym) > best[1]):
-                    best = (name, len(synonym))
-    return best[0] if best else None
+    for field in ('label', 'kind'):
+        name = head_class(node.get(field))
+        if name:
+            return name
+    return None
 
 
 def default_article_type(name):

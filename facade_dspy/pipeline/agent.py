@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 import dspy
 from dotenv import load_dotenv
 from facade_dspy.core.storage import dump, read, objecthash, safe_path
-from facade_dspy.core.queue import WorkQueue
+from facade_dspy.core.queue import WorkQueue, digest
 from facade_dspy.core.reading_contract import contract, text_hash, write_contract
 from facade_dspy.document.source import (
     acquire,
@@ -769,16 +769,18 @@ class FacadeExtractionAgent(dspy.Module):
         uid = unit['unit_id']
         target = self.run / 'verifications' / (objecthash(uid)[:24] + '.json')
         job = uid + ':relation_check'
+        params = {
+            'review_status': 'model_check_not_human_approval',
+            **({'relation_feedback': True} if self.relation_feedback else {}),
+        }
+        inputs = [result_path(self.run, unit), self.contracts['relationship_verification']]
         self.queue.register(
             job,
             'relationship_verification',
             uid,
-            [result_path(self.run, unit), self.contracts['relationship_verification']],
+            inputs,
             [jid],
-            {
-                'review_status': 'model_check_not_human_approval',
-                **({'relation_feedback': True} if self.relation_feedback else {}),
-            },
+            self._kept_feedback_setting(job, params, inputs, [jid]),
         )
         state = self._resumable_job_state(job)
         if state != 'pending':
@@ -940,6 +942,24 @@ class FacadeExtractionAgent(dspy.Module):
         )
         return chosen
 
+    def _kept_feedback_setting(self, job, params, inputs, dependencies):
+        """A verification already paid for keeps the --relation-feedback setting it ran with: toggling the
+        flag on a later run must not discard its verdicts and buy them again. The new setting applies to
+        regions verified from now on, including one whose inputs changed and is verified again anyway."""
+        old = self.queue.db.execute('SELECT status,spec FROM jobs WHERE id=?', (job,)).fetchone()
+        if not old or old['status'] not in ('completed', 'needs_review'):
+            return params
+        spec = json.loads(old['spec'])
+        current = {self.queue.ref(path): digest(path) for path in inputs}
+        if spec.get('inputs') != current or spec.get('dependencies') != sorted(dependencies):
+            return params
+        kept = spec.get('params') or {}
+        if {k: v for k, v in kept.items() if k != 'relation_feedback'} == {
+            k: v for k, v in params.items() if k != 'relation_feedback'
+        }:
+            return kept
+        return params
+
     def _resumable_job_state(self, jid):
         """Retry a failed job whose last attempt was stopped from outside (Ctrl-C, killed process,
         budget, credits, rate limit, rejected key); other failures need an explicit decision."""
@@ -1069,7 +1089,8 @@ class FacadeExtractionAgent(dspy.Module):
         self.run = run
         self.source = read(self.run / 'source.json')
         self.queue = WorkQueue(self.run / 'work')
-        self.queue.recover()
+        # Called under the run's .agent.lock: a job still marked running belongs to a stopped process.
+        self.queue.recover(owner_is_gone=True)
         try:
             source_sha = self.source['source_sha256']
             if self.profiling.call('checkpoint_audit', self.queue.audit, preserve=True):
@@ -1107,6 +1128,7 @@ class FacadeExtractionAgent(dspy.Module):
                 if not selection.exists():
                     dump(selection, self.model_config.as_dict())
                 self.budget = Budget(self.run, self.cap, self.reserve)
+                self.budget.recover_in_flight()  # under .agent.lock: in-flight calls are from a stopped run
                 self.backend = self.backend_factory(self.run, self.budget)
             if not self.index_only:
                 self._write_contracts()  # an index-only run reads nothing

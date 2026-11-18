@@ -69,7 +69,8 @@ def catalogue_unit(page_texts):
     pages (knowledge/catalogue_unit.json); the configured default (mm) when none is printed.
     page_texts: {pdf_page: native text}. Returns (unit, pdf_page or None)."""
     config = knowledge('catalogue_unit')
-    names = alternatives(unit for unit in length_units() if unit.isalpha())
+    words = {name: unit for name, unit in config['unit_names'].items() if not name.startswith('_')}
+    names = alternatives({unit for unit in length_units() if unit.isalpha()} | set(words))
     patterns = [
         re.compile(
             r'(?<!\w)' + r'\s*'.join(map(re.escape, marker.split('{unit}')[0].split())) + rf'\s*({names})(?!\w)',
@@ -81,5 +82,6 @@ def catalogue_unit(page_texts):
         for pattern in patterns:
             match = pattern.search(page_texts[page] or '')
             if match:
-                return match[1].lower(), page
+                unit = match[1].lower()
+                return words.get(unit, unit), page
     return config['default'], None

@@ -30,7 +30,19 @@ PORTABLE_MEASUREMENTS = {
     'second_moment_of_area',
 }
 STANDARD_FIELDS = INSTALLATION_FIELDS | {'depth', 'material', 'finish', 'color'}
-SIZE_VALUE = rf'({NUMBER})\s*\(?\s*({alternatives(length_units())})(?!\w)'
+# Printed sizes: a unit word may be plural or spelled either way (knowledge/catalogue_unit.json unit_names).
+# A bare 'in' is the inch only when no word follows it: '2 in x 3 in' is a size, '2 in each panel' is not.
+_UNIT_WORDS = {
+    name: unit for name, unit in rules.knowledge('catalogue_unit')['unit_names'].items() if not name.startswith('_')
+}
+assert set(_UNIT_WORDS.values()) <= set(length_units()), 'catalogue_unit.json unit_names must name read units'
+_SIZE_UNITS = alternatives({unit for unit in length_units() if unit != 'in'} | set(_UNIT_WORDS))
+SIZE_VALUE = rf'({NUMBER})\s*\(?\s*({_SIZE_UNITS}|in(?![^\S\n]*(?!x(?![^\W\d_]))[^\W\d_]))(?!\w)'
+
+
+def size_mm(number, unit):
+    """A printed size (SIZE_VALUE match) in mm."""
+    return parse_length(number, _UNIT_WORDS.get(unit.lower(), unit))[0]
 
 
 def _field_name(text):
@@ -161,12 +173,12 @@ def _printed_sizes(record):
         for o in record.get('occurrences', [])
         for field in ('label', 'callout')
     ]
-    sizes = {parse_length(size, unit)[0] for text in texts for size, unit in pattern.findall(text)}
+    sizes = {size_mm(size, unit) for text in texts for size, unit in pattern.findall(text)}
     if not sizes:
         for occurrence in record.get('occurrences', []):
             if occurrence.get('article_id') and rules.article_key(occurrence['article_id']) == article:
                 sizes.update(
-                    parse_length(value, unit)[0]
+                    size_mm(value, unit)
                     for field in ('callout', 'label')
                     for value, unit in re.findall(SIZE_VALUE, occurrence.get(field) or '', re.I)
                 )
@@ -287,7 +299,7 @@ def _table_sizes(table):
             continue
         if cell.get('unit') and (parsed := parse_length(value, cell['unit'])):
             dimensions.add(parsed[0])
-        dimensions.update(parse_length(number, unit)[0] for number, unit in re.findall(SIZE_VALUE, value, re.I))
+        dimensions.update(size_mm(number, unit) for number, unit in re.findall(SIZE_VALUE, value, re.I))
     return dimensions
 
 

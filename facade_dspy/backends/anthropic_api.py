@@ -186,6 +186,11 @@ class AnthropicMessages:
         except OSError as error:  # a read timeout or reset while waiting for the reply
             self.budget.mark_sent_without_reply(attempt, 'Anthropic request sent, no reply: ' + str(error)[:200])
             raise
+        except BaseException as error:
+            # Anything else (Ctrl-C, an unexpected error) after the request may have left: the model may have
+            # run, so the reservation is held as sent without reply, never left reserved for good.
+            self.budget.mark_sent_without_reply(attempt, 'Anthropic request interrupted: ' + type(error).__name__)
+            raise
         raw = self.run / 'raw_responses' / (attempt + '.json')
         dump(raw, response)
         usage = response.get('usage')
@@ -193,6 +198,8 @@ class AnthropicMessages:
         if usage:
             cost = usage_cost(self.prices, usage)
             self.budget.settle(attempt, dict(total_cost_usd=cost, usage=usage))
+        else:
+            self.budget.mark_sent_without_reply(attempt, 'Anthropic replied without a usage receipt')
         dump(
             self._cache_path(request_hash),
             dict(

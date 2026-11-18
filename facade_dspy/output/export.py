@@ -51,7 +51,7 @@ from facade_dspy.knowledge import rules
 
 def tidy_questions(questions):
     """Open questions only: boilerplate model notes go to data/internal/model_notes.json,
-    identical questions on the same page are listed once, ordered by page then category."""
+    identical questions (all fields equal) on the same page are listed once, ordered by page then category."""
     from facade_dspy.catalogue.scope import boilerplate
 
     notes, kept, seen = [], [], set()
@@ -60,7 +60,10 @@ def tidy_questions(questions):
             notes.append(q)
             continue
         page = (q.get('provenance') or {}).get('pdf_page') if isinstance(q.get('provenance'), dict) else None
-        key = (q.get('category'), str(q.get('message')), page)
+        # Every field but the provenance tells questions apart: many share one message and name their
+        # article, rail or field in other keys, and must not be merged into one.
+        fields = json.dumps({k: v for k, v in q.items() if k != 'provenance'}, sort_keys=True, default=str)
+        key = (fields, page)
         if key in seen:
             continue
         seen.add(key)

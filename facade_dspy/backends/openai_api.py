@@ -215,6 +215,11 @@ class OpenAIResponses:
         except OSError as error:  # a read timeout or reset while waiting for the reply
             self.budget.mark_sent_without_reply(attempt, 'OpenAI request sent, no reply: ' + str(error)[:200])
             raise
+        except BaseException as error:
+            # Anything else (Ctrl-C, an unexpected error) after the request may have left: the model may have
+            # run, so the reservation is held as sent without reply, never left reserved for good.
+            self.budget.mark_sent_without_reply(attempt, 'OpenAI request interrupted: ' + type(error).__name__)
+            raise
         raw = self.run / 'raw_responses' / (attempt + '.json')
         dump(raw, response)
         dump(
@@ -236,6 +241,8 @@ class OpenAIResponses:
                 + usage['output_tokens'] * price['output_per_million']
             ) / 1_000_000
             self.budget.settle(attempt, dict(total_cost_usd=cost, usage=usage))
+        else:
+            self.budget.mark_sent_without_reply(attempt, 'OpenAI replied without a usage receipt')
         if response.get('status') != 'completed':
             details = response.get('incomplete_details')
             if (details or {}).get('reason') == 'max_output_tokens':

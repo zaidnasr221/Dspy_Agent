@@ -12,5 +12,20 @@
     "all sizes in {unit}",
     "unit of measurement: {unit}",
     "units: {unit}"
-  ]
+  ],
+  "unit_names": {
+    "_": "Printed unit words that parse_length does not read -> the unit word it reads (plurals, other spelling).",
+    "inches": "inch",
+    "millimetres": "millimetre",
+    "millimeters": "millimetre",
+    "millimeter": "millimetre",
+    "centimetres": "cm",
+    "centimeters": "cm",
+    "centimetre": "cm",
+    "centimeter": "cm",
+    "metres": "metre",
+    "meters": "meter",
+    "feet": "ft",
+    "foot": "ft"
+  }
 }

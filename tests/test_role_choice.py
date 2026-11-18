@@ -16,9 +16,10 @@ def test_a_role_named_in_print_beats_drawings_that_read_another_role():
     assert _supported_role(rows) == 'glass_support'
 
 
-def test_without_printed_support_most_occurrences_decide_then_reading_order():
+def test_without_printed_support_most_occurrences_decide_and_a_tie_stays_unresolved():
     assert _supported_role([_row('clip'), _row('toggle'), _row('toggle')]) == 'toggle'
-    assert _supported_role([_row('clip'), _row('toggle')]) == 'clip'  # tie: reading order (explicit first)
+    # A tie is a conflict, and a conflict never chooses a value: 'other', with the conflict listed.
+    assert _supported_role([_row('clip'), _row('toggle')]) == 'other'
 
 
 def test_other_never_outvotes_a_class():

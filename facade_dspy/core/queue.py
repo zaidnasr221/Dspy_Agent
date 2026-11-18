@@ -233,10 +233,10 @@ class WorkQueue:
         hashed = hashlib.sha256(encoded.encode()).hexdigest()
         with self.transaction():
             old = self.db.execute('SELECT * FROM jobs WHERE id=?', (job_id,)).fetchone()
+            if old and old['spec_hash'] == hashed:
+                return  # nothing changes, running or not
             if old and old['status'] == 'running':
                 raise RuntimeError(f'Cannot change running job {job_id}')
-            if old and old['spec_hash'] == hashed:
-                return
             if old and legacy_spec(json.loads(old['spec'])):
                 matches, reason = legacy_matches(
                     json.loads(old['spec']), spec, lambda ref: json.loads(self.path(ref).read_text(encoding='utf-8'))
@@ -353,10 +353,14 @@ class WorkQueue:
             if n != 1:
                 raise ValueError('Lease no longer belongs to this attempt')
 
-    def recover(self):
+    def recover(self, owner_is_gone=False):
+        """Fail running jobs whose worker stopped: those with an expired lease, or every running job when the
+        caller holds the run's controller lock (owner_is_gone), since no other worker can then be alive -
+        a hard kill leaves a lease that has not expired yet."""
         with self.transaction():
             expired = self.db.execute(
-                "SELECT id,active_attempt FROM jobs WHERE status='running' AND lease_until<?", (time.time(),)
+                "SELECT id,active_attempt FROM jobs WHERE status='running' AND (? OR lease_until<?)",
+                (bool(owner_is_gone), time.time()),
             ).fetchall()
             for job in expired:
                 self.db.execute(

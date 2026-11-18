@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import time
 from jsonschema import Draft202012Validator, ValidationError
+from facade_dspy.backends import process
 from facade_dspy.backends.model import DEFAULT_MODELS, resolve_model
 from facade_dspy.core.storage import dump, read, filehash, objecthash, safe_path
 from facade_dspy.core.tool_protocol import (
@@ -336,7 +337,7 @@ class OpenCode:
                     errors='replace',
                     shell=False,
                     env=env,
-                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0,
+                    **process.group_options(),
                 )
                 started = time.monotonic()
                 try:
@@ -353,8 +354,7 @@ class OpenCode:
                                 raise TimeoutError('OpenCode timed out; reservation retained without complete usage')
                 finally:
                     if proc.poll() is None:
-                        proc.kill()
-                        stdout, stderr = proc.communicate()
+                        stdout, stderr = process.stop(proc, stdout, stderr)
         except BaseException:
             if proc is None:
                 self.budget.cancel_before_launch(attempt)
@@ -365,6 +365,8 @@ class OpenCode:
                 raw.with_suffix('.stderr.txt').write_text(redact(stderr), encoding='utf-8')
                 result = decode_events(stdout, folder)
                 self.budget.settle(attempt, result)
+                # No usage receipt (timeout, kill, crash): held as sent without reply; a no-op once settled.
+                self.budget.mark_sent_without_reply(attempt, 'OpenCode returned no usage receipt')
         return proc, stderr, guard, result
 
     def _check_run(self, attempt, proc, stderr, guard, result, required, images, raw, validation):

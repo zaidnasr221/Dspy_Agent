@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import time
+from facade_dspy.backends import process
 from facade_dspy.core.storage import dump, read, filehash, objecthash
 from facade_dspy.backends.model import DEFAULT_MODELS
 from facade_dspy.core.tool_protocol import (
@@ -136,7 +137,12 @@ class ClaudeCode:
         )
         attempt = self.budget.reserve(request_hash, preflight)
         rawdir = self.run / 'raw_responses'
-        rawdir.mkdir(exist_ok=True)
+        try:
+            rawdir.mkdir(exist_ok=True)
+            dump(rawdir / f'{attempt}.request.json', payload)
+        except BaseException:
+            self.budget.cancel_before_launch(attempt)  # nothing was started
+            raise
         raw = rawdir / f'{attempt}.jsonl'
         stderr_path = rawdir / f'{attempt}.stderr.txt'
         argv = self.command + [
@@ -165,7 +171,6 @@ class ClaudeCode:
             '--max-budget-usd',
             str(self.cli_budget),
         ]
-        dump(rawdir / f'{attempt}.request.json', payload)
         # Do not put prompts, URLs or credentials into shell text. Each call has a fresh isolated input directory.
         env = os.environ.copy()
         env.pop('CLAUDECODE', None)
@@ -189,7 +194,7 @@ class ClaudeCode:
                 errors='replace',
                 shell=False,
                 env=env,
-                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0,
+                **process.group_options(),
             )
             while True:
                 try:
@@ -199,8 +204,7 @@ class ClaudeCode:
                     first = False
                     heartbeat()
                     if time.monotonic() - start > self.timeout:
-                        proc.kill()
-                        stdout, stderr = proc.communicate()
+                        stdout, stderr = process.stop(proc, stdout, stderr)
                         raise TimeoutError(
                             'Claude Code timed out; reservation retained unless a usage receipt is available'
                         )
@@ -210,14 +214,16 @@ class ClaudeCode:
             raise
         finally:
             if proc and proc.poll() is None:
-                proc.kill()
-                stdout, stderr = proc.communicate()
+                stdout, stderr = process.stop(proc, stdout, stderr)
             # Preserve incomplete replies before any parsing; redact token-like secrets in diagnostic text.
             raw.write_text(redact(stdout), encoding='utf-8')
             stderr_path.write_text(redact(stderr), encoding='utf-8')
             result, successful_reads, events = decode_events(stdout, folder)
             if result:
                 self.budget.settle(attempt, result)
+            # No usage receipt (timeout, kill, crash): the model may have run, so the reservation is held as
+            # sent without reply. Does nothing when the call was settled or never launched.
+            self.budget.mark_sent_without_reply(attempt, 'Claude Code returned no usage receipt')
             errors = []
             for event in events:
                 blocks = event.get('message', event).get('content', [])

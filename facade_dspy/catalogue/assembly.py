@@ -19,6 +19,7 @@ from pydantic import ValidationError
 from facade_dspy.catalogue import articles as article_index
 from facade_dspy.catalogue.conflicts import claim_conflict, is_ditto
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
+from facade_dspy.knowledge.numbers import parse_length
 from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.catalogue_databases import _article_fields
 from facade_dspy.core.storage import objecthash
@@ -68,12 +69,12 @@ def _merge_bounds(facts):
         return (
             fact.get('canonical_subject_id') or fact.get('occurrence_id'),
             (fact.get('provenance') or {}).get('pdf_page'),
-            fact.get('rail'),
-            (fact.get('edge_reference') or {}).get('rail_end'),
-            fact.get('condition'),
-            fact.get('datum'),
-            fact.get('unit'),
+            *_installation_place(fact),
         )
+
+    def millimetres(fact):
+        parsed = parse_length(fact['value'], fact.get('unit') or 'mm')
+        return parsed[0] if parsed else None
 
     limits = {}
     for fact in facts:
@@ -81,19 +82,27 @@ def _merge_bounds(facts):
             limits.setdefault(place(fact), {}).setdefault(fact['bound'], []).append(fact)
     merged, used = [], set()
     for found in limits.values():
-        low, high = found.get('minimum', []), found.get('maximum', [])
-        if len(low) == 1 and len(high) == 1 and low[0]['value'] <= high[0]['value']:
-            used.update((id(low[0]), id(high[0])))
+        # The same limit read more than once (in one unit or two) is one limit; all its readings are used.
+        lows, highs = found.get('minimum', []), found.get('maximum', [])
+        if len({millimetres(f) for f in lows}) != 1 or len({millimetres(f) for f in highs}) != 1:
+            continue
+        low, high = lows[:1], highs[:1]
+        # The two limits may be printed in different units: they are compared, and kept, in mm.
+        same_unit = low[0].get('unit') == high[0].get('unit')
+        values = [low[0]['value'], high[0]['value']] if same_unit else [millimetres(low[0]), millimetres(high[0])]
+        if None not in values and values[0] <= values[1]:
+            used.update(id(f) for f in lows + highs)
             merged.append(
                 dict(
                     low[0],
-                    value=[low[0]['value'], high[0]['value']],
+                    value=values,
+                    unit=low[0].get('unit') if same_unit else 'mm',
                     bound='interval',
                     source_value=[
                         low[0].get('source_value', low[0]['value']),
                         high[0].get('source_value', high[0]['value']),
                     ],
-                    equivalent_evidence=[_fact_ref(low[0]), _fact_ref(high[0])],
+                    equivalent_evidence=list({str(ref): ref for ref in map(_fact_ref, lows + highs)}.values()),
                 )
             )
     return merged + [fact for fact in facts if id(fact) not in used]
@@ -125,16 +134,65 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False):
     chosen = usable[0]
     if field in LENGTH_FIELDS and len(usable) > 1:
         key = comparison_key(field, chosen.get('value'), chosen.get('unit'), chosen.get('bound'))
-        chosen = dict(
-            chosen,
-            equivalent_evidence=[
-                _fact_ref(fact)
-                for fact in usable
-                if comparison_key(field, fact.get('value'), fact.get('unit'), fact.get('bound')) == key
-            ],
-        )
-    conflict = claim_conflict((fact, page) for fact in usable) if len(values) > 1 else None
-    return chosen, [conflict] if conflict else []
+        evidence = list(chosen.get('equivalent_evidence') or [])
+        for fact in usable:
+            if comparison_key(field, fact.get('value'), fact.get('unit'), fact.get('bound')) == key:
+                for ref in fact.get('equivalent_evidence') or [_fact_ref(fact)]:
+                    if ref not in evidence:
+                        evidence.append(ref)
+        chosen = dict(chosen, equivalent_evidence=evidence)
+    if len(values) < 2:
+        return chosen, []
+    if field not in article_index.INSTALLATION_FIELDS:
+        conflict = claim_conflict((fact, page) for fact in usable)
+        return chosen, [conflict] if conflict else []
+    # An installation value belongs to a place (rail, rail end, condition, datum): different values at
+    # different places are each that place's value, not a conflict. A place part that was not read matches
+    # any, so a value whose place is not known to differ still conflicts.
+    conflicts = []
+    for fact in usable:
+        here = _installation_place(fact)
+        group = [other for other in usable if _same_place(here, _installation_place(other))]
+        conflict = claim_conflict((other, page) for other in group)
+        if conflict and conflict not in conflicts:
+            conflicts.append(conflict)
+    return chosen, conflicts
+
+
+def _other_places(facts, chosen, field):
+    """{name: fact} for each other place (condition, rail, rail end) where this article's value differs from
+    the chosen one: an article record holds one value per field, so these are kept in 'other' under their
+    place instead of being dropped."""
+
+    def claim(fact):
+        return comparison_key(field, fact.get('value'), fact.get('unit'), fact.get('bound')), fact.get('per')
+
+    here, value = _installation_place(chosen), claim(chosen)
+    found = {}
+    for fact in facts:
+        if fact.get('value') is None or is_ditto(fact.get('value')):
+            continue
+        # A place that may be the chosen one is a conflict (listed by _pick), not another place's value.
+        if _same_place(_installation_place(fact), here) or claim(fact) == value:
+            continue
+        end = (fact.get('edge_reference') or {}).get('rail_end')
+        parts = (fact.get('condition'), fact.get('rail'), end, fact.get('datum') and f'datum {fact["datum"]}')
+        where = ', '.join(str(part) for part in parts if part)
+        if fact.get('per'):
+            where += f'; per {fact["per"]}'
+        found.setdefault(f'{field} ({where})', fact)
+    return found
+
+
+def _installation_place(fact):
+    rail = frozenset(rules.label_words(fact.get('rail')).split())
+    end = (fact.get('edge_reference') or {}).get('rail_end')
+    return rail, end, rules.label_words(fact.get('condition')), rules.label_words(fact.get('datum'))
+
+
+def _same_place(left, right):
+    """Two places that may be the same: every part read for both is equal (an unread part matches any)."""
+    return all(not a or not b or a == b for a, b in zip(left, right))
 
 
 def _value(fact, **extra):
@@ -254,6 +312,10 @@ def _article(record, nodes, index, used):
             if (fact.get('per') or fact.get('per_node_id')) and not fact.get('per_occurrence_id'):
                 item['missing_information'].append('quantity reference occurrence unresolved')
         item['conflicts'] += [f'{field}: {c}' for c in conflicts]
+        if field in article_index.INSTALLATION_FIELDS:
+            # 'other' holds plain values: the place and the 'per' are in the name.
+            for name, other in _other_places(facts, fact, field).items():
+                item['other'][name] = _value(other)
     for field in ('material', 'finish', 'color'):
         facts = [
             dict(value=n[field], provenance=n['provenance'], occurrence_id=n['canonical_id'])
@@ -319,23 +381,9 @@ def _printed_spacing_type(item):
         )
 
 
-HEAD_END = re.compile(r'\s(?:for|to|with|on|in|at|of|into|between|under|over|behind)\s|[,;(]')
-
-
 def _head_class(text):
-    """The class a printed description names: its head is the last word before a preposition ("Gasket for
-    transom" -> gasket, "Pressure plate gasket" -> gasket); a class decides only when one of its synonyms
-    ends on that word, else the text names no class ("Glazing block support" -> None)."""
-    head = rules.label_words(HEAD_END.split(' ' + rules.label_words(text) + ' ', maxsplit=1)[0]).split()
-    if not head:
-        return None
-    best = None
-    for name, spec in rules.classes().items():
-        for synonym in map(rules.label_words, spec['synonyms']):
-            words = synonym.split()
-            if words and head[-len(words) :] == words and (best is None or len(words) > best[1]):
-                best = (name, len(words))
-    return best[0] if best else None
+    """The class a printed description names (rules.head_class: the head word decides)."""
+    return rules.head_class(text)
 
 
 def _printed_identity(record, node):

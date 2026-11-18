@@ -7,8 +7,9 @@ ASSEMBLY DB: every verified relation (clamped, bonded, fixed, supported, movemen
              other + clarification) with fastener_assigned for 'fixed' only.
 
 Built only from validated per-detail outputs, so nothing here is new extraction: it is the
-merge of what each detail proved. Disagreeing values are never averaged or chosen silently;
-the first explicit value is kept and every other one is listed in 'conflicts' with its page.
+merge of what each detail proved. Disagreeing values are never averaged or chosen silently:
+every other value is listed in 'conflicts' with its page; the article's role and type are left unresolved
+on a conflict, and the article table hides any other conflicted value.
 """
 
 import re
@@ -143,17 +144,24 @@ def _printed_role(row):
     return any(f' {label_words(synonym)} ' in text for synonym in spec['synonyms'])
 
 
-def _supported_role(rows):
+def _supported_role(rows, numbered=False):
     """The article's role across its occurrences: a role its printed wording names beats one read from a
-    drawing alone, then the role most occurrences agree on; a tie keeps the reading order (explicit first)."""
+    drawing alone, then the role most occurrences agree on. A tie is a conflict, and a conflict never chooses
+    a value: the role is 'other' and the conflict is listed. A numbered article is never the infill itself, so
+    an infill reading takes no part (_numbered_role keeps it for the engineer)."""
     scores = {}
+    banned = unnumbered_roles() if numbered else ()
     kept = set(most_specific({row['profile_role'] for row, _ in rows}))
     for row, _ in rows:
         role = row['profile_role']
-        if role != 'other' and role in kept:
+        if role != 'other' and role in kept and role not in banned:
             printed, seen = scores.get(role, (0, 0))
             scores[role] = (printed + _printed_role(row), seen + 1)
-    return max(scores, key=scores.get)
+    if not scores:
+        return 'other'
+    best = max(scores.values())
+    leaders = [role for role, score in scores.items() if score == best]
+    return leaders[0] if len(leaders) == 1 else 'other'
 
 
 def _merge(rows):
@@ -182,11 +190,17 @@ def _merge(rows):
             for value, other_page in list(claims.items())[1:]:
                 _append_conflict(record, field, {'value': first_value}, {'value': value}, page, other_page)
     if roles:
-        chosen = _supported_role(rows)
+        chosen = _supported_role(rows, numbered=bool(record['profile_id']))
         if chosen != record['profile_role']:
             record['profile_role'], record['role_clarification'] = chosen, None
-    if record['article_type'] is None and types:
-        record['article_type'] = sorted(types)[0]
+        banned = unnumbered_roles() if record['profile_id'] else ()
+        tied = sorted(role for role in roles if role not in banned)
+        if chosen == 'other' and len(tied) > 1:
+            # A tie is left open, and said so: the engineer picks the class.
+            record['role_clarification'] = f"readings disagree ({', '.join(tied)}) - class to be confirmed"
+            record['missing_information'].append('profile_role')
+    # Different printed types are a conflict (listed above), and a conflict never chooses a value.
+    record['article_type'] = next(iter(types)) if len(types) == 1 else None
     observed = [
         (field, {'value': row[field]}, output['page'])
         for row, output in rows
@@ -459,28 +473,25 @@ def _length_rule(article):
 def _numbered_role(article, rows):
     """A part with a printed article number is never the infill itself (glass, panel...).
 
-    Its role comes from the other details where it is read as a part; when none exists it is
-    'other' with the model's reading kept in other.model_role for the engineer to classify."""
+    Its role comes from the details where it is read as a part (_supported_role); when none exists it is
+    'other'. Any infill reading is kept in other.model_role for the engineer to confirm or classify."""
     banned = unnumbered_roles()
-    if not article['profile_id'] or article['profile_role'] not in banned:
+    if not article['profile_id']:
         return
-    read_as = article['profile_role']
-    seen = {}
-    for row, output in sorted(rows, key=lambda pair: _rank(pair[0])):
-        role = row['profile_role']
-        if role not in banned and role != 'other':
-            seen.setdefault(role, []).append(output['page'])
+    ordered = sorted(rows, key=lambda pair: _rank(pair[0]))
+    read = [row['profile_role'] for row, _ in ordered if row['profile_role'] in banned]
+    if not read:
+        return
+    read_as = read[0]
     evidence = [
         dict(page=output['page'], kind='detail', bbox=None, text=output.get('title'))
-        for row, output in rows
+        for row, output in ordered
         if row['profile_role'] == read_as
     ]
-    if seen:
-        # Most details agree first; ties keep the explicit/first-read order.
-        role = max(seen, key=lambda r: len(seen[r]))
-        article['profile_role'], article['role_clarification'] = role, None
-    else:
+    parts = {row['profile_role'] for row, _ in rows} - set(banned) - {'other'}
+    if article['profile_role'] in banned:
         article['profile_role'] = 'other'
+    if article['profile_role'] == 'other' and len(parts) <= 1:  # a tie between parts keeps its own clarification
         article['role_clarification'] = (
             f"numbered article read as '{read_as}'; a printed article is a part "
             f"used with the {read_as}, not the {read_as} itself - class to be confirmed"
@@ -488,7 +499,9 @@ def _numbered_role(article, rows):
     article['other']['model_role'] = dict(
         value=read_as, condition='numbered article cannot be the infill itself', evidence=evidence
     )
-    article['conflicts'] = [c for c in article['conflicts'] if not c.startswith('profile_role:')]
+    if len(parts) <= 1:
+        # The infill reading is the only disagreement, and it is kept in model_role instead.
+        article['conflicts'] = [c for c in article['conflicts'] if not c.startswith('profile_role:')]
     if 'profile_role' not in article['missing_information'] and article['profile_role'] == 'other':
         article['missing_information'].append('profile_role')
 
