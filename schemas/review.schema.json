@@ -43,6 +43,19 @@
           "description": "Profile depth with its unit, e.g. \"150 mm\".",
           "title": "Depth"
         },
+        "constraint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Printed size that is not the depth: a parameter's size or a printed range, e.g. \"6-7 mm\".",
+          "title": "Constraint"
+        },
         "edge_spacing": {
           "anyOf": [
             {

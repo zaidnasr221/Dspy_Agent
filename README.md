@@ -197,8 +197,10 @@ fails if they drift.
 
 - Every value is evidence-based: printed on the page or explicitly derived. Unknowns stay
   empty and become questions; nothing is guessed.
-- A parameter (gasket, seal, tape...) is sized by the length printed beside it: that size is its `depth`
-  (`knowledge/parameter_depth.json` lists the size properties). Different printed sizes are a conflict.
+- `depth` is the bar's or piece's own depth. A size printed beside an article that is not its depth is its
+  `constraint`: a parameter's size (gasket "5 mm") or a printed range of any article ("6-7 mm" as
+  [min, max]). `knowledge/printed_size.json` lists the size properties; different printed sizes are a
+  conflict. `constraint` is in `article_db.json` and `article_table.json`, next to `depth`.
 - A minimum and a maximum printed for the same place (rail, rail end, condition) are one interval.
 - An article's own fields (role, type, depth, material, finish, color) come from its article table first,
   then from printed text in the drawing; a drawing that prints another value is a conflict. The role

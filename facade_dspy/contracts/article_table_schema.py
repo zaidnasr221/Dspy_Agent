@@ -32,6 +32,7 @@ class ArticleTableRow(Record):
     condition: str | None
     depth: float | None
     depth_bound: Literal['approx'] | None = None
+    constraint: float | tuple[float, float] | None = None
     edge_spacing: RailEnds | None
     edge_spacing_bound: dict[Literal['x0', 'x1'], Literal['approx']] | None = None
     spacing: float | None

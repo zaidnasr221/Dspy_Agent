@@ -1,0 +1,10 @@
+{
+  "_doc": "Properties that hold a size printed beside an article. A parameter's size, or any printed range, is the article's constraint, not its depth (depth is the bar's or piece's own depth). Applied when outputs are built, not part of a reading contract.",
+  "size_properties": [
+    "size",
+    "nominal_size",
+    "printed_size",
+    "gasket_size",
+    "seal_size"
+  ]
+}

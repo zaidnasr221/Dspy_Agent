@@ -401,13 +401,15 @@ def test_catalogue_deliverables_follow_the_process(tmp_path):
     data = Path(result.snapshot_directory) / 'data'
     article_db, assembly_db = read(data / 'article_db.json'), read(data / 'assembly_db.json')
     first = article_db['articles'][0]
-    # Deliverable field order: profile_id, profile_role, depth, edge_spacing, spacing, quantity, material, finish, color, all else.
-    assert list(first)[:12] == [
+    # Deliverable field order: profile_id, profile_role, depth, constraint, edge_spacing, spacing, quantity, material,
+    # finish, color, all else.
+    assert list(first)[:13] == [
         'profile_id',
         'profile_role',
         'role_clarification',
         'article_type',
         'depth',
+        'constraint',
         'edge_spacing',
         'spacing',
         'quantity',

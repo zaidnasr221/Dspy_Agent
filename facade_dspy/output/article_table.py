@@ -201,7 +201,7 @@ def _article_conflicts(article):
     by_field = defaultdict(list)
     for conflict in article.get('conflicts', []):
         field, _, detail = conflict.partition(': ')
-        if field in FIELDS or field in TEXT_FIELDS:
+        if field in FIELDS or field in TEXT_FIELDS or field == 'constraint':
             by_field[field].append((conflict, detail))
 
     for field, conflicts in by_field.items():
@@ -269,6 +269,13 @@ def _hide_conflicted_values(row, article, own_fields=()):
                 row[key] = None
 
 
+def _constraint(article):
+    value = (article.get('constraint') or {}).get('value')
+    if isinstance(value, list) and len(value) == 2:
+        return tuple(value)
+    return value if isinstance(value, (int, float)) else None
+
+
 def _record(article, rail, condition, facts, fallback):
     piece = article['article_type'] == 'piece'
     row = dict(
@@ -278,6 +285,7 @@ def _record(article, rail, condition, facts, fallback):
         rail=rail,
         condition=condition,
         depth=None,
+        constraint=_constraint(article),
         edge_spacing=dict(x0=None, x1=None) if piece else None,
         spacing=None,
         spacing_bound=None,
@@ -318,10 +326,13 @@ def _record(article, rail, condition, facts, fallback):
                 pages.update(_pages(fact))
                 pages.update(fact.get('_offset_pages', ()))
     row['pages'] = sorted(pages)
+    # A parameter has no depth of its own: its printed size is the article's constraint (article_db).
     depths = [
         (_mm(f['value'], f.get('unit')), f)
         for f in by_field['depth']
-        if _bound(f) in ('exact', 'approx') and parse_length(f['value'], f.get('unit')) is not None
+        if article['article_type'] != 'parameter'
+        and _bound(f) in ('exact', 'approx')
+        and parse_length(f['value'], f.get('unit')) is not None
     ]
     row['depth'] = _pick(row, 'depth', depths)
     if row['depth'] is not None and any(_bound(f) == 'approx' for _, f in depths):

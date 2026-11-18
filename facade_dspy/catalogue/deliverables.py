@@ -53,6 +53,8 @@ def review_view(article_db, assembly_db):
         record = dict(profile_id=profile_id, profile_role=role, article_type=article['article_type'])
         for field in FIELDS:
             record[field] = _review_value(article.get(field))
+            if field == 'depth':
+                record['constraint'] = _review_value(article.get('constraint'))
         if article['article_type'] != 'piece':
             record['edge_spacing'] = record['spacing'] = None
         record['other'] = {
@@ -117,12 +119,14 @@ def _rank(row):
 
 
 def nonnumeric_depth(fact):
-    return (
-        fact
-        and fact.get('value') is not None
-        and type(fact['value']) not in (int, float)
-        and parse_length(fact['value'], fact.get('unit')) is None
-    )
+    """A depth that is not a printed number: a symbol or a rule. A printed range [min, max] is numeric; it is
+    the article's constraint, not its depth (_printed_constraint)."""
+    if not fact or fact.get('value') is None:
+        return False
+    value = fact['value']
+    if isinstance(value, list) and len(value) == 2:
+        return any(parse_length(v, fact.get('unit')) is None for v in value)
+    return type(value) not in (int, float) and parse_length(value, fact.get('unit')) is None
 
 
 def _append_conflict(record, field, left, right, left_page, right_page):
@@ -296,15 +300,29 @@ def _printed_depth(article, rows):
         article['missing_information'].remove('depth')
 
 
-def _parameter_depth(article):
-    """A parameter (gasket, seal, tape...) is sized by the length printed beside it ("JM132 5 mm"): that size is
-    its depth (engineering decision). The size properties are knowledge/parameter_depth.json. One printed size
-    becomes depth; different sizes for the same article are a conflict, never a choice."""
-    if article['depth'] is not None or article['article_type'] != 'parameter':
-        return
+def _printed_constraint(article):
+    """A size printed beside an article that is not its depth goes to constraint: a parameter's size (gasket,
+    seal, tape: "JM132 5 mm") or a printed range of any article ("6-7 mm"), as a number or [min, max]
+    (engineering decision; depth is the bar's or piece's own depth). Size properties:
+    knowledge/printed_size.json. Different printed sizes are a conflict, never a choice."""
+    if article['article_type'] == 'parameter' and 'depth' in article['missing_information']:
+        article['missing_information'].remove('depth')  # a parameter has no depth of its own
+    candidates = [article['other'].get(name) for name in knowledge('printed_size')['size_properties']]
+    depth = article.get('depth')
+    depth_conflicts = [c for c in article['conflicts'] if c.startswith('depth:')]
+    parameter = article['article_type'] == 'parameter'
+    if depth and (parameter or (isinstance(depth.get('value'), list) and not depth_conflicts)):
+        # A depth read for a parameter, or a depth printed as a range, is a constraint. A parameter's depth
+        # conflict is a constraint conflict, and it stands: no value is chosen.
+        candidates.append(depth)
+        article['depth'] = None
+        if parameter and depth_conflicts:
+            article['conflicts'] = [
+                'constraint:' + c[len('depth:') :] if c in depth_conflicts else c for c in article['conflicts']
+            ]
+            return
     sizes = {}
-    for name in knowledge('parameter_depth')['size_properties']:
-        fact = article['other'].get(name)
+    for fact in candidates:
         if not fact or fact.get('value') is None:
             continue
         values = fact['value'] if isinstance(fact['value'], list) else [fact['value']]
@@ -312,18 +330,20 @@ def _parameter_depth(article):
         if not parsed or len(parsed) > 2 or any(p is None or p[0] < 0 for p in parsed):
             continue  # not a printed length
         key = tuple(p[0] for p in parsed)
+        if article['article_type'] != 'parameter' and len(key) == 1:
+            continue  # a single size of a bar or piece is its depth (_printed_depth), not a constraint
         kept = sizes.setdefault(key, dict(fact=fact, evidence=[]))
-        kept['evidence'] += [e for e in fact.get('evidence', []) if e not in kept['evidence']]
+        for item in fact.get('evidence', []):
+            if item not in kept['evidence']:
+                kept['evidence'].append(item)
     if len(sizes) == 1:
         key, found = next(iter(sizes.items()))
-        article['depth'] = dict(
+        article['constraint'] = dict(
             value=list(key) if len(key) == 2 else key[0],
             unit='mm',
             bound='interval' if len(key) == 2 else found['fact'].get('bound') or 'exact',
             evidence=found['evidence'],
         )
-        if 'depth' in article['missing_information']:
-            article['missing_information'].remove('depth')
     elif len(sizes) > 1:
         claims = [
             (
@@ -335,7 +355,7 @@ def _parameter_depth(article):
             for key, found in sizes.items()
         ]
         if text := claim_conflict(claims):
-            article['conflicts'].append(f'depth: {text}')
+            article['conflicts'].append(f'constraint: {text}')
 
 
 def _out_of_scope_outputs(outputs):
@@ -530,8 +550,8 @@ def build(catalogue, outputs):
         _numbered_role(article, grouped[key])
         _quantity_text(article)
         _length_rule(article)
+        _printed_constraint(article)
         _printed_depth(article, grouped[key])
-        _parameter_depth(article)
         for field in FIELDS:
             extra, core = article['other'].get(field), article.get(field)
             if extra and core and extra['value'] == core['value']:

@@ -93,7 +93,20 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The bar's or piece's own depth."
+        },
+        "constraint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Value"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Printed size that is not the article's depth: a parameter's size (gasket '5 mm') or a printed range of any article; a number, or [min, max] with bound interval."
         },
         "edge_spacing": {
           "anyOf": [

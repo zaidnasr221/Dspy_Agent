@@ -690,7 +690,12 @@ class CatalogueArticle(Record):
     profile_role: ProfileRole
     role_clarification: str | None = None
     article_type: ArticleType | None = Field(description='Fabrication (FWR) type: bar, piece or parameter.')
-    depth: Value | None = None
+    depth: Value | None = Field(default=None, description="The bar's or piece's own depth.")
+    constraint: Value | None = Field(
+        default=None,
+        description="Printed size that is not the article's depth: a parameter's size (gasket '5 mm') or a "
+        'printed range of any article; a number, or [min, max] with bound interval.',
+    )
     edge_spacing: EdgeSpacing | None = Field(default=None, description='Pieces only.')
     spacing: Spacing | None = Field(default=None, description='Pieces only.')
     quantity: Quantity | None = None
@@ -784,6 +789,10 @@ class ReviewArticle(Record):
         description='bar (cut to length), piece (discrete item placed at intervals) or parameter (e.g. a gasket length); null when not settled.'
     )
     depth: str | None = Field(description='Profile depth with its unit, e.g. "150 mm".')
+    constraint: str | None = Field(
+        default=None,
+        description='Printed size that is not the depth: a parameter\'s size or a printed range, e.g. "6-7 mm".',
+    )
     edge_spacing: str | None = Field(
         description='Pieces only: distance from the rail end to the centre of the first piece.'
     )

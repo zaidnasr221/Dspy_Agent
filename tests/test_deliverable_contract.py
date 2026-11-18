@@ -14,6 +14,7 @@ ARTICLE_FIELDS = (
     'profile_role',
     'article_type',
     'depth',
+    'constraint',
     'edge_spacing',
     'spacing',
     'quantity',
