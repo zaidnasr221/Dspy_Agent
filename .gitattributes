@@ -1,0 +1,3 @@
+# Text files are stored with LF in the repository; each checkout keeps its own line endings
+# (CRLF on Windows), so no platform sees every file as modified.
+* text=auto
