@@ -1,4 +1,5 @@
 """Keep OpenCode's session retries away from OpenAI billing rejections."""
+
 from contextlib import contextmanager
 from http.client import HTTPSConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,10 +12,13 @@ from uuid import uuid4
 BILLING = re.compile(
     r'\b(?:insufficient_quota|billing_hard_limit_reached|billing_not_active|'
     r'(?:no|zero) credits? remaining|insufficient (?:API )?credits?|'
-    r'exceeded your current quota|quota exceeded\. check your plan and billing details)\b', re.I)
+    r'exceeded your current quota|quota exceeded\. check your plan and billing details)\b',
+    re.I,
+)
 RATE_LIMIT = re.compile(r'\brate_limit_exceeded\b|\brate limit(?: reached| exceeded)\b', re.I)
 BILLING_ERROR = {
-    'code': 'insufficient_quota', 'type': 'insufficient_quota',
+    'code': 'insufficient_quota',
+    'type': 'insufficient_quota',
     'message': 'OpenAI billing rejected the request. Add API credits.',
 }
 
@@ -68,9 +72,11 @@ def openai_retry_guard():
                 self.send_billing_error()
                 return
             upstream = HTTPSConnection('api.openai.com', timeout=60)
-            headers = {name: self.headers[name] for name in
-                       ('Authorization', 'Content-Type', 'OpenAI-Beta', 'OpenAI-Organization', 'OpenAI-Project')
-                       if name in self.headers}
+            headers = {
+                name: self.headers[name]
+                for name in ('Authorization', 'Content-Type', 'OpenAI-Beta', 'OpenAI-Organization', 'OpenAI-Project')
+                if name in self.headers
+            }
             try:
                 upstream.request('POST', '/v1' + route, body, headers)
                 response = upstream.getresponse()
@@ -121,7 +127,7 @@ def openai_retry_guard():
             self.wfile.write(json.dumps({'error': BILLING_ERROR}).encode())
 
     with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server:
-        thread = Thread(target=server.serve_forever, kwargs={'poll_interval': .05}, daemon=True)
+        thread = Thread(target=server.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
         thread.start()
         try:
             yield f'http://127.0.0.1:{server.server_port}{prefix}', state

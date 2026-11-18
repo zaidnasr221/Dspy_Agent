@@ -1,4 +1,5 @@
 """Stable legacy references and relocation-safe package paths."""
+
 import ast
 from pathlib import Path
 from facade_dspy.core import code_refs
@@ -28,9 +29,11 @@ def test_legacy_fixture_references_resolve():
     refs = set()
     for name in ('test_checkpoint_resume.py', 'test_replay_migration.py'):
         tree = ast.parse((Path(__file__).parent / name).read_text(encoding='utf-8-sig'))
-        refs.update(node.value for node in ast.walk(tree)
-                    if isinstance(node, ast.Constant) and isinstance(node.value, str)
-                    and node.value.startswith('code:'))
+        refs.update(
+            node.value
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.startswith('code:')
+        )
     assert refs
     # The migration fixture deliberately includes a removed historical module.
     assert {ref for ref in refs if ref in RETIRED_INPUTS} == {'code:manufacturers.py'}
@@ -49,11 +52,13 @@ def test_package_paths_are_centralized():
             if isinstance(node, ast.Call) and text.startswith('Path(__file__).with_name('):
                 violations.append((str(path), node.lineno))
             if isinstance(node, (ast.Attribute, ast.Subscript)) and text in (
-                'Path(__file__).parent', 'Path(__file__).resolve().parent',
-                'Path(__file__).parents[1]', 'Path(__file__).resolve().parents[1]'):
+                'Path(__file__).parent',
+                'Path(__file__).resolve().parent',
+                'Path(__file__).parents[1]',
+                'Path(__file__).resolve().parents[1]',
+            ):
                 violations.append((str(path), node.lineno))
     assert violations == []
-
 
 
 def test_compat_table_is_frozen():
@@ -62,7 +67,10 @@ def test_compat_table_is_frozen():
     stay exactly the recorded history (the frozen fixture plus its two relocation layers)."""
     import json
     from facade_dspy.core import checkpoint_compat
-    frozen = json.loads((Path(__file__).parent / 'fixtures' / 'checkpoint_compat_frozen.json').read_text(encoding='utf-8'))
+
+    frozen = json.loads(
+        (Path(__file__).parent / 'fixtures' / 'checkpoint_compat_frozen.json').read_text(encoding='utf-8')
+    )
     expected = {ref: tuple(tuple(hashes) for hashes in pair) for ref, pair in frozen.items()}
     fixtures = Path(__file__).parent / 'fixtures'
     for name in ('checkpoint_relocation_hashes.json', 'checkpoint_flat_layout_hashes.json'):
@@ -71,13 +79,16 @@ def test_compat_table_is_frozen():
             expected[ref] = (old, accepted + tuple(hashes))
     assert checkpoint_compat.CHECKPOINT_UPGRADES == expected
     tree = ast.parse(Path(checkpoint_compat.__file__).read_text(encoding='utf-8'))
-    assignments = [node for node in tree.body if isinstance(node, ast.Assign)
-                   and any(isinstance(target, ast.Name) and target.id == 'CHECKPOINT_UPGRADES' for target in node.targets)]
+    assignments = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == 'CHECKPOINT_UPGRADES' for target in node.targets)
+    ]
     assert len(assignments) == 1
     assert isinstance(assignments[0].value, ast.Dict)
     keys = [key.value for key in assignments[0].value.keys]
     assert len(keys) == len(set(keys)) == len(expected)
-
 
 
 def test_new_checkpoints_depend_on_no_source_file(tmp_path):
@@ -85,9 +96,11 @@ def test_new_checkpoints_depend_on_no_source_file(tmp_path):
     from facade_dspy.pipeline.agent import FacadeExtractionAgent
     from facade_dspy.core.storage import read
     from helpers.pipeline import FakeBackend, pdf_file
+
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1,
-                                  backend_factory=lambda *_: FakeBackend([]))(pdf_url=pdf.as_uri())
+    result = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: FakeBackend([]))(
+        pdf_url=pdf.as_uri()
+    )
     jobs = read(Path(result.output_directory) / 'work' / 'queue.json')['jobs']
     specs = [json.loads(job['spec']) for job in jobs]
     assert {spec['stage'] for spec in specs} >= {'local_index', 'document_identity', 'region_extraction'}

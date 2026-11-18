@@ -6,40 +6,44 @@ from helpers.contracts import detail
 
 
 def test_unknown_fwr_cannot_have_core_spacing():
-    value=detail()
-    value['article_database'][0].update(article_type=None,spacing=dict(value=100,unit='mm'))
-    with pytest.raises(ValueError,match='pieces'):
+    value = detail()
+    value['article_database'][0].update(article_type=None, spacing=dict(value=100, unit='mm'))
+    with pytest.raises(ValueError, match='pieces'):
         validate_output(value)
-    good=validate_output(detail())
-    adb,sdb=deliverables.build('test',[good])
-    adb['articles'][0].update(article_type=None,spacing=dict(value=100,unit='mm'))
-    with pytest.raises(ValueError,match='pieces'):
-        validate_deliverables(adb,sdb)
+    good = validate_output(detail())
+    adb, sdb = deliverables.build('test', [good])
+    adb['articles'][0].update(article_type=None, spacing=dict(value=100, unit='mm'))
+    with pytest.raises(ValueError, match='pieces'):
+        validate_deliverables(adb, sdb)
 
 
 def test_same_number_different_bound_is_a_conflict_and_equal_facts_keep_sources():
-    first=validate_output(detail())
-    first['article_database'][0]['depth']=dict(value=50,unit='mm',bound='maximum',evidence=[dict(page=42,kind='text',text='max 50')])
-    second=deepcopy(first);second.update(page=43,detail_id='d2',assembly_database=[])
-    second['article_database'][0]['depth'].update(bound='exact',evidence=[dict(page=43,kind='text',text='50')])
-    adb,_=deliverables.build('test',[first,second])
+    first = validate_output(detail())
+    first['article_database'][0]['depth'] = dict(
+        value=50, unit='mm', bound='maximum', evidence=[dict(page=42, kind='text', text='max 50')]
+    )
+    second = deepcopy(first)
+    second.update(page=43, detail_id='d2', assembly_database=[])
+    second['article_database'][0]['depth'].update(bound='exact', evidence=[dict(page=43, kind='text', text='50')])
+    adb, _ = deliverables.build('test', [first, second])
     assert adb['articles'][0]['conflicts']
-    second['article_database'][0]['depth']['bound']='maximum'
-    adb,_=deliverables.build('test',[first,second])
-    assert {s['page'] for s in adb['articles'][0]['depth']['evidence']}=={42,43}
+    second['article_database'][0]['depth']['bound'] = 'maximum'
+    adb, _ = deliverables.build('test', [first, second])
+    assert {s['page'] for s in adb['articles'][0]['depth']['evidence']} == {42, 43}
 
 
 def test_headers_clean_and_aliases_collapse_without_losing_distinct_dimensions():
-    assert articles._field_name('Non thermal break — Mullion acces.')=='non_thermal_break_mullion_acces'
-    assert articles._field_name('Shape: printed size or range')=='printed_size'
-    value=validate_output(detail())
-    value['article_database'][0]['other']={
-        'shape:_printed_size_or_range':dict(value='5-7',evidence=[]),
-        'printed_range':dict(value='5-7',evidence=[]),
-        'width':dict(value=26,unit='mm',evidence=[]),
-        'height':dict(value=26,unit='mm',evidence=[])}
-    adb,_=deliverables.build('test',[value])
-    assert set(adb['articles'][0]['other'])=={'printed_size','width','height'}
+    assert articles._field_name('Non thermal break — Mullion acces.') == 'non_thermal_break_mullion_acces'
+    assert articles._field_name('Shape: printed size or range') == 'printed_size'
+    value = validate_output(detail())
+    value['article_database'][0]['other'] = {
+        'shape:_printed_size_or_range': dict(value='5-7', evidence=[]),
+        'printed_range': dict(value='5-7', evidence=[]),
+        'width': dict(value=26, unit='mm', evidence=[]),
+        'height': dict(value=26, unit='mm', evidence=[]),
+    }
+    adb, _ = deliverables.build('test', [value])
+    assert set(adb['articles'][0]['other']) == {'printed_size', 'width', 'height'}
 
 
 def test_symbolic_depth_kept_as_length_and_reported_for_review():
@@ -53,15 +57,13 @@ def test_symbolic_depth_kept_as_length_and_reported_for_review():
     assert merged['depth'] is None
     assert merged['other']['length_rule']['value'] == 'd - 115'
     assert 'length' not in merged['other']
-    assert any(q['category'] == 'symbolic_depth_is_length'
-               for q in article_table_review_questions([output], [], ()))
+    assert any(q['category'] == 'symbolic_depth_is_length' for q in article_table_review_questions([output], [], ()))
 
 
 def test_unresolved_measurements_do_not_conflict():
     from facade_dspy.catalogue.conflicts import conflict_text
 
-    assert conflict_text(dict(value=None, bound='minimum'),
-                         dict(value=None, bound='maximum'), 2, 2) is None
+    assert conflict_text(dict(value=None, bound='minimum'), dict(value=None, bound='maximum'), 2, 2) is None
 
 
 def test_conflicts_merge_equivalent_values_and_all_source_pages():
@@ -69,8 +71,10 @@ def test_conflicts_merge_equivalent_values_and_all_source_pages():
 
     assert claim_conflict([(dict(value='14.5mm'), 2), (dict(value=14.5, unit='MM'), 4)]) is None
     assert claim_conflict([(dict(value='- do -'), 2), (dict(value='Aluminium'), 4)]) is None
-    assert consolidate_conflicts([
-        'material: PVC (p2) | Polyamide (p2, p4)',
-        'material: Polyamide (p6) | PVC (p2)',
-        'material: ditto (p3) | PVC (p2)',
-    ]) == ['material: PVC (p2) | Polyamide (p2, p4, p6)']
+    assert consolidate_conflicts(
+        [
+            'material: PVC (p2) | Polyamide (p2, p4)',
+            'material: Polyamide (p6) | PVC (p2)',
+            'material: ditto (p3) | PVC (p2)',
+        ]
+    ) == ['material: PVC (p2) | Polyamide (p2, p4, p6)']

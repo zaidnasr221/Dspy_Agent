@@ -12,7 +12,7 @@ def test_record_keys_do_not_depend_on_list_order():
 
 
 def test_band_split_avoids_cutting_tables():
-    assert band_split([]) == .5
-    assert band_split([{'bbox': [0, .4, 1, .6]}]) == .4
-    assert band_split([{'bbox': [0, .1, 1, .9]}]) == .5  # no safe edge: unchanged midline
-    assert band_split([{'triage_error': 'X'}]) == .5
+    assert band_split([]) == 0.5
+    assert band_split([{'bbox': [0, 0.4, 1, 0.6]}]) == 0.4
+    assert band_split([{'bbox': [0, 0.1, 1, 0.9]}]) == 0.5  # no safe edge: unchanged midline
+    assert band_split([{'triage_error': 'X'}]) == 0.5

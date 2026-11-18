@@ -4,20 +4,30 @@ Only references printed in the source (instructions, unresolved notes, transcrib
 references, evidence quotes) are followed; nothing is linked by proximity or by guess. A reference
 that points to a page or detail present in the document is 'resolved'; otherwise 'unresolved'.
 """
+
 import re
 
 from facade_dspy.core.page_numbers import printed_page_resolver
 from facade_dspy.knowledge.rules import knowledge
 
-RELATIVE = re.compile(r'\b(?:see|refer(?:\s+to)?|continued\s+on|cont\.?\s+on)\s+(?:the\s+)?'
-                      r'(?P<where>next|following|previous|preceding)\s+(?:page|sheet)', re.I)
-_PAGE_MARKERS = '|'.join(r'\s+'.join(map(re.escape, marker.split()))
-                         for marker in knowledge('spacing_notation')['reference_markers'])
-PAGE = re.compile(r'\b(?:' + _PAGE_MARKERS
-                  + r'|(?:see|refer(?:\s+to)?|continued\s+on|as\s+defined\s+(?:at|on))'
-                  r'\s+(?:page|p\.|pg\.?|sheet))\s*(?P<page>\d{1,4})\b', re.I)
-DETAIL = re.compile(r'\b(?:see|refer(?:\s+to)?)\s+(?:the\s+)?(?P<kind>detail|section|view)\s*[-:]?\s*'
-                    r'(?P<name>[A-Z0-9][A-Za-z0-9.\-]{0,12})\b', re.I)
+RELATIVE = re.compile(
+    r'\b(?:see|refer(?:\s+to)?|continued\s+on|cont\.?\s+on)\s+(?:the\s+)?'
+    r'(?P<where>next|following|previous|preceding)\s+(?:page|sheet)',
+    re.I,
+)
+_PAGE_MARKERS = '|'.join(
+    r'\s+'.join(map(re.escape, marker.split())) for marker in knowledge('spacing_notation')['reference_markers']
+)
+PAGE = re.compile(
+    r'\b(?:' + _PAGE_MARKERS + r'|(?:see|refer(?:\s+to)?|continued\s+on|as\s+defined\s+(?:at|on))'
+    r'\s+(?:page|p\.|pg\.?|sheet))\s*(?P<page>\d{1,4})\b',
+    re.I,
+)
+DETAIL = re.compile(
+    r'\b(?:see|refer(?:\s+to)?)\s+(?:the\s+)?(?P<kind>detail|section|view)\s*[-:]?\s*'
+    r'(?P<name>[A-Z0-9][A-Za-z0-9.\-]{0,12})\b',
+    re.I,
+)
 
 
 def _texts(details, instructions, questions, source_text, relations, measurements):
@@ -58,8 +68,13 @@ def find(details, instructions, questions, source_text, relations, measurements,
             found.append((m.group(0), 'page', [target] if target in pdf_pages else []))
         for m in PAGE.finditer(text):
             number = int(m['page'])
-            target = (printed(number, page) if knowledge('catalogue_conventions')['page_references'] == 'printed'
-                      else number if number in pdf_pages else None)
+            target = (
+                printed(number, page)
+                if knowledge('catalogue_conventions')['page_references'] == 'printed'
+                else number
+                if number in pdf_pages
+                else None
+            )
             found.append((m.group(0).strip(), 'page', [target] if target else []))
         for m in DETAIL.finditer(text):
             hits = sorted(p for p, _ in names.get(m['name'].casefold(), set()) if p != page)
@@ -69,9 +84,17 @@ def find(details, instructions, questions, source_text, relations, measurements,
             if key in seen:
                 continue
             seen.add(key)
-            links.append(dict(from_page=page, from_detail=detail_id, quote=quote, kind=kind,
-                              target_pages=targets, status='resolved' if targets else 'unresolved',
-                              provenance=provenance))
+            links.append(
+                dict(
+                    from_page=page,
+                    from_detail=detail_id,
+                    quote=quote,
+                    kind=kind,
+                    target_pages=targets,
+                    status='resolved' if targets else 'unresolved',
+                    provenance=provenance,
+                )
+            )
             if quote.lower().startswith('as defined'):
                 links[-1]['definition_note'] = text
     return links

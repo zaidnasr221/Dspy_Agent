@@ -27,3 +27,13 @@ facade_dspy = ["knowledge/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+# py313 keeps `except (A, B):` parenthesised (3.14 also accepts it without) for readers and older tools.
+target-version = "py313"
+extend-exclude = [".venv_old", "data", "test_results", "runs"]
+
+[tool.ruff.format]
+# Keep the existing quotes, so formatting changes layout only.
+quote-style = "preserve"

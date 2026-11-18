@@ -1,4 +1,5 @@
 """Static internal imports include function-local imports, not just import-time edges."""
+
 import ast
 from importlib.util import resolve_name
 from facade_dspy.core.code_refs import PACKAGE_ROOT
@@ -38,18 +39,30 @@ def test_no_import_cycles():
     assert 'facade_dspy.cli' not in graph['facade_dspy.evaluation.compare_batch']
 
 
-
 def test_layers():
-    layers = {'core': 0, 'knowledge': 1, 'contracts': 2, 'document': 3,
-              'backends': 4, 'catalogue': 5, 'output': 6, 'extraction': 7,
-              'pipeline': 8, 'whole_page': 8, 'evaluation': 9, 'refinement': 10}
+    layers = {
+        'core': 0,
+        'knowledge': 1,
+        'contracts': 2,
+        'document': 3,
+        'backends': 4,
+        'catalogue': 5,
+        'output': 6,
+        'extraction': 7,
+        'pipeline': 8,
+        'whole_page': 8,
+        'evaluation': 9,
+        'refinement': 10,
+    }
     flat = {'cli': 11, '__main__': 11, '__init__': 11}
     violations = []
+
     def layer(name):
         parts = name.split('.')[1:]
         if not parts:
             return None
         return layers.get(parts[0], flat.get(parts[0]))
+
     for path in PACKAGE_ROOT.rglob('*.py'):
         relative = path.relative_to(PACKAGE_ROOT)
         source = 'facade_dspy.' + '.'.join(relative.with_suffix('').parts)
@@ -77,10 +90,14 @@ def test_entry_points_help():
     import os
     import subprocess
     import sys
+
     assert os.environ.get('PYTHON_DOTENV_DISABLED') == '1'
-    for module in ('facade_dspy.whole_page.reader', 'facade_dspy.whole_page.host_check',
-                   'facade_dspy.evaluation.benchmark', 'facade_dspy.evaluation.compare_batch'):
-        result = subprocess.run([sys.executable, '-m', module, '--help'],
-                                capture_output=True, text=True, timeout=120)
+    for module in (
+        'facade_dspy.whole_page.reader',
+        'facade_dspy.whole_page.host_check',
+        'facade_dspy.evaluation.benchmark',
+        'facade_dspy.evaluation.compare_batch',
+    ):
+        result = subprocess.run([sys.executable, '-m', module, '--help'], capture_output=True, text=True, timeout=120)
         assert result.returncode == 0, (module, result.stderr)
         assert 'usage:' in result.stdout.lower(), module

@@ -1,7 +1,8 @@
 """Write the JSON Schema files in schemas/ from the Pydantic models (single source of truth).
 
-    python -m facade_dspy.contracts.contract_files [schemas_dir]
+python -m facade_dspy.contracts.contract_files [schemas_dir]
 """
+
 import json
 import sys
 from pathlib import Path

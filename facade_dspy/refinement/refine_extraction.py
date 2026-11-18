@@ -1,4 +1,5 @@
 """Retry saved region extractions with DSPy Refine and original PDF evidence."""
+
 import argparse
 import shutil
 from pathlib import Path
@@ -46,6 +47,7 @@ class Advice(BaseModel):
 
 class RecoverClaims(dspy.Signature):
     """Recover omitted claims and correct evidence gaps in a catalogue drawing."""
+
     proposal: dict = dspy.InputField()
     evidence_feedback: list[dict] = dspy.InputField()
     edits: Edits = dspy.OutputField()
@@ -62,6 +64,7 @@ class RegionExtraction(dspy.Module):
 
 class ResponsesAdapter(dspy.JSONAdapter):
     """Keep both Refine's advice and the visual retry on the budgeted backend."""
+
     def __init__(self, backend=None, folder=None):
         # Refine constructs a no-argument subclass to inject the retry hint.
         super().__init__()
@@ -74,19 +77,25 @@ class ResponsesAdapter(dspy.JSONAdapter):
             folder = self.folder / 'advice'
             folder.mkdir(exist_ok=True)
             dump(folder / 'inputs.json', inputs)
-            result = self.backend.execute('review', signature.instructions, Advice.model_json_schema(), folder, lambda: None)
+            result = self.backend.execute(
+                'review', signature.instructions, Advice.model_json_schema(), folder, lambda: None
+            )
             return [Advice.model_validate(result['output']).model_dump()]
         if lm.kwargs.get('rollout_id', 0) == 0:
             return [dict(edits=Edits(relations=[], measurements=[]))]
         dump(self.folder / 'retry_inputs.json', inputs)
         self.receipt = self.backend.execute(
-            'extraction', READING_RULES + '\nReturn only edits to the saved proposal. '
+            'extraction',
+            READING_RULES + '\nReturn only edits to the saved proposal. '
             'Use zero-based replace_index to correct a claim or null to add a missing claim. '
             'Use existing node IDs. Scan the entire drawing for omitted relationships and printed dimensions. '
             'Do not duplicate an existing claim. Use the numbered support drawings to resolve article identity '
             'and the endpoints of measurements. The main drawing supplies each edited claim locator. '
             'Leave uncertain dimensions at section scope. State both endpoints and the owning article in measurement evidence.',
-            Edits.model_json_schema(), self.folder, lambda: None)
+            Edits.model_json_schema(),
+            self.folder,
+            lambda: None,
+        )
         return [dict(edits=Edits.model_validate(self.receipt['output']))]
 
 
@@ -109,13 +118,21 @@ def edit_candidates(proposal, edits, unit):
             if field == 'relations':
                 if claim['source'] not in nodes or claim['target'] not in nodes:
                     continue
-                if relationship_status(claim, nodes[claim['source']], nodes[claim['target']], False,
-                                       scope=unit['bbox'], nodes=nodes)[0] != 'proposed':
+                if (
+                    relationship_status(
+                        claim, nodes[claim['source']], nodes[claim['target']], False, scope=unit['bbox'], nodes=nodes
+                    )[0]
+                    != 'proposed'
+                ):
                     continue
                 kind = 'fixing' if rules.canonical_predicate(claim['predicate']) == 'fixed_to' else 'relationship'
-                context = dict(claim, source_part=nodes[claim['source']], target_part=nodes[claim['target']],
-                               path_parts=[nodes[key] for key in claim['passes_through'] or [] if key in nodes],
-                               fastener_assigned=dict(passes_through=claim['passes_through']))
+                context = dict(
+                    claim,
+                    source_part=nodes[claim['source']],
+                    target_part=nodes[claim['target']],
+                    path_parts=[nodes[key] for key in claim['passes_through'] or [] if key in nodes],
+                    fastener_assigned=dict(passes_through=claim['passes_through']),
+                )
             else:
                 if claim['subject'] not in nodes or claim['value'] is None:
                     continue
@@ -126,8 +143,16 @@ def edit_candidates(proposal, edits, unit):
                 validate(candidate, unit['pdf_page'])
             except ValueError:
                 continue
-            candidates.append(dict(claim_id=str(len(candidates)), kind=kind, claim=context,
-                                   field=field, replace_index=index, value=claim))
+            candidates.append(
+                dict(
+                    claim_id=str(len(candidates)),
+                    kind=kind,
+                    claim=context,
+                    field=field,
+                    replace_index=index,
+                    value=claim,
+                )
+            )
     return candidates
 
 
@@ -141,18 +166,20 @@ def verify_edits(backend, folder, candidates, pages):
     dump(check / 'claims.json', candidates)
     page = read(folder / 'scope.json')['pdf_page']
     receipt = backend.execute(
-        'relation_check', VerifyDrawingEvidence.instructions +
-        f' source.png and focus.png show physical PDF page {page}. '
+        'relation_check',
+        VerifyDrawingEvidence.instructions + f' source.png and focus.png show physical PDF page {page}. '
         'Each support_pNNNN.png is physical page NNNN. Use normalized full-page boxes. '
         'For relationship check source, target, mechanism. For fixing also check fastener_path, including all layers '
         'and final engagement. For measurement check value, endpoints, owner. Mark each visible, missing or contradicted. '
         'Require both extension-line endpoints and clear ownership. A nearby article callout alone does not establish ownership. '
         'Each verdict must include a reason and physical source page and box, or null if unavailable.',
-        EvidenceResponse.model_json_schema(), check, lambda: None)
+        EvidenceResponse.model_json_schema(),
+        check,
+        lambda: None,
+    )
     verdicts = normalize_checks(candidates, receipt['output'], pages)
     dump(check / 'verdicts.json', dict(verdicts=verdicts, receipt=receipt['raw_response']))
-    return [item for item, verdict in zip(candidates, verdicts)
-            if set(verdict['checks'].values()) == {'visible'}]
+    return [item for item, verdict in zip(candidates, verdicts) if set(verdict['checks'].values()) == {'visible'}]
 
 
 def apply_edits(proposal, verification, candidates):
@@ -171,9 +198,13 @@ def apply_edits(proposal, verification, candidates):
             updated[field][index] = claim
         if field == 'relations':
             claim_id = rules.claim_id(index)
-            verdicts[claim_id] = dict(claim_id=claim_id, verdict='supported', bbox=claim['bbox'],
-                                      reason='Refine evidence checks passed',
-                                      **{key: claim[key] for key in ('source', 'predicate', 'target')})
+            verdicts[claim_id] = dict(
+                claim_id=claim_id,
+                verdict='supported',
+                bbox=claim['bbox'],
+                reason='Refine evidence checks passed',
+                **{key: claim[key] for key in ('source', 'predicate', 'target')},
+            )
     return updated, dict(verification, verdicts=list(verdicts.values()))
 
 
@@ -189,8 +220,9 @@ def refine_region(backend, folder, record, feedback, pages):
         supported = verify_edits(backend, folder, candidates, pages)
         prediction.supported_edits = len(supported)
         prediction.accepted = supported
-        receipts.append(dict(proposed=len(candidates), supported=len(supported),
-                             extraction=adapter.receipt['raw_response']))
+        receipts.append(
+            dict(proposed=len(candidates), supported=len(supported), extraction=adapter.receipt['raw_response'])
+        )
         return reward(args, prediction)
 
     with dspy.context(lm=dspy.LM('openai/catalogue-backend', cache=False, rollout_id=0), adapter=adapter):
@@ -217,7 +249,7 @@ def main():
         parser.error('Both runs must use the same PDF')
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    budget = Budget(out, args.budget_usd, .1)
+    budget = Budget(out, args.budget_usd, 0.1)
     backend = side_tool_backend(args, args.run, out, budget)
     for name in ('source.json', 'source.pdf', 'reference_index.json'):
         shutil.copy2(source / name, out / name)
@@ -227,8 +259,11 @@ def main():
     (out / 'reviews').mkdir()
     support = read(source / 'coverage.json').get('support_pages', {})
     audit = read(args.feedback)['pages']
-    units = [unit for unit in read(source / 'units.json') if unit['pdf_page'] in args.pages
-             and result_path(source, unit).is_file()]
+    units = [
+        unit
+        for unit in read(source / 'units.json')
+        if unit['pdf_page'] in args.pages and result_path(source, unit).is_file()
+    ]
     if {unit['pdf_page'] for unit in units} != set(args.pages):
         parser.error('A requested page has no saved extraction')
     result = {}
@@ -241,8 +276,9 @@ def main():
         pages = {page}
         shutil.copy2(source / 'images' / f'p{page:04}.png', out / 'images' / f'p{page:04}.png')
         verdicts = audit[str(page)]['verdicts']
-        feedback = [item for item in verdicts if item['missing_evidence_count']
-                    or 'contradicted' in item['checks'].values()]
+        feedback = [
+            item for item in verdicts if item['missing_evidence_count'] or 'contradicted' in item['checks'].values()
+        ]
         support_pages = {item['pdf_page'] for item in support.get(str(page), [])}
         support_pages.update(item['source_page'] for item in feedback if item['source_page'])
         for number in sorted(support_pages - pages):
@@ -251,7 +287,9 @@ def main():
                 shutil.copy2(image, folder / f'support_p{number:04}.png')
                 pages.add(number)
         verification_path = source / 'verifications' / path.name
-        verification = read(verification_path) if verification_path.is_file() else dict(unit_id=unit['unit_id'], verdicts=[])
+        verification = (
+            read(verification_path) if verification_path.is_file() else dict(unit_id=unit['unit_id'], verdicts=[])
+        )
         accepted, summary = refine_region(backend, folder, record, feedback, pages)
         updated, verification = apply_edits(record['extraction'], verification, accepted)
         record['extraction'] = validate(updated, page)
@@ -271,13 +309,12 @@ def finish(out, source, baseline, units, pages, result, costs):
     comparisons = {}
     for page in pages:
         reference, before, after = (page_records(rows, page) for rows in (base, saved, refined))
-        comparisons[str(page)] = {key: dict(before=difference(reference[key], before[key]),
-                                           after=difference(reference[key], after[key]))
-                                  for key in ('assemblies', 'measurements')}
+        comparisons[str(page)] = {
+            key: dict(before=difference(reference[key], before[key]), after=difference(reference[key], after[key]))
+            for key in ('assemblies', 'measurements')
+        }
     dump(out / 'report.json', dict(pages=comparisons, refinements=result, cost=costs))
     print(out / 'report.json')
-
-
 
 
 if __name__ == '__main__':

@@ -15,8 +15,9 @@ def test_roles_come_only_from_classes_json():
     for path in package.rglob('*.py'):
         for node in ast.walk(ast.parse(path.read_bytes())):
             if isinstance(node, (ast.List, ast.Tuple)):
-                names = {item.value for item in node.elts
-                         if isinstance(item, ast.Constant) and isinstance(item.value, str)}
+                names = {
+                    item.value for item in node.elts if isinstance(item, ast.Constant) and isinstance(item.value, str)
+                }
                 assert len(names.intersection(classes)) < 5, (path, node.lineno)
 
 
@@ -40,8 +41,7 @@ def test_piece_layout_prompt_reads_notation_and_classes(monkeypatch):
     assert all(name in agent.READING_RULES for name in rules.classes())
     original = rules.knowledge
     changed = dict(notation, edge_markers=[m for m in notation['edge_markers'] if m != 'first fixing'])
-    monkeypatch.setattr(rules, 'knowledge',
-                        lambda name: changed if name == 'spacing_notation' else original(name))
+    monkeypatch.setattr(rules, 'knowledge', lambda name: changed if name == 'spacing_notation' else original(name))
     assert 'first fixing' not in agent.render_reading_rules()
 
 

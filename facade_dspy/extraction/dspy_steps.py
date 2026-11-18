@@ -20,6 +20,7 @@ stops the run at once instead of being retried.
 
     python -m facade_dspy.extraction.dspy_steps <run-or-snapshot> --out <folder> --budget-usd 1
 """
+
 import argparse
 import hashlib
 import json
@@ -49,6 +50,7 @@ STEP_VERSION = 1
 
 
 # --- typed outputs -------------------------------------------------------------------------------
+
 
 class DrawingDecision(BaseModel):
     view_type: Literal['profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table']
@@ -91,10 +93,12 @@ class RelationDecision(BaseModel):
 
 # --- signatures -------------------------------------------------------------------------------------
 
+
 class ClassifyDrawing(dspy.Signature):
     """Decide what the catalogue drawing in source.png shows: profile_2d (cross-section of ONE article),
     assembly_section_2d (section through several articles put together), assembly_isometric (3D view of
     an assembly), assembly_orthographic (elevation/plan of an assembly) or table. Judge only the image."""
+
     detail: dict = dspy.InputField()
     decision: DrawingDecision = dspy.OutputField()
 
@@ -105,6 +109,7 @@ class ClassifyFWR(dspy.Signature):
     piece: item placed at intervals (clip, bracket, setting block, spacer, toggle, screw).
     parameter: quantified by a length or perimeter, not per piece (gasket, sealant).
     Use only the printed name, description and drawing; give the reason."""
+
     article: dict = dspy.InputField()
     decision: FWRDecision = dspy.OutputField()
 
@@ -115,6 +120,7 @@ class ExtractPieceSpacing(dspy.Signature):
     measured to a dimension line, give that line and its printed offset. spacing: centre-to-centre between
     neighbouring pieces on the same rail, with max./min. as bound. Quote the printed text in evidence.
     Never measure from the image and never use general product knowledge; leave unknown fields null."""
+
     piece: dict = dspy.InputField()
     reading: PieceSpacing = dspy.OutputField()
 
@@ -124,15 +130,21 @@ class ClassifyRelation(dspy.Signature):
     bonded (adhesive or structural silicone), fixed (mechanical fastener; name the fastener type),
     supported (rests on / carries), movement (allowed to move), insertion (sits in a groove or clips in),
     or other with a clarification. Use only what the drawing shows; quote or describe the evidence."""
+
     claim: dict = dspy.InputField()
     decision: RelationDecision = dspy.OutputField()
 
 
-OUTPUTS = {ClassifyDrawing: ('decision', DrawingDecision), ClassifyFWR: ('decision', FWRDecision),
-           ExtractPieceSpacing: ('reading', PieceSpacing), ClassifyRelation: ('decision', RelationDecision)}
+OUTPUTS = {
+    ClassifyDrawing: ('decision', DrawingDecision),
+    ClassifyFWR: ('decision', FWRDecision),
+    ExtractPieceSpacing: ('reading', PieceSpacing),
+    ClassifyRelation: ('decision', RelationDecision),
+}
 
 
 # --- rewards (deterministic) ----------------------------------------------------------------------
+
 
 def _located(inputs, quote):
     return rules.located_quote(quote, inputs.get('source_text'), inputs.get('bbox'))
@@ -160,8 +172,11 @@ def spacing_reward(args, pred):
     if not _located(args['piece'], quote) or (page_text and rules.norm(quote) not in rules.norm(page_text)):
         return 0.0
     edge = reading.edge_spacing
-    values = [v for v in (edge and edge.printed_value, edge and edge.offset, reading.spacing and reading.spacing.value)
-              if v is not None]
+    values = [
+        v
+        for v in (edge and edge.printed_value, edge and edge.offset, reading.spacing and reading.spacing.value)
+        if v is not None
+    ]
     if not all(_printed(v, quote) for v in values):
         return 0.0
     readings = [item for item in (edge, reading.spacing) if item is not None]
@@ -188,6 +203,7 @@ def relation_reward(args, pred):
 
 # --- adapter: route every call through the budgeted backend -----------------------------------------
 
+
 class BackendAdapter(dspy.JSONAdapter):
     """Sends the signature's instructions, typed inputs and output schema to the project's budgeted
     vision backend (one call per attempt), so DSPy modules run on the same receipts and budget.
@@ -199,9 +215,12 @@ class BackendAdapter(dspy.JSONAdapter):
         self.backend, self.folder, self.receipts, self.fatal = backend, folder, [], None
 
     def __call__(self, lm, lm_kwargs, signature, demos, inputs):
-        name, model = next((field, out) for sig, (field, out) in OUTPUTS.items()
-                           if set(sig.output_fields) == set(signature.output_fields) == {field}
-                           and sig.instructions == signature.instructions)
+        name, model = next(
+            (field, out)
+            for sig, (field, out) in OUTPUTS.items()
+            if set(sig.output_fields) == set(signature.output_fields) == {field}
+            and sig.instructions == signature.instructions
+        )
         if self.fatal is not None:
             raise self.fatal
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -211,7 +230,9 @@ class BackendAdapter(dspy.JSONAdapter):
             shutil.copy2(image, attempt / image.name)
         dump(attempt / 'inputs.json', {k: v for k, v in inputs.items()})
         try:
-            reply = self.backend.execute('review', signature.instructions, model.model_json_schema(), attempt, lambda: None)
+            reply = self.backend.execute(
+                'review', signature.instructions, model.model_json_schema(), attempt, lambda: None
+            )
         except Exception as error:
             if isinstance(error, FATAL):
                 self.fatal = error
@@ -244,17 +265,23 @@ def run_step(signature, reward, backend, folder, n=2, **inputs):
 
 # --- applying the steps to detail outputs -------------------------------------------------------------
 
+
 def _evidence(page, text, located):
-    return [dict(page=page, kind='detail', bbox=span['bbox'], text=text)
-            for span in located['source_text']
-            if rules.located_quote(text, [span], located['bbox'])]
+    return [
+        dict(page=page, kind='detail', bbox=span['bbox'], text=text)
+        for span in located['source_text']
+        if rules.located_quote(text, [span], located['bbox'])
+    ]
 
 
 def proposal_boxes(record):
     from facade_dspy.output.relationship_status import canonical_id
+
     docid = 'pdf:' + record['metadata']['source_sha256']
-    return {canonical_id('detail', docid, record['unit']['unit_id'], detail['id']): detail['bbox']
-            for detail in record['extraction']['details']}
+    return {
+        canonical_id('detail', docid, record['unit']['unit_id'], detail['id']): detail['bbox']
+        for detail in record['extraction']['details']
+    }
 
 
 def _mark(target, step, reason):
@@ -266,10 +293,22 @@ def step_contract(signature, backend):
     """What decides a step's answer besides its inputs: the prompt and schema sent, the backend and model,
     and STEP_VERSION. A saved step is reused only while this is unchanged."""
     field, model = OUTPUTS[signature]
-    text = json.dumps(dict(instructions=signature.instructions, inputs=sorted(signature.input_fields),
-                           output=field, schema=model.model_json_schema()), sort_keys=True)
-    return dict(step=signature.__name__, prompt_sha256=hashlib.sha256(text.encode()).hexdigest(),
-                backend=type(backend).__name__, model=getattr(backend, 'model', None), version=STEP_VERSION)
+    text = json.dumps(
+        dict(
+            instructions=signature.instructions,
+            inputs=sorted(signature.input_fields),
+            output=field,
+            schema=model.model_json_schema(),
+        ),
+        sort_keys=True,
+    )
+    return dict(
+        step=signature.__name__,
+        prompt_sha256=hashlib.sha256(text.encode()).hexdigest(),
+        backend=type(backend).__name__,
+        model=getattr(backend, 'model', None),
+        version=STEP_VERSION,
+    )
 
 
 def _saved_step(signature, folder, inputs, contract):
@@ -278,8 +317,11 @@ def _saved_step(signature, folder, inputs, contract):
     if not path.exists():
         return None
     record = read(path)
-    if (record.get('inputs') != json.loads(json.dumps(inputs, default=str)) or record.get('contract') != contract
-            or record.get('output') is None):
+    if (
+        record.get('inputs') != json.loads(json.dumps(inputs, default=str))
+        or record.get('contract') != contract
+        or record.get('output') is None
+    ):
         return None
     return OUTPUTS[signature][1].model_validate(record['output']), record['receipts']
 
@@ -290,8 +332,16 @@ def _step(signature, reward, backend, folder, **inputs):
     stored and is tried again on the next run. Returns (output or None, receipts)."""
     value, receipts = run_step(signature, reward, backend, folder, **inputs)
     if value is not None:
-        dump(folder / 'step.json', dict(step=signature.__name__, contract=step_contract(signature, backend),
-                                        inputs=inputs, output=value.model_dump(mode='json'), receipts=receipts))
+        dump(
+            folder / 'step.json',
+            dict(
+                step=signature.__name__,
+                contract=step_contract(signature, backend),
+                inputs=inputs,
+                output=value.model_dump(mode='json'),
+                receipts=receipts,
+            ),
+        )
     return value, receipts
 
 
@@ -323,60 +373,140 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
     for output in outputs:
         page, did = output['page'], output['detail_id']
         # Readable local id plus a short hash of the full id, so two details never share a step folder.
-        tag = (re.sub(r'[^A-Za-z0-9]+', '_', did.split(':')[-1])[:24] + '_'
-               + hashlib.sha256(did.encode()).hexdigest()[:8])
+        tag = (
+            re.sub(r'[^A-Za-z0-9]+', '_', did.split(':')[-1])[:24] + '_' + hashlib.sha256(did.encode()).hexdigest()[:8]
+        )
         located = dict(source_text=page_spans.get(page, []), bbox=detail_boxes.get(did))
-        step = output.get('view_type') is None and run(ClassifyDrawing, drawing_reward, f'{tag}_drawing', page,
-                                                       detail=dict(title=output.get('title'), page=page, **located))
+        step = output.get('view_type') is None and run(
+            ClassifyDrawing,
+            drawing_reward,
+            f'{tag}_drawing',
+            page,
+            detail=dict(title=output.get('title'), page=page, **located),
+        )
         if step:
             decision, receipts, resumed = step
-            log.append(dict(step='ClassifyDrawing', detail_id=did, accepted=decision is not None, receipts=receipts, **resumed))
+            log.append(
+                dict(step='ClassifyDrawing', detail_id=did, accepted=decision is not None, receipts=receipts, **resumed)
+            )
             if decision:
                 output['view_type'] = decision.view_type
         for i, article in enumerate(output['article_database']):
             name = article['profile_id'] or article['label']
             step = article['article_type'] is None and run(
-                ClassifyFWR, fwr_reward, f'{tag}_fwr_{i}', page,
-                article=dict(profile_id=article['profile_id'], label=article['label'],
-                             role=article['profile_role'], other=article['other'], **located))
+                ClassifyFWR,
+                fwr_reward,
+                f'{tag}_fwr_{i}',
+                page,
+                article=dict(
+                    profile_id=article['profile_id'],
+                    label=article['label'],
+                    role=article['profile_role'],
+                    other=article['other'],
+                    **located,
+                ),
+            )
             if step:
                 decision, receipts, resumed = step
-                log.append(dict(step='ClassifyFWR', detail_id=did, article=name, accepted=decision is not None, receipts=receipts, **resumed))
+                log.append(
+                    dict(
+                        step='ClassifyFWR',
+                        detail_id=did,
+                        article=name,
+                        accepted=decision is not None,
+                        receipts=receipts,
+                        **resumed,
+                    )
+                )
                 if decision:
                     article['article_type'] = decision.article_type
-                    article.setdefault('other', {})['fwr_reason'] = dict(value=decision.reason, evidence=_evidence(page, decision.evidence, located))
-            step = (article['article_type'] == 'piece' and not article.get('edge_spacing') and not article.get('spacing')
-                    and run(ExtractPieceSpacing, spacing_reward, f'{tag}_spacing_{i}', page,
-                            piece=dict(profile_id=article['profile_id'], label=article['label'],
-                                       role=article['profile_role'], page_text=page_text.get(page, ''), **located)))
+                    article.setdefault('other', {})['fwr_reason'] = dict(
+                        value=decision.reason, evidence=_evidence(page, decision.evidence, located)
+                    )
+            step = (
+                article['article_type'] == 'piece'
+                and not article.get('edge_spacing')
+                and not article.get('spacing')
+                and run(
+                    ExtractPieceSpacing,
+                    spacing_reward,
+                    f'{tag}_spacing_{i}',
+                    page,
+                    piece=dict(
+                        profile_id=article['profile_id'],
+                        label=article['label'],
+                        role=article['profile_role'],
+                        page_text=page_text.get(page, ''),
+                        **located,
+                    ),
+                )
+            )
             if step:
                 reading, receipts, resumed = step
-                log.append(dict(step='ExtractPieceSpacing', detail_id=did, article=name, accepted=reading is not None, receipts=receipts, **resumed))
+                log.append(
+                    dict(
+                        step='ExtractPieceSpacing',
+                        detail_id=did,
+                        article=name,
+                        accepted=reading is not None,
+                        receipts=receipts,
+                        **resumed,
+                    )
+                )
                 if reading:
                     edge = reading.edge_spacing
                     if edge:
                         offset = edge.offset if edge.measured_from == 'dimension_line' else 0.0
                         article['edge_spacing'] = dict(
-                            value=edge.printed_value + (offset or 0.0), unit=edge.unit, printed_value=edge.printed_value,
+                            value=edge.printed_value + (offset or 0.0),
+                            unit=edge.unit,
+                            printed_value=edge.printed_value,
                             offset_applied='none' if not offset else 'added' if offset > 0 else 'subtracted',
-                            edge_reference=dict(rail_end=edge.rail_end, measured_from=edge.measured_from,
-                                                offset=edge.offset, offset_unit=edge.unit if edge.offset is not None else None),
-                            evidence=_evidence(page, reading.evidence, located))
+                            edge_reference=dict(
+                                rail_end=edge.rail_end,
+                                measured_from=edge.measured_from,
+                                offset=edge.offset,
+                                offset_unit=edge.unit if edge.offset is not None else None,
+                            ),
+                            evidence=_evidence(page, reading.evidence, located),
+                        )
                     if reading.spacing:
-                        article['spacing'] = dict(value=reading.spacing.value, unit=reading.spacing.unit,
-                                                  bound=reading.spacing.bound, evidence=_evidence(page, reading.evidence, located))
-                    article['missing_information'] = [m for m in article['missing_information'] if m not in ('edge_spacing', 'spacing')]
+                        article['spacing'] = dict(
+                            value=reading.spacing.value,
+                            unit=reading.spacing.unit,
+                            bound=reading.spacing.bound,
+                            evidence=_evidence(page, reading.evidence, located),
+                        )
+                    article['missing_information'] = [
+                        m for m in article['missing_information'] if m not in ('edge_spacing', 'spacing')
+                    ]
                     _mark(article, 'ExtractPieceSpacing', 'values printed on the page')
         for j, item in enumerate(output['assembly_database']):
             step = item['relation'] == 'other' and run(
-                ClassifyRelation, relation_reward, f'{tag}_relation_{j}', page,
-                claim=dict(participants=item['participants'], clarification=item.get('relation_clarification'),
-                           evidence=[e.get('text') for e in item['evidence']], **located))
+                ClassifyRelation,
+                relation_reward,
+                f'{tag}_relation_{j}',
+                page,
+                claim=dict(
+                    participants=item['participants'],
+                    clarification=item.get('relation_clarification'),
+                    evidence=[e.get('text') for e in item['evidence']],
+                    **located,
+                ),
+            )
             if not step:
                 continue
             decision, receipts, resumed = step
-            log.append(dict(step='ClassifyRelation', detail_id=did, assembly_id=item['assembly_id'],
-                            accepted=decision is not None, receipts=receipts, **resumed))
+            log.append(
+                dict(
+                    step='ClassifyRelation',
+                    detail_id=did,
+                    assembly_id=item['assembly_id'],
+                    accepted=decision is not None,
+                    receipts=receipts,
+                    **resumed,
+                )
+            )
             if decision and decision.relation != 'other':
                 item['relation'], item['relation_clarification'] = decision.relation, None
                 if decision.relation == 'fixed' and decision.fastener_type and not item.get('fastener_assigned'):
@@ -417,18 +547,24 @@ def main():
         boxes.update(proposal_boxes(record))
         text.setdefault(page, []).extend(item.get('text', '') for item in record.get('source_text', []))
     page_text = {page: '\n'.join(lines) for page, lines in text.items()}
-    backend = side_tool_backend(args, args.run, out, Budget(out, args.budget_usd, .1))
-    completed, log = complete(outputs, backend, out / 'steps', images, page_text, args.max_calls, page_spans=spans, detail_boxes=boxes)
+    backend = side_tool_backend(args, args.run, out, Budget(out, args.budget_usd, 0.1))
+    completed, log = complete(
+        outputs, backend, out / 'steps', images, page_text, args.max_calls, page_spans=spans, detail_boxes=boxes
+    )
     catalogue = completed[0]['catalogue'] if completed else source.name
     article_db, assembly_db = deliverables.build(catalogue, completed)
     dump(out / 'data/internal/detail_outputs.json', completed)
     dump(out / 'data/article_db.json', article_db)
     dump(out / 'data/assembly_db.json', assembly_db)
     dump(out / 'data/review.json', deliverables.review_view(article_db, assembly_db))
-    dump(out / 'data/questions.json', [
-        dict(page=output['page'], detail_id=output['detail_id'], message=message)
-        for output in completed for message in output.get('unresolved', [])
-    ])
+    dump(
+        out / 'data/questions.json',
+        [
+            dict(page=output['page'], detail_id=output['detail_id'], message=message)
+            for output in completed
+            for message in output.get('unresolved', [])
+        ],
+    )
     dump(out / 'dspy_steps_log.json', log)
     print(dict(calls=len(log), accepted=sum(item['accepted'] for item in log), out=str(out)))
 
@@ -446,8 +582,9 @@ class ProductionAdapter(dspy.JSONAdapter):
         self.folder, self.heartbeat, self.reply = folder, heartbeat, None
 
     def __call__(self, lm, lm_kwargs, signature, demos, inputs):
-        self.reply = self.backend.execute(self.task, inputs['prompt'], self.model.model_json_schema(),
-                                          self.folder, self.heartbeat)
+        self.reply = self.backend.execute(
+            self.task, inputs['prompt'], self.model.model_json_schema(), self.folder, self.heartbeat
+        )
         return [dict(result=self.model.model_validate(drop_empty_extra_keys(self.model, self.reply['output'])))]
 
 
@@ -455,15 +592,18 @@ def drop_empty_extra_keys(model, output):
     """A reply key the schema does not know, holding no value (null/empty), carries no reading:
     drop it instead of rejecting the whole page. Unknown keys WITH a value still fail validation."""
     from pydantic import ValidationError
+
     try:
         model.model_validate(output)
         return output
     except ValidationError as error:
         problems = error.errors()
-    if not problems or any(p['type'] != 'extra_forbidden' or p.get('input') not in (None, '', [], {})
-                           for p in problems):
+    if not problems or any(
+        p['type'] != 'extra_forbidden' or p.get('input') not in (None, '', [], {}) for p in problems
+    ):
         return output
     import copy
+
     output = copy.deepcopy(output)
     for problem in problems:
         *path, key = problem['loc']
@@ -476,8 +616,10 @@ def drop_empty_extra_keys(model, output):
 
 def execute_typed(backend, task, prompt, model, folder, heartbeat):
     """One DSPy prediction through the existing accountable backend, without a second network client."""
-    signature = dspy.Signature({'prompt': (str, dspy.InputField()),
-                                'result': (model, dspy.OutputField())}, instructions='Read the source using the supplied instructions.')
+    signature = dspy.Signature(
+        {'prompt': (str, dspy.InputField()), 'result': (model, dspy.OutputField())},
+        instructions='Read the source using the supplied instructions.',
+    )
     adapter = ProductionAdapter(backend, task, model, folder, heartbeat)
     with dspy.context(lm=dspy.LM('openai/catalogue-backend', cache=False), adapter=adapter):
         dspy.Predict(signature)(prompt=prompt)

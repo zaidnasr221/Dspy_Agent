@@ -1,4 +1,5 @@
 """Render distinct sourced claims in a common review format."""
+
 from collections import defaultdict
 import re
 
@@ -33,21 +34,28 @@ def claim_text(fact):
         value = str(value)
     else:
         value = str(value)
-    bound = {'minimum': 'min', 'maximum': 'max', 'min': 'min', 'max': 'max',
-             'approx': 'approx'}.get(fact.get('bound'))
+    bound = {'minimum': 'min', 'maximum': 'max', 'min': 'min', 'max': 'max', 'approx': 'approx'}.get(fact.get('bound'))
     value = _numeric_text(' '.join(str(item) for item in (value, fact.get('unit')) if item))
     return ' '.join(item for item in (bound, value) if item)
 
 
 def claim_page(fact, fallback=None):
-    return next((source['page'] for source in (fact.get('evidence') or ()) if isinstance(source, dict)
-                 and source.get('page') is not None),
-                (fact.get('provenance') or {}).get('pdf_page') or fact.get('page') or fallback)
+    return next(
+        (
+            source['page']
+            for source in (fact.get('evidence') or ())
+            if isinstance(source, dict) and source.get('page') is not None
+        ),
+        (fact.get('provenance') or {}).get('pdf_page') or fact.get('page') or fallback,
+    )
 
 
 def claim_pages(fact, fallback=None):
-    sources = {source['page'] for source in (fact.get('evidence') or ())
-               if isinstance(source, dict) and source.get('page') is not None}
+    sources = {
+        source['page']
+        for source in (fact.get('evidence') or ())
+        if isinstance(source, dict) and source.get('page') is not None
+    }
     if page := claim_page(fact, fallback):
         sources.add(page)
     return sources
@@ -106,5 +114,8 @@ def consolidate_conflicts(lines, facts=()):
             key = _canonical(field, claim_text(fact))
             if key in fields[field]:
                 fields[field][key].update(claim_pages(fact, page))
-    return [f'{field}: {_format_claims({shown[field][key]: pages for key, pages in values.items()})}'
-            for field, values in sorted(fields.items()) if len(values) > 1]
+    return [
+        f'{field}: {_format_claims({shown[field][key]: pages for key, pages in values.items()})}'
+        for field, values in sorted(fields.items())
+        if len(values) > 1
+    ]

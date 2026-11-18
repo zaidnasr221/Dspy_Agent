@@ -1,4 +1,5 @@
 """Prevent tests from loading repository credentials, including imported aliases."""
+
 from contextlib import contextmanager
 from pathlib import Path
 import os

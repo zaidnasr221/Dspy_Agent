@@ -1,4 +1,5 @@
 """Regressions for the generic rules: literal article IDs, identity keys, relationship statuses (offline only)."""
+
 from pathlib import Path
 import pytest
 
@@ -9,17 +10,38 @@ from facade_dspy.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
 
 
-@pytest.mark.parametrize('value,kind', [
-    ('A100', 'profile'), ('EM070', 'gasket'), ('030.6400.--', 'profile'), ('123 456', 'profile'),
-    ('123 456', 'profile'), ('ALU 1234', 'bracket'), ('1234567', 'screw'), ('1234', 'cutting tool'),
-    ('50SG02', 'gasket')])
+@pytest.mark.parametrize(
+    'value,kind',
+    [
+        ('A100', 'profile'),
+        ('EM070', 'gasket'),
+        ('030.6400.--', 'profile'),
+        ('123 456', 'profile'),
+        ('123 456', 'profile'),
+        ('ALU 1234', 'bracket'),
+        ('1234567', 'screw'),
+        ('1234', 'cutting tool'),
+        ('50SG02', 'gasket'),
+    ],
+)
 def test_article_ids_are_kept(value, kind):
     assert rules.literal_article(value, kind)
 
 
-@pytest.mark.parametrize('value,kind', [('K1013900', 'profile'), ('geffp12', 'profile'), ('1234', 'profile'),
-                                        ('Gasket seal', 'gasket'), ('Transom', 'profile'), ('   ', 'profile'),
-                                        (None, 'profile'), ('A100', 'dimension'), ('P001', 'position')])
+@pytest.mark.parametrize(
+    'value,kind',
+    [
+        ('K1013900', 'profile'),
+        ('geffp12', 'profile'),
+        ('1234', 'profile'),
+        ('Gasket seal', 'gasket'),
+        ('Transom', 'profile'),
+        ('   ', 'profile'),
+        (None, 'profile'),
+        ('A100', 'dimension'),
+        ('P001', 'position'),
+    ],
+)
 def test_non_articles_are_not_components(value, kind):
     assert not rules.literal_article(value, kind)
 
@@ -40,7 +62,10 @@ def test_table_cells_report_everything_not_registered():
 def test_identity_keys_ignore_case_spacing_and_legal_form():
     assert rules.identity_keys(dict(manufacturer_brand='Alupco LLC', system_id='50 SG')) == ('alupco', '50sg')
     assert rules.identity_keys(dict(manufacturer_brand='ALUPCO', system_id='50sg')) == ('alupco', '50sg')
-    assert rules.identity_keys(dict(manufacturer_brand='Demo Brand', system_id='Demo:Facade')) == ('demo brand', 'demo:facade')
+    assert rules.identity_keys(dict(manufacturer_brand='Demo Brand', system_id='Demo:Facade')) == (
+        'demo brand',
+        'demo:facade',
+    )
     assert rules.identity_keys({}) == (None, None)
 
 
@@ -62,21 +87,32 @@ def node(kind='profile'):
 
 
 def relation(**changes):
-    return dict(dict(source='a', target='b', predicate='fixed_to', basis='drawing_reading',
-                     evidence='screw callout pointing at bracket'), **changes)
+    return dict(
+        dict(
+            source='a',
+            target='b',
+            predicate='fixed_to',
+            basis='drawing_reading',
+            evidence='screw callout pointing at bracket',
+        ),
+        **changes,
+    )
 
 
-@pytest.mark.parametrize('rel,source,target,disputed,expected', [
-    (relation(), node(), node(), False, 'proposed'),
-    (relation(basis='inference'), node(), node(), False, 'unresolved'),
-    (relation(predicate='unresolved_relation'), node(), node(), False, 'unresolved'),
-    (relation(evidence=None), node(), node(), False, 'unresolved'),
-    (relation(), node('unresolved_reference'), node(), False, 'unresolved'),
-    (relation(target='a'), node(), node(), False, 'invalid'),
-    (relation(), node(), node('drawing_reference'), False, 'invalid'),
-    (relation(), node(), node(), True, 'disputed'),
-    (relation(basis='inference'), node(), node(), True, 'unresolved'),
-])
+@pytest.mark.parametrize(
+    'rel,source,target,disputed,expected',
+    [
+        (relation(), node(), node(), False, 'proposed'),
+        (relation(basis='inference'), node(), node(), False, 'unresolved'),
+        (relation(predicate='unresolved_relation'), node(), node(), False, 'unresolved'),
+        (relation(evidence=None), node(), node(), False, 'unresolved'),
+        (relation(), node('unresolved_reference'), node(), False, 'unresolved'),
+        (relation(target='a'), node(), node(), False, 'invalid'),
+        (relation(), node(), node('drawing_reference'), False, 'invalid'),
+        (relation(), node(), node(), True, 'disputed'),
+        (relation(basis='inference'), node(), node(), True, 'unresolved'),
+    ],
+)
 def test_relationship_status(rel, source, target, disputed, expected):
     status, reasons = relationship_status(rel, source, target, disputed)
     assert status == expected
@@ -92,20 +128,50 @@ class Mixed(FakeBackend):
             result = reply['output']['extraction']
             box = result['details'][0]['bbox']
             reply['output']['source_text'] = [dict(text='Gasket 030.6400.--', bbox=box)]
-            result['nodes'].append(dict(id='g', detail_id='d', article_id='030.6400.--', kind='gasket', label='Gasket',
-                                        material=None, quantity=None, callout=None, bbox=box))
-            result['relations'] += [dict(source='a', predicate='seals_against', target='g', basis='inference', condition=None,
-                                         bbox=box, evidence='gasket drawn against connector'),
-                                    dict(source='ghost part', predicate='fixed_to', target='a', basis='drawing_reading',
-                                         condition=None, bbox=box, evidence='leader')]
+            result['nodes'].append(
+                dict(
+                    id='g',
+                    detail_id='d',
+                    article_id='030.6400.--',
+                    kind='gasket',
+                    label='Gasket',
+                    material=None,
+                    quantity=None,
+                    callout=None,
+                    bbox=box,
+                )
+            )
+            result['relations'] += [
+                dict(
+                    source='a',
+                    predicate='seals_against',
+                    target='g',
+                    basis='inference',
+                    condition=None,
+                    bbox=box,
+                    evidence='gasket drawn against connector',
+                ),
+                dict(
+                    source='ghost part',
+                    predicate='fixed_to',
+                    target='a',
+                    basis='drawing_reading',
+                    condition=None,
+                    bbox=box,
+                    evidence='leader',
+                ),
+            ]
             result['tables'][0]['rows'].append(dict(cells=['K1013900 / see note 5', '1'], bbox=box))
         return reply
 
 
 def test_export_keeps_ids_and_never_promotes_unresolved_relations(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
-    run = Path(FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10,
-                                     backend_factory=lambda r, b: Mixed([]))(pdf_url=pdf.as_uri()).output_directory)
+    run = Path(
+        FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Mixed([]))(
+            pdf_url=pdf.as_uri()
+        ).output_directory
+    )
     data = run / 'data'
     assert {c['article_id'] for c in read(data / 'internal' / 'components.json')} >= {'A100', 'V100', '030.6400.--'}
     relations = read(data / 'internal' / 'relationships.json')
@@ -118,26 +184,41 @@ def test_export_keeps_ids_and_never_promotes_unresolved_relations(tmp_path):
     assert by_predicate['seals_against'] == {'unresolved'}
     assert by_predicate['fixed_to'] == {'unresolved'}
     categories = {q['category'] for q in read(data / 'questions.json')}
-    assert {'relationship_validation', 'drawing_reference_in_article_column', 'unparsed_table_article_cell'} <= categories
+    assert {
+        'relationship_validation',
+        'drawing_reference_in_article_column',
+        'unparsed_table_article_cell',
+    } <= categories
     assert 'manufacturer_profile' not in read(run / 'document.json')
 
 
 def test_unsupported_verdict_removes_relationship_from_graph(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     calls = []
-    run = Path(FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10,
-               backend_factory=lambda r, b: FakeBackend(calls, 'relation_unsupported'))(pdf_url=pdf.as_uri()).output_directory)
+    run = Path(
+        FacadeExtractionAgent(
+            out=tmp_path / 'runs',
+            budget_usd=10,
+            backend_factory=lambda r, b: FakeBackend(calls, 'relation_unsupported'),
+        )(pdf_url=pdf.as_uri()).output_directory
+    )
     relations = read(run / 'data/internal/relationships.json')
-    assert relations and all(r['relationship_status'] == 'invalid' and r['verification'] == 'unsupported' for r in relations)
+    assert relations and all(
+        r['relationship_status'] == 'invalid' and r['verification'] == 'unsupported' for r in relations
+    )
     assert read(run / 'data/internal/graph_relationships.json') == []
     assert calls.count('relation_check') == 2
 
 
 def test_simple_brand_keeps_previous_component_keys(tmp_path):
     from facade_dspy.output.relationship_status import canonical_id
+
     pdf = pdf_file(tmp_path / 'fixture.pdf')
-    run = Path(FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10,
-                                     backend_factory=lambda r, b: FakeBackend([]))(pdf_url=pdf.as_uri()).output_directory)
+    run = Path(
+        FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend([]))(
+            pdf_url=pdf.as_uri()
+        ).output_directory
+    )
     components = {c['article_id']: c for c in read(run / 'data/internal/components.json')}
     # Same formula and inputs as before: case-folded brand and system for names without spaces or legal suffixes.
     assert components['A100']['canonical_id'] == canonical_id('component', 'system', 'demo', 'demo:facade', 'A100')

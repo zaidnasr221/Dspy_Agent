@@ -1,4 +1,5 @@
 """Compare two saved catalogue runs page by page."""
+
 import argparse
 import re
 from collections import Counter
@@ -26,9 +27,10 @@ def occurrence_name(article, page):
     """Remove an export-added occurrence suffix when the source label confirms it."""
     label = norm(article['label'])
     match = re.fullmatch(r'(.+) \([\w-]+\)', label)
-    if match and any(source.get('page') == page and source.get('kind') == 'detail'
-                     and norm(source.get('text') or '') == match[1]
-                     for source in article.get('sources', [])):
+    if match and any(
+        source.get('page') == page and source.get('kind') == 'detail' and norm(source.get('text') or '') == match[1]
+        for source in article.get('sources', [])
+    ):
         return part_name(match[1])
     return part_name(label)
 
@@ -52,15 +54,20 @@ def page_records(details, page):
                     number = tuple(value) if isinstance(value, list) else value
                     measurements[(identity, field, number, fact.get('unit'))] += 1
         for assembly in detail['assembly_database']:
-            participants = tuple(sorted(
-                (part['role'], occurrences.get(part.get('occurrence_id'), part_name(part['article'])))
-                for part in assembly['participants']
-            ))
+            participants = tuple(
+                sorted(
+                    (part['role'], occurrences.get(part.get('occurrence_id'), part_name(part['article'])))
+                    for part in assembly['participants']
+                )
+            )
             fixing = assembly.get('fastener_assigned') or {}
             path = fixing.get('path_occurrence_ids') or fixing.get('passes_through') or []
             host = fixing.get('engages_in_occurrence_id') or fixing.get('engages_in')
-            fastener = (fixing.get('type'), tuple(occurrences.get(part, part_name(part)) for part in path),
-                        occurrences.get(host, part_name(host)) if host else None)
+            fastener = (
+                fixing.get('type'),
+                tuple(occurrences.get(part, part_name(part)) for part in path),
+                occurrences.get(host, part_name(host)) if host else None,
+            )
             assemblies[(assembly['relation'], participants, fastener)] += 1
             if assembly['relation'] == 'fixed':
                 fixing_key = (participants, fastener[0], fastener[2])
@@ -70,27 +77,47 @@ def page_records(details, page):
             else:
                 relationships[(assembly['relation'], participants)] += 1
     systems = sorted(detail['system']['type'] for detail in rows if detail['system']['type'])
-    return dict(details=len(rows), systems=systems, articles=articles, assemblies=assemblies,
-                relationships=relationships, fixings=fixings, fixing_paths=fixing_paths, measurements=measurements)
+    return dict(
+        details=len(rows),
+        systems=systems,
+        articles=articles,
+        assemblies=assemblies,
+        relationships=relationships,
+        fixings=fixings,
+        fixing_paths=fixing_paths,
+        measurements=measurements,
+    )
 
 
 def difference(before, after):
-    return dict(before=before.total(), after=after.total(), shared=(before & after).total(),
-                baseline_only=list((before-after).items()), rerun_only=list((after-before).items()))
+    return dict(
+        before=before.total(),
+        after=after.total(),
+        shared=(before & after).total(),
+        baseline_only=list((before - after).items()),
+        rerun_only=list((after - before).items()),
+    )
 
 
 def compare_runs(baseline, rerun, pages):
     left, right = (published_directory(path) for path in (baseline, rerun))
-    if read(left/'document.json')['sha256'] != read(right/'document.json')['sha256']:
+    if read(left / 'document.json')['sha256'] != read(right / 'document.json')['sha256']:
         raise ValueError('The runs must refer to the same source PDF')
     before, after = (read(intermediate(folder, 'detail_outputs')) for folder in (left, right))
-    coverage = [set(read(folder/'coverage.json')['complete_proposal_pages']) for folder in (left, right)]
+    coverage = [set(read(folder / 'coverage.json')['complete_proposal_pages']) for folder in (left, right)]
     results = []
     for page in pages:
         old, new = (page_records(data, page) for data in (before, after))
-        results.append(dict(page=page, baseline_complete=page in coverage[0], rerun_complete=page in coverage[1],
-                            details=[old['details'], new['details']], systems=[old['systems'], new['systems']],
-                            **{key:difference(old[key], new[key]) for key in SCORE_FIELDS}))
+        results.append(
+            dict(
+                page=page,
+                baseline_complete=page in coverage[0],
+                rerun_complete=page in coverage[1],
+                details=[old['details'], new['details']],
+                systems=[old['systems'], new['systems']],
+                **{key: difference(old[key], new[key]) for key in SCORE_FIELDS},
+            )
+        )
     return dict(baseline_snapshot=str(left), rerun_snapshot=str(right), pages=results)
 
 

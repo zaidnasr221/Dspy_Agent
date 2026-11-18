@@ -3,6 +3,7 @@
 Nothing here is an extraction input: changing these rules only changes how saved readings are
 exported, never what the model is asked or which pages are re-read.
 """
+
 import re
 from functools import lru_cache
 
@@ -50,7 +51,9 @@ def _count_pattern():
     high = _words('count_maximum_words')
     return re.compile(
         rf'^\s*(?:(?P<low>{low})\s*)?(?:(?P<high>{high})\s*)?(?P<n>{count_token()})\s*(?:{unit}\b\.?)?\s*'
-        rf'(?:(?:{per})\s*(?P<per>[^\d].*?))?\s*$', re.I)
+        rf'(?:(?:{per})\s*(?P<per>[^\d].*?))?\s*$',
+        re.I,
+    )
 
 
 def parse_count(text):

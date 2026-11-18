@@ -1,5 +1,6 @@
 """Old snapshots are deleted after a successful publish (the current and the previous one stay), and the
 results ZIP holds article_table_summary.md and pipeline.log (#190)."""
+
 import shutil
 import zipfile
 from pathlib import Path
@@ -18,8 +19,11 @@ def resumed(tmp_path, times):
         pdf_file(pdf)
     calls, results = [], []
     for _ in range(times):
-        results.append(FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=1,
-                                             backend_factory=lambda *_: FakeBackend(calls))(pdf_url=pdf.as_uri()))
+        results.append(
+            FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: FakeBackend(calls))(
+                pdf_url=pdf.as_uri()
+            )
+        )
     return results
 
 
@@ -42,11 +46,12 @@ def test_a_snapshot_that_cannot_be_deleted_does_not_fail_the_run(tmp_path, monke
 
     def locked(path, *args, **kwargs):
         raise PermissionError('file in use')
+
     monkeypatch.setattr(publication.shutil, 'rmtree', locked)
     results = resumed(tmp_path, 1)
     run = Path(results[-1].output_directory)
     assert results[-1].coverage['complete_proposal_pages'] == [1, 2]
-    assert len(snapshots(run)) == 3                              # the oldest one is left for next time
+    assert len(snapshots(run)) == 3  # the oldest one is left for next time
     monkeypatch.setattr(publication.shutil, 'rmtree', real)
     resumed(tmp_path, 1)
     assert len(snapshots(run)) == 2

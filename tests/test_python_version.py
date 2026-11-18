@@ -1,5 +1,6 @@
 """The project runs on Python 3.14, like the rest of CWC (#169): the declared requirement, the pinned
 version file and the interpreter running the tests all agree, so an older Python fails here first."""
+
 import sys
 import tomllib
 from pathlib import Path

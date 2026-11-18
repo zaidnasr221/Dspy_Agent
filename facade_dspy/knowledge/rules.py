@@ -4,6 +4,7 @@ Covers literal article IDs, dimensions, article columns in tables, drawing refer
 the controlled relationship vocabulary, and the identity keys used to scope components.
 Model output is never trusted for these decisions; this module applies them afterwards.
 """
+
 import json
 import argparse
 import re
@@ -25,12 +26,12 @@ def knowledge(name):
 DRAWING_REFERENCE_PATTERNS = tuple(knowledge('catalogue_conventions')['drawing_reference_patterns'])
 
 ARTICLE_PATTERNS = (
-    r'[A-Za-z][A-Za-z0-9_.-]{2,24}',                                    # EM070, ALU-50-123
+    r'[A-Za-z][A-Za-z0-9_.-]{2,24}',  # EM070, ALU-50-123
     r'\d{1,3}[A-Za-z]{1,4}\d{1,6}',
-    r'[A-Za-z][A-Za-z0-9_.-]*(?:[  ][A-Za-z0-9_.-]+){1,3}',        # ALU 1234
-    r'\d{3}[  ]?\d{3}(?:-\d+(?:\.\d+)?)?',                         # spaced article IDs with optional variant suffix
-    r'\d{5,10}(?:-\d+(?:\.\d+)?)?',                                     # compact article IDs with optional variant suffix
-    r'\d{2,}(?:[.\-/]\d+){1,4}(?:[.\-][A-Za-z0-9-]+)?',                # 030.6400.--
+    r'[A-Za-z][A-Za-z0-9_.-]*(?:[  ][A-Za-z0-9_.-]+){1,3}',  # ALU 1234
+    r'\d{3}[  ]?\d{3}(?:-\d+(?:\.\d+)?)?',  # spaced article IDs with optional variant suffix
+    r'\d{5,10}(?:-\d+(?:\.\d+)?)?',  # compact article IDs with optional variant suffix
+    r'\d{2,}(?:[.\-/]\d+){1,4}(?:[.\-][A-Za-z0-9-]+)?',  # 030.6400.--
 )
 TOOL_ARTICLE_PATTERNS = (r'\d{4}',)
 TOOL_KIND_KEYWORDS = ('tool', 'jig')
@@ -42,8 +43,14 @@ MEASUREMENT_PATTERNS = (
     r'\d{1,3}[.,]\d{1,2}',
 )
 
-ARTICLE_COLUMN_PATTERNS = (r'Art\.?[- ]?(?:Nr|No)', r'article', r'reference', r'part\s*(?:no|number)',
-                           r'item\s*(?:no|code)', r'code')
+ARTICLE_COLUMN_PATTERNS = (
+    r'Art\.?[- ]?(?:Nr|No)',
+    r'article',
+    r'reference',
+    r'part\s*(?:no|number)',
+    r'item\s*(?:no|code)',
+    r'code',
+)
 ARTICLE_COLUMN_EXCLUDE_PATTERNS = (r'drawing',)
 
 # Most complete pattern first: a variant ID is never split into an ID plus a 'dimension'.
@@ -58,31 +65,48 @@ TABLE_ARTICLE_TOKEN_PATTERNS = (
 )
 
 # Things that are never components and never relationship endpoints.
-NON_COMPONENT_KINDS = frozenset({'drawing_reference', 'unresolved_reference', 'dimension', 'measurement',
-                                 'annotation', 'label', 'position', 'step'})
+NON_COMPONENT_KINDS = frozenset(
+    {'drawing_reference', 'unresolved_reference', 'dimension', 'measurement', 'annotation', 'label', 'position', 'step'}
+)
 
 # Controlled relationship vocabulary: definition (shown to the model) and accepted synonyms.
 PREDICATES = {
     'clamped_by': ('SOURCE is held by the visible or specified compressive action of TARGET.', ('clamped',)),
     'moves_relative_to': ('SOURCE is explicitly allowed to move relative to TARGET in service.', ('movement',)),
-    'other': ('An explicitly shown or specified relationship not covered above. Explain exactly what connects the parts in evidence.', ()),
-    'fastened_by': ('SOURCE is held by fastener TARGET (screw, bolt, rivet, anchor).',
-                    ('fixed_with', 'screwed_with', 'secured_by', 'fastened_with')),
-    'fixed_to': ('SOURCE is mechanically attached to TARGET.',
-                 ('attached_to', 'mounted_on', 'mounted_to', 'screwed_to', 'secured_to')),
-    'inserted_into': ('SOURCE sits in a groove, chamber or slot of TARGET.',
-                      ('fits_into', 'installed_in', 'inserted_in', 'slides_into', 'located_in')),
+    'other': (
+        'An explicitly shown or specified relationship not covered above. Explain exactly what connects the parts in evidence.',
+        (),
+    ),
+    'fastened_by': (
+        'SOURCE is held by fastener TARGET (screw, bolt, rivet, anchor).',
+        ('fixed_with', 'screwed_with', 'secured_by', 'fastened_with'),
+    ),
+    'fixed_to': (
+        'SOURCE is mechanically attached to TARGET.',
+        ('attached_to', 'mounted_on', 'mounted_to', 'screwed_to', 'secured_to'),
+    ),
+    'inserted_into': (
+        'SOURCE sits in a groove, chamber or slot of TARGET.',
+        ('fits_into', 'installed_in', 'inserted_in', 'slides_into', 'located_in'),
+    ),
     'clipped_into': ('SOURCE snaps or clips onto/into TARGET.', ('clipped_to', 'snapped_into', 'clips_into')),
     'seals_against': ('Gasket/seal SOURCE presses against TARGET to seal.', ('sealed_against',)),
-    'contacts': ('SOURCE and TARGET visibly touch along an interface; no function or attachment is implied.', ('touches',)),
+    'contacts': (
+        'SOURCE and TARGET visibly touch along an interface; no function or attachment is implied.',
+        ('touches',),
+    ),
     'supports': ('SOURCE carries the load of TARGET (setting block, bracket).', ('carries', 'bears')),
     'supported_by': ('SOURCE rests on TARGET.', ('rests_on', 'sits_on', 'carried_by')),
     'bonded_to': ('SOURCE is glued or structurally bonded to TARGET.', ('glued_to', 'structurally_bonded_to')),
-    'isolates': ('Thermal/electrical isolator SOURCE separates TARGET from another part.',
-                 ('thermally_separates', 'separates')),
+    'isolates': (
+        'Thermal/electrical isolator SOURCE separates TARGET from another part.',
+        ('thermally_separates', 'separates'),
+    ),
     'spaces': ('Spacer SOURCE keeps TARGET panes or parts apart.', ('spacer_for',)),
-    'alternative_to': ('SOURCE may be used instead of TARGET (explicitly stated).',
-                       ('alternative_of', 'replaces_as_alternative')),
+    'alternative_to': (
+        'SOURCE may be used instead of TARGET (explicitly stated).',
+        ('alternative_of', 'replaces_as_alternative'),
+    ),
 }
 OBSERVED_BASES = ('explicit_text', 'drawing_reading')
 SCOPE_TOLERANCE = 0.02
@@ -131,8 +155,9 @@ def measurement(value):
 
 def contains_measurement(value):
     """A free-standing dimension inside the text ('Isolator 11.4mm'); a variant suffix ('-11.5') is not one."""
-    return any(re.search(r'(?<![A-Za-z0-9.\-])(?:' + p + r')(?![A-Za-z0-9])', value, re.I)
-               for p in MEASUREMENT_PATTERNS)
+    return any(
+        re.search(r'(?<![A-Za-z0-9.\-])(?:' + p + r')(?![A-Za-z0-9])', value, re.I) for p in MEASUREMENT_PATTERNS
+    )
 
 
 def literal_article(value, kind=''):
@@ -151,8 +176,9 @@ def literal_article(value, kind=''):
 
 def article_column(header):
     header = header or ''
-    return (any(re.search(p, header, re.I) for p in ARTICLE_COLUMN_PATTERNS)
-            and not any(re.search(p, header, re.I) for p in ARTICLE_COLUMN_EXCLUDE_PATTERNS))
+    return any(re.search(p, header, re.I) for p in ARTICLE_COLUMN_PATTERNS) and not any(
+        re.search(p, header, re.I) for p in ARTICLE_COLUMN_EXCLUDE_PATTERNS
+    )
 
 
 def table_articles(cell):
@@ -170,6 +196,7 @@ def table_articles(cell):
                 drawings.append(match.group(0))
         rest = re.sub(bounded, ' ', rest, flags=re.I)
     for pattern in TABLE_ARTICLE_TOKEN_PATTERNS:
+
         def take(match):
             token = re.sub(r'[  ]+', ' ', match.group(0).strip())
             if literal_article(token, 'table_reference'):
@@ -177,6 +204,7 @@ def table_articles(cell):
                     found.append(token)
                 return ' '
             return match.group(0)
+
         rest = re.sub(_bounded(pattern), take, rest)
     for pattern in MEASUREMENT_PATTERNS:
         rest = re.sub(r'(?<![A-Za-z0-9.])(?:' + pattern + r')(?![A-Za-z0-9])', ' ', rest, flags=re.I)
@@ -204,38 +232,39 @@ def grounding_text(value):
 
 def grounded(article, texts):
     """Match a complete printed token while allowing spaces within an article ID."""
-    needle=grounding_text(article)
-    if not needle:return False
-    token=r'[ \t\u00a0]*'.join(map(re.escape,needle))
-    pattern=re.compile(r'(?<![A-Za-z0-9])(?<![A-Za-z0-9][./-])'+token+
-                       r'(?![A-Za-z0-9]|[./-][A-Za-z0-9])',re.I)
+    needle = grounding_text(article)
+    if not needle:
+        return False
+    token = r'[ \t\u00a0]*'.join(map(re.escape, needle))
+    pattern = re.compile(r'(?<![A-Za-z0-9])(?<![A-Za-z0-9][./-])' + token + r'(?![A-Za-z0-9]|[./-][A-Za-z0-9])', re.I)
     return any(pattern.search(t) for t in texts)
 
 
 def relation_key(relation):
-    return relation['source'],relation['predicate'],relation['target']
+    return relation['source'], relation['predicate'], relation['target']
 
 
 def claim_id(index):
-    return f'r{index+1}'
+    return f'r{index + 1}'
 
 
 def relation_verdicts(relations, verdicts):
     """Bind decisions to claim IDs. An ambiguous legacy triple cannot confer support."""
-    keys={claim_id(i):relation_key(r) for i,r in enumerate(relations)}
-    counts=Counter(keys.values())
-    legacy={key:ident for ident,key in keys.items() if counts[key]==1}
-    decisions=defaultdict(set)
+    keys = {claim_id(i): relation_key(r) for i, r in enumerate(relations)}
+    counts = Counter(keys.values())
+    legacy = {key: ident for ident, key in keys.items() if counts[key] == 1}
+    decisions = defaultdict(set)
     for verdict in verdicts:
-        key=relation_key(verdict)
-        ident=verdict.get('claim_id')
+        key = relation_key(verdict)
+        ident = verdict.get('claim_id')
         if ident is None:
-            ident=legacy.get(key)
-        if keys.get(ident)==key:
+            ident = legacy.get(key)
+        if keys.get(ident) == key:
             decisions[ident].add(verdict['verdict'])
-    return {ident:'unsupported' if 'unsupported' in values else
-            'supported' if values=={'supported'} else 'uncertain'
-            for ident,values in decisions.items()}
+    return {
+        ident: 'unsupported' if 'unsupported' in values else 'supported' if values == {'supported'} else 'uncertain'
+        for ident, values in decisions.items()
+    }
 
 
 # ---------------------------------------------------------------------------------------------
@@ -310,8 +339,9 @@ def retention_system(relation, nodes):
     predicate = canonical_predicate(relation['predicate'])
     if predicate == 'clamped_by' and 'pressure_plate' in families:
         return 'CC'
-    if ((predicate == 'bonded_to' and 'structural_silicone' in families)
-            or (predicate == 'clamped_by' and 'toggle' in families)):
+    if (predicate == 'bonded_to' and 'structural_silicone' in families) or (
+        predicate == 'clamped_by' and 'toggle' in families
+    ):
         return 'SG'
     return None
 
@@ -319,13 +349,19 @@ def retention_system(relation, nodes):
 def detail_system(nodes, relations=()):
     """Classify glazing from eligible, evidence-backed retention claims in this detail."""
     by_id = {n['id']: n for n in nodes if 'id' in n}
-    matches = [(retention_system(r, by_id), r) for r in relations
-               if r.get('graph_eligible') and (r.get('evidence') or '').strip()]
+    matches = [
+        (retention_system(r, by_id), r)
+        for r in relations
+        if r.get('graph_eligible') and (r.get('evidence') or '').strip()
+    ]
     matches = [(kind, r) for kind, r in matches if kind]
     kinds = {kind for kind, _ in matches}
     kind = _profiles()['semi_type'] if len(kinds) > 1 else next(iter(kinds), None)
-    status = 'unresolved' if not matches else (
-        'explicit' if {k for k, r in matches if r['basis'] == 'explicit_text'} == kinds else 'visual')
+    status = (
+        'unresolved'
+        if not matches
+        else ('explicit' if {k for k, r in matches if r['basis'] == 'explicit_text'} == kinds else 'visual')
+    )
     return dict(type=kind, evidence=[f"{k}: {r['evidence']}" for k, r in matches], evidence_status=status)
 
 
@@ -334,8 +370,14 @@ def system_issues(declared, nodes, relations=()):
     computed = detail_system(nodes, relations)
     issues = []
     if declared and computed['type'] and declared != computed['type']:
-        issues.append(dict(issue='system_type_mismatch', declared=declared, computed=computed['type'],
-                           evidence=computed['evidence']))
+        issues.append(
+            dict(
+                issue='system_type_mismatch',
+                declared=declared,
+                computed=computed['type'],
+                evidence=computed['evidence'],
+            )
+        )
     if declared and not computed['type']:
         issues.append(dict(issue='system_type_without_retention_evidence', declared=declared))
     return computed, issues
@@ -373,8 +415,12 @@ def assembly_issues(relation, nodes):
 
 def axis_of(nodes):
     """'vertical' / 'horizontal' when the parts touch frame members of exactly one axis, else None."""
-    axes = {axis for node in nodes for axis, families in _profiles()['axes'].items()
-            if not axis.startswith('_') and family(node) in families}
+    axes = {
+        axis
+        for node in nodes
+        for axis, families in _profiles()['axes'].items()
+        if not axis.startswith('_') and family(node) in families
+    }
     return next(iter(axes)) if len(axes) == 1 else None
 
 
@@ -402,8 +448,7 @@ def located_quote(quote, spans, detail_bbox):
         if not box or len(box) != 4:
             continue
         x0, y0, x1, y1 = box
-        if (0 <= a <= x0 < x1 <= c <= 1 and 0 <= b <= y0 < y1 <= d <= 1
-                and norm(quote) in norm(span.get('text') or '')):
+        if 0 <= a <= x0 < x1 <= c <= 1 and 0 <= b <= y0 < y1 <= d <= 1 and norm(quote) in norm(span.get('text') or ''):
             return True
     return False
 
@@ -414,5 +459,3 @@ def printed_unit(unit, quote):
     if not unit or not unit.strip():
         return False
     return bool(re.search(r'(?<![^\W\d_])' + re.escape(unit.strip()) + r'(?![^\W\d_])', quote or '', re.I))
-
-

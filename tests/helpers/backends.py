@@ -1,14 +1,15 @@
 """A local fake CLI standing in for OpenCode / Claude Code in backend tests."""
+
 import sys
 from facade_dspy.core.storage import dump
 from helpers.pipeline import page_result
 
 
-def fake_cli(tmp_path,backend='opencode',mode='ok'):
-    script=tmp_path/(backend+'_'+mode+'.py')
-    fixture=tmp_path/'fixture.json'
-    dump(fixture,page_result(1))
-    code=r'''
+def fake_cli(tmp_path, backend='opencode', mode='ok'):
+    script = tmp_path / (backend + '_' + mode + '.py')
+    fixture = tmp_path / 'fixture.json'
+    dump(fixture, page_result(1))
+    code = r'''
 import json,sys,pathlib,os,socket
 socket.socket.connect=lambda *a,**k: (_ for _ in ()).throw(AssertionError('Network forbidden'))
 BACKEND=__BACKEND__;MODE=__MODE__
@@ -81,5 +82,10 @@ else:
  print(json.dumps(result))
  if result['is_error']:sys.exit(1)
 '''
-    script.write_text(code.replace('__BACKEND__',repr(backend)).replace('__MODE__',repr(mode)).replace('__FIXTURE__',repr(str(fixture))),encoding='utf-8')
-    return [sys.executable,str(script)]
+    script.write_text(
+        code.replace('__BACKEND__', repr(backend))
+        .replace('__MODE__', repr(mode))
+        .replace('__FIXTURE__', repr(str(fixture))),
+        encoding='utf-8',
+    )
+    return [sys.executable, str(script)]

@@ -14,6 +14,7 @@ Bump a value below by hand when code changes what a stage produces without chang
 tests/test_stage_versions.py pins the code of each stage and fails when it changes while its version
 does not (see tests/helpers/stage_pins.py).
 """
+
 import hashlib
 import json
 
@@ -25,14 +26,23 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # region_extraction 2: prune drops every reference to a repeated ID instead of relinking it.
 # region_extraction 3: a measurement or fixing offset with a non-English unit is dropped, not the region.
 # region_extraction 4: empty entries in a fastener path or participant list are removed, not fatal.
-STAGE_VERSIONS = {'document_identity': 1, 'region_extraction': 4, 'selected_source_verification': 1,
-                  'relationship_verification': 1}
+STAGE_VERSIONS = {
+    'document_identity': 1,
+    'region_extraction': 4,
+    'selected_source_verification': 1,
+    'relationship_verification': 1,
+}
 # anthropic 2: larger max_tokens for default thinking, output_config.effort low.
 BACKEND_REQUEST_VERSIONS = {'openai': 1, 'anthropic': 2, 'opencode': 1, 'claude-code': 1}
 # Knowledge files that shape a reading or the checks applied to it (the same set the source-hash
 # checkpoints used); model prices and reviewed corrections do not change a reading.
-KNOWLEDGE_INPUTS = ('system_profiles.json', 'classes.json', 'spacing_notation.json', 'catalogue_conventions.json',
-                    'numbers.py')
+KNOWLEDGE_INPUTS = (
+    'system_profiles.json',
+    'classes.json',
+    'spacing_notation.json',
+    'catalogue_conventions.json',
+    'numbers.py',
+)
 
 
 def text_hash(value):
@@ -48,10 +58,17 @@ def knowledge_hashes(names=KNOWLEDGE_INPUTS):
 
 def contract(stage, prompt, schema, model_selection, **settings):
     backend = model_selection['backend']
-    return dict(stage=stage, stage_version=STAGE_VERSIONS[stage], prompt_sha256=text_hash(prompt),
-                schema_sha256=text_hash(schema), backend=backend, model=model_selection['model'],
-                backend_request_version=BACKEND_REQUEST_VERSIONS[backend], knowledge=knowledge_hashes(),
-                **({'settings': settings} if settings else {}))
+    return dict(
+        stage=stage,
+        stage_version=STAGE_VERSIONS[stage],
+        prompt_sha256=text_hash(prompt),
+        schema_sha256=text_hash(schema),
+        backend=backend,
+        model=model_selection['model'],
+        backend_request_version=BACKEND_REQUEST_VERSIONS[backend],
+        knowledge=knowledge_hashes(),
+        **({'settings': settings} if settings else {}),
+    )
 
 
 def write_contract(run, value):
@@ -64,10 +81,15 @@ def write_contract(run, value):
             changed = sorted(key for key in saved.keys() | value.keys() if saved.get(key) != value.get(key))
             if 'knowledge' in changed:
                 changed.remove('knowledge')
-                changed += [f'knowledge/{name}' for name in sorted(saved.get('knowledge', {}).keys() | value['knowledge'].keys())
-                            if saved.get('knowledge', {}).get(name) != value['knowledge'].get(name)]
-            raise ValueError(f"Reading contract changed for {value['stage']} ({', '.join(changed)}); its saved readings were "
-                             'made under the old contract. Preserve this run and use a new --out to read again.')
+                changed += [
+                    f'knowledge/{name}'
+                    for name in sorted(saved.get('knowledge', {}).keys() | value['knowledge'].keys())
+                    if saved.get('knowledge', {}).get(name) != value['knowledge'].get(name)
+                ]
+            raise ValueError(
+                f"Reading contract changed for {value['stage']} ({', '.join(changed)}); its saved readings were "
+                'made under the old contract. Preserve this run and use a new --out to read again.'
+            )
         return path
     dump(path, value)
     return path

@@ -1,4 +1,5 @@
 """Full-page DSPy pilot with explicit article dependencies and structured observations."""
+
 import argparse
 import shutil
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -45,7 +46,9 @@ class Interface(BaseModel):
     fastener_type: str | None = None
     passes_through: list[str] = Field(default_factory=list)
     engages_in: str | None = None
-    insertion_direction: Literal['exterior_to_interior','interior_to_exterior','top_down','bottom_up','side','other'] | None = None
+    insertion_direction: (
+        Literal['exterior_to_interior', 'interior_to_exterior', 'top_down', 'bottom_up', 'side', 'other'] | None
+    ) = None
     missing_information: list[str] = Field(default_factory=list)
 
 
@@ -62,7 +65,7 @@ class Measurement(BaseModel):
     unit: str | None
     source_page: int
     evidence: str
-    bound: Literal['exact','minimum','maximum','interval','approx'] | None = None
+    bound: Literal['exact', 'minimum', 'maximum', 'interval', 'approx'] | None = None
     edge_reference: EdgeReference | None = None
     basis: str | None = None
     condition: str | None = None
@@ -110,6 +113,7 @@ class ReadDrawing(dspy.Signature):
     engages_in occurrence and insertion_direction only when shown. Never invent a missing path.
     Every unknown requested fact stays null and is listed in missing_information. Never measure the image.
     """
+
     page: int = dspy.InputField()
     observations: Observations = dspy.OutputField()
 
@@ -122,6 +126,7 @@ class ResolveDrawingDependencies(dspy.Signature):
     evidence page. Preserve the indexed bound and condition exactly; a maximum is not an exact dimension.
     Leave unsupported values unresolved. Return only new measurements for existing IDs.
     """
+
     page: int = dspy.InputField()
     observations: Observations = dspy.InputField()
     dependencies: dict = dspy.InputField()
@@ -130,6 +135,7 @@ class ResolveDrawingDependencies(dspy.Signature):
 
 class DrawingAdapter(dspy.JSONAdapter):
     """Run typed DSPy predictors on the existing budgeted image transport."""
+
     def __init__(self, backend, folder, receipts):
         super().__init__()
         self.backend, self.folder, self.receipts = backend, folder, receipts
@@ -137,14 +143,18 @@ class DrawingAdapter(dspy.JSONAdapter):
     def __call__(self, lm, lm_kwargs, signature, demos, inputs):
         name, field = next(iter(signature.output_fields.items()))
         schema = field.annotation
-        dump(self.folder / 'inputs.json', {k: v.model_dump() if isinstance(v, BaseModel) else v
-                                          for k, v in inputs.items()})
+        dump(
+            self.folder / 'inputs.json',
+            {k: v.model_dump() if isinstance(v, BaseModel) else v for k, v in inputs.items()},
+        )
         try:
-            receipt = self.backend.execute('review', signature.instructions, schema.model_json_schema(),
-                                           self.folder, lambda: None)
+            receipt = self.backend.execute(
+                'review', signature.instructions, schema.model_json_schema(), self.folder, lambda: None
+            )
         except IncompleteRead:  # cut short by its size: read again with the larger extraction limit
-            receipt = self.backend.execute('extraction', signature.instructions, schema.model_json_schema(),
-                                           self.folder, lambda: None)
+            receipt = self.backend.execute(
+                'extraction', signature.instructions, schema.model_json_schema(), self.folder, lambda: None
+            )
         self.receipts.append(receipt['raw_response'])
         return [{name: schema.model_validate(receipt['output'])}]
 
@@ -160,19 +170,33 @@ def find_dependencies(observations, index, page):
         entry = index.get(key, {})
         facts = []
         for fact in entry.get('properties', {}).get(lookup.field, []):
-            if (fact.get('portable') and not fact.get('condition') and not entry.get('conflicts')
-                    and fact.get('page') and fact['page'] != page and fact.get('value') is not None):
-                item = {name: fact.get(name) for name in ('page','value','unit','bound','condition','evidence')}
-                if item not in facts: facts.append(item)
+            if (
+                fact.get('portable')
+                and not fact.get('condition')
+                and not entry.get('conflicts')
+                and fact.get('page')
+                and fact['page'] != page
+                and fact.get('value') is not None
+            ):
+                item = {name: fact.get(name) for name in ('page', 'value', 'unit', 'bound', 'condition', 'evidence')}
+                if item not in facts:
+                    facts.append(item)
         if facts:
-            dependencies.setdefault(key, {})[lookup.field] = sorted(facts,key=lambda f:(f['page'],str(f['value']),f.get('unit') or ''))
+            dependencies.setdefault(key, {})[lookup.field] = sorted(
+                facts, key=lambda f: (f['page'], str(f['value']), f.get('unit') or '')
+            )
     return dependencies
 
 
 def same_value(a, b):
     """Numeric JSON representation is not a difference in the printed engineering value."""
     if isinstance(a, list) or isinstance(b, list):
-        return isinstance(a, list) and isinstance(b, list) and len(a)==len(b) and all(same_value(x,y) for x,y in zip(a,b))
+        return (
+            isinstance(a, list)
+            and isinstance(b, list)
+            and len(a) == len(b)
+            and all(same_value(x, y) for x, y in zip(a, b))
+        )
     try:
         return float(a) == float(b)
     except (TypeError, ValueError):
@@ -182,26 +206,49 @@ def same_value(a, b):
 def reading_contract(page, source, index):
     """Only reading inputs invalidate a saved read; exports can be regenerated without calls."""
     from facade_dspy.core.checkpoint_compat import WHOLE_PAGE_READING_VERSION
-    support = {fact.get('page') for row in index.values() for facts in row.get('properties', {}).values()
-               for fact in facts if fact.get('portable') and isinstance(fact.get('page'), int)}
-    images = {str(p): filehash(source / 'images' / f'p{p:04}.png')
-              for p in sorted({page} | support) if (source / 'images' / f'p{p:04}.png').is_file()}
-    return dict(version=WHOLE_PAGE_READING_VERSION, images=images, index=objecthash(index),
-                signatures=objecthash([ReadDrawing.instructions, ResolveDrawingDependencies.instructions,
-                                       Observations.model_json_schema(), Resolution.model_json_schema()]))
+
+    support = {
+        fact.get('page')
+        for row in index.values()
+        for facts in row.get('properties', {}).values()
+        for fact in facts
+        if fact.get('portable') and isinstance(fact.get('page'), int)
+    }
+    images = {
+        str(p): filehash(source / 'images' / f'p{p:04}.png')
+        for p in sorted({page} | support)
+        if (source / 'images' / f'p{p:04}.png').is_file()
+    }
+    return dict(
+        version=WHOLE_PAGE_READING_VERSION,
+        images=images,
+        index=objecthash(index),
+        signatures=objecthash(
+            [
+                ReadDrawing.instructions,
+                ResolveDrawingDependencies.instructions,
+                Observations.model_json_schema(),
+                Resolution.model_json_schema(),
+            ]
+        ),
+    )
 
 
 def run_page(page, source, out, backend, index):
     folder = out / 'data' / 'internal' / f'page-{page}'
     legacy = out / f'page-{page}'
     if legacy.exists():
-        raise ValueError('legacy whole-page checkpoint is stale for the extended reading contract; use a fresh approved run')
+        raise ValueError(
+            'legacy whole-page checkpoint is stale for the extended reading contract; use a fresh approved run'
+        )
     contract = reading_contract(page, source, index)
     manifest = folder / 'reading_contract.json'
     checkpoint = folder / 'observations.json'
     if checkpoint.exists():
         if not manifest.is_file() or read(manifest) != contract:
-            raise ValueError('Source, dependencies or reading contract changed; checkpoint is stale. Use a fresh approved run.')
+            raise ValueError(
+                'Source, dependencies or reading contract changed; checkpoint is stale. Use a fresh approved run.'
+            )
         if (folder / 'result.json').is_file():
             return read(folder / 'result.json')
     read_folder = folder / 'read'
@@ -222,8 +269,9 @@ def run_page(page, source, out, backend, index):
         dump(manifest, contract)
     parts = {p.id: p for p in observations.parts}
     if len(parts) != len(observations.parts) or any(
-            edge.source == edge.target or edge.source not in parts or edge.target not in parts or not edge.evidence.strip()
-            for edge in observations.interfaces):
+        edge.source == edge.target or edge.source not in parts or edge.target not in parts or not edge.evidence.strip()
+        for edge in observations.interfaces
+    ):
         raise ValueError(f'Invalid relationship occurrence on page {page}')
     dependencies = find_dependencies(observations, index, page)
     dump(folder / 'dependencies.json', dependencies)
@@ -236,7 +284,8 @@ def run_page(page, source, out, backend, index):
         elif measurement.occurrence in parts:
             local.append(measurement)
         elif measurement.occurrence == 'section' or any(
-                word in measurement.occurrence.casefold() for word in ('assembly', 'joint')):
+            word in measurement.occurrence.casefold() for word in ('assembly', 'joint')
+        ):
             section_measurements.append(measurement.model_dump())
         else:
             unresolved.append(f'{measurement.field}: unknown occurrence {measurement.occurrence}')
@@ -244,30 +293,47 @@ def run_page(page, source, out, backend, index):
     resolution = Resolution(measurements=[], unresolved=[])
     if dependencies:
         support = {fact['page'] for fields in dependencies.values() for facts in fields.values() for fact in facts}
-        support = sorted(support, key=lambda n: (abs(n-page), n))[:3]
+        support = sorted(support, key=lambda n: (abs(n - page), n))[:3]
         resolve_folder = folder / 'resolve'
         resolve_folder.mkdir(exist_ok=True)
         for number in [page, *support]:
             name = f'p{number:04}.png'
             shutil.copyfile(source / 'images' / name, resolve_folder / name)
         with dspy.context(lm=lm, adapter=DrawingAdapter(backend, resolve_folder, receipts)):
-            resolution = dspy.Predict(ResolveDrawingDependencies)(page=page, observations=observations,
-                                                                  dependencies=dependencies).resolution
+            resolution = dspy.Predict(ResolveDrawingDependencies)(
+                page=page, observations=observations, dependencies=dependencies
+            ).resolution
         checked = []
         for m in resolution.measurements:
             node = parts.get(m.occurrence)
-            facts = dependencies.get(article_key(node.article_id), {}).get(m.field, []) if node and node.article_id else []
-            if m.source_page in support and m.evidence.strip() and any(
-                    f['page'] == m.source_page and same_value(m.value, f['value']) and m.unit == f['unit']
+            facts = (
+                dependencies.get(article_key(node.article_id), {}).get(m.field, []) if node and node.article_id else []
+            )
+            if (
+                m.source_page in support
+                and m.evidence.strip()
+                and any(
+                    f['page'] == m.source_page
+                    and same_value(m.value, f['value'])
+                    and m.unit == f['unit']
                     and (m.bound or 'exact') == (f.get('bound') or 'exact')
-                    and m.condition == f.get('condition') for f in facts):
+                    and m.condition == f.get('condition')
+                    for f in facts
+                )
+            ):
                 checked.append(m)
             else:
                 resolution.unresolved.append(f'{m.occurrence}: {m.field} was not supported by an indexed source')
         resolution.measurements = checked
-    result = dict(page=page, observations=observations.model_dump(), dependencies=dependencies,
-                  section_measurements=section_measurements,
-                  resolution=resolution.model_dump(), unresolved_local=unresolved, receipts=receipts)
+    result = dict(
+        page=page,
+        observations=observations.model_dump(),
+        dependencies=dependencies,
+        section_measurements=section_measurements,
+        resolution=resolution.model_dump(),
+        unresolved_local=unresolved,
+        receipts=receipts,
+    )
     dump(folder / 'result.json', result)
     return result
 
@@ -278,8 +344,13 @@ def prepare_pdf(pdf, source, pages, index):
     sha256 = filehash(pdf)
     if identity.exists() and read(identity)['sha256'] != sha256:
         raise ValueError('Source PDF changed. Use a new output directory.')
-    support = {fact.get('page') for row in index.values() for facts in row.get('properties', {}).values()
-               for fact in facts if fact.get('portable') and isinstance(fact.get('page'), int)}
+    support = {
+        fact.get('page')
+        for row in index.values()
+        for facts in row.get('properties', {}).values()
+        for fact in facts
+        if fact.get('portable') and isinstance(fact.get('page'), int)
+    }
     with pymupdf.open(pdf) as document:
         if any(not 1 <= page <= len(document) for page in pages):
             raise ValueError(f'Physical page numbers must be between 1 and {len(document)}')
@@ -319,9 +390,11 @@ def main():
         source = published_directory(args.catalogue)
         index_path = args.index or intermediate(source, 'article_index')
         index = read(index_path) if args.index or index_path.is_file() else {}
-    budget = Budget(out, args.budget_usd, .06)
-    backend = side_tool_backend(args, None if args.catalogue.is_file() else args.catalogue, out, budget,
-                                reasoning_effort=args.reasoning_effort)
+    budget = Budget(out, args.budget_usd, 0.06)
+    backend = side_tool_backend(
+        args, None if args.catalogue.is_file() else args.catalogue, out, budget, reasoning_effort=args.reasoning_effort
+    )
+
     def extract(page):
         return run_page(page, source, out, backend, index)
 
@@ -331,7 +404,8 @@ def main():
         for saved in sorted(internal.glob('page-*/result.json')):
             record = read(saved)
             number = record['page']
-            if number in args.pages: continue
+            if number in args.pages:
+                continue
             manifest = saved.parent / 'reading_contract.json'
             if not manifest.is_file() or read(manifest) != reading_contract(number, source, index):
                 errors[number] = 'Unrequested cached page is stale; use a fresh approved run.'
@@ -350,13 +424,24 @@ def main():
                 pages[page] = future.result()
             except Exception as exc:
                 errors[page] = f'{type(exc).__name__}: {exc}'
-            dump(internal / 'pilot.json', dict(pages=[pages[p] for p in sorted(pages)], errors=errors,
-                                         cost=budget.summary(), requested_pages=args.pages))
-            print(f"{finished}/{len(jobs)} requested page attempts finished "
-                  f"({len(pages)} complete, {len(errors)} need attention)", flush=True)
+            dump(
+                internal / 'pilot.json',
+                dict(
+                    pages=[pages[p] for p in sorted(pages)],
+                    errors=errors,
+                    cost=budget.summary(),
+                    requested_pages=args.pages,
+                ),
+            )
+            print(
+                f"{finished}/{len(jobs)} requested page attempts finished "
+                f"({len(pages)} complete, {len(errors)} need attention)",
+                flush=True,
+            )
     if errors:
         raise SystemExit(1)  # Keep previously published DBs intact on a failed resume.
     from facade_dspy.whole_page.output import export_pages
+
     export_pages(args.catalogue.stem, [pages[p] for p in sorted(pages)], out, errors)
     print(out / 'data' / 'review.json')
     if errors:

@@ -5,6 +5,7 @@ profile sheet elsewhere gives its name, size, weight or variant. Linking is
 deterministic (no model): IDs are normalised, a base ID is linked to a variant only when the detail
 itself prints the variant's size, and every linked value keeps its source page.
 """
+
 import re
 from collections import defaultdict
 from facade_dspy.catalogue.conflicts import is_ditto
@@ -17,8 +18,17 @@ from facade_dspy.knowledge.rules import article_key
 VARIANT = re.compile(r'^(?P<base>.+?)-(?P<size>\d+(?:\.\d+)?)$')
 INSTALLATION_FIELDS = {'edge_spacing', 'spacing', 'quantity'}
 INSTALLATION_TERMS = {'spacing', 'pitch', 'offset', 'quantity', 'qty', 'count', 'fixing', 'installation'}
-PORTABLE_MEASUREMENTS = {'depth', 'width', 'height', 'thickness', 'weight', 'weight_per_metre',
-                         'mass_per_metre', 'cross_sectional_area', 'second_moment_of_area'}
+PORTABLE_MEASUREMENTS = {
+    'depth',
+    'width',
+    'height',
+    'thickness',
+    'weight',
+    'weight_per_metre',
+    'mass_per_metre',
+    'cross_sectional_area',
+    'second_moment_of_area',
+}
 STANDARD_FIELDS = INSTALLATION_FIELDS | {'depth', 'material', 'finish', 'color'}
 SIZE_VALUE = rf'({NUMBER})\s*\(?\s*({alternatives(length_units())})(?!\w)'
 
@@ -33,8 +43,11 @@ def _field_name(text):
 
 def article_column(header, headers):
     """A bare Number column identifies articles in an item description/material schedule."""
-    return (rules.article_column(header)
-            or rules.norm(header) == 'number' and {'description','material'} <= {rules.norm(h) for h in headers})
+    return (
+        rules.article_column(header)
+        or rules.norm(header) == 'number'
+        and {'description', 'material'} <= {rules.norm(h) for h in headers}
+    )
 
 
 def property_cells(table):
@@ -49,18 +62,26 @@ def _facts(record, field):
     if field in STANDARD_FIELDS:
         return [fact for fact in record.get(field) or [] if not is_ditto(fact.get('value'))]
     facts = [m for m in record.get('measurements', []) if _field_name(m['property']) == field]
-    facts += [dict(value=cell['value'], unit=cell.get('unit'), provenance=table['provenance'],
-                   source_header=cell['header'], footnotes=table.get('footnotes', []))
-              for table in record.get('table_observations', []) for cell in property_cells(table)
-              if _field_name(cell['header']) == field
-              and cell['value'] is not None]
+    facts += [
+        dict(
+            value=cell['value'],
+            unit=cell.get('unit'),
+            provenance=table['provenance'],
+            source_header=cell['header'],
+            footnotes=table.get('footnotes', []),
+        )
+        for table in record.get('table_observations', [])
+        for cell in property_cells(table)
+        if _field_name(cell['header']) == field and cell['value'] is not None
+    ]
     return [fact for fact in facts if not is_ditto(fact.get('value'))]
 
 
 def _own_other_fields(record):
     fields = {_field_name(m['property']) for m in record.get('measurements', [])}
-    fields.update(_field_name(cell['header']) for table in record.get('table_observations', [])
-                  for cell in property_cells(table))
+    fields.update(
+        _field_name(cell['header']) for table in record.get('table_observations', []) for cell in property_cells(table)
+    )
     return fields - STANDARD_FIELDS - {'c/c_spacing', 'centre-to-centre_spacing', 'qty'}
 
 
@@ -87,20 +108,31 @@ def build_index(article_database):
         key = rules.article_key(record['profile_id']) if record.get('profile_id') else None
         if not key:
             continue
-        entry = index.setdefault(key, dict(profile_id=record['profile_id'], names=[], properties={},
-                                           seen_on=[], variants=[], record_ids=[], conflicts=[]))
+        entry = index.setdefault(
+            key,
+            dict(
+                profile_id=record['profile_id'],
+                names=[],
+                properties={},
+                seen_on=[],
+                variants=[],
+                record_ids=[],
+                conflicts=[],
+            ),
+        )
         entry['record_ids'].append(record['record_id'])
         names = [o['label'] for o in record.get('occurrences', [])]
-        names += [f['value'] for t in record.get('table_observations', []) for f in property_cells(t)
-                  if f['value']]
+        names += [f['value'] for t in record.get('table_observations', []) for f in property_cells(t) if f['value']]
         entry['names'] = list(dict.fromkeys(entry['names'] + [n for n in names if n]))
         entry['seen_on'] = sorted(set(entry['seen_on']) | set(_pages(record)))
         for field in sorted(STANDARD_FIELDS | _own_other_fields(record)):
             for fact in _facts(record, field):
                 portable = not INSTALLATION_TERMS.intersection(re.findall(r'[a-z]+', field)) and (
-                    field in STANDARD_FIELDS or field in PORTABLE_MEASUREMENTS or fact.get('source_header'))
-                entry['properties'].setdefault(field, []).append(dict(
-                    fact, page=(fact.get('provenance') or {}).get('pdf_page'), portable=bool(portable)))
+                    field in STANDARD_FIELDS or field in PORTABLE_MEASUREMENTS or fact.get('source_header')
+                )
+                entry['properties'].setdefault(field, []).append(
+                    dict(fact, page=(fact.get('provenance') or {}).get('pdf_page'), portable=bool(portable))
+                )
         base, size = article_base(record['profile_id'])
         if size:
             variants[base].append(dict(key=key, size=size))
@@ -115,22 +147,29 @@ def build_index(article_database):
                 if value is not None:
                     values.setdefault(comparison_key(field, value, unit, fact.get('bound')), (str(value), unit))
             if len(values) > 1:
-                entry['conflicts'].append(dict(field=field, claims=sorted(values.values(), key=lambda v:(v[0],v[1] or ''))))
+                entry['conflicts'].append(
+                    dict(field=field, claims=sorted(values.values(), key=lambda v: (v[0], v[1] or '')))
+                )
     return index
 
 
 def _printed_sizes(record):
     article = rules.article_key(record['profile_id'])
-    pattern = re.compile(r'(?<![\w.-])' + re.escape(article) + r'(?:\s*[:=]?\s*\(\s*|\s*[:=]?\s+)'
-                         + SIZE_VALUE, re.I)
-    texts = [re.sub(r'(?<=\d)[ \u00a0]+(?=\d{3}(?![\d.,]))', '', o.get(field) or '')
-             for o in record.get('occurrences', []) for field in ('label', 'callout')]
+    pattern = re.compile(r'(?<![\w.-])' + re.escape(article) + r'(?:\s*[:=]?\s*\(\s*|\s*[:=]?\s+)' + SIZE_VALUE, re.I)
+    texts = [
+        re.sub(r'(?<=\d)[ \u00a0]+(?=\d{3}(?![\d.,]))', '', o.get(field) or '')
+        for o in record.get('occurrences', [])
+        for field in ('label', 'callout')
+    ]
     sizes = {parse_length(size, unit)[0] for text in texts for size, unit in pattern.findall(text)}
     if not sizes:
         for occurrence in record.get('occurrences', []):
             if occurrence.get('article_id') and rules.article_key(occurrence['article_id']) == article:
-                sizes.update(parse_length(value, unit)[0] for field in ('callout', 'label')
-                             for value, unit in re.findall(SIZE_VALUE, occurrence.get(field) or '', re.I))
+                sizes.update(
+                    parse_length(value, unit)[0]
+                    for field in ('callout', 'label')
+                    for value, unit in re.findall(SIZE_VALUE, occurrence.get(field) or '', re.I)
+                )
     return sizes
 
 
@@ -150,24 +189,41 @@ def link(article_database, index):
         other_pages = [p for p in (entry['seen_on'] if entry else []) if p not in _pages(record)]
         record['link_status'] = 'linked' if other_pages else 'single_source'
         if entry and other_pages:
-            record['linked'].append(dict(article_key=key, pages=other_pages, record_ids=sorted(own - {record['record_id']})))
+            record['linked'].append(
+                dict(article_key=key, pages=other_pages, record_ids=sorted(own - {record['record_id']}))
+            )
         base, size = article_base(record['profile_id'])
         candidates = (index.get(base) or {}).get('variants', []) if not size else []
         if candidates:
-            sizes_by_occurrence = [_printed_sizes(dict(record, occurrences=[occurrence]))
-                                   for occurrence in record.get('occurrences', [])]
+            sizes_by_occurrence = [
+                _printed_sizes(dict(record, occurrences=[occurrence])) for occurrence in record.get('occurrences', [])
+            ]
             sizes = set.intersection(*sizes_by_occurrence) if sizes_by_occurrence else set()
-            chosen = [c for c in candidates if article_base(c)[1] and float(printed_number(article_base(c)[1])) in sizes]
+            chosen = [
+                c for c in candidates if article_base(c)[1] and float(printed_number(article_base(c)[1])) in sizes
+            ]
             if len(chosen) == 1:
                 target = index[chosen[0]]
-                record['linked'].append(dict(article_key=chosen[0], pages=target['seen_on'], basis='printed_size',
-                                             record_ids=target['record_ids']))
+                record['linked'].append(
+                    dict(
+                        article_key=chosen[0],
+                        pages=target['seen_on'],
+                        basis='printed_size',
+                        record_ids=target['record_ids'],
+                    )
+                )
                 record['link_status'] = 'linked_variant'
             else:
                 record['link_status'] = 'variant_unresolved'
                 record['variant_candidates'] = candidates
-                issues.append(dict(category='article_variant_unresolved', article_id=record['profile_id'],
-                                   candidates=candidates, pages=_pages(record)))
+                issues.append(
+                    dict(
+                        category='article_variant_unresolved',
+                        article_id=record['profile_id'],
+                        candidates=candidates,
+                        pages=_pages(record),
+                    )
+                )
     return article_database, issues
 
 
@@ -185,27 +241,45 @@ def for_occurrence(record, occurrence, index):
     if len({frozenset(sizes) for sizes in variant_sizes if sizes}) <= 1:
         return scoped
     printed = _printed_sizes(scoped)
-    keep = [table for table, sizes in zip(tables, dimensions) if not sizes or len(printed)==1 and sizes==printed]
+    keep = [table for table, sizes in zip(tables, dimensions) if not sizes or len(printed) == 1 and sizes == printed]
     excluded = [table['provenance'] for table in tables if table not in keep]
     scoped['table_observations'] = keep
-    excluded_owners = {o['canonical_id'] for o, sizes in occurrence_sizes if o.get('canonical_id')
-                       and o is not occurrence and sizes != printed}
+    excluded_owners = {
+        o['canonical_id']
+        for o, sizes in occurrence_sizes
+        if o.get('canonical_id') and o is not occurrence and sizes != printed
+    }
     scoped['_excluded_variant_owners'] = excluded_owners
-    for field in ('depth', 'edge_spacing', 'spacing', 'quantity', 'measurements',
-                  'material_observations', 'finish_observations', 'color_observations'):
-        scoped[field] = [fact for fact in scoped.get(field, []) if fact.get('provenance') not in excluded
-                         and (fact.get('canonical_subject_id') or fact.get('occurrence_id')) not in excluded_owners]
+    for field in (
+        'depth',
+        'edge_spacing',
+        'spacing',
+        'quantity',
+        'measurements',
+        'material_observations',
+        'finish_observations',
+        'color_observations',
+    ):
+        scoped[field] = [
+            fact
+            for fact in scoped.get(field, [])
+            if fact.get('provenance') not in excluded
+            and (fact.get('canonical_subject_id') or fact.get('occurrence_id')) not in excluded_owners
+        ]
     if len(printed) != 1 or not any(sizes == printed for sizes in variant_sizes):
         scoped['link_status'] = 'variant_unresolved'
-        scoped['variant_candidates'] = [f'{record["profile_id"]} {size:g} mm'
-                                        for size in sorted(set().union(*variant_sizes))]
+        scoped['variant_candidates'] = [
+            f'{record["profile_id"]} {size:g} mm' for size in sorted(set().union(*variant_sizes))
+        ]
     return scoped
 
 
 def _table_sizes(table):
     dimensions = set()
-    size_headers = {_field_name(name) for name in
-                    ('shape', 'printed_size', 'description', 'size', 'depth', 'profile_depth', 'article_depth')}
+    size_headers = {
+        _field_name(name)
+        for name in ('shape', 'printed_size', 'description', 'size', 'depth', 'profile_depth', 'article_depth')
+    }
     for cell in table['fields']:
         header = _field_name(cell['header'])
         value = str(cell.get('value') or '')
@@ -213,8 +287,7 @@ def _table_sizes(table):
             continue
         if cell.get('unit') and (parsed := parse_length(value, cell['unit'])):
             dimensions.add(parsed[0])
-        dimensions.update(parse_length(number, unit)[0]
-                          for number, unit in re.findall(SIZE_VALUE, value, re.I))
+        dimensions.update(parse_length(number, unit)[0] for number, unit in re.findall(SIZE_VALUE, value, re.I))
     return dimensions
 
 
@@ -227,18 +300,25 @@ def linked_facts(record, index, field):
     for link in record.get('linked', []):
         entry = index.get(link['article_key'])
         if entry:
-            facts += [dict(f, linked_from=link['article_key']) for f in entry['properties'].get(field, [])
-                      if f.get('page') in link['pages'] and f.get('portable')
-                      and (f.get('canonical_subject_id') or f.get('occurrence_id'))
-                      not in record.get('_excluded_variant_owners', ())]
+            facts += [
+                dict(f, linked_from=link['article_key'])
+                for f in entry['properties'].get(field, [])
+                if f.get('page') in link['pages']
+                and f.get('portable')
+                and (f.get('canonical_subject_id') or f.get('occurrence_id'))
+                not in record.get('_excluded_variant_owners', ())
+            ]
     return facts
 
 
 def other_fields(record, index):
     fields = _own_other_fields(record)
     for link in record.get('linked', []):
-        fields.update(field for field,facts in index[link['article_key']]['properties'].items()
-                      if any(f.get('portable') and f.get('page') in link['pages'] for f in facts))
+        fields.update(
+            field
+            for field, facts in index[link['article_key']]['properties'].items()
+            if any(f.get('portable') and f.get('page') in link['pages'] for f in facts)
+        )
     return sorted(fields - STANDARD_FIELDS)
 
 
@@ -247,6 +327,7 @@ def build_article_index(results):
     for result in results:
         for part in result['observations']['parts']:
             if part['article_id']:
-                index[article_key(part['article_id'])].append(dict(
-                    page=result['page'], occurrence=part['id'], label=part['label'], location=part['location']))
+                index[article_key(part['article_id'])].append(
+                    dict(page=result['page'], occurrence=part['id'], label=part['label'], location=part['location'])
+                )
     return dict(sorted(index.items()))

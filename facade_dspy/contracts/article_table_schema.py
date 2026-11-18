@@ -25,10 +25,12 @@ class UnknownRailEndRule(Record):
 
 
 class ArticleTableRow(Record):
-    model_config = ConfigDict(json_schema_extra={
-        'if': {'properties': {'profile_id': {'type': 'null'}}},
-        'then': {'properties': {'profile_role': {'const': 'fixation_point'}}},
-    })
+    model_config = ConfigDict(
+        json_schema_extra={
+            'if': {'properties': {'profile_id': {'type': 'null'}}},
+            'then': {'properties': {'profile_role': {'const': 'fixation_point'}}},
+        }
+    )
     profile_id: str | None
     profile_role: ProfileRole
     article_type: ArticleType | None
@@ -65,6 +67,7 @@ class ArticleTableRow(Record):
 class SymbolDefinition(Record):
     """What a printed symbol (e.g. a spacing written as a letter) means, copied verbatim from the pages
     that define it. Nothing is computed: values are the printed options."""
+
     symbol: str
     used_on_pages: list[int]
     defined_on_pages: list[int]

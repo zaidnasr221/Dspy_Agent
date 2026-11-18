@@ -4,12 +4,22 @@ Scores are recall/precision style per field. Any predicted article ID, part or n
 gold does not contain is reported as 'invented' and makes the detail fail (score 0), because an
 invented engineering fact is worse than a missing one.
 """
+
 from collections import Counter
 
 from facade_dspy.knowledge import rules
 
-ARTICLE_FIELDS = ('profile_role', 'article_type', 'depth', 'edge_spacing', 'spacing', 'quantity',
-                  'material', 'finish', 'color')
+ARTICLE_FIELDS = (
+    'profile_role',
+    'article_type',
+    'depth',
+    'edge_spacing',
+    'spacing',
+    'quantity',
+    'material',
+    'finish',
+    'color',
+)
 
 
 def _num(value):
@@ -35,8 +45,12 @@ def _article_key(article):
 
 
 def _assembly_key(assembly, names):
-    parts = tuple(sorted((names.get(p.get('occurrence_id'), names.get(p['article'],p['article'])),
-                          p['role']) for p in assembly['participants']))
+    parts = tuple(
+        sorted(
+            (names.get(p.get('occurrence_id'), names.get(p['article'], p['article'])), p['role'])
+            for p in assembly['participants']
+        )
+    )
     return (assembly['relation'], parts)
 
 
@@ -57,19 +71,27 @@ def _fastener(assembly, names):
     f = assembly.get('fastener_assigned') or {}
     path = f.get('path_occurrence_ids') or f.get('passes_through') or []
     host = f.get('engages_in_occurrence_id') or f.get('engages_in')
-    offsets = [(o.get('from_datum'), o.get('to_datum'), _num(o['value']), o.get('unit'))
-               for o in f.get('distance_offset') or []]
-    return (f.get('type'), tuple(names.get(p, p) for p in path), names.get(host, host),
-            f.get('insertion_direction'), f.get('position'), offsets)
+    offsets = [
+        (o.get('from_datum'), o.get('to_datum'), _num(o['value']), o.get('unit'))
+        for o in f.get('distance_offset') or []
+    ]
+    return (
+        f.get('type'),
+        tuple(names.get(p, p) for p in path),
+        names.get(host, host),
+        f.get('insertion_direction'),
+        f.get('position'),
+        offsets,
+    )
 
 
 def _same_location(a, b):
     if a['page'] != b['page'] or not b.get('bbox'):
         return False
     x, y = a['bbox'], b['bbox']
-    intersection = max(0, min(x[2],y[2])-max(x[0],y[0])) * max(0, min(x[3],y[3])-max(x[1],y[1]))
-    union = (x[2]-x[0])*(x[3]-x[1]) + (y[2]-y[0])*(y[3]-y[1]) - intersection
-    return union > 0 and intersection / union >= .5
+    intersection = max(0, min(x[2], y[2]) - max(x[0], y[0])) * max(0, min(x[3], y[3]) - max(x[1], y[1]))
+    union = (x[2] - x[0]) * (x[3] - x[1]) + (y[2] - y[0]) * (y[3] - y[1]) - intersection
+    return union > 0 and intersection / union >= 0.5
 
 
 def score_detail(gold, pred):
@@ -86,7 +108,11 @@ def score_detail(gold, pred):
         if pairs:
             report['fields'][name] = sum(_field(a, name) == _field(b, name) for a, b in pairs) / len(pairs)
         for k in g.keys() & p.keys():
-            if _field(g[k], name) is None and _field(p[k], name) not in (None, (None, None)) and name not in ('profile_role', 'article_type'):
+            if (
+                _field(g[k], name) is None
+                and _field(p[k], name) not in (None, (None, None))
+                and name not in ('profile_role', 'article_type')
+            ):
                 report['invented'].append(f'{k}.{name}={_field(p[k], name)}')
     gn, pn = _names(gold), _names(pred)
     ga = {_assembly_key(a, gn): a for a in gold['assembly_database']}
@@ -97,11 +123,11 @@ def score_detail(gold, pred):
     fixed = [(ga[k], pa[k]) for k in ga.keys() & pa.keys() if ga[k]['relation'] == 'fixed']
     if fixed:
         report['fields']['fastener_assigned'] = sum(_fastener(a, gn) == _fastener(b, pn) for a, b in fixed) / len(fixed)
-    located = [(k, ref) for k,a in ga.items() for ref in a['evidence'] if ref.get('bbox')]
+    located = [(k, ref) for k, a in ga.items() for ref in a['evidence'] if ref.get('bbox')]
     if located:
         report['fields']['assembly_evidence'] = sum(
-            any(_same_location(ref, other) for other in pa.get(k, {}).get('evidence', []))
-            for k,ref in located) / len(located)
+            any(_same_location(ref, other) for other in pa.get(k, {}).get('evidence', [])) for k, ref in located
+        ) / len(located)
     values = list(report['fields'].values())
     report['score'] = 0.0 if report['invented'] else (sum(values) / len(values) if values else 0.0)
     return report
@@ -109,18 +135,26 @@ def score_detail(gold, pred):
 
 def score(gold_outputs, pred_outputs):
     """Match details by (page, detail title or id) and average; unmatched gold details score 0."""
+
     def key(o):
         return (o['page'], rules.norm(o.get('title') or o['detail_id']))
+
     preds = {key(o): o for o in pred_outputs}
     reports = []
     for gold in gold_outputs:
         pred = preds.get(key(gold))
-        reports.append(score_detail(gold, pred) if pred else dict(detail_id=gold['detail_id'], score=0.0,
-                                                                   fields={}, invented=[], missing=['detail not produced']))
+        reports.append(
+            score_detail(gold, pred)
+            if pred
+            else dict(detail_id=gold['detail_id'], score=0.0, fields={}, invented=[], missing=['detail not produced'])
+        )
     fields = {}
     for r in reports:
         for name, value in r['fields'].items():
             fields.setdefault(name, []).append(value)
-    return dict(score=sum(r['score'] for r in reports) / len(reports) if reports else 0.0,
-                fields={k: sum(v) / len(v) for k, v in fields.items()},
-                invented=sum(len(r['invented']) for r in reports), details=reports)
+    return dict(
+        score=sum(r['score'] for r in reports) / len(reports) if reports else 0.0,
+        fields={k: sum(v) / len(v) for k, v in fields.items()},
+        invented=sum(len(r['invented']) for r in reports),
+        details=reports,
+    )

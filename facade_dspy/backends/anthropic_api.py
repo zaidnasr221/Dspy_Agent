@@ -5,6 +5,7 @@ first, the exact cost is reserved from knowledge/model_prices.json with max_toke
 and the cost is settled from the reply's usage. A paid reply is saved and replayed at no cost when the
 exact same request is made again.
 """
+
 import base64
 import json
 import os
@@ -15,9 +16,18 @@ from urllib.request import Request, urlopen
 
 from facade_dspy.backends.model import model_prices, prices_for_prompt
 from facade_dspy.core.storage import dump, filehash, objecthash, read
-from facade_dspy.core.tool_protocol import (AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits, MalformedReply,
-                                            ModelRefusal, ProviderRejected,
-                                            RateLimitFailure, ToolFailure, redact)
+from facade_dspy.core.tool_protocol import (
+    AuthenticationFailure,
+    FRESH_READ,
+    IncompleteRead,
+    InsufficientCredits,
+    MalformedReply,
+    ModelRefusal,
+    ProviderRejected,
+    RateLimitFailure,
+    ToolFailure,
+    redact,
+)
 
 API = 'https://api.anthropic.com/v1/messages'
 VERSION = '2023-06-01'
@@ -39,14 +49,18 @@ class AnthropicMessages:
         # Replies are not streamed, so the wait grows with the output cap: 32000 tokens at ~40 tokens/s plus
         # time to read the images. Counting tokens is quick.
         timeout = 60 if endpoint == '/count_tokens' else max(300, 120 + payload.get('max_tokens', 0) // 40)
-        req = Request(API + endpoint, json.dumps(payload).encode(),
-                      {'x-api-key': self.key, 'anthropic-version': VERSION, 'content-type': 'application/json'})
+        req = Request(
+            API + endpoint,
+            json.dumps(payload).encode(),
+            {'x-api-key': self.key, 'anthropic-version': VERSION, 'content-type': 'application/json'},
+        )
         for delay in (2, 4, 8, 16, None):
             try:
                 return self._send(req, timeout)
             except URLError as error:
                 safe_to_retry = isinstance(error.reason, gaierror) or (
-                    endpoint == '/count_tokens' and 'EOF occurred' in str(error.reason))
+                    endpoint == '/count_tokens' and 'EOF occurred' in str(error.reason)
+                )
                 if delay is None or not safe_to_retry:
                     raise
                 sleep(delay)
@@ -81,8 +95,15 @@ class AnthropicMessages:
         output = parse_json(text)
         if output is None:
             raise MalformedReply('Anthropic completed without one JSON object')
-        return dict(output=output, raw_response=raw.relative_to(self.run).as_posix(), usage=response.get('usage'),
-                    reported_cost_usd=cost, cache_hit=cache_hit, backend='anthropic', model=self.model)
+        return dict(
+            output=output,
+            raw_response=raw.relative_to(self.run).as_posix(),
+            usage=response.get('usage'),
+            reported_cost_usd=cost,
+            cache_hit=cache_hit,
+            backend='anthropic',
+            model=self.model,
+        )
 
     def saved_reply(self, request_hash):
         """A complete reply already paid for this exact request (same prompt, images, model, cap)."""
@@ -104,13 +125,26 @@ class AnthropicMessages:
 
     def execute(self, task, prompt, schema, folder, heartbeat):
         files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix in {'.png', '.json', '.txt'})
-        content = [{'type': 'text', 'text': prompt + '\nReturn only one JSON object matching this schema, with no '
-                    'other text: ' + json.dumps(schema, ensure_ascii=False)}]
+        content = [
+            {
+                'type': 'text',
+                'text': prompt + '\nReturn only one JSON object matching this schema, with no '
+                'other text: ' + json.dumps(schema, ensure_ascii=False),
+            }
+        ]
         for path in files:
             content.append({'type': 'text', 'text': path.name})
             if path.suffix == '.png':
-                content.append({'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png',
-                                                            'data': base64.b64encode(path.read_bytes()).decode()}})
+                content.append(
+                    {
+                        'type': 'image',
+                        'source': {
+                            'type': 'base64',
+                            'media_type': 'image/png',
+                            'data': base64.b64encode(path.read_bytes()).decode(),
+                        },
+                    }
+                )
             else:
                 content[-1]['text'] += '\n' + path.read_text(encoding='utf-8')
         base = dict(model=self.model, messages=[dict(role='user', content=content)])
@@ -128,8 +162,11 @@ class AnthropicMessages:
         price = prices_for_prompt(self.prices, count)
         # Bound input at the uncached rate and output at the enforced max_tokens.
         reserve = (count * price['input_per_million'] + maximum * price['output_per_million']) / 1_000_000
-        attempt = self.budget.reserve(request_hash, dict(backend='Anthropic Messages', model=self.model,
-                                      input_tokens=count, max_output_tokens=maximum), amount=reserve)
+        attempt = self.budget.reserve(
+            request_hash,
+            dict(backend='Anthropic Messages', model=self.model, input_tokens=count, max_output_tokens=maximum),
+            amount=reserve,
+        )
         try:
             response = self.request('', dict(base, **settings))
         except (AuthenticationFailure, InsufficientCredits, RateLimitFailure, ProviderRejected):
@@ -142,7 +179,9 @@ class AnthropicMessages:
             if isinstance(error.reason, (gaierror, ConnectionRefusedError)):
                 self.budget.release_unused(attempt, 'Could not connect to Anthropic; nothing was sent')
             else:
-                self.budget.mark_sent_without_reply(attempt, 'Anthropic request sent, no reply: ' + str(error.reason)[:200])
+                self.budget.mark_sent_without_reply(
+                    attempt, 'Anthropic request sent, no reply: ' + str(error.reason)[:200]
+                )
             raise
         except OSError as error:  # a read timeout or reset while waiting for the reply
             self.budget.mark_sent_without_reply(attempt, 'Anthropic request sent, no reply: ' + str(error)[:200])
@@ -154,9 +193,15 @@ class AnthropicMessages:
         if usage:
             cost = usage_cost(self.prices, usage)
             self.budget.settle(attempt, dict(total_cost_usd=cost, usage=usage))
-        dump(self._cache_path(request_hash), dict(request_hash=request_hash, attempt_id=attempt,
-                                                    raw_response=raw.relative_to(self.run).as_posix(),
-                                                    raw_sha256=filehash(raw)))
+        dump(
+            self._cache_path(request_hash),
+            dict(
+                request_hash=request_hash,
+                attempt_id=attempt,
+                raw_response=raw.relative_to(self.run).as_posix(),
+                raw_sha256=filehash(raw),
+            ),
+        )
         return self._reply(raw, cost, False)
 
 
@@ -166,10 +211,12 @@ def usage_cost(entry, usage):
     written = usage.get('cache_creation_input_tokens') or 0
     hits = usage.get('cache_read_input_tokens') or 0
     price = prices_for_prompt(entry, usage['input_tokens'] + written + hits)
-    return (usage['input_tokens'] * price['input_per_million']
-            + written * price.get('cache_write_per_million', price['input_per_million'])
-            + hits * price['cached_input_per_million']
-            + usage['output_tokens'] * price['output_per_million']) / 1_000_000
+    return (
+        usage['input_tokens'] * price['input_per_million']
+        + written * price.get('cache_write_per_million', price['input_per_million'])
+        + hits * price['cached_input_per_million']
+        + usage['output_tokens'] * price['output_per_million']
+    ) / 1_000_000
 
 
 def parse_json(text):
@@ -182,7 +229,7 @@ def parse_json(text):
     if start < 0 or end < start:
         return None
     try:
-        value = json.loads(text[start:end + 1])
+        value = json.loads(text[start : end + 1])
     except ValueError:
         return None
     return value if isinstance(value, dict) else None

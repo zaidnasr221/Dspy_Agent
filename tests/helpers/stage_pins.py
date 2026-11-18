@@ -14,6 +14,7 @@ count. After a change:
       python tests/helpers/stage_pins.py --output-unchanged <stage>
   and say why in the commit, so the reviewer sees the decision.
 """
+
 import ast
 import hashlib
 import json
@@ -29,14 +30,35 @@ DSPY = 'extraction/dspy_steps.py:'
 # What turns a reply into the stored result of each stage, besides its prompt and schema.
 STAGE_CODE = {
     'document_identity': [AGENT + '_read_identity'],
-    'region_extraction': [AGENT + '_read_visual', AGENT + '_support_inputs', 'contracts/schema.py',
-                          'contracts/normalize.py', 'knowledge/rules.py', 'document/source.py:prepare_images',
-                          DSPY + 'ProductionAdapter', DSPY + 'drop_empty_extra_keys', DSPY + 'execute_typed'],
+    'region_extraction': [
+        AGENT + '_read_visual',
+        AGENT + '_support_inputs',
+        'contracts/schema.py',
+        'contracts/normalize.py',
+        'knowledge/rules.py',
+        'document/source.py:prepare_images',
+        DSPY + 'ProductionAdapter',
+        DSPY + 'drop_empty_extra_keys',
+        DSPY + 'execute_typed',
+    ],
     'selected_source_verification': [AGENT + '_review_visual', AGENT + '_critical_review_errors'],
     'relationship_verification': [AGENT + '_verify_relations', AGENT + 'candidate_relations', 'knowledge/rules.py'],
-    'dspy_steps': [DSPY + name for name in ('run_step', 'BackendAdapter', '_located', '_printed', 'drawing_reward',
-                                            'fwr_reward', 'spacing_reward', 'relation_reward', '_evidence', '_mark',
-                                            'complete')],
+    'dspy_steps': [
+        DSPY + name
+        for name in (
+            'run_step',
+            'BackendAdapter',
+            '_located',
+            '_printed',
+            'drawing_reward',
+            'fwr_reward',
+            'spacing_reward',
+            'relation_reward',
+            '_evidence',
+            '_mark',
+            'complete',
+        )
+    ],
 }
 
 
@@ -44,15 +66,20 @@ def versions():
     sys.path.insert(0, str(ROOT))
     from facade_dspy.core.reading_contract import STAGE_VERSIONS
     from facade_dspy.extraction.dspy_steps import STEP_VERSION
+
     return dict(STAGE_VERSIONS, dspy_steps=STEP_VERSION)
 
 
 def _without_docstrings(node):
     for item in ast.walk(node):
         body = getattr(item, 'body', None)
-        if (isinstance(item, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and body
-                and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant)
-                and isinstance(body[0].value.value, str)):
+        if (
+            isinstance(item, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+            and body
+            and isinstance(body[0], ast.Expr)
+            and isinstance(body[0].value, ast.Constant)
+            and isinstance(body[0].value.value, str)
+        ):
             item.body = body[1:] or [ast.Pass()]
     return node
 
@@ -63,15 +90,20 @@ def code_hash(target):
     path, _, name = target.partition(':')
     node = ast.parse((PACKAGE / path).read_text(encoding='utf-8'))
     for part in filter(None, name.split('.')):
-        node = next(item for item in node.body
-                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and item.name == part)
+        node = next(
+            item
+            for item in node.body
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and item.name == part
+        )
     return hashlib.sha256(ast.dump(_without_docstrings(node), include_attributes=False).encode()).hexdigest()
 
 
 def current():
     known = versions()
-    return {stage: dict(version=known[stage], code={target: code_hash(target) for target in targets})
-            for stage, targets in STAGE_CODE.items()}
+    return {
+        stage: dict(version=known[stage], code={target: code_hash(target) for target in targets})
+        for stage, targets in STAGE_CODE.items()
+    }
 
 
 def problems(pinned, now):
@@ -83,12 +115,16 @@ def problems(pinned, now):
             continue
         changed = sorted(t for t in state['code'] if (old or {}).get('code', {}).get(t) != state['code'][t])
         if old is None or old['version'] == state['version']:
-            found.append(f"{stage}: {', '.join(changed) or 'pins'} changed but its version is still {state['version']}. "
-                         'If this can change what the stage stores, bump the version, then run '
-                         '`python tests/helpers/stage_pins.py`; if it cannot, run '
-                         f'`python tests/helpers/stage_pins.py --output-unchanged {stage}` and say why in the commit.')
+            found.append(
+                f"{stage}: {', '.join(changed) or 'pins'} changed but its version is still {state['version']}. "
+                'If this can change what the stage stores, bump the version, then run '
+                '`python tests/helpers/stage_pins.py`; if it cannot, run '
+                f'`python tests/helpers/stage_pins.py --output-unchanged {stage}` and say why in the commit.'
+            )
         else:
-            found.append(f"{stage}: version is now {state['version']}; refresh the pins with `python tests/helpers/stage_pins.py`.")
+            found.append(
+                f"{stage}: version is now {state['version']}; refresh the pins with `python tests/helpers/stage_pins.py`."
+            )
     return found
 
 
@@ -97,7 +133,12 @@ def update(output_unchanged=()):
     now, refused = current(), []
     for stage, state in now.items():
         old = pinned.get(stage)
-        if old and old['version'] == state['version'] and old['code'] != state['code'] and stage not in output_unchanged:
+        if (
+            old
+            and old['version'] == state['version']
+            and old['code'] != state['code']
+            and stage not in output_unchanged
+        ):
             refused.append(stage)
             continue
         pinned[stage] = state
@@ -107,7 +148,7 @@ def update(output_unchanged=()):
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    unchanged = args[args.index('--output-unchanged') + 1:] if '--output-unchanged' in args else []
+    unchanged = args[args.index('--output-unchanged') + 1 :] if '--output-unchanged' in args else []
     refused = update(unchanged)
     for stage in refused:
         print(f'{stage}: its code changed and its version did not; bump it, or pass --output-unchanged {stage}')

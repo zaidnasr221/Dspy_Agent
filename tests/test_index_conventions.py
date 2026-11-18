@@ -1,5 +1,6 @@
 """The local index reads reference, drawing and page-label patterns from knowledge/catalogue_conventions.json,
 so another manufacturer's reference style is added as data, with no change to the Python code."""
+
 import json
 import re
 import shutil
@@ -19,7 +20,7 @@ def catalogue(path, body, footer):
     page = doc.new_page()
     page.insert_text((50, 70), 'Demo manufacturer / Demo system / 2026')
     page.insert_text((50, 200), body)
-    page.insert_text((50, page.rect.height - 15), footer)       # inside the footer band (bottom 6%)
+    page.insert_text((50, page.rect.height - 15), footer)  # inside the footer band (bottom 6%)
     doc.save(path)
     doc.close()
     return path
@@ -64,8 +65,13 @@ def test_other_reference_style_is_not_known_by_default(tmp_path):
 
 
 def test_other_reference_style_is_added_as_data_only(tmp_path, monkeypatch):
-    other_conventions(tmp_path, monkeypatch, index_drawing_reference_patterns=['DWG-\\d{6}'],
-                      drawing_candidate_prefixes=['DWG-'], page_label_patterns=['\\bP-\\d+\\b'])
+    other_conventions(
+        tmp_path,
+        monkeypatch,
+        index_drawing_reference_patterns=['DWG-\\d{6}'],
+        drawing_candidate_prefixes=['DWG-'],
+        page_label_patterns=['\\bP-\\d+\\b'],
+    )
     record = indexed(tmp_path, catalogue(tmp_path / 'c.pdf', **OTHER_STYLE))
     assert 'drawing_candidate' in kinds(record)
     assert record['printed_page'] == 'P-12'
@@ -83,8 +89,9 @@ def test_changed_conventions_refuse_a_stale_index(tmp_path, monkeypatch):
 def test_index_code_holds_no_reference_convention():
     source = (Path(rules.__file__).resolve().parents[1] / 'document' / 'source.py').read_text(encoding='utf-8')
     conventions = json.loads((rules.KNOWLEDGE_DIR / 'catalogue_conventions.json').read_text(encoding='utf-8'))
-    for pattern in (conventions['index_drawing_reference_patterns'] + conventions['drawing_candidate_prefixes']
-                    + ['D-\\d', 'geff']):
+    for pattern in (
+        conventions['index_drawing_reference_patterns'] + conventions['drawing_candidate_prefixes'] + ['D-\\d', 'geff']
+    ):
         assert pattern not in source, pattern
 
 
@@ -97,9 +104,22 @@ def old_index(text):
     return refs, any(re.match(r'K\d{7}|geff', r, re.I) for r in refs)
 
 
-@pytest.mark.parametrize('text', ['see geff', 'see geffp', 'see geff123', 'see geffp12', 'see geffc7 and geffx',
-                                  'see K1234567', 'see K12345678', 'see GEFF123', 'see AB12345', '123 456 only',
-                                  'no reference here'])
+@pytest.mark.parametrize(
+    'text',
+    [
+        'see geff',
+        'see geffp',
+        'see geff123',
+        'see geffp12',
+        'see geffc7 and geffx',
+        'see K1234567',
+        'see K12345678',
+        'see GEFF123',
+        'see AB12345',
+        '123 456 only',
+        'no reference here',
+    ],
+)
 def test_index_finds_what_the_old_code_found(text):
     reference, drawing, _, _ = index_conventions()
     refs = sorted(set(matches(reference, text)))
@@ -114,8 +134,13 @@ def test_editing_a_note_keeps_an_existing_index(tmp_path, monkeypatch):
 
 
 def test_patterns_with_groups_keep_the_whole_reference(tmp_path, monkeypatch):
-    other_conventions(tmp_path, monkeypatch, index_drawing_reference_patterns=['DWG-(\\d{6})'],
-                      drawing_candidate_prefixes=['(DWG)-'], page_label_patterns=['\\bP-(\\d+)\\b'])
+    other_conventions(
+        tmp_path,
+        monkeypatch,
+        index_drawing_reference_patterns=['DWG-(\\d{6})'],
+        drawing_candidate_prefixes=['(DWG)-'],
+        page_label_patterns=['\\bP-(\\d+)\\b'],
+    )
     record = indexed(tmp_path, catalogue(tmp_path / 'f.pdf', **OTHER_STYLE))
     assert record['printed_page'] == 'P-12'
     assert 'DWG-120045' in record['reference_candidates'] and '120045' not in record['reference_candidates']
@@ -130,7 +155,7 @@ def test_index_from_the_whole_file_hash_is_refused(tmp_path):
     record = read(path)
     record['conventions_sha256'] = record.pop('index_patterns_sha256')
     dump(path, record)
-    for state in path.parents[1].rglob('queue.sqlite*'):   # as if the index had been written by that commit
+    for state in path.parents[1].rglob('queue.sqlite*'):  # as if the index had been written by that commit
         state.unlink()
     with pytest.raises(ValueError, match='earlier catalogue_conventions.json patterns'):
         indexed(tmp_path, pdf)

@@ -1,5 +1,6 @@
 """A code change that alters what a stage stores, without touching its prompt or schema, must bump the
 stage's version, or saved checkpoints would be reused silently. See tests/helpers/stage_pins.py."""
+
 import json
 
 from helpers import stage_pins
@@ -13,8 +14,9 @@ def test_stage_code_matches_its_pins_and_version():
 def test_a_code_change_without_a_version_bump_is_caught(monkeypatch):
     pinned = stage_pins.current()
     real = stage_pins.code_hash
-    monkeypatch.setattr(stage_pins, 'code_hash',
-                        lambda target: 'changed' if target == 'contracts/normalize.py' else real(target))
+    monkeypatch.setattr(
+        stage_pins, 'code_hash', lambda target: 'changed' if target == 'contracts/normalize.py' else real(target)
+    )
     [message] = stage_pins.problems(pinned, stage_pins.current())
     assert message.startswith('region_extraction: contracts/normalize.py changed but its version is still')
 
@@ -43,7 +45,9 @@ def test_update_refuses_changed_code_with_the_same_version(tmp_path, monkeypatch
     monkeypatch.setattr(stage_pins, 'PINS', tmp_path / 'pins.json')
     stage_pins.update()
     real = stage_pins.code_hash
-    monkeypatch.setattr(stage_pins, 'code_hash', lambda target: 'changed' if target == 'knowledge/rules.py' else real(target))
+    monkeypatch.setattr(
+        stage_pins, 'code_hash', lambda target: 'changed' if target == 'knowledge/rules.py' else real(target)
+    )
     assert stage_pins.update() == ['region_extraction', 'relationship_verification']
     assert stage_pins.update(['region_extraction', 'relationship_verification']) == []
     assert stage_pins.problems(json.loads((tmp_path / 'pins.json').read_text()), stage_pins.current()) == []

@@ -1,4 +1,5 @@
 """--workers > 1: a thread's heartbeat renews its own job only (issue #172)."""
+
 import threading
 import time
 
@@ -21,6 +22,7 @@ def renewals(monkeypatch):
     def heartbeat(self, job_id, attempt, lease_seconds=300):
         LOG.append(('renew', threading.get_ident(), job_id))
         return original(self, job_id, attempt, lease_seconds)
+
     monkeypatch.setattr(queue_module.WorkQueue, 'heartbeat', heartbeat)
     yield
 
@@ -39,6 +41,7 @@ def own_job_only():
 class Overlap(FakeBackend):
     """Page 2 (slow) and page 3 (fast) read at the same time. Page 2 beats while page 3 is running,
     then again after page 3 has committed."""
+
     def __init__(self, calls, run_dir):
         super().__init__(calls)
         self.run_dir = run_dir
@@ -63,13 +66,13 @@ class Overlap(FakeBackend):
                 self.beat(heartbeat, job)
                 self.slow_started.set()
                 assert self.fast_beat.wait(30)
-                self.beat(heartbeat, job)          # page 3 is still running here
+                self.beat(heartbeat, job)  # page 3 is still running here
                 self.slow_beat.set()
                 deadline = time.time() + 30
                 while not self.committed('p0003:full:extract'):
                     assert time.time() < deadline
-                    time.sleep(.05)
-                self.beat(heartbeat, job)          # page 3 has committed here
+                    time.sleep(0.05)
+                self.beat(heartbeat, job)  # page 3 has committed here
             elif page == 3:
                 assert self.slow_started.wait(30)
                 self.beat(heartbeat, job)
@@ -82,8 +85,9 @@ class Overlap(FakeBackend):
 
 def run(tmp_path, backend, workers):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=3)
-    return FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, workers=workers, pilot_pages=[1],
-                                 backend_factory=lambda *_: backend)(pdf_url=pdf.as_uri())
+    return FacadeExtractionAgent(
+        out=tmp_path / 'run', budget_usd=1, workers=workers, pilot_pages=[1], backend_factory=lambda *_: backend
+    )(pdf_url=pdf.as_uri())
 
 
 def test_two_workers_one_commits_while_the_other_runs(tmp_path):
@@ -104,6 +108,7 @@ def test_every_model_call_renews_its_own_job(tmp_path):
         def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
             heartbeat()
             return super().execute(task, prompt, schema, folder, heartbeat)
+
     run(tmp_path, Beating(calls), workers=1)
     assert {'identity', 'extraction', 'review', 'relation_check'} <= set(calls)
     renewals = [entry for entry in LOG if entry[0] == 'renew']

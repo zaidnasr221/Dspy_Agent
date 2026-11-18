@@ -1,4 +1,5 @@
 """Parse physical catalogue page selections."""
+
 import argparse
 from bisect import bisect_left
 from collections import defaultdict
@@ -6,9 +7,11 @@ from collections import defaultdict
 
 def margin_page_number(lines):
     """Read a standalone numeric label in the top or bottom margin."""
-    labels = {line['text'].strip() for line in lines
-              if line['text'].strip().isdecimal()
-              and (line['bbox'][3] <= .06 or line['bbox'][1] >= .94)}
+    labels = {
+        line['text'].strip()
+        for line in lines
+        if line['text'].strip().isdecimal() and (line['bbox'][3] <= 0.06 or line['bbox'][1] >= 0.94)
+    }
     return next(iter(labels)) if len(labels) == 1 else None
 
 
@@ -18,10 +21,16 @@ def infer_printed_pages(index):
     for row in rows:
         if row.get('printed_page_source') == 'inferred':
             row.update(printed_page=None, printed_page_source=None)
-    observations = {row['pdf_page']: int(str(row['printed_page']).strip()) for row in rows
-                    if str(row.get('printed_page', '')).strip().isdecimal()}
-    rejected = {page for page, label in observations.items()
-                if 1900 <= label <= 2100 and any(other <= 999 for other in observations.values())}
+    observations = {
+        row['pdf_page']: int(str(row['printed_page']).strip())
+        for row in rows
+        if str(row.get('printed_page', '')).strip().isdecimal()
+    }
+    rejected = {
+        page
+        for page, label in observations.items()
+        if 1900 <= label <= 2100 and any(other <= 999 for other in observations.values())
+    }
     candidates = sorted(set(observations) - rejected)
     for left, middle, right in zip(candidates, candidates[1:], candidates[2:]):
         if observations[left] < observations[right] and not (
@@ -43,7 +52,7 @@ def infer_printed_pages(index):
         i = bisect_left(known, physical)
         if not 0 < i < len(known):
             continue
-        before, after = known[i - 1:i + 1]
+        before, after = known[i - 1 : i + 1]
         offset = before - observations[before]
         printed = physical - offset
         if offset == after - observations[after] and printed > 0:
@@ -88,6 +97,7 @@ def printed_page_resolver(index):
         return candidates[0] if len(candidates) == 1 else None
 
     return resolve
+
 
 def page_numbers(value):
     """Parse physical page numbers and inclusive ranges in requested order."""

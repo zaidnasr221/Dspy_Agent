@@ -1,4 +1,5 @@
 """Local search OCR uses rapidocr 3 (rapidocr-onnxruntime stops at Python 3.12; this project runs on 3.14)."""
+
 import importlib.util
 
 import numpy
@@ -10,6 +11,7 @@ from facade_dspy.document import source
 
 class Output:
     """The shape rapidocr 3 returns: parallel boxes (n x 4 x 2), texts and scores."""
+
     def __init__(self, boxes, txts, scores):
         self.boxes, self.txts, self.scores = boxes, txts, scores
 

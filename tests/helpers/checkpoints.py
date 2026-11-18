@@ -1,4 +1,5 @@
 """Rewrite the committed specs of a finished run, to simulate checkpoints written by older code."""
+
 import hashlib
 import json
 
@@ -10,10 +11,26 @@ from facade_dspy.core.storage import dump, read
 LEGACY_CODE = {
     'local_index': ['source.py'],
     'document_identity': ['program.py', 'model.py', 'tool_protocol.py', 'schema.py', 'openai_api.py'],
-    'region_extraction': ['openai_api.py', 'program.py', 'dspy_steps.py', 'schema.py', 'normalize.py', 'source.py',
-                          'claude_tool.py', 'opencode_tool.py', 'model.py', 'tool_protocol.py', 'budget.py', 'importer.py',
-                          'rules.py', 'knowledge/system_profiles.json', 'knowledge/classes.json',
-                          'knowledge/spacing_notation.json', 'knowledge/catalogue_conventions.json', 'knowledge/numbers.py'],
+    'region_extraction': [
+        'openai_api.py',
+        'program.py',
+        'dspy_steps.py',
+        'schema.py',
+        'normalize.py',
+        'source.py',
+        'claude_tool.py',
+        'opencode_tool.py',
+        'model.py',
+        'tool_protocol.py',
+        'budget.py',
+        'importer.py',
+        'rules.py',
+        'knowledge/system_profiles.json',
+        'knowledge/classes.json',
+        'knowledge/spacing_notation.json',
+        'knowledge/catalogue_conventions.json',
+        'knowledge/numbers.py',
+    ],
     'selected_source_verification': ['program.py'],
     'relationship_verification': ['program.py', 'rules.py'],
 }
@@ -39,7 +56,9 @@ def contracts_unchanged_since_legacy(monkeypatch, run_path):
     first, requests = {}, {}
     for path in (run_path / 'contracts').glob('*.json'):
         saved = read(path)
-        first[saved['stage']] = {key: saved[key] for key in ('stage_version', 'prompt_sha256', 'schema_sha256', 'knowledge')}
+        first[saved['stage']] = {
+            key: saved[key] for key in ('stage_version', 'prompt_sha256', 'schema_sha256', 'knowledge')
+        }
         requests[saved['backend']] = saved['backend_request_version']
     monkeypatch.setattr(legacy_checkpoints, 'FIRST_CONTRACTS', first)
     monkeypatch.setattr(legacy_checkpoints, 'FIRST_BACKEND_REQUEST_VERSIONS', requests)
@@ -56,10 +75,13 @@ def rewrite_specs(work, change, stages=('region_extraction',), audit=False):
             spec = json.loads(row['spec'])
             change(spec)
             encoded = json.dumps(spec, sort_keys=True)
-            queue.db.execute('UPDATE jobs SET spec=?,spec_hash=? WHERE id=?',
-                             (encoded, hashlib.sha256(encoded.encode()).hexdigest(), row['id']))
-            checkpoint = queue.db.execute('SELECT checkpoint FROM attempts WHERE job_id=? ORDER BY ordinal DESC LIMIT 1',
-                                          (row['id'],)).fetchone()
+            queue.db.execute(
+                'UPDATE jobs SET spec=?,spec_hash=? WHERE id=?',
+                (encoded, hashlib.sha256(encoded.encode()).hexdigest(), row['id']),
+            )
+            checkpoint = queue.db.execute(
+                'SELECT checkpoint FROM attempts WHERE job_id=? ORDER BY ordinal DESC LIMIT 1', (row['id'],)
+            ).fetchone()
             if checkpoint and checkpoint[0]:
                 receipt = read(queue.path(checkpoint[0]))
                 receipt['spec'] = spec
@@ -69,8 +91,11 @@ def rewrite_specs(work, change, stages=('region_extraction',), audit=False):
             for row in queue.db.execute("SELECT checkpoint FROM attempts WHERE status='completed'").fetchall():
                 receipt = read(queue.path(row['checkpoint']))
                 for dep in receipt.get('dependency_checkpoint_hashes', {}):
-                    latest = queue.db.execute("SELECT checkpoint FROM attempts WHERE job_id=? AND status='completed' "
-                                              "ORDER BY ordinal DESC LIMIT 1", (dep,)).fetchone()[0]
+                    latest = queue.db.execute(
+                        "SELECT checkpoint FROM attempts WHERE job_id=? AND status='completed' "
+                        "ORDER BY ordinal DESC LIMIT 1",
+                        (dep,),
+                    ).fetchone()[0]
                     receipt['dependency_checkpoint_hashes'][dep] = digest(queue.path(latest))
                 dump(queue.path(row['checkpoint']), receipt)
         queue.db.commit()
@@ -86,8 +111,10 @@ def rewrite_region_specs(work, change, audit=False):
 
 def legacy_run(work, extra=None, audit=False):
     """Turn a finished run into one written before reading contracts (every stage), then apply extra(spec)."""
+
     def change(spec):
         as_legacy(spec)
         if extra:
             extra(spec)
+
     rewrite_specs(work, change, stages=tuple(LEGACY_CODE), audit=audit)

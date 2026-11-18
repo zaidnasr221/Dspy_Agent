@@ -1,4 +1,5 @@
 """Offline graph and publication regressions using synthetic PDF evidence."""
+
 from pathlib import Path
 import zipfile
 import pytest
@@ -14,21 +15,30 @@ class GraphFixture(FakeBackend):
         reply = super().execute(task, prompt, schema, folder, heartbeat)
         if task == 'extraction':
             result = reply['output']['extraction']
-            result['instructions'].append(dict(detail_id='d', sequence=1, text='Fit connector',
-                condition=None, article_refs=['A100'], bbox=result['details'][0]['bbox']))
+            result['instructions'].append(
+                dict(
+                    detail_id='d',
+                    sequence=1,
+                    text='Fit connector',
+                    condition=None,
+                    article_refs=['A100'],
+                    bbox=result['details'][0]['bbox'],
+                )
+            )
         return reply
 
 
 def test_graph_keys_connect_across_regions_and_keep_source_ids(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
-    agent = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10,
-                                  backend_factory=lambda run, budget: GraphFixture([]))
+    agent = FacadeExtractionAgent(
+        out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda run, budget: GraphFixture([])
+    )
     run = Path(agent(pdf_url=pdf.as_uri()).output_directory)
     data = run / 'data'
     entities = {row['canonical_id']: row for row in read(data / 'internal' / 'entities.json')}
     details = {row['canonical_id']: row for row in read(data / 'internal' / 'details.json')}
     components = {row['canonical_id'] for row in read(data / 'internal' / 'components.json')}
-    assert len(entities) == 4 # two whole-page regions x two nodes
+    assert len(entities) == 4  # two whole-page regions x two nodes
     assert entities.keys().isdisjoint(details)
     for entity in entities.values():
         assert details[entity['canonical_detail_id']]['id'] == entity['detail_id']
@@ -53,8 +63,14 @@ def test_publication_excludes_uncommitted_proposals(tmp_path):
     run = Path(first.output_directory)
     unit = read(run / 'units.json')[0]
     orphan = result_path(run, unit)
-    dump(orphan, dict(unit=unit, extraction=page_result(1),
-        metadata=dict(source_sha256=read(run / 'source.json')['source_sha256'])))
+    dump(
+        orphan,
+        dict(
+            unit=unit,
+            extraction=page_result(1),
+            metadata=dict(source_sha256=read(run / 'source.json')['source_sha256']),
+        ),
+    )
 
     result = agent(pdf_url=pdf.as_uri())
     assert result.coverage['completed_region_proposals'] == 0
@@ -74,8 +90,7 @@ def test_live_publication_ignores_identity_without_a_commit(tmp_path):
     identity = run / 'identity.json'
     dump(identity, dict(read(identity), manufacturer_brand='Uncommitted brand'))
     calls = []
-    agent = FacadeExtractionAgent(out=out, budget_usd=10,
-                                  backend_factory=lambda run, budget: FakeBackend(calls))
+    agent = FacadeExtractionAgent(out=out, budget_usd=10, backend_factory=lambda run, budget: FakeBackend(calls))
     result = agent(pdf_url=pdf.as_uri())
     assert calls.count('identity') == 1
     assert read(Path(result.snapshot_directory) / 'document.json')['manufacturer_brand'] == 'Demo'
@@ -85,6 +100,7 @@ def test_live_publication_ignores_identity_without_a_commit(tmp_path):
 
 def test_failed_export_preserves_last_snapshot(tmp_path, monkeypatch):
     from facade_dspy.output import export as exports
+
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
     agent = FacadeExtractionAgent(out=tmp_path / 'runs', index_only=True)
     first = agent(pdf_url=pdf.as_uri())

@@ -1,4 +1,5 @@
 """Output-side scope and wording rules (knowledge/scope_rules.json): no page is re-read for these."""
+
 from copy import deepcopy
 from facade_dspy.catalogue import deliverables
 from facade_dspy.catalogue.conflicts import consolidate_conflicts
@@ -21,7 +22,9 @@ def test_count_text_parsing():
 
 def test_count_text_becomes_quantity_and_rule_text_becomes_quantity_rule():
     value = validate_output(detail())
-    value['article_database'][0]['other'] = {'quantity': dict(value='2 per transom', evidence=[dict(page=1, kind='table', text='Quantity')])}
+    value['article_database'][0]['other'] = {
+        'quantity': dict(value='2 per transom', evidence=[dict(page=1, kind='table', text='Quantity')])
+    }
     adb, _ = deliverables.build('test', [value])
     article = adb['articles'][0]
     assert article['quantity']['value'] == 2 and article['quantity']['per'] == 'transom'
@@ -39,7 +42,8 @@ def test_wording_variants_are_not_conflicts():
 
 def test_spaced_article_number_joins_the_printed_compact_one():
     first = validate_output(detail())
-    second = deepcopy(first); second.update(page=2, detail_id='d2', assembly_database=[])
+    second = deepcopy(first)
+    second.update(page=2, detail_id='d2', assembly_database=[])
     compact = first['article_database'][0]['profile_id']
     spaced = compact[:2] + ' ' + compact[2:]
     second['article_database'][0]['profile_id'] = spaced
@@ -50,7 +54,8 @@ def test_spaced_article_number_joins_the_printed_compact_one():
 
 def test_door_and_window_details_are_other_unless_seen_in_curtain_wall():
     curtain = validate_output(detail())
-    vent = deepcopy(curtain); vent.update(page=2, detail_id='d2', title='Top-hung vent corner', assembly_database=[])
+    vent = deepcopy(curtain)
+    vent.update(page=2, detail_id='d2', title='Top-hung vent corner', assembly_database=[])
     role = curtain['article_database'][0]['profile_role']
     article = deliverables.build('test', [vent])[0]['articles'][0]
     assert article['profile_role'] == 'other' and article['other']['scope']['value'] == 'non_curtain_wall'
@@ -66,9 +71,16 @@ def test_door_and_window_details_are_other_unless_seen_in_curtain_wall():
 
 def test_questions_drop_boilerplate_and_duplicates_and_sort_by_page():
     p = lambda n: dict(pdf_page=n)
-    questions = [dict(category='source_or_model_question', message='Proposal for engineering review, not approved fact.', provenance=p(3)),
-                 dict(category='x', message='same', provenance=p(9)), dict(category='x', message='same', provenance=p(9)),
-                 dict(category='a', message='first', provenance=p(2))]
+    questions = [
+        dict(
+            category='source_or_model_question',
+            message='Proposal for engineering review, not approved fact.',
+            provenance=p(3),
+        ),
+        dict(category='x', message='same', provenance=p(9)),
+        dict(category='x', message='same', provenance=p(9)),
+        dict(category='a', message='first', provenance=p(2)),
+    ]
     kept, notes = tidy_questions(questions)
     assert [q['message'] for q in kept] == ['first', 'same'] and len(notes) == 1
 
@@ -94,12 +106,19 @@ def test_empty_unknown_reply_keys_are_dropped_but_valued_ones_still_fail():
 
 def test_symbol_definitions_come_from_used_and_referenced_pages_verbatim():
     from facade_dspy.output.article_table import symbol_definitions
+
     rows = [dict(spacing_rule='d', spacing_span_rule='n.d', edge_spacing_rule=None, pages=[23])]
     links = [dict(from_page=23, target_pages=[10], status='resolved')]
     p = lambda n, t: dict(text=t, provenance=dict(pdf_page=n))
-    spans = [p(10, 'The maximum distance between holders is noted d, defined by the shortest glass side'),
-             p(10, 'P = F / (d . x / 2)'), p(10, 'F is the maximum load per holder'), p(10, 'd = 250mm'),
-             p(10, 'd = 300mm'), p(11, 'd = 999mm'), p(23, 'L=120mm (d see page 8)')]
+    spans = [
+        p(10, 'The maximum distance between holders is noted d, defined by the shortest glass side'),
+        p(10, 'P = F / (d . x / 2)'),
+        p(10, 'F is the maximum load per holder'),
+        p(10, 'd = 250mm'),
+        p(10, 'd = 300mm'),
+        p(11, 'd = 999mm'),
+        p(23, 'L=120mm (d see page 8)'),
+    ]
     [item] = symbol_definitions(rows, links, spans)
     assert item['symbol'] == 'd' and item['defined_on_pages'] == [10]
     assert item['printed_values'] == ['d = 250mm', 'd = 300mm']  # page 11 is neither used nor referenced
@@ -109,12 +128,16 @@ def test_symbol_definitions_come_from_used_and_referenced_pages_verbatim():
 
 def test_numbered_article_never_keeps_the_infill_role():
     first = validate_output(detail())
-    glass = deepcopy(first); glass.update(page=2, detail_id='d2', assembly_database=[])
+    glass = deepcopy(first)
+    glass.update(page=2, detail_id='d2', assembly_database=[])
     numbered = first['article_database'][1]
     glass['article_database'][1]['profile_role'] = 'glass'
     # Read as a part elsewhere: that role wins, even when the glass reading comes first.
-    article = next(a for a in deliverables.build('test', [glass, first])[0]['articles']
-                   if a['profile_id'] == numbered['profile_id'])
+    article = next(
+        a
+        for a in deliverables.build('test', [glass, first])[0]['articles']
+        if a['profile_id'] == numbered['profile_id']
+    )
     assert article['profile_role'] == numbered['profile_role']
     assert article['other']['model_role']['value'] == 'glass'
     assert not [c for c in article['conflicts'] if c.startswith('profile_role:')]

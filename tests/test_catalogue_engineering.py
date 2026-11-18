@@ -1,4 +1,5 @@
 """Manufacturer-independent regressions for the v2 plan."""
+
 from pathlib import Path
 
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
@@ -18,9 +19,11 @@ def test_supported_fixing_keeps_unknown_engagement_path_as_question(tmp_path):
                 fixing = result['output']['extraction']['relations'][0]
                 fixing.update(engages_in=None, fixing_evidence='engagement')
             return result
+
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
-    run = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1,
-        backend_factory=lambda *_: PartialPathBackend([]))(pdf_url=pdf.as_uri())
+    run = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: PartialPathBackend([]))(
+        pdf_url=pdf.as_uri()
+    )
     data = Path(run.snapshot_directory) / 'data'
     fixed = [r for r in read(data / 'assembly_db.json')['assemblies'] if r['relation'] == 'fixed']
     assert fixed
@@ -56,17 +59,35 @@ def test_printed_piece_values_reach_catalogue_database(tmp_path):
             if task == 'extraction' and result['output']['extraction']['pdf_page'] == 1:
                 page = result['output']['extraction']
                 screw = next(n for n in page['nodes'] if n['id'] == 'sc')
-                screw.update(article_id='FASTENER-X', callout='FASTENER-X', article_type='piece',
-                             material='steel', finish='zinc plated', color='silver')
+                screw.update(
+                    article_id='FASTENER-X',
+                    callout='FASTENER-X',
+                    article_type='piece',
+                    material='steel',
+                    finish='zinc plated',
+                    color='silver',
+                )
                 for field, value in [('depth', 12), ('spacing', 120), ('quantity', 2)]:
-                    page['measurements'].append(dict(subject='sc', property=field, value=value,
-                        unit='mm' if field != 'quantity' else None, datum=None, condition=None,
-                        bbox=screw['bbox'], evidence=f'{field} {value}', rail='transom',
-                        per='joint' if field == 'quantity' else None))
+                    page['measurements'].append(
+                        dict(
+                            subject='sc',
+                            property=field,
+                            value=value,
+                            unit='mm' if field != 'quantity' else None,
+                            datum=None,
+                            condition=None,
+                            bbox=screw['bbox'],
+                            evidence=f'{field} {value}',
+                            rail='transom',
+                            per='joint' if field == 'quantity' else None,
+                        )
+                    )
             return result
+
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
-    run = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1,
-        backend_factory=lambda *_: PrintedBackend([]))(pdf_url=pdf.as_uri())
+    run = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: PrintedBackend([]))(
+        pdf_url=pdf.as_uri()
+    )
     rows = read(Path(run.snapshot_directory) / 'data/article_db.json')['articles']
     piece = next(a for a in rows if a['profile_id'] == 'FASTENER-X')
     assert piece['depth']['value'] == 12
@@ -83,7 +104,8 @@ def test_printed_piece_values_reach_catalogue_database(tmp_path):
 def test_table_rows_and_callouts_share_catalogue_article_and_pages(tmp_path):
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
     run = FacadeExtractionAgent(
-        out=tmp_path / 'run', budget_usd=1,
+        out=tmp_path / 'run',
+        budget_usd=1,
         backend_factory=lambda *_: PipelineBackend([]),
     )(pdf_url=pdf.as_uri())
     data = Path(run.snapshot_directory) / 'data'
@@ -112,7 +134,8 @@ class MixedRetentionBackend(PipelineBackend):
 def test_relation_system_uses_its_parts_not_the_detail_system(tmp_path):
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
     run = FacadeExtractionAgent(
-        out=tmp_path / 'run', budget_usd=1,
+        out=tmp_path / 'run',
+        budget_usd=1,
         backend_factory=lambda *_: MixedRetentionBackend([]),
     )(pdf_url=pdf.as_uri())
     outputs = read(Path(run.snapshot_directory) / 'data/internal/detail_outputs.json')

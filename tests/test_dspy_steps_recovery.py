@@ -1,4 +1,5 @@
 """dspy_steps survives failed backend calls, stops on budget/credential errors and resumes saved steps."""
+
 import sys
 from copy import deepcopy
 
@@ -49,16 +50,17 @@ def test_both_attempts_failing_leaves_the_gap_without_crashing(tmp_path):
     done, log = run(backend, tmp_path / 'steps')
     assert done[0]['view_type'] is None
     assert next(item for item in log if item['step'] == 'ClassifyDrawing')['accepted'] is False
-    assert not list((tmp_path / 'steps').glob('*_drawing/step.json'))   # not finished: retried on the next run
+    assert not list((tmp_path / 'steps').glob('*_drawing/step.json'))  # not finished: retried on the next run
 
 
-@pytest.mark.parametrize('error', [BudgetStopped('cap reached'), AuthenticationFailure('bad key'),
-                                   InsufficientCredits('no credit')])
+@pytest.mark.parametrize(
+    'error', [BudgetStopped('cap reached'), AuthenticationFailure('bad key'), InsufficientCredits('no credit')]
+)
 def test_budget_and_credential_errors_stop_the_run(tmp_path, error):
     backend = Failing(deepcopy(GOOD), {1: error})
     with pytest.raises(type(error)):
         run(backend, tmp_path / 'steps')
-    assert len(backend.calls) == 1        # no second attempt, no later step
+    assert len(backend.calls) == 1  # no second attempt, no later step
 
 
 def test_finished_steps_are_saved_and_not_paid_again(tmp_path):
@@ -67,7 +69,7 @@ def test_finished_steps_are_saved_and_not_paid_again(tmp_path):
         run(first, tmp_path / 'steps')
     assert first.calls == ['DrawingDecision', 'PieceSpacing', 'FWRDecision']
     assert len(list((tmp_path / 'steps').glob('*/step.json'))) == 2
-    second = Failing(deepcopy(GOOD), {})                      # same backend, no failure this time
+    second = Failing(deepcopy(GOOD), {})  # same backend, no failure this time
     done, log = run(second, tmp_path / 'steps')
     assert second.calls == ['FWRDecision', 'PieceSpacing', 'RelationDecision']
     assert all(item['accepted'] for item in log) and sum(item.get('resumed', False) for item in log) == 2
@@ -78,21 +80,26 @@ def test_finished_steps_are_saved_and_not_paid_again(tmp_path):
 def test_saved_step_is_redone_when_its_inputs_change(tmp_path):
     run(Backend(deepcopy(GOOD)), tmp_path / 'steps')
     again = Backend(deepcopy(GOOD))
-    dspy_steps.complete([output()], again, tmp_path / 'steps', {}, {7: 'other text'}, page_spans=SPANS, detail_boxes=BOXES)
+    dspy_steps.complete(
+        [output()], again, tmp_path / 'steps', {}, {7: 'other text'}, page_spans=SPANS, detail_boxes=BOXES
+    )
     assert again.calls.count('PieceSpacing') >= 1 and 'DrawingDecision' not in again.calls
 
 
 def test_reused_steps_do_not_count_toward_max_calls(tmp_path):
     """More gaps than max_calls: each rerun reuses what was accepted for free and moves on to the rest."""
+
     def limited(backend):
-        return dspy_steps.complete([output()], backend, tmp_path / 'steps', {}, TEXT, max_calls=1,
-                                   page_spans=SPANS, detail_boxes=BOXES)
+        return dspy_steps.complete(
+            [output()], backend, tmp_path / 'steps', {}, TEXT, max_calls=1, page_spans=SPANS, detail_boxes=BOXES
+        )
+
     first = Backend(deepcopy(GOOD))
     limited(first)
     assert first.calls == ['DrawingDecision']
     second = Backend(deepcopy(GOOD))
     _, log = limited(second)
-    assert second.calls == ['PieceSpacing']                  # the drawing step is reused, not paid again
+    assert second.calls == ['PieceSpacing']  # the drawing step is reused, not paid again
     assert [item['step'] for item in log if item.get('resumed')] == ['ClassifyDrawing']
     third = Backend(deepcopy(GOOD))
     limited(third)
@@ -108,7 +115,7 @@ def test_rejected_step_is_not_saved_and_is_tried_again(tmp_path):
     assert not list((tmp_path / 'steps').glob('*_drawing/step.json'))
     second = Backend(deepcopy(GOOD))
     done, _ = run(second, tmp_path / 'steps')
-    assert second.calls == ['DrawingDecision']               # only the rejected step is asked again
+    assert second.calls == ['DrawingDecision']  # only the rejected step is asked again
     assert done[0]['view_type'] == 'assembly_orthographic'
 
 
@@ -120,7 +127,13 @@ def test_saved_step_is_redone_when_its_contract_changes(tmp_path):
     other_model = Backend(deepcopy(GOOD))
     other_model.model = 'another-model'
     run(other_model, tmp_path / 'steps')
-    assert sorted(other_model.calls) == ['DrawingDecision', 'FWRDecision', 'PieceSpacing', 'PieceSpacing', 'RelationDecision']
+    assert sorted(other_model.calls) == [
+        'DrawingDecision',
+        'FWRDecision',
+        'PieceSpacing',
+        'PieceSpacing',
+        'RelationDecision',
+    ]
     assert read(next((tmp_path / 'steps').glob('*_drawing')) / 'step.json')['contract']['model'] == 'another-model'
 
 
@@ -133,16 +146,25 @@ def test_command_reruns_in_the_same_out_folder(tmp_path, monkeypatch):
     from facade_dspy.pipeline.agent import FacadeExtractionAgent
     from helpers.pipeline import pdf_file
     from helpers.relationships import PipelineBackend
+
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1,
-                                   backend_factory=lambda *_: PipelineBackend([]))(pdf_url=pdf.as_uri())
+    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: PipelineBackend([]))(
+        pdf_url=pdf.as_uri()
+    )
     snapshot = published_directory(result.snapshot_directory)
-    dump(intermediate(snapshot, 'detail_outputs'), [output()])          # a detail with gaps to fill
+    dump(intermediate(snapshot, 'detail_outputs'), [output()])  # a detail with gaps to fill
     complete = dspy_steps.complete
-    monkeypatch.setattr(dspy_steps, 'complete', lambda outputs, backend, workdir, images, page_text, max_calls, **_:
-                        complete(outputs, backend, workdir, images, TEXT, max_calls, page_spans=SPANS, detail_boxes=BOXES))
+    monkeypatch.setattr(
+        dspy_steps,
+        'complete',
+        lambda outputs, backend, workdir, images, page_text, max_calls, **_: complete(
+            outputs, backend, workdir, images, TEXT, max_calls, page_spans=SPANS, detail_boxes=BOXES
+        ),
+    )
     backends = []
-    monkeypatch.setattr(openai_api, 'OpenAIResponses', lambda *a, **k: backends.append(Backend(deepcopy(GOOD))) or backends[-1])
+    monkeypatch.setattr(
+        openai_api, 'OpenAIResponses', lambda *a, **k: backends.append(Backend(deepcopy(GOOD))) or backends[-1]
+    )
     argv = ['dspy_steps', result.snapshot_directory, '--out', str(tmp_path / 'steps'), '--budget-usd', '0.5']
     monkeypatch.setattr(sys, 'argv', argv)
     dspy_steps.main()

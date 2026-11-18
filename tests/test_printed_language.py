@@ -1,5 +1,6 @@
 """Catalogues are read in English. A stray non-English printed word does not reject a page, but controlled
 values and units must be English, and the shipped knowledge and prompts carry no other language."""
+
 import re
 
 import pytest
@@ -19,13 +20,20 @@ def test_a_stray_non_english_printed_word_does_not_reject_the_page():
     assert result['nodes'][0]['label'] == 'Pfostenprofil für Glas'
 
 
-@pytest.mark.parametrize('change,message', [
-    (lambda p: p['measurements'][0].update(unit='мм'), 'unit must use the English vocabulary'),
-    (lambda p: p.update(page_kind='détail'), 'page_kind must use the English vocabulary'),
-    (lambda p: p['nodes'][0].update(kind='pièce'), 'node kind must use the English vocabulary'),
-    (lambda p: p['relations'][0].update(predicate='befestigt_mit'), None),       # ASCII: not a language check
-    (lambda p: p['measurements'][0].update(property='größe'), 'measurement property must use the English vocabulary'),
-], ids=['unit', 'page-kind', 'node-kind', 'ascii-predicate', 'property'])
+@pytest.mark.parametrize(
+    'change,message',
+    [
+        (lambda p: p['measurements'][0].update(unit='мм'), 'unit must use the English vocabulary'),
+        (lambda p: p.update(page_kind='détail'), 'page_kind must use the English vocabulary'),
+        (lambda p: p['nodes'][0].update(kind='pièce'), 'node kind must use the English vocabulary'),
+        (lambda p: p['relations'][0].update(predicate='befestigt_mit'), None),  # ASCII: not a language check
+        (
+            lambda p: p['measurements'][0].update(property='größe'),
+            'measurement property must use the English vocabulary',
+        ),
+    ],
+    ids=['unit', 'page-kind', 'node-kind', 'ascii-predicate', 'property'],
+)
 def test_controlled_values_and_units_are_english(change, message):
     page = page_result(3)
     change(page)
@@ -53,16 +61,19 @@ def test_shipped_knowledge_and_prompts_have_no_arabic():
         assert 'Arabic' not in getattr(agent, name), name
 
 
-@pytest.mark.parametrize('unit, quote, printed', [
-    ('m', '150 mm', False),     # metre is not evidence inside millimetre
-    ('m', '15 cm', False),
-    ('m', 'length 3 m', True),
-    ('mm', '150mm', True),
-    ('mm', '150 mm.', True),
-    ('m', '5 µm', False),       # a non-ASCII letter next to it is another unit (the old Latin-only check said True)
-    ('m', '2 m²', False),       # m is not evidence for m² (another unit)
-    ('m²', '2 m²', True),
-])
+@pytest.mark.parametrize(
+    'unit, quote, printed',
+    [
+        ('m', '150 mm', False),  # metre is not evidence inside millimetre
+        ('m', '15 cm', False),
+        ('m', 'length 3 m', True),
+        ('mm', '150mm', True),
+        ('mm', '150 mm.', True),
+        ('m', '5 µm', False),  # a non-ASCII letter next to it is another unit (the old Latin-only check said True)
+        ('m', '2 m²', False),  # m is not evidence for m² (another unit)
+        ('m²', '2 m²', True),
+    ],
+)
 def test_a_unit_is_printed_only_as_a_whole_symbol(unit, quote, printed):
     assert rules.printed_unit(unit, quote) is printed
 

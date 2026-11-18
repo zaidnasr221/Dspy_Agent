@@ -1,4 +1,5 @@
 """Read printed numbers and length units without interpreting symbolic expressions."""
+
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 import re
@@ -22,6 +23,7 @@ def printed_number(value):
 
 def notation():
     from facade_dspy.knowledge.rules import knowledge
+
     return knowledge('spacing_notation')
 
 
@@ -36,14 +38,22 @@ def length_units():
 @lru_cache(maxsize=1)
 def _length_pattern():
     config = notation()
-    markers = {marker: bound
-               for key, bound in [('approximate_markers', 'approx'), ('minimum_markers', 'minimum'),
-                                  ('maximum_markers', 'maximum')]
-               for marker in config[key]}
+    markers = {
+        marker: bound
+        for key, bound in [
+            ('approximate_markers', 'approx'),
+            ('minimum_markers', 'minimum'),
+            ('maximum_markers', 'maximum'),
+        ]
+        for marker in config[key]
+    }
     cue = alternatives(markers)
     units = alternatives(config['units'])
-    return re.compile(rf'\s*(?:(?P<prefix>{cue})\s*)?(?P<number>{NUMBER})\s*'
-                      rf'(?P<unit>{units})?\s*(?P<suffix>{cue})?\s*', re.I), markers
+    return re.compile(
+        rf'\s*(?:(?P<prefix>{cue})\s*)?(?P<number>{NUMBER})\s*'
+        rf'(?P<unit>{units})?\s*(?P<suffix>{cue})?\s*',
+        re.I,
+    ), markers
 
 
 def parse_length(value, unit=None):
@@ -90,18 +100,25 @@ def cued_lengths(text):
             matches = list(re.finditer(rf'(?<![\w.,]){NUMBER}\s*(?:{units})(?!\w)', clause, re.I))
             if len(matches) == 1:
                 match = matches[0]
-                tail = clause[match.end():].strip()
+                tail = clause[match.end() :].strip()
                 if tail and not re.search(pattern, tail, re.I):
                     continue
                 parsed = parse_length(match[0])
                 if parsed is None:
                     continue
                 value, _ = parsed
-                bound = next((bound for name, bound in [('approximate_markers', 'approx'),
-                                                        ('maximum_markers', 'maximum'),
-                                                        ('minimum_markers', 'minimum')]
-                              if re.search(r'(?<!\w)(?:' + alternatives(config[name]) + r')(?!\w)',
-                                           clause, re.I)), None)
+                bound = next(
+                    (
+                        bound
+                        for name, bound in [
+                            ('approximate_markers', 'approx'),
+                            ('maximum_markers', 'maximum'),
+                            ('minimum_markers', 'minimum'),
+                        ]
+                        if re.search(r'(?<!\w)(?:' + alternatives(config[name]) + r')(?!\w)', clause, re.I)
+                    ),
+                    None,
+                )
                 found.append((field, value, bound))
             break
     return found

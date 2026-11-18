@@ -6,14 +6,27 @@ def records(sheet, path):
         dict(role='fixed_part', article='Clamp'),
         dict(role='host', article='32463'),
     ]
-    return page_records([
-        dict(page=13, system={'type': None}, article_database=[], assembly_database=[
-            dict(relation='fixed', participants=participants,
-                 fastener_assigned=dict(type='screw', passes_through=path, engages_in='32463')),
-            dict(relation='other', participants=[
-                dict(role='source', article=sheet), dict(role='target', article='glass')]),
-        ])
-    ], 13)
+    return page_records(
+        [
+            dict(
+                page=13,
+                system={'type': None},
+                article_database=[],
+                assembly_database=[
+                    dict(
+                        relation='fixed',
+                        participants=participants,
+                        fastener_assigned=dict(type='screw', passes_through=path, engages_in='32463'),
+                    ),
+                    dict(
+                        relation='other',
+                        participants=[dict(role='source', article=sheet), dict(role='target', article='glass')],
+                    ),
+                ],
+            )
+        ],
+        13,
+    )
 
 
 def test_fixing_match_is_independent_of_ordered_path():
@@ -28,10 +41,10 @@ def test_fixing_match_is_independent_of_ordered_path():
     assert not missing['fixing_paths']
     assert reference['fixing_paths'] != reversed_path['fixing_paths']
 
+
 def test_occurrence_suffix_needs_matching_source_label():
     from facade_dspy.evaluation.compare_batch import occurrence_name
 
-    row = dict(label='Double glazing unit (glassR)',
-               sources=[dict(page=10, kind='detail', text='Double glazing unit')])
+    row = dict(label='Double glazing unit (glassR)', sources=[dict(page=10, kind='detail', text='Double glazing unit')])
     assert occurrence_name(row, 10) == 'double glazing unit'
     assert occurrence_name(row, 11) == 'double glazing unit (glassr)'

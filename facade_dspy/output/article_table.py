@@ -1,4 +1,5 @@
 """Build the article table from saved facts."""
+
 from ast import literal_eval
 from collections import defaultdict
 import json
@@ -12,15 +13,20 @@ from facade_dspy.knowledge.numbers import count_token, cued_lengths, length_unit
 
 
 NOTATION = knowledge('spacing_notation')
-ALIASES = {alias: rail for rail, aliases in
-           (NOTATION['rail_aliases'] | NOTATION['member_rails']).items() for alias in aliases}
-RAIL_MATCHERS = [(re.compile(r'(?<!\w)' + re.escape(alias) + r'(?!\w)'), rail)
-                 for alias, rail in sorted(ALIASES.items(), key=lambda item: -len(item[0]))]
+ALIASES = {
+    alias: rail for rail, aliases in (NOTATION['rail_aliases'] | NOTATION['member_rails']).items() for alias in aliases
+}
+RAIL_MATCHERS = [
+    (re.compile(r'(?<!\w)' + re.escape(alias) + r'(?!\w)'), rail)
+    for alias, rail in sorted(ALIASES.items(), key=lambda item: -len(item[0]))
+]
 MEMBER_MATCHERS = [(pattern, rail) for pattern, rail in RAIL_MATCHERS if rail in NOTATION['member_rails']]
 FIELDS = {'depth', 'edge_spacing', 'spacing', 'quantity'}
 TEXT_FIELDS = ('material', 'finish', 'color')
 CONFLICT_VALUE = re.compile(r'^(\{.*\}) on page (\d+)$')
 BOUNDS = {'minimum': 'min', 'maximum': 'max', 'exact': 'exact', 'approx': 'approx'}
+
+
 def _cue(key):
     patterns = []
     for phrase in sorted(NOTATION[key], key=len, reverse=True):
@@ -39,6 +45,8 @@ DIMENSION_NOTE = _cue('dimension_note_markers')
 PER_SIDE = _cue('per_side_markers')
 BOTH_ENDS = _cue('both_ends_markers')
 RAIL_SCOPE = _cue('rail_scope_markers')
+
+
 def _count_pattern(markers):
     patterns = []
     for marker in markers:
@@ -119,9 +127,11 @@ def _edges(row, facts):
             continue
         ends = [end] if end else ['x0', 'x1']
         bound = _bound(fact)
-        limits = [('min', value[0]), ('max', value[1])] if (
-            fact.get('bound') == 'interval' and isinstance(value, list) and len(value) == 2
-        ) else [(b, value) for b in (('min', 'max') if bound in ('exact', 'approx') else (bound,)) if b]
+        limits = (
+            [('min', value[0]), ('max', value[1])]
+            if (fact.get('bound') == 'interval' and isinstance(value, list) and len(value) == 2)
+            else [(b, value) for b in (('min', 'max') if bound in ('exact', 'approx') else (bound,)) if b]
+        )
         if bound == 'approx':
             approximate_ends.update(ends)
         offset = reference.get('offset') if reference.get('measured_from') == 'dimension_line' else None
@@ -131,7 +141,13 @@ def _edges(row, facts):
                 number = _mm(printed, fact.get('unit'))
                 name = prefix + '_' + limit
                 if number is None:
-                    expressions[name].append((str(printed) + (f' {"-" if offset < 0 else "+"} {abs(offset):g}' if offset is not None else ''), fact))
+                    expressions[name].append(
+                        (
+                            str(printed)
+                            + (f' {"-" if offset < 0 else "+"} {abs(offset):g}' if offset is not None else ''),
+                            fact,
+                        )
+                    )
                     continue
                 slots[name].append((number + (_mm(offset, reference.get('offset_unit')) or 0), fact))
     rules = {}
@@ -171,8 +187,10 @@ def _select_fact(row, name, candidates):
     if not candidates:
         return None
     first, fact = candidates[0]
-    if any((first, _bound(fact), fact.get('per')) != (other, _bound(source), source.get('per'))
-           for other, source in candidates[1:]):
+    if any(
+        (first, _bound(fact), fact.get('per')) != (other, _bound(source), source.get('per'))
+        for other, source in candidates[1:]
+    ):
         text = claim_conflict((dict(source, value=value), _page(source)) for value, source in candidates)
         if text:
             row['conflicts'].append(f'{name}: {text}')
@@ -207,8 +225,11 @@ def _article_conflicts(article):
                 else:
                     same_value.append((match[1], page))
             elif ' vs ' in detail or ' | ' in detail:
-                claims = [part for part in re.split(r' \| | vs ', detail)
-                          if field != 'spacing' or not is_repeat_span(re.sub(r' \(p[^)]*\)$', '', part))]
+                claims = [
+                    part
+                    for part in re.split(r' \| | vs ', detail)
+                    if field != 'spacing' or not is_repeat_span(re.sub(r' \(p[^)]*\)$', '', part))
+                ]
                 for line in consolidate_conflicts([f"{field}: {' | '.join(claims)}"]):
                     yield field, line
             else:
@@ -247,13 +268,31 @@ def _hide_conflicted_values(row, article):
 
 def _record(article, rail, condition, facts, fallback):
     piece = article['article_type'] == 'piece'
-    row = dict(profile_id=article['profile_id'], profile_role=article['profile_role'],
-               article_type=article['article_type'], rail=rail, condition=condition,
-               depth=None, edge_spacing=dict(x0=None, x1=None) if piece else None,
-               spacing=None, spacing_bound=None, quantity=None, quantity_bound=None,
-               quantity_per=None, quantity_source=None, material=None, finish=None,
-               color=None, edge_spacing_rule=None, spacing_rule=None, spacing_span_rule=None,
-               quantity_rule=None, conflicts=[], pages=[], evidence=[])
+    row = dict(
+        profile_id=article['profile_id'],
+        profile_role=article['profile_role'],
+        article_type=article['article_type'],
+        rail=rail,
+        condition=condition,
+        depth=None,
+        edge_spacing=dict(x0=None, x1=None) if piece else None,
+        spacing=None,
+        spacing_bound=None,
+        quantity=None,
+        quantity_bound=None,
+        quantity_per=None,
+        quantity_source=None,
+        material=None,
+        finish=None,
+        color=None,
+        edge_spacing_rule=None,
+        spacing_rule=None,
+        spacing_span_rule=None,
+        quantity_rule=None,
+        conflicts=[],
+        pages=[],
+        evidence=[],
+    )
     by_field = defaultdict(list)
     for fact in facts:
         by_field[_field_name(fact['property'])].append(fact)
@@ -275,8 +314,11 @@ def _record(article, rail, condition, facts, fallback):
                 pages.update(_pages(fact))
                 pages.update(fact.get('_offset_pages', ()))
     row['pages'] = sorted(pages)
-    depths = [(_mm(f['value'], f.get('unit')), f) for f in by_field['depth']
-              if _bound(f) in ('exact', 'approx') and parse_length(f['value'], f.get('unit')) is not None]
+    depths = [
+        (_mm(f['value'], f.get('unit')), f)
+        for f in by_field['depth']
+        if _bound(f) in ('exact', 'approx') and parse_length(f['value'], f.get('unit')) is not None
+    ]
     row['depth'] = _pick(row, 'depth', depths)
     if row['depth'] is not None and any(_bound(f) == 'approx' for _, f in depths):
         row['depth_bound'] = 'approx'
@@ -285,8 +327,7 @@ def _record(article, rail, condition, facts, fallback):
         spans = [f for f in by_field['spacing'] if is_repeat_span(f['value'])]
         spans.extend(by_field['spacing_span'])
         row['spacing_span_rule'] = next((str(f['value']) for f in spans if f['value'] is not None), None)
-        spacing = [_numeric_or_rule(f, _mm(f['value'], f.get('unit')))
-                   for f in by_field['spacing'] if f not in spans]
+        spacing = [_numeric_or_rule(f, _mm(f['value'], f.get('unit'))) for f in by_field['spacing'] if f not in spans]
         selected = _select_fact(row, 'spacing', spacing)
         if selected is not None:
             value, fact = selected
@@ -325,16 +366,18 @@ def _layout_quantity_rule(row):
     left, right = (_edge_limit(row, end, 1) for end in ('x0', 'x1'))
     if left is not None and right is not None and not row['quantity_rule']:
         left, right = (f'({limit})' if re.search(r'\s[+-]\s', limit) else limit for limit in (left, right))
-        row['quantity_rule'] = (f'(L - {left} - {right}) / {spacing} + 1 per rail '
-                                '(L = rail length; round up)')
+        row['quantity_rule'] = f'(L - {left} - {right}) / {spacing} + 1 per rail (L = rail length; round up)'
 
 
 def _shared_fixation_fact(fact, article_ids, fixation_subjects):
     quote = fact.get('evidence') or ''
     if article_ids.search(quote):
         return None
-    if (fact.get('canonical_subject_id') in fixation_subjects
-            and _field_name(fact['property']) == 'quantity' and _quantity(fact) is not None):
+    if (
+        fact.get('canonical_subject_id') in fixation_subjects
+        and _field_name(fact['property']) == 'quantity'
+        and _quantity(fact) is not None
+    ):
         return dict(fact, per='side')
     if not PER_SIDE.search(quote):
         return None
@@ -344,8 +387,7 @@ def _shared_fixation_fact(fact, article_ids, fixation_subjects):
         markers = '|'.join(map(re.escape, NOTATION[marker_key]))
         match = re.search(rf'(?<!\w)(?:{markers})\s*({count_token()})\s+(?:{terms})s?\b', quote, re.I)
         if match:
-            return dict(fact, property='quantity', value=printed_count(match[1]), bound=bound,
-                        per='side', rail=None)
+            return dict(fact, property='quantity', value=printed_count(match[1]), bound=bound, per='side', rail=None)
     return None
 
 
@@ -357,15 +399,19 @@ def _fixation_rows(facts, rails):
         scoped = _rail(fact.get('rail'))
         matched = False
         for (target_page, target_condition, rail), label in rails.items():
-            if (page == target_page and (condition is None or condition == target_condition)
-                    and scoped in (None, 'all_rails', rail)):
+            if (
+                page == target_page
+                and (condition is None or condition == target_condition)
+                and scoped in (None, 'all_rails', rail)
+            ):
                 groups[page, target_condition, rail, label].append(fact)
                 matched = True
         if not matched:
             groups[page, condition, None, _group_condition(fact)].append(fact)
     for (page, _, rail, label), items in groups.items():
-        row = _record(dict(profile_id=None, profile_role='fixation_point', article_type='piece'),
-                      rail, label, items, False)
+        row = _record(
+            dict(profile_id=None, profile_role='fixation_point', article_type='piece'), rail, label, items, False
+        )
         row['evidence'] = list(dict.fromkeys(f['evidence'] for f in items if f.get('evidence')))
         yield row
 
@@ -375,10 +421,17 @@ def _panel(article, condition, sides):
         return None
     quantities = [sides[side]['quantity'] for side in NOTATION['panel_sides']]
     row = _record(article, None, condition, [], False)
-    row.update(quantity=sum(quantities), quantity_source='derived', quantity_per='panel',
-               quantity_bound='min' if any(x['quantity_bound'] == 'min' for x in sides.values()) else 'exact')
-    row['quantity_rule'] = (f'{quantities[0]} per side × {len(quantities)} sides'
-                                if len(set(quantities)) == 1 else ' + '.join(map(str, quantities)))
+    row.update(
+        quantity=sum(quantities),
+        quantity_source='derived',
+        quantity_per='panel',
+        quantity_bound='min' if any(x['quantity_bound'] == 'min' for x in sides.values()) else 'exact',
+    )
+    row['quantity_rule'] = (
+        f'{quantities[0]} per side × {len(quantities)} sides'
+        if len(set(quantities)) == 1
+        else ' + '.join(map(str, quantities))
+    )
     row['pages'] = sorted(set(row['pages']).union(*(side['pages'] for side in sides.values())))
     return row
 
@@ -415,17 +468,22 @@ def _group_condition(fact):
         if PER_SIDE.search(text):
             return None
     parts = [END_CONDITION.sub('', part).strip(' ,:-') for part in text.split(';')]
-    return '; '.join(part for part in parts
-                     if part and not RAIL_CONDITION.fullmatch(part)
-                     and not DIMENSION_NOTE.search(part)) or None
+    return (
+        '; '.join(
+            part for part in parts if part and not RAIL_CONDITION.fullmatch(part) and not DIMENSION_NOTE.search(part)
+        )
+        or None
+    )
 
 
 def _side_quantity(fact, field):
     return field == 'quantity' and (
         _condition(fact.get('per')) in NOTATION['per_side_units']
         or PER_SIDE.search(fact.get('per') or '') is not None
-        or (not fact.get('per') and any(PER_SIDE.search(str(fact.get(key) or ''))
-                                       for key in ('condition', 'evidence', 'value')))
+        or (
+            not fact.get('per')
+            and any(PER_SIDE.search(str(fact.get(key) or '')) for key in ('condition', 'evidence', 'value'))
+        )
     )
 
 
@@ -440,12 +498,15 @@ def _linked_edge_offset(fact, offsets):
             options.setdefault(value, offset)
     if len(options) == 1:
         value, source = next(iter(options.items()))
-        return dict(fact, edge_reference=dict(reference, measured_from='dimension_line',
-                                              offset=value, offset_unit='mm'),
-                    _offset_pages=_pages(source))
+        return dict(
+            fact,
+            edge_reference=dict(reference, measured_from='dimension_line', offset=value, offset_unit='mm'),
+            _offset_pages=_pages(source),
+        )
     if len(options) > 1:
-        text = claim_conflict((dict(source, value=value, unit=None), _page(source))
-                              for value, source in options.items())
+        text = claim_conflict(
+            (dict(source, value=value, unit=None), _page(source)) for value, source in options.items()
+        )
         return dict(fact, _offset_conflicts=[f'edge_spacing_offset: {text}'])
     return fact
 
@@ -454,9 +515,12 @@ def _multiply(row, fact, host):
     count = _quantity(fact)
     if count is None:
         return
-    row.update(quantity=count * host['quantity'], quantity_source='derived',
-               quantity_per=host['quantity_per'],
-               quantity_bound='min' if 'min' in (_bound(fact), host['quantity_bound']) else _bound(fact))
+    row.update(
+        quantity=count * host['quantity'],
+        quantity_source='derived',
+        quantity_per=host['quantity_per'],
+        quantity_bound='min' if 'min' in (_bound(fact), host['quantity_bound']) else _bound(fact),
+    )
     row['quantity_rule'] = f"{count} per {fact['per']} × {host['quantity']}"
     row['pages'] = sorted(set(row['pages']) | set(host['pages']) | _pages(fact))
 
@@ -465,19 +529,23 @@ def _resolve_spacing(row, facts, links, definitions):
     symbol = row['spacing_rule']
     if symbol is None:
         return
-    pages = {_page(fact) for fact in facts
-             if _field_name(fact['property']) == 'spacing' and fact['value'] == symbol}
+    pages = {_page(fact) for fact in facts if _field_name(fact['property']) == 'spacing' and fact['value'] == symbol}
     pattern = re.compile(r'(?<![\w./])' + re.escape(symbol) + r'(?![\w./])')
-    targets = {page for link in links
-               if link['from_page'] in pages and link.get('status') == 'resolved'
-               and pattern.search(link.get('definition_note', ''))
-               for page in link['target_pages']}
+    targets = {
+        page
+        for link in links
+        if link['from_page'] in pages
+        and link.get('status') == 'resolved'
+        and pattern.search(link.get('definition_note', ''))
+        for page in link['target_pages']
+    }
     if len(targets) != 1:
         return
     page = next(iter(targets))
     options = definitions.get((page, symbol), [])
-    matching = {(value, bound) for value, bound, condition in options
-                if _condition(condition) == _condition(row['condition'])}
+    matching = {
+        (value, bound) for value, bound, condition in options if _condition(condition) == _condition(row['condition'])
+    }
     if len(matching) == 1:
         row['spacing'], row['spacing_bound'] = next(iter(matching))
         row['spacing_rule'] = f'{symbol} (p{page})'
@@ -529,25 +597,34 @@ def symbol_definitions(rows, reference_links, transcription):
         token = re.compile(r'(?<![A-Za-z])' + re.escape(symbol) + r'(?![A-Za-z])')
         value = re.compile(r'^\s*' + re.escape(symbol) + r'\s*=\s*[\d.,]+\s*[A-Za-z]*\s*$')
         candidates = sorted(used[symbol] | {t for p in used[symbol] for t in links[p]})
-        entry = dict(symbol=symbol, used_on_pages=sorted(used[symbol]), defined_on_pages=[], definition=[],
-                     formulas=[], printed_values=[], related_notes=[])
+        entry = dict(
+            symbol=symbol,
+            used_on_pages=sorted(used[symbol]),
+            defined_on_pages=[],
+            definition=[],
+            formulas=[],
+            printed_values=[],
+            related_notes=[],
+        )
         for page in candidates:
             hit = False
             for text in texts[page]:
                 if not token.search(text):
                     continue
                 if value.match(text):
-                    entry['printed_values'].append(text); hit = True
+                    entry['printed_values'].append(text)
+                    hit = True
                 elif cue.search(text) and len(text) > 15:
-                    entry['definition'].append(text); hit = True
+                    entry['definition'].append(text)
+                    hit = True
                 elif '=' in text and re.search(r'[/*·×÷^]', text):
-                    entry['formulas'].append(text); hit = True
+                    entry['formulas'].append(text)
+                    hit = True
             if hit:
                 entry['defined_on_pages'].append(page)
                 letters = {l for f in entry['formulas'] for l in re.findall(r'(?<![A-Za-z])[A-Z](?![a-z])', f)}
                 for text in texts[page]:
-                    if (re.match(r'^[A-Z]\s+is\s', text) and text[0] in letters
-                            and text not in entry['related_notes']):
+                    if re.match(r'^[A-Z]\s+is\s', text) and text[0] in letters and text not in entry['related_notes']:
                         entry['related_notes'].append(text)
         if entry['defined_on_pages']:
             result.append(entry)
@@ -562,16 +639,22 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
     shared_fixations, rails = [], {}
     ids = '|'.join(re.escape(a['profile_id']) for a in article_db['articles'] if a['profile_id'])
     article_ids = re.compile(rf'(?<!\w)(?:{ids or "(?!)"})(?!\w)', re.I)
-    fixation_subjects = {o.get('occurrence_id') for a in article_db['articles']
-                         if a['profile_role'] == 'fixation_point' for o in a.get('occurrences', [])
-                         if o.get('occurrence_id')}
+    fixation_subjects = {
+        o.get('occurrence_id')
+        for a in article_db['articles']
+        if a['profile_role'] == 'fixation_point'
+        for o in a.get('occurrences', [])
+        if o.get('occurrence_id')
+    }
     for fact in measurements:
         if is_ditto(fact.get('value')):
             continue
         subject = fact.get('canonical_subject_id')
         field = _field_name(fact['property'])
-        if field in ('spacing', 'edge_spacing', 'depth') and fact.get('unit') and (
-            fact['unit'].strip().lower() not in length_units()
+        if (
+            field in ('spacing', 'edge_spacing', 'depth')
+            and fact.get('unit')
+            and (fact['unit'].strip().lower() not in length_units())
         ):
             continue
         if field == 'quantity' and PANEL_COUNT.fullmatch(str(fact['value'])):
@@ -597,12 +680,18 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
             value = _mm(fact['value'], fact.get('unit'))
             if value is not None:
                 definitions[_page(fact), fact['datum']].append((value, _bound(fact), fact.get('condition')))
-        if subject and field not in FIELDS and _rail(fact.get('rail')) and (
-            OFFSET_PROPERTY.search(fact['property']) or OFFSET_PROPERTY.search(fact.get('evidence') or '')
+        if (
+            subject
+            and field not in FIELDS
+            and _rail(fact.get('rail'))
+            and (OFFSET_PROPERTY.search(fact['property']) or OFFSET_PROPERTY.search(fact.get('evidence') or ''))
         ):
             offset_facts[subject].append(fact)
-        if subject and field in FIELDS | {'spacing_span'} and (fact.get('rail') or fact.get('condition')
-                                           or (field == 'quantity' and fact.get('per') == 'side')):
+        if (
+            subject
+            and field in FIELDS | {'spacing_span'}
+            and (fact.get('rail') or fact.get('condition') or (field == 'quantity' and fact.get('per') == 'side'))
+        ):
             by_occurrence[subject].append(fact)
     records = []
     hosts = defaultdict(list)
@@ -632,13 +721,20 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
                 rail_key = _condition(rail)
                 groups[rail_key, condition].append(fact)
         for condition, fact in shared_facts:
-            matches = [(rail_key, items) for (rail_key, key), items in groups.items()
-                       if rail_key is not None and (condition is None or condition == key)
-                       and any(_page(item) == _page(fact) for item in items)]
+            matches = [
+                (rail_key, items)
+                for (rail_key, key), items in groups.items()
+                if rail_key is not None
+                and (condition is None or condition == key)
+                and any(_page(item) == _page(fact) for item in items)
+            ]
             if matches:
                 for rail_key, items in matches:
-                    attached = (_linked_edge_offset(fact, offsets[_page(fact), rail_key])
-                                if _field_name(fact['property']) == 'edge_spacing' else fact)
+                    attached = (
+                        _linked_edge_offset(fact, offsets[_page(fact), rail_key])
+                        if _field_name(fact['property']) == 'edge_spacing'
+                        else fact
+                    )
                     items.append(attached)
             else:
                 groups[None, condition].append(fact)
@@ -660,8 +756,12 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
                 host = fact.get('per_occurrence_id')
                 if host and fact.get('per') and row['quantity_source'] == 'explicit':
                     multipliers.append((row, fact, host, condition))
-                if (rail in NOTATION['panel_sides'] and row['quantity_per'] == 'side'
-                        and row['quantity_source'] == 'explicit' and occurrence_ids[subject] is not None):
+                if (
+                    rail in NOTATION['panel_sides']
+                    and row['quantity_per'] == 'side'
+                    and row['quantity_source'] == 'explicit'
+                    and occurrence_ids[subject] is not None
+                ):
                     panels[occurrence_ids[subject], condition][rail] = row
         for (_, condition), sides in panels.items():
             row = _panel(article, conditions.get(condition), sides)
@@ -677,56 +777,97 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
         if len(candidates) == 1:
             _multiply(row, fact, next(iter(candidates.values())))
     records.extend(_fixation_rows(shared_fixations, rails))
-    records.sort(key=lambda r: (r['profile_id'] is None, r['profile_id'] or '', r['rail'] is None, r['rail'] or '',
-                                r['condition'] is None, _condition(r['condition']) or ''))
-    return dict(catalogue=article_db['catalogue'], articles=records,
-                symbol_definitions=symbol_definitions(records, reference_links, transcription))
+    records.sort(
+        key=lambda r: (
+            r['profile_id'] is None,
+            r['profile_id'] or '',
+            r['rail'] is None,
+            r['rail'] or '',
+            r['condition'] is None,
+            _condition(r['condition']) or '',
+        )
+    )
+    return dict(
+        catalogue=article_db['catalogue'],
+        articles=records,
+        symbol_definitions=symbol_definitions(records, reference_links, transcription),
+    )
 
 
 def article_table_review_questions(outputs, measurements, piece_layout_pages):
     """Validate saved observations without changing their classifications."""
-    rail_facts = {(fact.get('canonical_subject_id'), _page(fact)) for fact in measurements
-                  if _field_name(fact['property']) in FIELDS
-                  and _rail(fact.get('rail')) not in (None, 'all_rails')}
+    rail_facts = {
+        (fact.get('canonical_subject_id'), _page(fact))
+        for fact in measurements
+        if _field_name(fact['property']) in FIELDS and _rail(fact.get('rail')) not in (None, 'all_rails')
+    }
     observed = defaultdict(list)
     from facade_dspy.catalogue.deliverables import nonnumeric_depth
 
-    symbolic_depths = {(fact.get('canonical_subject_id'), _page(fact)) for fact in measurements
-                       if _field_name(fact['property']) == 'depth' and nonnumeric_depth(fact)}
+    symbolic_depths = {
+        (fact.get('canonical_subject_id'), _page(fact))
+        for fact in measurements
+        if _field_name(fact['property']) == 'depth' and nonnumeric_depth(fact)
+    }
     for detail in outputs:
         for article in detail['article_database']:
             identity = article.get('profile_id') or article.get('occurrence_id') or article['label']
             observed[detail['page'], identity].append(article)
     for (page, identity), articles in observed.items():
-        if any(nonnumeric_depth(a.get('depth'))
-               or (a.get('occurrence_id'), page) in symbolic_depths for a in articles):
-            yield dict(category='symbolic_depth_is_length', message='nonnumeric depth kept as length',
-                       profile_id=articles[0].get('profile_id'), provenance={'pdf_page': page})
+        if any(nonnumeric_depth(a.get('depth')) or (a.get('occurrence_id'), page) in symbolic_depths for a in articles):
+            yield dict(
+                category='symbolic_depth_is_length',
+                message='nonnumeric depth kept as length',
+                profile_id=articles[0].get('profile_id'),
+                provenance={'pdf_page': page},
+            )
         if any(a.get('profile_id') and a['profile_role'] in ('glass', 'infill') for a in articles):
-            yield dict(category='numbered_glass_role', message='numbered article given glass role',
-                       profile_id=identity, provenance={'pdf_page': page})
+            yield dict(
+                category='numbered_glass_role',
+                message='numbered article given glass role',
+                profile_id=identity,
+                provenance={'pdf_page': page},
+            )
         pieces = [a for a in articles if a.get('article_type') == 'piece']
-        if (page in piece_layout_pages and pieces
-                and not any((a.get('occurrence_id'), page) in rail_facts for a in pieces)):
-            yield dict(category='piece_layout_missing_rail', message='no rail recorded on piece_layout page',
-                       profile_id=pieces[0].get('profile_id'), label=pieces[0]['label'],
-                       provenance={'pdf_page': page})
+        if (
+            page in piece_layout_pages
+            and pieces
+            and not any((a.get('occurrence_id'), page) in rail_facts for a in pieces)
+        ):
+            yield dict(
+                category='piece_layout_missing_rail',
+                message='no rail recorded on piece_layout page',
+                profile_id=pieces[0].get('profile_id'),
+                label=pieces[0]['label'],
+                provenance={'pdf_page': page},
+            )
 
 
 def article_table_value_questions(table_data):
     for row in table_data['articles']:
         if row['profile_role'] == 'fixation_point' and row['rail'] is None:
-            yield dict(category='fixation_points_missing_rail', message='fixation-point count has no rail',
-                       condition=row['condition'], evidence=row['evidence'],
-                       provenance={'pdf_page': row['pages'][0] if row['pages'] else None})
+            yield dict(
+                category='fixation_points_missing_rail',
+                message='fixation-point count has no rail',
+                condition=row['condition'],
+                evidence=row['evidence'],
+                provenance={'pdf_page': row['pages'][0] if row['pages'] else None},
+            )
         if values := (row['edge_spacing_rule'] or {}).get('unknown_end'):
-            yield dict(category='edge_spacing_unknown_end', message='edge spacing has no identified rail end',
-                       profile_id=row['profile_id'], rail=row['rail'], values=values, pages=row['pages'],
-                       provenance={'pdf_page': row['pages'][0] if row['pages'] else None})
+            yield dict(
+                category='edge_spacing_unknown_end',
+                message='edge spacing has no identified rail end',
+                profile_id=row['profile_id'],
+                rail=row['rail'],
+                values=values,
+                pages=row['pages'],
+                provenance={'pdf_page': row['pages'][0] if row['pages'] else None},
+            )
 
 
 def article_table_summary(table_data):
     """Render per-page tables from the same article table records delivered as JSON."""
+
     def cell(value):
         if value is None:
             return ''
@@ -738,21 +879,39 @@ def article_table_summary(table_data):
             pages[page].append(article)
     lines = ['# Article table summary']
     for page, articles in sorted(pages.items()):
-        lines.extend(['', f'## Page {page}', '',
-                      '| profile_id | rail | condition | x0 | x1 | spacing/rule | quantity | conflicts |',
-                      '| --- | --- | --- | --- | --- | --- | --- | --- |'])
+        lines.extend(
+            [
+                '',
+                f'## Page {page}',
+                '',
+                '| profile_id | rail | condition | x0 | x1 | spacing/rule | quantity | conflicts |',
+                '| --- | --- | --- | --- | --- | --- | --- | --- |',
+            ]
+        )
         for article in articles:
-            edges = [' – '.join(_edge_limit(article, end, i) or '' for i in range(2)).strip(' –')
-                     for end in ('x0', 'x1')]
-            spacing = ' / '.join(cell(article[key]) for key in ('spacing', 'spacing_rule')
-                                 if article[key] is not None)
-            values = [article['profile_id'], article['rail'], article['condition'],
-                      *edges, spacing, article['quantity'],
-                      '; '.join(article['conflicts'])]
+            edges = [
+                ' – '.join(_edge_limit(article, end, i) or '' for i in range(2)).strip(' –') for end in ('x0', 'x1')
+            ]
+            spacing = ' / '.join(cell(article[key]) for key in ('spacing', 'spacing_rule') if article[key] is not None)
+            values = [
+                article['profile_id'],
+                article['rail'],
+                article['condition'],
+                *edges,
+                spacing,
+                article['quantity'],
+                '; '.join(article['conflicts']),
+            ]
             lines.append('| ' + ' | '.join(map(cell, values)) + ' |')
     for item in table_data.get('symbol_definitions', []):
-        lines.extend(['', f"## Symbol {item['symbol']} (used on pages {', '.join(map(str, item['used_on_pages']))};"
-                      f" defined on pages {', '.join(map(str, item['defined_on_pages']))})", ''])
+        lines.extend(
+            [
+                '',
+                f"## Symbol {item['symbol']} (used on pages {', '.join(map(str, item['used_on_pages']))};"
+                f" defined on pages {', '.join(map(str, item['defined_on_pages']))})",
+                '',
+            ]
+        )
         for label in ('definition', 'formulas', 'printed_values', 'related_notes'):
             if item[label]:
                 lines.append(f"- {label.replace('_', ' ')}: " + ' | '.join(cell(t) for t in item[label]))

@@ -1,4 +1,5 @@
 """Recheck saved relationship and measurement claims against their PDF evidence."""
+
 import argparse
 import shutil
 from pathlib import Path
@@ -43,10 +44,12 @@ class EvidenceResponse(BaseModel):
 
 class VerifyDrawingEvidence(dspy.Signature):
     """Verify each numbered claim using the actual PDF drawings."""
+
     claims: list[dict] = dspy.InputField()
     feedback: list[dict] = dspy.InputField()
     checks: list[EvidenceCheck] = dspy.OutputField(
-        desc='One verdict per claim with evidence checks and source locator. The count is computed from the checks.')
+        desc='One verdict per claim with evidence checks and source locator. The count is computed from the checks.'
+    )
 
 
 def normalize_checks(claims, response, allowed_pages):
@@ -62,13 +65,16 @@ def normalize_checks(claims, response, allowed_pages):
         required = CHECKS[claim['kind']]
         check = by_id.get(claim_id)
         if check is None or claim_id in duplicates:
-            check = EvidenceCheck(claim_id=claim_id, checks={}, reason='No unique verdict',
-                                  source_page=None, bbox=None)
+            check = EvidenceCheck(claim_id=claim_id, checks={}, reason='No unique verdict', source_page=None, bbox=None)
         box = check.bbox
-        has_locator = bool(box and check.reason.strip() and check.source_page in allowed_pages
-                           and 0 <= box[0] < box[2] <= 1 and 0 <= box[1] < box[3] <= 1)
-        check.checks = {key: check.checks.get(key, 'missing') if has_locator else 'missing'
-                        for key in sorted(required)}
+        has_locator = bool(
+            box
+            and check.reason.strip()
+            and check.source_page in allowed_pages
+            and 0 <= box[0] < box[2] <= 1
+            and 0 <= box[1] < box[3] <= 1
+        )
+        check.checks = {key: check.checks.get(key, 'missing') if has_locator else 'missing' for key in sorted(required)}
         if claim['kind'] == 'fixing':
             fixing = claim['claim'].get('fastener_assigned') or {}
             if not (fixing.get('path_occurrence_ids') or fixing.get('passes_through')):
@@ -81,16 +87,20 @@ def normalize_checks(claims, response, allowed_pages):
 def claim_rows(details):
     for detail in details:
         for index, assembly in enumerate(detail['assembly_database']):
-            yield dict(claim_id=f"{detail['detail_id']}:r{index}",
-                       kind='fixing' if assembly['relation']=='fixed' else 'relationship',
-                       claim=assembly)
+            yield dict(
+                claim_id=f"{detail['detail_id']}:r{index}",
+                kind='fixing' if assembly['relation'] == 'fixed' else 'relationship',
+                claim=assembly,
+            )
         for index, article in enumerate(detail['article_database']):
             for field in ('depth', 'spacing', 'edge_spacing', 'quantity'):
                 fact = article.get(field)
                 if fact and fact.get('value') is not None:
-                    yield dict(claim_id=f"{detail['detail_id']}:m{index}:{field}", kind='measurement',
-                               claim=dict(field=field, fact=fact, owner=article['label'],
-                                          article_id=article['profile_id']))
+                    yield dict(
+                        claim_id=f"{detail['detail_id']}:m{index}:{field}",
+                        kind='measurement',
+                        claim=dict(field=field, fact=fact, owner=article['label'], article_id=article['profile_id']),
+                    )
 
 
 def accepted_details(details, verdicts):
@@ -98,12 +108,16 @@ def accepted_details(details, verdicts):
     filtered = []
     for detail in details:
         ident = detail['detail_id']
-        assemblies = [row for i,row in enumerate(detail['assembly_database']) if f'{ident}:r{i}' in supported]
+        assemblies = [row for i, row in enumerate(detail['assembly_database']) if f'{ident}:r{i}' in supported]
         articles = []
-        for i,article in enumerate(detail['article_database']):
-            articles.append({key:value for key,value in article.items()
-                             if key not in ('depth','spacing','edge_spacing','quantity')
-                             or f'{ident}:m{i}:{key}' in supported})
+        for i, article in enumerate(detail['article_database']):
+            articles.append(
+                {
+                    key: value
+                    for key, value in article.items()
+                    if key not in ('depth', 'spacing', 'edge_spacing', 'quantity') or f'{ident}:m{i}:{key}' in supported
+                }
+            )
         filtered.append(dict(detail, article_database=articles, assembly_database=assemblies))
     return filtered
 
@@ -124,7 +138,7 @@ class EvidenceAudit(dspy.Module):
             content = item['claim']
             refs = content.get('evidence', []) if item['kind'] != 'measurement' else content['fact'].get('evidence', [])
             pages.update(ref['page'] for ref in refs if ref.get('page'))
-        pages = {n for n in pages if (self.snapshot/'images'/f'p{n:04}.png').is_file()}
+        pages = {n for n in pages if (self.snapshot / 'images' / f'p{n:04}.png').is_file()}
         prompt = (
             f'{self.signature.instructions} Check only the required keys for its kind. '
             'Relationship: source, target, mechanism. Fixing: those three plus fastener_path. '
@@ -141,8 +155,8 @@ class EvidenceAudit(dspy.Module):
         for attempt in (1, 2):
             if not current:
                 break
-            folder = self.out/f'page-{page}'/f'attempt-{attempt}'
-            checkpoint = folder/'checkpoint.json'
+            folder = self.out / f'page-{page}' / f'attempt-{attempt}'
+            checkpoint = folder / 'checkpoint.json'
             fingerprint = objecthash(dict(claims=current, feedback=feedback, pages=sorted(pages)))
             if checkpoint.exists():
                 receipt = read(checkpoint)
@@ -154,20 +168,23 @@ class EvidenceAudit(dspy.Module):
                 folder.mkdir(parents=True, exist_ok=True)
                 for number in sorted(pages):
                     name = f'p{number:04}.png'
-                    shutil.copyfile(self.snapshot/'images'/name, folder/name)
-                dump(folder/'claims.json', current)
+                    shutil.copyfile(self.snapshot / 'images' / name, folder / name)
+                dump(folder / 'claims.json', current)
                 if feedback:
-                    dump(folder/'feedback.json', feedback)
+                    dump(folder / 'feedback.json', feedback)
                 try:
-                    response = self.backend.execute('relation_check', prompt, EvidenceResponse.model_json_schema(),
-                                                    folder, lambda: None)
+                    response = self.backend.execute(
+                        'relation_check', prompt, EvidenceResponse.model_json_schema(), folder, lambda: None
+                    )
                 except BudgetStopped:
                     return dict(attempts=attempts, verdicts=list(result.values()), budget_stopped=True)
                 checks = normalize_checks(current, response['output'], pages)
-                receipt = dict(attempt=attempt, receipt=response['raw_response'], checks=checks, fingerprint=fingerprint)
+                receipt = dict(
+                    attempt=attempt, receipt=response['raw_response'], checks=checks, fingerprint=fingerprint
+                )
                 dump(checkpoint, receipt)
                 attempts.append(receipt)
-            result.update({check['claim_id']:check for check in checks})
+            result.update({check['claim_id']: check for check in checks})
             feedback = [check for check in checks if check['missing_evidence_count'] > 0]
             retry_ids = {check['claim_id'] for check in feedback}
             current = [claim for claim in current if claim['claim_id'] in retry_ids]
@@ -185,27 +202,32 @@ def main():
     args = parser.parse_args()
     load_dotenv()
     snapshot, baseline = (published_directory(p) for p in (args.run, args.baseline))
-    if read(snapshot/'document.json')['sha256'] != read(baseline/'document.json')['sha256']:
+    if read(snapshot / 'document.json')['sha256'] != read(baseline / 'document.json')['sha256']:
         parser.error('Saved runs must refer to the same PDF')
     details, reference = (read(intermediate(p, 'detail_outputs')) for p in (snapshot, baseline))
-    plan = read(snapshot/'coverage.json').get('support_pages', {})
+    plan = read(snapshot / 'coverage.json').get('support_pages', {})
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    budget = Budget(out, args.budget_usd, .1)
+    budget = Budget(out, args.budget_usd, 0.1)
     audit = EvidenceAudit(side_tool_backend(args, args.run, out, budget), snapshot, out)
     report = {}
     for page in args.pages:
-        selected = [row for row in details if row['page']==page]
-        result = audit(page=page, claims=list(claim_rows(selected)),
-                       support_pages=[item['pdf_page'] for item in plan.get(str(page), [])])
+        selected = [row for row in details if row['page'] == page]
+        result = audit(
+            page=page,
+            claims=list(claim_rows(selected)),
+            support_pages=[item['pdf_page'] for item in plan.get(str(page), [])],
+        )
         base = page_records(reference, page)
         saved = page_records(selected, page)
         checked = page_records(accepted_details(selected, result['verdicts']), page)
-        report[str(page)] = dict(result,
-            saved_comparison={key:difference(base[key], saved[key]) for key in ('assemblies','measurements')},
-            supported_comparison={key:difference(base[key], checked[key]) for key in ('assemblies','measurements')})
-        dump(out/'report.json', dict(pages=report, cost=budget.summary()))
-    print(out/'report.json')
+        report[str(page)] = dict(
+            result,
+            saved_comparison={key: difference(base[key], saved[key]) for key in ('assemblies', 'measurements')},
+            supported_comparison={key: difference(base[key], checked[key]) for key in ('assemblies', 'measurements')},
+        )
+        dump(out / 'report.json', dict(pages=report, cost=budget.summary()))
+    print(out / 'report.json')
 
 
 if __name__ == '__main__':

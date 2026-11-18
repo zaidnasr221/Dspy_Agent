@@ -1,4 +1,5 @@
 """Output contract (ARTICLE / ASSEMBLY databases) and the new Stage 1 relation fields."""
+
 from copy import deepcopy
 
 import pytest
@@ -48,8 +49,13 @@ def test_semi_sg_needs_system_part_and_unknown_article_rejected():
 def test_edge_spacing_keeps_printed_value_and_offset():
     value = detail()
     value['article_database'][2]['edge_spacing'] = dict(
-        value=60, unit='mm', printed_value=50, offset_applied='added', evidence=SRC,
-        edge_reference=dict(rail_end='x0', measured_from='dimension_line', offset=10, offset_unit='mm'))
+        value=60,
+        unit='mm',
+        printed_value=50,
+        offset_applied='added',
+        evidence=SRC,
+        edge_reference=dict(rail_end='x0', measured_from='dimension_line', offset=10, offset_unit='mm'),
+    )
     out = validate_output(value)
     assert out['article_database'][2]['edge_spacing']['printed_value'] == 50
 
@@ -57,10 +63,30 @@ def test_edge_spacing_keeps_printed_value_and_offset():
 def page(**rel):
     relation = dict(source='a', predicate='fastened_by', target='s', basis='drawing_reading', condition=None, bbox=BOX)
     relation.update(rel)
-    return dict(pdf_page=1, page_kind='detail', details=[dict(id='d', title='t', drawing_refs=[], bbox=BOX)],
-                nodes=[dict(id=i, detail_id='d', article_id=None, kind='part', label=i, material=None, quantity=None,
-                            callout=None, bbox=BOX) for i in ('a', 's', 'm')],
-                relations=[relation], measurements=[], tables=[], instructions=[], unresolved=[])
+    return dict(
+        pdf_page=1,
+        page_kind='detail',
+        details=[dict(id='d', title='t', drawing_refs=[], bbox=BOX)],
+        nodes=[
+            dict(
+                id=i,
+                detail_id='d',
+                article_id=None,
+                kind='part',
+                label=i,
+                material=None,
+                quantity=None,
+                callout=None,
+                bbox=BOX,
+            )
+            for i in ('a', 's', 'm')
+        ],
+        relations=[relation],
+        measurements=[],
+        tables=[],
+        instructions=[],
+        unresolved=[],
+    )
 
 
 def test_stage1_relation_fastener_path_must_reference_nodes():
@@ -69,6 +95,7 @@ def test_stage1_relation_fastener_path_must_reference_nodes():
         validate(page(relation_type='fixed', engages_in='missing'), 1)
     # A missing clarification never fails the region; it keeps the relationship out of the graph.
     from facade_dspy.output.relationship_status import relationship_status
+
     relation = validate(page(relation_type='other'), 1)['relations'][0]
     node = dict(kind='part', bbox=BOX, detail_id='d')
     assert 'other_relation_without_clarification' in relationship_status(relation, node, node | dict(), False)[1]

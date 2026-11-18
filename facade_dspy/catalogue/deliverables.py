@@ -10,6 +10,7 @@ Built only from validated per-detail outputs, so nothing here is new extraction:
 merge of what each detail proved. Disagreeing values are never averaged or chosen silently;
 the first explicit value is kept and every other one is listed in 'conflicts' with its page.
 """
+
 import re
 from collections import defaultdict
 from copy import deepcopy
@@ -54,7 +55,8 @@ def review_view(article_db, assembly_db):
         if article['article_type'] != 'piece':
             record['edge_spacing'] = record['spacing'] = None
         record['other'] = {
-            key: _review_value(value) for key, value in article.get('other', {}).items()
+            key: _review_value(value)
+            for key, value in article.get('other', {}).items()
             if key not in ('material', 'finish', 'color') and _review_value(value) is not None
         }
         label = article.get('role_clarification') or (article.get('label') if role == 'other' else None)
@@ -72,7 +74,11 @@ def review_view(article_db, assembly_db):
                 item = dict(relation=relation, role=participant['role'])
                 item['with'] = [p['article'] for i, p in enumerate(assembly['participants']) if i != position]
                 fastener = assembly.get('fastener_assigned')
-                if assembly['relation'] == 'fixed' and fastener and (fastener.get('article_id') or fastener.get('type')):
+                if (
+                    assembly['relation'] == 'fixed'
+                    and fastener
+                    and (fastener.get('article_id') or fastener.get('type'))
+                ):
                     item['fastener'] = fastener.get('article_id') or fastener.get('type')
                 item['page'] = assembly['page']
                 if assembly.get('system_part'):
@@ -97,8 +103,9 @@ def _same(a, b, field):
     def comparable(fact):
         fields = {k: v for k, v in (fact or {}).items() if k != 'evidence' and v is not None}
         if field in LENGTH_FIELDS and 'value' in fields:
-            fields['value'] = comparison_key(field, fields['value'], fields.pop('unit', None),
-                                             fields.pop('bound', None))
+            fields['value'] = comparison_key(
+                field, fields['value'], fields.pop('unit', None), fields.pop('bound', None)
+            )
         return fields
 
     return comparable(a) == comparable(b)
@@ -109,8 +116,12 @@ def _rank(row):
 
 
 def nonnumeric_depth(fact):
-    return (fact and fact.get('value') is not None and type(fact['value']) not in (int, float)
-            and parse_length(fact['value'], fact.get('unit')) is None)
+    return (
+        fact
+        and fact.get('value') is not None
+        and type(fact['value']) not in (int, float)
+        and parse_length(fact['value'], fact.get('unit')) is None
+    )
 
 
 def _append_conflict(record, field, left, right, left_page, right_page):
@@ -121,10 +132,20 @@ def _append_conflict(record, field, left, right, left_page, right_page):
 def _merge(rows):
     rows = sorted(rows, key=lambda pair: _rank(pair[0]))
     first, _ = rows[0]
-    record = dict(profile_id=first['profile_id'], profile_role=first['profile_role'],
-                  role_clarification=first.get('role_clarification'), article_type=first['article_type'],
-                  label=first['label'], other={}, systems=[], occurrences=[], sources=[], conflicts=[],
-                  missing_information=[], evidence_status=first['evidence_status'])
+    record = dict(
+        profile_id=first['profile_id'],
+        profile_role=first['profile_role'],
+        role_clarification=first.get('role_clarification'),
+        article_type=first['article_type'],
+        label=first['label'],
+        other={},
+        systems=[],
+        occurrences=[],
+        sources=[],
+        conflicts=[],
+        missing_information=[],
+        evidence_status=first['evidence_status'],
+    )
     roles = {r['profile_role']: out['page'] for r, out in reversed(rows) if r['profile_role'] != 'other'}
     types = {r['article_type']: out['page'] for r, out in reversed(rows) if r['article_type']}
     for field, claims in [('profile_role', roles), ('article_type', types)]:
@@ -136,22 +157,33 @@ def _merge(rows):
         record['profile_role'], record['role_clarification'] = sorted(roles)[0], None
     if record['article_type'] is None and types:
         record['article_type'] = sorted(types)[0]
-    observed = [(field, {'value': row[field]}, output['page'])
-                for row, output in rows for field, claims in [('profile_role', roles), ('article_type', types)]
-                if row[field] in claims]
+    observed = [
+        (field, {'value': row[field]}, output['page'])
+        for row, output in rows
+        for field, claims in [('profile_role', roles), ('article_type', types)]
+        if row[field] in claims
+    ]
     for field in FIELDS:
         chosen = None
         chosen_page = None
         for row, output in rows:
             value = row.get(field)
-            if (not value or is_ditto(value.get('value')) or (field == 'depth' and nonnumeric_depth(value))
-                    or (field == 'spacing' and is_repeat_span(value.get('value')))):
+            if (
+                not value
+                or is_ditto(value.get('value'))
+                or (field == 'depth' and nonnumeric_depth(value))
+                or (field == 'spacing' and is_repeat_span(value.get('value')))
+            ):
                 continue
             if field == 'quantity' and isinstance(value.get('value'), str):
                 count = parse_count(value['value'])
                 if count is not None:
-                    value = dict(value, value=float(count[0]), bound=count[1] or value.get('bound'),
-                                 per=count[2] or value.get('per'))
+                    value = dict(
+                        value,
+                        value=float(count[0]),
+                        bound=count[1] or value.get('bound'),
+                        per=count[2] or value.get('per'),
+                    )
             if field in LENGTH_FIELDS and isinstance(value.get('value'), str):
                 parsed = parse_length(value['value'], value.get('unit'))
                 if parsed is not None:
@@ -163,12 +195,16 @@ def _merge(rows):
             elif not _same(chosen, value, field):
                 _append_conflict(record, field, chosen, value, chosen_page, output['page'])
             else:
-                chosen.setdefault('evidence', []).extend(e for e in value.get('evidence', []) if e not in chosen['evidence'])
+                chosen.setdefault('evidence', []).extend(
+                    e for e in value.get('evidence', []) if e not in chosen['evidence']
+                )
         record[field] = chosen
         if chosen is None:
             record['missing_information'].append(field)
     if record['article_type'] not in (None, 'piece'):
-        record['missing_information'] = [m for m in record['missing_information'] if m not in ('edge_spacing', 'spacing')]
+        record['missing_information'] = [
+            m for m in record['missing_information'] if m not in ('edge_spacing', 'spacing')
+        ]
     other_pages = {}
     for row, output in rows:
         record['conflicts'] += row.get('conflicts', [])
@@ -187,14 +223,23 @@ def _merge(rows):
                 _append_conflict(record, name, record['other'][name], value, other_pages[name], output['page'])
             else:
                 kept = record['other'][name]
-                kept.setdefault('evidence', []).extend(e for e in value.get('evidence', []) if e not in kept['evidence'])
+                kept.setdefault('evidence', []).extend(
+                    e for e in value.get('evidence', []) if e not in kept['evidence']
+                )
         record['systems'] = sorted(set(record['systems']) | set(row.get('system') or []))
-        record['occurrences'].append(dict(page=output['page'], detail_id=output['detail_id'],
-                                          occurrence_id=row.get('occurrence_id'), label=row['label'],
-                                          view_type=output.get('view_type')))
+        record['occurrences'].append(
+            dict(
+                page=output['page'],
+                detail_id=output['detail_id'],
+                occurrence_id=row.get('occurrence_id'),
+                label=row['label'],
+                view_type=output.get('view_type'),
+            )
+        )
         record['sources'] += [s for s in row['sources'] if s not in record['sources']]
-        record['missing_information'] += [m for m in row['missing_information']
-                                          if m not in FIELDS and m not in record['missing_information']]
+        record['missing_information'] += [
+            m for m in row['missing_information'] if m not in FIELDS and m not in record['missing_information']
+        ]
     if any(r['evidence_status'] == 'explicit' for r, _ in rows):
         record['evidence_status'] = 'explicit'
     record['conflicts'] = consolidate_conflicts(record['conflicts'], observed)
@@ -207,9 +252,7 @@ def _printed_depth(article, rows):
     sizes = {}
     for row, _ in rows:
         for name, fact in row.get('other', {}).items():
-            if _field_name(name) != 'printed_size' or length_units().get(
-                (fact.get('unit') or 'mm').lower()
-            ) != 1:
+            if _field_name(name) != 'printed_size' or length_units().get((fact.get('unit') or 'mm').lower()) != 1:
                 continue
             evidence = [item for item in fact.get('evidence', []) if item['kind'] == 'table']
             if not evidence:
@@ -265,16 +308,16 @@ def _compact_ids(outputs):
     """'VE 116' is the article 'VE116' when the joined form is printed elsewhere in the document."""
     ids = {row['profile_id'] for output in outputs for row in output['article_database'] if row['profile_id']}
     joined = {re.sub(r'\s+', '', i): i for i in ids if not re.search(r'\s', i)}
-    return {i: joined[re.sub(r'\s+', '', i)] for i in ids
-            if re.search(r'\s', i) and re.sub(r'\s+', '', i) in joined}
+    return {i: joined[re.sub(r'\s+', '', i)] for i in ids if re.search(r'\s', i) and re.sub(r'\s+', '', i) in joined}
 
 
 def _quantity_text(article):
     """A count printed as text ('2 per transom') is the quantity; a rule ('As per grids') is a rule."""
     core = article.get('quantity')
     if core and isinstance(core.get('value'), str) and parse_count(core['value']) is None:
-        article['other'].setdefault('quantity_rule', {k: v for k, v in core.items()
-                                                      if k not in ('per', 'per_article', 'per_occurrence_id')})
+        article['other'].setdefault(
+            'quantity_rule', {k: v for k, v in core.items() if k not in ('per', 'per_article', 'per_occurrence_id')}
+        )
         article['quantity'] = None
         if 'quantity' not in article['missing_information']:
             article['missing_information'].append('quantity')
@@ -284,8 +327,14 @@ def _quantity_text(article):
     count = parse_count(extra.get('value'))
     if count is not None:
         if article.get('quantity') is None:
-            article['quantity'] = dict(extra, value=float(count[0]), bound=count[1] or extra.get('bound'),
-                                       per=count[2], per_article=None, per_occurrence_id=None)
+            article['quantity'] = dict(
+                extra,
+                value=float(count[0]),
+                bound=count[1] or extra.get('bound'),
+                per=count[2],
+                per_article=None,
+                per_occurrence_id=None,
+            )
             article['missing_information'] = [m for m in article['missing_information'] if m != 'quantity']
         del article['other']['quantity']
     elif is_quantity_rule(extra.get('value')) or isinstance(extra.get('value'), str):
@@ -302,7 +351,9 @@ def _length_rule(article):
         if not fact or not isinstance(fact.get('value'), str) or parse_length(fact['value'], fact.get('unit')):
             continue
         first, _, rest = fact['value'].partition('\n')
-        candidates.append((name, dict(fact, value=first.strip(), condition=fact.get('condition') or rest.strip() or None)))
+        candidates.append(
+            (name, dict(fact, value=first.strip(), condition=fact.get('condition') or rest.strip() or None))
+        )
     if not candidates:
         return
     rule = deepcopy(candidates[0][1])
@@ -312,8 +363,9 @@ def _length_rule(article):
             del other[name]
     other['length_rule'] = rule
     moved = tuple(f'{name}: ' for name, _ in candidates)
-    article['conflicts'] = [('length_rule: ' + c.split(': ', 1)[1]) if c.startswith(moved) else c
-                            for c in article['conflicts']]
+    article['conflicts'] = [
+        ('length_rule: ' + c.split(': ', 1)[1]) if c.startswith(moved) else c for c in article['conflicts']
+    ]
 
 
 def _numbered_role(article, rows):
@@ -330,18 +382,24 @@ def _numbered_role(article, rows):
         role = row['profile_role']
         if role not in banned and role != 'other':
             seen.setdefault(role, []).append(output['page'])
-    evidence = [dict(page=output['page'], kind='detail', bbox=None, text=output.get('title'))
-                for row, output in rows if row['profile_role'] == read_as]
+    evidence = [
+        dict(page=output['page'], kind='detail', bbox=None, text=output.get('title'))
+        for row, output in rows
+        if row['profile_role'] == read_as
+    ]
     if seen:
         # Most details agree first; ties keep the explicit/first-read order.
         role = max(seen, key=lambda r: len(seen[r]))
         article['profile_role'], article['role_clarification'] = role, None
     else:
         article['profile_role'] = 'other'
-        article['role_clarification'] = (f"numbered article read as '{read_as}'; a printed article is a part "
-                                          f"used with the {read_as}, not the {read_as} itself - class to be confirmed")
-    article['other']['model_role'] = dict(value=read_as, condition='numbered article cannot be the infill itself',
-                                          evidence=evidence)
+        article['role_clarification'] = (
+            f"numbered article read as '{read_as}'; a printed article is a part "
+            f"used with the {read_as}, not the {read_as} itself - class to be confirmed"
+        )
+    article['other']['model_role'] = dict(
+        value=read_as, condition='numbered article cannot be the infill itself', evidence=evidence
+    )
     article['conflicts'] = [c for c in article['conflicts'] if not c.startswith('profile_role:')]
     if 'profile_role' not in article['missing_information'] and article['profile_role'] == 'other':
         article['missing_information'].append('profile_role')
@@ -352,16 +410,26 @@ def numbered_role_questions(article_db):
     questions = []
     for article in article_db.get('articles', []):
         read = (article.get('other') or {}).get('model_role')
-        if not article.get('profile_id') or not read or read.get('condition') != 'numbered article cannot be the infill itself':
+        if (
+            not article.get('profile_id')
+            or not read
+            or read.get('condition') != 'numbered article cannot be the infill itself'
+        ):
             continue
         pages = sorted({e['page'] for e in read.get('evidence', []) if e.get('page') is not None})
         kept = article['profile_role']
-        message = (f"{article['profile_id']} ({article.get('label')}): read as '{read['value']}', but a numbered "
-                   f"article is a part, not the {read['value']} itself. "
-                   + (f"Using '{kept}' from its other details; confirm." if kept != 'other'
-                      else 'Which class is it?'))
-        questions.append(dict(category='numbered_article_role', message=message,
-                              provenance=dict(pdf_page=pages[0] if pages else None, pages=pages)))
+        message = (
+            f"{article['profile_id']} ({article.get('label')}): read as '{read['value']}', but a numbered "
+            f"article is a part, not the {read['value']} itself. "
+            + (f"Using '{kept}' from its other details; confirm." if kept != 'other' else 'Which class is it?')
+        )
+        questions.append(
+            dict(
+                category='numbered_article_role',
+                message=message,
+                provenance=dict(pdf_page=pages[0] if pages else None, pages=pages),
+            )
+        )
     return questions
 
 
@@ -411,8 +479,11 @@ def build(catalogue, outputs):
                 fastener['article_id'] = aliases[fastener['article_id']]
             assemblies.append(dict(item, catalogue=catalogue, detail_title=output.get('title')))
     # A participant without a printed ID is named by its label; keep it resolvable in the Article DB.
-    missing = {p['article'] for a in assemblies for p in a['participants']} - labels - {a['profile_id'] for a in articles}
+    missing = (
+        {p['article'] for a in assemblies for p in a['participants']} - labels - {a['profile_id'] for a in articles}
+    )
     if missing:
         raise ValueError(f'Assembly participants missing from the Article DB: {sorted(missing)}')
-    return validate_deliverables(dict(catalogue=catalogue, articles=articles),
-                                 dict(catalogue=catalogue, assemblies=assemblies))
+    return validate_deliverables(
+        dict(catalogue=catalogue, articles=articles), dict(catalogue=catalogue, assemblies=assemblies)
+    )

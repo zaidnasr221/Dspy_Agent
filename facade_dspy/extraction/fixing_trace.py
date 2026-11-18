@@ -1,4 +1,5 @@
 """Trace missing screw paths from tight PDF crops and existing part occurrences."""
+
 import argparse
 import shutil
 from pathlib import Path
@@ -45,16 +46,23 @@ def trace_empty_paths(value, pdf_path, output, backend, heartbeat):
     traces = []
     for index, relation in enumerate(value['relations']):
         fastener = nodes.get(relation.get('fastener_id'))
-        if (rules.canonical_predicate(relation['predicate']) != 'fixed_to'
-                or relation.get('passes_through') or not fastener or not relation.get('engages_in')
-                or relation.get('fixing_evidence') != 'engagement'):
+        if (
+            rules.canonical_predicate(relation['predicate']) != 'fixed_to'
+            or relation.get('passes_through')
+            or not fastener
+            or not relation.get('engages_in')
+            or relation.get('fixing_evidence') != 'engagement'
+        ):
             continue
         x0, y0, x1, y1 = relation['bbox']
-        if not (0 < x1 - x0 <= .35 and 0 < y1 - y0 <= .25):
+        if not (0 < x1 - x0 <= 0.35 and 0 < y1 - y0 <= 0.25):
             continue
-        box = [max(0, x0 - .022), max(0, y0 - .04), min(1, x1 + .022), min(1, y1 + .04)]
-        local = {key: dict(label=node['label'], kind=node['kind'], bbox=node['bbox']) for key, node in nodes.items()
-                 if node['detail_id'] == fastener['detail_id'] and overlaps(node['bbox'], box)}
+        box = [max(0, x0 - 0.022), max(0, y0 - 0.04), min(1, x1 + 0.022), min(1, y1 + 0.04)]
+        local = {
+            key: dict(label=node['label'], kind=node['kind'], bbox=node['bbox'])
+            for key, node in nodes.items()
+            if node['detail_id'] == fastener['detail_id'] and overlaps(node['bbox'], box)
+        }
         if not {relation['source'], relation['engages_in'], fastener['id']} <= local.keys():
             continue
         folder = output / rules.claim_id(index)
@@ -62,30 +70,50 @@ def trace_empty_paths(value, pdf_path, output, backend, heartbeat):
         with pymupdf.open(pdf_path) as pdf:
             page = pdf[value['pdf_page'] - 1]
             w, h = page.rect.width, page.rect.height
-            clip = pymupdf.Rect(box[0]*w, box[1]*h, box[2]*w, box[3]*h)
+            clip = pymupdf.Rect(box[0] * w, box[1] * h, box[2] * w, box[3] * h)
             scale = min(12, 1650 / max(clip.width, clip.height))
             page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), clip=clip, alpha=False).save(folder / 'crop.png')
             context_scale = 2200 / max(w, h)
-            page.get_pixmap(matrix=pymupdf.Matrix(context_scale, context_scale), alpha=False).save(folder / 'page_context.png')
-        dump(folder / 'nodes.json', dict(fastener=fastener['id'],
-                                        proposed_bearing=relation['source'], proposed_host=relation['engages_in'],
-                                        candidates=local, crop_full_page_box=box))
+            page.get_pixmap(matrix=pymupdf.Matrix(context_scale, context_scale), alpha=False).save(
+                folder / 'page_context.png'
+            )
+        dump(
+            folder / 'nodes.json',
+            dict(
+                fastener=fastener['id'],
+                proposed_bearing=relation['source'],
+                proposed_host=relation['engages_in'],
+                candidates=local,
+                crop_full_page_box=box,
+            ),
+        )
         receipt = backend.execute('review', PROMPT, Trace.model_json_schema(), folder, heartbeat)
         trace = Trace.model_validate(receipt['output'])
         path = trace.crossed_parts
         a, b, c, d = trace.locator
         accepted = (
-            not trace.uncertain and trace.bearing_part == relation['source']
-            and trace.engagement_part == relation['engages_in'] and bool(path)
+            not trace.uncertain
+            and trace.bearing_part == relation['source']
+            and trace.engagement_part == relation['engages_in']
+            and bool(path)
             and set(path) <= local.keys() - {fastener['id'], trace.engagement_part}
-            and len(path) == len(set(path)) and bool(trace.evidence.strip())
-            and 0 <= a < c <= 1 and 0 <= b < d <= 1
+            and len(path) == len(set(path))
+            and bool(trace.evidence.strip())
+            and 0 <= a < c <= 1
+            and 0 <= b < d <= 1
         )
-        result = dict(claim_id=rules.claim_id(index), accepted=accepted, trace=trace.model_dump(),
-                      crop_full_page_box=box, receipt=receipt['raw_response'],
-                      artifacts=[(folder / name).relative_to(pdf_path.parent).as_posix()
-                                 for name in ('crop.png', 'page_context.png', 'nodes.json')],
-                      reported_cost_usd=0 if receipt.get('cache_hit') else receipt.get('reported_cost_usd') or 0)
+        result = dict(
+            claim_id=rules.claim_id(index),
+            accepted=accepted,
+            trace=trace.model_dump(),
+            crop_full_page_box=box,
+            receipt=receipt['raw_response'],
+            artifacts=[
+                (folder / name).relative_to(pdf_path.parent).as_posix()
+                for name in ('crop.png', 'page_context.png', 'nodes.json')
+            ],
+            reported_cost_usd=0 if receipt.get('cache_hit') else receipt.get('reported_cost_usd') or 0,
+        )
         if accepted:
             relation['passes_through'] = path
         traces.append(result)
@@ -108,13 +136,16 @@ def main():
     args = parser.parse_args()
     load_dotenv()
     source = published_directory(args.run)
-    units = [unit for unit in read(source / 'units.json')
-             if unit['pdf_page'] in args.pages and result_path(source, unit).is_file()]
+    units = [
+        unit
+        for unit in read(source / 'units.json')
+        if unit['pdf_page'] in args.pages and result_path(source, unit).is_file()
+    ]
     if {unit['pdf_page'] for unit in units} != set(args.pages):
         parser.error('A requested page has no saved proposal')
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    budget = Budget(out, args.budget_usd, .05)
+    budget = Budget(out, args.budget_usd, 0.05)
     backend = side_tool_backend(args, args.run, out, budget)
     for name in ('source.json', 'source.pdf', 'reference_index.json'):
         shutil.copy2(source / name, out / name)

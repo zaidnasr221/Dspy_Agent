@@ -1,4 +1,5 @@
 """Canonical comparison keys for printed length facts."""
+
 import re
 from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.knowledge.numbers import NUMBER, alternatives, length_units, parse_length
@@ -10,7 +11,8 @@ _SPAN = knowledge('spacing_notation')['repeat_span_patterns']
 _SEPARATOR = '|'.join(map(re.escape, _SPAN['separators']))
 _REPEAT_SPAN = re.compile(
     rf"(?:{_SPAN['multiplier']}\s*(?:{_SEPARATOR})\s*{_SPAN['symbol']}"
-    + (rf"|[0-9]+{_SPAN['symbol']}" if _SPAN['numeric_multiplier_without_separator'] else '') + ')',
+    + (rf"|[0-9]+{_SPAN['symbol']}" if _SPAN['numeric_multiplier_without_separator'] else '')
+    + ')',
     re.I,
 )
 
