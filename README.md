@@ -199,6 +199,15 @@ fails if they drift.
   empty and become questions; nothing is guessed.
 - `spacing` and `edge_spacing` exist only for pieces. For bars and parameters (gaskets),
   any printed spacing is kept in `other`.
+- `edge_spacing` is end-to-centre (E/C) in mm, computed in one place
+  (`catalogue/edge_spacing.py:edge_to_centre`) for `article_db.json`, `article_table.json`, the
+  assembly view and `dspy_steps`. Measured to a dimension line, the printed offset is added with its
+  sign (positive inward); value and offset are each converted to mm. No rail end shown: the value applies
+  to both x0 and x1. A negative result is an error in the reading: no number, it stays a question.
+- A length printed without a unit takes the catalogue's base unit from a note on its first pages
+  ("all dimensions in mm", `knowledge/catalogue_unit.json`), else mm; recorded in
+  `data/internal/catalogue_unit.json`. This is applied when the outputs are built, so it never changes a
+  reading contract.
 - System (CC / SG / semi-SG) is decided per detail from the parts present; semi-SG is
   split by axis (mullion vertical, transom horizontal).
 - Catalogues are read in English. A stray non-English printed word does not reject a page, but

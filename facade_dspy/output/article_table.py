@@ -9,6 +9,7 @@ from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.conflicts import claim_conflict, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import is_repeat_span
 from facade_dspy.knowledge.rules import classes, knowledge
+from facade_dspy.catalogue.edge_spacing import edge_ends, edge_to_centre
 from facade_dspy.knowledge.numbers import count_token, cued_lengths, length_units, parse_length, printed_count
 
 
@@ -107,7 +108,6 @@ def _pick(row, name, candidates):
 def _edges(row, facts):
     slots = defaultdict(list)
     expressions = defaultdict(list)
-    unknown_end = []
     approximate_ends = set()
     for fact in facts:
         if fact.get('_offset_conflicts'):
@@ -116,16 +116,9 @@ def _edges(row, facts):
                     row['conflicts'].append(conflict)
             continue
         reference = fact.get('edge_reference') or {}
-        end = reference.get('rail_end')
         value = fact['value']
-        quote = fact.get('source_text') or fact.get('evidence_text') or fact.get('evidence') or ''
-        if not isinstance(quote, str):
-            quote = ''
-        if not end and not BOTH_ENDS.search(quote):
-            if str(value) not in unknown_end:
-                unknown_end.append(str(value))
-            continue
-        ends = [end] if end else ['x0', 'x1']
+        # No rail end shown: the value applies to both ends (#179).
+        ends = edge_ends(reference)
         bound = _bound(fact)
         limits = (
             [('min', value[0]), ('max', value[1])]
@@ -135,21 +128,23 @@ def _edges(row, facts):
         if bound == 'approx':
             approximate_ends.update(ends)
         offset = reference.get('offset') if reference.get('measured_from') == 'dimension_line' else None
+        offset_text = (
+            f' {"-" if offset < 0 else "+"} {abs(offset):g}'
+            if type(offset) in (int, float)
+            else ' + offset not printed'
+            if reference.get('measured_from') == 'dimension_line'
+            else ''
+        )
         for end in ends:
             prefix = 'edge_spacing_' + end
             for limit, printed in limits:
-                number = _mm(printed, fact.get('unit'))
                 name = prefix + '_' + limit
-                if number is None:
-                    expressions[name].append(
-                        (
-                            str(printed)
-                            + (f' {"-" if offset < 0 else "+"} {abs(offset):g}' if offset is not None else ''),
-                            fact,
-                        )
-                    )
+                # The one edge_spacing calculation (#179); what it cannot resolve stays a printed rule.
+                result = edge_to_centre(printed, fact.get('unit'), reference)
+                if result is None:
+                    expressions[name].append((str(printed) + offset_text, fact))
                     continue
-                slots[name].append((number + (_mm(offset, reference.get('offset_unit')) or 0), fact))
+                slots[name].append((result['value'], fact))
     rules = {}
     for end in ('x0', 'x1'):
         names = [f'edge_spacing_{end}_{bound}' for bound in ('min', 'max')]
@@ -161,9 +156,7 @@ def _edges(row, facts):
             end_rules.append(value if isinstance(value, str) else None)
         row['edge_spacing'][end] = limits if any(value is not None for value in limits) else None
         rules[end] = end_rules if any(rule is not None for rule in end_rules) else None
-    if unknown_end:
-        row['edge_spacing_rule'] = {'unknown_end': unknown_end, **{k: v for k, v in rules.items() if v}}
-    elif any(rule is not None for rule in rules.values()):
+    if any(rule is not None for rule in rules.values()):
         row['edge_spacing_rule'] = rules
     if approximate_ends:
         row['edge_spacing_bound'] = {end: 'approx' for end in ('x0', 'x1') if end in approximate_ends}

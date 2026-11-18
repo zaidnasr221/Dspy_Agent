@@ -712,6 +712,36 @@ def _review_findings(run, questions):
             )
 
 
+def _apply_catalogue_unit(run, measurements):
+    """A length printed without a unit takes the catalogue's base unit, read from the first pages' native
+    text ("all dimensions in mm"), else mm (#179). Recorded in data/internal/catalogue_unit.json."""
+    from facade_dspy.catalogue.lengths import LENGTH_FIELDS
+    from facade_dspy.catalogue.edge_spacing import catalogue_unit
+    from facade_dspy.knowledge.numbers import parse_length
+    from facade_dspy.knowledge.rules import knowledge
+
+    pages = knowledge('catalogue_unit')['pages']
+    texts = {}
+    for number in range(1, pages + 1):
+        path = run / 'index' / f'p{number:04}.json'
+        if path.exists():
+            texts[number] = read(path).get('native_text') or ''
+    unit, page = catalogue_unit(texts)
+    filled = 0
+    for measurement in measurements:
+        value = measurement.get('value')
+        # Only printed numbers take the unit; a symbol such as 'd' stays as printed.
+        numeric = all(parse_length(v, unit) is not None for v in (value if isinstance(value, list) else [value]))
+        if (
+            numeric
+            and article_index._field_name(measurement['property']) in LENGTH_FIELDS
+            and not (measurement.get('unit') or '').strip()
+        ):
+            measurement['unit'] = unit
+            filled += 1
+    dump(run / 'data/internal/catalogue_unit.json', dict(unit=unit, pdf_page=page, filled_measurements=filled))
+
+
 def _catalogue_outputs(run, scope, found):
     """Catalogue-wide article index, cross-page links, explicit references and per-detail outputs; their
     issues become questions."""
@@ -726,6 +756,7 @@ def _catalogue_outputs(run, scope, found):
     )
     questions, transcription = found.questions, found.transcription
     apply_reviewed_dimensions(source['source_sha256'], measurements, entities)
+    _apply_catalogue_unit(run, measurements)
     article_database, assembly_database = build_databases(
         components, entities, details, measurements, relations, instructions
     )

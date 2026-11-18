@@ -1,0 +1,71 @@
+"""The one edge_spacing calculation (#179) and the catalogue's base length unit.
+
+Applied after reading, when the outputs are built, so it is kept out of knowledge/ (whose files are part of
+every stage's reading contract): changing it re-exports a run without reading it again."""
+
+import re
+
+from facade_dspy.knowledge.numbers import _length_pattern, alternatives, length_units, parse_length
+from facade_dspy.knowledge.rules import knowledge
+
+
+def edge_to_centre(value, unit, reference):
+    """The one edge_spacing calculation (#179): end-to-centre (E/C) distance in mm for one printed value.
+
+    edge_spacing is measured from a rail end (x0 or x1) to the centre of the nearest piece. When the
+    catalogue measures it to a dimension line, the printed offset of that line is added with its sign
+    (positive inward, negative outward). Value and offset are each converted to mm from their own unit;
+    an offset without a unit of its own takes the value's unit; a value without any unit is unresolved. Returns dict(value=mm, offset_applied)
+    or None when it cannot be resolved: unknown unit, negative printed value, dimension line without its
+    offset, or a negative result (an error in the reading, not a valid distance)."""
+    reference = reference or {}
+    if not (unit and unit.strip()) and not _embedded_unit(value):
+        return None  # no printed unit: cannot be converted to mm
+    parsed = parse_length(value, unit)
+    if parsed is None or parsed[0] < 0:
+        return None
+    offset = 0.0
+    if reference.get('measured_from') == 'dimension_line':
+        raw = reference.get('offset')
+        if type(raw) not in (int, float):
+            return None
+        magnitude = parse_length(abs(raw), reference.get('offset_unit') or unit)
+        if magnitude is None:
+            return None
+        offset = magnitude[0] if raw >= 0 else -magnitude[0]
+    total = round(parsed[0] + offset, 6)
+    if total < 0:
+        return None
+    return dict(value=total, offset_applied='none' if not offset else 'added' if offset > 0 else 'subtracted')
+
+
+def _embedded_unit(value):
+    match = _length_pattern()[0].fullmatch(str(value))
+    return bool(match and match['unit'])
+
+
+def edge_ends(reference):
+    """The rail ends an edge_spacing value applies to: the printed one, or both when none is shown (#179)."""
+    end = (reference or {}).get('rail_end')
+    return [end] if end else ['x0', 'x1']
+
+
+def catalogue_unit(page_texts):
+    """The catalogue's base length unit, read from a printed note such as "all dimensions in mm" on its first
+    pages (knowledge/catalogue_unit.json); the configured default (mm) when none is printed.
+    page_texts: {pdf_page: native text}. Returns (unit, pdf_page or None)."""
+    config = knowledge('catalogue_unit')
+    names = alternatives(unit for unit in length_units() if unit.isalpha())
+    patterns = [
+        re.compile(
+            r'(?<!\w)' + r'\s*'.join(map(re.escape, marker.split('{unit}')[0].split())) + rf'\s*({names})(?!\w)',
+            re.I,
+        )
+        for marker in config['markers']
+    ]
+    for page in sorted(p for p in page_texts if p <= config['pages']):
+        for pattern in patterns:
+            match = pattern.search(page_texts[page] or '')
+            if match:
+                return match[1].lower(), page
+    return config['default'], None

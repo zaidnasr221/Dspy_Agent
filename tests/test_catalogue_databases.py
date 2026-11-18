@@ -13,11 +13,11 @@ from helpers.pipeline import FakeBackend, pdf_file
     [
         (20, 3, 'mm', 23),
         ([20, 30], -3, 'mm', [17, 27]),
-        (20, 3, 'cm', None),
+        (20, 3, 'cm', 50),
         (20, -21, 'mm', None),
     ],
 )
-def test_edge_spacing_applies_signed_offset_only_with_compatible_units(value, offset, offset_unit, expected):
+def test_edge_spacing_applies_signed_offset_converted_to_mm(value, offset, offset_unit, expected):
     record = dict(
         value=value,
         unit='mm',

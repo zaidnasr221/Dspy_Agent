@@ -1,7 +1,6 @@
 """JSON views of committed article observations and assembly relationships."""
 
 from collections import defaultdict
-import math
 
 from facade_dspy.knowledge import rules
 
@@ -52,31 +51,28 @@ def _kind(value):
 
 
 def _edge_distance(measurement):
-    from facade_dspy.knowledge.numbers import length_units
+    """edge_spacing as end-to-centre mm through knowledge.numbers.edge_to_centre, the one calculation (#179).
+    An interval keeps its two limits; a missing rail end applies to both ends."""
+    from facade_dspy.catalogue.edge_spacing import edge_to_centre
 
     value = measurement['value']
     reference = measurement.get('edge_reference') or {}
     values = value if isinstance(value, list) else [value]
-    numeric = len(values) in (1, 2) and all(type(v) in (int, float) and v >= 0 for v in values)
-    distance = None
-    units = length_units()
-    factor = units.get(rules.norm(measurement.get('unit') or ''))
-    offset_factor = units.get(rules.norm(reference.get('offset_unit') or ''))
-    if numeric and values == sorted(values) and reference.get('rail_end') and factor:
-        if reference.get('measured_from') == 'rail_end':
-            distance = value
-        elif (
-            reference.get('measured_from') == 'dimension_line'
-            and type(reference.get('offset')) in (int, float)
-            and factor == offset_factor
-        ):
-            corrected = [v + reference['offset'] for v in values]
-            if all(math.isfinite(v) and v >= 0 for v in corrected):
-                distance = corrected if isinstance(value, list) else corrected[0]
+    results = None
+    if len(values) in (1, 2) and all(type(v) in (int, float) for v in values) and values == sorted(values):
+        results = [edge_to_centre(v, measurement.get('unit'), reference) for v in values]
+        if any(r is None for r in results):
+            results = None
+    distance = None if results is None else [r['value'] for r in results]
+    if distance is not None and not isinstance(value, list):
+        distance = distance[0]
     return dict(
         measurement,
         value=distance,
+        unit='mm' if distance is not None else measurement.get('unit'),
         source_value=value,
+        source_unit=measurement.get('unit'),
+        offset_applied=results[0]['offset_applied'] if results else None,
         calculation_status='end_to_centre' if distance is not None else 'unresolved_reference',
     )
 

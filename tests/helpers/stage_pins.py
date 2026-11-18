@@ -2,8 +2,8 @@
 
 A checkpoint is reused while its stage contract (prompt, schema, backend/model, knowledge, version) is
 unchanged. Code that changes what a stage stores without changing its prompt or schema must bump the
-stage's version by hand (core/reading_contract.STAGE_VERSIONS; dspy_steps.STEP_VERSION for its saved
-steps). tests/test_stage_versions.py compares this code with tests/stage_code_pins.json and fails when it
+stage's version by hand (core/reading_contract.STAGE_VERSIONS; dspy_steps.STEP_VERSIONS, one per
+saved step). tests/test_stage_versions.py compares this code with tests/stage_code_pins.json and fails when it
 changed while the version did not.
 
 The hash is taken over the syntax tree without docstrings, so comments, docstrings and formatting never
@@ -46,31 +46,31 @@ STAGE_CODE = {
     ],
     'selected_source_verification': [AGENT + '_review_visual', AGENT + '_critical_review_errors'],
     'relationship_verification': [AGENT + '_verify_relations', AGENT + 'candidate_relations', 'knowledge/rules.py'],
-    'dspy_steps': [
-        DSPY + name
-        for name in (
-            'run_step',
-            'BackendAdapter',
-            '_located',
-            '_printed',
-            'drawing_reward',
-            'fwr_reward',
-            'spacing_reward',
-            'relation_reward',
-            '_evidence',
-            '_mark',
-            'complete',
-        )
-    ],
 }
+# Each dspy step has its own version (dspy_steps.STEP_VERSIONS): code shared by every step, plus its reward.
+DSPY_SHARED = [DSPY + name for name in ('run_step', 'BackendAdapter', '_located', '_evidence', '_mark', 'complete')]
+DSPY_STEPS = {
+    'ClassifyDrawing': [DSPY + 'drawing_reward'],
+    'ClassifyFWR': [DSPY + 'fwr_reward'],
+    # spacing_reward accepts a reading only when the one edge_spacing calculation resolves it (#179).
+    'ExtractPieceSpacing': [
+        DSPY + 'spacing_reward',
+        DSPY + '_printed',
+        DSPY + '_edge_reference',
+        'catalogue/edge_spacing.py:edge_to_centre',
+        'catalogue/edge_spacing.py:_embedded_unit',
+    ],
+    'ClassifyRelation': [DSPY + 'relation_reward'],
+}
+STAGE_CODE.update({f'dspy_steps.{step}': DSPY_SHARED + own for step, own in DSPY_STEPS.items()})
 
 
 def versions():
     sys.path.insert(0, str(ROOT))
     from facade_dspy.core.reading_contract import STAGE_VERSIONS
-    from facade_dspy.extraction.dspy_steps import STEP_VERSION
+    from facade_dspy.extraction.dspy_steps import STEP_VERSIONS
 
-    return dict(STAGE_VERSIONS, dspy_steps=STEP_VERSION)
+    return dict(STAGE_VERSIONS, **{f'dspy_steps.{step}': version for step, version in STEP_VERSIONS.items()})
 
 
 def _without_docstrings(node):
@@ -145,6 +145,7 @@ def update(output_unchanged=()):
             refused.append(stage)
             continue
         pinned[stage] = state
+    pinned = {stage: state for stage, state in pinned.items() if stage in now}
     PINS.write_text(json.dumps(pinned, indent=1, sort_keys=True) + '\n', encoding='utf-8')
     return refused
 

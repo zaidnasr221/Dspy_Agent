@@ -104,24 +104,13 @@ def _value(fact, **extra):
 
 
 def _edge(fact):
-    reference = fact.get('edge_reference')
-    printed = fact.get('source_value')
-    offset = (reference or {}).get('offset')
-    applied = None
-    if reference:
-        applied = (
-            'none'
-            if reference.get('measured_from') == 'rail_end'
-            else 'added'
-            if isinstance(offset, (int, float)) and offset > 0
-            else 'subtracted'
-            if isinstance(offset, (int, float)) and offset < 0
-            else None
-        )
-    if fact.get('calculation_status') == 'unresolved_reference':
-        applied = None
+    """offset_applied comes from the one edge_spacing calculation (catalogue_databases._edge_distance, #179)."""
     return _value(
-        fact, edge_reference=reference, rail=fact.get('rail'), printed_value=_clean(printed), offset_applied=applied
+        fact,
+        edge_reference=fact.get('edge_reference'),
+        rail=fact.get('rail'),
+        printed_value=_clean(fact.get('source_value')),
+        offset_applied=fact.get('offset_applied'),
     )
 
 

@@ -1,0 +1,138 @@
+"""#179: one edge_spacing calculation for article_db, article_table, assembly and dspy_steps."""
+
+import pytest
+
+from facade_dspy.catalogue.assembly import _edge
+from facade_dspy.catalogue.catalogue_databases import _edge_distance
+from facade_dspy.catalogue.edge_spacing import catalogue_unit, edge_ends, edge_to_centre
+from facade_dspy.extraction import dspy_steps
+from facade_dspy.output.article_table import _edges
+
+
+def _fact(value, unit, rail_end, offset, offset_unit):
+    return dict(
+        property='edge_spacing',
+        value=value,
+        unit=unit,
+        edge_reference=dict(rail_end=rail_end, measured_from='dimension_line', offset=offset, offset_unit=offset_unit),
+        provenance={'pdf_page': 1},
+    )
+
+
+def _table(fact):
+    row = dict(conflicts=[], edge_spacing=dict(x0=None, x1=None), edge_spacing_rule=None)
+    _edges(row, [fact])
+    return row
+
+
+# The three rows of the issue: printed value, offset, rail end -> E/C in mm (None: an error in the reading).
+ISSUE_TABLE = [
+    ((50, 'mm', None, 12, 'mm'), 62, ['x0', 'x1']),
+    ((50, 'mm', 'x0', 1.2, 'cm'), 62, ['x0']),
+    ((5, 'mm', 'x0', -12, 'mm'), None, ['x0']),
+]
+
+
+@pytest.mark.parametrize('printed, expected, ends', ISSUE_TABLE)
+def test_article_db_and_article_table_give_the_same_number(printed, expected, ends):
+    fact = _fact(*printed)
+    db = _edge_distance(fact)
+    row = _table(fact)
+    assert db['value'] == expected
+    assert db['calculation_status'] == ('end_to_centre' if expected is not None else 'unresolved_reference')
+    for end in ('x0', 'x1'):
+        if end not in ends:
+            assert row['edge_spacing'][end] is None
+        elif expected is None:
+            # A negative result stays the printed rule for review, never a number.
+            assert row['edge_spacing'][end] is None and row['edge_spacing_rule'][end] == ['5 - 12', '5 - 12']
+        else:
+            assert row['edge_spacing'][end] == [expected, expected]
+
+
+def test_offset_sign_is_its_direction_and_both_units_are_converted():
+    reference = dict(measured_from='dimension_line', offset=-1, offset_unit='cm')
+    assert edge_to_centre(150, 'mm', reference) == dict(value=140, offset_applied='subtracted')
+    assert edge_to_centre(15, 'cm', dict(reference, offset=1)) == dict(value=160, offset_applied='added')
+    # An offset without its own unit takes the value's unit.
+    assert edge_to_centre(2, 'in', dict(reference, offset=1, offset_unit=None))['value'] == pytest.approx(76.2)
+    assert edge_to_centre(50, 'mm', dict(measured_from='rail_end', offset=12)) == dict(value=50, offset_applied='none')
+
+
+@pytest.mark.parametrize(
+    'value, unit, reference',
+    [
+        (50, None, {}),  # no unit printed and none filled from the catalogue
+        (50, 'furlong', {}),  # unknown unit
+        (-50, 'mm', {}),  # negative printed value
+        (50, 'mm', dict(measured_from='dimension_line', offset=None)),  # dimension line without its offset
+    ],
+)
+def test_unresolvable_readings_are_none(value, unit, reference):
+    assert edge_to_centre(value, unit, reference) is None
+
+
+def test_missing_rail_end_applies_to_both_ends():
+    assert edge_ends({}) == ['x0', 'x1'] and edge_ends(dict(rail_end='x1')) == ['x1']
+
+
+def test_assembly_reports_the_offset_the_calculation_applied():
+    resolved = _edge(dict(_edge_distance(_fact(50, 'mm', 'x0', 1.2, 'cm')), provenance={'pdf_page': 1}))
+    assert (resolved['value'], resolved['unit'], resolved['printed_value'], resolved['offset_applied']) == (
+        62,
+        'mm',
+        50,
+        'added',
+    )
+    negative = _edge(dict(_edge_distance(_fact(5, 'mm', 'x0', -12, 'mm')), provenance={'pdf_page': 1}))
+    assert negative['value'] is None and negative['offset_applied'] is None
+
+
+def test_catalogue_unit_is_read_from_the_first_pages_else_mm():
+    assert catalogue_unit({1: 'Cover', 2: 'Note: All dimensions are in  MM unless stated'}) == ('mm', 2)
+    assert catalogue_unit({1: 'all dimensions in inch'}) == ('inch', 1)
+    assert catalogue_unit({1: 'Cover', 9: 'all dimensions in cm'}) == ('mm', None)  # beyond the first pages
+    assert catalogue_unit({1: 'dimensions in mmx'}) == ('mm', None)  # not a unit
+    assert catalogue_unit({}) == ('mm', None)
+
+
+def _reading(evidence='E/C 50 mm to axis, axis +1.2 cm', **edge):
+    return dspy_steps.PieceSpacing(
+        edge_spacing=dspy_steps.EdgeReading(measured_from='dimension_line', **edge), evidence=evidence
+    )
+
+
+def _piece(text):
+    return dict(piece=dict(page_text=text, bbox=[0, 0, 1, 1], source_text=[dict(text=text, bbox=[0.1, 0.1, 0.9, 0.9])]))
+
+
+def test_dspy_reader_keeps_the_offset_unit_and_rejects_a_negative_result():
+    pred = type('Pred', (), {})()
+    pred.reading = _reading(printed_value=50, unit='mm', offset=1.2, offset_unit='cm')
+    assert dspy_steps.spacing_reward(_piece('E/C 50 mm to axis, axis +1.2 cm'), pred) == 1.0
+    edge = pred.reading.edge_spacing
+    assert edge_to_centre(edge.printed_value, edge.unit, dspy_steps._edge_reference(edge))['value'] == 62
+    pred.reading = _reading(printed_value=50, unit='mm', offset=1.2, offset_unit='in')  # 'in' is not printed
+    assert dspy_steps.spacing_reward(_piece('E/C 50 mm to axis, axis +1.2 cm'), pred) == 0.0
+    pred.reading = _reading('50 mm -120 mm', printed_value=50, unit='mm', offset=-120, offset_unit='mm')
+    assert dspy_steps.spacing_reward(_piece('50 mm -120 mm'), pred) == 0.0
+    # The same quote with the offset read inward gives 170 mm and is accepted: only the negative result fails.
+    pred.reading = _reading('50 mm -120 mm', printed_value=50, unit='mm', offset=120, offset_unit='mm')
+    assert dspy_steps.spacing_reward(_piece('50 mm -120 mm'), pred) == 1.0
+
+
+def test_export_fills_a_missing_length_unit_from_the_catalogue_note(tmp_path):
+    from facade_dspy.core.storage import dump, read
+    from facade_dspy.output.export import _apply_catalogue_unit
+
+    dump(tmp_path / 'index' / 'p0002.json', dict(native_text='All dimensions in cm'))
+    measurements = [
+        dict(property='edge_spacing', value=5, unit=None),
+        dict(property='spacing', value='d', unit=None),  # a symbol keeps no unit
+        dict(property='depth', value=52, unit='mm'),
+        dict(property='quantity', value=2, unit=None),
+    ]
+    _apply_catalogue_unit(tmp_path, measurements)
+    assert [m['unit'] for m in measurements] == ['cm', None, 'mm', None]
+    assert read(tmp_path / 'data/internal/catalogue_unit.json') == dict(unit='cm', pdf_page=2, filled_measurements=1)
+    assert _edge_distance(dict(measurements[0], edge_reference=dict(measured_from='rail_end')))['value'] == 50

@@ -24,9 +24,10 @@ def test_a_code_change_without_a_version_bump_is_caught(monkeypatch):
 def test_a_bumped_version_asks_to_refresh_the_pins(monkeypatch):
     pinned = stage_pins.current()
     real = stage_pins.versions
-    monkeypatch.setattr(stage_pins, 'versions', lambda: dict(real(), dspy_steps=real()['dspy_steps'] + 1))
+    step = 'dspy_steps.ExtractPieceSpacing'
+    monkeypatch.setattr(stage_pins, 'versions', lambda: dict(real(), **{step: real()[step] + 1}))
     [message] = stage_pins.problems(pinned, stage_pins.current())
-    assert message.startswith('dspy_steps: version is now')
+    assert message.startswith(step + ': version is now')
 
 
 def test_comments_docstrings_and_layout_do_not_count(tmp_path, monkeypatch):
@@ -63,4 +64,23 @@ def test_the_output_shaping_code_named_in_203_is_pinned():
         'document/source.py:prepare_images',
         'extraction/fixing_trace.py:trace_empty_paths',
     } <= pinned
-    assert any(target.startswith('extraction/dspy_steps.py:') for target in stage_pins.STAGE_CODE['dspy_steps'])
+    for step in ('ClassifyDrawing', 'ClassifyFWR', 'ExtractPieceSpacing', 'ClassifyRelation'):
+        assert any(t.startswith('extraction/dspy_steps.py:') for t in stage_pins.STAGE_CODE['dspy_steps.' + step])
+
+
+def test_a_dspy_reward_change_asks_only_its_own_step_for_a_bump(monkeypatch):
+    """Each dspy step has its own version, so changing one reward re-reads only that step's saved answers."""
+    pinned = stage_pins.current()
+    real = stage_pins.code_hash
+    target = 'extraction/dspy_steps.py:relation_reward'
+    monkeypatch.setattr(stage_pins, 'code_hash', lambda t: 'changed' if t == target else real(t))
+    [message] = stage_pins.problems(pinned, stage_pins.current())
+    assert message.startswith('dspy_steps.ClassifyRelation: ' + target)
+
+
+def test_step_contracts_carry_their_own_step_version():
+    from facade_dspy.extraction import dspy_steps
+
+    backend = type('Backend', (), {'model': 'm'})()
+    versions = {sig.__name__: dspy_steps.step_contract(sig, backend)['version'] for sig in dspy_steps.OUTPUTS}
+    assert versions == dspy_steps.STEP_VERSIONS

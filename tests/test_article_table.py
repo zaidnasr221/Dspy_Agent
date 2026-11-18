@@ -71,6 +71,8 @@ def measurement(property, value, rail='top', condition='single glazing', page=23
             condition=condition,
             canonical_subject_id='entity:a',
             provenance={'pdf_page': page},
+            # export fills a missing length unit with the catalogue's base unit before the table is built.
+            unit='mm',
         ),
         **fields,
     )
@@ -186,7 +188,7 @@ def test_exact_edges_and_max_spacing():
     )
 
 
-def test_conflicts_conditions_units_and_unknown_end():
+def test_conflicts_conditions_units_and_edge_without_rail_end():
     rows = project(
         [
             measurement('depth', 60),
@@ -198,9 +200,10 @@ def test_conflicts_conditions_units_and_unknown_end():
     double, single = rows
     assert (double['condition'], double['spacing'], double['quantity']) == ('Double glazing', 15.0, None)
     assert single['depth'] is None
-    assert single['edge_spacing'] == dict(x0=None, x1=None)
-    assert single['conflicts'] == ['depth: 62 (p8) | 60 (p23)']
-    assert single['edge_spacing_rule'] == {'unknown_end': ['50']}
+    # No rail end shown: the value applies to both ends (#179).
+    assert single['edge_spacing'] == dict(x0=[50.0, 50.0], x1=[50.0, 50.0])
+    assert single['conflicts'] == ['depth: 62 mm (p8) | 60 mm (p23)']
+    assert single['edge_spacing_rule'] is None
     assert single['pages'] == [8, 23]
 
 
@@ -439,7 +442,9 @@ def test_unnamed_fixation_count_is_shared_per_rail_with_evidence():
 
 
 def test_distinct_symbolic_spacing_conflict_uses_pages_and_values():
-    (row,) = project([measurement('spacing', 'd'), measurement('spacing', 's', page=24)])['articles']
+    (row,) = project([measurement('spacing', 'd', unit=None), measurement('spacing', 's', page=24, unit=None)])[
+        'articles'
+    ]
     assert row['conflicts'] == ['spacing: d (p23) | s (p24)']
 
 
@@ -483,16 +488,17 @@ def test_printed_count_forms_and_scope(value, per):
     assert (row['quantity'], row['quantity_per']) == (2, per)
 
 
-def test_missing_rail_does_not_drop_shared_count_or_unknown_end_values():
+def test_missing_rail_does_not_drop_shared_count_or_values_without_rail_end():
     from facade_dspy.output.article_table import article_table_value_questions
 
     data = project([measurement('quantity', 2, rail=None, evidence='For each side minimum two fixation points')])
     (fixation,) = [r for r in data['articles'] if r['profile_role'] == 'fixation_point']
     assert (fixation['rail'], fixation['quantity']) == (None, 2)
     assert list(article_table_value_questions(data))[0]['category'] == 'fixation_points_missing_rail'
+    # Two values without a rail end apply to both ends, so they conflict there instead of being dropped (#179).
     data = project([measurement('edge_spacing', n) for n in (40, 50)])
-    assert data['articles'][0]['edge_spacing_rule'] == {'unknown_end': ['40', '50']}
-    assert list(article_table_value_questions(data))[0]['values'] == ['40', '50']
+    assert data['articles'][0]['edge_spacing'] == dict(x0=None, x1=None)
+    assert any(c.startswith('edge_spacing_x0_min') for c in data['articles'][0]['conflicts'])
 
 
 def test_shared_numeric_parser_distinguishes_grouping_decimals_and_units():

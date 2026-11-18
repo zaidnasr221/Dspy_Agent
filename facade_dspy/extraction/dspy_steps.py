@@ -14,7 +14,7 @@ evidence_status 'visual' with the step name in inference_reason; rejected ones c
 
 Each accepted step is saved as it completes; rerunning with the same --out reuses the saved steps and
 only runs the rest (rejected and failed steps are tried again). A saved step is reused only while its
-step contract is unchanged (prompt, schema, backend, model, STEP_VERSION). --max-calls counts paid
+step contract is unchanged (prompt, schema, backend, model, its STEP_VERSIONS entry). --max-calls counts paid
 calls only, so reused steps never use it up. --budget-usd is the cumulative cap for that folder. A budget or credential error
 stops the run at once instead of being retried.
 
@@ -35,6 +35,7 @@ from pydantic import BaseModel, Field
 from facade_dspy.backends.budget import BudgetStopped
 from facade_dspy.catalogue import deliverables
 from facade_dspy.knowledge import rules
+from facade_dspy.catalogue.edge_spacing import edge_to_centre
 from facade_dspy.knowledge.numbers import NUMBER as PRINTED_NUMBER, printed_number
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import dump, read, intermediate
@@ -45,8 +46,10 @@ VIEWS = ('profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_or
 NUMBER = re.compile(r'(?<![\d.,])' + PRINTED_NUMBER)
 # Errors that end the run: BestOfN must not retry or swallow them.
 FATAL = (BudgetStopped, AuthenticationFailure, InsufficientCredits)
-# Bump by hand when a reward or the way an accepted answer is applied changes, so saved steps are read again.
-STEP_VERSION = 1
+# One version per step: bump a step by hand when its reward or the way its accepted answer is applied
+# changes, so only that step's saved answers are read again (a shared version re-read every step).
+# ExtractPieceSpacing 2: one edge_spacing calculation in mm, offset_unit, negative E/C rejected (#179).
+STEP_VERSIONS = {'ClassifyDrawing': 1, 'ClassifyFWR': 1, 'ExtractPieceSpacing': 2, 'ClassifyRelation': 1}
 
 
 # --- typed outputs -------------------------------------------------------------------------------
@@ -70,6 +73,7 @@ class EdgeReading(BaseModel):
     rail_end: Literal['x0', 'x1'] | None = None
     measured_from: Literal['rail_end', 'dimension_line']
     offset: float | None = Field(default=None, description='Printed dimension-line offset; positive inward.')
+    offset_unit: str | None = Field(default=None, description='Unit printed with the offset; null when it has none.')
 
 
 class SpacingReading(BaseModel):
@@ -117,7 +121,7 @@ class ClassifyFWR(dspy.Signature):
 class ExtractPieceSpacing(dspy.Signature):
     """Read how this PIECE is distributed along its rail, only from values printed on the page.
     edge_spacing: from a rail end (x0 or x1) to the centre of the nearest piece; if the printed limit is
-    measured to a dimension line, give that line and its printed offset. spacing: centre-to-centre between
+    measured to a dimension line, give that line and its printed offset with the offset's own unit. spacing: centre-to-centre between
     neighbouring pieces on the same rail, with max./min. as bound. Quote the printed text in evidence.
     Never measure from the image and never use general product knowledge; leave unknown fields null."""
 
@@ -182,6 +186,8 @@ def spacing_reward(args, pred):
     readings = [item for item in (edge, reading.spacing) if item is not None]
     if any(not rules.printed_unit(item.unit, quote) for item in readings):
         return 0.0
+    if edge and edge.offset_unit and not rules.printed_unit(edge.offset_unit, quote):
+        return 0.0
     if edge and edge.printed_value < 0 or reading.spacing and reading.spacing.value < 0:
         return 0.0
     bound = reading.spacing.bound if reading.spacing else None
@@ -189,7 +195,18 @@ def spacing_reward(args, pred):
         return 0.0
     if edge and edge.measured_from == 'dimension_line' and edge.offset is None:
         return 0.0
+    if edge and edge_to_centre(edge.printed_value, edge.unit, _edge_reference(edge)) is None:
+        return 0.0  # unknown unit or a negative end-to-centre distance: an error in the reading (#179)
     return 1.0
+
+
+def _edge_reference(edge):
+    return dict(
+        rail_end=edge.rail_end,
+        measured_from=edge.measured_from,
+        offset=edge.offset,
+        offset_unit=(edge.offset_unit or edge.unit) if edge.offset is not None else None,
+    )
 
 
 def relation_reward(args, pred):
@@ -291,7 +308,7 @@ def _mark(target, step, reason):
 
 def step_contract(signature, backend):
     """What decides a step's answer besides its inputs: the prompt and schema sent, the backend and model,
-    and STEP_VERSION. A saved step is reused only while this is unchanged."""
+    and its STEP_VERSIONS entry. A saved step is reused only while this is unchanged."""
     field, model = OUTPUTS[signature]
     text = json.dumps(
         dict(
@@ -307,7 +324,7 @@ def step_contract(signature, backend):
         prompt_sha256=hashlib.sha256(text.encode()).hexdigest(),
         backend=type(backend).__name__,
         model=getattr(backend, 'model', None),
-        version=STEP_VERSION,
+        version=STEP_VERSIONS[signature.__name__],
     )
 
 
@@ -456,18 +473,15 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
                 if reading:
                     edge = reading.edge_spacing
                     if edge:
-                        offset = edge.offset if edge.measured_from == 'dimension_line' else 0.0
+                        # The one edge_spacing calculation (#179); spacing_reward accepted only resolvable readings.
+                        reference = _edge_reference(edge)
+                        result = edge_to_centre(edge.printed_value, edge.unit, reference)
                         article['edge_spacing'] = dict(
-                            value=edge.printed_value + (offset or 0.0),
-                            unit=edge.unit,
+                            value=result['value'],
+                            unit='mm',
                             printed_value=edge.printed_value,
-                            offset_applied='none' if not offset else 'added' if offset > 0 else 'subtracted',
-                            edge_reference=dict(
-                                rail_end=edge.rail_end,
-                                measured_from=edge.measured_from,
-                                offset=edge.offset,
-                                offset_unit=edge.unit if edge.offset is not None else None,
-                            ),
+                            offset_applied=result['offset_applied'],
+                            edge_reference=reference,
                             evidence=_evidence(page, reading.evidence, located),
                         )
                     if reading.spacing:

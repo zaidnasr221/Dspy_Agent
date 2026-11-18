@@ -1,0 +1,16 @@
+{
+  "pages": 5,
+  "default": "mm",
+  "markers": [
+    "all dimensions in {unit}",
+    "all dimensions are in {unit}",
+    "all dimensions shown in {unit}",
+    "dimensions in {unit}",
+    "dimensions are in {unit}",
+    "all measurements in {unit}",
+    "measurements in {unit}",
+    "all sizes in {unit}",
+    "unit of measurement: {unit}",
+    "units: {unit}"
+  ]
+}
