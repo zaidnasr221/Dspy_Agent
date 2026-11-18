@@ -37,7 +37,7 @@ def test_knowledge_roles_match_the_output_contract_and_prompt():
         (dict(kind='component', label='Pressure plate'), 'pressure_plate'),
         (dict(kind='sealant', label='Structural silicone'), 'structural_silicone'),
         (dict(kind='sealant', label='silicone'), None),  # role, not name, decides
-        (dict(kind='gasket', label='Gasket'), None),
+        (dict(kind='gasket', label='Gasket'), 'gasket'),  # side not shown: the parent class, not a system part
         (dict(kind='fastener', label='Fixture screw'), 'screw'),
         (dict(kind='x', label='anything', profile_role='toggle'), 'toggle'),
     ],

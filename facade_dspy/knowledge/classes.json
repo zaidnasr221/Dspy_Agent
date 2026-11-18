@@ -62,6 +62,16 @@
       "article_type": "bar",
       "description": "Part that separates members or limits thermal transfer."
     },
+    "gasket": {
+      "synonyms": [
+        "gasket",
+        "glazing gasket",
+        "rubber gasket",
+        "epdm gasket"
+      ],
+      "article_type": "parameter",
+      "description": "Gasket whose side is not printed or drawn; gasket_internal or gasket_external when it is."
+    },
     "gasket_internal": {
       "synonyms": [
         "inner gasket",

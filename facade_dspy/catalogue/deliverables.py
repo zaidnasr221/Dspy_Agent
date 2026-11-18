@@ -18,7 +18,7 @@ from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.conflicts import claim_conflict, conflict_text, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables, ReviewView
-from facade_dspy.knowledge.rules import classes, knowledge
+from facade_dspy.knowledge.rules import classes, knowledge, label_words
 from facade_dspy.knowledge.numbers import length_units, parse_length
 from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_count, is_quantity_rule, unnumbered_roles
 
@@ -129,6 +129,27 @@ def _append_conflict(record, field, left, right, left_page, right_page):
         record['conflicts'].append(f'{field}: {text}')
 
 
+def _printed_role(row):
+    """The row's printed label or description names its role (a whole-word synonym of that class)."""
+    spec = classes().get(row['profile_role'])
+    if not spec:
+        return False
+    text = ' ' + ' '.join(label_words(row.get(key)) for key in ('label', 'role_clarification')) + ' '
+    return any(f' {label_words(synonym)} ' in text for synonym in spec['synonyms'])
+
+
+def _supported_role(rows):
+    """The article's role across its occurrences: a role its printed wording names beats one read from a
+    drawing alone, then the role most occurrences agree on; a tie keeps the reading order (explicit first)."""
+    scores = {}
+    for row, _ in rows:
+        role = row['profile_role']
+        if role != 'other':
+            printed, seen = scores.get(role, (0, 0))
+            scores[role] = (printed + _printed_role(row), seen + 1)
+    return max(scores, key=scores.get)
+
+
 def _merge(rows):
     rows = sorted(rows, key=lambda pair: _rank(pair[0]))
     first, _ = rows[0]
@@ -153,8 +174,10 @@ def _merge(rows):
             first_value, page = next(iter(claims.items()))
             for value, other_page in list(claims.items())[1:]:
                 _append_conflict(record, field, {'value': first_value}, {'value': value}, page, other_page)
-    if record['profile_role'] == 'other' and roles:
-        record['profile_role'], record['role_clarification'] = sorted(roles)[0], None
+    if roles:
+        chosen = _supported_role(rows)
+        if chosen != record['profile_role']:
+            record['profile_role'], record['role_clarification'] = chosen, None
     if record['article_type'] is None and types:
         record['article_type'] = sorted(types)[0]
     observed = [

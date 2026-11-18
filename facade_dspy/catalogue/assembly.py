@@ -99,12 +99,18 @@ def _merge_bounds(facts):
     return merged + [fact for fact in facts if id(fact) not in used]
 
 
-def _pick(facts, occurrence_ids, field=None, page=None):
-    """Facts printed for this occurrence first, then the rest; returns (chosen, conflicting values)."""
+def _pick(facts, occurrence_ids, field=None, page=None, table_first=False):
+    """Facts printed for this occurrence first, then the rest; returns (chosen, conflicting values).
+    table_first: an article's own fields (depth, material, finish, color...) come from its article table first;
+    a drawing that prints another value is a conflict, not the answer."""
+    table = [f for f in facts if f.get('source_header')] if table_first else []
     local = [
-        f for f in facts if f.get('canonical_subject_id') in occurrence_ids or f.get('occurrence_id') in occurrence_ids
+        f
+        for f in facts
+        if f not in table
+        and (f.get('canonical_subject_id') in occurrence_ids or f.get('occurrence_id') in occurrence_ids)
     ]
-    ordered = local + [f for f in facts if f not in local]
+    ordered = table + local + [f for f in facts if f not in table and f not in local]
     usable = [
         f
         for f in ordered
@@ -181,19 +187,30 @@ def _article(record, nodes, index, used):
     node = nodes[0]
     record = article_index.for_occurrence(record, node, index)
     ids = {n['canonical_id'] for n in nodes}
-    name = rules.family(node)
-    if name is None and not rules.ambiguous_class_label(node.get('label')):
-        name = rules.family(dict(kind=record.get('profile_role') or ''))
+    printed = _printed_identity(record, node)
+    name = _table_role(record)
+    read = node.get('profile_role') if node.get('profile_role') in rules.classes() else None
+    # The table decides; a different role read on the page stays visible for review.
+    disagreement = [f'profile_role: {name} (table) | {read} (detail)'] if name and read and read != name else []
+    if name is None and (printed or rules.family(node) == 'fixation_point'):
+        name = rules.family(node)
+        if name is None and not rules.ambiguous_class_label(node.get('label')):
+            name = rules.family(dict(kind=record.get('profile_role') or ''))
+    clarification = None
+    if name is None:
+        drawn = node.get('kind') or node.get('label')
+        clarification = drawn if printed else f'role not printed; drawn part read as {drawn}'
     item = dict(
         profile_id=record.get('profile_id'),
         label=_label(node, used),
         occurrence_id=node['canonical_id'],
         profile_role=name or 'other',
-        role_clarification=None if name else (node.get('kind') or node.get('label')),
-        article_type=node.get('article_type') or rules.default_article_type(name),
+        role_clarification=clarification,
+        # The type comes from print or from a printed role's class; a drawn shape alone gives none.
+        article_type=(node.get('article_type') if printed else None) or rules.default_article_type(name),
         system=[],
         sources=[],
-        conflicts=[],
+        conflicts=disagreement,
         other={},
         missing_information=[],
     )
@@ -208,7 +225,7 @@ def _article(record, nodes, index, used):
             facts = [f for f in facts if 'canonical_subject_id' in f]
         if field in ('edge_spacing', 'spacing'):
             facts = _merge_bounds(facts)
-        fact, conflicts = _pick(facts, ids, field)
+        fact, conflicts = _pick(facts, ids, field, table_first=field not in article_index.INSTALLATION_FIELDS)
         if fact is None:
             item['missing_information'].append(field)
             continue
@@ -234,7 +251,7 @@ def _article(record, nodes, index, used):
             for n in nodes
             if n.get(field)
         ] + list(record.get(field + '_observations') or [])
-        fact, conflicts = _pick(facts, ids)
+        fact, conflicts = _pick(facts, ids, table_first=True)
         if fact is None:
             item['missing_information'].append(field)
         else:
@@ -252,7 +269,7 @@ def _article(record, nodes, index, used):
             )
     for field in article_index.other_fields(record, index):
         facts = article_index.linked_facts(record, index, field)
-        fact, conflicts = _pick(facts, ids, field)
+        fact, conflicts = _pick(facts, ids, field, table_first=True)
         if fact is not None:
             item['other'][field] = _value(fact)
             item['conflicts'] += [f'{field}: {c}' for c in conflicts]
@@ -268,14 +285,75 @@ def _article(record, nodes, index, used):
         ]
     if record.get('link_status') == 'variant_unresolved':
         item['missing_information'].append('variant not identified: ' + ', '.join(record.get('variant_candidates', [])))
+    _printed_spacing_type(item)
     _piece_only(item)
-    inferred_identity = node.get('article_identity_basis')
-    explicit = (bool(record.get('profile_id')) and not inferred_identity) or bool(record.get('table_observations'))
-    item['evidence_status'] = 'explicit' if explicit else 'visual'
-    if not explicit:
-        item['inference_reason'] = inferred_identity or 'part drawn in the detail without a printed article ID'
+    item['evidence_status'] = 'explicit' if printed else 'visual'
+    if not printed:
+        item['inference_reason'] = (
+            node.get('article_identity_basis') or 'part drawn in the detail without a printed article ID'
+        )
+    if not printed or not record.get('profile_id'):
         item['missing_information'].append('article id not printed')
+    if item['profile_role'] == 'other' and 'profile_role' not in item['missing_information']:
+        item['missing_information'].append('profile_role')
     return item
+
+
+def _printed_spacing_type(item):
+    """A part with a printed edge distance or spacing along a rail is a piece: only pieces are placed at
+    intervals. This types a part that print does not otherwise type, from printed values, not its shape."""
+    spaced = [item.get(field) for field in rules.PIECE_ONLY_FIELDS if item.get(field)]
+    if item['article_type'] is None and spaced:
+        item['article_type'] = 'piece'
+        item['other']['article_type_basis'] = dict(
+            value='printed spacing along a rail', evidence=[e for value in spaced for e in value.get('evidence', [])]
+        )
+
+
+HEAD_END = re.compile(r'\s(?:for|to|with|on|in|at|of|into|between|under|over|behind)\s|[,;(]')
+
+
+def _head_class(text):
+    """The class a printed description names: its head is the last word before a preposition ("Gasket for
+    transom" -> gasket, "Pressure plate gasket" -> gasket); a class decides only when one of its synonyms
+    ends on that word, else the text names no class ("Glazing block support" -> None)."""
+    head = rules.label_words(HEAD_END.split(' ' + rules.label_words(text) + ' ', maxsplit=1)[0]).split()
+    if not head:
+        return None
+    best = None
+    for name, spec in rules.classes().items():
+        for synonym in map(rules.label_words, spec['synonyms']):
+            words = synonym.split()
+            if words and head[-len(words) :] == words and (best is None or len(words) > best[1]):
+                best = (name, len(words))
+    return best[0] if best else None
+
+
+def _printed_identity(record, node):
+    """The part is identified in print: its article ID is printed (not inferred), a table lists it, or its name
+    is printed beside it (the reader marks that explicit)."""
+    inferred = node.get('article_identity_basis')
+    named = node.get('evidence_status') == 'explicit' and not inferred
+    return (bool(record.get('profile_id')) and not inferred) or bool(record.get('table_observations')) or named
+
+
+def _table_role(record):
+    """The role printed for the article in its table row (a Description or similar column, see
+    knowledge/table_roles.json): the most common class those words name, or None."""
+    headers = set(rules.knowledge('table_roles')['description_headers'])
+    found = Counter()
+    for table in record.get('table_observations', []):
+        for cell in table['fields']:
+            text = cell.get('value')
+            if (
+                rules.norm(cell['header']) in headers
+                and isinstance(text, str)
+                and not rules.ambiguous_class_label(text)
+            ):
+                role = _head_class(text)
+                if role:
+                    found[role] += 1
+    return found.most_common(1)[0][0] if found else None
 
 
 def _relation(claim, refs, local_nodes, article_rows, system_type, unresolved, shared_fasteners=()):

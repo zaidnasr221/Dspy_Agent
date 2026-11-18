@@ -116,7 +116,8 @@ class ClassifyFWR(dspy.Signature):
     The printed description decides over how often a layout draws the part: continuous, running along an
     edge, integrated or inserted into a sealant or joint, or per length/perimeter means bar (parameter for a
     gasket, sealant or tape); clipped, placed or fixed between parts or at each fixing point means piece.
-    Use only the printed name, description and drawing; give the reason."""
+    Decide only from printed words (name, description, note, table) and quote them; a drawn shape alone
+    decides nothing."""
 
     article: dict = dspy.InputField()
     decision: FWRDecision = dspy.OutputField()

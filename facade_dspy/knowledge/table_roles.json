@@ -1,0 +1,13 @@
+{
+  "_doc": "Table columns whose printed text names what an article is; their wording decides its role over a drawing. Applied when outputs are built, not part of a reading contract.",
+  "description_headers": [
+    "description",
+    "designation",
+    "item description",
+    "name",
+    "part name",
+    "profile role",
+    "profile class",
+    "function"
+  ]
+}

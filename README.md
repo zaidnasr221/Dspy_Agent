@@ -200,6 +200,14 @@ fails if they drift.
 - A parameter (gasket, seal, tape...) is sized by the length printed beside it: that size is its `depth`
   (`knowledge/parameter_depth.json` lists the size properties). Different printed sizes are a conflict.
 - A minimum and a maximum printed for the same place (rail, rail end, condition) are one interval.
+- An article's own fields (role, type, depth, material, finish, color) come from its article table first,
+  then from printed text in the drawing; a drawing that prints another value is a conflict. The role
+  printed in a table's Description-like column (`knowledge/table_roles.json`) decides over the drawing.
+  Nothing is taken from the drawn shape alone: a part with no printed ID or table row keeps role `other`
+  ("role not printed") and no type. A part with a printed edge distance or spacing along a rail is a piece.
+  Installation fields (edge_spacing, spacing, quantity) and relationships come from the drawing.
+- The reader and the reviewer see every class of `knowledge/classes.json` with its description; a gasket
+  whose side is not shown is `gasket`.
 - `article_type` follows the printed description over how often a layout draws the part: continuous,
   integrated into a sealant or joint, or per length means bar (parameter for gaskets, sealants, tapes);
   clipped or fixed at points means piece. Same rule in the reading prompt and in dspy_steps' ClassifyFWR.
