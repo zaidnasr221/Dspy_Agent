@@ -40,6 +40,9 @@ STAGE_CODE = {
         DSPY + 'ProductionAdapter',
         DSPY + 'drop_empty_extra_keys',
         DSPY + 'execute_typed',
+        # With --trace-fixing-paths the traces fill fastener paths of the stored region result.
+        'extraction/fixing_trace.py:trace_empty_paths',
+        'extraction/fixing_trace.py:overlaps',
     ],
     'selected_source_verification': [AGENT + '_review_visual', AGENT + '_critical_review_errors'],
     'relationship_verification': [AGENT + '_verify_relations', AGENT + 'candidate_relations', 'knowledge/rules.py'],
