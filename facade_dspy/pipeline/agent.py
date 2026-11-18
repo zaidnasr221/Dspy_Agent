@@ -19,7 +19,9 @@ from facade_dspy.contracts.schema import Identity, PageResult, VisualResult, Vis
 from facade_dspy.contracts.normalize import UNASSIGNED_DETAIL, normalize
 from facade_dspy.knowledge import rules
 from facade_dspy.backends.budget import Budget, BudgetStopped
-from facade_dspy.core.tool_protocol import AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure
+from facade_dspy.core.tool_protocol import AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits, MalformedReply, RateLimitFailure, ToolFailure
+from pydantic import ValidationError
+from dspy.utils.exceptions import DSPyError
 from facade_dspy.backends.openai_retry_guard import BILLING
 from facade_dspy.backends.model import resolve_model
 from facade_dspy.backends.backend_factory import make_backend_factory
@@ -29,6 +31,12 @@ from facade_dspy.core.profiling import PipelineProfiler
 from facade_dspy.output.publication import publish, published_directory
 from facade_dspy.extraction.fixing_trace import trace_empty_paths
 from facade_dspy.extraction.dspy_steps import execute_typed
+
+# What a model call is expected to fail with: a backend failure (ToolFailure and its kinds), a reply that
+# does not fit the schema or the checks (ValidationError, ValueError, DSPyError) or the network (OSError).
+# The region is then left for review. Anything else (KeyError, TypeError, AttributeError...) is a bug: it
+# stops the run with its traceback instead of passing for a skipped page.
+EXPECTED_FAILURES=(ToolFailure,ValidationError,ValueError,DSPyError,OSError)
 
 _READING_RULES_TEMPLATE='''You are reading one region of a facade/curtain-wall system catalogue page.
 Goal: a faithful record of what the page shows: every part, every printed value, and how the parts
@@ -528,7 +536,7 @@ class FacadeExtractionAgent(dspy.Module):
                                                       unit_id=uid, feedback=feedback)
                     except (AuthenticationFailure, InsufficientCredits, RateLimitFailure):
                         raise
-                    except Exception as error:
+                    except EXPECTED_FAILURES as error:
                         check['feedback_error'] = type(error).__name__
                         revised = None
                     if revised is not None:
@@ -546,7 +554,7 @@ class FacadeExtractionAgent(dspy.Module):
         try:self.queue.run(job,verify)
         except BudgetStopped:return 'budget_stopped'
         except (AuthenticationFailure,InsufficientCredits,RateLimitFailure):raise
-        except Exception:return None # unverified relationships are never graph-eligible
+        except EXPECTED_FAILURES:return None # unverified relationships are never graph-eligible
         return None
 
     def _critical_review_errors(self,unit,jid,review):
@@ -864,14 +872,14 @@ class FacadeExtractionAgent(dspy.Module):
             except BudgetStopped:return 'stop','budget_stopped'
             except (AuthenticationFailure,InsufficientCredits,RateLimitFailure):raise
             except IncompleteRead:return 'split',self._split(unit)
-            except Exception:return 'skip',None
+            except EXPECTED_FAILURES:return 'skip',None
         if (not unit['imported'] and self._resumable_job_state(jid)=='completed'
                 and (not self.target_pages or unit['pdf_page'] in self.target_pages)):
             stopped=self._relation_job(unit,jid)
             if stopped:return 'stop',stopped
         return 'ok',None
 
-    def _extract_parallel(self, units, pilot_failure):
+    def _extract_parallel(self, units):
         """--workers N: independent units run concurrently. Each job is claimed once in the queue, every
         model call reserves from the shared file-locked budget, and a stop drains the calls in flight."""
         pending=list(units);running={};stop=None;failure=None
@@ -892,11 +900,10 @@ class FacadeExtractionAgent(dspy.Module):
                         self.units.extend(value);dump(self.run/'units.json',self.units);pending[0:0]=value
         if failure is not None:raise failure
         if stop:return self._finish(stop)
-        return self._finish(pilot_failure or 'processing_finished_with_coverage_report')
+        return self._finish('processing_finished_with_coverage_report')
 
     def _extract_units(self, order, pilot):
         reviewed = set()
-        pilot_failure=None
         position=0
         if self.workers>1:
             # Pilot units keep their sequential source check; everything after them can run in parallel.
@@ -905,14 +912,14 @@ class FacadeExtractionAgent(dspy.Module):
             unit=order[position];position+=1
             if (self.workers>1 and unit['unit_id'] not in pilot
                     and (self.target_pages or pilot.issubset(reviewed))):
-                return self._extract_parallel(order[position-1:],pilot_failure)
+                return self._extract_parallel(order[position-1:])
             jid=self._seed(unit)
             if not self.target_pages and unit['unit_id'] not in pilot and not pilot.issubset(reviewed):return self._finish('pilot_not_validated')
             state=self._resumable_job_state(jid)
             if state=='completed':pass
             elif state in ['failed','stale']:
                 if self.target_pages and unit['unit_id'] in pilot:
-                    pilot_failure='pilot_failed_requires_review'
+                    return self._finish('pilot_failed_requires_review')
                 continue # Explicit recovery or valid cached replay is required; no blind paid retry.
             else:
                 try:
@@ -924,13 +931,11 @@ class FacadeExtractionAgent(dspy.Module):
                     if children:
                         self.units.extend(children);dump(self.run/'units.json',self.units);order[position:position]=children
                     if unit['unit_id'] in pilot:
-                        if not self.target_pages:return self._finish('pilot_incomplete_requires_source_review')
-                        pilot_failure='pilot_incomplete_requires_source_review'
+                        return self._finish('pilot_incomplete_requires_source_review')
                     continue
-                except Exception:
+                except EXPECTED_FAILURES:
                     if unit['unit_id'] in pilot:
-                        if not self.target_pages:return self._finish('pilot_failed_requires_review')
-                        pilot_failure='pilot_failed_requires_review'
+                        return self._finish('pilot_failed_requires_review')
                     continue
             if (not unit['imported'] and self._resumable_job_state(jid)=='completed'
                     and (not self.target_pages or unit['pdf_page'] in self.target_pages)):
@@ -943,9 +948,7 @@ class FacadeExtractionAgent(dspy.Module):
                     review_state=self._resumable_job_state(review_job)
                     if review_state=='completed':review=self.queue.committed_json(review_job,target)
                     elif review_state in ['failed','stale']:
-                        if not self.target_pages:return self._finish('pilot_review_requires_explicit_recovery')
-                        pilot_failure='pilot_review_requires_explicit_recovery'
-                        continue
+                        return self._finish('pilot_review_requires_explicit_recovery')
                     else:
                         def check_source(spec):
                             review=self.profiling.call('source_verification',self.review_source,unit_id=unit['unit_id']);dump(target,review)
@@ -956,18 +959,14 @@ class FacadeExtractionAgent(dspy.Module):
                         self.queue.run(review_job,check_source);review=read(target)
                 except BudgetStopped:return self._finish('budget_stopped_during_pilot_review')
                 except (AuthenticationFailure,InsufficientCredits,RateLimitFailure):raise
-                except Exception:
-                    if not self.target_pages:return self._finish('pilot_review_failed')
-                    pilot_failure='pilot_review_failed'
-                    continue
+                except EXPECTED_FAILURES:
+                    return self._finish('pilot_review_failed')
                 if self._critical_review_errors(unit,jid,review):
-                    if not self.target_pages:return self._finish('pilot_source_check_found_errors')
-                    pilot_failure='pilot_source_check_found_errors'
-                    continue
+                    return self._finish('pilot_source_check_found_errors')
                 reviewed.add(unit['unit_id'])
                 dump(self.run/'pilot_validation.json',dict(passed=pilot.issubset(reviewed),reviewed_units=sorted(reviewed),
                     scope='Selected model source checks plus structural validation; not human engineering acceptance'))
-        return self._finish(pilot_failure or 'processing_finished_with_coverage_report')
+        return self._finish('processing_finished_with_coverage_report')
 
     def _finish(self,status):
         print('[export] generating outputs:',status,flush=True)

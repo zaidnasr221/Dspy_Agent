@@ -59,7 +59,7 @@ the same PDF always lands in the same folder.
 | Flag | What it does |
 |---|---|
 | `--target-pages 10-19,51` | Read only these pages (plus the pages they depend on, found by OCR search). |
-| `--pilot-pages 3,4` | Pages read first and source-checked before the rest; a failed pilot stops the run. |
+| `--pilot-pages 3,4` | Pages read first and source-checked before the rest; a failed pilot stops the run (with `--target-pages` too). |
 | `--workers N` | Read N regions at once after the pilot. |
 | `--retry-failed` / `--retry-pages 51,62` | Read again the failed jobs (all, or of these pages) in the same `--out`. A saved reply is replayed for free; add `--fresh-read` to pay for a new read instead. |
 | `--relation-feedback` | Recheck uncertain or unanswered relations with one more model call. |
@@ -188,7 +188,8 @@ Environment variables (in `.env` or the shell):
     internal/                 intermediate files (detail outputs, article index, per-detail JSON)
   review.html                 report for the reviewer (open this first)
   article_table_summary.md    the article table grouped by page
-  coverage.json               status of the run and which pages are complete / remaining
+  coverage.json               status of the run, which pages are complete / remaining, and why each
+                              missing region is missing (missing_regions: job status, error type/message)
   cost_summary.json           budget, spent and reserved amounts
   cost_ledger.json            one row per paid call
   publication.json            which snapshot is the current published result

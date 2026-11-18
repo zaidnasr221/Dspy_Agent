@@ -40,6 +40,17 @@ def mirror_file(source, target):
         Path(temp.name).unlink(missing_ok=True)
 
 
+def missing_regions(run, missing):
+    """Leaf regions without a reading and why: job_status 'failed' or 'stale' with the error type and
+    message of the last attempt, or 'pending' when the run stopped before reading it. With --target-pages,
+    only regions of the pages in scope (target and support pages) are listed."""
+    if (run / 'catalogue_scope.json').is_file():
+        scope = read(run / 'catalogue_scope.json')
+        pages = set(scope['target_pages']) | {item['pdf_page'] for items in scope.get('support', {}).values() for item in items}
+        missing = [item for item in missing if item['pdf_page'] in pages]
+    return sorted(missing, key=lambda item: (item['pdf_page'], item['unit_id']))
+
+
 def publish(run, queue, units, identity, status, costs, compare):
     """Stage outputs under the controller's run lock, then advance one pointer."""
     from facade_dspy.output.export import export
@@ -54,6 +65,7 @@ def publish(run, queue, units, identity, status, costs, compare):
         for name in (f'index/p{number:04}.json', f'images/p{number:04}.png'):
             copy_file(run / name, snapshot / name)
     parents = {unit['parent'] for unit in units if unit['parent']}
+    missing = []   # leaf regions without a committed reading, with the reason (coverage.json)
     for unit in units:
         uid = unit['unit_id']
         if uid in parents:
@@ -63,6 +75,8 @@ def publish(run, queue, units, identity, status, costs, compare):
             relative = Path(directory) / filename
             record = queue.committed_json(uid + ':' + stage, run / relative)
             if record is None:
+                if stage == 'extract':
+                    missing.append(dict(pdf_page=unit['pdf_page'], unit_id=uid, **queue.job_failure(uid + ':extract')))
                 continue
             if stage == 'extract' and record['unit'] != unit:
                 raise ValueError(f'Committed proposal scope changed for {uid}')
@@ -88,6 +102,8 @@ def publish(run, queue, units, identity, status, costs, compare):
         if (run / name).is_file():
             copy_file(run / name, snapshot / name)
     coverage = export(snapshot, units, identity, status, costs, compare)
+    coverage['missing_regions'] = missing_regions(run, missing)
+    dump(snapshot / 'coverage.json', coverage)
     files = [snapshot / name for name in ('document.json', 'units.json')
              if (snapshot / name).is_file()]
     for directory in ('proposals', 'reviews', 'verifications', 'imported_originals', 'raw_responses', 'fixing_traces'):

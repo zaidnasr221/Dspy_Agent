@@ -328,6 +328,19 @@ class WorkQueue:
         finally:
             self.active = previous
 
+    def job_failure(self, job_id):
+        """Why a job has no committed result: its status and, when its last attempt failed, the error type
+        and message (the traceback stays in queue.sqlite and error.json)."""
+        job = self.db.execute('SELECT status FROM jobs WHERE id=?', (job_id,)).fetchone()
+        if job is None:
+            return {'job_status': 'not_registered'}
+        found = {'job_status': job['status']}
+        row = self.db.execute('SELECT error FROM attempts WHERE job_id=? ORDER BY ordinal DESC LIMIT 1', (job_id,)).fetchone()
+        if row and row['error']:
+            error = json.loads(row['error'])
+            found.update(error_type=error.get('type'), error_message=(error.get('message') or '')[:500])
+        return found
+
     def receipt_matches(self, job_id, receipt_spec, spec):
         """The receipt was committed under this spec, or under the legacy spec it was migrated from."""
         if receipt_spec == spec:
