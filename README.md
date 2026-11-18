@@ -203,7 +203,8 @@ fails if they drift.
   (`catalogue/edge_spacing.py:edge_to_centre`) for `article_db.json`, `article_table.json`, the
   assembly view and `dspy_steps`. Measured to a dimension line, the printed offset is added with its
   sign (positive inward); value and offset are each converted to mm. No rail end shown: the value applies
-  to both x0 and x1. A negative result is an error in the reading: no number, it stays a question.
+  to both x0 and x1. Inputs keep their signs; a negative result is illogical, so it
+  takes its absolute value and is raised as `edge_spacing_abs_corrected` for review of the reading.
   An offset printed on its own ("toggle offset 30") is linked to the edge value of the same article, page
   and rail once, before both outputs are built; an edge value for all rails gets each rail's offset in
   the article table and stays unresolved in `article_db.json`.

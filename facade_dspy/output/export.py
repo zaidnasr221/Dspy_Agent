@@ -752,6 +752,24 @@ def _apply_catalogue_unit(run, measurements):
     dump(run / 'data/internal/catalogue_unit.json', dict(unit=unit, pdf_page=page, filled_measurements=filled))
 
 
+def _abs_corrected_edges(article_database):
+    """A negative end-to-centre result took its absolute value (#179): the reading needs review."""
+    for article in article_database:
+        for fact in article.get('edge_spacing') or []:
+            if fact.get('calculation_status') == 'end_to_centre_abs':
+                reference = fact.get('edge_reference') or {}
+                yield dict(
+                    category='edge_spacing_abs_corrected',
+                    message=(
+                        f"negative end-to-centre result made positive: printed {fact.get('source_value')} "
+                        f"{fact.get('source_unit') or ''}, offset {reference.get('offset')} "
+                        f"{reference.get('offset_unit') or ''} -> {fact['value']} mm; check the reading"
+                    ),
+                    profile_id=article.get('profile_id'),
+                    provenance=fact.get('provenance') or dict(pdf_page=None),
+                )
+
+
 def _catalogue_outputs(run, scope, found):
     """Catalogue-wide article index, cross-page links, explicit references and per-detail outputs; their
     issues become questions."""
@@ -774,6 +792,7 @@ def _catalogue_outputs(run, scope, found):
     article_database, assembly_database = build_databases(
         components, entities, details, found.edge_linked, relations, instructions
     )
+    questions.extend(_abs_corrected_edges(article_database))
     index = article_index.build_index(article_database)
     article_database, link_issues = article_index.link(article_database, index)
     reference_links = cross_references.find(

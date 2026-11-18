@@ -35,7 +35,7 @@
  "dspy_steps.ExtractPieceSpacing": {
   "code": {
    "catalogue/edge_spacing.py:_embedded_unit": "1bd7b55ce9350f9935f8e0c9c2fdbfffd1d93b5f8b96928f6eda13ecb31b1bed",
-   "catalogue/edge_spacing.py:edge_to_centre": "d0d89f03282d9b284262bbf6da30fcca8407ecf12890e44521e9d39a164f9102",
+   "catalogue/edge_spacing.py:edge_to_centre": "4f098f952a2500c14e04474e40df9517174d629b161170a8fdc2e8dc2985dc8b",
    "extraction/dspy_steps.py:BackendAdapter": "6dfd1e07529593be58c960f1ca8fd448e6b07f2d9c9b7eb4d951f39278e0d827",
    "extraction/dspy_steps.py:_edge_reference": "dfe55c29b4fb274a38fbf63013cd56fabe213f38c2d4f7eed5c0895017052674",
    "extraction/dspy_steps.py:_located": "cfb2a338d09be6159f0f7fd16eee9fc310010c6e3c92951e5f3af069ad3bfe85",

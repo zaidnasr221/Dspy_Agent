@@ -197,7 +197,7 @@ def spacing_reward(args, pred):
     if edge and edge.measured_from == 'dimension_line' and edge.offset is None:
         return 0.0
     if edge and edge_to_centre(edge.printed_value, edge.unit, _edge_reference(edge)) is None:
-        return 0.0  # unknown unit or a negative end-to-centre distance: an error in the reading (#179)
+        return 0.0  # no or unknown unit: cannot be converted to mm (#179)
     return 1.0
 
 
@@ -495,6 +495,10 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
                     article['missing_information'] = [
                         m for m in article['missing_information'] if m not in ('edge_spacing', 'spacing')
                     ]
+                    if edge and result['abs_corrected']:
+                        article['missing_information'].append(
+                            'edge_spacing: negative end-to-centre result made positive; check the reading'
+                        )
                     _mark(article, 'ExtractPieceSpacing', 'values printed on the page')
         for j, item in enumerate(output['assembly_database']):
             step = item['relation'] == 'other' and run(

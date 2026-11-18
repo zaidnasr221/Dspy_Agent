@@ -26,38 +26,37 @@ def _table(fact):
     return row
 
 
-# The three rows of the issue: printed value, offset, rail end -> E/C in mm (None: an error in the reading).
+# The three rows of the issue: printed value, offset, rail end -> E/C in mm, calculation status.
 ISSUE_TABLE = [
-    ((50, 'mm', None, 12, 'mm'), 62, ['x0', 'x1']),
-    ((50, 'mm', 'x0', 1.2, 'cm'), 62, ['x0']),
-    ((5, 'mm', 'x0', -12, 'mm'), None, ['x0']),
+    ((50, 'mm', None, 12, 'mm'), 62, ['x0', 'x1'], 'end_to_centre'),
+    ((50, 'mm', 'x0', 1.2, 'cm'), 62, ['x0'], 'end_to_centre'),
+    # Negative E/C is illogical: the result (not the inputs) takes its absolute value and is reviewed.
+    ((5, 'mm', 'x0', -12, 'mm'), 7, ['x0'], 'end_to_centre_abs'),
 ]
 
 
-@pytest.mark.parametrize('printed, expected, ends', ISSUE_TABLE)
-def test_article_db_and_article_table_give_the_same_number(printed, expected, ends):
+@pytest.mark.parametrize('printed, expected, ends, status', ISSUE_TABLE)
+def test_article_db_and_article_table_give_the_same_number(printed, expected, ends, status):
     fact = _fact(*printed)
     db = _edge_distance(fact)
     row = _table(fact)
-    assert db['value'] == expected
-    assert db['calculation_status'] == ('end_to_centre' if expected is not None else 'unresolved_reference')
+    assert (db['value'], db['calculation_status']) == (expected, status)
     for end in ('x0', 'x1'):
-        if end not in ends:
-            assert row['edge_spacing'][end] is None
-        elif expected is None:
-            # A negative result stays the printed rule for review, never a number.
-            assert row['edge_spacing'][end] is None and row['edge_spacing_rule'][end] == ['5 - 12', '5 - 12']
-        else:
-            assert row['edge_spacing'][end] == [expected, expected]
+        assert row['edge_spacing'][end] == ([expected, expected] if end in ends else None)
 
 
 def test_offset_sign_is_its_direction_and_both_units_are_converted():
     reference = dict(measured_from='dimension_line', offset=-1, offset_unit='cm')
-    assert edge_to_centre(150, 'mm', reference) == dict(value=140, offset_applied='subtracted')
-    assert edge_to_centre(15, 'cm', dict(reference, offset=1)) == dict(value=160, offset_applied='added')
+    assert edge_to_centre(150, 'mm', reference) == dict(value=140, offset_applied='subtracted', abs_corrected=False)
+    assert edge_to_centre(15, 'cm', dict(reference, offset=1)) == dict(
+        value=160, offset_applied='added', abs_corrected=False
+    )
     # An offset without its own unit takes the value's unit.
     assert edge_to_centre(2, 'in', dict(reference, offset=1, offset_unit=None))['value'] == pytest.approx(76.2)
-    assert edge_to_centre(50, 'mm', dict(measured_from='rail_end', offset=12)) == dict(value=50, offset_applied='none')
+    assert edge_to_centre(50, 'mm', dict(measured_from='rail_end', offset=12))['value'] == 50
+    # Inputs keep their signs; only a negative result is made positive and flagged.
+    assert edge_to_centre(-50, 'mm', {}) == dict(value=50, offset_applied='none', abs_corrected=True)
+    assert edge_to_centre(5, 'mm', dict(reference, offset=-12, offset_unit='mm'))['value'] == 7
 
 
 @pytest.mark.parametrize(
@@ -65,7 +64,6 @@ def test_offset_sign_is_its_direction_and_both_units_are_converted():
     [
         (50, None, {}),  # no unit printed and none filled from the catalogue
         (50, 'furlong', {}),  # unknown unit
-        (-50, 'mm', {}),  # negative printed value
         (50, 'mm', dict(measured_from='dimension_line', offset=None)),  # dimension line without its offset
     ],
 )
@@ -86,7 +84,7 @@ def test_assembly_reports_the_offset_the_calculation_applied():
         'added',
     )
     negative = _edge(dict(_edge_distance(_fact(5, 'mm', 'x0', -12, 'mm')), provenance={'pdf_page': 1}))
-    assert negative['value'] is None and negative['offset_applied'] is None
+    assert (negative['value'], negative['offset_applied']) == (7, 'subtracted')
 
 
 def test_catalogue_unit_is_read_from_the_first_pages_else_mm():
@@ -107,7 +105,7 @@ def _piece(text):
     return dict(piece=dict(page_text=text, bbox=[0, 0, 1, 1], source_text=[dict(text=text, bbox=[0.1, 0.1, 0.9, 0.9])]))
 
 
-def test_dspy_reader_keeps_the_offset_unit_and_rejects_a_negative_result():
+def test_dspy_reader_keeps_the_offset_unit_and_accepts_a_negative_result_made_positive():
     pred = type('Pred', (), {})()
     pred.reading = _reading(printed_value=50, unit='mm', offset=1.2, offset_unit='cm')
     assert dspy_steps.spacing_reward(_piece('E/C 50 mm to axis, axis +1.2 cm'), pred) == 1.0
@@ -115,11 +113,11 @@ def test_dspy_reader_keeps_the_offset_unit_and_rejects_a_negative_result():
     assert edge_to_centre(edge.printed_value, edge.unit, dspy_steps._edge_reference(edge))['value'] == 62
     pred.reading = _reading(printed_value=50, unit='mm', offset=1.2, offset_unit='in')  # 'in' is not printed
     assert dspy_steps.spacing_reward(_piece('E/C 50 mm to axis, axis +1.2 cm'), pred) == 0.0
+    # A negative E/C is no longer rejected: it is made positive (70) and flagged for review.
     pred.reading = _reading('50 mm -120 mm', printed_value=50, unit='mm', offset=-120, offset_unit='mm')
-    assert dspy_steps.spacing_reward(_piece('50 mm -120 mm'), pred) == 0.0
-    # The same quote with the offset read inward gives 170 mm and is accepted: only the negative result fails.
-    pred.reading = _reading('50 mm -120 mm', printed_value=50, unit='mm', offset=120, offset_unit='mm')
     assert dspy_steps.spacing_reward(_piece('50 mm -120 mm'), pred) == 1.0
+    edge = pred.reading.edge_spacing
+    assert edge_to_centre(edge.printed_value, edge.unit, dspy_steps._edge_reference(edge))['value'] == 70
 
 
 def test_export_fills_a_missing_length_unit_from_the_catalogue_note(tmp_path):
@@ -187,3 +185,14 @@ def test_a_scanned_catalogue_unit_is_read_from_its_search_ocr(tmp_path):
     _apply_catalogue_unit(tmp_path, measurements)
     assert measurements[0]['unit'] == 'inch'
     assert read(tmp_path / 'data/internal/catalogue_unit.json')['pdf_page'] == 1
+
+
+def test_a_negative_result_made_positive_is_raised_for_review():
+    from facade_dspy.output.export import _abs_corrected_edges
+
+    corrected = dict(_edge_distance(_fact(5, 'mm', 'x0', -12, 'mm')), provenance={'pdf_page': 4})
+    plain = _edge_distance(_fact(50, 'mm', 'x0', 12, 'mm'))
+    [question] = _abs_corrected_edges([dict(profile_id='A1', edge_spacing=[corrected, plain])])
+    assert question['category'] == 'edge_spacing_abs_corrected' and question['profile_id'] == 'A1'
+    assert '-12' in question['message'] and '7' in question['message']
+    assert question['provenance'] == {'pdf_page': 4}

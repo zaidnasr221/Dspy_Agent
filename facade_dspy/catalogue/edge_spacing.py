@@ -15,14 +15,16 @@ def edge_to_centre(value, unit, reference):
     edge_spacing is measured from a rail end (x0 or x1) to the centre of the nearest piece. When the
     catalogue measures it to a dimension line, the printed offset of that line is added with its sign
     (positive inward, negative outward). Value and offset are each converted to mm from their own unit;
-    an offset without a unit of its own takes the value's unit; a value without any unit is unresolved. Returns dict(value=mm, offset_applied)
-    or None when it cannot be resolved: unknown unit, negative printed value, dimension line without its
-    offset, or a negative result (an error in the reading, not a valid distance)."""
+    an offset without a unit of its own takes the value's unit. The inputs keep their signs; only the
+    result takes its absolute value, since a negative E/C is illogical (engineering decision on #179).
+    Returns dict(value=mm, offset_applied, abs_corrected) - abs_corrected is True when the result was
+    negative, an error in the reading to review - or None when it cannot be resolved: no or unknown unit,
+    or a dimension line without its offset."""
     reference = reference or {}
     if not (unit and unit.strip()) and not _embedded_unit(value):
         return None  # no printed unit: cannot be converted to mm
     parsed = parse_length(value, unit)
-    if parsed is None or parsed[0] < 0:
+    if parsed is None:
         return None
     offset = 0.0
     if reference.get('measured_from') == 'dimension_line':
@@ -34,9 +36,11 @@ def edge_to_centre(value, unit, reference):
             return None
         offset = magnitude[0] if raw >= 0 else -magnitude[0]
     total = round(parsed[0] + offset, 6)
-    if total < 0:
-        return None
-    return dict(value=total, offset_applied='none' if not offset else 'added' if offset > 0 else 'subtracted')
+    return dict(
+        value=abs(total),
+        offset_applied='none' if not offset else 'added' if offset > 0 else 'subtracted',
+        abs_corrected=total < 0,
+    )
 
 
 def _embedded_unit(value):
