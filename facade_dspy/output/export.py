@@ -1,6 +1,7 @@
 """Source-scoped analytical exports and an offline searchable HTML review."""
 
 from facade_dspy.output.article_table import (
+    link_edge_offsets,
     build_article_table,
     article_table_review_questions,
     article_table_summary,
@@ -109,6 +110,7 @@ class _Collected:
         self.transcription = []
         self.records = {}
         self.crop_plans = []
+        self.edge_linked = []
 
 
 class _Region:
@@ -713,8 +715,8 @@ def _review_findings(run, questions):
 
 
 def _apply_catalogue_unit(run, measurements):
-    """A length printed without a unit takes the catalogue's base unit, read from the first pages' native
-    text ("all dimensions in mm"), else mm (#179). Recorded in data/internal/catalogue_unit.json."""
+    """A length printed without a unit takes the catalogue's base unit, read from the first pages' native or
+    OCR text ("all dimensions in mm"), else mm (#179). Recorded in data/internal/catalogue_unit.json."""
     from facade_dspy.catalogue.lengths import LENGTH_FIELDS
     from facade_dspy.catalogue.edge_spacing import catalogue_unit
     from facade_dspy.knowledge.numbers import parse_length
@@ -723,9 +725,17 @@ def _apply_catalogue_unit(run, measurements):
     pages = knowledge('catalogue_unit')['pages']
     texts = {}
     for number in range(1, pages + 1):
-        path = run / 'index' / f'p{number:04}.json'
-        if path.exists():
-            texts[number] = read(path).get('native_text') or ''
+        # Native text, and the search OCR of a scanned page when it was made.
+        parts = [
+            read(path).get(key) or ''
+            for path, key in (
+                (run / 'index' / f'p{number:04}.json', 'native_text'),
+                (run / 'search_ocr_v1' / f'p{number:04}.json', 'text'),
+            )
+            if path.exists()
+        ]
+        if parts:
+            texts[number] = '\n'.join(parts)
     unit, page = catalogue_unit(texts)
     filled = 0
     for measurement in measurements:
@@ -757,8 +767,12 @@ def _catalogue_outputs(run, scope, found):
     questions, transcription = found.questions, found.transcription
     apply_reviewed_dimensions(source['source_sha256'], measurements, entities)
     _apply_catalogue_unit(run, measurements)
+    # Separately printed offsets are linked once, so article_db and the article table use the same offset.
+    found.edge_linked = link_edge_offsets(
+        measurements, {n['canonical_id']: n.get('canonical_component_id') or n['canonical_id'] for n in entities}
+    )
     article_database, assembly_database = build_databases(
-        components, entities, details, measurements, relations, instructions
+        components, entities, details, found.edge_linked, relations, instructions
     )
     index = article_index.build_index(article_database)
     article_database, link_issues = article_index.link(article_database, index)
@@ -891,7 +905,7 @@ def _write_data(run, scope, found, compare, cross, comparisons, catalogue):
     outside = deliverables.out_of_scope_ids(outputs)
     table_data = build_article_table(
         article_db,
-        [m for m in measurements if m.get('canonical_subject_id') not in outside],
+        [m for m in found.edge_linked if m.get('canonical_subject_id') not in outside],
         reference_links,
         transcription,
     )

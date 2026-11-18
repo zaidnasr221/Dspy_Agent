@@ -8,10 +8,7 @@
  "dspy_steps.ClassifyDrawing": {
   "code": {
    "extraction/dspy_steps.py:BackendAdapter": "6dfd1e07529593be58c960f1ca8fd448e6b07f2d9c9b7eb4d951f39278e0d827",
-   "extraction/dspy_steps.py:_evidence": "337bcede624914d5a8afb2adec0748ae29185a486df5460f6dab9bdb97343a42",
    "extraction/dspy_steps.py:_located": "cfb2a338d09be6159f0f7fd16eee9fc310010c6e3c92951e5f3af069ad3bfe85",
-   "extraction/dspy_steps.py:_mark": "e5fbd471123f2539ef4a2a6bf6b168420d3b537d09bf95759419bdbd77e2b327",
-   "extraction/dspy_steps.py:complete": "0ce55ea0452870eff0af4110c2621fe382dd0864be397edc04e8bb840da32628",
    "extraction/dspy_steps.py:drawing_reward": "3bffd3dfcf9b9de13f1dc3bfcabc5f97b039be45a0d36b2144537cf02b9960ef",
    "extraction/dspy_steps.py:run_step": "f5067db22db348056111b263147601feb99368d11c2fddb750a8202ce7e1f3ef"
   },
@@ -20,10 +17,7 @@
  "dspy_steps.ClassifyFWR": {
   "code": {
    "extraction/dspy_steps.py:BackendAdapter": "6dfd1e07529593be58c960f1ca8fd448e6b07f2d9c9b7eb4d951f39278e0d827",
-   "extraction/dspy_steps.py:_evidence": "337bcede624914d5a8afb2adec0748ae29185a486df5460f6dab9bdb97343a42",
    "extraction/dspy_steps.py:_located": "cfb2a338d09be6159f0f7fd16eee9fc310010c6e3c92951e5f3af069ad3bfe85",
-   "extraction/dspy_steps.py:_mark": "e5fbd471123f2539ef4a2a6bf6b168420d3b537d09bf95759419bdbd77e2b327",
-   "extraction/dspy_steps.py:complete": "0ce55ea0452870eff0af4110c2621fe382dd0864be397edc04e8bb840da32628",
    "extraction/dspy_steps.py:fwr_reward": "485f80d75488835c54274f630a4cc121e8bc88d47b2d0ef43bf7b9737ef57cc0",
    "extraction/dspy_steps.py:run_step": "f5067db22db348056111b263147601feb99368d11c2fddb750a8202ce7e1f3ef"
   },
@@ -32,10 +26,7 @@
  "dspy_steps.ClassifyRelation": {
   "code": {
    "extraction/dspy_steps.py:BackendAdapter": "6dfd1e07529593be58c960f1ca8fd448e6b07f2d9c9b7eb4d951f39278e0d827",
-   "extraction/dspy_steps.py:_evidence": "337bcede624914d5a8afb2adec0748ae29185a486df5460f6dab9bdb97343a42",
    "extraction/dspy_steps.py:_located": "cfb2a338d09be6159f0f7fd16eee9fc310010c6e3c92951e5f3af069ad3bfe85",
-   "extraction/dspy_steps.py:_mark": "e5fbd471123f2539ef4a2a6bf6b168420d3b537d09bf95759419bdbd77e2b327",
-   "extraction/dspy_steps.py:complete": "0ce55ea0452870eff0af4110c2621fe382dd0864be397edc04e8bb840da32628",
    "extraction/dspy_steps.py:relation_reward": "feb25a87f5dd6a38a39e153036f7256fddcfb4f1b87b6080a664e7e92fdfe9dd",
    "extraction/dspy_steps.py:run_step": "f5067db22db348056111b263147601feb99368d11c2fddb750a8202ce7e1f3ef"
   },
@@ -47,11 +38,8 @@
    "catalogue/edge_spacing.py:edge_to_centre": "d0d89f03282d9b284262bbf6da30fcca8407ecf12890e44521e9d39a164f9102",
    "extraction/dspy_steps.py:BackendAdapter": "6dfd1e07529593be58c960f1ca8fd448e6b07f2d9c9b7eb4d951f39278e0d827",
    "extraction/dspy_steps.py:_edge_reference": "dfe55c29b4fb274a38fbf63013cd56fabe213f38c2d4f7eed5c0895017052674",
-   "extraction/dspy_steps.py:_evidence": "337bcede624914d5a8afb2adec0748ae29185a486df5460f6dab9bdb97343a42",
    "extraction/dspy_steps.py:_located": "cfb2a338d09be6159f0f7fd16eee9fc310010c6e3c92951e5f3af069ad3bfe85",
-   "extraction/dspy_steps.py:_mark": "e5fbd471123f2539ef4a2a6bf6b168420d3b537d09bf95759419bdbd77e2b327",
    "extraction/dspy_steps.py:_printed": "cb857a75af96efcb6975343713623964b6fdbed81ad4a36f5371cee1a55ab217",
-   "extraction/dspy_steps.py:complete": "0ce55ea0452870eff0af4110c2621fe382dd0864be397edc04e8bb840da32628",
    "extraction/dspy_steps.py:run_step": "f5067db22db348056111b263147601feb99368d11c2fddb750a8202ce7e1f3ef",
    "extraction/dspy_steps.py:spacing_reward": "372df6e69aa39527bacbda486db11a6700af0ea7f632e33d06065d85596941da"
   },

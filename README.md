@@ -204,8 +204,11 @@ fails if they drift.
   assembly view and `dspy_steps`. Measured to a dimension line, the printed offset is added with its
   sign (positive inward); value and offset are each converted to mm. No rail end shown: the value applies
   to both x0 and x1. A negative result is an error in the reading: no number, it stays a question.
+  An offset printed on its own ("toggle offset 30") is linked to the edge value of the same article, page
+  and rail once, before both outputs are built; an edge value for all rails gets each rail's offset in
+  the article table and stays unresolved in `article_db.json`.
 - A length printed without a unit takes the catalogue's base unit from a note on its first pages
-  ("all dimensions in mm", `knowledge/catalogue_unit.json`), else mm; recorded in
+  ("all dimensions in mm", native or search-OCR text, `knowledge/catalogue_unit.json`), else mm; recorded in
   `data/internal/catalogue_unit.json`. This is applied when the outputs are built, so it never changes a
   reading contract.
 - System (CC / SG / semi-SG) is decided per detail from the parts present; semi-SG is

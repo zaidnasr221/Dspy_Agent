@@ -276,13 +276,9 @@
               "$ref": "#/$defs/RailEndRules"
             },
             {
-              "$ref": "#/$defs/UnknownRailEndRule"
-            },
-            {
               "type": "null"
             }
-          ],
-          "title": "Edge Spacing Rule"
+          ]
         },
         "spacing_rule": {
           "anyOf": [
@@ -597,95 +593,6 @@
         "related_notes"
       ],
       "title": "SymbolDefinition",
-      "type": "object"
-    },
-    "UnknownRailEndRule": {
-      "additionalProperties": false,
-      "properties": {
-        "unknown_end": {
-          "items": {
-            "type": "string"
-          },
-          "title": "Unknown End",
-          "type": "array"
-        },
-        "x0": {
-          "anyOf": [
-            {
-              "maxItems": 2,
-              "minItems": 2,
-              "prefixItems": [
-                {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              ],
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "X0"
-        },
-        "x1": {
-          "anyOf": [
-            {
-              "maxItems": 2,
-              "minItems": 2,
-              "prefixItems": [
-                {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              ],
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "X1"
-        }
-      },
-      "required": [
-        "unknown_end"
-      ],
-      "title": "UnknownRailEndRule",
       "type": "object"
     }
   },

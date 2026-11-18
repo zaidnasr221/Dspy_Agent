@@ -6,7 +6,8 @@ from facade_dspy.catalogue.assembly import _edge
 from facade_dspy.catalogue.catalogue_databases import _edge_distance
 from facade_dspy.catalogue.edge_spacing import catalogue_unit, edge_ends, edge_to_centre
 from facade_dspy.extraction import dspy_steps
-from facade_dspy.output.article_table import _edges
+from facade_dspy.output.article_table import _edges, link_edge_offsets
+from test_article_table import measurement, project
 
 
 def _fact(value, unit, rail_end, offset, offset_unit):
@@ -136,3 +137,53 @@ def test_export_fills_a_missing_length_unit_from_the_catalogue_note(tmp_path):
     assert [m['unit'] for m in measurements] == ['cm', None, 'mm', None]
     assert read(tmp_path / 'data/internal/catalogue_unit.json') == dict(unit='cm', pdf_page=2, filled_measurements=1)
     assert _edge_distance(dict(measurements[0], edge_reference=dict(measured_from='rail_end')))['value'] == 50
+
+
+def _db_and_table(measurements):
+    """article_db value and article table rows for the same facts, as export builds them."""
+    linked = link_edge_offsets(measurements, {})
+    db = [_edge_distance(m)['value'] for m in linked if m['property'] == 'edge_spacing']
+    return db, {r['rail']: r for r in project(linked)['articles']}
+
+
+EDGE_FROM_RAIL_END = dict(rail_end='x0', measured_from='rail_end', offset=None)
+
+
+def test_an_offset_printed_on_its_own_reaches_article_db_and_the_table():
+    edge = measurement('edge_spacing', 50, 'top', edge_reference=EDGE_FROM_RAIL_END)
+    offset = measurement('toggle offset', 30, 'top', evidence='toggle offset 30')
+    db, rows = _db_and_table([edge, offset])
+    assert db == [80] and rows['top']['edge_spacing']['x0'] == [80, 80]
+
+
+def test_two_different_offsets_leave_both_unresolved():
+    edge = measurement('edge_spacing', 50, 'top', edge_reference=EDGE_FROM_RAIL_END)
+    offsets = [measurement('toggle offset', n, 'top', evidence=f'toggle offset {n}') for n in (30, 40)]
+    db, rows = _db_and_table([edge, *offsets])
+    assert db == [None] and rows['top']['edge_spacing']['x0'] is None
+    assert rows['top']['conflicts'] == ['edge_spacing_offset: 30 (p23) | 40 (p23)']
+
+
+def test_an_all_rails_value_with_rail_offsets_is_per_rail_in_the_table_and_unresolved_in_article_db():
+    edge = measurement('edge_spacing', 50, 'all sides', edge_reference=EDGE_FROM_RAIL_END)
+    top = [measurement('spacing', 300, 'top'), measurement('toggle offset', 30, 'top', evidence='toggle offset 30')]
+    db, rows = _db_and_table([edge, *top])
+    assert db == [None] and rows['top']['edge_spacing']['x0'] == [80, 80]
+
+
+def test_linking_does_not_change_its_inputs():
+    edge = measurement('edge_spacing', 50, 'top', edge_reference=dict(EDGE_FROM_RAIL_END))
+    link_edge_offsets([edge, measurement('toggle offset', 30, 'top', evidence='toggle offset 30')], {})
+    assert edge['edge_reference'] == EDGE_FROM_RAIL_END
+
+
+def test_a_scanned_catalogue_unit_is_read_from_its_search_ocr(tmp_path):
+    from facade_dspy.core.storage import dump, read
+    from facade_dspy.output.export import _apply_catalogue_unit
+
+    dump(tmp_path / 'index' / 'p0001.json', dict(native_text=''))
+    dump(tmp_path / 'search_ocr_v1' / 'p0001.json', dict(text='NOTE: ALL DIMENSIONS IN INCH', method='rapidocr'))
+    measurements = [dict(property='edge_spacing', value=2, unit=None)]
+    _apply_catalogue_unit(tmp_path, measurements)
+    assert measurements[0]['unit'] == 'inch'
+    assert read(tmp_path / 'data/internal/catalogue_unit.json')['pdf_page'] == 1

@@ -84,3 +84,9 @@ def test_step_contracts_carry_their_own_step_version():
     backend = type('Backend', (), {'model': 'm'})()
     versions = {sig.__name__: dspy_steps.step_contract(sig, backend)['version'] for sig in dspy_steps.OUTPUTS}
     assert versions == dspy_steps.STEP_VERSIONS
+
+
+def test_applying_a_saved_dspy_answer_is_not_pinned():
+    """complete, _evidence and _mark apply an accepted answer on every run; nothing they produce is saved."""
+    pinned = {target for targets in stage_pins.STAGE_CODE.values() for target in targets}
+    assert not {f'extraction/dspy_steps.py:{name}' for name in ('complete', '_evidence', '_mark')} & pinned

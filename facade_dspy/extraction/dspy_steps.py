@@ -46,8 +46,9 @@ VIEWS = ('profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_or
 NUMBER = re.compile(r'(?<![\d.,])' + PRINTED_NUMBER)
 # Errors that end the run: BestOfN must not retry or swallow them.
 FATAL = (BudgetStopped, AuthenticationFailure, InsufficientCredits)
-# One version per step: bump a step by hand when its reward or the way its accepted answer is applied
+# One version per step: bump a step by hand when the code that accepts its answer (its reward, run_step)
 # changes, so only that step's saved answers are read again (a shared version re-read every step).
+# How an accepted answer is applied runs again on every run and needs no bump.
 # ExtractPieceSpacing 2: one edge_spacing calculation in mm, offset_unit, negative E/C rejected (#179).
 STEP_VERSIONS = {'ClassifyDrawing': 1, 'ClassifyFWR': 1, 'ExtractPieceSpacing': 2, 'ClassifyRelation': 1}
 

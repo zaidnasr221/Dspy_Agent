@@ -480,6 +480,50 @@ def _side_quantity(fact, field):
     )
 
 
+def _member_rail(fact):
+    """An edge value without a rail whose quote names one member and both its ends belongs to that member."""
+    quote = _condition(fact.get('evidence') or str(fact['value'])) or ''
+    members = {rail for pattern, rail in MEMBER_MATCHERS if pattern.search(quote)}
+    if len(members) == 1 and BOTH_ENDS.search(quote):
+        return dict(fact, rail=next(iter(members)), evidence=fact.get('evidence') or str(fact['value']))
+    return fact
+
+
+def _is_offset_fact(fact):
+    return bool(
+        fact.get('canonical_subject_id')
+        and _field_name(fact['property']) not in FIELDS
+        and _rail(fact.get('rail'))
+        and (OFFSET_PROPERTY.search(fact['property']) or OFFSET_PROPERTY.search(fact.get('evidence') or ''))
+    )
+
+
+def link_edge_offsets(measurements, article_of):
+    """Link an offset printed on its own ("toggle offset 30") to the edge_spacing values of the same article,
+    page and rail, once, before article_db and the article table are built, so both use the same offset.
+    article_of: occurrence id -> article key. Returns new facts; the inputs are not changed.
+    An edge value for all rails is linked by the table per rail; article_db gets offset_per_rail and leaves
+    it unresolved, since one value cannot carry several rails' offsets."""
+    offsets = defaultdict(list)
+    for fact in measurements:
+        if not is_ditto(fact.get('value')) and _is_offset_fact(fact):
+            subject = fact['canonical_subject_id']
+            offsets[article_of.get(subject, subject), _page(fact)].append(fact)
+    linked = []
+    for fact in measurements:
+        subject = fact.get('canonical_subject_id')
+        if subject and _field_name(fact['property']) == 'edge_spacing' and not is_ditto(fact.get('value')):
+            found = offsets[article_of.get(subject, subject), _page(fact)]
+            rail = _rail(fact.get('rail') or _member_rail(fact).get('rail'))
+            if rail == 'all_rails':
+                if found and (fact.get('edge_reference') or {}).get('offset') is None:
+                    fact = dict(fact, offset_per_rail=True)
+            elif rail is not None:
+                fact = _linked_edge_offset(fact, [o for o in found if _condition(_rail(o['rail'])) == _condition(rail)])
+        linked.append(fact)
+    return linked
+
+
 def _linked_edge_offset(fact, offsets):
     reference = fact.get('edge_reference') or {}
     if reference.get('offset') is not None or not offsets:
@@ -559,7 +603,6 @@ def _rule_symbols(row):
     rules_ = row.get('edge_spacing_rule') or {}
     for end in ('x0', 'x1'):
         texts.extend(rules_.get(end) or ())
-    texts.extend(rules_.get('unknown_end') or ())
     found = set()
     for text in filter(None, texts):
         found.update(token for token in re.findall(r'(?<![A-Za-z])[A-Za-z](?![A-Za-z])', str(text)))
@@ -656,10 +699,7 @@ def _measurement_facts(article_db, measurements):
         elif _side_quantity(fact, field):
             fact = dict(fact, per='side')
         if field == 'edge_spacing' and not fact.get('rail'):
-            quote = _condition(fact.get('evidence') or str(fact['value'])) or ''
-            members = {rail for pattern, rail in MEMBER_MATCHERS if pattern.search(quote)}
-            if len(members) == 1 and BOTH_ENDS.search(quote):
-                fact = dict(fact, rail=next(iter(members)), evidence=fact.get('evidence') or str(fact['value']))
+            fact = _member_rail(fact)
         if field in ('edge_spacing', 'spacing') and isinstance(fact['value'], str):
             clauses = [(value, bound) for name, value, bound in cued_lengths(fact['value']) if name == field]
             if len(clauses) == 1:
@@ -674,12 +714,7 @@ def _measurement_facts(article_db, measurements):
             value = _mm(fact['value'], fact.get('unit'))
             if value is not None:
                 definitions[_page(fact), fact['datum']].append((value, _bound(fact), fact.get('condition')))
-        if (
-            subject
-            and field not in FIELDS
-            and _rail(fact.get('rail'))
-            and (OFFSET_PROPERTY.search(fact['property']) or OFFSET_PROPERTY.search(fact.get('evidence') or ''))
-        ):
+        if _is_offset_fact(fact):
             offset_facts[subject].append(fact)
         if (
             subject
@@ -880,16 +915,6 @@ def article_table_value_questions(table_data):
                 message='fixation-point count has no rail',
                 condition=row['condition'],
                 evidence=row['evidence'],
-                provenance={'pdf_page': row['pages'][0] if row['pages'] else None},
-            )
-        if values := (row['edge_spacing_rule'] or {}).get('unknown_end'):
-            yield dict(
-                category='edge_spacing_unknown_end',
-                message='edge spacing has no identified rail end',
-                profile_id=row['profile_id'],
-                rail=row['rail'],
-                values=values,
-                pages=row['pages'],
                 provenance={'pdf_page': row['pages'][0] if row['pages'] else None},
             )
 

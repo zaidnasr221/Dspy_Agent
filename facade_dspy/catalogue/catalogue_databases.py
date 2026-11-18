@@ -59,7 +59,14 @@ def _edge_distance(measurement):
     reference = measurement.get('edge_reference') or {}
     values = value if isinstance(value, list) else [value]
     results = None
-    if len(values) in (1, 2) and all(type(v) in (int, float) for v in values) and values == sorted(values):
+    # An offset linked from elsewhere that conflicts, or several rails' offsets for one value: unresolved.
+    ambiguous = measurement.get('_offset_conflicts') or measurement.get('offset_per_rail')
+    if (
+        not ambiguous
+        and len(values) in (1, 2)
+        and all(type(v) in (int, float) for v in values)
+        and values == sorted(values)
+    ):
         results = [edge_to_centre(v, measurement.get('unit'), reference) for v in values]
         if any(r is None for r in results):
             results = None

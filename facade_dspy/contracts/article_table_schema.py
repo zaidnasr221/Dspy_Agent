@@ -18,12 +18,6 @@ class RailEndRules(Record):
     x1: tuple[str | None, str | None] | None
 
 
-class UnknownRailEndRule(Record):
-    unknown_end: list[str]
-    x0: tuple[str | None, str | None] | None = None
-    x1: tuple[str | None, str | None] | None = None
-
-
 class ArticleTableRow(Record):
     model_config = ConfigDict(
         json_schema_extra={
@@ -49,7 +43,7 @@ class ArticleTableRow(Record):
     material: str | None
     finish: str | None
     color: str | None
-    edge_spacing_rule: RailEndRules | UnknownRailEndRule | None
+    edge_spacing_rule: RailEndRules | None
     spacing_rule: str | None
     spacing_span_rule: str | None
     quantity_rule: str | None

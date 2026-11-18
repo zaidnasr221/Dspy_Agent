@@ -47,8 +47,11 @@ STAGE_CODE = {
     'selected_source_verification': [AGENT + '_review_visual', AGENT + '_critical_review_errors'],
     'relationship_verification': [AGENT + '_verify_relations', AGENT + 'candidate_relations', 'knowledge/rules.py'],
 }
-# Each dspy step has its own version (dspy_steps.STEP_VERSIONS): code shared by every step, plus its reward.
-DSPY_SHARED = [DSPY + name for name in ('run_step', 'BackendAdapter', '_located', '_evidence', '_mark', 'complete')]
+# Each dspy step has its own version (dspy_steps.STEP_VERSIONS): the code that decides which answer is
+# accepted and stored in step.json (run_step, BackendAdapter, _located), plus the step's reward.
+# How an accepted answer is applied (complete, _evidence, _mark) is not stored: it runs again on every run,
+# and a changed step input is caught by the saved inputs, so it needs no version.
+DSPY_SHARED = [DSPY + name for name in ('run_step', 'BackendAdapter', '_located')]
 DSPY_STEPS = {
     'ClassifyDrawing': [DSPY + 'drawing_reward'],
     'ClassifyFWR': [DSPY + 'fwr_reward'],
