@@ -41,7 +41,7 @@
    "extraction/dspy_steps.py:_located": "cfb2a338d09be6159f0f7fd16eee9fc310010c6e3c92951e5f3af069ad3bfe85",
    "extraction/dspy_steps.py:_printed": "cb857a75af96efcb6975343713623964b6fdbed81ad4a36f5371cee1a55ab217",
    "extraction/dspy_steps.py:run_step": "f5067db22db348056111b263147601feb99368d11c2fddb750a8202ce7e1f3ef",
-   "extraction/dspy_steps.py:spacing_reward": "372df6e69aa39527bacbda486db11a6700af0ea7f632e33d06065d85596941da"
+   "extraction/dspy_steps.py:spacing_reward": "2f4d614c1c60c54c62fb7ec5ec1bf82d00a6dc6b5e45a39e1e1629a2a3e80c57"
   },
   "version": 2
  },

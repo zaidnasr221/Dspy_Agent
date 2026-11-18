@@ -189,7 +189,8 @@ def spacing_reward(args, pred):
         return 0.0
     if edge and edge.offset_unit and not rules.printed_unit(edge.offset_unit, quote):
         return 0.0
-    if edge and edge.printed_value < 0 or reading.spacing and reading.spacing.value < 0:
+    # A negative edge reading is resolved by edge_to_centre (absolute result, flagged), as in article_db.
+    if reading.spacing and reading.spacing.value < 0:
         return 0.0
     bound = reading.spacing.bound if reading.spacing else None
     if bound == 'maximum' and 'max' not in rules.norm(quote) or bound == 'minimum' and 'min' not in rules.norm(quote):

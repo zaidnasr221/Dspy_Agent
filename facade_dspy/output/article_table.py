@@ -9,7 +9,7 @@ from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.conflicts import claim_conflict, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import is_repeat_span
 from facade_dspy.knowledge.rules import classes, knowledge
-from facade_dspy.catalogue.edge_spacing import edge_ends, edge_to_centre
+from facade_dspy.catalogue.edge_spacing import edge_ends, edge_limits, edge_to_centre
 from facade_dspy.knowledge.numbers import count_token, cued_lengths, length_units, parse_length, printed_count
 
 
@@ -135,12 +135,17 @@ def _edges(row, facts):
             if reference.get('measured_from') == 'dimension_line'
             else ''
         )
+        # The one edge_spacing calculation (#179); what it cannot resolve stays a printed rule. An interval's
+        # two limits are resolved together, as in article_db.
+        interval = fact.get('bound') == 'interval' and isinstance(value, list) and len(value) == 2
+        together = edge_limits([p for _, p in limits], fact.get('unit'), reference) if interval else None
         for end in ends:
             prefix = 'edge_spacing_' + end
-            for limit, printed in limits:
+            for i, (limit, printed) in enumerate(limits):
                 name = prefix + '_' + limit
-                # The one edge_spacing calculation (#179); what it cannot resolve stays a printed rule.
-                result = edge_to_centre(printed, fact.get('unit'), reference)
+                result = together[i] if interval and together else None
+                if not interval:
+                    result = edge_to_centre(printed, fact.get('unit'), reference)
                 if result is None:
                     expressions[name].append((str(printed) + offset_text, fact))
                     continue

@@ -43,6 +43,16 @@ def edge_to_centre(value, unit, reference):
     )
 
 
+def edge_limits(values, unit, reference):
+    """edge_to_centre for every limit of one printed value (a number, or an interval's two limits).
+    None when a limit cannot be resolved, or when an interval has a negative limit: taking the absolute
+    value of one limit would collapse or reorder the range (e.g. [-5, 5] -> [5, 5]), so it stays a question."""
+    results = [edge_to_centre(v, unit, reference) for v in values]
+    if any(r is None for r in results) or (len(results) > 1 and any(r['abs_corrected'] for r in results)):
+        return None
+    return results
+
+
 def _embedded_unit(value):
     match = _length_pattern()[0].fullmatch(str(value))
     return bool(match and match['unit'])

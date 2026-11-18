@@ -196,3 +196,47 @@ def test_a_negative_result_made_positive_is_raised_for_review():
     assert question['category'] == 'edge_spacing_abs_corrected' and question['profile_id'] == 'A1'
     assert '-12' in question['message'] and '7' in question['message']
     assert question['provenance'] == {'pdf_page': 4}
+
+
+def test_a_separate_offset_without_a_unit_takes_the_catalogue_unit_and_is_marked(tmp_path):
+    from facade_dspy.core.storage import dump
+    from facade_dspy.output.export import _apply_catalogue_unit
+
+    dump(tmp_path / 'index' / 'p0001.json', dict(native_text='All dimensions in inch'))
+    edge = measurement(
+        'edge_spacing', 2, 'top', unit=None, edge_reference=dict(rail_end='x0', measured_from='rail_end', offset=None)
+    )
+    offset = measurement('toggle offset', 1, 'top', unit=None, evidence='toggle offset 1')
+    printed = measurement('depth', 52, 'top', unit='mm')
+    _apply_catalogue_unit(tmp_path, [edge, offset, printed])
+    assert [(m['unit'], m.get('unit_source')) for m in (edge, offset, printed)] == [
+        ('inch', 'catalogue'),
+        ('inch', 'catalogue'),
+        ('mm', None),
+    ]
+    db, rows = _db_and_table([edge, offset])
+    assert db == [pytest.approx(76.2)] and rows['top']['edge_spacing']['x0'] == [pytest.approx(76.2)] * 2
+
+
+def test_an_interval_with_a_negative_limit_stays_a_question_in_both_outputs():
+    reference = dict(rail_end='x0', measured_from='dimension_line', offset=-25, offset_unit='mm')
+    crossing = measurement('edge_spacing', [20, 30], 'top', bound='interval', edge_reference=reference)
+    db, rows = _db_and_table([crossing])
+    assert db == [None] and rows['top']['edge_spacing']['x0'] is None
+    assert rows['top']['edge_spacing_rule']['x0'] == ['20 - 25', '30 - 25']
+    positive = measurement('edge_spacing', [30, 40], 'top', bound='interval', edge_reference=reference)
+    db, rows = _db_and_table([positive])
+    assert db == [[5, 15]] and rows['top']['edge_spacing']['x0'] == [5, 15]
+
+
+def test_a_negative_printed_edge_value_is_treated_the_same_in_dspy_and_article_db():
+    pred = type('Pred', (), {})()
+    pred.reading = dspy_steps.PieceSpacing(
+        edge_spacing=dspy_steps.EdgeReading(printed_value=-50, unit='mm', measured_from='rail_end'), evidence='-50 mm'
+    )
+    assert dspy_steps.spacing_reward(_piece('-50 mm'), pred) == 1.0
+    edge = pred.reading.edge_spacing
+    dspy_value = edge_to_centre(edge.printed_value, edge.unit, dspy_steps._edge_reference(edge))
+    db = _edge_distance(_fact(-50, 'mm', 'x0', None, None) | dict(edge_reference=dict(measured_from='rail_end')))
+    assert dspy_value['value'] == db['value'] == 50 and dspy_value['abs_corrected']
+    assert db['calculation_status'] == 'end_to_centre_abs'

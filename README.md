@@ -205,12 +205,14 @@ fails if they drift.
   sign (positive inward); value and offset are each converted to mm. No rail end shown: the value applies
   to both x0 and x1. Inputs keep their signs; a negative result is illogical, so it
   takes its absolute value and is raised as `edge_spacing_abs_corrected` for review of the reading.
+  An interval with a negative limit is not made positive (that would collapse the range): it stays a
+  question.
   An offset printed on its own ("toggle offset 30") is linked to the edge value of the same article, page
   and rail once, before both outputs are built; an edge value for all rails gets each rail's offset in
   the article table and stays unresolved in `article_db.json`.
-- A length printed without a unit takes the catalogue's base unit from a note on its first pages
+- A length printed without a unit (or an offset printed on its own) takes the catalogue's base unit from a note on its first pages
   ("all dimensions in mm", native or search-OCR text, `knowledge/catalogue_unit.json`), else mm; recorded in
-  `data/internal/catalogue_unit.json`. This is applied when the outputs are built, so it never changes a
+  `data/internal/catalogue_unit.json`, and the measurement is marked `unit_source: catalogue`. This is applied when the outputs are built, so it never changes a
   reading contract.
 - System (CC / SG / semi-SG) is decided per detail from the parts present; semi-SG is
   split by axis (mullion vertical, transom horizontal).

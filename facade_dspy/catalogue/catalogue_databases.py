@@ -53,7 +53,7 @@ def _kind(value):
 def _edge_distance(measurement):
     """edge_spacing as end-to-centre mm through knowledge.numbers.edge_to_centre, the one calculation (#179).
     An interval keeps its two limits; a missing rail end applies to both ends."""
-    from facade_dspy.catalogue.edge_spacing import edge_to_centre
+    from facade_dspy.catalogue.edge_spacing import edge_limits
 
     value = measurement['value']
     reference = measurement.get('edge_reference') or {}
@@ -67,9 +67,7 @@ def _edge_distance(measurement):
         and all(type(v) in (int, float) for v in values)
         and values == sorted(values)
     ):
-        results = [edge_to_centre(v, measurement.get('unit'), reference) for v in values]
-        if any(r is None for r in results):
-            results = None
+        results = edge_limits(values, measurement.get('unit'), reference)
     distance = None if results is None else sorted(r['value'] for r in results)
     if distance is not None and not isinstance(value, list):
         distance = distance[0]
