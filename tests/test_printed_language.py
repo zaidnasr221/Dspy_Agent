@@ -84,7 +84,7 @@ def test_labels_are_compared_in_lower_case_with_single_spaces():
     assert rules.family({'label': 'silicone'}) is None
 
 
-@pytest.mark.parametrize('unit', ['45°', '°', 'mm²', 'cm⁴', 'µm', 'kg/m'])
+@pytest.mark.parametrize('unit', ['45°', '°', 'mm²', 'cm³', 'cm⁴', 'µm', 'kg/m'])
 def test_unit_symbols_are_english(unit):
     page = page_result(3)
     page['measurements'][0].update(unit=unit)
@@ -98,3 +98,32 @@ def test_a_non_english_unit_drops_only_its_measurement():
     assert [m['property'] for m in value['measurements']] == ['width']
     assert any("unit 'мм' is not English" in note for note in notes)
     validate(value, 3)
+
+
+def test_a_region_with_symbol_units_completes(tmp_path):
+    """#201: a measurement printed as 45° (or cm³) no longer fails its region; the run completes and the
+    measurement reaches the output with its unit."""
+    from pathlib import Path
+
+    from facade_dspy.core.storage import read
+    from facade_dspy.pipeline.agent import FacadeExtractionAgent
+    from helpers.pipeline import FakeBackend, pdf_file
+
+    class SymbolUnits(FakeBackend):
+        def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+            reply = super().execute(task, prompt, schema, folder, heartbeat)
+            if task == 'extraction':
+                measurements = reply['output']['extraction']['measurements']
+                measurements.append(dict(measurements[0], property='angle', value=45, unit='°'))
+                measurements.append(dict(measurements[0], property='volume', value=12, unit='cm³'))
+            return reply
+
+    result = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: SymbolUnits([]))(
+        pdf_url=pdf_file(tmp_path / 'f.pdf').as_uri()
+    )
+    assert result.coverage['status'] == 'processing_finished_with_coverage_report'
+    assert result.coverage['complete_proposal_pages'] == [1, 2] and result.coverage['missing_regions'] == []
+    units = {
+        (m['property'], m['unit']) for m in read(Path(result.output_directory) / 'data/internal/measurements.json')
+    }
+    assert {('angle', '°'), ('volume', 'cm³')} <= units
