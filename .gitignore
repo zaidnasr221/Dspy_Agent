@@ -16,6 +16,8 @@ output/
 outputs/
 test_results/
 *.zip
+# Test fixtures are kept (a run folder written by older code, see tests/test_legacy_run_99083d7.py).
+!tests/fixtures/*.zip
 mlruns/
 build/
 dist/
