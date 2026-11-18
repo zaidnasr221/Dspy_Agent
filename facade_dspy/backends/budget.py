@@ -18,13 +18,26 @@ class Budget:
         settled=sum(r.get('reported_cost_usd',0) for r in rows)
         held=sum(r['reserved_usd'] for r in rows if r['status']!='settled')
         return rows,settled,held
-
+    @staticmethod
+    def largest_overrun(rows):
+        """Largest amount a settled call cost above its reservation (0 when none did)."""
+        return max((r['reported_cost_usd']-r['reserved_usd'] for r in rows if r.get('reservation_exceeded')),default=0.0)
+    
     def reserve(self,request_hash,preflight,*,amount=None):
         amount=self.reserve_amount if amount is None else amount
         if not math.isfinite(amount) or amount<=0:raise ValueError("Invalid reservation")
         with exclusive_lock(self.lock):
             rows,spent,held=self.state()
             if spent+held+amount>self.cap:raise BudgetStopped('Next reservation cannot fit the authorized cumulative budget')
+            # A call that cost more than its reservation can happen again: keep room for one more overrun of
+            # that size per call in flight (this one included), or stop before starting it.
+            overrun=self.largest_overrun(rows)
+            if overrun>0:
+                in_flight=sum(1 for r in rows if r['status']!='settled')
+                if spent+held+amount+overrun*(in_flight+1)>self.cap:
+                    raise BudgetStopped(f'A call cost {overrun:.4f} USD more than its reservation; the money left '
+                                        f'({self.cap-spent-held:.4f} USD) cannot cover this reservation plus another '
+                                        f'overrun of that size for each of the {in_flight+1} calls in flight')
             ident=str(uuid.uuid4())
             rows.append(dict(attempt_id=ident,request_hash=request_hash,status='reserved',reserved_usd=amount,
                 preflight=preflight,cost_mode=preflight.get('backend','Claude Code')+' client-side estimate; not a guaranteed provider billing ceiling'))
@@ -78,6 +91,7 @@ class Budget:
         unverified=[r for r in rows if r.get('unverified')]
         return dict(authorized_cumulative_budget_usd=self.cap,reported_cost_usd=spent,outstanding_reservations_usd=held,
             unverified_calls=len(unverified),unverified_reserved_usd=sum(r['reserved_usd'] for r in unverified),
+            largest_overrun_usd=self.largest_overrun(rows),
             committed_estimate_usd=spent+held,headroom_usd=self.cap-spent-held,
             full_cli_precount_available=False,provider_hard_cost_guarantee=False,
             limit='CLI caps can be exceeded within a request and estimates may differ from billing. Strict pre-counting requires the existing direct API path.')
