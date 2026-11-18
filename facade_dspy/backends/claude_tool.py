@@ -8,7 +8,6 @@ import re
 import shutil
 import subprocess
 import time
-import uuid
 from facade_dspy.core.storage import dump, read, filehash, objecthash
 from facade_dspy.backends.model import DEFAULT_MODELS
 from facade_dspy.core.tool_protocol import (

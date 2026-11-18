@@ -37,3 +37,13 @@ extend-exclude = [".venv_old", "data", "test_results", "runs"]
 [tool.ruff.format]
 # Keep the existing quotes, so formatting changes layout only.
 quote-style = "preserve"
+
+[tool.ruff.lint]
+# pyflakes and the basic pycodestyle errors: unused imports and variables, undefined names, statements on one line.
+select = ["E4", "E7", "E9", "F"]
+# Lambdas bound to a name and short loop names stay as they are; rewriting them is not part of this cleanup.
+ignore = ["E731", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+# The mock pipeline blocks the network before importing the package.
+"evaluation/mock_alupco_pipeline.py" = ["E402"]

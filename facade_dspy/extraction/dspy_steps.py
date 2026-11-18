@@ -569,10 +569,6 @@ def main():
     print(dict(calls=len(log), accepted=sum(item['accepted'] for item in log), out=str(out)))
 
 
-if __name__ == '__main__':
-    main()
-
-
 class ProductionAdapter(dspy.JSONAdapter):
     """Typed DSPy boundary; budget, raw receipts and retries stay with the backend/queue."""
 
@@ -624,3 +620,7 @@ def execute_typed(backend, task, prompt, model, folder, heartbeat):
     with dspy.context(lm=dspy.LM('openai/catalogue-backend', cache=False), adapter=adapter):
         dspy.Predict(signature)(prompt=prompt)
     return adapter.reply
+
+
+if __name__ == '__main__':
+    main()

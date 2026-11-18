@@ -3,18 +3,14 @@
 from pathlib import Path
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import copy
 import json
-import math
 import shutil
 import sys
 import threading
 import subprocess
-import socket
 import os
 import pytest
 import pymupdf
-import polars as pl
 import dspy
 from facade_dspy.pipeline.agent import FacadeExtractionAgent, existing_bundle
 from facade_dspy.core.storage import dump, read, filehash
@@ -22,7 +18,7 @@ from facade_dspy.core.queue import WorkQueue
 from facade_dspy.contracts.schema import validate
 from facade_dspy.document.source import acquire
 from facade_dspy.backends.budget import Budget, BudgetStopped
-from facade_dspy.backends.claude_tool import ClaudeCode, IncompleteRead, ToolFailure, decode_events
+from facade_dspy.backends.claude_tool import ClaudeCode, ToolFailure, decode_events
 from facade_dspy.cli import zip_results
 from helpers.pipeline import FakeBackend, no_external_network, page_result, pdf_file  # noqa: F401  (autouse fixture)
 
@@ -72,7 +68,7 @@ def test_url_to_dspy_tool_checks_and_formats(tmp_path):
         assert len(read(run / 'data/internal/components.json')) == 2
         assert '<html lang="en">' in (run / 'review.html').read_text(encoding='utf-8')
         before = len(calls)
-        again = agent(pdf_url=url)
+        agent(pdf_url=url)
         assert len(calls) == before
         assert read(run / 'coverage.json')['complete_proposal_pages'] == [1, 2]
         assert filehash(pdf) == filehash(run / 'source.pdf')

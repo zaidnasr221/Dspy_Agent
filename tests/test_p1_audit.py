@@ -1,5 +1,4 @@
 from pathlib import Path
-import hashlib
 
 import pymupdf
 import pytest

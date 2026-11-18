@@ -9,15 +9,8 @@ from facade_dspy.output.article_table import (
 from facade_dspy.output.files import write_report, table, dataset
 from facade_dspy.output.relationship_status import (
     literal_article,
-    _inside,
-    _no_locator,
     relationship_status,
-    _mentions,
-    _overlap,
-    _tagged_claim,
-    finding_claims,
     disputed_claims,
-    unresolved_errors,
     _relationship_evidence_key,
     verified_contacts,
     verified_insertions,
@@ -26,15 +19,13 @@ from facade_dspy.output.relationship_status import (
 )
 from facade_dspy.output.corrections import (
     _reviewed_corrections,
-    _matches_ranges,
     reviewed_mirror_article,
     apply_reviewed_dimensions,
 )
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 import html
 import json
-import re
 
 import pymupdf
 from facade_dspy.catalogue.catalogue_databases import build_databases

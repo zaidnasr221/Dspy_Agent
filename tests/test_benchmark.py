@@ -1,12 +1,10 @@
 """Accuracy scoring against explicitly labeled, synthetic ground truth."""
 
-from copy import deepcopy
 import json
 import subprocess
 import sys
 
 import pytest
-from helpers.pipeline import page_result
 from helpers.benchmark import inputs
 
 

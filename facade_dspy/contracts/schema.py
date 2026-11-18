@@ -1,6 +1,7 @@
 """Schemas and structural validator adapted from the existing catalogue worker."""
 
-import json, math, re
+import math
+import re
 from typing import Literal
 from facade_dspy.knowledge import rules
 from pydantic import BaseModel, ConfigDict, Field, model_validator

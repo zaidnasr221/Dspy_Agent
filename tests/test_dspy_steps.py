@@ -1,10 +1,8 @@
 """DSPy steps of the classification process, offline: a fake backend answers, rewards decide."""
 
 from copy import deepcopy
-from pathlib import Path
 
 from facade_dspy.extraction import dspy_steps
-from facade_dspy.contracts.schema import validate_output
 from helpers.dspy_steps import BOX, Backend, GOOD, SPANS, output
 
 

@@ -16,8 +16,8 @@ from facade_dspy.evaluation.metric import score, score_detail
 from facade_dspy.pipeline.agent import FacadeExtractionAgent, READING_RULES
 from facade_dspy.contracts.schema import ProfileRole, validate_output
 from facade_dspy.core.storage import read
-from helpers.pipeline import FakeBackend, pdf_file
-from helpers.relationships import PipelineBackend, gold_detail, node, record, semi_section
+from helpers.pipeline import pdf_file
+from helpers.relationships import PipelineBackend, gold_detail, record, semi_section
 
 ROOT = Path(__file__).resolve().parents[1]
 

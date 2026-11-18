@@ -1,7 +1,6 @@
 """Provider switching and CLI protocol checks; synthetic fixtures, no API traffic."""
 
 from pathlib import Path
-import json
 import os
 import socket
 import subprocess
@@ -9,9 +8,9 @@ import sys
 import pytest
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.backends.budget import Budget
-from facade_dspy.backends.claude_tool import ToolFailure, IncompleteRead
-from facade_dspy.core.storage import read, dump
-from helpers.pipeline import pdf_file, page_result
+from facade_dspy.backends.claude_tool import ToolFailure
+from facade_dspy.core.storage import read
+from helpers.pipeline import pdf_file
 from helpers.backends import fake_cli
 
 

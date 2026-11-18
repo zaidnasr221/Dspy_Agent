@@ -6,11 +6,9 @@ Model output is never trusted for these decisions; this module applies them afte
 """
 
 import json
-import argparse
 import re
 from collections import Counter, defaultdict
 from functools import lru_cache
-from pathlib import Path
 from facade_dspy.core.code_refs import PACKAGE_ROOT
 
 KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'

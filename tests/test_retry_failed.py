@@ -4,7 +4,6 @@ import pytest
 
 from facade_dspy.backends.budget import Budget
 from facade_dspy.backends.openai_api import OpenAIResponses
-from facade_dspy.core.queue import WorkQueue
 from facade_dspy.core.tool_protocol import ToolFailure
 from facade_dspy.contracts.schema import prune, validate
 from facade_dspy.core.storage import read

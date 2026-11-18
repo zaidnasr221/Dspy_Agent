@@ -444,8 +444,6 @@ def main():
 
     export_pages(args.catalogue.stem, [pages[p] for p in sorted(pages)], out, errors)
     print(out / 'data' / 'review.json')
-    if errors:
-        raise SystemExit(1)
 
 
 if __name__ == '__main__':

@@ -53,7 +53,9 @@ def test_extraction_checkpoints_depend_on_the_reading_contract_and_resume_makes_
 
 
 def test_mock_requires_explicit_source_and_pages(tmp_path):
-    import subprocess, sys, os
+    import subprocess
+    import sys
+    import os
 
     env = dict(os.environ, FACADE_MOCK_OUT=str(tmp_path / 'mock'))
     env.pop('FACADE_MOCK_PDF', None)

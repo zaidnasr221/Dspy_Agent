@@ -3,7 +3,9 @@
 Run: python evaluation/mock_alupco_pipeline.py --pdf <source.pdf> --pages 1 12 13 14 15 --out <new folder>
 """
 
-import os, sys, socket
+import os
+import sys
+import socket
 from pathlib import Path
 from copy import deepcopy
 
@@ -26,7 +28,8 @@ from facade_dspy.cli import zip_results
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read, dump, filehash
 from facade_dspy.contracts.schema import validate
-import zipfile, hashlib
+import zipfile
+import hashlib
 
 # Always cut the explicitly selected source fresh; historical subsets are never reused.
 import argparse

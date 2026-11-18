@@ -6,7 +6,6 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
-import sys
 import traceback
 import uuid
 from facade_dspy.backends.model import add_model_arguments

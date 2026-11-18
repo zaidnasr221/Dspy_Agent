@@ -1,5 +1,3 @@
-from copy import deepcopy
-from pathlib import Path
 import pytest
 from facade_dspy.whole_page import reader as pilot
 from facade_dspy.backends import openai_api

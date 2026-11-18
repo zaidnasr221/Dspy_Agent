@@ -12,7 +12,7 @@ from contextlib import redirect_stdout, redirect_stderr
 from datetime import datetime, timezone
 import dspy
 from dotenv import load_dotenv
-from facade_dspy.core.storage import dump, read, filehash, objecthash, safe_path
+from facade_dspy.core.storage import dump, read, objecthash, safe_path
 from facade_dspy.core.queue import WorkQueue
 from facade_dspy.core.reading_contract import contract, text_hash, write_contract
 from facade_dspy.document.source import (
@@ -27,7 +27,6 @@ from facade_dspy.document.source import (
 )
 from facade_dspy.contracts.schema import (
     Identity,
-    PageResult,
     VisualResult,
     VisualReview,
     RelationCheck,

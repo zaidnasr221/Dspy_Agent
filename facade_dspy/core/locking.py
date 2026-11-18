@@ -1,7 +1,8 @@
 """Process-safe file locking for Windows and POSIX; close/unlock on every exit."""
 
 from contextlib import contextmanager
-import os, time
+import os
+import time
 from pathlib import Path
 
 
