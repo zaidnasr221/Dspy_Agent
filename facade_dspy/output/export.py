@@ -71,15 +71,85 @@ def tidy_questions(questions):
     return sorted(kept, key=order), notes
 
 
-def export(run, units, identity, status, costs, compare):
-    source = read(run / 'source.json')
-    docid = 'pdf:' + source['source_sha256']
-    brand = identity.get('manufacturer_brand')
-    system = identity.get('system_id')
-    brand_key, system_key = rules.identity_keys(identity)
-    # Case, spacing and legal-form suffixes do not split a brand/system scope.
-    namespace = (brand_key + ':' + system_key) if brand_key and system_key else docid + ':unresolved_identity'
-    component_scope = ('system', brand_key, system_key) if brand_key and system_key else ('document', docid)
+class _Scope:
+    """Identity scope of the document: IDs and namespaces every record of it uses."""
+
+    def __init__(self, source, identity):
+        self.source, self.identity = source, identity
+        self.docid = 'pdf:' + source['source_sha256']
+        self.brand = identity.get('manufacturer_brand')
+        self.system = identity.get('system_id')
+        self.brand_key, self.system_key = rules.identity_keys(identity)
+        # Case, spacing and legal-form suffixes do not split a brand/system scope.
+        self.namespace = (
+            (self.brand_key + ':' + self.system_key)
+            if self.brand_key and self.system_key
+            else self.docid + ':unresolved_identity'
+        )
+        self.component_scope = (
+            ('system', self.brand_key, self.system_key)
+            if self.brand_key and self.system_key
+            else ('document', self.docid)
+        )
+
+
+class _Collected:
+    """Records gathered from all committed proposals, in reading order."""
+
+    def __init__(self):
+        self.registry = defaultdict(list)
+        self.entities = []
+        self.details = []
+        self.relations = []
+        self.measurements = []
+        self.tables = []
+        self.rows = []
+        self.instructions = []
+        self.questions = []
+        self.transcription = []
+        self.records = {}
+        self.crop_plans = []
+
+
+class _Region:
+    """One committed region proposal: its validated value and the IDs and provenance of its records."""
+
+    def __init__(self, run, record, scope, value):
+        self.record, self.scope, self.value = record, scope, value
+        self.unit = record['unit']
+        self.uid = self.unit['unit_id']
+        self.n = self.unit['pdf_page']
+        self.index = read(run / 'index' / f'p{self.n:04}.json')
+        self.detail_keys = {d['id']: self.key('detail', d['id']) for d in value['details']}
+        self.entity_keys = {node['id']: self.key('entity', node['id']) for node in value['nodes']}
+        self.node_map = {v['id']: v for v in value['nodes']}
+
+    def provenance(self, box):
+        scope, identity, source = self.scope, self.scope.identity, self.scope.source
+        return dict(
+            manufacturer_brand=scope.brand,
+            system_id=scope.system,
+            document_id=scope.docid,
+            edition=identity.get('edition'),
+            source_sha256=source['source_sha256'],
+            pdf_page=self.n,
+            printed_page=self.index['printed_page'],
+            region_id=self.uid,
+            bbox=box,
+            source_image=f'images/p{self.n:04}.png',
+            reading_method=self.record['metadata'].get('method', 'Claude Code visual reading'),
+            review_status='proposed',
+        )
+
+    def scoped(self, local):
+        return self.scope.docid + ':' + self.uid + ':' + local
+
+    def key(self, kind, *local):
+        return canonical_id(kind, self.scope.docid, self.uid, *local)
+
+
+def _review_checks(run):
+    """Relation-check verdicts and source-review findings per region."""
     verdicts = {}
     for path in (run / 'verifications').glob('*.json'):
         check = read(path)
@@ -89,386 +159,415 @@ def export(run, units, identity, status, costs, compare):
     for path in (run / 'reviews').glob('*.json'):
         review = read(path)
         review_errors.setdefault(review['unit_id'], []).extend(review['findings'])
-    registry = defaultdict(list)
-    entities = []
-    details = []
-    relations = []
-    measurements = []
-    tables = []
-    rows = []
-    instructions = []
-    questions = []
-    transcription = []
-    crops = []
-    records = {}
-    crop_plans = []
-    for path in sorted((run / 'proposals').glob('*.json')):
-        record = read(path)
-        unit = record['unit']
-        uid = unit['unit_id']
-        n = unit['pdf_page']
-        if record.get('metadata', {}).get('source_sha256') != source['source_sha256']:
-            raise ValueError('Proposal belongs to a different source PDF')
-        if uid not in {u['unit_id'] for u in units}:
-            raise ValueError('Proposal belongs to an unknown unit')
-        value = validate(record['extraction'], n)
-        records[uid] = record
-        mirror = reviewed_mirror_article(source['source_sha256'], n, value['nodes'])
-        if mirror:
-            node = next(node for node in value['nodes'] if node['id'] == mirror)
-            node.update(_reviewed_corrections(source['source_sha256'])['mirror']['update'])
-        index = read(run / 'index' / f'p{n:04}.json')
+    return verdicts, review_errors
 
-        def provenance(box):
-            return dict(
-                manufacturer_brand=brand,
-                system_id=system,
-                document_id=docid,
-                edition=identity.get('edition'),
-                source_sha256=source['source_sha256'],
-                pdf_page=n,
-                printed_page=index['printed_page'],
-                region_id=uid,
-                bbox=box,
-                source_image=f'images/p{n:04}.png',
-                reading_method=record['metadata'].get('method', 'Claude Code visual reading'),
-                review_status='proposed',
+
+def _read_proposal(run, record, units, scope, verdicts, review_errors, found):
+    """Add one committed region proposal to the collected records."""
+    source = scope.source
+    unit = record['unit']
+    uid = unit['unit_id']
+    n = unit['pdf_page']
+    if record.get('metadata', {}).get('source_sha256') != source['source_sha256']:
+        raise ValueError('Proposal belongs to a different source PDF')
+    if uid not in {u['unit_id'] for u in units}:
+        raise ValueError('Proposal belongs to an unknown unit')
+    value = validate(record['extraction'], n)
+    found.records[uid] = record
+    mirror = reviewed_mirror_article(source['source_sha256'], n, value['nodes'])
+    if mirror:
+        node = next(node for node in value['nodes'] if node['id'] == mirror)
+        node.update(_reviewed_corrections(source['source_sha256'])['mirror']['update'])
+    region = _Region(run, record, scope, value)
+    _add_details(region, found)
+    node_status = _add_entities(region, mirror, found)
+    _add_relations(region, node_status, verdicts, review_errors, found)
+    _add_measurements(run, region, found)
+    _add_tables(region, found)
+    _add_instructions_and_crops(run, region, found)
+
+
+def _add_details(region, found):
+    value, details = region.value, found.details
+    scoped, provenance, detail_keys = region.scoped, region.provenance, region.detail_keys
+    for d in value['details']:
+        details.append(
+            dict(
+                **d,
+                detail_id=scoped(d['id']),
+                canonical_id=detail_keys[d['id']],
+                record_class='synthetic_review_bucket' if 'review bucket' in d['title'].casefold() else 'source_detail',
+                provenance=provenance(d['bbox']),
             )
+        )
 
-        def scoped(local):
-            return docid + ':' + uid + ':' + local
 
-        def key(kind, *local):
-            return canonical_id(kind, docid, uid, *local)
-
-        detail_keys = {d['id']: key('detail', d['id']) for d in value['details']}
-        entity_keys = {node['id']: key('entity', node['id']) for node in value['nodes']}
-        for d in value['details']:
-            details.append(
+def _add_entities(region, mirror, found):
+    """Entities and their article registry; returns the article status of each node whose article ID is
+    not a grounded literal (unparsed, ungrounded, or grounding unavailable)."""
+    record, value, index = region.record, region.value, region.index
+    scoped, provenance, entity_keys, detail_keys = (
+        region.scoped,
+        region.provenance,
+        region.entity_keys,
+        region.detail_keys,
+    )
+    namespace, component_scope = region.scope.namespace, region.scope.component_scope
+    registry, questions, entities = found.registry, found.questions, found.entities
+    # Grounding: a component article ID must appear in text read from this page (model transcription,
+    # native PDF text or table cells). Without any such text the check is unavailable, not failed.
+    evidence_texts = [s['text'] for s in record.get('source_text', [])] + [index.get('native_text') or '']
+    evidence_texts.extend(
+        ref
+        for t in value['tables']
+        for row in t['rows']
+        for header, cell in zip(t['columns'], row['cells'])
+        if cell and article_index.article_column(header, t['columns'])
+        for ref in rules.table_articles(cell)[0]
+    )
+    can_ground = any(x.strip() for x in evidence_texts)
+    node_status = {}
+    for node in value['nodes']:
+        kind = node['kind'].casefold()
+        article = node['article_id']
+        literal = literal_article(article, kind)
+        is_grounded = rules.grounded(article, evidence_texts) if literal and can_ground else None
+        valid = literal and is_grounded is not False
+        article_id_key = rules.article_key(article) if valid else None
+        article_status = (
+            None
+            if not article
+            else 'literal_component_article'
+            if valid
+            else 'ungrounded_article'
+            if literal
+            else 'drawing_reference'
+            if rules.drawing_reference(article)
+            else 'unparsed_article_label'
+        )
+        if article and (not literal or is_grounded is not True):
+            node_status[node['id']] = (
+                'article_unparsed'
+                if not literal
+                else 'article_ungrounded'
+                if is_grounded is False
+                else 'article_grounding_unavailable'
+            )
+        category = (
+            'tool'
+            if any(s in kind for s in ['tool', 'jig'])
+            else 'consumable'
+            if any(s in kind for s in ['consumable', 'sealant', 'adhesive'])
+            else 'fastener'
+            if any(s in kind for s in ['screw', 'bolt', 'fastener'])
+            else 'profile'
+            if any(s in kind for s in ['mullion', 'transom', 'profile'])
+            else 'unknown'
+        )
+        cls = (
+            'drawing_reference'
+            if kind == 'drawing_reference'
+            else 'connection'
+            if kind in ['connection', 'joint', 'assembly_connection']
+            else 'machining_feature'
+            if not article and any(s in kind for s in ['hole', 'feature', 'machining', 'pattern'])
+            else 'unresolved_reference'
+            if 'unresolved' in kind
+            else 'component_definition_reference'
+            if 'definition' in kind or valid and 'reference' in kind
+            else 'drawing_instance'
+        )
+        e = dict(
+            **node,
+            entity_id=scoped(node['id']),
+            entity_class=cls,
+            component_category=category,
+            component_id=namespace + ':' + article_id_key if valid else None,
+            article_status=article_status,
+            article_grounded=is_grounded,
+            canonical_id=entity_keys[node['id']],
+            canonical_detail_id=detail_keys[node['detail_id']],
+            canonical_component_id=canonical_id('component', *component_scope, article_id_key) if valid else None,
+            quantity_scope='observed illustration occurrence, not required installed quantity',
+            provenance=provenance(node['bbox']),
+        )
+        if node['id'] == mirror:
+            e['article_identity_basis'] = node['inference_reason']
+        entities.append(e)
+        if valid:
+            registry[article_id_key].append(
                 dict(
-                    **d,
-                    detail_id=scoped(d['id']),
-                    canonical_id=detail_keys[d['id']],
-                    record_class='synthetic_review_bucket'
-                    if 'review bucket' in d['title'].casefold()
-                    else 'source_detail',
-                    provenance=provenance(d['bbox']),
+                    kind=node['kind'],
+                    label=node['label'],
+                    material=node['material'],
+                    literal_article_id=article,
+                    canonical_entity_id=e['canonical_id'],
+                    provenance=e['provenance'],
                 )
             )
-        node_map = {v['id']: v for v in value['nodes']}
-        # Grounding: a component article ID must appear in text read from this page (model transcription,
-        # native PDF text or table cells). Without any such text the check is unavailable, not failed.
-        evidence_texts = [s['text'] for s in record.get('source_text', [])] + [index.get('native_text') or '']
-        evidence_texts.extend(
-            ref
-            for t in value['tables']
-            for row in t['rows']
-            for header, cell in zip(t['columns'], row['cells'])
-            if cell and article_index.article_column(header, t['columns'])
-            for ref in rules.table_articles(cell)[0]
+        elif article:
+            questions.append(
+                dict(
+                    category='ungrounded_article'
+                    if article_status == 'ungrounded_article'
+                    else 'unresolved_article_label',
+                    message=article,
+                    article_status=article_status,
+                    provenance=e['provenance'],
+                )
+            )
+    return node_status
+
+
+def _add_relations(region, node_status, verdicts, review_errors, found):
+    record, value, unit, uid = region.record, region.value, region.unit, region.uid
+    scoped, provenance, key, entity_keys, node_map = (
+        region.scoped,
+        region.provenance,
+        region.key,
+        region.entity_keys,
+        region.node_map,
+    )
+    relations, questions = found.relations, found.questions
+    checks = verdicts.get(uid, [])
+    decisions = rules.relation_verdicts(value['relations'], checks)
+    disputed = disputed_claims(review_errors.get(uid, []), value['relations'], node_map)
+    recovered_relations = verified_contacts(value['relations'], checks, decisions, disputed, unit['bbox'])
+    recovered_relations += verified_insertions(value['relations'], checks, decisions, disputed, unit['bbox'], node_map)
+    all_relations = value['relations'] + recovered_relations
+    relation_keys = occurrence_keys(
+        all_relations, lambda r: [r['source'], r['predicate'], r['target'], r['basis'], r['condition']]
+    )
+    rejected_edges = {
+        _relationship_evidence_key(r)
+        for i, r in enumerate(value['relations'])
+        if rules.claim_id(i) in disputed or decisions.get(rules.claim_id(i)) == 'unsupported'
+    }
+    seen_edges = set()
+    for i, (r, local) in enumerate(zip(all_relations, relation_keys)):
+        claim_id = rules.claim_id(i)
+        verdict = 'supported' if i >= len(value['relations']) else decisions.get(claim_id, 'missing')
+        rel_status, reasons = relationship_status(
+            r,
+            node_map[r['source']],
+            node_map[r['target']],
+            claim_id in disputed,
+            scope=unit['bbox'],
+            verification=verdict,
+            nodes=node_map,
         )
-        can_ground = any(x.strip() for x in evidence_texts)
-        node_status = {}
-        for node in value['nodes']:
-            kind = node['kind'].casefold()
-            article = node['article_id']
-            literal = literal_article(article, kind)
-            is_grounded = rules.grounded(article, evidence_texts) if literal and can_ground else None
-            valid = literal and is_grounded is not False
-            article_id_key = rules.article_key(article) if valid else None
-            article_status = (
-                None
-                if not article
-                else 'literal_component_article'
-                if valid
-                else 'ungrounded_article'
-                if literal
-                else 'drawing_reference'
-                if rules.drawing_reference(article)
-                else 'unparsed_article_label'
-            )
-            if article and (not literal or is_grounded is not True):
-                node_status[node['id']] = (
-                    'article_unparsed'
-                    if not literal
-                    else 'article_ungrounded'
-                    if is_grounded is False
-                    else 'article_grounding_unavailable'
-                )
-            category = (
-                'tool'
-                if any(s in kind for s in ['tool', 'jig'])
-                else 'consumable'
-                if any(s in kind for s in ['consumable', 'sealant', 'adhesive'])
-                else 'fastener'
-                if any(s in kind for s in ['screw', 'bolt', 'fastener'])
-                else 'profile'
-                if any(s in kind for s in ['mullion', 'transom', 'profile'])
-                else 'unknown'
-            )
-            cls = (
-                'drawing_reference'
-                if kind == 'drawing_reference'
-                else 'connection'
-                if kind in ['connection', 'joint', 'assembly_connection']
-                else 'machining_feature'
-                if not article and any(s in kind for s in ['hole', 'feature', 'machining', 'pattern'])
-                else 'unresolved_reference'
-                if 'unresolved' in kind
-                else 'component_definition_reference'
-                if 'definition' in kind or valid and 'reference' in kind
-                else 'drawing_instance'
-            )
-            e = dict(
-                **node,
-                entity_id=scoped(node['id']),
-                entity_class=cls,
-                component_category=category,
-                component_id=namespace + ':' + article_id_key if valid else None,
-                article_status=article_status,
-                article_grounded=is_grounded,
-                canonical_id=entity_keys[node['id']],
-                canonical_detail_id=detail_keys[node['detail_id']],
-                canonical_component_id=canonical_id('component', *component_scope, article_id_key) if valid else None,
-                quantity_scope='observed illustration occurrence, not required installed quantity',
-                provenance=provenance(node['bbox']),
-            )
-            if node['id'] == mirror:
-                e['article_identity_basis'] = node['inference_reason']
-            entities.append(e)
-            if valid:
-                registry[article_id_key].append(
-                    dict(
-                        kind=node['kind'],
-                        label=node['label'],
-                        material=node['material'],
-                        literal_article_id=article,
-                        canonical_entity_id=e['canonical_id'],
-                        provenance=e['provenance'],
-                    )
-                )
-            elif article:
-                questions.append(
-                    dict(
-                        category='ungrounded_article'
-                        if article_status == 'ungrounded_article'
-                        else 'unresolved_article_label',
-                        message=article,
-                        article_status=article_status,
-                        provenance=e['provenance'],
-                    )
-                )
-        checks = verdicts.get(uid, [])
-        decisions = rules.relation_verdicts(value['relations'], checks)
-        disputed = disputed_claims(review_errors.get(uid, []), value['relations'], node_map)
-        recovered_relations = verified_contacts(value['relations'], checks, decisions, disputed, unit['bbox'])
-        recovered_relations += verified_insertions(
-            value['relations'], checks, decisions, disputed, unit['bbox'], node_map
+        endpoint_refs = {side: r[side] for side in ('source', 'target')}
+        endpoint_refs.update({f'participant_{p["node_id"]}': p['node_id'] for p in r.get('participants') or []})
+        endpoint_refs.update(
+            {
+                f'fixing_{ref}': ref
+                for ref in [r.get('fastener_id'), r.get('engages_in'), *(r.get('passes_through') or [])]
+                if ref
+            }
         )
-        all_relations = value['relations'] + recovered_relations
-        relation_keys = occurrence_keys(
-            all_relations, lambda r: [r['source'], r['predicate'], r['target'], r['basis'], r['condition']]
-        )
-        rejected_edges = {
-            _relationship_evidence_key(r)
-            for i, r in enumerate(value['relations'])
-            if rules.claim_id(i) in disputed or decisions.get(rules.claim_id(i)) == 'unsupported'
-        }
-        seen_edges = set()
-        for i, (r, local) in enumerate(zip(all_relations, relation_keys)):
-            claim_id = rules.claim_id(i)
-            verdict = 'supported' if i >= len(value['relations']) else decisions.get(claim_id, 'missing')
-            rel_status, reasons = relationship_status(
-                r,
-                node_map[r['source']],
-                node_map[r['target']],
-                claim_id in disputed,
-                scope=unit['bbox'],
-                verification=verdict,
-                nodes=node_map,
-            )
-            endpoint_refs = {side: r[side] for side in ('source', 'target')}
-            endpoint_refs.update({f'participant_{p["node_id"]}': p['node_id'] for p in r.get('participants') or []})
-            endpoint_refs.update(
-                {
-                    f'fixing_{ref}': ref
-                    for ref in [r.get('fastener_id'), r.get('engages_in'), *(r.get('passes_through') or [])]
-                    if ref
-                }
-            )
-            for side, ref in endpoint_refs.items():
-                # An endpoint whose article ID is not printed on the page may be a hallucinated part.
-                if ref in node_status:
-                    reasons.append(side + '_' + node_status[ref])
-                    if rel_status in ('proposed', 'disputed'):
-                        rel_status = 'unresolved'
-            if (
-                record['metadata'].get('legacy_review_unavailable')
-                or record['metadata'].get('method') == 'reuse_exact_source_hash; no model call'
-            ):
-                reasons.append('legacy_review_unavailable')
-                if rel_status == 'proposed':
+        for side, ref in endpoint_refs.items():
+            # An endpoint whose article ID is not printed on the page may be a hallucinated part.
+            if ref in node_status:
+                reasons.append(side + '_' + node_status[ref])
+                if rel_status in ('proposed', 'disputed'):
                     rel_status = 'unresolved'
-            predicate = rules.canonical_predicate(r['predicate'])
+        if (
+            record['metadata'].get('legacy_review_unavailable')
+            or record['metadata'].get('method') == 'reuse_exact_source_hash; no model call'
+        ):
+            reasons.append('legacy_review_unavailable')
             if rel_status == 'proposed':
-                edge = _relationship_evidence_key(r)
-                if edge in rejected_edges:
-                    rel_status = 'unresolved'
-                    reasons.append('conflicting_duplicate_relationship')
-                elif edge in seen_edges:
-                    rel_status = 'unresolved'
-                    reasons.append('duplicate_relationship')
-                else:
-                    seen_edges.add(edge)
-            if rel_status != 'proposed':
-                questions.append(
-                    dict(
-                        category='relationship_validation',
-                        message=f"{r['source']} -{r['predicate']}-> {r['target']}: {rel_status} ({', '.join(reasons)})",
-                        provenance=provenance(r['bbox']),
-                    )
-                )
-            relations.append(
+                rel_status = 'unresolved'
+        predicate = rules.canonical_predicate(r['predicate'])
+        if rel_status == 'proposed':
+            edge = _relationship_evidence_key(r)
+            if edge in rejected_edges:
+                rel_status = 'unresolved'
+                reasons.append('conflicting_duplicate_relationship')
+            elif edge in seen_edges:
+                rel_status = 'unresolved'
+                reasons.append('duplicate_relationship')
+            else:
+                seen_edges.add(edge)
+        if rel_status != 'proposed':
+            questions.append(
                 dict(
-                    **r,
-                    source_node=scoped(r['source']),
-                    target_node=scoped(r['target']),
-                    claim_id=claim_id,
-                    canonical_predicate=predicate,
-                    verification=verdict,
-                    relationship_status=rel_status,
-                    status_reasons=reasons,
-                    graph_eligible=rel_status == 'proposed',
-                    human_confirmed=False,
-                    canonical_id=key('relationship', *local),
-                    canonical_source_id=entity_keys[r['source']],
-                    canonical_target_id=entity_keys[r['target']],
-                    canonical_fastener_id=entity_keys.get(r.get('fastener_id')),
-                    source_article_id=node_map[r['source']]['article_id'],
-                    target_article_id=node_map[r['target']]['article_id'],
+                    category='relationship_validation',
+                    message=f"{r['source']} -{r['predicate']}-> {r['target']}: {rel_status} ({', '.join(reasons)})",
                     provenance=provenance(r['bbox']),
                 )
             )
-        recovered = []
-        if record.get('source_text') and any(m['subject'] in detail_keys for m in value['measurements']):
-            with pymupdf.open(run / 'source.pdf') as pdf:
-                recovered = recover_depths(value, record['source_text'], pdf[n - 1])
-        all_measurements = value['measurements'] + recovered
-        measurement_keys = occurrence_keys(
-            all_measurements, lambda m: [m['subject'], m['property'], m['value'], m['unit'], m['datum'], m['condition']]
-        )
-        for i, (m, local) in enumerate(zip(all_measurements, measurement_keys)):
-            item = dict(m)
-            if item['unit'] in ['', 'unknown', '(none)']:
-                item['unit'] = None
-            # Match the legacy full-page merge's node-first resolution of shared local IDs.
-            subject = m['subject']
-            subject_id = entity_keys[subject] if subject in entity_keys else detail_keys[subject]
-            denominator = node_map.get(m.get('per_node_id'))
-            if (
-                denominator is not None
-                and subject in node_map
-                and denominator['detail_id'] == node_map[subject]['detail_id']
-            ):
-                item.update(
-                    per_article=denominator['article_id'] or denominator['label'],
-                    per_occurrence_id=entity_keys[denominator['id']],
-                )
-            origin = provenance(m['bbox'])
-            if i >= len(value['measurements']):
-                origin['reading_method'] = 'PDF dimension bar and profile contour alignment'
-            measurements.append(
-                dict(
-                    **item, canonical_id=key('measurement', *local), canonical_subject_id=subject_id, provenance=origin
-                )
-            )
-        for t in value['tables']:
-            table_key = key('table', t['id'])
-            tables.append(
-                dict(
-                    id=t['id'],
-                    canonical_id=table_key,
-                    title=t['title'],
-                    columns=t['columns'],
-                    units=t['units'],
-                    footnotes=t['footnotes'],
-                    provenance=provenance(t['bbox']),
-                )
-            )
-            for i, row in enumerate(t['rows'], 1):
-                rows.append(
-                    dict(
-                        table_id=scoped(t['id']),
-                        row_number=i,
-                        title=t['title'],
-                        headers=t['columns'],
-                        units=[None if u in ['', 'unknown', '(none)'] else u for u in t['units']],
-                        canonical_id=key('table_row', t['id'], i),
-                        canonical_table_id=table_key,
-                        original_table_id=t['id'],
-                        cells=row['cells'],
-                        footnotes=t['footnotes'],
-                        provenance=provenance(row['bbox']),
-                    )
-                )
-                for col, cell in zip(t['columns'], row['cells']):
-                    if cell and article_index.article_column(col, t['columns']):
-                        found, drawing_refs, leftover = rules.table_articles(cell)
-                        for ref in found:
-                            registry[rules.article_key(ref)].append(
-                                dict(
-                                    kind='table_reference',
-                                    label=' | '.join(c or 'Unknown' for c in row['cells']),
-                                    material=None,
-                                    literal_article_id=ref,
-                                    headers=t['columns'],
-                                    units=t['units'],
-                                    cells=row['cells'],
-                                    footnotes=t['footnotes'],
-                                    provenance=provenance(row['bbox']),
-                                )
-                            )
-                        for ref in drawing_refs:
-                            questions.append(
-                                dict(
-                                    category='drawing_reference_in_article_column',
-                                    message=f'{col}: {ref}',
-                                    provenance=provenance(row['bbox']),
-                                )
-                            )
-                        if leftover:
-                            questions.append(
-                                dict(
-                                    category='unparsed_table_article_cell',
-                                    message=f'{col}: {leftover}',
-                                    provenance=provenance(row['bbox']),
-                                )
-                            )
-        instruction_keys = occurrence_keys(
-            value['instructions'], lambda x: [x['detail_id'], x['sequence'], x['text'], x['condition']]
-        )
-        instructions.extend(
+        relations.append(
             dict(
-                **instruction,
-                canonical_id=key('instruction', *local),
-                canonical_detail_id=detail_keys[instruction['detail_id']],
-                provenance=provenance(instruction['bbox']),
+                **r,
+                source_node=scoped(r['source']),
+                target_node=scoped(r['target']),
+                claim_id=claim_id,
+                canonical_predicate=predicate,
+                verification=verdict,
+                relationship_status=rel_status,
+                status_reasons=reasons,
+                graph_eligible=rel_status == 'proposed',
+                human_confirmed=False,
+                canonical_id=key('relationship', *local),
+                canonical_source_id=entity_keys[r['source']],
+                canonical_target_id=entity_keys[r['target']],
+                canonical_fastener_id=entity_keys.get(r.get('fastener_id')),
+                source_article_id=node_map[r['source']]['article_id'],
+                target_article_id=node_map[r['target']]['article_id'],
+                provenance=provenance(r['bbox']),
             )
-            for instruction, local in zip(value['instructions'], instruction_keys)
         )
-        questions.extend(
-            dict(category='source_or_model_question', message=q, provenance=provenance(unit['bbox']))
-            for q in value['unresolved']
+
+
+def _add_measurements(run, region, found):
+    record, value, n = region.record, region.value, region.n
+    provenance, key, entity_keys, detail_keys, node_map = (
+        region.provenance,
+        region.key,
+        region.entity_keys,
+        region.detail_keys,
+        region.node_map,
+    )
+    measurements = found.measurements
+    recovered = []
+    if record.get('source_text') and any(m['subject'] in detail_keys for m in value['measurements']):
+        with pymupdf.open(run / 'source.pdf') as pdf:
+            recovered = recover_depths(value, record['source_text'], pdf[n - 1])
+    all_measurements = value['measurements'] + recovered
+    measurement_keys = occurrence_keys(
+        all_measurements, lambda m: [m['subject'], m['property'], m['value'], m['unit'], m['datum'], m['condition']]
+    )
+    for i, (m, local) in enumerate(zip(all_measurements, measurement_keys)):
+        item = dict(m)
+        if item['unit'] in ['', 'unknown', '(none)']:
+            item['unit'] = None
+        # Match the legacy full-page merge's node-first resolution of shared local IDs.
+        subject = m['subject']
+        subject_id = entity_keys[subject] if subject in entity_keys else detail_keys[subject]
+        denominator = node_map.get(m.get('per_node_id'))
+        if (
+            denominator is not None
+            and subject in node_map
+            and denominator['detail_id'] == node_map[subject]['detail_id']
+        ):
+            item.update(
+                per_article=denominator['article_id'] or denominator['label'],
+                per_occurrence_id=entity_keys[denominator['id']],
+            )
+        origin = provenance(m['bbox'])
+        if i >= len(value['measurements']):
+            origin['reading_method'] = 'PDF dimension bar and profile contour alignment'
+        measurements.append(
+            dict(**item, canonical_id=key('measurement', *local), canonical_subject_id=subject_id, provenance=origin)
         )
-        transcription.extend(dict(**s, provenance=provenance(s['bbox'])) for s in record.get('source_text', []))
-        for i, item in enumerate(value['tables'] + value['details']):
-            box = item['bbox']
-            target = run / 'crops' / (objecthash(uid + str(i))[:24] + '.png')
-            target.parent.mkdir(exist_ok=True)
-            if box[2] > box[0] and box[3] > box[1]:
-                crop_plans.append(
-                    dict(target=target, pdf_page=n, bbox=box, title=item['title'], provenance=provenance(box))
+
+
+def _add_tables(region, found):
+    value, scoped, provenance, key = region.value, region.scoped, region.provenance, region.key
+    tables, rows, registry, questions = found.tables, found.rows, found.registry, found.questions
+    for t in value['tables']:
+        table_key = key('table', t['id'])
+        tables.append(
+            dict(
+                id=t['id'],
+                canonical_id=table_key,
+                title=t['title'],
+                columns=t['columns'],
+                units=t['units'],
+                footnotes=t['footnotes'],
+                provenance=provenance(t['bbox']),
+            )
+        )
+        for i, row in enumerate(t['rows'], 1):
+            rows.append(
+                dict(
+                    table_id=scoped(t['id']),
+                    row_number=i,
+                    title=t['title'],
+                    headers=t['columns'],
+                    units=[None if u in ['', 'unknown', '(none)'] else u for u in t['units']],
+                    canonical_id=key('table_row', t['id'], i),
+                    canonical_table_id=table_key,
+                    original_table_id=t['id'],
+                    cells=row['cells'],
+                    footnotes=t['footnotes'],
+                    provenance=provenance(row['bbox']),
                 )
+            )
+            for col, cell in zip(t['columns'], row['cells']):
+                if cell and article_index.article_column(col, t['columns']):
+                    found, drawing_refs, leftover = rules.table_articles(cell)
+                    for ref in found:
+                        registry[rules.article_key(ref)].append(
+                            dict(
+                                kind='table_reference',
+                                label=' | '.join(c or 'Unknown' for c in row['cells']),
+                                material=None,
+                                literal_article_id=ref,
+                                headers=t['columns'],
+                                units=t['units'],
+                                cells=row['cells'],
+                                footnotes=t['footnotes'],
+                                provenance=provenance(row['bbox']),
+                            )
+                        )
+                    for ref in drawing_refs:
+                        questions.append(
+                            dict(
+                                category='drawing_reference_in_article_column',
+                                message=f'{col}: {ref}',
+                                provenance=provenance(row['bbox']),
+                            )
+                        )
+                    if leftover:
+                        questions.append(
+                            dict(
+                                category='unparsed_table_article_cell',
+                                message=f'{col}: {leftover}',
+                                provenance=provenance(row['bbox']),
+                            )
+                        )
+
+
+def _add_instructions_and_crops(run, region, found):
+    record, value, unit, uid, n = region.record, region.value, region.unit, region.uid, region.n
+    provenance, key, detail_keys = region.provenance, region.key, region.detail_keys
+    instructions, questions, transcription, crop_plans = (
+        found.instructions,
+        found.questions,
+        found.transcription,
+        found.crop_plans,
+    )
+    instruction_keys = occurrence_keys(
+        value['instructions'], lambda x: [x['detail_id'], x['sequence'], x['text'], x['condition']]
+    )
+    instructions.extend(
+        dict(
+            **instruction,
+            canonical_id=key('instruction', *local),
+            canonical_detail_id=detail_keys[instruction['detail_id']],
+            provenance=provenance(instruction['bbox']),
+        )
+        for instruction, local in zip(value['instructions'], instruction_keys)
+    )
+    questions.extend(
+        dict(category='source_or_model_question', message=q, provenance=provenance(unit['bbox']))
+        for q in value['unresolved']
+    )
+    transcription.extend(dict(**s, provenance=provenance(s['bbox'])) for s in record.get('source_text', []))
+    for i, item in enumerate(value['tables'] + value['details']):
+        box = item['bbox']
+        target = run / 'crops' / (objecthash(uid + str(i))[:24] + '.png')
+        target.parent.mkdir(exist_ok=True)
+        if box[2] > box[0] and box[3] > box[1]:
+            crop_plans.append(
+                dict(target=target, pdf_page=n, bbox=box, title=item['title'], provenance=provenance(box))
+            )
+
+
+def _render_crops(run, crop_plans):
+    crops = []
     with pymupdf.open(run / 'source.pdf') as pdf:
         for plan in crop_plans:
             page = pdf[plan['pdf_page'] - 1]
@@ -478,7 +577,12 @@ def export(run, units, identity, status, costs, compare):
             scale = 1800 / max(clip.width, clip.height)
             page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), clip=clip, alpha=False).save(plan['target'])
             crops.append(dict(title=plan['title'], image='crops/' + plan['target'].name, provenance=plan['provenance']))
-    components = [
+    return crops
+
+
+def _components(registry, scope):
+    namespace, component_scope, brand, system = scope.namespace, scope.component_scope, scope.brand, scope.system
+    return [
         dict(
             component_id=namespace + ':' + a,
             canonical_id=canonical_id('component', *component_scope, a),
@@ -490,6 +594,9 @@ def export(run, units, identity, status, costs, compare):
         )
         for a, obs in sorted(registry.items())
     ]
+
+
+def _material_conflicts(components):
     conflicts = []
     for c in components:
         materials = sorted(
@@ -509,6 +616,12 @@ def export(run, units, identity, status, costs, compare):
                     status='potential_conflict_or_variant; source review required',
                 )
             )
+    return conflicts
+
+
+def _compare_documents(compare, components, scope, questions):
+    """Literal-article links and claim comparisons with other documents of the same manufacturer/system."""
+    brand_key, system_key = scope.brand_key, scope.system_key
     cross = []
     comparisons = []
     for directory in compare:
@@ -582,6 +695,10 @@ def export(run, units, identity, status, costs, compare):
                         review_status='requires_source_and_scope_review',
                     )
                 )
+    return cross, comparisons
+
+
+def _review_findings(run, questions):
     for path in (run / 'reviews').glob('*.json'):
         review = read(path)
         for finding in review['findings']:
@@ -593,7 +710,21 @@ def export(run, units, identity, status, costs, compare):
                     status='unresolved; not human approval',
                 )
             )
-    # Catalogue-wide article index, cross-page links, explicit references and per-detail outputs.
+
+
+def _catalogue_outputs(run, scope, found):
+    """Catalogue-wide article index, cross-page links, explicit references and per-detail outputs; their
+    issues become questions."""
+    identity, source, docid = scope.identity, scope.source, scope.docid
+    components = found.components
+    entities, details, measurements, relations, instructions = (
+        found.entities,
+        found.details,
+        found.measurements,
+        found.relations,
+        found.instructions,
+    )
+    questions, transcription = found.questions, found.transcription
     apply_reviewed_dimensions(source['source_sha256'], measurements, entities)
     article_database, assembly_database = build_databases(
         components, entities, details, measurements, relations, instructions
@@ -637,6 +768,12 @@ def export(run, units, identity, status, costs, compare):
         for item in output['assembly_database']
         for message in item.get('missing_information', [])
     )
+    return article_database, assembly_database, index, reference_links, outputs
+
+
+def _more_questions(found, outputs, conflicts):
+    """Material conflicts, article-table review questions and unresolved ditto marks."""
+    questions, records, measurements, rows = found.questions, found.records, found.measurements, found.rows
     # Material conflicts are review questions, not a separate file.
     questions.extend(
         dict(
@@ -675,18 +812,30 @@ def export(run, units, identity, status, costs, compare):
                     provenance=fact['provenance'],
                 )
             )
+
+
+def _write_data(run, scope, found, compare, cross, comparisons, catalogue):
+    """Datasets, the two deliverables, the article table and the open questions. Returns the questions."""
+    identity, source, docid = scope.identity, scope.source, scope.docid
+    article_database, assembly_database, index, reference_links, outputs = catalogue
+    questions, measurements, relations, transcription = (
+        found.questions,
+        found.measurements,
+        found.relations,
+        found.transcription,
+    )
     # Only what the output and its review need. Entity sub-lists (drawing instances, tools ...), the
     # transcription, crop list and page index are already inside entities/proposals/the run folder.
     collections = dict(
-        components=components,
-        entities=entities,
-        details=details,
+        components=found.components,
+        entities=found.entities,
+        details=found.details,
         relationships=relations,
         graph_relationships=[r for r in relations if r['graph_eligible']],
         measurements=measurements,
-        tables=tables,
-        table_rows=rows,
-        instructions=instructions,
+        tables=found.tables,
+        table_rows=found.rows,
+        instructions=found.instructions,
     )
     if compare:
         collections.update(cross_document_links=cross, cross_document_comparison=comparisons)
@@ -726,6 +875,11 @@ def export(run, units, identity, status, costs, compare):
     for output in outputs:
         dump(run / 'data/internal/details' / detail_assembly.file_name(output), output)
     dump(run / 'data/internal/assembly_database.json', assembly_database)
+    return questions
+
+
+def _coverage(run, units, records, source, status):
+    """Coverage of the run, the complete and metadata-only pages, and the leaf regions."""
     parents = {u['parent'] for u in units if u['parent']}
     leaves = [u for u in units if u['unit_id'] not in parents]
     complete = [
@@ -765,21 +919,11 @@ def export(run, units, identity, status, costs, compare):
         coverage['target_pages'] = scope['target_pages']
         coverage['remaining_target_pages'] = sorted(set(scope['target_pages']) - set(complete))
         coverage['support_pages'] = scope['support']
-    dump(run / 'coverage.json', coverage)
-    dump(run / 'cost_summary.json', costs)
-    dump(
-        run / 'document.json',
-        dict(
-            **source,
-            **identity,
-            document_id=docid,
-            sha256=source['source_sha256'],
-            review_status='proposed',
-            replay_manifest_version=1,
-        ),
-    )
-    dump(run / 'components.json', components)
-    dataset(run, 'all_proposals', list(records.values()))
+    return coverage, complete, metadata_pages, leaves
+
+
+def _write_full_pages(run, scope, records, complete, metadata_pages, leaves):
+    source, docid = scope.source, scope.docid
     # Export a legacy-compatible full-page view only when EVERY leaf region is complete.
     # A single recovered region can never create a completed full-page result.
     for n in complete:
@@ -843,6 +987,11 @@ def export(run, units, identity, status, costs, compare):
             review_status='proposed_not_engineer_verified',
         ),
     )
+
+
+def _write_review(run, status, scope, found, questions, comparisons, crops, complete):
+    source, identity = scope.source, scope.identity
+    components, relations, rows = found.components, found.relations, found.rows
     links = '<p><a href="source.pdf">Original PDF</a> · <a href="coverage.json">Coverage</a> · <a href="cost_summary.json">Costs</a> · <a href="data/internal/components.json">Components (JSON)</a></p>'
     body = (
         '<p class="notice">Proposed knowledge. No human engineering approvals. ' + html.escape(status) + '</p>' + links
@@ -879,6 +1028,41 @@ def export(run, units, identity, status, costs, compare):
     )
     body += '<script>document.getElementById("search").oninput=function(){const query=this.value.toLowerCase();document.querySelectorAll("tbody tr").forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(query));};</script>'
     write_report(run / 'review.html', identity.get('document_name') or 'PDF knowledge review', body)
+
+
+def export(run, units, identity, status, costs, compare):
+    source = read(run / 'source.json')
+    scope = _Scope(source, identity)
+    verdicts, review_errors = _review_checks(run)
+    found = _Collected()
+    for path in sorted((run / 'proposals').glob('*.json')):
+        _read_proposal(run, read(path), units, scope, verdicts, review_errors, found)
+    crops = _render_crops(run, found.crop_plans)
+    found.components = _components(found.registry, scope)
+    conflicts = _material_conflicts(found.components)
+    cross, comparisons = _compare_documents(compare, found.components, scope, found.questions)
+    _review_findings(run, found.questions)
+    catalogue = _catalogue_outputs(run, scope, found)
+    _more_questions(found, catalogue[4], conflicts)
+    questions = _write_data(run, scope, found, compare, cross, comparisons, catalogue)
+    coverage, complete, metadata_pages, leaves = _coverage(run, units, found.records, source, status)
+    dump(run / 'coverage.json', coverage)
+    dump(run / 'cost_summary.json', costs)
+    dump(
+        run / 'document.json',
+        dict(
+            **source,
+            **identity,
+            document_id=scope.docid,
+            sha256=source['source_sha256'],
+            review_status='proposed',
+            replay_manifest_version=1,
+        ),
+    )
+    dump(run / 'components.json', found.components)
+    dataset(run, 'all_proposals', list(found.records.values()))
+    _write_full_pages(run, scope, found.records, complete, metadata_pages, leaves)
+    _write_review(run, status, scope, found, questions, comparisons, crops, complete)
     return coverage
 
 
