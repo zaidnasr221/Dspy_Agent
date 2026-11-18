@@ -50,7 +50,6 @@ def test_layers():
         'output': 6,
         'extraction': 7,
         'pipeline': 8,
-        'whole_page': 8,
         'evaluation': 9,
         'refinement': 10,
     }
@@ -93,8 +92,6 @@ def test_entry_points_help():
 
     assert os.environ.get('PYTHON_DOTENV_DISABLED') == '1'
     for module in (
-        'facade_dspy.whole_page.reader',
-        'facade_dspy.whole_page.host_check',
         'facade_dspy.evaluation.benchmark',
         'facade_dspy.evaluation.compare_batch',
     ):

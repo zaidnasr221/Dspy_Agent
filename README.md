@@ -76,7 +76,7 @@ the same PDF always lands in the same folder.
 
 **Resuming.** Running the same command on the same `--out` resumes: completed work is reused
 from its checkpoints and saved replies and is not paid again. This holds for the main pipeline
-and for `dspy_steps`; the whole-page reader needs `--resume`. A run folder is bound to one
+and for `dspy_steps`. A run folder is bound to one
 backend and model.
 
 **Cost.** With the default `gpt-6.1-sol` (reasoning `low`), a full 110-page catalogue cost
@@ -100,27 +100,6 @@ gaps than `--max-calls` each rerun moves on to the next ones.
 Completes missing drawing classification, FWR type, piece spacing and relation type. A value
 is accepted only when the number is printed in a quote located on the page. Each finished step
 is saved as it completes; rerunning with the same `--out` only runs the rest.
-
-**Whole-page reader (alternative entry point)**
-
-```powershell
-.\.venv\Scripts\python.exe -m facade_dspy.whole_page.reader "data/<catalogue>.pdf" `
-    --pages 51 62 --out runs/<name>_page --budget-usd 3 --reasoning-effort low
-```
-
-- Add `--index <run>/data/internal/article_index.json` from a main run of the same catalogue
-  to resolve dimensions printed on support pages.
-- Add `--resume` to continue in an existing `--out`.
-
-Then, to re-check ambiguous cleat hosts on the reader's output:
-
-```powershell
-.\.venv\Scripts\python.exe -m facade_dspy.whole_page.host_check runs/<name>_page `
-    --images runs/<name>_page/source_input/images --budget-usd 1
-```
-
-`host_check` runs on the reader's `--out` (not on a main run); `--images` is a folder of
-`pNNNN.png` page images.
 
 ## Backends
 
@@ -160,10 +139,9 @@ and any long-prompt tier) are in `facade_dspy/knowledge/model_prices.json`, one 
 with its provider. Any vision model listed there can be used with `--model` on its own backend;
 an unlisted model is refused, so the budget is never computed with wrong prices.
 
-Side tools (`extraction.dspy_steps`, `extraction.fixing_trace`, `whole_page.reader`,
-`whole_page.host_check`, `refinement.*`) use the backend and model of the run they read
-(its `model_selection.json`), or the defaults when they read a PDF directly. Override with
-`--backend` / `--model` (CLI backends also need `--accept-cli-cost-estimates`).
+Side tools (`extraction.dspy_steps`, `extraction.fixing_trace`, `refinement.*`) use the backend and
+model of the run they read (its `model_selection.json`), or the defaults when they read a PDF
+directly. Override with `--backend` / `--model` (CLI backends also need `--accept-cli-cost-estimates`).
 
 Environment variables (in `.env` or the shell):
 

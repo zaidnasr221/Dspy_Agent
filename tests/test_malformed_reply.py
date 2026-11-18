@@ -280,30 +280,3 @@ def test_truncated_scanned_drawing_is_not_split(tmp_path):
     agent = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Truncating(calls))
     result = agent(pdf_url=pdf.as_uri())
     assert unit_ids(result) == ['p0001:full', 'p0002:full'] and calls.count('truncated') == 1
-
-
-def test_reader_does_not_pay_again_for_a_crash(tmp_path):
-    """whole_page.reader reads again with a larger limit only for a reply cut short by size."""
-    import dspy
-    from pydantic import BaseModel
-    from facade_dspy.whole_page.reader import DrawingAdapter
-
-    class Answer(BaseModel):
-        ok: bool
-
-    class Crashing:
-        def __init__(self):
-            self.tasks = []
-
-        def execute(self, task, prompt, schema, folder, heartbeat):
-            self.tasks.append(task)
-            raise ToolFailure('Claude Code stopped without a complete response (exit 1)')
-
-    backend = Crashing()
-    signature = dspy.Signature(
-        {'page': (int, dspy.InputField()), 'answer': (Answer, dspy.OutputField())}, instructions='Read the page.'
-    )
-    adapter = DrawingAdapter(backend, tmp_path, [])
-    with pytest.raises(ToolFailure):
-        adapter(None, {}, signature, [], {'page': 1})
-    assert backend.tasks == ['review']

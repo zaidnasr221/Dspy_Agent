@@ -425,10 +425,6 @@ CHECKPOINT_UPGRADES = {
 }
 
 
-WHOLE_PAGE_READING_VERSION = 2
-WHOLE_PAGE_REREAD_REASON = 'Part fabrication/printed properties, spacing/quantity and fastener paths were not requested in v1. Signature fingerprints also invalidate changed dependency semantics; qualified facts cannot silently become exact dimensions.'
-
-
 def legacy_source_ok(ref, recorded):
     """A source-file hash recorded by a legacy checkpoint is the file as it was in the last commit before
     reading contracts (core/legacy_checkpoints.LAST_SOURCE_HASHES), directly or through this table.
