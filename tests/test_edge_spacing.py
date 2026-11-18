@@ -299,3 +299,45 @@ def test_a_conflict_between_rails_does_not_hide_the_value_a_row_computed_for_its
     row = dict(edge_spacing=dict(x0=[100, 150], x1=None), depth=50, conflicts=[])
     _hide_conflicted_values(row, article)  # a row without its own edge facts still takes the article's conflict
     assert row['edge_spacing'] is None
+
+
+def test_opposite_offset_directions_at_the_two_ends_of_a_rail_are_a_question():
+    from facade_dspy.output.article_table import offset_direction_questions
+
+    def end(rail_end, offset, value=100):
+        reference = dict(rail_end=rail_end, measured_from='dimension_line', offset=offset, offset_unit='mm')
+        return measurement('edge_spacing', value, 'left', bound='minimum', edge_reference=reference)
+
+    [question] = offset_direction_questions([end('x0', -30), end('x1', 30)])
+    assert question['category'] == 'edge_spacing_offset_direction' and question['provenance'] == {'pdf_page': 23}
+    assert list(offset_direction_questions([end('x0', 30), end('x1', 30)])) == []  # same direction
+    assert list(offset_direction_questions([end('x0', -30), end('x1', 20)])) == []  # different sizes
+    assert list(offset_direction_questions([end('x0', -30), end('x1', 30, value=120)])) == []  # other limits
+
+
+def _direction_end(rail_end, offset, unit='mm', subject='entity:a', rail='left'):
+    reference = dict(rail_end=rail_end, measured_from='dimension_line', offset=offset, offset_unit=unit)
+    fact = measurement('edge_spacing', 100, rail, bound='minimum', edge_reference=reference)
+    return dict(fact, canonical_subject_id=subject)
+
+
+def test_offset_direction_questions_name_the_article_and_survive_deduplication():
+    from facade_dspy.output.article_table import offset_direction_questions
+    from facade_dspy.output.export import tidy_questions
+
+    facts = [
+        _direction_end(end, off, subject=s) for s in ('entity:a', 'entity:b') for end, off in (('x0', -30), ('x1', 30))
+    ]
+    questions = list(offset_direction_questions(facts, {'entity:a': 'A1', 'entity:b': 'B1'}))
+    assert [q['profile_id'] for q in questions] == ['A1', 'B1']
+    kept, _ = tidy_questions(questions)
+    assert sorted(q['profile_id'] for q in kept if q['category'] == 'edge_spacing_offset_direction') == ['A1', 'B1']
+
+
+def test_offset_directions_are_compared_in_mm_and_need_a_rail():
+    from facade_dspy.output.article_table import offset_direction_questions
+
+    assert list(offset_direction_questions([_direction_end('x0', -3, 'cm'), _direction_end('x1', 3, 'mm')])) == []
+    assert len(list(offset_direction_questions([_direction_end('x0', -3, 'cm'), _direction_end('x1', 30, 'mm')]))) == 1
+    no_rail = [_direction_end('x0', -30, rail=None), _direction_end('x1', 30, rail=None)]
+    assert list(offset_direction_questions(no_rail)) == []

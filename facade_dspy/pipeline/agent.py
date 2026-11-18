@@ -296,7 +296,9 @@ Check, in this order:
    numbers are not recorded as article IDs;
 2. table rows/columns are aligned, every printed row is present, units are printed;
 3. callout numbers match their leaders; profile_role and article_type fit what is printed about the part
-   (a drawn part with nothing printed about it has no role or type: that is not an error),
+   (a drawn part with nothing printed about it has no role or type: that is not an error; nor is a
+   role or type left null in this region when only another page prints it, since the article is
+   completed from its other pages after reading - report that as a 'question' at most),
    judged by this definition (a gasket measured by length is a parameter, not an error):
    {article_types}
    and the role by these classes (a gasket whose side is not shown is gasket, not an error):

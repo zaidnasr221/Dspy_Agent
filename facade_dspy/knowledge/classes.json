@@ -1,5 +1,5 @@
 {
-  "_doc": "Single source of profile_role values. Each class has an article type, English whole-word synonyms and a description.",
+  "_doc": "Single source of profile_role values. Each class has an article type, English whole-word synonyms and a description; 'parent' names the broader class it refines (a more specific reading is not a conflict with it).",
   "ambiguous_terms": ["glass holder"],
   "classes": {
     "mullion": {
@@ -73,6 +73,7 @@
       "description": "Gasket whose side is not printed or drawn; gasket_internal or gasket_external when it is."
     },
     "gasket_internal": {
+      "parent": "gasket",
       "synonyms": [
         "inner gasket",
         "internal gasket",
@@ -84,6 +85,7 @@
       "description": "Gasket on the inside of the infill assembly."
     },
     "gasket_external": {
+      "parent": "gasket",
       "synonyms": [
         "outer gasket",
         "external gasket",

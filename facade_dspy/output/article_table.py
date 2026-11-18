@@ -918,6 +918,46 @@ def article_table_review_questions(outputs, measurements, piece_layout_pages):
             )
 
 
+def offset_direction_questions(measurements, labels=None):
+    """The two ends of one rail print the same limit with an offset of the same size but opposite direction
+    (inward at one end, outward at the other): one direction was probably misread. A question for review;
+    the values stay as read, since a layout can be asymmetric. labels: occurrence id -> printed article ID."""
+    labels = labels or {}
+    ends = defaultdict(lambda: defaultdict(set))
+    for fact in measurements:
+        reference = fact.get('edge_reference') or {}
+        offset, end = reference.get('offset'), reference.get('rail_end')
+        rail = _condition(_rail(fact.get('rail')))
+        if (
+            _field_name(fact['property']) != 'edge_spacing'
+            or reference.get('measured_from') != 'dimension_line'
+            or type(offset) not in (int, float)
+            or not offset
+            or end not in ('x0', 'x1')
+            or rail is None
+        ):
+            continue
+        size = _mm(abs(offset), reference.get('offset_unit') or fact.get('unit'))
+        if size is None:
+            continue
+        place = (fact.get('canonical_subject_id'), _page(fact), rail, fact.get('condition'))
+        limit = (str(fact['value']), fact.get('unit'), fact.get('bound'))
+        ends[place, limit][end].add(round(size if offset > 0 else -size, 6))
+    for ((subject, page, rail, condition), (value, unit, bound)), found in ends.items():
+        if any(a == -b for a in found['x0'] for b in found['x1']):
+            article = labels.get(subject) or subject
+            parts = (f'{article}: edge_spacing', bound, value, unit, f'on rail {rail}', condition)
+            yield dict(
+                category='edge_spacing_offset_direction',
+                message=' '.join(part for part in parts if part)
+                + ': the offset is read inward at one end and outward at the other; check its direction',
+                profile_id=labels.get(subject),
+                rail=rail,
+                condition=condition,
+                provenance={'pdf_page': page},
+            )
+
+
 def article_table_value_questions(table_data):
     for row in table_data['articles']:
         if row['profile_role'] == 'fixation_point' and row['rail'] is None:

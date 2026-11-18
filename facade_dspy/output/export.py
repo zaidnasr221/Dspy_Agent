@@ -2,6 +2,7 @@
 
 from facade_dspy.output.article_table import (
     link_edge_offsets,
+    offset_direction_questions,
     build_article_table,
     article_table_review_questions,
     article_table_summary,
@@ -922,13 +923,11 @@ def _write_data(run, scope, found, compare, cross, comparisons, catalogue):
     dump(run / 'data/article_db.json', article_db)
     questions.extend(deliverables.numbered_role_questions(article_db))
     outside = deliverables.out_of_scope_ids(outputs)
-    table_data = build_article_table(
-        article_db,
-        [m for m in found.edge_linked if m.get('canonical_subject_id') not in outside],
-        reference_links,
-        transcription,
-    )
+    in_scope = [m for m in found.edge_linked if m.get('canonical_subject_id') not in outside]
+    table_data = build_article_table(article_db, in_scope, reference_links, transcription)
     questions.extend(article_table_value_questions(table_data))
+    labels = {n['canonical_id']: n.get('article_id') for n in found.entities if n.get('article_id')}
+    questions.extend(offset_direction_questions(in_scope, labels))
     questions, model_notes = tidy_questions(questions)
     dump(run / 'data/internal/model_notes.json', model_notes)
     dataset(run, 'questions', questions)

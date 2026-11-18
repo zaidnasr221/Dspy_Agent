@@ -19,6 +19,7 @@ from facade_dspy.catalogue.conflicts import claim_conflict, conflict_text, conso
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables, ReviewView
 from facade_dspy.knowledge.rules import classes, knowledge, label_words
+from facade_dspy.catalogue.assembly import most_specific
 from facade_dspy.knowledge.numbers import length_units, parse_length
 from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_count, is_quantity_rule, unnumbered_roles
 
@@ -142,9 +143,10 @@ def _supported_role(rows):
     """The article's role across its occurrences: a role its printed wording names beats one read from a
     drawing alone, then the role most occurrences agree on; a tie keeps the reading order (explicit first)."""
     scores = {}
+    kept = set(most_specific({row['profile_role'] for row, _ in rows}))
     for row, _ in rows:
         role = row['profile_role']
-        if role != 'other':
+        if role != 'other' and role in kept:
             printed, seen = scores.get(role, (0, 0))
             scores[role] = (printed + _printed_role(row), seen + 1)
     return max(scores, key=scores.get)
@@ -168,6 +170,7 @@ def _merge(rows):
         evidence_status=first['evidence_status'],
     )
     roles = {r['profile_role']: out['page'] for r, out in reversed(rows) if r['profile_role'] != 'other'}
+    roles = {role: roles[role] for role in most_specific(roles)}
     types = {r['article_type']: out['page'] for r, out in reversed(rows) if r['article_type']}
     for field, claims in [('profile_role', roles), ('article_type', types)]:
         if claims:
