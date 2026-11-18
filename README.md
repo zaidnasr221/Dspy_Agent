@@ -193,7 +193,8 @@ Environment variables (in `.env` or the shell):
   cost_summary.json           budget, spent and reserved amounts
   cost_ledger.json            one row per paid call
   publication.json            which snapshot is the current published result
-  snapshots/                  each published result, kept unchanged
+  snapshots/                  the current published result and the one before it, kept unchanged
+                              (older ones are deleted after each successful publish)
   model_selection.json        backend and model the folder is bound to
   contracts/                  reading contract of each stage (what its checkpoints depend on)
   source.pdf, images/, proposals/, reviews/, raw_responses/ ...   inputs, readings and receipts

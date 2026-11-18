@@ -18,11 +18,13 @@ def zip_results(run,destination,snapshot=None):
     if destination.exists():raise FileExistsError('Choose a new results ZIP path')
     published=Path(snapshot).resolve() if snapshot is not None else published_directory(run)
     entries=[p for p in published.rglob('*') if p.is_file() and p.resolve()!=destination and
-             p.suffix in ['.pdf','.png','.json','.jsonl','.parquet','.csv','.html','.txt','.log']]
+             p.suffix in ['.pdf','.png','.json','.jsonl','.parquet','.csv','.html','.txt','.log','.md']]
     files={p.relative_to(published).as_posix():p for p in entries}
-    if published!=run.resolve():
-        for name in ('pipeline.log','original_page_provenance.json'):
-            if (run/name).is_file():files[name]=run/name
+    if published!=run.resolve() and (run/'original_page_provenance.json').is_file():
+        files['original_page_provenance.json']=run/'original_page_provenance.json'
+    # The pipeline writes its log to --out (the parent of the run folder); older runs kept it in the run.
+    log=next((p for p in (run/'pipeline.log',run.parent/'pipeline.log') if p.is_file()),None)
+    if log is not None:files.setdefault('pipeline.log',log)
     manifest={name:filehash(p) for name,p in files.items()}
     with zipfile.ZipFile(destination,'w',zipfile.ZIP_DEFLATED) as z:
         for name,p in files.items():z.write(p,name)

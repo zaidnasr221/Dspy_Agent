@@ -30,6 +30,36 @@ def mirror_legacy_paths(snapshot, run, previous):
                 (run / relative).unlink(missing_ok=True)
 
 
+# Snapshots kept after a successful publish: the current one and the one before it, so a tool still
+# reading the previous generation (dspy_steps, --reuse) is not cut off mid-read. Older ones are deleted.
+KEEP_SNAPSHOTS = 2
+
+
+def snapshot_time(folder):
+    manifest = folder / 'replay_manifest.json'
+    return (manifest if manifest.is_file() else folder).stat().st_mtime_ns
+
+
+def prune_snapshots(run, current, previous, keep=KEEP_SNAPSHOTS):
+    """Delete all but the newest `keep` snapshots after a successful publish; the current and the
+    previous one are never deleted. A failure (a file still open on Windows) only prints a warning:
+    the run's results are already published, and the next publish tries again. Returns what was deleted."""
+    folders = sorted((p for p in (run / 'snapshots').iterdir() if p.is_dir()), key=snapshot_time, reverse=True)
+    protected = {current.resolve(), Path(previous).resolve()}
+    kept = [p for p in folders if p.resolve() in protected]
+    kept += [p for p in folders if p.resolve() not in protected][:max(0, keep - len(kept))]
+    deleted = []
+    for folder in folders:
+        if folder in kept:
+            continue
+        try:
+            shutil.rmtree(folder)
+            deleted.append(folder.name)
+        except OSError as exc:
+            print(f'[publication] Old snapshot {folder.name} not deleted: {exc}', flush=True)
+    return deleted
+
+
 def mirror_file(source, target):
     target.parent.mkdir(parents=True, exist_ok=True)
     with source.open('rb') as stream, tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as temp:
@@ -115,4 +145,5 @@ def publish(run, queue, units, identity, status, costs, compare):
         mirror_legacy_paths(snapshot, run, previous)
     except OSError as exc:
         print(f'[publication] Snapshot published. Legacy path refresh failed: {exc}', flush=True)
+    prune_snapshots(run, snapshot, previous)
     return coverage, snapshot
