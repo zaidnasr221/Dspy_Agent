@@ -243,9 +243,8 @@ class OpenCode:
         if not numbers or not (1, 19, 0) <= tuple(map(int, numbers.groups())) < (2, 0, 0):
             raise ValueError('This adapter supports the OpenCode 1.19.x/1.x JSON protocol (>=1.19,<2)')
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-        Draft202012Validator.check_schema(schema)
-        folder = Path(folder).resolve()
+    def _inputs(self, task, folder):
+        """The registered input files, their hashes, the PNG images and the files the model must read."""
         files = sorted(p for p in folder.iterdir() if p.is_file())
         if any(p.resolve().parent != folder for p in files):
             raise ToolFailure('Tool input links must not escape the registered folder')
@@ -257,6 +256,10 @@ class OpenCode:
                 'Required tool input files missing; no model process started: '
                 + (', '.join(sorted(required - inputs.keys())) or 'no PNG images supplied')
             )
+        return files, inputs, images, required
+
+    def _request(self, task, prompt, schema, folder, files, inputs, images, required):
+        """The prompt with the read manifest and schema appended, and the request payload that keys the cache."""
         manifest = dict(
             working_directory=str(folder),
             available_files=[dict(file_path=str(p)) for p in files],
@@ -280,7 +283,11 @@ class OpenCode:
             version=self.version,
             tool_policy='exact read allowlist; pure; isolated state; max 6 steps',
         )
-        key = objecthash(payload)
+        return prompt, payload
+
+    def _cached(self, key):
+        """A saved reply for this exact request, verified against its raw evidence; None when there is none
+        or --fresh-read asks for a new one."""
         cache = self.run / 'tool_cache' / f'{key}.json'
         if cache.exists() and not FRESH_READ.get():
             saved = read(cache)
@@ -290,19 +297,12 @@ class OpenCode:
             if not raw.exists() or filehash(raw) != saved.get('raw_sha256'):
                 raise ToolFailure('Cached raw evidence changed; no generation started')
             return {**saved, 'cache_hit': True}
-        preflight = dict(
-            backend='OpenCode/OpenAI',
-            billing_retry_guard=True,
-            prompt_utf8_bytes=len(prompt.encode()),
-            image_count=len(images),
-            known_input_file_bytes=sum(p.stat().st_size for p in files),
-            full_cli_input_token_count=None,
-            method='Local sizes only; CLI internal tokens and an exact pre-count are unavailable; no per-call CLI dollar cap',
-        )
-        attempt = self.budget.reserve(key, preflight)
-        rawdir = self.run / 'raw_responses'
-        raw = rawdir / f'{attempt}.jsonl'
-        validation = rawdir / f'{attempt}.read_validation.json'
+        return None
+
+    def _run_cli(self, task, attempt, payload, prompt, folder, files, raw, heartbeat):
+        """Run OpenCode once behind the billing guard; the raw stream is kept and the budget settled from
+        it. Returns (proc, stderr, guard, decoded result)."""
+        rawdir = raw.parent
         argv = self.command + [
             'run',
             '--pure',
@@ -365,51 +365,59 @@ class OpenCode:
                 raw.with_suffix('.stderr.txt').write_text(redact(stderr), encoding='utf-8')
                 result = decode_events(stdout, folder)
                 self.budget.settle(attempt, result)
-        if proc is not None:
-            missing = sorted(required - result['reads'])
-            diagnostics = json.dumps(result['errors'])
-            if proc and (proc.returncode or not result['terminal']):
-                diagnostics += '\n' + stderr
-            authentication_failed = bool(AUTH_ERROR.search(diagnostics))
-            billing_failed = guard.billing_rejected or bool(BILLING.search(diagnostics))
-            rate_limited = bool(
-                RATE_LIMIT.search(diagnostics)
-                or re.search(r'"(?:statusCode|status_code|status)"\s*:\s*"?429\b|\bHTTP\s+429\b', diagnostics, re.I)
-            )
-            if billing_failed:
-                status = 'insufficient_credits'
-                if not guard.forwarded_success and (
-                    guard.billing_rejected or rejected_before_generation(result, BILLING)
-                ):
-                    self.budget.release_unused(attempt, 'OpenAI rejected the request for billing before generation')
-            elif authentication_failed:
-                status = 'authentication_error'
-            elif rate_limited:
-                status = 'rate_limit'
-                if not guard.forwarded_success and rejected_before_generation(result, RATE_LIMIT):
-                    self.budget.release_unused(attempt, 'OpenAI rejected the request for rate limits before generation')
-            elif result['errors']:
-                status = 'tool_error'
-            elif missing:
-                status = 'rejected_unread_source'
-            else:
-                status = 'image_read_receipts_present_not_engineering_approval'
-            dump(
-                validation,
-                dict(
-                    required_files=sorted(required),
-                    successful_files=sorted(result['reads']),
-                    missing_files=missing,
-                    required_image_files=sorted(required & images),
-                    successful_image_files=sorted(result['reads'] & images),
-                    missing_image_files=sorted(set(missing) & images),
-                    tool_errors=json.loads(redact(json.dumps(result['errors']))),
-                    raw_response=raw.name,
-                    status=status,
-                    complete_terminal_step=bool(result['terminal']),
-                    reported_cost_usd=result['total_cost_usd'],
-                ),
-            )
+        return proc, stderr, guard, result
+
+    def _check_run(self, attempt, proc, stderr, guard, result, required, images, raw, validation):
+        """Write the read-validation record and return what failed: (missing reads, diagnostics,
+        authentication failed, billing failed, rate limited)."""
+        missing = sorted(required - result['reads'])
+        diagnostics = json.dumps(result['errors'])
+        if proc and (proc.returncode or not result['terminal']):
+            diagnostics += '\n' + stderr
+        authentication_failed = bool(AUTH_ERROR.search(diagnostics))
+        billing_failed = guard.billing_rejected or bool(BILLING.search(diagnostics))
+        rate_limited = bool(
+            RATE_LIMIT.search(diagnostics)
+            or re.search(r'"(?:statusCode|status_code|status)"\s*:\s*"?429\b|\bHTTP\s+429\b', diagnostics, re.I)
+        )
+        if billing_failed:
+            status = 'insufficient_credits'
+            if not guard.forwarded_success and (guard.billing_rejected or rejected_before_generation(result, BILLING)):
+                self.budget.release_unused(attempt, 'OpenAI rejected the request for billing before generation')
+        elif authentication_failed:
+            status = 'authentication_error'
+        elif rate_limited:
+            status = 'rate_limit'
+            if not guard.forwarded_success and rejected_before_generation(result, RATE_LIMIT):
+                self.budget.release_unused(attempt, 'OpenAI rejected the request for rate limits before generation')
+        elif result['errors']:
+            status = 'tool_error'
+        elif missing:
+            status = 'rejected_unread_source'
+        else:
+            status = 'image_read_receipts_present_not_engineering_approval'
+        dump(
+            validation,
+            dict(
+                required_files=sorted(required),
+                successful_files=sorted(result['reads']),
+                missing_files=missing,
+                required_image_files=sorted(required & images),
+                successful_image_files=sorted(result['reads'] & images),
+                missing_image_files=sorted(set(missing) & images),
+                tool_errors=json.loads(redact(json.dumps(result['errors']))),
+                raw_response=raw.name,
+                status=status,
+                complete_terminal_step=bool(result['terminal']),
+                reported_cost_usd=result['total_cost_usd'],
+            ),
+        )
+        return missing, diagnostics, authentication_failed, billing_failed, rate_limited
+
+    @staticmethod
+    def _raise_failures(
+        proc, result, raw, validation, missing, diagnostics, authentication_failed, billing_failed, rate_limited
+    ):
         if billing_failed:
             raise InsufficientCredits(
                 'OpenAI API billing blocked extraction. Add credits to the organization for OPENAI_API_KEY '
@@ -444,6 +452,10 @@ class OpenCode:
             raise ToolFailure(
                 'Source file Read receipts missing: ' + ', '.join(missing) + '; inspect ' + str(validation)
             )
+
+    @staticmethod
+    def _parse_output(result, schema, raw):
+        """The reply text as a JSON object valid for the schema, or MalformedReply."""
         try:
             text = result['text']
             if text.startswith('```json') and text.endswith('```'):
@@ -456,6 +468,35 @@ class OpenCode:
             raise MalformedReply(
                 'OpenCode returned invalid structured output; raw response retained: ' + str(raw)
             ) from exc
+        return output
+
+    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+        Draft202012Validator.check_schema(schema)
+        folder = Path(folder).resolve()
+        files, inputs, images, required = self._inputs(task, folder)
+        prompt, payload = self._request(task, prompt, schema, folder, files, inputs, images, required)
+        key = objecthash(payload)
+        cache = self.run / 'tool_cache' / f'{key}.json'
+        saved = self._cached(key)
+        if saved is not None:
+            return saved
+        preflight = dict(
+            backend='OpenCode/OpenAI',
+            billing_retry_guard=True,
+            prompt_utf8_bytes=len(prompt.encode()),
+            image_count=len(images),
+            known_input_file_bytes=sum(p.stat().st_size for p in files),
+            full_cli_input_token_count=None,
+            method='Local sizes only; CLI internal tokens and an exact pre-count are unavailable; no per-call CLI dollar cap',
+        )
+        attempt = self.budget.reserve(key, preflight)
+        rawdir = self.run / 'raw_responses'
+        raw = rawdir / f'{attempt}.jsonl'
+        validation = rawdir / f'{attempt}.read_validation.json'
+        proc, stderr, guard, result = self._run_cli(task, attempt, payload, prompt, folder, files, raw, heartbeat)
+        failures = self._check_run(attempt, proc, stderr, guard, result, required, images, raw, validation)
+        self._raise_failures(proc, result, raw, validation, *failures)
+        output = self._parse_output(result, schema, raw)
         reply = dict(
             output=output,
             raw_response='raw_responses/' + raw.name,

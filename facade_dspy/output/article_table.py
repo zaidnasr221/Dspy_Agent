@@ -631,12 +631,13 @@ def symbol_definitions(rows, reference_links, transcription):
     return result
 
 
-def build_article_table(article_db: dict, measurements: list[dict], reference_links=(), transcription=()) -> dict:
-    """Project numbered articles by rail and condition without file I/O."""
+def _measurement_facts(article_db, measurements):
+    """Measurement facts indexed for the article rows: per occurrence, offsets per subject, spacing
+    definitions per page and datum, and facts shared by several fixations."""
     by_occurrence = defaultdict(list)
     offset_facts = defaultdict(list)
     definitions = defaultdict(list)
-    shared_fixations, rails = [], {}
+    shared_fixations = []
     ids = '|'.join(re.escape(a['profile_id']) for a in article_db['articles'] if a['profile_id'])
     article_ids = re.compile(rf'(?<!\w)(?:{ids or "(?!)"})(?!\w)', re.I)
     fixation_subjects = {
@@ -693,85 +694,120 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
             and (fact.get('rail') or fact.get('condition') or (field == 'quantity' and fact.get('per') == 'side'))
         ):
             by_occurrence[subject].append(fact)
+    return by_occurrence, offset_facts, definitions, shared_fixations
+
+
+def _grouped_facts(occurrence_ids, by_occurrence, offset_facts):
+    """An article's facts grouped by (rail, condition). A fact for all rails (or a per-side quantity without
+    a rail) joins every rail group of its page and condition, or a group of its own when there is none.
+    Returns (groups, conditions)."""
+    groups, conditions = defaultdict(list), {}
+    offsets = defaultdict(list)
+    shared_facts = []
+    for subject in occurrence_ids:
+        for fact in offset_facts[subject]:
+            offsets[_page(fact), _condition(_rail(fact['rail']))].append(fact)
+    for subject in occurrence_ids:
+        for fact in by_occurrence[subject]:
+            rail = _rail(fact.get('rail'))
+            label = _group_condition(fact)
+            condition = _condition(label)
+            conditions.setdefault(condition, label)
+            field = _field_name(fact['property'])
+            if rail == 'all_rails' or (rail is None and field == 'quantity' and fact.get('per') == 'side'):
+                shared_facts.append((condition, fact))
+                continue
+            if rail is not None and field == 'edge_spacing':
+                fact = _linked_edge_offset(fact, offsets[_page(fact), _condition(rail)])
+            rail_key = _condition(rail)
+            groups[rail_key, condition].append(fact)
+    for condition, fact in shared_facts:
+        matches = [
+            (rail_key, items)
+            for (rail_key, key), items in groups.items()
+            if rail_key is not None
+            and (condition is None or condition == key)
+            and any(_page(item) == _page(fact) for item in items)
+        ]
+        if matches:
+            for rail_key, items in matches:
+                attached = (
+                    _linked_edge_offset(fact, offsets[_page(fact), rail_key])
+                    if _field_name(fact['property']) == 'edge_spacing'
+                    else fact
+                )
+                items.append(attached)
+        else:
+            groups[None, condition].append(fact)
+    return groups, conditions
+
+
+def _article_rows(
+    article, occurrence_ids, groups, conditions, reference_links, definitions, rails, records, hosts, multipliers
+):
+    """The rows of one article (one per rail and condition, plus panel rows), added to records; hosts and
+    multipliers collect what the per-host quantities need afterwards."""
+    panels = defaultdict(dict)
+    for (rail_key, condition), facts in (groups or {(None, None): []}).items():
+        rail = next((_rail(fact['rail']) for fact in facts if fact.get('rail')), None) if rail_key else None
+        row = _record(article, rail, conditions.get(condition), facts, not groups)
+        _resolve_spacing(row, facts, reference_links, definitions)
+        _layout_quantity_rule(row)
+        if rail is not None:
+            for page in {_page(f) for f in facts if _rail(f.get('rail')) == rail and _page(f) is not None}:
+                rails.setdefault((page, condition, rail), row['condition'])
+        records.append(row)
+        for fact in facts:
+            subject = fact['canonical_subject_id']
+            if row['quantity'] is not None:
+                hosts[subject, condition].append(row)
+            if _field_name(fact['property']) != 'quantity':
+                continue
+            host = fact.get('per_occurrence_id')
+            if host and fact.get('per') and row['quantity_source'] == 'explicit':
+                multipliers.append((row, fact, host, condition))
+            if (
+                rail in NOTATION['panel_sides']
+                and row['quantity_per'] == 'side'
+                and row['quantity_source'] == 'explicit'
+                and occurrence_ids[subject] is not None
+            ):
+                panels[occurrence_ids[subject], condition][rail] = row
+    for (_, condition), sides in panels.items():
+        row = _panel(article, conditions.get(condition), sides)
+        if row is not None and not any(
+            r['profile_id'] == row['profile_id'] and r['rail'] is None and r['condition'] == row['condition']
+            for r in records
+        ):
+            records.append(row)
+            for subject in occurrence_ids:
+                hosts[subject, condition].append(row)
+
+
+def build_article_table(article_db: dict, measurements: list[dict], reference_links=(), transcription=()) -> dict:
+    """Project numbered articles by rail and condition without file I/O."""
+    by_occurrence, offset_facts, definitions, shared_fixations = _measurement_facts(article_db, measurements)
+    rails = {}
     records = []
     hosts = defaultdict(list)
     multipliers = []
     for article in article_db['articles']:
         if not article['profile_id']:
             continue
-        groups, conditions, panels = defaultdict(list), {}, defaultdict(dict)
         occurrence_ids = {o.get('occurrence_id'): o.get('detail_id') for o in article.get('occurrences', [])}
-        offsets = defaultdict(list)
-        shared_facts = []
-        for subject in occurrence_ids:
-            for fact in offset_facts[subject]:
-                offsets[_page(fact), _condition(_rail(fact['rail']))].append(fact)
-        for subject in occurrence_ids:
-            for fact in by_occurrence[subject]:
-                rail = _rail(fact.get('rail'))
-                label = _group_condition(fact)
-                condition = _condition(label)
-                conditions.setdefault(condition, label)
-                field = _field_name(fact['property'])
-                if rail == 'all_rails' or (rail is None and field == 'quantity' and fact.get('per') == 'side'):
-                    shared_facts.append((condition, fact))
-                    continue
-                if rail is not None and field == 'edge_spacing':
-                    fact = _linked_edge_offset(fact, offsets[_page(fact), _condition(rail)])
-                rail_key = _condition(rail)
-                groups[rail_key, condition].append(fact)
-        for condition, fact in shared_facts:
-            matches = [
-                (rail_key, items)
-                for (rail_key, key), items in groups.items()
-                if rail_key is not None
-                and (condition is None or condition == key)
-                and any(_page(item) == _page(fact) for item in items)
-            ]
-            if matches:
-                for rail_key, items in matches:
-                    attached = (
-                        _linked_edge_offset(fact, offsets[_page(fact), rail_key])
-                        if _field_name(fact['property']) == 'edge_spacing'
-                        else fact
-                    )
-                    items.append(attached)
-            else:
-                groups[None, condition].append(fact)
-        for (rail_key, condition), facts in (groups or {(None, None): []}).items():
-            rail = next((_rail(fact['rail']) for fact in facts if fact.get('rail')), None) if rail_key else None
-            row = _record(article, rail, conditions.get(condition), facts, not groups)
-            _resolve_spacing(row, facts, reference_links, definitions)
-            _layout_quantity_rule(row)
-            if rail is not None:
-                for page in {_page(f) for f in facts if _rail(f.get('rail')) == rail and _page(f) is not None}:
-                    rails.setdefault((page, condition, rail), row['condition'])
-            records.append(row)
-            for fact in facts:
-                subject = fact['canonical_subject_id']
-                if row['quantity'] is not None:
-                    hosts[subject, condition].append(row)
-                if _field_name(fact['property']) != 'quantity':
-                    continue
-                host = fact.get('per_occurrence_id')
-                if host and fact.get('per') and row['quantity_source'] == 'explicit':
-                    multipliers.append((row, fact, host, condition))
-                if (
-                    rail in NOTATION['panel_sides']
-                    and row['quantity_per'] == 'side'
-                    and row['quantity_source'] == 'explicit'
-                    and occurrence_ids[subject] is not None
-                ):
-                    panels[occurrence_ids[subject], condition][rail] = row
-        for (_, condition), sides in panels.items():
-            row = _panel(article, conditions.get(condition), sides)
-            if row is not None and not any(
-                r['profile_id'] == row['profile_id'] and r['rail'] is None and r['condition'] == row['condition']
-                for r in records
-            ):
-                records.append(row)
-                for subject in occurrence_ids:
-                    hosts[subject, condition].append(row)
+        groups, conditions = _grouped_facts(occurrence_ids, by_occurrence, offset_facts)
+        _article_rows(
+            article,
+            occurrence_ids,
+            groups,
+            conditions,
+            reference_links,
+            definitions,
+            rails,
+            records,
+            hosts,
+            multipliers,
+        )
     for row, fact, host, condition in multipliers:
         candidates = {id(r): r for r in hosts[host, condition] if r is not row}
         if len(candidates) == 1:
