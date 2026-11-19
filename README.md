@@ -111,7 +111,8 @@ cost is reserved and the output is capped (`max_output_tokens` / `max_tokens`), 
 provider releases the reservation. A request that was sent but got no reply (a timeout) keeps its
 reservation until the end of the run, then it is released and listed in `cost_summary.json` as
 `unverified_calls` / `unverified_reserved_usd`: its real cost is unknown, so check it on the provider's
-usage page.
+usage page. The side tools (`dspy_steps`, `fixing_trace`) do the same at the end of their run, even one
+that stops on an error; a `dspy_steps` rerun in the same `--out` also releases what a killed run left held.
 
 Each call reserves its exact maximum cost (counted input plus the output cap at the table price).
 

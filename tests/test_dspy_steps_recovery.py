@@ -208,3 +208,55 @@ def test_a_rejected_step_is_not_saved_and_a_rerun_asks_only_it_with_a_fresh_requ
     assert backend.calls[calls:] == ['DrawingDecision']  # only the rejected step is asked again
     assert backend.paid == paid + 1  # as a fresh request, not the saved rejected reply
     assert done[0]['view_type'] == 'assembly_orthographic'
+
+
+def test_the_command_releases_what_timed_out_and_killed_calls_held(tmp_path, monkeypatch):
+    """#204: --budget-usd is cumulative per --out, so a reservation kept for good would block that money in the
+    folder. A call that timed out after sending, and one left by a killed run, are released at the end and
+    reported as unverified."""
+    from facade_dspy.backends import openai_api
+    from facade_dspy.backends.budget import Budget
+    from facade_dspy.core.storage import dump, intermediate
+    from facade_dspy.output.publication import published_directory
+    from facade_dspy.pipeline.agent import FacadeExtractionAgent
+    from helpers.pipeline import pdf_file
+    from helpers.relationships import PipelineBackend
+
+    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
+    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: PipelineBackend([]))(
+        pdf_url=pdf.as_uri()
+    )
+    dump(intermediate(published_directory(result.snapshot_directory), 'detail_outputs'), [output()])
+    complete = dspy_steps.complete
+    monkeypatch.setattr(
+        dspy_steps,
+        'complete',
+        lambda outputs, backend, workdir, images, page_text, max_calls, **_: complete(
+            outputs, backend, workdir, images, TEXT, max_calls, page_spans=SPANS, detail_boxes=BOXES
+        ),
+    )
+
+    class TimesOutOnce(Backend):
+        def __init__(self, budget):
+            super().__init__(deepcopy(GOOD))
+            self.budget, self.timed_out = budget, False
+
+        def execute(self, task, prompt, schema, folder, heartbeat):
+            if not self.timed_out:
+                self.timed_out = True
+                attempt = self.budget.reserve('first', dict(backend='fake'), amount=0.1)
+                self.budget.mark_sent_without_reply(attempt, 'fake timeout')  # what a real backend does
+                raise TimeoutError('The read operation timed out')
+            return super().execute(task, prompt, schema, folder, heartbeat)
+
+    monkeypatch.setattr(openai_api, 'OpenAIResponses', lambda run, budget, model, **_: TimesOutOnce(budget))
+    out = tmp_path / 'steps'
+    killed = Budget(out, 0.5, 0.1)
+    killed.reserve('killed', dict(backend='fake'), amount=0.05)  # a run in this --out that was killed here
+    monkeypatch.setattr(
+        sys, 'argv', ['dspy_steps', result.snapshot_directory, '--out', str(out), '--budget-usd', '0.5']
+    )
+    dspy_steps.main()
+    summary = Budget(out, 0.5, 0.1).summary()
+    assert summary['outstanding_reservations_usd'] == 0  # nothing stays blocked in the folder
+    assert summary['unverified_calls'] == 2 and summary['unverified_reserved_usd'] == pytest.approx(0.15)

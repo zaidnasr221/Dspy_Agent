@@ -146,32 +146,35 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     budget = Budget(out, args.budget_usd, 0.05)
-    backend = side_tool_backend(args, args.run, out, budget)
-    for name in ('source.json', 'source.pdf', 'reference_index.json'):
-        shutil.copy2(source / name, out / name)
-    shutil.copytree(source / 'index', out / 'index')
-    for name in ('images', 'reviews', 'verifications'):
-        (out / name).mkdir()
-    audits = {}
-    for unit in units:
-        original = result_path(source, unit)
-        record = read(original)
-        page = unit['pdf_page']
-        folder = out / 'fixing_traces' / objecthash(unit['unit_id'])[:20]
-        traces = trace_empty_paths(record['extraction'], out / 'source.pdf', folder, backend, lambda: None)
-        record['extraction'] = validate(record['extraction'], page)
-        record['metadata']['fixing_traces'] = traces
-        dump(result_path(out, unit), record)
-        for name in ('reviews', 'verifications'):
-            artifact = source / name / original.name
-            if artifact.is_file():
-                shutil.copy2(artifact, out / name / artifact.name)
-        image = f'p{page:04}.png'
-        shutil.copy2(source / 'images' / image, out / 'images' / image)
-        audits[unit['unit_id']] = traces
-        dump(out / 'trace_report.json', dict(units=audits, cost=budget.summary()))
-    export_with_context(out, source, units, budget.summary(), 'fixing_trace_completed')
-    print(out / 'trace_report.json')
+    try:
+        backend = side_tool_backend(args, args.run, out, budget)
+        for name in ('source.json', 'source.pdf', 'reference_index.json'):
+            shutil.copy2(source / name, out / name)
+        shutil.copytree(source / 'index', out / 'index')
+        for name in ('images', 'reviews', 'verifications'):
+            (out / name).mkdir()
+        audits = {}
+        for unit in units:
+            original = result_path(source, unit)
+            record = read(original)
+            page = unit['pdf_page']
+            folder = out / 'fixing_traces' / objecthash(unit['unit_id'])[:20]
+            traces = trace_empty_paths(record['extraction'], out / 'source.pdf', folder, backend, lambda: None)
+            record['extraction'] = validate(record['extraction'], page)
+            record['metadata']['fixing_traces'] = traces
+            dump(result_path(out, unit), record)
+            for name in ('reviews', 'verifications'):
+                artifact = source / name / original.name
+                if artifact.is_file():
+                    shutil.copy2(artifact, out / name / artifact.name)
+            image = f'p{page:04}.png'
+            shutil.copy2(source / 'images' / image, out / 'images' / image)
+            audits[unit['unit_id']] = traces
+            dump(out / 'trace_report.json', dict(units=audits, cost=budget.summary()))
+        export_with_context(out, source, units, budget.summary(), 'fixing_trace_completed')
+        print(out / 'trace_report.json')
+    finally:
+        budget.release_unverified()  # sent without a reply: released, kept as unverified
 
 
 if __name__ == '__main__':

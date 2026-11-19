@@ -38,6 +38,7 @@ from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.edge_spacing import edge_to_centre
 from facade_dspy.knowledge.numbers import NUMBER as PRINTED_NUMBER, printed_number
 from facade_dspy.contracts.schema import validate_output
+from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.core.storage import dump, read, intermediate
 from facade_dspy.core.tool_protocol import FRESH_READ, AuthenticationFailure, InsufficientCredits
 
@@ -567,37 +568,44 @@ def main():
     source = published_directory(args.run)
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)  # an existing --out resumes: finished steps are reused
-    outputs = read(intermediate(source, 'detail_outputs'))
-    images = {int(p.stem[1:]): p for p in (source / 'images').glob('p*.png')}
-    # The page's own transcription (Stage 1 source_text), used to check that quoted evidence is printed.
-    text, spans, boxes = {}, {}, {}
-    for path in (source / 'proposals').glob('*.json'):
-        record = read(path)
-        page = record.get('unit', {}).get('pdf_page')
-        spans.setdefault(page, []).extend(record.get('source_text', []))
-        boxes.update(proposal_boxes(record))
-        text.setdefault(page, []).extend(item.get('text', '') for item in record.get('source_text', []))
-    page_text = {page: '\n'.join(lines) for page, lines in text.items()}
-    backend = side_tool_backend(args, args.run, out, Budget(out, args.budget_usd, 0.1))
-    completed, log = complete(
-        outputs, backend, out / 'steps', images, page_text, args.max_calls, page_spans=spans, detail_boxes=boxes
-    )
-    catalogue = completed[0]['catalogue'] if completed else source.name
-    article_db, assembly_db = deliverables.build(catalogue, completed)
-    dump(out / 'data/internal/detail_outputs.json', completed)
-    dump(out / 'data/article_db.json', article_db)
-    dump(out / 'data/assembly_db.json', assembly_db)
-    dump(out / 'data/review.json', deliverables.review_view(article_db, assembly_db))
-    dump(
-        out / 'data/questions.json',
-        [
-            dict(page=output['page'], detail_id=output['detail_id'], message=message)
-            for output in completed
-            for message in output.get('unresolved', [])
-        ],
-    )
-    dump(out / 'dspy_steps_log.json', log)
-    print(dict(calls=len(log), accepted=sum(item['accepted'] for item in log), out=str(out)))
+    budget = Budget(out, args.budget_usd, 0.1)
+    with exclusive_lock(out / '.steps.lock'):
+        # A run in this --out that was killed: what its calls still held is unverified (released below).
+        budget.recover_in_flight()
+        try:
+            outputs = read(intermediate(source, 'detail_outputs'))
+            images = {int(p.stem[1:]): p for p in (source / 'images').glob('p*.png')}
+            # The page's own transcription (Stage 1 source_text), used to check that quoted evidence is printed.
+            text, spans, boxes = {}, {}, {}
+            for path in (source / 'proposals').glob('*.json'):
+                record = read(path)
+                page = record.get('unit', {}).get('pdf_page')
+                spans.setdefault(page, []).extend(record.get('source_text', []))
+                boxes.update(proposal_boxes(record))
+                text.setdefault(page, []).extend(item.get('text', '') for item in record.get('source_text', []))
+            page_text = {page: '\n'.join(lines) for page, lines in text.items()}
+            backend = side_tool_backend(args, args.run, out, budget)
+            completed, log = complete(
+                outputs, backend, out / 'steps', images, page_text, args.max_calls, page_spans=spans, detail_boxes=boxes
+            )
+            catalogue = completed[0]['catalogue'] if completed else source.name
+            article_db, assembly_db = deliverables.build(catalogue, completed)
+            dump(out / 'data/internal/detail_outputs.json', completed)
+            dump(out / 'data/article_db.json', article_db)
+            dump(out / 'data/assembly_db.json', assembly_db)
+            dump(out / 'data/review.json', deliverables.review_view(article_db, assembly_db))
+            dump(
+                out / 'data/questions.json',
+                [
+                    dict(page=output['page'], detail_id=output['detail_id'], message=message)
+                    for output in completed
+                    for message in output.get('unresolved', [])
+                ],
+            )
+            dump(out / 'dspy_steps_log.json', log)
+            print(dict(calls=len(log), accepted=sum(item['accepted'] for item in log), out=str(out)))
+        finally:
+            budget.release_unverified()  # sent without a reply: released, kept as unverified
 
 
 class ProductionAdapter(dspy.JSONAdapter):
