@@ -10,8 +10,7 @@ deliverables per catalogue:
   `relation` is one of `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or
   `other` (with a clarification). `fastener_assigned` is present only when `relation = fixed`.
 
-Both are **proposals for a technical reviewer**. The reviewer checks `data/review.json`
-(the same content as plain strings) or `review.html` against the PDF, answers
+Both are **proposals for a technical reviewer**. The reviewer checks `review.html` against the PDF, answers
 `data/questions.json`, and only then are the values accepted. The accepted `article_db.json` and
 `assembly_db.json` are meant to be loaded into a central database that is still being built;
 until it exists, the reviewed files themselves are the deliverable.
@@ -143,7 +142,6 @@ Environment variables (in `.env` or the shell):
     article_db.json           ARTICLE DB
     assembly_db.json          ASSEMBLY DB
     article_table.json        article values grouped by profile_id, rail and condition
-    review.json               reviewer view: one entry per profile_id with its values and relations
     questions.json            values the source does not settle, for the reviewer
     internal/                 intermediate files (detail outputs, article index, per-detail JSON)
   review.html                 report for the reviewer (open this first)
@@ -160,16 +158,13 @@ Environment variables (in `.env` or the shell):
   source.pdf, images/, proposals/, reviews/, raw_responses/ ...   inputs, readings and receipts
 ```
 
-`review.json` is a pure projection of the two DB files: plain string values
-(e.g. `"6 mm"`, `"max 300 mm"`), no boxes and no internal IDs. The JSON Schemas of the
-published files are in `schemas/`; each field of `review.schema.json` has a description:
+The JSON Schemas of the published files are in `schemas/`:
 
 | Schema | File |
 |---|---|
 | `article_db.schema.json` | `data/article_db.json` |
 | `assembly_db.schema.json` | `data/assembly_db.json` |
 | `article_table.schema.json` | `data/article_table.json` |
-| `review.schema.json` | `data/review.json` |
 
 `python -m facade_dspy.contracts.contract_files` regenerates them from the Pydantic models in
 `facade_dspy/contracts/schema.py` and `facade_dspy/contracts/article_table_schema.py`; a test

@@ -80,8 +80,12 @@ def _item(record, node):
             'profile_role: screw (table) | pressure_plate (detail)',  # an override is reported
         ),
         # A page reading that refines the table class is taken without a conflict.
-        ('Gasket', dict(kind='gasket', label='JM1', profile_role='gasket_internal', article_type='parameter'),
-         'gasket_internal', ''),
+        (
+            'Gasket',
+            dict(kind='gasket', label='JM1', profile_role='gasket_internal', article_type='parameter'),
+            'gasket_internal',
+            '',
+        ),
     ],
     ids=['table-beats-drawing', 'override-is-reported', 'page-refines-table'],
 )
@@ -189,4 +193,3 @@ def test_merging_a_parent_and_its_child_keeps_the_child_without_a_conflict():
 
 def test_the_reviewer_does_not_report_a_null_role_that_another_page_prints():
     assert 'nor is a\n   role or type left null in this region when only another page prints it' in REVIEW_RULES
-

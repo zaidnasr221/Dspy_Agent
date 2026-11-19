@@ -115,23 +115,6 @@ def test_a_parameter_depth_conflict_becomes_a_constraint_conflict_and_no_value_i
     assert gasket['conflicts'] == ['constraint: 5 mm (p42) | 6 mm (p43)', 'color: black (p42) | grey (p43)']
 
 
-def test_the_review_view_shows_the_constraint():
-    from facade_dspy.catalogue.deliverables import review_view
-
-    article = dict(
-        profile_id='G1',
-        profile_role='gasket',
-        article_type='parameter',
-        depth=None,
-        constraint=dict(value=[6.0, 7.0], unit='mm', bound='interval'),
-        other={},
-        occurrences=[dict(page=22)],
-        conflicts=[],
-    )
-    [record] = review_view(dict(catalogue='x', articles=[article]), dict(catalogue='x', assemblies=[]))['articles']
-    assert (record['depth'], record['constraint']) == (None, '6-7 mm')
-
-
 def test_the_article_table_shows_a_constraint_conflict():
     from test_article_table import project
 

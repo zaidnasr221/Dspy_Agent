@@ -11,7 +11,6 @@ FILES = [
     'data/article_db.json',
     'data/assembly_db.json',
     'data/article_table.json',
-    'data/review.json',
     'data/questions.json',
     'data/internal/measurements.json',
     'data/internal/relationships.json',

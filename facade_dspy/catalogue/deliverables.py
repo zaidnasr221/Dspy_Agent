@@ -18,82 +18,13 @@ from copy import deepcopy
 from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.conflicts import claim_conflict, conflict_text, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
-from facade_dspy.contracts.schema import validate_deliverables, ReviewView
+from facade_dspy.contracts.schema import validate_deliverables
 from facade_dspy.knowledge.rules import classes, knowledge, label_words, head_class
 from facade_dspy.catalogue.assembly import most_specific
 from facade_dspy.knowledge.numbers import length_units, parse_length
 from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_count, is_quantity_rule, unnumbered_roles
 
 FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
-
-
-def _review_value(fact):
-    if not fact or fact.get('value') is None:
-        return None
-    value = fact['value']
-    values = value if isinstance(value, list) else [value]
-    text = '-'.join(str(int(item)) if isinstance(item, float) and item.is_integer() else str(item) for item in values)
-    if fact.get('unit'):
-        text += ' ' + fact['unit']
-    prefix = {'maximum': 'max ', 'minimum': 'min '}.get(fact.get('bound'), '')
-    text = prefix + text
-    if fact.get('condition'):
-        text += ' (' + fact['condition'] + ')'
-    return text
-
-
-def review_view(article_db, assembly_db):
-    """Project the two databases into the fixed, evidence-free reviewer contract."""
-    articles = []
-    for article in article_db['articles']:
-        profile_id = article['profile_id']
-        if profile_id is None:
-            continue
-        role = article['profile_role']
-        role = role if role in classes() else 'other'
-        record = dict(profile_id=profile_id, profile_role=role, article_type=article['article_type'])
-        for field in FIELDS:
-            record[field] = _review_value(article.get(field))
-            if field == 'depth':
-                record['constraint'] = _review_value(article.get('constraint'))
-        if article['article_type'] != 'piece':
-            record['edge_spacing'] = record['spacing'] = None
-        record['other'] = {
-            key: _review_value(value)
-            for key, value in article.get('other', {}).items()
-            if key not in ('material', 'finish', 'color') and _review_value(value) is not None
-        }
-        label = article.get('role_clarification') or (article.get('label') if role == 'other' else None)
-        if label:
-            record['other']['label'] = label
-        record['pages'] = sorted({item['page'] for item in article['occurrences']})
-        record['relations'] = []
-        for assembly in assembly_db['assemblies']:
-            for position, participant in enumerate(assembly['participants']):
-                if participant['article'] != profile_id:
-                    continue
-                relation = assembly['relation']
-                if relation == 'other':
-                    relation += ': ' + assembly['relation_clarification']
-                item = dict(relation=relation, role=participant['role'])
-                item['with'] = [p['article'] for i, p in enumerate(assembly['participants']) if i != position]
-                fastener = assembly.get('fastener_assigned')
-                if (
-                    assembly['relation'] == 'fixed'
-                    and fastener
-                    and (fastener.get('article_id') or fastener.get('type'))
-                ):
-                    item['fastener'] = fastener.get('article_id') or fastener.get('type')
-                item['page'] = assembly['page']
-                if assembly.get('system_part'):
-                    item['system'] = assembly['system_part']
-                record['relations'].append(item)
-        if article.get('conflicts'):
-            record['conflicts'] = list(article['conflicts'])
-        articles.append(record)
-    result = dict(catalogue=article_db['catalogue'], articles=articles)
-    ReviewView.model_validate(result)
-    return result
 
 
 def _key(row, output):
@@ -547,7 +478,7 @@ def printed_name(article):
     return head or None
 
 
-def name_unclassed_parts(article_db, article_table, review):
+def name_unclassed_parts(article_db, article_table):
     """A part with no class keeps 'other' through every rule; only in the published deliverables does
     it show the name the catalogue prints for it. It stays 'other' when nothing printed names it, and when
     its name is a known class: such a part was made 'other' by a rule (out of curtain-wall scope, a
@@ -559,7 +490,7 @@ def name_unclassed_parts(article_db, article_table, review):
             article['profile_role'] = name
             if article.get('profile_id'):
                 names[article['profile_id']] = name
-    for row in article_table['articles'] + review['articles']:
+    for row in article_table['articles']:
         if row['profile_role'] == 'other' and row.get('profile_id') in names:
             row['profile_role'] = names[row['profile_id']]
 

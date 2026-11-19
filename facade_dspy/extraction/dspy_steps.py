@@ -593,7 +593,6 @@ def main():
             dump(out / 'data/internal/detail_outputs.json', completed)
             dump(out / 'data/article_db.json', article_db)
             dump(out / 'data/assembly_db.json', assembly_db)
-            dump(out / 'data/review.json', deliverables.review_view(article_db, assembly_db))
             dump(
                 out / 'data/questions.json',
                 [

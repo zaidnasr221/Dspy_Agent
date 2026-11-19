@@ -370,7 +370,7 @@ def test_output_folder_has_only_the_needed_files(tmp_path):
     data = Path(result.snapshot_directory) / 'data'
     names = {p.name for p in data.iterdir() if p.is_file()}
     # Only the deliverables and the open questions sit in data/; the rest is intermediate.
-    assert names == {'article_db.json', 'article_table.json', 'assembly_db.json', 'questions.json', 'review.json'}
+    assert names == {'article_db.json', 'article_table.json', 'assembly_db.json', 'questions.json'}
     internal = {p.name for p in (data / 'internal').iterdir() if p.is_file()}
     assert {'detail_outputs.json', 'article_database.json', 'assembly_database.json', 'article_index.json'} <= internal
     assert not [n for n in internal if n.endswith(('.csv', '.parquet'))]

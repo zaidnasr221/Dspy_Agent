@@ -114,8 +114,6 @@ def test_table_rows_and_callouts_share_catalogue_article_and_pages(tmp_path):
     assert {o['page'] for o in plate['occurrences']} == {1, 2}
     assert plate['other']['description']['value'] == 'Pressure plate'
     assert any(a['profile_id'] == '235 918-11.4' for a in articles)
-    review = read(data / 'review.json')['articles']
-    assert next(a for a in review if a['profile_id'] == 'PP100')['pages'] == [1, 2]
 
 
 class MixedRetentionBackend(PipelineBackend):

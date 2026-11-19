@@ -38,7 +38,7 @@ def table(rows, columns):
     )
 
 
-DELIVERABLE_FILES = ('article_db.json', 'article_table.json', 'assembly_db.json', 'questions.json', 'review.json')
+DELIVERABLE_FILES = ('article_db.json', 'article_table.json', 'assembly_db.json', 'questions.json')
 
 
 def dataset(run, name, rows):

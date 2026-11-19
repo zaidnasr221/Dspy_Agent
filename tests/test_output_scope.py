@@ -169,10 +169,12 @@ def test_a_part_with_no_class_shows_its_printed_name_as_its_role():
         ]
     )
     table = dict(
-        articles=[dict(profile_id='411406', profile_role='other'), dict(profile_id='17804', profile_role='other')]
+        articles=[
+            dict(profile_id='411406', profile_role='other'),
+            dict(profile_id='17804', profile_role='other'),
+            dict(profile_id='LA024', profile_role='other'),
+        ]
     )
-    review = dict(articles=[dict(profile_id='LA024', profile_role='other')])
-    deliverables.name_unclassed_parts(db, table, review)
+    deliverables.name_unclassed_parts(db, table)
     assert [a['profile_role'] for a in db['articles']] == ['Reducer', 'IGU Insert', 'other', 'other', 'other', 'toggle']
-    assert [r['profile_role'] for r in table['articles']] == ['Reducer', 'other']
-    assert review['articles'][0]['profile_role'] == 'IGU Insert'
+    assert [r['profile_role'] for r in table['articles']] == ['Reducer', 'other', 'IGU Insert']

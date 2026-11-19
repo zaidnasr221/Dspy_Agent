@@ -16,7 +16,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / 'tests' / 'golden'
 CATALOGUES = {k: v for k, v in json.loads((GOLDEN / 'catalogues.json').read_text('utf-8')).items() if k != '_'}
-DELIVERABLES = ('article_db', 'article_table', 'assembly_db', 'review', 'questions')
+DELIVERABLES = ('article_db', 'article_table', 'assembly_db', 'questions')
 
 
 @pytest.mark.parametrize('name', sorted(CATALOGUES))

@@ -121,7 +121,7 @@ for path in sorted([*data.glob('*.json'), *(data / 'internal').glob('*.json')]):
     value = read(path)
     count = (
         len(value.get('articles', value.get('assemblies', [])))
-        if isinstance(value, dict) and name in ('article_db', 'assembly_db', 'review')
+        if isinstance(value, dict) and name in ('article_db', 'assembly_db')
         else len(value)
     )
     datasets[name] = count

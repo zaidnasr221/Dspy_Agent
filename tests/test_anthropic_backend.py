@@ -144,6 +144,7 @@ def _send(tmp_path, monkeypatch, answer, waits=None):
 def _raise(error):
     def answer(req, timeout):
         raise error
+
     return answer
 
 

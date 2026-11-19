@@ -63,7 +63,7 @@ def test_metric_penalizes_wrong_roles_order_and_evidence():
 
 def test_only_the_public_contracts():
     # Published deliverables only: ARTICLE DB, ASSEMBLY DB and the reviewer view.
-    assert set(CONTRACTS) == {'article_db', 'article_table', 'assembly_db', 'review'}
+    assert set(CONTRACTS) == {'article_db', 'article_table', 'assembly_db'}
 
 
 def test_rich_output_verification_and_replay(tmp_path):

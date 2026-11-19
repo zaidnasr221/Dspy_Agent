@@ -9,10 +9,10 @@ from pathlib import Path
 from facade_dspy.core.code_refs import PROJECT_ROOT
 
 from facade_dspy.contracts.article_table_schema import ArticleTable
-from facade_dspy.contracts.schema import ArticleDB, AssemblyDB, ReviewView
+from facade_dspy.contracts.schema import ArticleDB, AssemblyDB
 
 # Only the published deliverables. Internal models (PageResult, DetailOutput, ...) stay in schema.py.
-CONTRACTS = {'article_db': ArticleDB, 'article_table': ArticleTable, 'assembly_db': AssemblyDB, 'review': ReviewView}
+CONTRACTS = {'article_db': ArticleDB, 'article_table': ArticleTable, 'assembly_db': AssemblyDB}
 
 
 def render(model):
