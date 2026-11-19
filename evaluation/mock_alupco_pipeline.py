@@ -88,8 +88,6 @@ def run():
     return FacadeExtractionAgent(
         out=out / 'outputs',
         budget_usd=1,
-        backend='opencode',
-        model='openai/mock-fixture',
         backend_factory=lambda run, budget: MockBackend(calls),
     )(pdf_url=pdf.as_uri())
 

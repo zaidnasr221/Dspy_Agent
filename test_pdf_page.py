@@ -21,7 +21,6 @@ def main():
     )
     parser.add_argument('--index-only', action='store_true', help='Local stages only; no Claude Code or model calls')
     parser.add_argument('--budget-usd', type=float)
-    parser.add_argument('--accept-cli-cost-estimates', action='store_true')
     add_model_arguments(parser)
     args = parser.parse_args()
     test = args.out.resolve() / f'page{args.page}_{uuid.uuid4().hex}'
@@ -61,10 +60,8 @@ def main():
                 index_only=args.index_only,
                 pilot_pages=[1],
                 budget_usd=args.budget_usd,
-                accept_cli_estimates=args.accept_cli_cost_estimates,
                 backend=args.backend,
                 model=args.model,
-                command=[args.backend_executable] if args.backend_executable else None,
             )
             result = agent(pdf_url=subset.as_uri())
             run = Path(result.output_directory)

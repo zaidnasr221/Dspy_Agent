@@ -217,34 +217,6 @@ def test_a_restart_after_a_hard_kill_recovers_a_running_job_whose_lease_has_not_
     assert last == 'interrupted'  # so the agent retries it (_resumable_job_state)
 
 
-def test_stopping_a_cli_also_stops_the_processes_it_started_and_never_waits_on_their_pipes():
-    import subprocess
-    import sys
-    import time
-
-    from facade_dspy.backends import process
-
-    # The child starts a grandchild that inherits its pipes and outlives it.
-    script = (
-        'import subprocess, sys, time;'
-        "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']);"
-        "print('partial', flush=True); time.sleep(60)"
-    )
-    proc = subprocess.Popen(
-        [sys.executable, '-c', script],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        **process.group_options(),
-    )
-    time.sleep(1.5)
-    started = time.monotonic()
-    stdout, _ = process.stop(proc)
-    assert time.monotonic() - started < process.DRAIN_SECONDS + 5
-    assert proc.poll() is not None and 'partial' in stdout
-
-
 def test_no_reservation_is_left_reserved_for_good(tmp_path):
     from facade_dspy.backends.budget import Budget
 

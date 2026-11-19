@@ -32,8 +32,7 @@ Copy-Item .env.example .env   # then set OPENAI_API_KEY (or ANTHROPIC_API_KEY)
 - `ocr` is required for `--target-pages` (catalogue dependency search).
 - The install adds a `facade-extract` command (same as `python -m facade_dspy`), and
   `.\run.ps1 <args>` runs the main pipeline with the local `.venv`.
-- The default backend (`openai`) needs only the API key. The experimental CLI backends need
-  extra tools; see *Backends*.
+- The default backend (`openai`) needs only the API key; see *Backends*.
 
 ## Run
 
@@ -67,7 +66,7 @@ the same PDF always lands in the same folder.
 | `--index-only` | Download, render and index locally, with no model calls. |
 | `--replay --reuse <results>` | Rebuild the outputs from saved results, with no model calls. |
 | `--export-zip <path>` | Also write a data-only ZIP of the results. |
-| `--backend`, `--model`, `--reserve-usd`, `--cli-budget-usd`, `--accept-cli-cost-estimates` | See *Backends*. |
+| `--backend`, `--model` | See *Backends*. |
 
 `python -m facade_dspy --help` lists every flag.
 
@@ -104,8 +103,6 @@ is saved as it completes; rerunning with the same `--out` only runs the rest.
 |---|---|---|---|
 | `openai` (default) | `gpt-6.1-sol` | `OPENAI_API_KEY` | none |
 | `anthropic` | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` | none |
-| `claude-code` (experimental) | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` | `claude` CLI, `--accept-cli-cost-estimates` |
-| `opencode` (experimental) | `openai/gpt-6.1-sol` | `OPENAI_API_KEY` | `opencode` binary, `--accept-cli-cost-estimates` |
 
 `openai` and `anthropic` call the provider's API directly (OpenAI Responses, Anthropic
 Messages): one call per read with the images, the input tokens are counted first, the exact
@@ -116,20 +113,7 @@ reservation until the end of the run, then it is released and listed in `cost_su
 `unverified_calls` / `unverified_reserved_usd`: its real cost is unknown, so check it on the provider's
 usage page.
 
-The CLI backends are experiments with estimated costs:
-
-- `claude-code` runs the `claude` CLI as a subprocess. Install it with
-  `npm install -g @anthropic-ai/claude-code` (or locally under
-  `.local_setup/claude/`); it uses `ANTHROPIC_API_KEY`, not a subscription login.
-- `opencode` needs Node and the `opencode` binary from the npm package `opencode-ai`, version
-  `>=1.19,<2` (`npm install -g opencode-ai@1`, or locally under `.local_setup/opencode/`). It
-  can take up to 6 steps per read and reserves a flat estimate.
-
-Both CLI backends reserve `--reserve-usd` (default 0.5 USD) from the budget before each call,
-because their cost is only known afterwards; `--cli-budget-usd` (default 0.15 USD, below
-`--reserve-usd`) is the stop threshold passed to Claude Code. The direct-API backends ignore
-`--reserve-usd`: they reserve the exact maximum cost of each call (counted input plus the output
-cap at the table price).
+Each call reserves its exact maximum cost (counted input plus the output cap at the table price).
 
 Direct-API prices (input, cached input, cache write, output per million tokens, the input limit
 and any long-prompt tier) are in `facade_dspy/knowledge/model_prices.json`, one entry per model
@@ -138,7 +122,7 @@ an unlisted model is refused, so the budget is never computed with wrong prices.
 
 Side tools (`extraction.dspy_steps`, `extraction.fixing_trace`) use the backend and
 model of the run they read (its `model_selection.json`), or the defaults when they read a PDF
-directly. Override with `--backend` / `--model` (CLI backends also need `--accept-cli-cost-estimates`).
+directly. Override with `--backend` / `--model`.
 
 Environment variables (in `.env` or the shell):
 

@@ -47,7 +47,6 @@ from facade_dspy.core.tool_protocol import (
 )
 from pydantic import ValidationError
 from dspy.utils.exceptions import DSPyError
-from facade_dspy.backends.openai_retry_guard import BILLING
 from facade_dspy.backends.model import resolve_model
 from facade_dspy.backends.backend_factory import make_backend_factory
 from facade_dspy.core.storage import result_path
@@ -405,10 +404,7 @@ class FacadeExtractionAgent(dspy.Module):
         out='runs',
         budget_usd=None,
         reserve_usd=0.5,
-        cli_budget_usd=0.15,
         model=None,
-        command=None,
-        accept_cli_estimates=False,
         reuse=None,
         replay=False,
         pilot_pages=None,
@@ -431,17 +427,12 @@ class FacadeExtractionAgent(dspy.Module):
         self.out = Path(out)
         self.cap = budget_usd
         self.reserve = reserve_usd
-        self.cli_cap = cli_budget_usd
         self.model = self.model_config.model
-        self.command = command
-        self.accept = accept_cli_estimates
         self.reuse = reuse
         self.replay = replay
         self.pilot_pages = pilot_pages
         self.index_only = index_only
-        self.backend_factory = backend_factory or make_backend_factory(
-            self.model_config, command, cli_budget_usd, accept_cli_estimates
-        )
+        self.backend_factory = backend_factory or make_backend_factory(self.model_config)
         self.target_pages = tuple(dict.fromkeys(target_pages or ()))
         if self.target_pages and (replay or reuse):
             raise ValueError(
@@ -605,8 +596,6 @@ class FacadeExtractionAgent(dspy.Module):
                 method={
                     'openai': 'OpenAI Responses visual reading',
                     'anthropic': 'Anthropic Messages visual reading',
-                    'opencode': 'OpenCode/OpenAI visual reading',
-                    'claude-code': 'Claude Code visual reading',
                 }[self.model_config.backend],
                 backend=self.model_config.backend,
                 model=self.model,
@@ -964,15 +953,13 @@ class FacadeExtractionAgent(dspy.Module):
                 self.queue.retry(jid)
                 return 'pending'
             error = json.loads(last['error'] or '{}') if last and last['status'] == 'failed' else {}
-            kind = error.get('type')
-            message = error.get('message', '')
-            if kind in (
+            if error.get('type') in (
                 'BudgetStopped',
                 'InsufficientCredits',
                 'RateLimitFailure',
                 'KeyboardInterrupt',
                 'AuthenticationFailure',
-            ) or (kind == 'ToolFailure' and message.startswith('OpenCode error: ') and BILLING.search(message)):
+            ):
                 self.queue.retry(jid)
                 return 'pending'
         return state

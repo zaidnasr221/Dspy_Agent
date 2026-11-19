@@ -52,8 +52,7 @@ def edited_package(tmp_path, monkeypatch, edits):
 COMMENTS = {
     'pipeline/agent.py': lambda b: b + b'\n# a comment\n',
     'knowledge/rules.py': lambda b: b + b'\n# a comment\n',
-    'backends/claude_tool.py': lambda b: b + b'\n# an unused backend changed\n',
-    'backends/opencode_tool.py': lambda b: b + b'\n# an unused backend changed\n',
+    'backends/anthropic_api.py': lambda b: b + b'\n# an unused backend changed\n',
     'core/queue.py': lambda b: b + b'\n# a comment\n',
 }
 

@@ -51,7 +51,7 @@ def zip_results(run, destination, snapshot=None):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description='DSPy PDF extraction agent using Claude Code or OpenCode/OpenAI as its visual tool'
+        description='DSPy PDF extraction agent using the OpenAI or Anthropic API as its visual tool'
     )
     parser.add_argument('pdf_url', help='HTTP(S) PDF URL, file:// URL, or local PDF path')
     parser.add_argument('--out', default='runs')
@@ -61,18 +61,6 @@ def build_parser():
     parser.add_argument(
         '--reserve-usd', type=float, default=0.5, help='Scheduling headroom reserved before each backend invocation'
     )
-    parser.add_argument(
-        '--cli-budget-usd',
-        type=float,
-        default=0.15,
-        help='Claude Code stop threshold; can be exceeded, so reserve headroom',
-    )
-    parser.add_argument(
-        '--accept-cli-cost-estimates',
-        action='store_true',
-        help='Acknowledge CLI estimates are not exact pre-counts or guaranteed billing caps',
-    )
-    parser.add_argument('--claude-executable', help='Native claude executable path; no shell command string')
     add_model_arguments(parser)
     parser.add_argument(
         '--reuse', help='Existing results folder with document.json and full/pages/*.json; source hash must match'
@@ -122,12 +110,8 @@ def main(argv=None):
             stream.reconfigure(encoding='utf-8')
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.claude_executable and args.backend_executable:
-        parser.error('Use only one executable override')
     if not 1 <= args.workers <= 8:
         parser.error('--workers must be between 1 and 8')
-    if args.claude_executable and args.backend == 'opencode':
-        parser.error('--claude-executable is only for Claude Code; use --backend-executable')
     url = args.pdf_url
     if urlsplit(url).scheme not in ['http', 'https', 'file'] and Path(url).is_file():
         url = Path(url).resolve().as_uri()
@@ -135,13 +119,8 @@ def main(argv=None):
         out=args.out,
         budget_usd=args.budget_usd,
         reserve_usd=args.reserve_usd,
-        cli_budget_usd=args.cli_budget_usd,
         model=args.model,
-        backend=args.backend or ('claude-code' if args.claude_executable else None),
-        command=[args.backend_executable or args.claude_executable]
-        if args.backend_executable or args.claude_executable
-        else None,
-        accept_cli_estimates=args.accept_cli_cost_estimates,
+        backend=args.backend,
         reuse=args.reuse,
         replay=args.replay,
         pilot_pages=args.pilot_pages,

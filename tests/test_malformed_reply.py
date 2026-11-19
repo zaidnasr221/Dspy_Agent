@@ -132,38 +132,6 @@ def test_malformed_reply_is_not_an_incomplete_read():
     assert issubclass(MalformedReply, ToolFailure) and not issubclass(MalformedReply, IncompleteRead)
 
 
-@pytest.mark.parametrize(
-    'mode,error',
-    [
-        ('malformed', MalformedReply),
-        ('bad_schema', MalformedReply),
-        ('length', IncompleteRead),
-        ('crash', ToolFailure),
-        ('missing_finish', ToolFailure),
-        ('unfinished_tail', ToolFailure),
-    ],
-)
-def test_opencode_separates_malformed_from_cut_short(tmp_path, monkeypatch, mode, error):
-    from facade_dspy.backends.opencode_tool import OpenCode
-    from helpers.backends import fake_cli
-
-    monkeypatch.setenv('OPENAI_API_KEY', 'offline-openai-fixture-not-a-real-key')
-    folder = tmp_path / 'inputs'
-    folder.mkdir()
-    for name in ['source.png', 'focus.png']:
-        (folder / name).write_bytes(b'offline image fixture')
-    backend = OpenCode(tmp_path, Budget(tmp_path, 1, 0.5), command=fake_cli(tmp_path, mode=mode), accept_estimates=True)
-    schema = {
-        'type': 'object',
-        'properties': {'ok': {'type': 'boolean'}},
-        'required': ['ok'],
-        'additionalProperties': False,
-    }
-    with pytest.raises(error) as raised:
-        backend.execute('extraction', 'Read all images', schema, folder)
-    assert type(raised.value) is error
-
-
 def test_anthropic_reply_without_json_is_malformed(tmp_path, monkeypatch):
     from helpers.anthropic import backend, reply
 
@@ -212,35 +180,6 @@ def test_openai_only_the_output_limit_is_cut_short(tmp_path, monkeypatch, respon
     api, folder = openai_backend(tmp_path, monkeypatch, response)
     with pytest.raises(error) as raised:
         api.execute('extraction', 'read', {}, folder, lambda: None)
-    assert type(raised.value) is error
-
-
-@pytest.mark.parametrize(
-    'mode,error',
-    [
-        ('no_structured_output', MalformedReply),
-        ('max_tokens', IncompleteRead),
-        ('crash', ToolFailure),
-        ('is_error', ToolFailure),
-    ],
-)
-def test_claude_code_separates_malformed_cut_short_and_crash(tmp_path, monkeypatch, mode, error):
-    """No structured output is a malformed reply; only a max_tokens stop is cut short by size; a crash
-    or an error result is a plain failure (never split, never re-read with a larger limit)."""
-    from facade_dspy.backends.claude_tool import ClaudeCode
-    from helpers.backends import fake_cli
-
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'offline-anthropic-fixture-not-a-real-key')
-    folder = tmp_path / 'inputs'
-    folder.mkdir()
-    for name in ['source.png', 'focus.png']:
-        (folder / name).write_bytes(b'offline image fixture')
-    backend = ClaudeCode(
-        tmp_path, Budget(tmp_path, 1, 0.5), fake_cli(tmp_path, backend='claude-code', mode=mode), accept_estimates=True
-    )
-    schema = {'type': 'object', 'properties': {'ok': {'type': 'boolean'}}, 'required': ['ok']}
-    with pytest.raises(error) as raised:
-        backend.execute('extraction', 'Read all images', schema, folder)
     assert type(raised.value) is error
 
 

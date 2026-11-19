@@ -4,7 +4,7 @@ import socket
 import pytest
 import pymupdf
 from facade_dspy.core.storage import read
-from facade_dspy.backends.claude_tool import IncompleteRead
+from facade_dspy.core.tool_protocol import IncompleteRead
 
 
 @pytest.fixture(autouse=True)

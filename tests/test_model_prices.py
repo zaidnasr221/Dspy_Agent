@@ -119,6 +119,7 @@ def test_side_tools_follow_the_main_run_backend_and_model(tmp_path, monkeypatch)
         monkeypatch,
         {
             'gpt-6.1-sol': openai_prices('gpt-6.1-sol'),
+            'claude-sonnet-5-5': model_module.model_prices('anthropic', 'claude-sonnet-5-5'),
             'vision-test': dict(
                 vision=True,
                 input_per_million=3.0,
@@ -135,13 +136,12 @@ def test_side_tools_follow_the_main_run_backend_and_model(tmp_path, monkeypatch)
     assert (side_tool_config(run).backend, side_tool_config(run).model) == ('openai', 'vision-test')
     assert side_tool_config(run / 'snapshots' / 's1').model == 'vision-test'  # a published snapshot of that run
     assert side_tool_config(run, model='gpt-6.1-sol').model == 'gpt-6.1-sol'  # --model wins
-    selection.write_text(json.dumps({'backend': 'claude-code', 'model': 'claude-sonnet-5-5'}), encoding='utf-8')
+    selection.write_text(json.dumps({'backend': 'anthropic', 'model': 'claude-sonnet-5-5'}), encoding='utf-8')
     config = side_tool_config(run)
-    assert (config.backend, config.model, config.api_key_env) == (
-        'claude-code',
-        'claude-sonnet-5-5',
-        'ANTHROPIC_API_KEY',
-    )
+    assert (config.backend, config.model, config.api_key_env) == ('anthropic', 'claude-sonnet-5-5', 'ANTHROPIC_API_KEY')
+    # A run read by a removed CLI backend (#216): its side tools use the defaults.
+    selection.write_text(json.dumps({'backend': 'claude-code', 'model': 'claude-sonnet-5-5'}), encoding='utf-8')
+    assert (side_tool_config(run).backend, side_tool_config(run).model) == ('openai', 'gpt-6.1-sol')
     assert side_tool_config(run, backend='openai').model == 'gpt-6.1-sol'  # --backend wins, its own default model
     assert (side_tool_config(None).backend, side_tool_config(None).model) == ('openai', 'gpt-6.1-sol')
     with pytest.raises(ValueError, match='model_prices.json'):
@@ -152,13 +152,8 @@ def test_side_tools_build_the_backend_like_the_pipeline(tmp_path, monkeypatch):
     import argparse
     from facade_dspy.backends.backend_factory import side_tool_backend
     from facade_dspy.backends.model import add_side_backend_arguments
-    from facade_dspy.backends import claude_tool
+    from facade_dspy.backends.anthropic_api import AnthropicMessages
 
-    class ClaudeCode:  # records how it was built; no CLI is started
-        def __init__(self, run, budget, command, model, cli_budget, accept_estimates):
-            self.command, self.model, self.accept = command, model, accept_estimates
-
-    monkeypatch.setattr(claude_tool, 'ClaudeCode', ClaudeCode)
     parser = argparse.ArgumentParser()
     add_side_backend_arguments(parser)
     monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
@@ -169,13 +164,11 @@ def test_side_tools_build_the_backend_like_the_pipeline(tmp_path, monkeypatch):
     run = tmp_path / 'run'
     run.mkdir()
     (run / 'model_selection.json').write_text(
-        json.dumps({'backend': 'claude-code', 'model': 'claude-sonnet-5-5'}), encoding='utf-8'
+        json.dumps({'backend': 'anthropic', 'model': 'claude-sonnet-5-5'}), encoding='utf-8'
     )
     monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-key')
-    args = parser.parse_args(['--accept-cli-cost-estimates', '--backend-executable', 'claude'])
-    built = side_tool_backend(args, run, tmp_path, Budget(tmp_path, 1, 0.5))
-    assert isinstance(built, ClaudeCode)
-    assert (built.command, built.model, built.accept) == (['claude'], 'claude-sonnet-5-5', True)
+    built = side_tool_backend(parser.parse_args([]), run, tmp_path, Budget(tmp_path, 1, 0.5))
+    assert isinstance(built, AnthropicMessages) and built.model == 'claude-sonnet-5-5'
 
 
 def test_no_model_name_is_hard_coded_outside_the_model_settings():

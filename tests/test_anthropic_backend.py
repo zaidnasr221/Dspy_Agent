@@ -136,29 +136,6 @@ def test_models_and_backend_selection(monkeypatch):
         AnthropicMessages('.', Budget.__new__(Budget), 'claude-sonnet-5-5')
 
 
-def test_claude_code_subprocess_no_longer_gets_the_openai_key():
-    from facade_dspy.backends import claude_tool
-
-    import ast
-
-    tree = ast.parse(open(claude_tool.__file__, encoding='utf-8').read())
-    # Read from the syntax tree, so formatting (spaces, line breaks) never matters.
-    assert any(
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Attribute)
-        and node.func.attr == 'pop'
-        and isinstance(node.func.value, ast.Name)
-        and node.func.value.id == 'env'
-        and node.args
-        and isinstance(node.args[0], ast.Constant)
-        and node.args[0].value == 'OPENAI_API_KEY'
-        for node in ast.walk(tree)
-    )
-
-
-# ---------- review of 3b60620 ----------
-
-
 @pytest.mark.parametrize('code', [400, 404, 413, 500])
 def test_an_error_status_releases_the_reservation(tmp_path, monkeypatch, code):
     from facade_dspy.core.tool_protocol import ProviderRejected
@@ -270,38 +247,6 @@ def test_fixing_traces_work_with_any_backend():
 
     agent = FacadeExtractionAgent(out='unused', budget_usd=1, backend='anthropic', trace_fixing_paths=True)
     assert agent.trace_fixing_paths
-
-
-def test_claude_code_subprocess_environment_has_no_openai_key(tmp_path, monkeypatch):
-    """Checks the environment the claude subprocess actually receives, not the source text."""
-    import sys
-    from facade_dspy.backends.claude_tool import ClaudeCode
-
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'offline-anthropic-fixture-not-a-real-key')
-    monkeypatch.setenv('OPENAI_API_KEY', 'offline-openai-fixture-not-a-real-key')
-    seen = tmp_path / 'env.json'
-    script = tmp_path / 'fake_claude.py'
-    script.write_text(
-        f"""import json,os,pathlib,sys
-if '--version' in sys.argv:print('2.1.318 (fake CLI, no model)');sys.exit(0)
-sys.stdin.read()
-pathlib.Path({str(seen)!r}).write_text(json.dumps(sorted(os.environ)))
-for i,name in enumerate(['source.png','focus.png']):
- pathlib.Path(name).read_bytes()
- print(json.dumps({{'type':'assistant','message':{{'content':[{{'type':'tool_use','id':str(i),'name':'Read','input':{{'file_path':name}}}}]}}}}))
- print(json.dumps({{'type':'user','message':{{'content':[{{'type':'tool_result','tool_use_id':str(i),'is_error':False,'content':'fixture'}}]}}}}))
-print(json.dumps({{'type':'result','is_error':False,'structured_output':{{'ok':True}},'total_cost_usd':0.01,'usage':{{'input_tokens':20,'output_tokens':5}}}}))
-""",
-        encoding='utf-8',
-    )
-    folder = tmp_path / 'input'
-    folder.mkdir()
-    (folder / 'source.png').write_bytes(b'fake')
-    (folder / 'focus.png').write_bytes(b'fake')
-    backend = ClaudeCode(tmp_path, Budget(tmp_path, 1, 0.5), [sys.executable, str(script)], accept_estimates=True)
-    backend.execute('extraction', 'Read the fixture', {'type': 'object'}, folder)
-    names = set(json.loads(seen.read_text()))
-    assert 'OPENAI_API_KEY' not in names and 'ANTHROPIC_API_KEY' in names
 
 
 def test_the_run_releases_what_a_timed_out_call_held(tmp_path):

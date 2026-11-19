@@ -1,4 +1,4 @@
-"""Provider switching and CLI protocol checks; synthetic fixtures, no API traffic."""
+"""Provider selection and the pipeline around a backend failure; synthetic fixtures, no API traffic."""
 
 from pathlib import Path
 import os
@@ -8,10 +8,9 @@ import sys
 import pytest
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.backends.budget import Budget
-from facade_dspy.backends.claude_tool import ToolFailure
 from facade_dspy.core.storage import read
 from helpers.pipeline import pdf_file
-from helpers.backends import fake_cli
+from helpers.pipeline import FakeBackend
 
 
 @pytest.fixture(autouse=True)
@@ -33,15 +32,13 @@ def test_central_selection_and_environment_precedence(monkeypatch):
     assert resolve_model().backend == 'openai'
     assert resolve_model().model == 'gpt-6.1-sol'
     assert resolve_model().api_key_env == 'OPENAI_API_KEY'
-    monkeypatch.setenv('FACADE_BACKEND', 'opencode')
-    monkeypatch.setenv('FACADE_MODEL', 'openai/configured-test-model')
+    monkeypatch.setenv('FACADE_BACKEND', 'anthropic')
     config = resolve_model()
-    assert config.backend == 'opencode' and config.api_key_env == 'OPENAI_API_KEY'
-    assert config.model == 'openai/configured-test-model'
-    assert resolve_model('opencode', 'openai/explicit-test-model').model == 'openai/explicit-test-model'
-    assert resolve_model('claude-code', 'sonnet').model == 'sonnet'
-    with pytest.raises(ValueError):
-        resolve_model('opencode', 'anthropic/claude-sonnet-5-5')
+    assert config.backend == 'anthropic' and config.api_key_env == 'ANTHROPIC_API_KEY'
+    assert config.model == 'claude-sonnet-5-5'
+    for removed in ('opencode', 'claude-code'):  # the CLI backends were removed (#216)
+        with pytest.raises(ValueError):
+            resolve_model(removed)
     with pytest.raises(ValueError):
         resolve_model('missing-backend')
 
@@ -62,185 +59,35 @@ def test_project_dotenv_selects_openai_without_constructing_live_backend(tmp_pat
     assert os.environ.get('OPENAI_API_KEY') == 'offline-openai-fixture-not-a-real-key'
 
 
-def test_opencode_missing_inputs_do_not_reserve_cost(tmp_path):
-    from facade_dspy.backends.opencode_tool import OpenCode
-
-    budget = Budget(tmp_path, 1, 0.5)
-    folder = tmp_path / 'inputs'
-    folder.mkdir()
-    (folder / 'source.png').write_bytes(b'fixture')
-    adapter = OpenCode(tmp_path, budget, command=fake_cli(tmp_path), accept_estimates=True)
-    with pytest.raises(ToolFailure, match='no model process started'):
-        adapter.execute('extraction', 'Read source', {'type': 'object'}, folder)
-    assert not (tmp_path / 'cost_ledger.json').exists()
-
-
-@pytest.mark.parametrize('value', [None, '  ', 'contains whitespace'])
-def test_opencode_missing_key_fails_before_starting_cli(tmp_path, monkeypatch, value):
-    from facade_dspy.backends.opencode_tool import OpenCode
-
-    if value is None:
-        monkeypatch.delenv('OPENAI_API_KEY')
-    else:
-        monkeypatch.setenv('OPENAI_API_KEY', value)
-    with pytest.raises(ValueError, match='OPENAI_API_KEY'):
-        OpenCode(tmp_path, Budget(tmp_path, 1, 0.5), command=['this-must-not-start.exe'], accept_estimates=True)
-
-
-@pytest.mark.parametrize('backend', ['claude-code', 'opencode'])
-def test_switch_backends_preserves_shared_pipeline_and_outputs(tmp_path, backend, monkeypatch):
-    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
-    command = fake_cli(tmp_path, 'opencode' if backend == 'opencode' else 'claude')
-    if backend == 'opencode':
-        monkeypatch.setenv('OPENCODE_CONFIG_CONTENT', '{"model":"openai/stale-test-model"}')
-    agent = FacadeExtractionAgent(
-        out=tmp_path / 'runs', backend=backend, command=command, budget_usd=1, accept_cli_estimates=True
-    )
-    result = agent(pdf_url=pdf.as_uri())
-    run = Path(result.output_directory)
-    assert result.coverage['complete_proposal_pages'] == [1]
-    assert result.coverage['human_engineering_approved_records'] == 0
-    assert read(run / 'pilot_validation.json')['passed']
-    assert {e['article_id'] for e in read(run / 'data/internal/entities.json')} == {'A100', 'V100'}
-    assert {e['provenance']['reading_method'] for e in read(run / 'data/internal/entities.json')} == {
-        'OpenCode/OpenAI visual reading' if backend == 'opencode' else 'Claude Code visual reading'
-    }
-    relations = read(run / 'data/internal/relationships.json')
-    assert len(relations) == 1  # one whole-page region
-    assert relations[0]['verification'] == 'supported' and relations[0]['graph_eligible']
-    assert read(run / 'model_selection.json')['backend'] == backend
-    expected_model = 'openai/gpt-6.1-sol' if backend == 'opencode' else 'claude-sonnet-5-5'
-    requests = [read(path) for path in (run / 'raw_responses').glob('*.request.json')]
-    assert {request['task'] for request in requests} == {'identity', 'extraction', 'relation_check', 'review'}
-    assert {request['model'] for request in requests} == {expected_model}
-    assert read(run / 'cost_summary.json')['reported_cost_usd'] == pytest.approx(0.04)
-    for dataset in ['components', 'entities', 'relationships', 'measurements', 'table_rows']:
-        assert (run / 'data' / 'internal' / f'{dataset}.json').exists() and not (
-            run / 'data' / f'{dataset}.json'
-        ).exists()
-    assert (run / 'review.html').is_file()
-    before = list((run / 'raw_responses').glob('*.jsonl'))
-    assert agent(pdf_url=pdf.as_uri()).coverage == result.coverage
-    assert list((run / 'raw_responses').glob('*.jsonl')) == before
-    other = 'claude-code' if backend == 'opencode' else 'opencode'
-    with pytest.raises(ValueError, match='fresh output'):
-        FacadeExtractionAgent(
-            out=tmp_path / 'runs', backend=other, budget_usd=1, command=command, accept_cli_estimates=True
-        )(pdf_url=pdf.as_uri())
+def test_both_entry_points_expose_backend_and_model():
+    project = Path(__file__).parents[1]
+    for argv in [['-m', 'facade_dspy', '--help'], [str(project / 'test_pdf_page.py'), '--help']]:
+        result = subprocess.run(
+            [sys.executable, '-B', *argv], capture_output=True, text=True, encoding='utf-8', cwd=project, timeout=40
+        )
+        assert result.returncode == 0
+        assert '--backend' in result.stdout and '--model' in result.stdout
 
 
 @pytest.mark.parametrize(
-    'mode',
+    'task,stage',
     [
-        'ok',
-        'duplicate_finish',
-        'missing_read',
-        'wrong_path',
-        'missing_finish',
-        'unfinished_tail',
-        'bad_schema',
-        'malformed',
-        'length',
-        'error',
-        'stderr_error',
-        'zero_cost',
+        ('identity', 'document_identity'),
+        ('extraction', 'region_extraction'),
+        ('review', 'selected_source_verification'),
     ],
 )
-def test_opencode_protocol_cache_failures_and_costs(tmp_path, mode):
-    from facade_dspy.backends.opencode_tool import OpenCode
-
-    folder = tmp_path / 'inputs'
-    folder.mkdir()
-    for name in ['source.png', 'focus.png']:
-        (folder / name).write_bytes(b'offline image fixture')
-    budget = Budget(tmp_path, 1, 0.5)
-    backend = OpenCode(tmp_path, budget, command=fake_cli(tmp_path, mode=mode), accept_estimates=True)
-    schema = {
-        'type': 'object',
-        'properties': {'ok': {'type': 'boolean'}},
-        'required': ['ok'],
-        'additionalProperties': False,
-    }
-    if mode in ['ok', 'duplicate_finish', 'zero_cost']:
-        result = backend.execute('extraction', 'Read all images', schema, folder)
-        assert result['output'] == {'ok': True}
-        assert result['successful_image_reads'] == ['focus.png', 'source.png']
-        assert backend.execute('extraction', 'Read all images', schema, folder)['cache_hit']
-        assert len(read(tmp_path / 'cost_ledger.json')) == 1
-    else:
-        match = 'OpenAI authentication failed.*OPENAI_API_KEY' if mode in ('error', 'stderr_error') else None
-        with pytest.raises(ToolFailure, match=match):
-            backend.execute('extraction', 'Read all images', schema, folder)
-        assert not list((tmp_path / 'tool_cache').glob('*.json'))
-    assert (tmp_path / 'raw_responses').is_dir()
-    validation = read(next((tmp_path / 'raw_responses').glob('*.read_validation.json')))
-    if mode in ('error', 'stderr_error'):
-        assert validation['status'] == 'authentication_error'
-    if mode in ['zero_cost', 'missing_finish', 'unfinished_tail', 'error', 'stderr_error']:
-        assert budget.summary()['outstanding_reservations_usd'] == 0.5
-    else:
-        assert budget.summary()['reported_cost_usd'] == 0.01
-    assert len(read(tmp_path / 'cost_ledger.json')) == 1
-    for p in (tmp_path / 'raw_responses').iterdir():
-        assert 'offline-openai-fixture-not-a-real-key' not in p.read_text(encoding='utf-8')
-
-
-def test_opencode_auth_failure_during_review_reaches_the_caller(tmp_path):
-    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
-    agent = FacadeExtractionAgent(
-        out=tmp_path / 'runs',
-        backend='opencode',
-        command=fake_cli(tmp_path, mode='error_review'),
-        model='openai/offline-test-model',
-        budget_usd=1,
-        accept_cli_estimates=True,
-    )
-    with pytest.raises(ToolFailure, match='OpenAI authentication failed.*OPENAI_API_KEY') as failure:
-        agent(pdf_url=pdf.as_uri())
-    assert 'offline-openai-fixture-not-a-real-key' not in str(failure.value)
-    assert not (agent.run / 'publication.json').exists()
-
-
-@pytest.mark.parametrize(
-    'mode,kind,held',
-    [
-        ('billing', 'InsufficientCredits', 0),
-        ('rate_limit', 'RateLimitFailure', 0),
-        ('billing_partial', 'InsufficientCredits', 0.5),
-    ],
-)
-def test_opencode_429_classification_and_reservations(tmp_path, mode, kind, held):
-    from facade_dspy.backends.opencode_tool import OpenCode
-
-    folder = tmp_path / 'inputs'
-    folder.mkdir()
-    for name in ('source.png', 'focus.png'):
-        (folder / name).write_bytes(b'image')
-    budget = Budget(tmp_path, 1, 0.5)
-    backend = OpenCode(tmp_path, budget, command=fake_cli(tmp_path, mode=mode), accept_estimates=True)
-    with pytest.raises(ToolFailure) as failure:
-        backend.execute('extraction', 'Read images', {'type': 'object'}, folder)
-    assert type(failure.value).__name__ == kind
-    assert budget.summary()['outstanding_reservations_usd'] == held
-    assert len(read(budget.path)) == 1
-    if kind == 'InsufficientCredits':
-        assert 'Add credits' in str(failure.value) and 'same PDF and --out' in str(failure.value)
-
-
-@pytest.mark.parametrize(
-    'mode,stage',
-    [
-        ('billing_identity', 'document_identity'),
-        ('billing_extraction', 'region_extraction'),
-        ('billing_review', 'selected_source_verification'),
-    ],
-)
-def test_billing_stops_run_and_next_invocation_resumes(tmp_path, mode, stage):
+def test_billing_stops_run_and_next_invocation_resumes(tmp_path, task, stage):
     from facade_dspy.core.tool_protocol import InsufficientCredits
 
-    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
-    options = dict(out=tmp_path / 'runs', backend='opencode', budget_usd=1, accept_cli_estimates=True)
-    first = FacadeExtractionAgent(**options, command=fake_cli(tmp_path, mode=mode))
+    class OutOfCredits(FakeBackend):
+        def execute(self, name, prompt, schema, folder, heartbeat=lambda: None):
+            if name == task:
+                raise InsufficientCredits('fixture: credits rejected')
+            return super().execute(name, prompt, schema, folder, heartbeat)
+
+    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
+    first = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: OutOfCredits([]))
     with pytest.raises(InsufficientCredits):
         first(pdf_url=pdf.as_uri())
     run = first.run
@@ -252,22 +99,12 @@ def test_billing_stops_run_and_next_invocation_resumes(tmp_path, mode, stage):
     assert not any(j['status'] == 'running' for j in jobs)
     assert Budget(run, 1, 0.5).summary()['outstanding_reservations_usd'] == 0
 
-    resumed = FacadeExtractionAgent(**options, command=fake_cli(tmp_path))
+    resumed = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: FakeBackend([]))
     result = resumed(pdf_url=pdf.as_uri())
-    assert result.coverage['complete_proposal_pages'] == [1]
+    assert result.coverage['complete_proposal_pages'] == [1, 2]
     after = read(run / 'work' / 'attempts.json')
     for attempt in before:
         assert attempt in after
         if attempt['status'] == 'completed':
             assert sum(a['job_id'] == attempt['job_id'] for a in after) == 1
     assert [a['status'] for a in after if a['job_id'] == failed[0]['job_id']] == ['failed', 'completed']
-
-
-def test_both_entry_points_expose_backend_and_model():
-    project = Path(__file__).parents[1]
-    for argv in [['-m', 'facade_dspy', '--help'], [str(project / 'test_pdf_page.py'), '--help']]:
-        result = subprocess.run(
-            [sys.executable, '-B', *argv], capture_output=True, text=True, encoding='utf-8', cwd=project, timeout=40
-        )
-        assert result.returncode == 0
-        assert '--backend' in result.stdout and '--model' in result.stdout

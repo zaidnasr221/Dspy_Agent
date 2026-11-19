@@ -18,7 +18,6 @@ from facade_dspy.core.queue import WorkQueue
 from facade_dspy.contracts.schema import validate
 from facade_dspy.document.source import acquire
 from facade_dspy.backends.budget import Budget, BudgetStopped
-from facade_dspy.backends.claude_tool import ClaudeCode, ToolFailure, decode_events
 from facade_dspy.cli import zip_results
 from helpers.pipeline import FakeBackend, no_external_network, page_result, pdf_file  # noqa: F401  (autouse fixture)
 
@@ -194,122 +193,6 @@ def test_structural_guards(tmp_path):
     value['measurements'][0]['value'] = float('inf')
     with pytest.raises(ValueError, match='Non-finite'):
         validate(value, 1)
-
-
-def test_cli_transport_read_receipts_cache_and_usage(tmp_path, monkeypatch):
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-fixture-not-a-real-key')
-    script = tmp_path / 'fake_cli.py'
-    script.write_text(
-        '''import sys,json,pathlib
-if '--version' in sys.argv:print('2.1.318 (fake CLI, no model)');sys.exit(0)
-sys.stdin.read()
-for i,name in enumerate(['source.png','focus.png']):
- pathlib.Path(name).read_bytes()
- print(json.dumps({'type':'assistant','message':{'content':[{'type':'tool_use','id':str(i),'name':'Read','input':{'file_path':name}}]}}))
- print(json.dumps({'type':'user','message':{'content':[{'type':'tool_result','tool_use_id':str(i),'is_error':False,'content':'fixture'}]}}))
-print(json.dumps({'type':'result','is_error':False,'structured_output':{'ok':True},'total_cost_usd':0.01,'usage':{'input_tokens':20,'output_tokens':5}}))
-''',
-        encoding='utf-8',
-    )
-    folder = tmp_path / 'input'
-    folder.mkdir()
-    (folder / 'source.png').write_bytes(b'fake')
-    (folder / 'focus.png').write_bytes(b'fake')
-    b = Budget(tmp_path, 1, 0.5)
-    backend = ClaudeCode(tmp_path, b, [sys.executable, str(script)], accept_estimates=True)
-    schema = {'type': 'object', 'properties': {'ok': {'type': 'boolean'}}, 'required': ['ok']}
-    first = backend.execute('extraction', 'Read the fixture', schema, folder)
-    second = backend.execute('extraction', 'Read the fixture', schema, folder)
-    assert first['output'] == {'ok': True} and second['cache_hit'] is True
-    assert len(read(tmp_path / 'cost_ledger.json')) == 1
-    assert b.summary()['reported_cost_usd'] == 0.01
-    result, reads, _ = decode_events('not json\n' + json.dumps({'type': 'result'}))
-    assert result['type'] == 'result' and reads == set()
-    cached = next((tmp_path / 'tool_cache').glob('*.json'))
-    tampered = read(cached)
-    tampered['output']['ok'] = False
-    dump(cached, tampered)
-    with pytest.raises(RuntimeError, match='Cached structured output changed'):
-        backend.execute('extraction', 'Read the fixture', schema, folder)
-    assert len(read(tmp_path / 'cost_ledger.json')) == 1
-
-
-@pytest.mark.parametrize('reject_reads', [False, True])
-def test_tool_manifest_names_real_images_and_rejects_unread_output(tmp_path, monkeypatch, reject_reads):
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'offline-test-fixture')
-    script = tmp_path / 'manifest_cli.py'
-    script.write_text(
-        '''import sys,json,pathlib
-if '--version' in sys.argv:print('2.1.318 (fake CLI, no model)');sys.exit(0)
-prompt=sys.stdin.read()
-line=next((s for s in prompt.splitlines() if s.startswith('TOOL_INPUT_MANIFEST: ')),None)
-assert line is not None,'The agent did not supply actual image filenames'
-manifest=json.loads(line.split(': ',1)[1])
-for i,request in enumerate(manifest['required_image_reads']):
- p=pathlib.Path(request['file_path']);assert p.is_absolute();p.read_bytes()
- print(json.dumps({'type':'assistant','message':{'content':[{'type':'tool_use','id':str(i),'name':'Read','input':request}]}}))
- print(json.dumps({'type':'user','message':{'content':[{'type':'tool_result','tool_use_id':str(i),'is_error':REJECT,'content':'EISDIR: attempted directory read' if REJECT else 'fixture image'}]}}))
-print(json.dumps({'type':'result','is_error':False,'structured_output':{'ok':True},'total_cost_usd':0.01,'usage':{'input_tokens':20,'output_tokens':5}}))
-'''.replace('REJECT', repr(reject_reads)),
-        encoding='utf-8',
-    )
-    folder = tmp_path / 'identity inputs'
-    folder.mkdir()
-    (folder / 'source.png').write_bytes(b'fixture image')
-    budget = Budget(tmp_path, 1, 0.5)
-    backend = ClaudeCode(tmp_path, budget, [sys.executable, str(script)], accept_estimates=True)
-    schema = {'type': 'object', 'properties': {'ok': {'type': 'boolean'}}, 'required': ['ok']}
-    if reject_reads:
-        with pytest.raises(ToolFailure, match='source.png'):
-            backend.execute('identity', 'Read all supplied images', schema, folder)
-        assert not list((tmp_path / 'tool_cache').glob('*.json'))
-    else:
-        reply = backend.execute('identity', 'Read all supplied images', schema, folder)
-        assert reply['successful_image_reads'] == ['source.png']
-    validation = read(next((tmp_path / 'raw_responses').glob('*.read_validation.json')))
-    assert validation['missing_image_files'] == (['source.png'] if reject_reads else [])
-    assert bool(validation['tool_errors']) == reject_reads
-    assert budget.summary()['reported_cost_usd'] == 0.01
-
-
-@pytest.mark.parametrize('task', ['identity', 'extraction'])
-def test_missing_tool_images_stop_before_cost_reservation(tmp_path, monkeypatch, task):
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'offline-test-fixture')
-    folder = tmp_path / 'inputs'
-    folder.mkdir()
-    if task == 'extraction':
-        (folder / 'source.png').write_bytes(b'fixture image')
-    budget = Budget(tmp_path, 1, 0.5)
-    backend = ClaudeCode(tmp_path, budget, [sys.executable, '-c', "print('2.1.318 (fake CLI)')"], accept_estimates=True)
-    with pytest.raises(ToolFailure, match='no model process started'):
-        backend.execute(task, 'Read the images', {'type': 'object'}, folder)
-    assert not (tmp_path / 'cost_ledger.json').exists()
-
-
-def test_authentication_failure_reports_provider_reason_without_retry(tmp_path, monkeypatch):
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'offline-test-fixture')
-    script = tmp_path / 'auth_error_cli.py'
-    script.write_text(
-        '''import json,sys
-if '--version' in sys.argv:print('2.1.318 (fake CLI)');sys.exit(0)
-sys.stdin.read()
-print(json.dumps({'type':'result','is_error':True,'terminal_reason':'api_error','api_error_status':401,
- 'result':'Invalid API key · Fix external API key','total_cost_usd':0,'usage':{'input_tokens':0,'output_tokens':0}}))
-''',
-        encoding='utf-8',
-    )
-    folder = tmp_path / 'input'
-    folder.mkdir()
-    (folder / 'source.png').write_bytes(b'fixture image')
-    budget = Budget(tmp_path, 1, 0.5)
-    backend = ClaudeCode(tmp_path, budget, [sys.executable, str(script)], accept_estimates=True)
-    with pytest.raises(ToolFailure, match='401.*Invalid API key'):
-        backend.execute('identity', 'Read the image', {'type': 'object'}, folder)
-    validation = read(next((tmp_path / 'raw_responses').glob('*.read_validation.json')))
-    assert validation['status'] == 'api_error' and validation['api_error_status'] == 401
-    assert budget.summary()['reported_cost_usd'] == 0
-    assert budget.summary()['outstanding_reservations_usd'] == 0
-    assert len(read(tmp_path / 'cost_ledger.json')) == 1
 
 
 def test_own_complete_exports_can_be_replayed(tmp_path):

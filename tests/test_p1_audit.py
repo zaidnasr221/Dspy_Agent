@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pymupdf
-import pytest
 
 from facade_dspy.knowledge import rules
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
@@ -73,25 +72,3 @@ def test_distinct_claims_with_the_same_endpoints_keep_separate_verdicts_on_repla
         pdf_url=pdf.as_uri()
     )
     assert read(Path(replay.snapshot_directory) / 'data/internal/relationships.json') == live
-
-
-@pytest.mark.parametrize('backend', ['opencode', 'claude'])
-def test_review_adapters_require_the_claim_file_before_launch(tmp_path, monkeypatch, backend):
-    from facade_dspy.backends.budget import Budget
-    from facade_dspy.backends.claude_tool import ClaudeCode
-    from facade_dspy.backends.opencode_tool import OpenCode
-    from facade_dspy.core.tool_protocol import ToolFailure
-    from helpers.backends import fake_cli
-
-    monkeypatch.setenv('OPENAI_API_KEY', 'offline-openai-fixture-not-a-real-key')
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'offline-anthropic-fixture-not-a-real-key')
-    folder = tmp_path / 'inputs'
-    folder.mkdir()
-    for name in ('source.png', 'focus.png'):
-        (folder / name).write_bytes(b'fixture')
-    adapter = {'opencode': OpenCode, 'claude': ClaudeCode}[backend](
-        tmp_path, Budget(tmp_path, 1, 0.5), command=fake_cli(tmp_path, backend), accept_estimates=True
-    )
-    with pytest.raises(ToolFailure, match='relations.json'):
-        adapter.execute('relation_check', 'Check relations', {'type': 'object'}, folder)
-    assert not (tmp_path / 'cost_ledger.json').exists()
