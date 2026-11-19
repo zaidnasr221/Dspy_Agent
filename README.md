@@ -67,8 +67,6 @@ the same PDF always lands in the same folder.
 | `--index-only` | Download, render and index locally, with no model calls. |
 | `--replay --reuse <results>` | Rebuild the outputs from saved results, with no model calls. |
 | `--export-zip <path>` | Also write a data-only ZIP of the results. |
-| `--profile` | Save stage timings and a Pyinstrument HTML report. |
-| `--mlflow-db <file>` | Log DSPy and pipeline traces to a local MLflow SQLite database. |
 | `--backend`, `--model`, `--reserve-usd`, `--cli-budget-usd`, `--accept-cli-cost-estimates` | See *Backends*. |
 
 `python -m facade_dspy --help` lists every flag.

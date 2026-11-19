@@ -20,11 +20,6 @@ def main():
         '--out', type=Path, default=project / 'test_results', help='Parent folder for a new, isolated test run'
     )
     parser.add_argument('--index-only', action='store_true', help='Local stages only; no Claude Code or model calls')
-    parser.add_argument(
-        '--profile',
-        action='store_true',
-        help='Save interactive Pyinstrument reports separately from extraction results',
-    )
     parser.add_argument('--budget-usd', type=float)
     parser.add_argument('--accept-cli-cost-estimates', action='store_true')
     add_model_arguments(parser)
@@ -67,7 +62,6 @@ def main():
                 pilot_pages=[1],
                 budget_usd=args.budget_usd,
                 accept_cli_estimates=args.accept_cli_cost_estimates,
-                profile=args.profile,
                 backend=args.backend,
                 model=args.model,
                 command=[args.backend_executable] if args.backend_executable else None,
@@ -101,9 +95,6 @@ def main():
         except Exception as exc:
             traceback.print_exc(file=log)
             summary['error'] = type(exc).__name__ + ': ' + str(exc)
-        finally:
-            if 'agent' in locals() and agent.profiling.report_path:
-                summary['profile_report'] = str(agent.profiling.report_path)
     (test / 'run.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
     # Keep Python diagnostics out of native stderr: PowerShell 5.1 may terminate before Tee-Object saves them.
     print(json.dumps(summary, indent=2), flush=True)

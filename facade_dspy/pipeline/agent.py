@@ -52,7 +52,7 @@ from facade_dspy.backends.model import resolve_model
 from facade_dspy.backends.backend_factory import make_backend_factory
 from facade_dspy.core.storage import result_path
 from facade_dspy.core.locking import exclusive_lock
-from facade_dspy.core.profiling import PipelineProfiler
+from facade_dspy.core.timing import StageTimer
 from facade_dspy.output.publication import publish, published_directory
 from facade_dspy.extraction.fixing_trace import trace_empty_paths
 from facade_dspy.extraction.dspy_steps import execute_typed
@@ -414,10 +414,8 @@ class FacadeExtractionAgent(dspy.Module):
         pilot_pages=None,
         index_only=False,
         backend_factory=None,
-        profile=False,
         backend=None,
         target_pages=None,
-        trace=False,
         relation_feedback=False,
         trace_fixing_paths=False,
         workers=1,
@@ -428,8 +426,6 @@ class FacadeExtractionAgent(dspy.Module):
         super().__init__()
         self._tls = threading.local()
         self.workers = max(1, int(workers or 1))
-        if profile:
-            self.workers = 1  # the profiler records one call stack at a time
         load_dotenv(PROJECT_ROOT / '.env', override=False)
         self.model_config = resolve_model(backend, model)
         self.out = Path(out)
@@ -468,9 +464,7 @@ class FacadeExtractionAgent(dspy.Module):
         self.backend = None
         self.queue = None
         self.run = None
-        self.profiling = PipelineProfiler(
-            self.out, profile, 'index_only' if index_only else 'replay' if replay else 'full', trace=trace
-        )
+        self.profiling = StageTimer()
         self.inspect_document = dspy.Tool(
             self._read_identity,
             name='inspect_document',

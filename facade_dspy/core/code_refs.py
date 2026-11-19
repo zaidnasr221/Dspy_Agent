@@ -17,7 +17,6 @@ LOGICAL_REF: dict[str, str] = {
     'document/dimension_geometry.py': 'dimension_geometry.py',
     'core/storage.py': 'storage.py',
     'core/locking.py': 'locking.py',
-    'core/profiling.py': 'profiling.py',
     'core/tool_protocol.py': 'tool_protocol.py',
     'core/checkpoint_compat.py': 'checkpoint_compat.py',
     'output/export.py': 'exports.py',

@@ -82,9 +82,6 @@ def build_parser():
     )
     parser.add_argument('--index-only', action='store_true', help='Download/render/index locally, with no model calls')
     parser.add_argument(
-        '--profile', action='store_true', help='Save Pyinstrument HTML and stage timings in a new out/profiles/ folder'
-    )
-    parser.add_argument(
         '--pilot-pages', type=page_numbers, help='Physical pages for the initial source check, e.g. 10-11'
     )
     parser.add_argument(
@@ -115,9 +112,6 @@ def build_parser():
         default=1,
         help='Read this many regions at once after the pilot (1-8, default 1); budget and queue stay exact',
     )
-    parser.add_argument(
-        '--mlflow-db', type=Path, help='Optional local MLflow SQLite database for DSPy and pipeline traces'
-    )
     parser.add_argument('--export-zip', help='Create a data-only results ZIP at this new path')
     return parser
 
@@ -137,14 +131,6 @@ def main(argv=None):
     url = args.pdf_url
     if urlsplit(url).scheme not in ['http', 'https', 'file'] and Path(url).is_file():
         url = Path(url).resolve().as_uri()
-    if args.mlflow_db:
-        import mlflow
-
-        database = args.mlflow_db.resolve()
-        database.parent.mkdir(parents=True, exist_ok=True)
-        mlflow.set_tracking_uri('sqlite:///' + database.as_posix())
-        mlflow.set_experiment('facade-catalogue')
-        mlflow.dspy.autolog()
     program = FacadeExtractionAgent(
         out=args.out,
         budget_usd=args.budget_usd,
@@ -160,9 +146,7 @@ def main(argv=None):
         replay=args.replay,
         pilot_pages=args.pilot_pages,
         index_only=args.index_only,
-        profile=args.profile,
         target_pages=args.target_pages,
-        trace=bool(args.mlflow_db),
         relation_feedback=args.relation_feedback,
         trace_fixing_paths=args.trace_fixing_paths,
         workers=args.workers,
@@ -178,15 +162,10 @@ def main(argv=None):
             snapshot_directory=result.snapshot_directory,
             coverage=result.coverage,
         )
-        if program.profiling.report_path:
-            output['profile_report'] = str(program.profiling.report_path)
         if args.export_zip:
             output['results_zip'] = str(
                 zip_results(Path(result.output_directory), args.export_zip, result.snapshot_directory)
             )
-        if args.mlflow_db:
-            output['mlflow_trace_id'] = mlflow.get_last_active_trace_id()
-            mlflow.flush_trace_async_logging()
         print(json.dumps(output, ensure_ascii=False, indent=2))
     except Exception as exc:
         parser.exit(2, type(exc).__name__ + ': ' + str(exc) + '\n')

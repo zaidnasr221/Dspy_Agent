@@ -3,7 +3,6 @@
 import base64
 import json
 import os
-import sys
 from socket import gaierror
 from time import sleep
 from urllib.error import HTTPError, URLError
@@ -65,33 +64,6 @@ class OpenAIResponses:
                 raise RateLimitFailure('OpenAI rate limit: ' + message) from None
             raise ProviderRejected(f'OpenAI HTTP {error.code}: {message}') from None
 
-    def execute(self, task, prompt, schema, folder, heartbeat):
-        mlflow = sys.modules.get('mlflow')
-        if mlflow is None or mlflow.get_current_active_span() is None:
-            return self._execute(task, prompt, schema, folder, heartbeat)
-        from mlflow.tracing.attachments import Attachment
-
-        with mlflow.start_span(name='OpenAI ' + task, span_type='LLM') as span:
-            files = {}
-            for path in sorted(folder.iterdir()):
-                if path.suffix == '.png':
-                    files[path.name] = Attachment.from_file(path)
-                elif path.suffix in {'.txt', '.json'}:
-                    files[path.name] = redact(path.read_text(encoding='utf-8'))
-            span.set_inputs(dict(task=task, prompt=redact(prompt), output_schema=schema, evidence_files=files))
-            result = self._execute(task, prompt, schema, folder, heartbeat)
-            span.set_outputs(result['output'])
-            span.set_attributes(
-                {
-                    'mlflow.llm.model': self.model,
-                    'mlflow.llm.provider': 'openai',
-                    'reasoning_effort': result.get('reasoning_effort', 'low'),
-                    'reported_cost_usd': result.get('reported_cost_usd'),
-                    'mlflow.chat.tokenUsage': result.get('usage') or {},
-                }
-            )
-            return result
-
     def _cache_path(self, request_hash):
         return self.run / 'tool_cache' / f'openai-{request_hash}.json'
 
@@ -145,7 +117,7 @@ class OpenAIResponses:
                     return reply
         return None
 
-    def _execute(self, task, prompt, schema, folder, heartbeat):
+    def execute(self, task, prompt, schema, folder, heartbeat):
         files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix in {'.png', '.json', '.txt'})
         content = [
             {
