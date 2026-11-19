@@ -206,17 +206,15 @@ def test_a_restart_after_a_hard_kill_recovers_a_job_left_running(tmp_path):
 
     queue = WorkQueue(tmp_path / 'work')
     queue.register('job', 'test', 'job', [], [])
-
-    def killed(spec):
-        again = WorkQueue(tmp_path / 'work')  # what the next run reads while this one is still 'running'
-        again.register('job', 'test', 'job', [], [])  # same spec: no error while it is still marked running
-        assert again.recover() == 1
-        assert again.status('job') == 'failed'
-        assert again.last_attempt('job')['status'] == 'interrupted'  # so the agent retries it
-        raise KeyboardInterrupt
-
-    with pytest.raises(KeyboardInterrupt):
-        queue.run('job', killed)
+    # What a hard kill leaves on disk: the job and its attempt still 'running'.
+    queue.jobs['job'].update(status='running', attempts=[dict(ordinal=1, status='running', started_at='t')])
+    queue._save()
+    again = WorkQueue(tmp_path / 'work')  # the next run
+    again.register('job', 'test', 'job', [], [])  # same spec: no error while it is still marked running
+    assert again.recover() == 1
+    on_disk = WorkQueue(tmp_path / 'work')
+    assert on_disk.status('job') == 'failed'
+    assert on_disk.last_attempt('job')['status'] == 'interrupted'  # so the agent retries it
 
 
 def test_no_reservation_is_left_reserved_for_good(tmp_path):
@@ -273,3 +271,27 @@ def test_a_limit_read_twice_in_two_units_is_one_limit_of_the_range():
         [_limit(100, 'minimum'), _limit(10, 'minimum', unit='cm'), _limit(150, 'maximum', rail='Top  Edge')]
     )
     assert len(facts) == 1 and facts[0]['value'] == [100, 150] and len(facts[0]['equivalent_evidence']) == 3
+
+
+def test_a_change_that_cannot_be_saved_is_not_kept_and_the_job_fails_cleanly(tmp_path):
+    from pathlib import Path
+
+    from facade_dspy.core.queue import WorkQueue
+
+    queue = WorkQueue(tmp_path / 'work')
+    queue.register('a', 'test', 'a', [], [])
+    queue.register('b', 'test', 'b', [], [])
+    queue.run('a', lambda spec: {'outputs': [], 'folder': Path('x')})  # kept as text, never breaks the store
+    assert WorkQueue(tmp_path / 'work').last_attempt('a')['result']['folder'] == 'x'
+
+    def mutate(spec):
+        spec['params']['changed'] = True  # the handler's copy only
+        return {'outputs': [], 'cost': float('nan')}  # NaN cannot be stored, even as text
+
+    with pytest.raises(ValueError):
+        queue.run('b', mutate)
+    on_disk = WorkQueue(tmp_path / 'work')
+    assert on_disk.status('b') == 'failed' and on_disk.spec('b')['params'] == {}  # never left running
+    queue.register('c', 'test', 'c', [], [])  # the store still saves: the bad value was not kept
+    queue.run('c', lambda spec: {'outputs': []})
+    assert WorkQueue(tmp_path / 'work').status('c') == 'completed'

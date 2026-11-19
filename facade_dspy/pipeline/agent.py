@@ -1051,7 +1051,7 @@ class FacadeExtractionAgent(dspy.Module):
         self.source = read(self.run / 'source.json')
         self.queue = WorkQueue(self.run / 'work')
         # Called under the run's .agent.lock: a job still marked running belongs to a stopped process.
-        self.queue.recover(owner_is_gone=True)
+        self.queue.recover()
         try:
             source_sha = self.source['source_sha256']
             if self.profiling.call('checkpoint_audit', self.queue.audit, preserve=True):

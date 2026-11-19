@@ -7,14 +7,17 @@ is reused only while that spec, its inputs and its outputs are unchanged, so not
 prompt, schema or model is ever reused (core/reading_contract.py).
 """
 
+from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 import hashlib
 import json
+import os
+import tempfile
 import threading
 import traceback
 
-from facade_dspy.core.storage import dump, read
+from facade_dspy.core.storage import dump
 
 QUEUE_VERSION = '2.0-portable'
 WORKER_VERSION = 'dspy-claude-code-1'  # part of every spec: renaming it would invalidate every saved run
@@ -48,11 +51,26 @@ class WorkQueue:
                 'kept: replay them with --replay --reuse <this run folder>, or use a new --out to read again.'
             )
         self.lock = threading.RLock()
-        self.jobs = read(self.file)['jobs'] if self.file.exists() else {}
+        self.saved = self.file.read_text(encoding='utf-8') if self.file.exists() else None
+        stored = json.loads(self.saved) if self.saved else {'version': STORE_VERSION, 'jobs': {}}
+        if stored.get('version') != STORE_VERSION:
+            raise ValueError(f'{self.file} was written by another version of the job store; use a new --out')
+        self.jobs = stored['jobs']
         self.legacy_jobs = []
+        self.unsaved = False
 
     def _save(self):
-        dump(self.file, {'version': STORE_VERSION, 'jobs': self.jobs})
+        """Write the store atomically (under self.lock). If it cannot be written, the store in memory goes
+        back to what is on disk, so a failed change is never written later by another save."""
+        try:
+            text = json.dumps({'version': STORE_VERSION, 'jobs': self.jobs}, ensure_ascii=False, allow_nan=False)
+            with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=self.root, delete=False) as f:
+                f.write(text)
+            os.replace(f.name, self.file)
+        except BaseException:
+            self.jobs = json.loads(self.saved)['jobs'] if self.saved else {}
+            raise
+        self.saved, self.unsaved = text, False
 
     def ref(self, path):
         path = Path(path).resolve()
@@ -79,7 +97,7 @@ class WorkQueue:
         return job['status'] if job else None
 
     def spec(self, job_id):
-        return self.jobs[job_id]['spec']
+        return deepcopy(self.jobs[job_id]['spec'])
 
     def last_attempt(self, job_id):
         attempts = self.jobs.get(job_id, {}).get('attempts') or []
@@ -87,13 +105,14 @@ class WorkQueue:
 
     def failed_jobs(self):
         """(job id, subject) of every failed job, by id."""
-        return sorted((j, job['subject']) for j, job in self.jobs.items() if job['status'] == 'failed')
+        with self.lock:
+            return sorted((j, job['subject']) for j, job in self.jobs.items() if job['status'] == 'failed')
 
     def descendants(self, job_id):
         found, pending = set(), [job_id]
         while pending:
             parent = pending.pop()
-            for j, job in self.jobs.items():
+            for j, job in list(self.jobs.items()):
                 if parent in job['spec']['dependencies'] and j not in found:
                     found.add(j)
                     pending.append(j)
@@ -124,10 +143,11 @@ class WorkQueue:
                     f'Checkpoint {job_id} was written before reading contracts and cannot be verified. '
                     'Preserve this run and use a new --out to read again.'
                 )
+            below = self.descendants(job_id) if old else set()  # a new job has no descendants yet
             for dep in dependencies:
                 if dep == job_id or dep not in self.jobs:
                     raise ValueError(f'Missing or self dependency: {dep}')
-                if dep in self.descendants(job_id):  # an existing job must not get a dependency cycle
+                if dep in below:  # an existing job must not get a dependency cycle
                     raise ValueError('Dependency cycle')
             if old:
                 self._invalidate(job_id)
@@ -137,7 +157,9 @@ class WorkQueue:
                     stage=stage, subject=subject, status='pending', spec=spec, spec_hash=hashed, attempts=[]
                 )
                 self.jobs[job_id]['updated_at'] = stamp()
-            self._save()
+            # Saved with the next change: if the process stops first, the next run registers it again
+            # (registering is idempotent, and a changed spec is invalidated again).
+            self.unsaved = True
 
     def _invalidate(self, job_id):
         affected = {job_id} | self.descendants(job_id)
@@ -160,7 +182,7 @@ class WorkQueue:
             self.jobs[job_id].update(status='pending', updated_at=stamp())
             self._save()
 
-    def recover(self, owner_is_gone=True):
+    def recover(self):
         """Fail the jobs a stopped process left running (kill, power loss): called under the run's controller
         lock, so no other worker can be alive. Their attempt is 'interrupted', so the next run retries it."""
         with self.lock:
@@ -183,7 +205,7 @@ class WorkQueue:
             job = self.jobs.get(job_id)
             if not job or job['status'] != 'pending':
                 raise ValueError(f'Job is not pending: {job_id}')
-            spec = job['spec']
+            spec = deepcopy(job['spec'])  # the handler gets a copy: it never changes the stored spec
             for dep in spec['dependencies']:
                 if self.status(dep) != 'completed':
                     raise ValueError(f'Unfinished dependency: {dep}')
@@ -201,11 +223,13 @@ class WorkQueue:
             outputs = {self.ref(p): digest(p) for p in result.get('outputs', [])}
             if not self._unchanged(spec['inputs']):
                 raise RuntimeError('Input changed during execution; output not committed')
+            kept = json.loads(json.dumps({k: v for k, v in result.items() if k != 'outputs'}, default=str))
             with self.lock:
+                job, attempt = self._own(job_id, attempt)
                 attempt.update(
                     status=status,
                     finished_at=stamp(),
-                    result={k: v for k, v in result.items() if k != 'outputs'},
+                    result=kept,
                     new_api_cost_usd=result.get('new_api_cost_usd', 0.0),
                 )
                 job.update(
@@ -218,10 +242,23 @@ class WorkQueue:
         except BaseException as exc:  # KeyboardInterrupt too: never leave the job 'running'
             error = {'type': type(exc).__name__, 'message': str(exc), 'traceback': traceback.format_exc()}
             with self.lock:
-                attempt.update(status='failed', finished_at=stamp(), error=error)
-                job.update(status='failed', updated_at=stamp())
-                self._save()
+                job, attempt = self._own(job_id, attempt, required=False)
+                if job is not None:
+                    attempt.update(status='failed', finished_at=stamp(), error=error)
+                    job.update(status='failed', updated_at=stamp())
+                    self._save()
             raise
+
+    def _own(self, job_id, attempt, required=True):
+        """(job, attempt) as the store holds them now (a failed save reloads it), while that attempt is
+        still this run's; else an error, or (None, None) with required=False."""
+        job = self.jobs.get(job_id)
+        current = (job or {}).get('attempts') or [{}]
+        if job and job['status'] == 'running' and current[-1].get('ordinal') == attempt['ordinal']:
+            return job, current[-1]
+        if required:
+            raise RuntimeError(f'{job_id} is no longer run by this attempt; its output is not committed')
+        return None, None
 
     # --- reading it ---------------------------------------------------------------------------------
 
@@ -254,7 +291,9 @@ class WorkQueue:
         """Committed jobs whose spec is legacy, or whose inputs, outputs or dependencies changed since their
         commit (listed in legacy_jobs / returned); with preserve=False they are invalidated."""
         changed, self.legacy_jobs = [], []
-        for j, job in self.jobs.items():
+        with self.lock:
+            jobs = list(self.jobs.items())
+        for j, job in jobs:
             if job['status'] not in ('completed', 'needs_review'):
                 continue
             if legacy_spec(job['spec']):
@@ -284,6 +323,8 @@ class WorkQueue:
                 for j, job in sorted(self.jobs.items())
             ]
             attempts = [dict(job_id=j, **a) for j, job in sorted(self.jobs.items()) for a in job['attempts']]
+            if self.unsaved:
+                self._save()
         counts = {}
         for row in rows:
             counts.setdefault(row['stage'], {})
