@@ -61,7 +61,7 @@ def test_project_dotenv_selects_openai_without_constructing_live_backend(tmp_pat
 
 def test_both_entry_points_expose_backend_and_model():
     project = Path(__file__).parents[1]
-    for argv in [['-m', 'facade_dspy', '--help'], [str(project / 'test_pdf_page.py'), '--help']]:
+    for argv in [['-m', 'facade_dspy', '--help'], [str(project / 'evaluation' / 'test_pdf_page.py'), '--help']]:
         result = subprocess.run(
             [sys.executable, '-B', *argv], capture_output=True, text=True, encoding='utf-8', cwd=project, timeout=40
         )

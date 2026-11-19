@@ -307,7 +307,7 @@ def test_local_failure_has_traceback_and_stage_log(tmp_path, monkeypatch, capsys
 def test_single_page_runner_local_scope_and_error_logs(tmp_path):
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
     original = filehash(pdf)
-    script = Path(__file__).parents[1] / 'test_pdf_page.py'
+    script = Path(__file__).parents[1] / 'evaluation' / 'test_pdf_page.py'
     for number, success in [(2, True), (3, False)]:
         result = subprocess.run(
             [

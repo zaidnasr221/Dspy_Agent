@@ -6,13 +6,16 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import sys
 import traceback
 import uuid
-from facade_dspy.backends.model import add_model_arguments
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from facade_dspy.backends.model import add_model_arguments  # noqa: E402
 
 
 def main():
-    project = Path(__file__).resolve().parent
+    project = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pdf', type=Path, default=project / 'data/50SG ALUPCO PDF COMBINED.pdf')
     parser.add_argument('--page', type=int, default=15, help='Physical PDF page number, starting at 1')
