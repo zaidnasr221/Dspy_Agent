@@ -39,7 +39,7 @@ from facade_dspy.catalogue.edge_spacing import edge_to_centre
 from facade_dspy.knowledge.numbers import NUMBER as PRINTED_NUMBER, printed_number
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import dump, read, intermediate
-from facade_dspy.core.tool_protocol import AuthenticationFailure, InsufficientCredits
+from facade_dspy.core.tool_protocol import FRESH_READ, AuthenticationFailure, InsufficientCredits
 
 RELATIONS = ('clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other')
 VIEWS = ('profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table')
@@ -247,11 +247,16 @@ class BackendAdapter(dspy.JSONAdapter):
         if self.fatal is not None:
             raise self.fatal
         self.folder.mkdir(parents=True, exist_ok=True)
-        attempt = self.folder / f"attempt-{len(list(self.folder.glob('attempt-*'))):02}"
+        earlier = len(list(self.folder.glob('attempt-*')))
+        attempt = self.folder / f'attempt-{earlier:02}'
         attempt.mkdir(exist_ok=False)
         for image in self.folder.glob('*.png'):
             shutil.copy2(image, attempt / image.name)
         dump(attempt / 'inputs.json', {k: v for k, v in inputs.items()})
+        # A step asked again (the next BestOfN attempt, or a rerun of a step not accepted: an accepted
+        # step is saved and never asked again) sends the same request; replaying the saved reply would
+        # give the same rejected answer, so it is a fresh, paid request.
+        fresh = FRESH_READ.set(FRESH_READ.get() or earlier > 0)
         try:
             reply = self.backend.execute(
                 'review', signature.instructions, model.model_json_schema(), attempt, lambda: None
@@ -261,6 +266,8 @@ class BackendAdapter(dspy.JSONAdapter):
                 self.fatal = error
             self.receipts.append(dict(folder=str(attempt), error=type(error).__name__ + ': ' + str(error)[:200]))
             raise
+        finally:
+            FRESH_READ.reset(fresh)
         self.receipts.append(dict(folder=str(attempt), raw_response=reply.get('raw_response')))
         return [{name: model.model_validate(reply['output'])}]
 

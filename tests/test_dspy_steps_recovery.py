@@ -176,3 +176,44 @@ def test_command_reruns_in_the_same_out_folder(tmp_path, monkeypatch):
     again = read(tmp_path / 'steps' / 'dspy_steps_log.json')
     assert len(again) == 5 and all(item.get('resumed') for item in again)
     assert read(tmp_path / 'steps' / 'data/internal/detail_outputs.json')[0]['view_type'] == 'assembly_orthographic'
+
+
+class Caching(Backend):
+    """Like the OpenAI and Anthropic backends: the same request replays its saved reply for free, unless
+    FRESH_READ is set. `paid` counts the requests really sent."""
+
+    def __init__(self, answers):
+        super().__init__(answers)
+        self.saved, self.paid = {}, 0
+
+    def execute(self, task, prompt, schema, folder, heartbeat):
+        from facade_dspy.core.tool_protocol import FRESH_READ
+
+        key = (schema['title'], prompt, (folder / 'inputs.json').read_text(encoding='utf-8'))
+        if key in self.saved and not FRESH_READ.get():
+            return dict(self.saved[key], cache_hit=True)
+        self.paid += 1
+        self.saved[key] = super().execute(task, prompt, schema, folder, heartbeat)
+        return self.saved[key]
+
+
+REJECTED = dict(view_type='table', reason='guess', evidence='not on the page')
+
+
+def test_a_rejected_answer_is_asked_again_with_a_fresh_request_not_replayed(tmp_path):
+    """BestOfN's second attempt sends the same request: replayed, it would be rejected again for free."""
+    backend = Caching(dict(deepcopy(GOOD), DrawingDecision=[REJECTED, GOOD['DrawingDecision']]))
+    done, log = run(backend, tmp_path / 'steps')
+    assert next(item for item in log if item['step'] == 'ClassifyDrawing')['accepted'] is True
+    assert done[0]['view_type'] == 'assembly_orthographic'
+    assert backend.calls.count('DrawingDecision') == 2  # the second attempt was really sent
+
+
+def test_a_rerun_of_a_rejected_step_sends_a_fresh_request(tmp_path):
+    answers = dict(deepcopy(GOOD), DrawingDecision=[REJECTED, REJECTED, GOOD['DrawingDecision']])
+    backend = Caching(answers)
+    done, _ = run(backend, tmp_path / 'steps')
+    assert done[0]['view_type'] is None  # rejected twice, not saved
+    paid = backend.paid
+    done, _ = run(backend, tmp_path / 'steps')  # same backend, its saved replies included
+    assert backend.paid == paid + 1 and done[0]['view_type'] == 'assembly_orthographic'

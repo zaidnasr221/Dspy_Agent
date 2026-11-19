@@ -7,7 +7,7 @@
  },
  "dspy_steps.ClassifyDrawing": {
   "code": {
-   "extraction/dspy_steps.py:BackendAdapter": "6dfd1e07529593be58c960f1ca8fd448e6b07f2d9c9b7eb4d951f39278e0d827",
+   "extraction/dspy_steps.py:BackendAdapter": "6fdf220e0228919d52a1ed1770c8507ed7f099ed11a6c8bdb19a377ab17098ba",
    "extraction/dspy_steps.py:_located": "cfb2a338d09be6159f0f7fd16eee9fc310010c6e3c92951e5f3af069ad3bfe85",
    "extraction/dspy_steps.py:drawing_reward": "3bffd3dfcf9b9de13f1dc3bfcabc5f97b039be45a0d36b2144537cf02b9960ef",
    "extraction/dspy_steps.py:run_step": "f5067db22db348056111b263147601feb99368d11c2fddb750a8202ce7e1f3ef"
@@ -16,7 +16,7 @@
  },
  "dspy_steps.ClassifyFWR": {
   "code": {
-   "extraction/dspy_steps.py:BackendAdapter": "6dfd1e07529593be58c960f1ca8fd448e6b07f2d9c9b7eb4d951f39278e0d827",
+   "extraction/dspy_steps.py:BackendAdapter": "6fdf220e0228919d52a1ed1770c8507ed7f099ed11a6c8bdb19a377ab17098ba",
    "extraction/dspy_steps.py:_located": "cfb2a338d09be6159f0f7fd16eee9fc310010c6e3c92951e5f3af069ad3bfe85",
    "extraction/dspy_steps.py:fwr_reward": "485f80d75488835c54274f630a4cc121e8bc88d47b2d0ef43bf7b9737ef57cc0",
    "extraction/dspy_steps.py:run_step": "f5067db22db348056111b263147601feb99368d11c2fddb750a8202ce7e1f3ef"
@@ -25,7 +25,7 @@
  },
  "dspy_steps.ClassifyRelation": {
   "code": {
-   "extraction/dspy_steps.py:BackendAdapter": "6dfd1e07529593be58c960f1ca8fd448e6b07f2d9c9b7eb4d951f39278e0d827",
+   "extraction/dspy_steps.py:BackendAdapter": "6fdf220e0228919d52a1ed1770c8507ed7f099ed11a6c8bdb19a377ab17098ba",
    "extraction/dspy_steps.py:_located": "cfb2a338d09be6159f0f7fd16eee9fc310010c6e3c92951e5f3af069ad3bfe85",
    "extraction/dspy_steps.py:relation_reward": "feb25a87f5dd6a38a39e153036f7256fddcfb4f1b87b6080a664e7e92fdfe9dd",
    "extraction/dspy_steps.py:run_step": "f5067db22db348056111b263147601feb99368d11c2fddb750a8202ce7e1f3ef"
@@ -36,7 +36,7 @@
   "code": {
    "catalogue/edge_spacing.py:_embedded_unit": "1bd7b55ce9350f9935f8e0c9c2fdbfffd1d93b5f8b96928f6eda13ecb31b1bed",
    "catalogue/edge_spacing.py:edge_to_centre": "4f098f952a2500c14e04474e40df9517174d629b161170a8fdc2e8dc2985dc8b",
-   "extraction/dspy_steps.py:BackendAdapter": "6dfd1e07529593be58c960f1ca8fd448e6b07f2d9c9b7eb4d951f39278e0d827",
+   "extraction/dspy_steps.py:BackendAdapter": "6fdf220e0228919d52a1ed1770c8507ed7f099ed11a6c8bdb19a377ab17098ba",
    "extraction/dspy_steps.py:_edge_reference": "dfe55c29b4fb274a38fbf63013cd56fabe213f38c2d4f7eed5c0895017052674",
    "extraction/dspy_steps.py:_located": "cfb2a338d09be6159f0f7fd16eee9fc310010c6e3c92951e5f3af069ad3bfe85",
    "extraction/dspy_steps.py:_printed": "cb857a75af96efcb6975343713623964b6fdbed81ad4a36f5371cee1a55ab217",
