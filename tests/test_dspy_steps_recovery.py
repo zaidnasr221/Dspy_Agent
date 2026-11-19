@@ -106,19 +106,6 @@ def test_reused_steps_do_not_count_toward_max_calls(tmp_path):
     assert third.calls == ['FWRDecision']
 
 
-def test_rejected_step_is_not_saved_and_is_tried_again(tmp_path):
-    rejected = dict(GOOD, DrawingDecision=dict(view_type='table', reason='guess', evidence='not on the page'))
-    first = Backend(deepcopy(rejected))
-    done, log = run(first, tmp_path / 'steps')
-    assert done[0]['view_type'] is None
-    assert next(item for item in log if item['step'] == 'ClassifyDrawing')['accepted'] is False
-    assert not list((tmp_path / 'steps').glob('*_drawing/step.json'))
-    second = Backend(deepcopy(GOOD))
-    done, _ = run(second, tmp_path / 'steps')
-    assert second.calls == ['DrawingDecision']  # only the rejected step is asked again
-    assert done[0]['view_type'] == 'assembly_orthographic'
-
-
 def test_saved_step_is_redone_when_its_contract_changes(tmp_path):
     run(Backend(deepcopy(GOOD)), tmp_path / 'steps')
     same = Backend(deepcopy(GOOD))
@@ -209,11 +196,15 @@ def test_a_rejected_answer_is_asked_again_with_a_fresh_request_not_replayed(tmp_
     assert backend.calls.count('DrawingDecision') == 2  # the second attempt was really sent
 
 
-def test_a_rerun_of_a_rejected_step_sends_a_fresh_request(tmp_path):
+def test_a_rejected_step_is_not_saved_and_a_rerun_asks_only_it_with_a_fresh_request(tmp_path):
     answers = dict(deepcopy(GOOD), DrawingDecision=[REJECTED, REJECTED, GOOD['DrawingDecision']])
     backend = Caching(answers)
-    done, _ = run(backend, tmp_path / 'steps')
-    assert done[0]['view_type'] is None  # rejected twice, not saved
-    paid = backend.paid
+    done, log = run(backend, tmp_path / 'steps')
+    assert done[0]['view_type'] is None  # rejected by both attempts
+    assert next(item for item in log if item['step'] == 'ClassifyDrawing')['accepted'] is False
+    assert not list((tmp_path / 'steps').glob('*_drawing/step.json'))  # not saved
+    calls, paid = len(backend.calls), backend.paid
     done, _ = run(backend, tmp_path / 'steps')  # same backend, its saved replies included
-    assert backend.paid == paid + 1 and done[0]['view_type'] == 'assembly_orthographic'
+    assert backend.calls[calls:] == ['DrawingDecision']  # only the rejected step is asked again
+    assert backend.paid == paid + 1  # as a fresh request, not the saved rejected reply
+    assert done[0]['view_type'] == 'assembly_orthographic'
