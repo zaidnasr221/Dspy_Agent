@@ -58,9 +58,6 @@ def build_parser():
     parser.add_argument(
         '--budget-usd', type=float, help='Explicit cumulative budget for this PDF; no old account balance is assumed'
     )
-    parser.add_argument(
-        '--reserve-usd', type=float, default=0.5, help='Scheduling headroom reserved before each backend invocation'
-    )
     add_model_arguments(parser)
     parser.add_argument(
         '--reuse', help='Existing results folder with document.json and full/pages/*.json; source hash must match'
@@ -118,7 +115,6 @@ def main(argv=None):
     program = FacadeExtractionAgent(
         out=args.out,
         budget_usd=args.budget_usd,
-        reserve_usd=args.reserve_usd,
         model=args.model,
         backend=args.backend,
         reuse=args.reuse,

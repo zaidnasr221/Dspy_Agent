@@ -1,4 +1,4 @@
-"""Cumulative scheduling reservations; CLI-reported costs are estimates."""
+"""The run's cumulative budget: each call reserves its maximum cost first and is settled from its usage."""
 
 import math
 import uuid
