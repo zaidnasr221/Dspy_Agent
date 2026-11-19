@@ -233,6 +233,9 @@ fails if they drift.
 - With `--trace-fixing-paths`, the extraction contract also holds the fixing-trace prompt and schema.
 - A run written before reading contracts cannot be verified and is refused before any model call;
   use a new `--out`.
+- What is done is kept in one file, `<run-id>/work/jobs.json` (with `queue.json` and `attempts.json` as
+  readable views). A run written by the earlier SQLite queue (`work/queue.sqlite`) is not resumed: replay
+  its saved readings with `--replay --reuse <run folder>`, or use a new `--out` to read again.
 
 ## Tests
 

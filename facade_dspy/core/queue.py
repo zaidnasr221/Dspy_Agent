@@ -1,20 +1,25 @@
-"""Existing durable SQLite queue, with portable run/code path references."""
+"""The run's job store: which stage outputs are already read, from which inputs, and with what result.
 
-from contextlib import contextmanager
+One JSON file (work/jobs.json), written atomically after every change and shared by every worker thread
+under one lock; the run's .agent.lock keeps it to one process. A job's spec holds its inputs (with their
+sha256, including the stage's reading contract), its dependencies and its parameters: a committed output
+is reused only while that spec, its inputs and its outputs are unchanged, so nothing read with another
+prompt, schema or model is ever reused (core/reading_contract.py).
+"""
+
 from datetime import datetime, timezone
 from pathlib import Path
-from facade_dspy.core.code_refs import PACKAGE_ROOT, code_ref, code_path
 import hashlib
 import json
-import sqlite3
-import time
+import threading
 import traceback
-import uuid
-import polars as pl
-from facade_dspy.core.storage import dump
+
+from facade_dspy.core.code_refs import PACKAGE_ROOT, code_ref, code_path
+from facade_dspy.core.storage import dump, read
 
 QUEUE_VERSION = '2.0-portable'
-WORKER_VERSION = 'dspy-claude-code-1'
+WORKER_VERSION = 'dspy-claude-code-1'  # part of every spec: renaming it would invalidate every saved run
+STORE_VERSION = 1
 
 
 def stamp():
@@ -33,12 +38,28 @@ def legacy_spec(spec):
 
 
 class WorkQueue:
+    def __init__(self, root):
+        self.root = Path(root).resolve()
+        self.workspace = self.root.parent
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.file = self.root / 'jobs.json'
+        if not self.file.exists() and (self.root / 'queue.sqlite').exists():
+            raise ValueError(
+                'This run was written by the earlier SQLite queue and cannot be resumed. Its saved readings are '
+                'kept: replay them with --replay --reuse <this run folder>, or use a new --out to read again.'
+            )
+        self.lock = threading.RLock()
+        self.jobs = read(self.file)['jobs'] if self.file.exists() else {}
+        self.legacy_jobs = []
+
+    def _save(self):
+        dump(self.file, {'version': STORE_VERSION, 'jobs': self.jobs})
+
     def ref(self, path):
         path = Path(path).resolve()
         if path.is_relative_to(self.workspace):
             return 'run:' + path.relative_to(self.workspace).as_posix()
-        code = PACKAGE_ROOT.resolve()
-        if path.is_relative_to(code):
+        if path.is_relative_to(PACKAGE_ROOT.resolve()):
             return code_ref(path)
         raise ValueError('Copy evidence into the document workspace before registering it')
 
@@ -50,74 +71,38 @@ class WorkQueue:
 
         return safe_path(self.workspace, relative) if kind == 'run' else code_path(ref)
 
-    def snapshot(self):
-        rows = [dict(r) for r in self.db.execute('SELECT * FROM jobs ORDER BY id')]
-        counts = {}
-        for r in rows:
-            counts.setdefault(r['stage'], {})
-            counts[r['stage']][r['status']] = counts[r['stage']].get(r['status'], 0) + 1
-        dump(self.root / 'queue.json', {'jobs': rows, 'by_stage': counts})
-        if rows:
-            pl.DataFrame(rows, infer_schema_length=None).write_parquet(self.root / 'jobs.parquet')
-        for table in ['attempts', 'events']:
-            records = [dict(r) for r in self.db.execute(f'SELECT * FROM {table}')]
-            dump(self.root / (table + '.json'), records)
-            if records:
-                pl.DataFrame(records, infer_schema_length=None).write_parquet(self.root / (table + '.parquet'))
-        dump(
-            self.root / 'progress.json',
-            {
-                'by_stage': counts,
-                'engineering_approval_count': 0,
-                'meaning': 'A completed extraction job contains a proposal, not engineering approval.',
-            },
-        )
-        return counts
+    def _unchanged(self, files):
+        return all(self.path(ref).exists() and digest(self.path(ref)) == sha for ref, sha in files.items())
 
-    def __init__(self, root):
-        self.root = Path(root).resolve()
-        self.workspace = self.root.parent
-        self.root.mkdir(parents=True, exist_ok=True)
-        # (job_id, attempt) this connection is running now; one connection per thread, so the
-        # heartbeat of a thread renews its own job only.
-        self.active = None
-        self.db = sqlite3.connect(self.root / 'queue.sqlite', timeout=30, isolation_level=None)
-        self.db.row_factory = sqlite3.Row
-        self.db.execute('PRAGMA journal_mode=WAL')
-        self.db.execute('PRAGMA foreign_keys=ON')
-        self.db.executescript('''
-        CREATE TABLE IF NOT EXISTS jobs(
-          id TEXT PRIMARY KEY, stage TEXT NOT NULL, subject TEXT NOT NULL,
-          status TEXT NOT NULL, spec TEXT NOT NULL, spec_hash TEXT NOT NULL,
-          lease_until REAL, active_attempt TEXT, updated_at TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS dependencies(
-          job_id TEXT NOT NULL REFERENCES jobs(id), dependency_id TEXT NOT NULL REFERENCES jobs(id),
-          PRIMARY KEY(job_id,dependency_id));
-        CREATE TABLE IF NOT EXISTS attempts(
-          id TEXT PRIMARY KEY, job_id TEXT NOT NULL REFERENCES jobs(id), ordinal INTEGER NOT NULL,
-          status TEXT NOT NULL, started_at TEXT NOT NULL, finished_at TEXT,
-          checkpoint TEXT, error TEXT, UNIQUE(job_id,ordinal));
-        CREATE TABLE IF NOT EXISTS events(
-          seq INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT REFERENCES jobs(id),
-          attempt_id TEXT, at TEXT NOT NULL, event TEXT NOT NULL, data TEXT NOT NULL);
-        ''')
+    # --- what a job is ------------------------------------------------------------------------------
 
-    @contextmanager
-    def transaction(self):
-        self.db.execute('BEGIN IMMEDIATE')
-        try:
-            yield
-        except BaseException:
-            self.db.rollback()
-            raise
-        else:
-            self.db.commit()
+    def status(self, job_id):
+        """The job's status (pending, running, completed, needs_review, failed, stale), None if unknown."""
+        job = self.jobs.get(job_id)
+        return job['status'] if job else None
 
-    def event(self, job, event, data=None, attempt=None):
-        self.db.execute(
-            'INSERT INTO events(job_id,attempt_id,at,event,data) VALUES(?,?,?,?,?)',
-            (job, attempt, stamp(), event, json.dumps(data or {})),
-        )
+    def spec(self, job_id):
+        return self.jobs[job_id]['spec']
+
+    def last_attempt(self, job_id):
+        attempts = self.jobs.get(job_id, {}).get('attempts') or []
+        return attempts[-1] if attempts else None
+
+    def failed_jobs(self):
+        """(job id, subject) of every failed job, by id."""
+        return sorted((j, job['subject']) for j, job in self.jobs.items() if job['status'] == 'failed')
+
+    def descendants(self, job_id):
+        found, pending = set(), [job_id]
+        while pending:
+            parent = pending.pop()
+            for j, job in self.jobs.items():
+                if parent in job['spec']['dependencies'] and j not in found:
+                    found.add(j)
+                    pending.append(j)
+        return found
+
+    # --- changing it --------------------------------------------------------------------------------
 
     def register(self, job_id, stage, subject, inputs, dependencies=(), params=None):
         # No source-file hash here: a stage's reading contract (run/contracts) carries what decides its result.
@@ -130,281 +115,192 @@ class WorkQueue:
             'dependencies': sorted(dependencies),
             'params': params or {},
         }
-        encoded = json.dumps(spec, sort_keys=True)
-        hashed = hashlib.sha256(encoded.encode()).hexdigest()
-        with self.transaction():
-            old = self.db.execute('SELECT * FROM jobs WHERE id=?', (job_id,)).fetchone()
+        hashed = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
+        with self.lock:
+            old = self.jobs.get(job_id)
             if old and old['spec_hash'] == hashed:
                 return  # nothing changes, running or not
             if old and old['status'] == 'running':
                 raise RuntimeError(f'Cannot change running job {job_id}')
-            if old and legacy_spec(json.loads(old['spec'])):
-                # Never re-read a paid legacy checkpoint silently: keep the run as it is.
+            if old and legacy_spec(old['spec']):
                 raise ValueError(
                     f'Checkpoint {job_id} was written before reading contracts and cannot be verified. '
                     'Preserve this run and use a new --out to read again.'
                 )
             for dep in dependencies:
-                if dep == job_id or not self.db.execute('SELECT 1 FROM jobs WHERE id=?', (dep,)).fetchone():
+                if dep == job_id or dep not in self.jobs:
                     raise ValueError(f'Missing or self dependency: {dep}')
-                # Updating an existing job must not introduce a dependency cycle.
-                if dep in self.descendants(job_id):
+                if dep in self.descendants(job_id):  # an existing job must not get a dependency cycle
                     raise ValueError('Dependency cycle')
             if old:
-                self._invalidate(job_id, 'input or configuration changed')
-                self.db.execute(
-                    'UPDATE jobs SET spec=?,spec_hash=?,stage=?,subject=?,updated_at=? WHERE id=?',
-                    (encoded, hashed, stage, subject, stamp(), job_id),
-                )
-                self.db.execute('DELETE FROM dependencies WHERE job_id=?', (job_id,))
+                self._invalidate(job_id)
+                old.update(spec=spec, spec_hash=hashed, stage=stage, subject=subject, updated_at=stamp())
             else:
-                self.db.execute(
-                    'INSERT INTO jobs VALUES(?,?,?,?,?,?,NULL,NULL,?)',
-                    (job_id, stage, subject, 'pending', encoded, hashed, stamp()),
+                self.jobs[job_id] = dict(
+                    stage=stage, subject=subject, status='pending', spec=spec, spec_hash=hashed, attempts=[]
                 )
-                self.event(job_id, 'registered')
-            self.db.executemany('INSERT INTO dependencies VALUES(?,?)', [(job_id, d) for d in dependencies])
+                self.jobs[job_id]['updated_at'] = stamp()
+            self._save()
 
-    def descendants(self, job_id):
-        return {
-            r[0]
-            for r in self.db.execute(
-                '''WITH RECURSIVE children(id) AS (
-          SELECT job_id FROM dependencies WHERE dependency_id=? UNION
-          SELECT d.job_id FROM dependencies d JOIN children c ON d.dependency_id=c.id)
-          SELECT id FROM children''',
-                (job_id,),
-            )
-        }
-
-    def _invalidate(self, job_id, reason):
+    def _invalidate(self, job_id):
         affected = {job_id} | self.descendants(job_id)
-        if any(
-            self.db.execute('SELECT status FROM jobs WHERE id=?', (j,)).fetchone()['status'] == 'running'
-            for j in affected
-        ):
+        if any(self.jobs[j]['status'] == 'running' for j in affected):
             raise RuntimeError('Cannot invalidate a running job or its inputs')
         for j in affected:
-            self.db.execute("UPDATE jobs SET status='stale',updated_at=? WHERE id=?", (stamp(), j))
-            self.event(j, 'invalidated', {'reason': reason, 'root_job': job_id})
+            self.jobs[j].update(status='stale', updated_at=stamp())
 
-    def invalidate(self, job_id, reason):
-        with self.transaction():
-            if not self.db.execute('SELECT 1 FROM jobs WHERE id=?', (job_id,)).fetchone():
+    def invalidate(self, job_id, reason=None):
+        with self.lock:
+            if job_id not in self.jobs:
                 raise KeyError(job_id)
-            self._invalidate(job_id, reason)
+            self._invalidate(job_id)
+            self._save()
 
     def retry(self, job_id):
-        with self.transaction():
-            row = self.db.execute('SELECT status FROM jobs WHERE id=?', (job_id,)).fetchone()
-            if not row or row['status'] not in ('failed', 'stale'):
+        with self.lock:
+            if self.status(job_id) not in ('failed', 'stale'):
                 raise ValueError('Retry only failed/stale jobs; invalidate completed jobs first')
-            self.db.execute("UPDATE jobs SET status='pending',updated_at=? WHERE id=?", (stamp(), job_id))
-            self.event(job_id, 'retry_requested')
+            self.jobs[job_id].update(status='pending', updated_at=stamp())
+            self._save()
 
-    def claim(self, job_id, lease_seconds=300):
-        with self.transaction():
-            job = self.db.execute('SELECT * FROM jobs WHERE id=?', (job_id,)).fetchone()
-            if not job or job['status'] != 'pending':
-                raise ValueError(f'Job is not pending: {job_id}')
-            spec = json.loads(job['spec'])
-            for dep in spec['dependencies']:
-                if self.db.execute('SELECT status FROM jobs WHERE id=?', (dep,)).fetchone()['status'] != 'completed':
-                    raise ValueError(f'Unfinished dependency: {dep}')
-            for p, sha in spec['inputs'].items():
-                if not self.path(p).exists() or digest(self.path(p)) != sha:
-                    raise ValueError(f'Input changed; reseed before running: {p}')
-            ordinal = self.db.execute('SELECT COUNT(*) FROM attempts WHERE job_id=?', (job_id,)).fetchone()[0] + 1
-            attempt = str(uuid.uuid4())
-            self.db.execute(
-                'INSERT INTO attempts VALUES(?,?,?,?,?,NULL,NULL,NULL)', (attempt, job_id, ordinal, 'running', stamp())
-            )
-            self.db.execute(
-                "UPDATE jobs SET status='running',active_attempt=?,lease_until=?,updated_at=? WHERE id=?",
-                (attempt, time.time() + lease_seconds, stamp(), job_id),
-            )
-            self.event(job_id, 'claimed', {'ordinal': ordinal}, attempt)
-            return dict(job), spec, attempt, ordinal
-
-    def heartbeat(self, job_id, attempt, lease_seconds=300):
-        with self.transaction():
-            n = self.db.execute(
-                "UPDATE jobs SET lease_until=? WHERE id=? AND active_attempt=? AND status='running'",
-                (time.time() + lease_seconds, job_id, attempt),
-            ).rowcount
-            if n != 1:
-                raise ValueError('Lease no longer belongs to this attempt')
-
-    def recover(self, owner_is_gone=False):
-        """Fail running jobs whose worker stopped: those with an expired lease, or every running job when the
-        caller holds the run's controller lock (owner_is_gone), since no other worker can then be alive -
-        a hard kill leaves a lease that has not expired yet."""
-        with self.transaction():
-            expired = self.db.execute(
-                "SELECT id,active_attempt FROM jobs WHERE status='running' AND (? OR lease_until<?)",
-                (bool(owner_is_gone), time.time()),
-            ).fetchall()
-            for job in expired:
-                self.db.execute(
-                    "UPDATE attempts SET status='interrupted',finished_at=?,error=? WHERE id=?",
-                    (stamp(), 'Worker lease expired (process stopped); retried on the next run', job['active_attempt']),
-                )
-                self.db.execute(
-                    "UPDATE jobs SET status='failed',lease_until=NULL,active_attempt=NULL,updated_at=? WHERE id=?",
-                    (stamp(), job['id']),
-                )
-                self.event(job['id'], 'interrupted', attempt=job['active_attempt'])
-        return len(expired)
+    def recover(self, owner_is_gone=True):
+        """Fail the jobs a stopped process left running (kill, power loss): called under the run's controller
+        lock, so no other worker can be alive. Their attempt is 'interrupted', so the next run retries it."""
+        with self.lock:
+            stopped = [j for j, job in self.jobs.items() if job['status'] == 'running']
+            for j in stopped:
+                attempt = self.last_attempt(j)
+                if attempt and attempt['status'] == 'running':
+                    attempt.update(
+                        status='interrupted', finished_at=stamp(), error='Process stopped; retried on the next run'
+                    )
+                self.jobs[j].update(status='failed', updated_at=stamp())
+            if stopped:
+                self._save()
+            return len(stopped)
 
     def run(self, job_id, handler):
-        job, spec, attempt, ordinal = self.claim(job_id)
-        folder = self.root / 'checkpoints' / hashlib.sha256(job_id.encode()).hexdigest()[:16] / f'attempt-{ordinal:03}'
-        folder.mkdir(parents=True, exist_ok=True)
-        previous, self.active = self.active, (job_id, attempt)
+        """Run a pending job: handler(spec) returns {'outputs': [paths], 'status': ..., ...}. Its outputs are
+        committed with their sha256 only if its inputs did not change meanwhile; any exception fails it."""
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if not job or job['status'] != 'pending':
+                raise ValueError(f'Job is not pending: {job_id}')
+            spec = job['spec']
+            for dep in spec['dependencies']:
+                if self.status(dep) != 'completed':
+                    raise ValueError(f'Unfinished dependency: {dep}')
+            if not self._unchanged(spec['inputs']):
+                raise ValueError(f'Input changed; reseed before running: {job_id}')
+            attempt = dict(ordinal=len(job['attempts']) + 1, status='running', started_at=stamp())
+            job['attempts'].append(attempt)
+            job.update(status='running', updated_at=stamp())
+            self._save()
         try:
             result = handler(spec)
-            if result.get('status', 'completed') not in ('completed', 'needs_review'):
+            status = result.get('status', 'completed')
+            if status not in ('completed', 'needs_review'):
                 raise ValueError('Invalid handler completion state')
-            files = {self.ref(p): digest(p) for p in result.get('outputs', [])}
-            if any(not self.path(p).exists() or digest(self.path(p)) != sha for p, sha in spec['inputs'].items()):
+            outputs = {self.ref(p): digest(p) for p in result.get('outputs', [])}
+            if not self._unchanged(spec['inputs']):
                 raise RuntimeError('Input changed during execution; output not committed')
-            dependency_outputs = {}
-            for dep in spec['dependencies']:
-                dep_row = self.db.execute(
-                    "SELECT checkpoint FROM attempts WHERE job_id=? AND status='completed' ORDER BY ordinal DESC LIMIT 1",
-                    (dep,),
-                ).fetchone()
-                if dep_row:
-                    dependency_outputs[dep] = digest(self.path(dep_row['checkpoint']))
-            receipt = {
-                'job_id': job_id,
-                'attempt_id': attempt,
-                'ordinal': ordinal,
-                'spec': spec,
-                'dependency_checkpoint_hashes': dependency_outputs,
-                'outputs': files,
-                'result': {k: v for k, v in result.items() if k != 'outputs'},
-                'completed_at': stamp(),
-                'new_api_cost_usd': result.get('new_api_cost_usd', 0.0),
-            }
-            checkpoint = folder / 'checkpoint.json'
-            dump(checkpoint, receipt)
-            with self.transaction():
-                active = self.db.execute('SELECT active_attempt,status FROM jobs WHERE id=?', (job_id,)).fetchone()
-                if active['active_attempt'] != attempt or active['status'] != 'running':
-                    raise RuntimeError('Worker lost its lease; checkpoint retained but not committed')
-                status = result.get('status', 'completed')
-                self.db.execute(
-                    'UPDATE attempts SET status=?,finished_at=?,checkpoint=? WHERE id=?',
-                    (status, stamp(), self.ref(checkpoint), attempt),
+            with self.lock:
+                attempt.update(
+                    status=status,
+                    finished_at=stamp(),
+                    result={k: v for k, v in result.items() if k != 'outputs'},
+                    new_api_cost_usd=result.get('new_api_cost_usd', 0.0),
                 )
-                self.db.execute(
-                    'UPDATE jobs SET status=?,active_attempt=NULL,lease_until=NULL,updated_at=? WHERE id=?',
-                    (status, stamp(), job_id),
+                job.update(
+                    status=status,
+                    outputs=outputs,
+                    dependency_specs={dep: self.jobs[dep]['spec_hash'] for dep in spec['dependencies']},
+                    updated_at=stamp(),
                 )
-                self.event(job_id, status, {'checkpoint': self.ref(checkpoint)}, attempt)
+                self._save()
         except BaseException as exc:  # KeyboardInterrupt too: never leave the job 'running'
-            err = {'type': type(exc).__name__, 'message': str(exc), 'traceback': traceback.format_exc()}
-            dump(folder / 'error.json', err)
-            with self.transaction():
-                self.db.execute(
-                    "UPDATE attempts SET status='failed',finished_at=?,error=? WHERE id=? AND status='running'",
-                    (stamp(), json.dumps(err), attempt),
-                )
-                self.db.execute(
-                    "UPDATE jobs SET status='failed',active_attempt=NULL,lease_until=NULL,updated_at=? WHERE id=? AND active_attempt=?",
-                    (stamp(), job_id, attempt),
-                )
-                self.event(job_id, 'failed', err, attempt)
+            error = {'type': type(exc).__name__, 'message': str(exc), 'traceback': traceback.format_exc()}
+            with self.lock:
+                attempt.update(status='failed', finished_at=stamp(), error=error)
+                job.update(status='failed', updated_at=stamp())
+                self._save()
             raise
-        finally:
-            self.active = previous
 
-    def job_failure(self, job_id):
-        """Why a job has no committed result: its status and, when its last attempt failed, the error type
-        and message (the traceback stays in queue.sqlite and error.json)."""
-        job = self.db.execute('SELECT status FROM jobs WHERE id=?', (job_id,)).fetchone()
-        if job is None:
-            return {'job_status': 'not_registered'}
-        found = {'job_status': job['status']}
-        row = self.db.execute(
-            'SELECT error FROM attempts WHERE job_id=? ORDER BY ordinal DESC LIMIT 1', (job_id,)
-        ).fetchone()
-        if row and row['error']:
-            error = json.loads(row['error'])
-            found.update(error_type=error.get('type'), error_message=(error.get('message') or '')[:500])
-        return found
-
-    def receipt_matches(self, job_id, receipt_spec, spec):
-        """The receipt was committed under this spec."""
-        return receipt_spec == spec
+    # --- reading it ---------------------------------------------------------------------------------
 
     def committed_json(self, job_id, path):
-        """Read the exact artifact covered by the latest successful commit."""
-        row = self.db.execute(
-            """
-            SELECT j.spec, a.id AS attempt_id, a.checkpoint
-            FROM jobs j JOIN attempts a ON a.job_id=j.id
-            WHERE j.id=? AND j.status='completed' AND a.status='completed'
-            ORDER BY a.ordinal DESC LIMIT 1
-        """,
-            (job_id,),
-        ).fetchone()
-        if row is None:
+        """The committed output at path, or None while the job has none; an output changed since its commit
+        is an error, never reused."""
+        job = self.jobs.get(job_id)
+        if not job or job['status'] != 'completed':
             return None
-        receipt = json.loads(self.path(row['checkpoint']).read_text(encoding='utf-8'))
-        if (
-            receipt['job_id'] != job_id
-            or receipt['attempt_id'] != row['attempt_id']
-            or not self.receipt_matches(job_id, receipt['spec'], json.loads(row['spec']))
-        ):
-            raise ValueError(f'Checkpoint identity changed for {job_id}')
-        expected = receipt['outputs'].get(self.ref(path))
+        expected = job.get('outputs', {}).get(self.ref(path))
         if expected is None:
-            raise ValueError(f'Committed job {job_id} does not cover {path.name}')
-        content = path.read_bytes()
+            raise ValueError(f'Committed job {job_id} does not cover {Path(path).name}')
+        content = Path(path).read_bytes()
         if hashlib.sha256(content).hexdigest() != expected:
             raise ValueError(f'Committed output changed for {job_id}')
         return json.loads(content)
 
+    def job_failure(self, job_id):
+        """Why a job has no committed result: its status and, when its last attempt failed, the error type
+        and message (the traceback stays in jobs.json)."""
+        if job_id not in self.jobs:
+            return {'job_status': 'not_registered'}
+        found = {'job_status': self.status(job_id)}
+        error = (self.last_attempt(job_id) or {}).get('error')
+        if isinstance(error, dict):
+            found.update(error_type=error.get('type'), error_message=(error.get('message') or '')[:500])
+        return found
+
     def audit(self, *, preserve=False):
-        changed = []
-        self.legacy_jobs = []  # jobs committed before reading contracts: such a run is refused
-        for job in self.db.execute("SELECT * FROM jobs WHERE status IN ('completed','needs_review')").fetchall():
-            spec = json.loads(job['spec'])
-            if legacy_spec(spec):
-                self.legacy_jobs.append(job['id'])
-                changed.append(job['id'])
+        """Committed jobs whose spec is legacy, or whose inputs, outputs or dependencies changed since their
+        commit (listed in legacy_jobs / returned); with preserve=False they are invalidated."""
+        changed, self.legacy_jobs = [], []
+        for j, job in self.jobs.items():
+            if job['status'] not in ('completed', 'needs_review'):
                 continue
-            bad = any(not self.path(p).exists() or digest(self.path(p)) != sha for p, sha in spec['inputs'].items())
-            row = self.db.execute(
-                'SELECT id,checkpoint FROM attempts WHERE job_id=? ORDER BY ordinal DESC LIMIT 1', (job['id'],)
-            ).fetchone()
-            if not row or not row['checkpoint'] or not self.path(row['checkpoint']).exists():
-                bad = True
-            else:
-                receipt = json.loads(self.path(row['checkpoint']).read_text(encoding='utf-8'))
-                bad |= (
-                    receipt.get('job_id') != job['id']
-                    or receipt.get('attempt_id') != row['id']
-                    or not self.receipt_matches(job['id'], receipt.get('spec'), spec)
-                )
-                bad |= any(
-                    not self.path(p).exists() or digest(self.path(p)) != sha for p, sha in receipt['outputs'].items()
-                )
-                for dep, expected in receipt.get('dependency_checkpoint_hashes', {}).items():
-                    dependency = self.db.execute(
-                        "SELECT checkpoint FROM attempts WHERE job_id=? AND status='completed' ORDER BY ordinal DESC LIMIT 1",
-                        (dep,),
-                    ).fetchone()
-                    bad |= (
-                        not dependency
-                        or not self.path(dependency['checkpoint']).is_file()
-                        or digest(self.path(dependency['checkpoint'])) != expected
-                    )
-            if bad:
-                changed.append(job['id'])
+            if legacy_spec(job['spec']):
+                self.legacy_jobs.append(j)
+                changed.append(j)
+                continue
+            dependencies = job.get('dependency_specs', {})
+            if (
+                not self._unchanged(job['spec']['inputs'])
+                or not self._unchanged(job.get('outputs', {}))
+                or any(self.jobs.get(dep, {}).get('spec_hash') != sha for dep, sha in dependencies.items())
+                or any(self.status(dep) != 'completed' for dep in dependencies)
+            ):
+                changed.append(j)
         if not preserve:
-            for j in changed:
-                self.invalidate(j, 'input/output integrity audit failed')
+            with self.lock:
+                for j in changed:
+                    self._invalidate(j)
+                self._save()
         return changed
+
+    def snapshot(self):
+        """Readable views of the store: queue.json (jobs, counts by stage), attempts.json, progress.json."""
+        with self.lock:
+            rows = [
+                dict(id=j, **{k: v for k, v in job.items() if k != 'attempts'}, spec_json=json.dumps(job['spec']))
+                for j, job in sorted(self.jobs.items())
+            ]
+            attempts = [dict(job_id=j, **a) for j, job in sorted(self.jobs.items()) for a in job['attempts']]
+        counts = {}
+        for row in rows:
+            counts.setdefault(row['stage'], {})
+            counts[row['stage']][row['status']] = counts[row['stage']].get(row['status'], 0) + 1
+        for row in rows:
+            row['spec'] = row.pop('spec_json')  # as a JSON string, as before
+        dump(self.root / 'queue.json', {'jobs': rows, 'by_stage': counts})
+        dump(self.root / 'attempts.json', attempts)
+        dump(
+            self.root / 'progress.json',
+            {
+                'by_stage': counts,
+                'engineering_approval_count': 0,
+                'meaning': 'A completed extraction job contains a proposal, not engineering approval.',
+            },
+        )
+        return counts

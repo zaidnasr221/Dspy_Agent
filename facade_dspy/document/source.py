@@ -206,7 +206,7 @@ def index(run, queue):
             jid = f'p{number:04}:index'
             # The record carries INDEX_VERSION and the conventions hash (checked above), so no source file is an input.
             queue.register(jid, 'local_index', str(number), [cache, image, run / 'source.json'])
-            state = queue.db.execute('SELECT status FROM jobs WHERE id=?', (jid,)).fetchone()[0]
+            state = queue.status(jid)
             if state == 'pending':
                 queue.run(jid, lambda spec, c=cache, i=image: {'outputs': [c, i], 'new_api_cost_usd': 0})
             elif state == 'stale':

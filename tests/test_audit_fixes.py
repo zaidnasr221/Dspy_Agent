@@ -194,27 +194,29 @@ def test_toggling_relation_feedback_keeps_a_paid_verification(tmp_path):
     queue.run('u:relation_check', lambda spec: {'outputs': []})
     assert setting(feedback) == base  # paid and completed: the flag alone does not reopen it
     queue.register('u:relation_check', 'relationship_verification', 'u', [source], [], base)
-    status = queue.db.execute("SELECT status FROM jobs WHERE id='u:relation_check'").fetchone()[0]
-    assert status == 'completed'
+    assert queue.status('u:relation_check') == 'completed'
     other = dict(base, review_status='changed')
     assert setting(other) == other  # any other change still counts
     source.write_text('{"read": "again"}', encoding='utf-8')
     assert setting(feedback) == feedback  # verified again anyway: it takes the new setting
 
 
-def test_a_restart_after_a_hard_kill_recovers_a_running_job_whose_lease_has_not_expired(tmp_path):
+def test_a_restart_after_a_hard_kill_recovers_a_job_left_running(tmp_path):
     from facade_dspy.core.queue import WorkQueue
 
     queue = WorkQueue(tmp_path / 'work')
     queue.register('job', 'test', 'job', [], [])
-    queue.claim('job', lease_seconds=600)  # the process is killed here: the lease is still valid
-    again = WorkQueue(tmp_path / 'work')
-    again.register('job', 'test', 'job', [], [])  # same spec: no error while it is still marked running
-    assert again.recover() == 0  # without the controller lock a live worker may still own it
-    assert again.recover(owner_is_gone=True) == 1
-    assert again.db.execute("SELECT status FROM jobs WHERE id='job'").fetchone()[0] == 'failed'
-    last = again.db.execute("SELECT status FROM attempts WHERE job_id='job'").fetchone()[0]
-    assert last == 'interrupted'  # so the agent retries it (_resumable_job_state)
+
+    def killed(spec):
+        again = WorkQueue(tmp_path / 'work')  # what the next run reads while this one is still 'running'
+        again.register('job', 'test', 'job', [], [])  # same spec: no error while it is still marked running
+        assert again.recover() == 1
+        assert again.status('job') == 'failed'
+        assert again.last_attempt('job')['status'] == 'interrupted'  # so the agent retries it
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        queue.run('job', killed)
 
 
 def test_no_reservation_is_left_reserved_for_good(tmp_path):

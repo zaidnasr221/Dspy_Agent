@@ -109,17 +109,13 @@ def test_checkpoint_audit_can_refuse_changed_inputs_without_losing_commit(tmp_pa
     dump(source, {'original': True})
     dump(output, {'completed': True})
     queue = WorkQueue(tmp_path / 'work')
-    try:
-        queue.register('test', 'sample', 'sample', [source])
-        queue.run('test', lambda spec: {'outputs': [output]})
-        commit = queue.db.execute('SELECT id,checkpoint FROM attempts').fetchone()
-        receipt = queue.path(commit['checkpoint']).read_bytes()
-        dump(source, {'changed': True})
-        assert queue.audit(preserve=True) == ['test']
-        assert queue.db.execute('SELECT status FROM jobs').fetchone()[0] == 'completed'
-        assert queue.path(commit['checkpoint']).read_bytes() == receipt
-    finally:
-        queue.db.close()
+    queue.register('test', 'sample', 'sample', [source])
+    queue.run('test', lambda spec: {'outputs': [output]})
+    commit = dict(queue.jobs['test'])
+    dump(source, {'changed': True})
+    assert queue.audit(preserve=True) == ['test']
+    assert queue.status('test') == 'completed' and queue.jobs['test']['outputs'] == commit['outputs']
+    assert WorkQueue(tmp_path / 'work').status('test') == 'completed'  # the commit is kept on disk too
 
 
 def test_alupco_system_and_numeric_first_ids():

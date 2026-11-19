@@ -155,7 +155,7 @@ def test_index_from_the_whole_file_hash_is_refused(tmp_path):
     record = read(path)
     record['conventions_sha256'] = record.pop('index_patterns_sha256')
     dump(path, record)
-    for state in path.parents[1].rglob('queue.sqlite*'):  # as if the index had been written by that commit
+    for state in path.parents[1].rglob('jobs.json'):  # as if the index had been written by that commit
         state.unlink()
     with pytest.raises(ValueError, match='earlier catalogue_conventions.json patterns'):
         indexed(tmp_path, pdf)

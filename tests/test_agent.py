@@ -159,14 +159,12 @@ def test_portable_queue_receipts_and_changed_evidence(tmp_path):
         return {'outputs': [original / 'out.json']}
 
     q.run('a', work)
-    q.db.close()
     moved = tmp_path / 'moved'
     shutil.copytree(original, moved)
     q = WorkQueue(moved / 'work')
     assert q.audit() == []
     dump(moved / 'out.json', {'ok': False})
     assert q.audit() == ['a']
-    q.db.close()
 
 
 def test_budget_unknown_usage_stays_reserved(tmp_path):

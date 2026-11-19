@@ -341,7 +341,8 @@ def test_a_reply_left_with_only_the_review_bucket_fails(tmp_path):
     assert 2 not in first.coverage['complete_proposal_pages']
     from pathlib import Path
 
-    errors = [p.read_text(encoding='utf-8') for p in (Path(first.output_directory) / 'work').rglob('error.json')]
+    attempts = read(Path(first.output_directory) / 'work' / 'attempts.json')
+    errors = [a['error']['message'] for a in attempts if isinstance(a.get('error'), dict)]
     assert any('--fresh-read' in error for error in errors)  # the message names the flag that really reads again
 
 

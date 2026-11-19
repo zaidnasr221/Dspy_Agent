@@ -5,7 +5,6 @@ from facade_dspy.core.code_refs import PROJECT_ROOT
 import json
 import re
 import shutil
-import threading
 import traceback
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import redirect_stdout, redirect_stderr
@@ -420,7 +419,6 @@ class FacadeExtractionAgent(dspy.Module):
         fresh_read=False,
     ):
         super().__init__()
-        self._tls = threading.local()
         self.workers = max(1, int(workers or 1))
         load_dotenv(PROJECT_ROOT / '.env', override=False)
         self.model_config = resolve_model(backend, model)
@@ -478,23 +476,9 @@ class FacadeExtractionAgent(dspy.Module):
             desc='Confirm or reject each statically valid relationship in a region against its source images.',
         )
 
-    @property
-    def queue(self):
-        """The queue connection of the current thread (SQLite connections are per thread)."""
-        tls = self.__dict__.get('_tls')
-        local = getattr(tls, 'queue', None) if tls is not None else None
-        return local if local is not None else self.__dict__.get('_main_queue')
-
-    @queue.setter
-    def queue(self, value):
-        self.__dict__['_main_queue'] = value
-
     def _heartbeat(self):
-        """Renew the lease of the job this thread is running, and no other: with --workers a thread
-        never touches another thread's job, and a stuck thread's lease expires so recover() sees it."""
-        active = self.queue.active
-        if active:
-            self.queue.heartbeat(*active, lease_seconds=600)
+        """Backends call this while they wait for a reply; one process runs a run (.agent.lock) and the
+        job store has no leases, so there is nothing to renew."""
 
     def _support_inputs(self, unit, folder):
         candidates = self.support_plan.get(str(unit['pdf_page']), [])
@@ -907,13 +891,13 @@ class FacadeExtractionAgent(dspy.Module):
 
     def _retry_requested(self):
         """--retry-failed / --retry-pages: put the selected failed jobs back to pending."""
-        failed = self.queue.db.execute("SELECT id,subject FROM jobs WHERE status='failed' ORDER BY id").fetchall()
+        failed = self.queue.failed_jobs()
 
         def page(subject):
             match = re.match(r'p(\d+)(?::|$)', subject or '')
             return int(match[1]) if match else None
 
-        chosen = [row['id'] for row in failed if self.retry_failed or page(row['subject']) in self.retry_pages]
+        chosen = [jid for jid, subject in failed if self.retry_failed or page(subject) in self.retry_pages]
         for jid in chosen:
             self.queue.retry(jid)
         self.retried = set(chosen)
@@ -927,10 +911,9 @@ class FacadeExtractionAgent(dspy.Module):
         """A verification already paid for keeps the --relation-feedback setting it ran with: toggling the
         flag on a later run must not discard its verdicts and buy them again. The new setting applies to
         regions verified from now on, including one whose inputs changed and is verified again anyway."""
-        old = self.queue.db.execute('SELECT status,spec FROM jobs WHERE id=?', (job,)).fetchone()
-        if not old or old['status'] not in ('completed', 'needs_review'):
+        if self.queue.status(job) not in ('completed', 'needs_review'):
             return params
-        spec = json.loads(old['spec'])
+        spec = self.queue.spec(job)
         current = {self.queue.ref(path): digest(path) for path in inputs}
         if spec.get('inputs') != current or spec.get('dependencies') != sorted(dependencies):
             return params
@@ -944,15 +927,14 @@ class FacadeExtractionAgent(dspy.Module):
     def _resumable_job_state(self, jid):
         """Retry a failed job whose last attempt was stopped from outside (Ctrl-C, killed process,
         budget, credits, rate limit, rejected key); other failures need an explicit decision."""
-        state = self.queue.db.execute('SELECT status FROM jobs WHERE id=?', (jid,)).fetchone()[0]
+        state = self.queue.status(jid)
         if state == 'failed':
-            last = self.queue.db.execute(
-                'SELECT error,status FROM attempts WHERE job_id=? ORDER BY ordinal DESC LIMIT 1', (jid,)
-            ).fetchone()
+            last = self.queue.last_attempt(jid)
             if last and last['status'] == 'interrupted':
                 self.queue.retry(jid)
                 return 'pending'
-            error = json.loads(last['error'] or '{}') if last and last['status'] == 'failed' else {}
+            error = last.get('error') if last and last['status'] == 'failed' else None
+            error = error if isinstance(error, dict) else {}
             if error.get('type') in (
                 'BudgetStopped',
                 'InsufficientCredits',
@@ -1165,7 +1147,6 @@ class FacadeExtractionAgent(dspy.Module):
             return self._extract_units(order, pilot)
         finally:
             self.profiling.call('queue_snapshot', self.queue.snapshot)
-            self.queue.db.close()
 
     def _prepare_target_scope(self, pages):
         if not set(self.target_pages) <= {p['pdf_page'] for p in pages}:
@@ -1245,15 +1226,6 @@ class FacadeExtractionAgent(dspy.Module):
 
         return extract
 
-    def _parallel_unit(self, unit):
-        """One non-pilot unit in a worker thread, on its own queue connection (closed by that thread)."""
-        self._tls.queue = WorkQueue(self.run / 'work')
-        try:
-            return self._parallel_unit_work(unit)
-        finally:
-            self._tls.queue.db.close()
-            self._tls.queue = None
-
     def _run_extraction(self, jid, unit):
         """One extraction job. A complete but malformed reply (invalid JSON, schema mismatch) is read
         again once for the same whole region; if that fails too the job stays failed for --retry-failed.
@@ -1316,7 +1288,7 @@ class FacadeExtractionAgent(dspy.Module):
             while pending or running:
                 while pending and len(running) < self.workers and stop is None and failure is None:
                     unit = pending.pop(0)
-                    running[pool.submit(self._parallel_unit, unit)] = unit
+                    running[pool.submit(self._parallel_unit_work, unit)] = unit
                 if not running:
                     break
                 done, _ = wait(running, return_when=FIRST_COMPLETED)

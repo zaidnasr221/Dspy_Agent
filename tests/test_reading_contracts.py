@@ -2,7 +2,6 @@
 a comment or a change in an unused backend never blocks a resume; a changed prompt, schema, model,
 knowledge file or stage version refuses it with the reason; a run written before contracts is refused."""
 
-import json
 import shutil
 from pathlib import Path
 
@@ -31,11 +30,7 @@ def first_run(tmp_path):
 def specs(run_path):
     from facade_dspy.core.queue import WorkQueue
 
-    queue = WorkQueue(run_path / 'work')
-    try:
-        return [json.loads(row['spec']) for row in queue.db.execute('SELECT spec FROM jobs')]
-    finally:
-        queue.db.close()
+    return [job['spec'] for job in WorkQueue(run_path / 'work').jobs.values()]
 
 
 def edited_package(tmp_path, monkeypatch, edits):
@@ -176,14 +171,9 @@ def test_a_run_written_before_reading_contracts_is_refused_before_any_model_call
 
     run_path, run, calls = first_run(tmp_path)
     queue = WorkQueue(run_path / 'work')
-    try:
-        job = queue.db.execute("SELECT id,spec FROM jobs WHERE stage='region_extraction' LIMIT 1").fetchone()
-        spec = json.loads(job['spec'])
-        spec['inputs']['code:program.py'] = 'a' * 64
-        with queue.transaction():
-            queue.db.execute('UPDATE jobs SET spec=? WHERE id=?', (json.dumps(spec, sort_keys=True), job['id']))
-    finally:
-        queue.db.close()
+    job = next(job for job in queue.jobs.values() if job['stage'] == 'region_extraction')
+    job['spec']['inputs']['code:program.py'] = 'a' * 64
+    queue._save()
     before = list(calls)
     with pytest.raises(ValueError, match='written before reading contracts.*new --out'):
         run()

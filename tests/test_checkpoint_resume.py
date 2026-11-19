@@ -1,4 +1,7 @@
 from pathlib import Path
+
+import pytest
+
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
@@ -35,3 +38,14 @@ def test_mock_requires_explicit_source_and_pages(tmp_path):
         [sys.executable, 'evaluation/mock_alupco_pipeline.py', '--help'], env=env, capture_output=True, text=True
     )
     assert result.returncode == 0 and '--pdf' in result.stdout and '--pages' in result.stdout
+
+
+def test_a_run_written_by_the_sqlite_queue_is_refused_and_never_read_again(tmp_path):
+    """Its readings are kept: replay them with --replay --reuse, or read again in a new --out (#216)."""
+    from facade_dspy.core.queue import WorkQueue
+
+    work = tmp_path / 'work'
+    work.mkdir()
+    (work / 'queue.sqlite').write_bytes(b'')
+    with pytest.raises(ValueError, match='earlier SQLite queue.*--replay --reuse'):
+        WorkQueue(work)

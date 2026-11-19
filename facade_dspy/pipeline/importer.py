@@ -153,7 +153,7 @@ def import_pages(run, bundle, source, identity, queue, units, profile=None):
             continue
         n = unit['pdf_page']
         jid = unit['unit_id'] + ':extract'
-        state = queue.db.execute('SELECT status FROM jobs WHERE id=?', (jid,)).fetchone()[0]
+        state = queue.status(jid)
         if state == 'completed':
             imported.add(n)
             continue
