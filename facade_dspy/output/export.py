@@ -25,7 +25,6 @@ from facade_dspy.output.corrections import (
     apply_reviewed_dimensions,
 )
 from collections import defaultdict
-from pathlib import Path
 import html
 import json
 
@@ -39,7 +38,7 @@ from facade_dspy.catalogue import deliverables
 from facade_dspy.catalogue.conflicts import is_ditto
 from facade_dspy.core.storage import read, dump, objecthash
 from facade_dspy.contracts.schema import validate
-from facade_dspy.core.storage import published_directory, result_path
+from facade_dspy.core.storage import result_path
 from facade_dspy.contracts.schema import Identity
 import shutil
 from facade_dspy.knowledge import rules
@@ -625,85 +624,6 @@ def _material_conflicts(components):
     return conflicts
 
 
-def _compare_documents(compare, components, scope, questions):
-    """Literal-article links and claim comparisons with other documents of the same manufacturer/system."""
-    brand_key, system_key = scope.brand_key, scope.system_key
-    cross = []
-    comparisons = []
-    for directory in compare:
-        base = Path(directory)
-        if (base / 'outputs/document.json').exists():
-            base = base / 'outputs'
-        base = published_directory(base)
-        doc = read(base / 'document.json')
-        oldpath = base / 'components.json'
-        if not oldpath.exists():
-            oldpath = base / 'full/component_registry_reviewed.json'
-        old = read(oldpath)
-        old = old.get('components', []) if isinstance(old, dict) else old
-        first = old[0] if old else {}
-        other_brand = doc.get('manufacturer_brand') or first.get('manufacturer_brand')
-        other_system = doc.get('system_id') or first.get('system_id')
-        other = rules.identity_keys(dict(manufacturer_brand=other_brand, system_id=other_system))
-        if not brand_key or not system_key or None in other or (brand_key, system_key) != other:
-            questions.append(
-                dict(
-                    category='cross_document_scope',
-                    message='Manufacturer/system identity does not match or is unknown; no compatibility or component identity links created.',
-                    source_document=str(directory),
-                )
-            )
-            continue
-        by_id = {rules.article_key(c['article_id']): c for c in old if c.get('article_id')}
-        for c in components:
-            if c['article_id'] in by_id:
-                previous = by_id[c['article_id']]
-                cross.append(
-                    dict(
-                        article_id=c['article_id'],
-                        relationship='same_literal_article_reference_within_manufacturer_system',
-                        old_document=doc,
-                        old_observations=previous,
-                        new_observations=c['observations'],
-                        compatibility=None,
-                        assessment='identity candidate; editions, conditions and conflicting claims retained',
-                        review_status='proposed',
-                    )
-                )
-                old_obs = previous.get('observations', [])
-                before = {o['material'].strip().casefold() for o in old_obs if o.get('material')}
-                after = {o['material'].strip().casefold() for o in c['observations'] if o.get('material')}
-                assessment = (
-                    'agreement' if before and before == after else 'conflict' if before and after else 'unknown'
-                )
-                evidence = dict(old_document=doc, old_observations=old_obs, new_observations=c['observations'])
-                comparisons.append(
-                    dict(
-                        article_id=c['article_id'],
-                        property_relationship='material',
-                        old_claim=sorted(before) or None,
-                        new_evidence=sorted(after) or None,
-                        source_pages_regions=evidence,
-                        assessment=assessment,
-                        condition='Different strings may reflect variants or editions; both claims remain proposed. No compatibility inferred.',
-                        review_status='requires_source_and_scope_review',
-                    )
-                )
-                comparisons.append(
-                    dict(
-                        article_id=c['article_id'],
-                        property_relationship='description / geometry / relationship applicability',
-                        old_claim=[o.get('label') for o in old_obs],
-                        new_evidence=[o['label'] for o in c['observations']],
-                        source_pages_regions=evidence,
-                        assessment='unknown',
-                        condition='Compare original tables, units, conditions and drawings; literal identity does not prove these properties equivalent.',
-                        review_status='requires_source_and_scope_review',
-                    )
-                )
-    return cross, comparisons
-
-
 def _review_findings(run, questions):
     for path in (run / 'reviews').glob('*.json'):
         review = read(path)
@@ -882,7 +802,7 @@ def _more_questions(found, outputs, conflicts):
             )
 
 
-def _write_data(run, scope, found, compare, cross, comparisons, catalogue):
+def _write_data(run, scope, found, catalogue):
     """Datasets, the two deliverables, the article table and the open questions. Returns the questions."""
     identity, source, docid = scope.identity, scope.source, scope.docid
     article_database, assembly_database, index, reference_links, outputs = catalogue
@@ -905,8 +825,6 @@ def _write_data(run, scope, found, compare, cross, comparisons, catalogue):
         table_rows=found.rows,
         instructions=found.instructions,
     )
-    if compare:
-        collections.update(cross_document_links=cross, cross_document_comparison=comparisons)
     for name, data in collections.items():
         dataset(run, name, data)
     dump(run / 'data/internal/article_database.json', article_database)
@@ -1055,7 +973,7 @@ def _write_full_pages(run, scope, records, complete, metadata_pages, leaves):
     )
 
 
-def _write_review(run, status, scope, found, questions, comparisons, crops, complete):
+def _write_review(run, status, scope, found, questions, crops, complete):
     source, identity = scope.source, scope.identity
     components, relations, rows = found.components, found.relations, found.rows
     links = '<p><a href="source.pdf">Original PDF</a> · <a href="coverage.json">Coverage</a> · <a href="cost_summary.json">Costs</a> · <a href="data/internal/components.json">Components (JSON)</a></p>'
@@ -1077,11 +995,6 @@ def _write_review(run, status, scope, found, questions, comparisons, crops, comp
         ['article_id', 'description', 'source_pages'],
     )
     body += '<h2>Conflicts and unresolved questions</h2>' + table(questions, ['category', 'message', 'provenance'])
-    if comparisons:
-        body += '<h2>Cross-document comparison</h2>' + table(
-            comparisons,
-            ['article_id', 'property_relationship', 'old_claim', 'new_evidence', 'source_pages_regions', 'assessment'],
-        )
     body += '<h2>Source drawings and tables</h2>' + ''.join(
         '<details><summary>'
         + html.escape(c['title'])
@@ -1096,7 +1009,7 @@ def _write_review(run, status, scope, found, questions, comparisons, crops, comp
     write_report(run / 'review.html', identity.get('document_name') or 'PDF knowledge review', body)
 
 
-def export(run, units, identity, status, costs, compare):
+def export(run, units, identity, status, costs):
     source = read(run / 'source.json')
     scope = _Scope(source, identity)
     verdicts, review_errors = _review_checks(run)
@@ -1106,11 +1019,10 @@ def export(run, units, identity, status, costs, compare):
     crops = _render_crops(run, found.crop_plans)
     found.components = _components(found.registry, scope)
     conflicts = _material_conflicts(found.components)
-    cross, comparisons = _compare_documents(compare, found.components, scope, found.questions)
     _review_findings(run, found.questions)
     catalogue = _catalogue_outputs(run, scope, found)
     _more_questions(found, catalogue[4], conflicts)
-    questions = _write_data(run, scope, found, compare, cross, comparisons, catalogue)
+    questions = _write_data(run, scope, found, catalogue)
     coverage, complete, metadata_pages, leaves = _coverage(run, units, found.records, source, status)
     dump(run / 'coverage.json', coverage)
     dump(run / 'cost_summary.json', costs)
@@ -1128,7 +1040,7 @@ def export(run, units, identity, status, costs, compare):
     dump(run / 'components.json', found.components)
     dataset(run, 'all_proposals', list(found.records.values()))
     _write_full_pages(run, scope, found.records, complete, metadata_pages, leaves)
-    _write_review(run, status, scope, found, questions, comparisons, crops, complete)
+    _write_review(run, status, scope, found, questions, crops, complete)
     return coverage
 
 
@@ -1152,4 +1064,4 @@ def export_with_context(out, source, units, costs, status):
         if not (out / 'images' / image).is_file():
             shutil.copy2(source / 'images' / image, out / 'images' / image)
     dump(out / 'units.json', all_units)
-    export(out, all_units, identity, status, costs, [])
+    export(out, all_units, identity, status, costs)

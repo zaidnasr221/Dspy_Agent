@@ -89,7 +89,7 @@ def missing_regions(run, missing):
     return sorted(missing, key=lambda item: (item['pdf_page'], item['unit_id']))
 
 
-def publish(run, queue, units, identity, status, costs, compare):
+def publish(run, queue, units, identity, status, costs):
     """Stage outputs under the controller's run lock, then advance one pointer."""
     from facade_dspy.output.export import export
 
@@ -153,7 +153,7 @@ def publish(run, queue, units, identity, status, costs, compare):
     ):
         if (run / name).is_file():
             copy_file(run / name, snapshot / name)
-    coverage = export(snapshot, units, identity, status, costs, compare)
+    coverage = export(snapshot, units, identity, status, costs)
     coverage['missing_regions'] = missing_regions(run, missing)
     dump(snapshot / 'coverage.json', coverage)
     files = [snapshot / name for name in ('document.json', 'units.json') if (snapshot / name).is_file()]

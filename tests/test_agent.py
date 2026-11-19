@@ -391,64 +391,6 @@ print(json.dumps({'type':'result','is_error':True,'terminal_reason':'api_error',
     assert len(read(tmp_path / 'cost_ledger.json')) == 1
 
 
-def test_cross_document_boundaries_and_conflicting_claims(tmp_path):
-    pdf = pdf_file(tmp_path / 'fixture.pdf')
-    saved = tmp_path / 'saved'
-    saved.mkdir()
-    dump(
-        saved / 'document.json',
-        dict(
-            document_id='current',
-            sha256=filehash(pdf),
-            manufacturer_brand='Demo',
-            system_id='demo:facade',
-            edition='2026',
-        ),
-    )
-    proposal = page_result(1)
-    proposal['nodes'][0]['material'] = 'aluminium'
-    dump(saved / 'full/pages/p001.json', proposal)
-    for brand, name in [('Demo', 'same_system'), ('Another brand', 'other_manufacturer')]:
-        base = tmp_path / name
-        base.mkdir()
-        dump(
-            base / 'document.json',
-            dict(
-                document_id=name,
-                sha256='synthetic-other-source',
-                manufacturer_brand=brand,
-                system_id='demo:facade',
-                edition='2025',
-            ),
-        )
-        dump(
-            base / 'components.json',
-            [
-                dict(
-                    article_id='A100',
-                    observations=[dict(label='Prior fixture claim', material='steel', pdf_page=1, edition='2025')],
-                )
-            ],
-        )
-    result = FacadeExtractionAgent(
-        out=tmp_path / 'runs',
-        replay=True,
-        reuse=saved,
-        compare=[tmp_path / 'same_system', tmp_path / 'other_manufacturer'],
-    )(pdf_url=pdf.as_uri())
-    run = Path(result.output_directory)
-    links = read(run / 'data/internal/cross_document_links.json')
-    comparison = read(run / 'data/internal/cross_document_comparison.json')
-    assert len(links) == 1 and links[0]['compatibility'] is None
-    material = next(r for r in comparison if r['property_relationship'] == 'material')
-    assert (
-        material['assessment'] == 'conflict'
-        and material['old_claim'] == ['steel']
-        and material['new_evidence'] == ['aluminium']
-    )
-    assert any(q['category'] == 'cross_document_scope' for q in read(run / 'data/questions.json'))
-
-
 def test_own_complete_exports_can_be_replayed(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     calls = []

@@ -66,7 +66,6 @@ the same PDF always lands in the same folder.
 | `--trace-fixing-paths` | Trace empty fixing paths in tight details. |
 | `--index-only` | Download, render and index locally, with no model calls. |
 | `--replay --reuse <results>` | Rebuild the outputs from saved results, with no model calls. |
-| `--compare <results>` | Compare with another document's results. |
 | `--export-zip <path>` | Also write a data-only ZIP of the results. |
 | `--profile` | Save stage timings and a Pyinstrument HTML report. |
 | `--mlflow-db <file>` | Log DSPy and pipeline traces to a local MLflow SQLite database. |

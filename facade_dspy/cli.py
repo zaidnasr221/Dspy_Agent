@@ -118,12 +118,6 @@ def build_parser():
     parser.add_argument(
         '--mlflow-db', type=Path, help='Optional local MLflow SQLite database for DSPy and pipeline traces'
     )
-    parser.add_argument(
-        '--compare',
-        action='append',
-        default=[],
-        help='Existing other-document results; manufacturer/system matching is mandatory',
-    )
     parser.add_argument('--export-zip', help='Create a data-only results ZIP at this new path')
     return parser
 
@@ -165,7 +159,6 @@ def main(argv=None):
         reuse=args.reuse,
         replay=args.replay,
         pilot_pages=args.pilot_pages,
-        compare=args.compare,
         index_only=args.index_only,
         profile=args.profile,
         target_pages=args.target_pages,

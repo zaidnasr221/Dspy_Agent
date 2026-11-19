@@ -412,7 +412,6 @@ class FacadeExtractionAgent(dspy.Module):
         reuse=None,
         replay=False,
         pilot_pages=None,
-        compare=None,
         index_only=False,
         backend_factory=None,
         profile=False,
@@ -443,7 +442,6 @@ class FacadeExtractionAgent(dspy.Module):
         self.reuse = reuse
         self.replay = replay
         self.pilot_pages = pilot_pages
-        self.compare = compare or []
         self.index_only = index_only
         self.backend_factory = backend_factory or make_backend_factory(
             self.model_config, command, cli_budget_usd, accept_cli_estimates
@@ -1486,6 +1484,5 @@ class FacadeExtractionAgent(dspy.Module):
             self.identity,
             status,
             costs,
-            self.compare,
         )
         return dspy.Prediction(output_directory=str(self.run), snapshot_directory=str(snapshot), coverage=coverage)
