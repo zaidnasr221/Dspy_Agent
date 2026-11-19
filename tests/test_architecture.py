@@ -51,9 +51,8 @@ def test_layers():
         'extraction': 7,
         'pipeline': 8,
         'evaluation': 9,
-        'refinement': 10,
     }
-    flat = {'cli': 11, '__main__': 11, '__init__': 11}
+    flat = {'cli': 10, '__main__': 10, '__init__': 10}
     violations = []
 
     def layer(name):

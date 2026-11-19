@@ -39,8 +39,6 @@ LOGICAL_REF: dict[str, str] = {
     'backends/backend_factory.py': 'backend_factory.py',
     'extraction/dspy_steps.py': 'dspy_steps.py',
     'extraction/fixing_trace.py': 'fixing_trace.py',
-    'refinement/refine_extraction.py': 'refine_extraction.py',
-    'refinement/evidence_feedback.py': 'evidence_feedback.py',
 }
 
 

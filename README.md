@@ -139,7 +139,7 @@ and any long-prompt tier) are in `facade_dspy/knowledge/model_prices.json`, one 
 with its provider. Any vision model listed there can be used with `--model` on its own backend;
 an unlisted model is refused, so the budget is never computed with wrong prices.
 
-Side tools (`extraction.dspy_steps`, `extraction.fixing_trace`, `refinement.*`) use the backend and
+Side tools (`extraction.dspy_steps`, `extraction.fixing_trace`) use the backend and
 model of the run they read (its `model_selection.json`), or the defaults when they read a PDF
 directly. Override with `--backend` / `--model` (CLI backends also need `--accept-cli-cost-estimates`).
 
