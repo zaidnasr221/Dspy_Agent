@@ -49,3 +49,32 @@ def test_a_run_written_by_the_sqlite_queue_is_refused_and_never_read_again(tmp_p
     (work / 'queue.sqlite').write_bytes(b'')
     with pytest.raises(ValueError, match='earlier SQLite queue.*--replay --reuse'):
         WorkQueue(work)
+
+
+def test_a_committed_output_is_reused_only_while_its_inputs_and_outputs_are_unchanged(tmp_path):
+    """The job store's audit (merged from two tests of that same check): a run folder moved elsewhere
+    still audits clean; a changed output or input is found; preserve=True keeps the commit on disk."""
+    import shutil
+
+    from facade_dspy.core.queue import WorkQueue
+    from facade_dspy.core.storage import dump
+
+    original = tmp_path / 'original'
+    dump(original / 'input.json', {'a': 1})
+    queue = WorkQueue(original / 'work')
+    queue.register('a', 'test', 'a', [original / 'input.json'])
+
+    def work(spec):
+        dump(original / 'out.json', {'ok': True})
+        return {'outputs': [original / 'out.json']}
+
+    queue.run('a', work)
+    moved = tmp_path / 'moved'
+    shutil.copytree(original, moved)
+    assert WorkQueue(moved / 'work').audit() == []  # references are relative to the run folder
+    dump(moved / 'out.json', {'ok': False})
+    assert WorkQueue(moved / 'work').audit() == ['a']  # a changed output
+    dump(original / 'input.json', {'a': 2})
+    kept = WorkQueue(original / 'work')
+    assert kept.audit(preserve=True) == ['a']  # a changed input
+    assert kept.status('a') == 'completed' and WorkQueue(original / 'work').status('a') == 'completed'

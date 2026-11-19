@@ -43,32 +43,6 @@ def test_central_selection_and_environment_precedence(monkeypatch):
         resolve_model('missing-backend')
 
 
-def test_project_dotenv_selects_openai_without_constructing_live_backend(tmp_path, monkeypatch):
-    import facade_dspy.pipeline.agent as program
-
-    project = tmp_path / 'project'
-    (project / 'facade_dspy').mkdir(parents=True)
-    (project / '.env').write_text('OPENAI_API_KEY=offline-openai-fixture-not-a-real-key\n', encoding='utf-8')
-    monkeypatch.setattr(program, 'PROJECT_ROOT', project)
-    assert program.PROJECT_ROOT.resolve().is_relative_to(tmp_path.resolve())
-    monkeypatch.delenv('OPENAI_API_KEY', raising=False)
-    monkeypatch.delenv('PYTHON_DOTENV_DISABLED', raising=False)
-    agent = program.FacadeExtractionAgent(index_only=True)
-    assert agent.model_config.backend == 'openai'
-    assert agent.model == 'gpt-6.1-sol' and agent.backend is None
-    assert os.environ.get('OPENAI_API_KEY') == 'offline-openai-fixture-not-a-real-key'
-
-
-def test_both_entry_points_expose_backend_and_model():
-    project = Path(__file__).parents[1]
-    for argv in [['-m', 'facade_dspy', '--help'], [str(project / 'evaluation' / 'test_pdf_page.py'), '--help']]:
-        result = subprocess.run(
-            [sys.executable, '-B', *argv], capture_output=True, text=True, encoding='utf-8', cwd=project, timeout=40
-        )
-        assert result.returncode == 0
-        assert '--backend' in result.stdout and '--model' in result.stdout
-
-
 @pytest.mark.parametrize(
     'task,stage',
     [
@@ -108,3 +82,42 @@ def test_billing_stops_run_and_next_invocation_resumes(tmp_path, task, stage):
         if attempt['status'] == 'completed':
             assert sum(a['job_id'] == attempt['job_id'] for a in after) == 1
     assert [a['status'] for a in after if a['job_id'] == failed[0]['job_id']] == ['failed', 'completed']
+
+
+def test_project_dotenv_is_loaded_without_overriding_the_environment_or_starting_a_backend(tmp_path, monkeypatch):
+    """One path: the agent loads the project's .env at start (merged from two tests of that same load)."""
+    import facade_dspy.pipeline.agent as program
+
+    project = tmp_path / 'project'
+    (project / 'facade_dspy').mkdir(parents=True)
+    (project / '.env').write_text('OPENAI_API_KEY=offline-openai-fixture-not-a-real-key\n', encoding='utf-8')
+    monkeypatch.setattr(program, 'PROJECT_ROOT', project)
+    assert program.PROJECT_ROOT.resolve().is_relative_to(tmp_path.resolve())
+    monkeypatch.delenv('OPENAI_API_KEY', raising=False)
+    monkeypatch.delenv('PYTHON_DOTENV_DISABLED', raising=False)
+    agent = program.FacadeExtractionAgent(index_only=True)
+    assert agent.model_config.backend == 'openai'
+    assert agent.model == 'gpt-6.1-sol' and agent.backend is None  # no live backend is built
+    assert os.environ.get('OPENAI_API_KEY') == 'offline-openai-fixture-not-a-real-key'
+    monkeypatch.setenv('OPENAI_API_KEY', 'existing-offline-fixture')
+    program.FacadeExtractionAgent(index_only=True)
+    assert os.environ['OPENAI_API_KEY'] == 'existing-offline-fixture'  # the environment wins over .env
+
+
+def test_every_entry_point_answers_help():
+    """The pipeline and the single-page runner expose --backend/--model; the evaluation tools start."""
+    project = Path(__file__).parents[1]
+    commands = [
+        (['-m', 'facade_dspy', '--help'], '--backend'),
+        ([str(project / 'evaluation' / 'test_pdf_page.py'), '--help'], '--backend'),
+        (['-m', 'facade_dspy.evaluation.benchmark', '--help'], 'usage:'),
+        (['-m', 'facade_dspy.evaluation.compare_batch', '--help'], 'usage:'),
+    ]
+    for argv, expected in commands:
+        result = subprocess.run(
+            [sys.executable, '-B', *argv], capture_output=True, text=True, encoding='utf-8', cwd=project, timeout=60
+        )
+        assert result.returncode == 0, (argv, result.stderr[-500:])
+        output = result.stdout.lower()
+        assert expected in output, argv
+        assert expected == 'usage:' or '--model' in output, argv

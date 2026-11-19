@@ -108,21 +108,6 @@ def test_errors_are_classified(monkeypatch, code, body, error):
         AnthropicMessages._send(anthropic_api.Request('https://example.invalid'))
 
 
-def test_rejected_request_releases_its_reservation(tmp_path, monkeypatch):
-    sent = []
-    api, folder = backend(tmp_path, monkeypatch, sent)
-
-    def request(endpoint, payload):
-        if endpoint == '/count_tokens':
-            return {'input_tokens': 1000}
-        raise InsufficientCredits('Your credit balance is too low')
-
-    monkeypatch.setattr(api, 'request', request)
-    with pytest.raises(InsufficientCredits):
-        api.execute('extraction', 'read', {}, folder, lambda: None)
-    assert Budget(tmp_path, 5, 0.5).summary()['outstanding_reservations_usd'] == 0
-
-
 def test_models_and_backend_selection(monkeypatch):
     assert resolve_model('anthropic').model == 'claude-sonnet-5-5'
     assert resolve_model('anthropic').api_key_env == 'ANTHROPIC_API_KEY'

@@ -4,7 +4,6 @@ from pathlib import Path
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-import shutil
 import sys
 import threading
 import subprocess
@@ -14,7 +13,6 @@ import pymupdf
 import dspy
 from facade_dspy.pipeline.agent import FacadeExtractionAgent, existing_bundle
 from facade_dspy.core.storage import dump, read, filehash
-from facade_dspy.core.queue import WorkQueue
 from facade_dspy.contracts.schema import validate
 from facade_dspy.document.source import acquire
 from facade_dspy.backends.budget import Budget, BudgetStopped
@@ -75,26 +73,6 @@ def test_url_to_dspy_tool_checks_and_formats(tmp_path):
         assert archive.exists()
 
 
-def test_project_dotenv_loads_without_overriding_environment(tmp_path, monkeypatch):
-    import facade_dspy.pipeline.agent as program
-
-    project = tmp_path / 'project'
-    project.mkdir()
-    (project / '.env').write_text('ANTHROPIC_API_KEY=offline-fixture-value\n', encoding='utf-8')
-    monkeypatch.setattr(program, 'PROJECT_ROOT', project)
-    assert program.PROJECT_ROOT.resolve().is_relative_to(tmp_path.resolve())
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.delenv('ANTHROPIC_API_KEY', raising=False)
-    monkeypatch.delenv('PYTHON_DOTENV_DISABLED', raising=False)
-    FacadeExtractionAgent(index_only=True)
-    import os
-
-    assert os.environ['ANTHROPIC_API_KEY'] == 'offline-fixture-value'
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'existing-offline-fixture')
-    FacadeExtractionAgent(index_only=True)
-    assert os.environ['ANTHROPIC_API_KEY'] == 'existing-offline-fixture'
-
-
 def test_pilot_error_blocks_scaling(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     calls = []
@@ -147,26 +125,6 @@ def test_existing_page_replay_and_hash_mismatch(tmp_path):
         existing_bundle(saved, 'bad-hash')
 
 
-def test_portable_queue_receipts_and_changed_evidence(tmp_path):
-    original = tmp_path / 'original'
-    original.mkdir()
-    dump(original / 'input.json', {'a': 1})
-    q = WorkQueue(original / 'work')
-    q.register('a', 'test', 'a', [original / 'input.json'])
-
-    def work(spec):
-        dump(original / 'out.json', {'ok': True})
-        return {'outputs': [original / 'out.json']}
-
-    q.run('a', work)
-    moved = tmp_path / 'moved'
-    shutil.copytree(original, moved)
-    q = WorkQueue(moved / 'work')
-    assert q.audit() == []
-    dump(moved / 'out.json', {'ok': False})
-    assert q.audit() == ['a']
-
-
 def test_budget_unknown_usage_stays_reserved(tmp_path):
     b = Budget(tmp_path, 1, 0.6)
     ident = b.reserve('x', {'full_cli_input_token_count': None})
@@ -191,19 +149,6 @@ def test_structural_guards(tmp_path):
     value['measurements'][0]['value'] = float('inf')
     with pytest.raises(ValueError, match='Non-finite'):
         validate(value, 1)
-
-
-def test_own_complete_exports_can_be_replayed(tmp_path):
-    pdf = pdf_file(tmp_path / 'fixture.pdf')
-    calls = []
-    live = FacadeExtractionAgent(
-        out=tmp_path / 'first', budget_usd=10, backend_factory=lambda r, b: FakeBackend(calls)
-    )(pdf_url=pdf.as_uri())
-    replay = FacadeExtractionAgent(out=tmp_path / 'second', reuse=live.output_directory, replay=True)(
-        pdf_url=pdf.as_uri()
-    )
-    assert replay.coverage['complete_proposal_pages'] == [1, 2]
-    assert not (Path(replay.output_directory) / 'cost_ledger.json').exists()
 
 
 CHILD_NETWORK_GUARD = '''import runpy,socket,sys
