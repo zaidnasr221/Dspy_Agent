@@ -18,16 +18,14 @@ def test_no_overrun_keeps_the_old_behaviour(tmp_path):
 
 
 def test_an_overrun_stops_calls_the_money_left_cannot_cover(tmp_path):
-    budget = Budget(tmp_path, 1, 0.1)
+    budget = Budget(tmp_path / 'over', 1, 0.1)
     budget.settle(budget.reserve('a', {}), {'total_cost_usd': 0.4})  # 0.3 USD over its reservation
     assert budget.summary()['largest_overrun_usd'] == pytest.approx(0.3)
     budget.reserve('b', {})  # 0.4 spent + 0.1 + room for one overrun (0.3) = 0.8 <= 1
     with pytest.raises(BudgetStopped, match=r'cost 0\.3000 USD more than its reservation'):
         budget.reserve('c', {})  # 0.4 + 0.1 held + 0.1 + 2 x 0.3 = 1.2 > 1
-
-
-def test_without_the_overrun_the_same_call_would_start(tmp_path):
-    budget = Budget(tmp_path, 1, 0.1)
-    budget.settle(budget.reserve('a', {}), {'total_cost_usd': 0.1})  # same spend pattern, no overrun
-    budget.reserve('b', {})
-    budget.reserve('c', {})
+    # Without the overrun the same calls start.
+    plain = Budget(tmp_path / 'plain', 1, 0.1)
+    plain.settle(plain.reserve('a', {}), {'total_cost_usd': 0.1})
+    plain.reserve('b', {})
+    plain.reserve('c', {})

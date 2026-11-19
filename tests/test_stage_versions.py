@@ -3,6 +3,8 @@ stage's version, or saved checkpoints would be reused silently. See tests/helper
 
 import json
 
+import pytest
+
 from helpers import stage_pins
 
 
@@ -11,23 +13,26 @@ def test_stage_code_matches_its_pins_and_version():
     assert stage_pins.problems(pinned, stage_pins.current()) == []
 
 
-def test_a_code_change_without_a_version_bump_is_caught(monkeypatch):
+@pytest.mark.parametrize(
+    'changed, expected',
+    [
+        ('contracts/normalize.py', 'region_extraction: contracts/normalize.py changed but its version is still'),
+        # Each dspy step has its own version, so changing one reward re-reads only that step's saved answers.
+        ('extraction/dspy_steps.py:relation_reward', 'dspy_steps.ClassifyRelation: extraction/dspy_steps.py'),
+        ('version:dspy_steps.ExtractPieceSpacing', 'dspy_steps.ExtractPieceSpacing: version is now'),
+    ],
+    ids=['code-without-bump', 'one-step-reward', 'bump-asks-to-refresh-pins'],
+)
+def test_a_pinned_change_names_the_one_stage_it_concerns(monkeypatch, changed, expected):
     pinned = stage_pins.current()
-    real = stage_pins.code_hash
-    monkeypatch.setattr(
-        stage_pins, 'code_hash', lambda target: 'changed' if target == 'contracts/normalize.py' else real(target)
-    )
+    if changed.startswith('version:'):
+        step, real = changed.removeprefix('version:'), stage_pins.versions
+        monkeypatch.setattr(stage_pins, 'versions', lambda: dict(real(), **{step: real()[step] + 1}))
+    else:
+        real = stage_pins.code_hash
+        monkeypatch.setattr(stage_pins, 'code_hash', lambda target: 'changed' if target == changed else real(target))
     [message] = stage_pins.problems(pinned, stage_pins.current())
-    assert message.startswith('region_extraction: contracts/normalize.py changed but its version is still')
-
-
-def test_a_bumped_version_asks_to_refresh_the_pins(monkeypatch):
-    pinned = stage_pins.current()
-    real = stage_pins.versions
-    step = 'dspy_steps.ExtractPieceSpacing'
-    monkeypatch.setattr(stage_pins, 'versions', lambda: dict(real(), **{step: real()[step] + 1}))
-    [message] = stage_pins.problems(pinned, stage_pins.current())
-    assert message.startswith(step + ': version is now')
+    assert message.startswith(expected)
 
 
 def test_comments_docstrings_and_layout_do_not_count(tmp_path, monkeypatch):
@@ -66,16 +71,6 @@ def test_the_output_shaping_code_named_in_203_is_pinned():
     } <= pinned
     for step in ('ClassifyDrawing', 'ClassifyFWR', 'ExtractPieceSpacing', 'ClassifyRelation'):
         assert any(t.startswith('extraction/dspy_steps.py:') for t in stage_pins.STAGE_CODE['dspy_steps.' + step])
-
-
-def test_a_dspy_reward_change_asks_only_its_own_step_for_a_bump(monkeypatch):
-    """Each dspy step has its own version, so changing one reward re-reads only that step's saved answers."""
-    pinned = stage_pins.current()
-    real = stage_pins.code_hash
-    target = 'extraction/dspy_steps.py:relation_reward'
-    monkeypatch.setattr(stage_pins, 'code_hash', lambda t: 'changed' if t == target else real(t))
-    [message] = stage_pins.problems(pinned, stage_pins.current())
-    assert message.startswith('dspy_steps.ClassifyRelation: ' + target)
 
 
 def test_step_contracts_carry_their_own_step_version():

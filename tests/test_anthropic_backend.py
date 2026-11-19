@@ -121,24 +121,39 @@ def test_models_and_backend_selection(monkeypatch):
         AnthropicMessages('.', Budget.__new__(Budget), 'claude-sonnet-5-5')
 
 
-@pytest.mark.parametrize('code', [400, 404, 413, 500])
-def test_an_error_status_releases_the_reservation(tmp_path, monkeypatch, code):
-    from facade_dspy.core.tool_protocol import ProviderRejected
-
+def _send(tmp_path, monkeypatch, answer, waits=None):
+    """One extraction call; the token count is answered, the message itself by answer(req, timeout).
+    waits, when given, records the timeout of each endpoint."""
     monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-key')
     api = AnthropicMessages(tmp_path, Budget(tmp_path, 5, 0.5), 'claude-sonnet-5-5')
 
     def urlopen(req, timeout):
+        if waits is not None:
+            waits[req.full_url.rsplit('/', 1)[-1]] = timeout
         if req.full_url.endswith('/count_tokens'):
             return io.BytesIO(json.dumps({'input_tokens': 1000}).encode())
-        raise HTTPError(req.full_url, code, 'error', {}, io.BytesIO(b'{"error": {"type": "invalid_request_error"}}'))
+        return answer(req, timeout)
 
     monkeypatch.setattr(anthropic_api, 'urlopen', urlopen)
     folder = tmp_path / 'inputs'
     folder.mkdir()
     (folder / 'scope.json').write_text('{}', encoding='utf-8')
+    return api.execute('extraction', 'read', {}, folder, lambda: None)
+
+
+def _raise(error):
+    def answer(req, timeout):
+        raise error
+    return answer
+
+
+@pytest.mark.parametrize('code', [400, 404, 413, 500])
+def test_an_error_status_releases_the_reservation(tmp_path, monkeypatch, code):
+    from facade_dspy.core.tool_protocol import ProviderRejected
+
+    body = io.BytesIO(b'{"error": {"type": "invalid_request_error"}}')
     with pytest.raises(ProviderRejected):
-        api.execute('extraction', 'read', {}, folder, lambda: None)
+        _send(tmp_path, monkeypatch, _raise(HTTPError('https://api', code, 'error', {}, body)))
     summary = Budget(tmp_path, 5, 0.5).summary()
     assert summary['outstanding_reservations_usd'] == 0 and summary['reported_cost_usd'] == 0
 
@@ -146,20 +161,8 @@ def test_an_error_status_releases_the_reservation(tmp_path, monkeypatch, code):
 def test_a_timeout_after_sending_keeps_the_reservation(tmp_path, monkeypatch):
     from urllib.error import URLError
 
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-key')
-    api = AnthropicMessages(tmp_path, Budget(tmp_path, 5, 0.5), 'claude-sonnet-5-5')
-
-    def urlopen(req, timeout):
-        if req.full_url.endswith('/count_tokens'):
-            return io.BytesIO(json.dumps({'input_tokens': 1000}).encode())
-        raise URLError(TimeoutError('timed out'))
-
-    monkeypatch.setattr(anthropic_api, 'urlopen', urlopen)
-    folder = tmp_path / 'inputs'
-    folder.mkdir()
-    (folder / 'scope.json').write_text('{}', encoding='utf-8')
     with pytest.raises(URLError):
-        api.execute('extraction', 'read', {}, folder, lambda: None)
+        _send(tmp_path, monkeypatch, _raise(URLError(TimeoutError('timed out'))))
     budget = Budget(tmp_path, 5, 0.5)
     held = budget.summary()['outstanding_reservations_usd']
     assert held > 0  # held while the run goes on: it may have been billed
@@ -170,40 +173,18 @@ def test_a_timeout_after_sending_keeps_the_reservation(tmp_path, monkeypatch):
     assert summary['unverified_calls'] == 1 and summary['unverified_reserved_usd'] == pytest.approx(held)
 
 
-def test_a_read_timeout_while_waiting_is_marked_too(tmp_path, monkeypatch):
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-key')
-    api = AnthropicMessages(tmp_path, Budget(tmp_path, 5, 0.5), 'claude-sonnet-5-5')
-
-    def urlopen(req, timeout):
-        if req.full_url.endswith('/count_tokens'):
-            return io.BytesIO(json.dumps({'input_tokens': 1000}).encode())
-        raise TimeoutError('The read operation timed out')  # not wrapped in URLError
-
-    monkeypatch.setattr(anthropic_api, 'urlopen', urlopen)
-    folder = tmp_path / 'inputs'
-    folder.mkdir()
-    (folder / 'scope.json').write_text('{}', encoding='utf-8')
-    with pytest.raises(TimeoutError):
-        api.execute('extraction', 'read', {}, folder, lambda: None)
+@pytest.mark.parametrize(
+    'failure', [TimeoutError, KeyboardInterrupt, ValueError], ids=['read-timeout-not-wrapped', 'ctrl-c', 'other']
+)
+def test_any_stop_while_waiting_marks_the_call_sent_without_reply(tmp_path, monkeypatch, failure):
+    with pytest.raises(failure):
+        _send(tmp_path, monkeypatch, _raise(failure('stopped while waiting')))
     assert read(tmp_path / 'cost_ledger.json')[0]['outcome'] == 'sent_without_reply'
 
 
 def test_the_reply_timeout_grows_with_the_output_cap(tmp_path, monkeypatch):
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-key')
-    api = AnthropicMessages(tmp_path, Budget(tmp_path, 5, 0.5), 'claude-sonnet-5-5')
     waits = {}
-
-    def urlopen(req, timeout):
-        waits[req.full_url.rsplit('/', 1)[-1]] = timeout
-        if req.full_url.endswith('/count_tokens'):
-            return io.BytesIO(json.dumps({'input_tokens': 1000}).encode())
-        return io.BytesIO(json.dumps(reply()).encode())
-
-    monkeypatch.setattr(anthropic_api, 'urlopen', urlopen)
-    folder = tmp_path / 'inputs'
-    folder.mkdir()
-    (folder / 'scope.json').write_text('{}', encoding='utf-8')
-    api.execute('extraction', 'read', {}, folder, lambda: None)
+    _send(tmp_path, monkeypatch, lambda req, timeout: io.BytesIO(json.dumps(reply()).encode()), waits)
     assert waits == {'count_tokens': 60, 'messages': 120 + 32000 // 40}  # 920 s for the 32000-token cap
 
 

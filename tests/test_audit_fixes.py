@@ -92,12 +92,6 @@ def _limit(value, bound, unit='mm', rail='top edge', end='x0', page=3):
     )
 
 
-def test_a_minimum_and_a_maximum_in_different_units_are_one_range_in_mm():
-    [merged] = assembly._merge_bounds([_limit(100, 'minimum'), _limit(15, 'maximum', unit='cm')])
-    assert (merged['value'], merged['unit'], merged['bound']) == ([100.0, 150.0], 'mm', 'interval')
-    assert len(merged['equivalent_evidence']) == 2
-
-
 def test_installation_values_at_different_places_are_not_a_conflict_and_keep_their_evidence():
     facts = assembly._merge_bounds(
         [_limit(100, 'minimum'), _limit(150, 'maximum'), _limit(100, 'minimum', rail='left vertical edge')]
@@ -150,15 +144,6 @@ def test_a_value_printed_for_another_condition_is_kept_under_its_place():
     Value.model_validate(assembly._value(others['quantity (SINGLE GLAZING; per panel)']))
 
 
-def test_the_catalogue_unit_note_may_print_a_plural_or_either_spelling():
-    from facade_dspy.catalogue.edge_spacing import catalogue_unit
-
-    assert catalogue_unit({1: 'All dimensions in inches'}) == ('inch', 1)
-    assert catalogue_unit({2: 'all dimensions are in millimetres'}) == ('millimetre', 2)
-    assert catalogue_unit({1: 'dimensions in metres'}) == ('metre', 1)
-    assert catalogue_unit({1: 'no note'}) == ('mm', None)
-
-
 def test_a_bare_in_followed_by_a_word_is_not_an_inch_size():
     import re
 
@@ -201,22 +186,6 @@ def test_toggling_relation_feedback_keeps_a_paid_verification(tmp_path):
     assert setting(feedback) == feedback  # verified again anyway: it takes the new setting
 
 
-def test_a_restart_after_a_hard_kill_recovers_a_job_left_running(tmp_path):
-    from facade_dspy.core.queue import WorkQueue
-
-    queue = WorkQueue(tmp_path / 'work')
-    queue.register('job', 'test', 'job', [], [])
-    # What a hard kill leaves on disk: the job and its attempt still 'running'.
-    queue.jobs['job'].update(status='running', attempts=[dict(ordinal=1, status='running', started_at='t')])
-    queue._save()
-    again = WorkQueue(tmp_path / 'work')  # the next run
-    again.register('job', 'test', 'job', [], [])  # same spec: no error while it is still marked running
-    assert again.recover() == 1
-    on_disk = WorkQueue(tmp_path / 'work')
-    assert on_disk.status('job') == 'failed'
-    assert on_disk.last_attempt('job')['status'] == 'interrupted'  # so the agent retries it
-
-
 def test_no_reservation_is_left_reserved_for_good(tmp_path):
     from facade_dspy.backends.budget import Budget
 
@@ -233,44 +202,18 @@ def test_no_reservation_is_left_reserved_for_good(tmp_path):
     assert next(r for r in rows if r['attempt_id'] == lost)['unverified'] is True
 
 
-@pytest.mark.parametrize('failure', [KeyboardInterrupt, ValueError])
-def test_an_api_call_interrupted_after_sending_holds_its_reservation_as_unverified(tmp_path, monkeypatch, failure):
-    import io
-    import json
-
-    from facade_dspy.backends import anthropic_api
-    from facade_dspy.backends.anthropic_api import AnthropicMessages
-    from facade_dspy.backends.budget import Budget
-    from facade_dspy.core.storage import read
-
-    monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-key')
-    api = AnthropicMessages(tmp_path, Budget(tmp_path, 5, 0.5), 'claude-sonnet-5-5')
-
-    def urlopen(req, timeout):
-        if req.full_url.endswith('/count_tokens'):
-            return io.BytesIO(json.dumps({'input_tokens': 1000}).encode())
-        raise failure('stopped while waiting')
-
-    monkeypatch.setattr(anthropic_api, 'urlopen', urlopen)
-    folder = tmp_path / 'inputs'
-    folder.mkdir()
-    (folder / 'scope.json').write_text('{}', encoding='utf-8')
-    with pytest.raises(failure):
-        api.execute('extraction', 'read', {}, folder, lambda: None)
-    assert read(tmp_path / 'cost_ledger.json')[0]['outcome'] == 'sent_without_reply'
-
-
 def test_a_place_part_that_was_not_read_matches_any_so_the_conflict_stays():
     facts = [_limit(100, 'exact'), _limit(120, 'exact', rail=None)]
     chosen, conflicts = assembly._pick(facts, {'s1'}, 'edge_spacing')
     assert len(conflicts) == 1 and assembly._other_places(facts, chosen, 'edge_spacing') == {}
 
 
-def test_a_limit_read_twice_in_two_units_is_one_limit_of_the_range():
+def test_a_limit_read_twice_in_two_units_is_one_limit_of_the_range_in_mm():
     facts = assembly._merge_bounds(
-        [_limit(100, 'minimum'), _limit(10, 'minimum', unit='cm'), _limit(150, 'maximum', rail='Top  Edge')]
+        [_limit(100, 'minimum'), _limit(10, 'minimum', unit='cm'), _limit(15, 'maximum', unit='cm', rail='Top  Edge')]
     )
-    assert len(facts) == 1 and facts[0]['value'] == [100, 150] and len(facts[0]['equivalent_evidence']) == 3
+    assert len(facts) == 1 and len(facts[0]['equivalent_evidence']) == 3
+    assert (facts[0]['value'], facts[0]['unit']) == ([100.0, 150.0], 'mm')
 
 
 def test_a_change_that_cannot_be_saved_is_not_kept_and_the_job_fails_cleanly(tmp_path):

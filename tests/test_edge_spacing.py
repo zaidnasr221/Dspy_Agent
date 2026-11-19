@@ -90,6 +90,9 @@ def test_assembly_reports_the_offset_the_calculation_applied():
 def test_catalogue_unit_is_read_from_the_first_pages_else_mm():
     assert catalogue_unit({1: 'Cover', 2: 'Note: All dimensions are in  MM unless stated'}) == ('mm', 2)
     assert catalogue_unit({1: 'all dimensions in inch'}) == ('inch', 1)
+    assert catalogue_unit({1: 'All dimensions in inches'}) == ('inch', 1)  # plural
+    assert catalogue_unit({2: 'all dimensions are in millimetres'}) == ('millimetre', 2)  # either spelling
+    assert catalogue_unit({1: 'dimensions in metres'}) == ('metre', 1)
     assert catalogue_unit({1: 'Cover', 9: 'all dimensions in cm'}) == ('mm', None)  # beyond the first pages
     assert catalogue_unit({1: 'dimensions in mmx'}) == ('mm', None)  # not a unit
     assert catalogue_unit({}) == ('mm', None)
@@ -147,26 +150,23 @@ def _db_and_table(measurements):
 EDGE_FROM_RAIL_END = dict(rail_end='x0', measured_from='rail_end', offset=None)
 
 
-def test_an_offset_printed_on_its_own_reaches_article_db_and_the_table():
-    edge = measurement('edge_spacing', 50, 'top', edge_reference=EDGE_FROM_RAIL_END)
-    offset = measurement('toggle offset', 30, 'top', evidence='toggle offset 30')
-    db, rows = _db_and_table([edge, offset])
-    assert db == [80] and rows['top']['edge_spacing']['x0'] == [80, 80]
-
-
-def test_two_different_offsets_leave_both_unresolved():
-    edge = measurement('edge_spacing', 50, 'top', edge_reference=EDGE_FROM_RAIL_END)
-    offsets = [measurement('toggle offset', n, 'top', evidence=f'toggle offset {n}') for n in (30, 40)]
-    db, rows = _db_and_table([edge, *offsets])
-    assert db == [None] and rows['top']['edge_spacing']['x0'] is None
-    assert rows['top']['conflicts'] == ['edge_spacing_offset: 30 (p23) | 40 (p23)']
-
-
-def test_an_all_rails_value_with_rail_offsets_is_per_rail_in_the_table_and_unresolved_in_article_db():
-    edge = measurement('edge_spacing', 50, 'all sides', edge_reference=EDGE_FROM_RAIL_END)
-    top = [measurement('spacing', 300, 'top'), measurement('toggle offset', 30, 'top', evidence='toggle offset 30')]
+@pytest.mark.parametrize(
+    'rail, offsets, others, db_value, table_x0',
+    [
+        ('top', [30], [], 80, [80, 80]),  # reaches article_db and the table
+        ('top', [30, 40], [], None, None),  # two different offsets: both left unresolved
+        ('all sides', [30], [('spacing', 300)], None, [80, 80]),  # per rail in the table only
+    ],
+    ids=['one-offset', 'two-offsets', 'all-rails-value'],
+)
+def test_an_offset_printed_on_its_own_is_linked_to_its_edge_value(rail, offsets, others, db_value, table_x0):
+    edge = measurement('edge_spacing', 50, rail, edge_reference=EDGE_FROM_RAIL_END)
+    top = [measurement(p, v, 'top') for p, v in others]
+    top += [measurement('toggle offset', n, 'top', evidence=f'toggle offset {n}') for n in offsets]
     db, rows = _db_and_table([edge, *top])
-    assert db == [None] and rows['top']['edge_spacing']['x0'] == [80, 80]
+    assert db == [db_value] and rows['top']['edge_spacing']['x0'] == table_x0
+    if len(offsets) == 2:
+        assert rows['top']['conflicts'] == ['edge_spacing_offset: 30 (p23) | 40 (p23)']
 
 
 def test_linking_does_not_change_its_inputs():

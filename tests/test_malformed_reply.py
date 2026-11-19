@@ -42,26 +42,20 @@ def unit_ids(result):
     return [u['unit_id'] for u in read(Path(result.output_directory) / 'units.json')]
 
 
-def test_invalid_json_once_rereads_the_same_region_without_splitting(tmp_path):
+@pytest.mark.parametrize(
+    'bad, reads, coverage',
+    [({1}, 3, ('complete_proposal_pages', [1, 2])), ({1, 2}, 2, ('status', 'pilot_failed_requires_review'))],
+    ids=['once-read-again', 'twice-left-failed'],
+)
+def test_invalid_json_rereads_the_same_region_once_and_never_splits(tmp_path, bad, reads, coverage):
     pdf, calls = pdf_file(tmp_path / 'fixture.pdf'), []
     agent = FacadeExtractionAgent(
-        out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Malformed(calls, {1})
+        out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Malformed(calls, bad)
     )
     result = agent(pdf_url=pdf.as_uri())
     assert unit_ids(result) == ['p0001:full', 'p0002:full']  # no :1 / :2 children
-    assert calls.count('extraction') == 3  # page 1 twice, page 2 once
-    assert result.coverage['complete_proposal_pages'] == [1, 2]
-
-
-def test_invalid_json_twice_leaves_the_job_failed_without_splitting(tmp_path):
-    pdf, calls = pdf_file(tmp_path / 'fixture.pdf'), []
-    agent = FacadeExtractionAgent(
-        out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Malformed(calls, {1, 2})
-    )
-    result = agent(pdf_url=pdf.as_uri())
-    assert unit_ids(result) == ['p0001:full', 'p0002:full']
-    assert calls.count('extraction') == 2
-    assert result.coverage['status'] == 'pilot_failed_requires_review'
+    assert calls.count('extraction') == reads
+    assert result.coverage[coverage[0]] == coverage[1]
 
 
 def drawing_pdf(path, boxes, frame=False, pages=1):
@@ -108,14 +102,6 @@ def test_band_nearest_the_middle_is_used(tmp_path):
 
 def test_one_drawing_over_the_whole_middle_is_not_cut(tmp_path):
     assert drawing_cut(run_with(tmp_path, [(0.1, 0.9)], frame=True), UNIT) is None
-
-
-def test_truncated_drawing_without_a_band_is_not_split(tmp_path):
-    pdf = drawing_pdf(tmp_path / 'fixture.pdf', [(0.1, 0.9)], pages=2)
-    calls = []
-    agent = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Truncating(calls))
-    result = agent(pdf_url=pdf.as_uri())
-    assert unit_ids(result) == ['p0001:full', 'p0002:full'] and calls.count('truncated') == 1
 
 
 def test_truncated_drawing_is_split_between_its_details(tmp_path):
@@ -213,9 +199,13 @@ def test_region_without_content_is_never_cut(tmp_path):
     assert drawing_cut(tmp_path, UNIT) is None
 
 
-def test_truncated_scanned_drawing_is_not_split(tmp_path):
-    pdf = scanned_pdf(tmp_path / 'fixture.pdf')
+@pytest.mark.parametrize(
+    'make',
+    [lambda path: drawing_pdf(path, [(0.1, 0.9)], pages=2), lambda path: scanned_pdf(path)],
+    ids=['drawing-without-a-band', 'scanned-drawing'],
+)
+def test_a_truncated_drawing_that_cannot_be_cut_is_not_split(tmp_path, make):
     calls = []
     agent = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Truncating(calls))
-    result = agent(pdf_url=pdf.as_uri())
+    result = agent(pdf_url=make(tmp_path / 'fixture.pdf').as_uri())
     assert unit_ids(result) == ['p0001:full', 'p0002:full'] and calls.count('truncated') == 1

@@ -69,10 +69,29 @@ def _item(record, node):
     return _article(record, [node], {}, set())
 
 
-def test_the_role_printed_in_the_article_table_beats_the_drawing():
-    record = _record(rows=[[('Description', 'Glass support', None)]])
-    item = _item(record, _node(profile_role='toggle', article_type='piece'))
-    assert (item['profile_role'], item['evidence_status']) == ('glass_support', 'explicit')
+@pytest.mark.parametrize(
+    'description, node, role, check',
+    [
+        ('Glass support', dict(profile_role='toggle', article_type='piece'), 'glass_support', 'explicit'),
+        (
+            'Self-drilling screw for pressure plate',
+            dict(profile_role='pressure_plate', article_type='bar'),
+            'screw',
+            'profile_role: screw (table) | pressure_plate (detail)',  # an override is reported
+        ),
+        # A page reading that refines the table class is taken without a conflict.
+        ('Gasket', dict(kind='gasket', label='JM1', profile_role='gasket_internal', article_type='parameter'),
+         'gasket_internal', ''),
+    ],
+    ids=['table-beats-drawing', 'override-is-reported', 'page-refines-table'],
+)
+def test_the_role_printed_in_the_article_table_comes_first(description, node, role, check):
+    item = _item(_record(rows=[[('Description', description, None)]]), _node(**node))
+    assert item['profile_role'] == role
+    if check == 'explicit':
+        assert item['evidence_status'] == 'explicit'
+    else:
+        assert [c for c in item['conflicts'] if c.startswith('profile_role')] == ([check] if check else [])
 
 
 def test_a_part_without_a_printed_id_or_table_gets_no_role_or_type_from_its_shape():
@@ -134,13 +153,6 @@ def test_a_table_description_names_the_class_of_its_head_word(text, expected):
     assert _head_class(text) == expected
 
 
-def test_a_table_role_that_overrides_the_detail_is_reported():
-    record = _record(rows=[[('Description', 'Self-drilling screw for pressure plate', None)]])
-    item = _item(record, _node(profile_role='pressure_plate', article_type='bar'))
-    assert item['profile_role'] == 'screw'
-    assert 'profile_role: screw (table) | pressure_plate (detail)' in item['conflicts']
-
-
 def test_a_more_specific_class_is_not_a_conflict_with_its_parent():
     from facade_dspy.catalogue.assembly import most_specific
 
@@ -178,9 +190,3 @@ def test_merging_a_parent_and_its_child_keeps_the_child_without_a_conflict():
 def test_the_reviewer_does_not_report_a_null_role_that_another_page_prints():
     assert 'nor is a\n   role or type left null in this region when only another page prints it' in REVIEW_RULES
 
-
-def test_a_page_reading_that_refines_the_table_class_is_taken_without_a_conflict():
-    record = _record(rows=[[('Description', 'Gasket', None)]])
-    item = _item(record, _node(kind='gasket', label='JM1', profile_role='gasket_internal', article_type='parameter'))
-    assert item['profile_role'] == 'gasket_internal'
-    assert not [c for c in item['conflicts'] if c.startswith('profile_role')]
