@@ -102,6 +102,8 @@ def test_installation_values_at_different_places_are_not_a_conflict_and_keep_the
     # The same place printed twice with different values is still a conflict.
     _, conflicts = assembly._pick([_limit(100, 'exact'), _limit(120, 'exact', page=4)], {'s1'}, 'edge_spacing')
     assert len(conflicts) == 1
+    # The same holds for any other measured value, such as a repeat span printed per rail.
+    assert assembly._pick([_limit('m.d', None), _limit('n.d', None, rail='left')], {'s1'}, 'spacing_span')[1] == []
 
 
 def test_an_absolute_corrected_edge_value_is_flagged_in_the_article_table_row():

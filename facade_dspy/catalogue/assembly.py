@@ -143,10 +143,10 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False):
         chosen = dict(chosen, equivalent_evidence=evidence)
     if len(values) < 2:
         return chosen, []
-    if field not in article_index.INSTALLATION_FIELDS:
+    if field is None or field in article_index.STANDARD_FIELDS - article_index.INSTALLATION_FIELDS:
         conflict = claim_conflict((fact, page) for fact in usable)
         return chosen, [conflict] if conflict else []
-    # An installation value belongs to a place (rail, rail end, condition, datum): different values at
+    # An installation or other measured value belongs to a place (rail, rail end, condition, datum): values at
     # different places are each that place's value, not a conflict. A place part that was not read matches
     # any, so a value whose place is not known to differ still conflicts.
     conflicts = []
@@ -344,6 +344,7 @@ def _article(record, nodes, index, used):
         if fact is not None:
             item['other'][field] = _value(fact)
             item['conflicts'] += [f'{field}: {c}' for c in conflicts]
+            item['other'].update({name: _value(other) for name, other in _other_places(facts, fact, field).items()})
     for n in nodes:
         item['sources'].append(_ref(n['provenance'], 'detail', n.get('callout') or n.get('label')))
     for t in record.get('table_observations', []):
