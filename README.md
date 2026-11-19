@@ -247,10 +247,8 @@ fails if they drift.
 - Every resume checks all four stage contracts (identity, extraction, review, relation check), even
   for a stage that never ran in that run: editing `REVIEW_RULES`, for example, refuses the whole run.
 - With `--trace-fixing-paths`, the extraction contract also holds the fixing-trace prompt and schema.
-- Runs written before reading contracts migrate once on their first resume, only when every source
-  file they recorded is the last version before contracts (`facade_dspy/core/legacy_checkpoints.py`,
-  frozen) and their stage contract has not changed since contracts were introduced. Otherwise the
-  run is refused with the reason, before any model call; use a new `--out`.
+- A run written before reading contracts cannot be verified and is refused before any model call;
+  use a new `--out`.
 
 ## Tests
 

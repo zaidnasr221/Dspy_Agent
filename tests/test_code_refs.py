@@ -3,7 +3,6 @@
 import ast
 from pathlib import Path
 from facade_dspy.core import code_refs
-from facade_dspy.core.queue import RETIRED_INPUTS
 
 
 def test_nested_file_keeps_legacy_reference(tmp_path, monkeypatch):
@@ -25,22 +24,6 @@ def test_all_package_files_round_trip():
         assert code_refs.code_path(code_refs.code_ref(path)) == path.resolve()
 
 
-def test_legacy_fixture_references_resolve():
-    refs = set()
-    for name in ('test_checkpoint_resume.py', 'test_replay_migration.py'):
-        tree = ast.parse((Path(__file__).parent / name).read_text(encoding='utf-8-sig'))
-        refs.update(
-            node.value
-            for node in ast.walk(tree)
-            if isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.startswith('code:')
-        )
-    assert refs
-    # The migration fixture deliberately includes a removed historical module.
-    assert {ref for ref in refs if ref in RETIRED_INPUTS} == {'code:manufacturers.py'}
-    for ref in refs - RETIRED_INPUTS:
-        assert code_refs.code_path(ref).is_file(), ref
-
-
 def test_package_paths_are_centralized():
     violations = []
     for path in code_refs.PACKAGE_ROOT.rglob('*.py'):
@@ -59,36 +42,6 @@ def test_package_paths_are_centralized():
             ):
                 violations.append((str(path), node.lineno))
     assert violations == []
-
-
-def test_compat_table_is_frozen():
-    """Checkpoints now depend on reading contracts, not source bytes (core/reading_contract.py), so the
-    source-hash table only lets runs written before that migrate once. It never gets new entries: it must
-    stay exactly the recorded history (the frozen fixture plus its two relocation layers)."""
-    import json
-    from facade_dspy.core import checkpoint_compat
-
-    frozen = json.loads(
-        (Path(__file__).parent / 'fixtures' / 'checkpoint_compat_frozen.json').read_text(encoding='utf-8')
-    )
-    expected = {ref: tuple(tuple(hashes) for hashes in pair) for ref, pair in frozen.items()}
-    fixtures = Path(__file__).parent / 'fixtures'
-    for name in ('checkpoint_relocation_hashes.json', 'checkpoint_flat_layout_hashes.json'):
-        for ref, hashes in json.loads((fixtures / name).read_text(encoding='utf-8')).items():
-            old, accepted = expected[ref]
-            expected[ref] = (old, accepted + tuple(hashes))
-    assert checkpoint_compat.CHECKPOINT_UPGRADES == expected
-    tree = ast.parse(Path(checkpoint_compat.__file__).read_text(encoding='utf-8'))
-    assignments = [
-        node
-        for node in tree.body
-        if isinstance(node, ast.Assign)
-        and any(isinstance(target, ast.Name) and target.id == 'CHECKPOINT_UPGRADES' for target in node.targets)
-    ]
-    assert len(assignments) == 1
-    assert isinstance(assignments[0].value, ast.Dict)
-    keys = [key.value for key in assignments[0].value.keys]
-    assert len(keys) == len(set(keys)) == len(expected)
 
 
 def test_new_checkpoints_depend_on_no_source_file(tmp_path):

@@ -1086,11 +1086,9 @@ class FacadeExtractionAgent(dspy.Module):
         try:
             source_sha = self.source['source_sha256']
             if self.profiling.call('checkpoint_audit', self.queue.audit, preserve=True):
-                legacy = sorted({name for names in self.queue.legacy_problems.values() for name in names})
-                if legacy:
+                if self.queue.legacy_jobs:
                     raise ValueError(
-                        'This run was written before reading contracts by code older than the last version '
-                        'they can migrate from (' + ', '.join(legacy) + '), so its checkpoints cannot be verified. '
+                        'This run was written before reading contracts, so its checkpoints cannot be verified. '
                         'Preserve this run and use a new --out to read again.'
                     )
                 raise ValueError('Checkpoint inputs/outputs changed; preserve this run and inspect it before resuming')

@@ -18,7 +18,6 @@ LOGICAL_REF: dict[str, str] = {
     'core/storage.py': 'storage.py',
     'core/locking.py': 'locking.py',
     'core/tool_protocol.py': 'tool_protocol.py',
-    'core/checkpoint_compat.py': 'checkpoint_compat.py',
     'output/export.py': 'exports.py',
     'core/queue.py': 'queue.py',
     'knowledge/rules.py': 'rules.py',
