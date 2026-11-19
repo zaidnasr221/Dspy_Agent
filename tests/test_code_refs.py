@@ -1,27 +1,8 @@
-"""Stable legacy references and relocation-safe package paths."""
+"""Package paths are found in one place, and checkpoints depend on no source file."""
 
 import ast
 from pathlib import Path
 from facade_dspy.core import code_refs
-
-
-def test_nested_file_keeps_legacy_reference(tmp_path, monkeypatch):
-    physical = tmp_path / 'pipeline' / 'agent.py'
-    physical.parent.mkdir()
-    physical.write_text('')
-    monkeypatch.setattr(code_refs, 'PACKAGE_ROOT', tmp_path)
-    monkeypatch.setattr(code_refs, 'LOGICAL_REF', {'pipeline/agent.py': 'program.py'})
-    assert code_refs.code_ref(physical) == 'code:program.py'
-    assert code_refs.code_path('code:program.py') == physical
-    assert code_refs.code_file('program.py') == physical
-
-
-def test_all_package_files_round_trip():
-    paths = list(code_refs.PACKAGE_ROOT.rglob('*.py'))
-    paths += list((code_refs.PACKAGE_ROOT / 'knowledge').glob('*.json'))
-    assert paths
-    for path in paths:
-        assert code_refs.code_path(code_refs.code_ref(path)) == path.resolve()
 
 
 def test_package_paths_are_centralized():

@@ -14,7 +14,6 @@ import json
 import threading
 import traceback
 
-from facade_dspy.core.code_refs import PACKAGE_ROOT, code_ref, code_path
 from facade_dspy.core.storage import dump, read
 
 QUEUE_VERSION = '2.0-portable'
@@ -59,17 +58,15 @@ class WorkQueue:
         path = Path(path).resolve()
         if path.is_relative_to(self.workspace):
             return 'run:' + path.relative_to(self.workspace).as_posix()
-        if path.is_relative_to(PACKAGE_ROOT.resolve()):
-            return code_ref(path)
         raise ValueError('Copy evidence into the document workspace before registering it')
 
     def path(self, ref):
         kind, relative = ref.split(':', 1)
-        if kind not in ['run', 'code']:
-            raise ValueError('Historical absolute checkpoint path; import evidence into a new run instead')
+        if kind != 'run':
+            raise ValueError('Historical checkpoint path; import evidence into a new run instead')
         from facade_dspy.core.storage import safe_path
 
-        return safe_path(self.workspace, relative) if kind == 'run' else code_path(ref)
+        return safe_path(self.workspace, relative)
 
     def _unchanged(self, files):
         return all(self.path(ref).exists() and digest(self.path(ref)) == sha for ref, sha in files.items())
