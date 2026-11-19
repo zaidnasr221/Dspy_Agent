@@ -687,7 +687,9 @@ class Occurrence(Record):
 
 class CatalogueArticle(Record):
     profile_id: str | None = Field(description='Article ID as printed; null only for a part shown without an ID.')
-    profile_role: ProfileRole
+    profile_role: str = Field(
+        description='A role from knowledge/classes.json; a part with no class has its printed name; other when nothing printed names it.'
+    )
     role_clarification: str | None = None
     article_type: ArticleType | None = Field(description='Fabrication (FWR) type: bar, piece or parameter.')
     depth: Value | None = Field(default=None, description="The bar's or piece's own depth.")
@@ -783,7 +785,7 @@ class ReviewArticle(Record):
 
     profile_id: str = Field(description='Article number as printed in the catalogue.')
     profile_role: str = Field(
-        description='Role of the article in the system (one of the roles in knowledge/classes.json, else other).'
+        description='A role from knowledge/classes.json; a part with no class has its printed name; other when nothing printed names it.'
     )
     article_type: ArticleType | None = Field(
         description='bar (cut to length), piece (discrete item placed at intervals) or parameter (e.g. a gasket length); null when not settled.'

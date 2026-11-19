@@ -3,7 +3,7 @@
   "articles": [
     {
       "profile_id": "411406",
-      "profile_role": "other",
+      "profile_role": "Reducer",
       "role_clarification": "profile",
       "article_type": "bar",
       "depth": null,
@@ -183,7 +183,7 @@
     },
     {
       "profile_id": "SP0070",
-      "profile_role": "other",
+      "profile_role": "Shadow box",
       "role_clarification": "profile",
       "article_type": "bar",
       "depth": null,
@@ -1741,7 +1741,7 @@
     },
     {
       "profile_id": "LA024",
-      "profile_role": "other",
+      "profile_role": "IGU insert",
       "role_clarification": "accessory",
       "article_type": null,
       "depth": null,
@@ -3407,7 +3407,7 @@
     },
     {
       "profile_id": "OM100",
-      "profile_role": "other",
+      "profile_role": "Tool for EM070 connector",
       "role_clarification": "tool",
       "article_type": "piece",
       "depth": null,
@@ -3508,7 +3508,7 @@
     },
     {
       "profile_id": "OM004",
-      "profile_role": "other",
+      "profile_role": "Template for side mounting",
       "role_clarification": "tool",
       "article_type": "piece",
       "depth": null,
@@ -3609,7 +3609,7 @@
     },
     {
       "profile_id": "OM006",
-      "profile_role": "other",
+      "profile_role": "Drill jig for mullion side mounting connector",
       "role_clarification": "tool",
       "article_type": "piece",
       "depth": null,
@@ -3710,7 +3710,7 @@
     },
     {
       "profile_id": "OM023",
-      "profile_role": "other",
+      "profile_role": "Pair of gasket scissors",
       "role_clarification": "tool",
       "article_type": "piece",
       "depth": null,
@@ -3811,7 +3811,7 @@
     },
     {
       "profile_id": "OM042",
-      "profile_role": "other",
+      "profile_role": "Gasket roller",
       "role_clarification": "tool",
       "article_type": "piece",
       "depth": null,
@@ -3912,7 +3912,7 @@
     },
     {
       "profile_id": "W150",
-      "profile_role": "other",
+      "profile_role": "Butyl cartridge",
       "role_clarification": "accessory",
       "article_type": "piece",
       "depth": null,
@@ -4623,7 +4623,7 @@
     },
     {
       "profile_id": null,
-      "profile_role": "other",
+      "profile_role": "Insulation",
       "role_clarification": "insulation",
       "article_type": null,
       "depth": null,
@@ -4675,7 +4675,7 @@
     },
     {
       "profile_id": null,
-      "profile_role": "other",
+      "profile_role": "1.5mm vapor barrier sheet",
       "role_clarification": "sheet",
       "article_type": null,
       "depth": null,
@@ -5356,7 +5356,7 @@
     },
     {
       "profile_id": null,
-      "profile_role": "other",
+      "profile_role": "secondary sealant of the IGU",
       "role_clarification": "sealant",
       "article_type": "parameter",
       "depth": null,
@@ -5561,7 +5561,7 @@
     },
     {
       "profile_id": null,
-      "profile_role": "other",
+      "profile_role": "JIG for positioning insert chanel",
       "role_clarification": "tool",
       "article_type": "piece",
       "depth": null,

@@ -841,7 +841,6 @@ def _write_data(run, scope, found, catalogue):
             dict(catalogue=catalogue_name, assemblies=[]),
         )
         questions.append(dict(category='deliverable_invalid', message=str(error)[:500], provenance=dict(pdf_page=None)))
-    dump(run / 'data/article_db.json', article_db)
     questions.extend(deliverables.numbered_role_questions(article_db))
     outside = deliverables.out_of_scope_ids(outputs)
     in_scope = [m for m in found.edge_linked if m.get('canonical_subject_id') not in outside]
@@ -852,10 +851,13 @@ def _write_data(run, scope, found, catalogue):
     questions, model_notes = tidy_questions(questions)
     dump(run / 'data/internal/model_notes.json', model_notes)
     dataset(run, 'questions', questions)
+    review = deliverables.review_view(article_db, assembly_db)
+    deliverables.name_unclassed_parts(article_db, table_data, review)
+    dump(run / 'data/article_db.json', article_db)
     dump(run / 'data/article_table.json', table_data)
     (run / 'article_table_summary.md').write_text(article_table_summary(table_data), encoding='utf-8')
     dump(run / 'data/assembly_db.json', assembly_db)
-    dump(run / 'data/review.json', deliverables.review_view(article_db, assembly_db))
+    dump(run / 'data/review.json', review)
     for output in outputs:
         dump(run / 'data/internal/details' / detail_assembly.file_name(output), output)
     dump(run / 'data/internal/assembly_database.json', assembly_database)

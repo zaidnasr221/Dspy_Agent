@@ -10,7 +10,7 @@
           "type": "string"
         },
         "profile_role": {
-          "description": "Role of the article in the system (one of the roles in knowledge/classes.json, else other).",
+          "description": "A role from knowledge/classes.json; a part with no class has its printed name; other when nothing printed names it.",
           "title": "Profile Role",
           "type": "string"
         },

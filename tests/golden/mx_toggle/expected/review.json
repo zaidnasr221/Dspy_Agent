@@ -3,7 +3,7 @@
   "articles": [
     {
       "profile_id": "411406",
-      "profile_role": "other",
+      "profile_role": "Reducer",
       "article_type": "bar",
       "depth": null,
       "constraint": null,
@@ -39,7 +39,7 @@
     },
     {
       "profile_id": "SP0070",
-      "profile_role": "other",
+      "profile_role": "Shadow box",
       "article_type": "bar",
       "depth": null,
       "constraint": null,
@@ -213,7 +213,7 @@
     },
     {
       "profile_id": "LA024",
-      "profile_role": "other",
+      "profile_role": "IGU insert",
       "article_type": null,
       "depth": null,
       "constraint": null,
@@ -366,7 +366,7 @@
     },
     {
       "profile_id": "OM100",
-      "profile_role": "other",
+      "profile_role": "Tool for EM070 connector",
       "article_type": "piece",
       "depth": null,
       "constraint": null,
@@ -387,7 +387,7 @@
     },
     {
       "profile_id": "OM004",
-      "profile_role": "other",
+      "profile_role": "Template for side mounting",
       "article_type": "piece",
       "depth": null,
       "constraint": null,
@@ -408,7 +408,7 @@
     },
     {
       "profile_id": "OM006",
-      "profile_role": "other",
+      "profile_role": "Drill jig for mullion side mounting connector",
       "article_type": "piece",
       "depth": null,
       "constraint": null,
@@ -429,7 +429,7 @@
     },
     {
       "profile_id": "OM023",
-      "profile_role": "other",
+      "profile_role": "Pair of gasket scissors",
       "article_type": "piece",
       "depth": null,
       "constraint": null,
@@ -450,7 +450,7 @@
     },
     {
       "profile_id": "OM042",
-      "profile_role": "other",
+      "profile_role": "Gasket roller",
       "article_type": "piece",
       "depth": null,
       "constraint": null,
@@ -471,7 +471,7 @@
     },
     {
       "profile_id": "W150",
-      "profile_role": "other",
+      "profile_role": "Butyl cartridge",
       "article_type": "piece",
       "depth": null,
       "constraint": null,

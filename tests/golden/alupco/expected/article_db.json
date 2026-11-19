@@ -5164,7 +5164,7 @@
     },
     {
       "profile_id": "32388",
-      "profile_role": "other",
+      "profile_role": "Spandrel profile",
       "role_clarification": "profile",
       "article_type": "bar",
       "depth": {
@@ -5410,7 +5410,7 @@
     },
     {
       "profile_id": "32389",
-      "profile_role": "other",
+      "profile_role": "Clamp block",
       "role_clarification": "accessory",
       "article_type": "piece",
       "depth": {
@@ -5678,7 +5678,7 @@
     },
     {
       "profile_id": "32432",
-      "profile_role": "other",
+      "profile_role": "Double glazing spacer holder",
       "role_clarification": "accessory",
       "article_type": null,
       "depth": null,
@@ -7999,7 +7999,7 @@
     },
     {
       "profile_id": "32443",
-      "profile_role": "other",
+      "profile_role": "Vent frame",
       "role_clarification": "profile",
       "article_type": "bar",
       "depth": null,
@@ -8064,7 +8064,7 @@
     },
     {
       "profile_id": "32444",
-      "profile_role": "other",
+      "profile_role": "Vent sash",
       "role_clarification": "profile",
       "article_type": "bar",
       "depth": null,
@@ -8129,7 +8129,7 @@
     },
     {
       "profile_id": "32445",
-      "profile_role": "other",
+      "profile_role": "Vent sash",
       "role_clarification": "profile",
       "article_type": "bar",
       "depth": null,
@@ -8585,7 +8585,7 @@
     },
     {
       "profile_id": null,
-      "profile_role": "other",
+      "profile_role": "Silicone with backing rod",
       "role_clarification": "sealant",
       "article_type": "parameter",
       "depth": null,
@@ -8668,7 +8668,7 @@
     },
     {
       "profile_id": null,
-      "profile_role": "other",
+      "profile_role": "Handle",
       "role_clarification": "accessory",
       "article_type": "piece",
       "depth": null,

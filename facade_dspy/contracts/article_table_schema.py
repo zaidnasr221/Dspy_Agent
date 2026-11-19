@@ -1,7 +1,7 @@
 from typing import Literal
-from pydantic import ConfigDict, model_validator
+from pydantic import ConfigDict, Field, model_validator
 
-from facade_dspy.contracts.schema import ArticleType, ProfileRole, Record
+from facade_dspy.contracts.schema import ArticleType, Record
 
 # One Literal for every bound field: two Literals with the same values in another order are the same
 # type to typing's cache, so their order in the JSON Schema would depend on the Python version.
@@ -26,7 +26,9 @@ class ArticleTableRow(Record):
         }
     )
     profile_id: str | None
-    profile_role: ProfileRole
+    profile_role: str = Field(
+        description='A role from knowledge/classes.json; a part with no class has its printed name; other when nothing printed names it.'
+    )
     article_type: ArticleType | None
     rail: str | None
     condition: str | None

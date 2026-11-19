@@ -463,7 +463,7 @@
     },
     {
       "profile_id": "32388",
-      "profile_role": "other",
+      "profile_role": "Spandrel profile",
       "article_type": "bar",
       "rail": null,
       "condition": null,
@@ -491,7 +491,7 @@
     },
     {
       "profile_id": "32389",
-      "profile_role": "other",
+      "profile_role": "Clamp block",
       "article_type": "piece",
       "rail": null,
       "condition": null,
@@ -550,7 +550,7 @@
     },
     {
       "profile_id": "32432",
-      "profile_role": "other",
+      "profile_role": "Double glazing spacer holder",
       "article_type": null,
       "rail": null,
       "condition": null,
@@ -578,7 +578,7 @@
     },
     {
       "profile_id": "32443",
-      "profile_role": "other",
+      "profile_role": "Vent frame",
       "article_type": "bar",
       "rail": null,
       "condition": null,
@@ -606,7 +606,7 @@
     },
     {
       "profile_id": "32444",
-      "profile_role": "other",
+      "profile_role": "Vent sash",
       "article_type": "bar",
       "rail": null,
       "condition": null,
@@ -634,7 +634,7 @@
     },
     {
       "profile_id": "32445",
-      "profile_role": "other",
+      "profile_role": "Vent sash",
       "article_type": "bar",
       "rail": null,
       "condition": null,

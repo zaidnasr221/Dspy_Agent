@@ -153,3 +153,26 @@ def test_numbered_article_never_keeps_the_infill_role():
     pane['article_database'][2].update(profile_role='glass', article_type='parameter', label='glass')
     article = next(a for a in deliverables.build('test', [pane])[0]['articles'] if a['label'] == 'glass')
     assert article['profile_role'] == 'glass' and 'model_role' not in article['other']
+
+
+def test_a_part_with_no_class_shows_its_printed_name_as_its_role():
+    """It stays 'other' while no name is printed, and when its name is a known class (a rule made it
+    'other' on purpose: out of scope, numbered infill...), so it never looks classified."""
+    db = dict(
+        articles=[
+            dict(profile_id='411406', profile_role='other', label='Reducer (411406)', role_clarification='accessory'),
+            dict(profile_id='LA024', profile_role='other', label='IGU Insert (LA024), L=120mm'),
+            dict(profile_id='JM132', profile_role='other', label='JM132'),
+            dict(profile_id=None, profile_role='other', label='glass', role_clarification='role not printed; glass'),
+            dict(profile_id='17804', profile_role='other', label='cleat 17804'),
+            dict(profile_id='LA025', profile_role='toggle', label='IGU Toggle (LA025)'),
+        ]
+    )
+    table = dict(
+        articles=[dict(profile_id='411406', profile_role='other'), dict(profile_id='17804', profile_role='other')]
+    )
+    review = dict(articles=[dict(profile_id='LA024', profile_role='other')])
+    deliverables.name_unclassed_parts(db, table, review)
+    assert [a['profile_role'] for a in db['articles']] == ['Reducer', 'IGU Insert', 'other', 'other', 'other', 'toggle']
+    assert [r['profile_role'] for r in table['articles']] == ['Reducer', 'other']
+    assert review['articles'][0]['profile_role'] == 'IGU Insert'
