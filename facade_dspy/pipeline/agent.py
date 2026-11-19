@@ -158,15 +158,15 @@ PIECE LAYOUT. For each rail and piece article on a piece_layout page, record Mea
    a value without its rail cannot be used.
    For a dimension chain along a rail, record each printed segment verbatim as its own measurement
    in order: edge segment from the end or axis, then the spacings between pieces. Preserve each
-   segment's bound, including approximate values. Never add segments together. A segment to a
-   datum or anything other than a neighbouring piece is an offset or note.
+   segment's bound, including approximate values. Never add segments together. Record a segment
+   to a datum as a measurement with that datum in datum; never leave a printed value only in notes.
    Record edge_spacing for every rail shown and each applicable end, including symbolic
    bounds. Use edge_reference.rail_end for the end, and keep end labels out of condition.
-   Put a printed offset between the piece and the dimension line directly in edge_reference.offset
-   of that edge_spacing, with measured_from and offset_unit when supported. Do not emit it as a
-   separate measurement. Record spacing with its bound and quantity with per and per_node_id
-   when identified. A numbered block or pad against the glass is a separate part. Do not assign
-   the glass role to a numbered article.
+   Put a printed offset between the piece and the dimension line in edge_reference.offset of that
+   edge_spacing, with measured_from and offset_unit. If that edge_spacing is unclear, record it as
+   its own offset measurement with rail and article, never only as a note. Record spacing with its
+   bound and quantity with per and per_node_id when identified. A numbered block or pad against
+   the glass is a separate part. Do not assign the glass role to a numbered article.
    Copy symbolic values verbatim as strings. Never calculate a symbolic expression. For a printed
    repeat span consisting of a count multiplied by spacing, use property spacing_span instead
    of spacing. Put a cut length or length rule of a bar in property length, never depth.
