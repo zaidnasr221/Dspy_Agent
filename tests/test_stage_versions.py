@@ -90,3 +90,43 @@ def test_applying_a_saved_dspy_answer_is_not_pinned():
     """complete, _evidence and _mark apply an accepted answer on every run; nothing they produce is saved."""
     pinned = {target for targets in stage_pins.STAGE_CODE.values() for target in targets}
     assert not {f'extraction/dspy_steps.py:{name}' for name in ('complete', '_evidence', '_mark')} & pinned
+
+
+def _edited_package(tmp_path, monkeypatch, path, old, new):
+    """A copy of the package with one edit; the pins of the copy against the real pins."""
+    import shutil
+
+    copy = tmp_path / 'facade_dspy'
+    shutil.copytree(stage_pins.PACKAGE, copy, ignore=shutil.ignore_patterns('__pycache__'))
+    text = (copy / path).read_text(encoding='utf-8')
+    assert text.count(old) == 1, old
+    (copy / path).write_text(text.replace(old, new), encoding='utf-8')
+    pinned = stage_pins.current()
+    monkeypatch.setattr(stage_pins, 'PACKAGE', copy)
+    monkeypatch.setattr(stage_pins, '_MODULES', {})
+    return {message.split(':')[0] for message in stage_pins.problems(pinned, stage_pins.current())}
+
+
+def test_a_helper_or_constant_a_pinned_function_uses_is_pinned_too(tmp_path, monkeypatch):
+    """#203: the image the model reads changes with FOCUS_PIXELS or content_box, which prepare_images uses."""
+    assert 'region_extraction' in _edited_package(
+        tmp_path, monkeypatch, 'document/source.py', 'FOCUS_PIXELS = 3200', 'FOCUS_PIXELS = 1000'
+    )
+
+
+def test_a_helper_function_change_is_caught(tmp_path, monkeypatch):
+    stages = _edited_package(
+        tmp_path, monkeypatch, 'document/source.py', 'def content_box(page):', 'def content_box(page, extra=None):'
+    )
+    assert 'region_extraction' in stages
+
+
+def test_what_a_backend_sends_is_pinned_against_its_request_version(tmp_path, monkeypatch):
+    """#203: MAX_OUTPUT and the image detail change what the model receives (BACKEND_REQUEST_VERSIONS)."""
+    assert _edited_package(
+        tmp_path, monkeypatch, 'backends/anthropic_api.py', "'extraction': 32000", "'extraction': 16000"
+    ) == {'backend.anthropic'}
+    monkeypatch.undo()
+    assert _edited_package(
+        tmp_path / 'b', monkeypatch, 'backends/openai_api.py', "'detail': 'high'", "'detail': 'low'"
+    ) == {'backend.openai'}

@@ -7,7 +7,10 @@ saved step). tests/test_stage_versions.py compares this code with tests/stage_co
 changed while the version did not.
 
 The hash is taken over the syntax tree without docstrings, so comments, docstrings and formatting never
-count. After a change:
+count. It covers each pinned target and everything it uses from the package, followed recursively: the
+functions, classes and module constants of its own file, what it imports from other package files, and the
+methods of its class it calls on self. So a helper (content_box) or a constant (FOCUS_PIXELS) is pinned
+without being listed. After a change:
 - it can change what the stage stores: bump the version, then run
       python tests/helpers/stage_pins.py
 - it cannot (a refactor, a log message): run
@@ -17,6 +20,7 @@ count. After a change:
 
 import ast
 import hashlib
+from copy import deepcopy
 import json
 import sys
 from pathlib import Path
@@ -46,6 +50,11 @@ STAGE_CODE = {
     ],
     'selected_source_verification': [AGENT + '_review_visual', AGENT + '_critical_review_errors'],
     'relationship_verification': [AGENT + '_verify_relations', AGENT + 'candidate_relations', 'knowledge/rules.py'],
+    # What each backend sends to the model (images, limits, parameters): BACKEND_REQUEST_VERSIONS.
+    'backend.openai': [f'backends/openai_api.py:OpenAIResponses.{m}' for m in ('__init__', 'execute', 'request')],
+    'backend.anthropic': [
+        f'backends/anthropic_api.py:AnthropicMessages.{m}' for m in ('__init__', 'execute', 'request')
+    ],
 }
 # Each dspy step has its own version (dspy_steps.STEP_VERSIONS): the code that decides which answer is
 # accepted and stored in step.json (run_step, BackendAdapter, _located), plus the step's reward.
@@ -70,10 +79,14 @@ STAGE_CODE.update({f'dspy_steps.{step}': DSPY_SHARED + own for step, own in DSPY
 
 def versions():
     sys.path.insert(0, str(ROOT))
-    from facade_dspy.core.reading_contract import STAGE_VERSIONS
+    from facade_dspy.core.reading_contract import BACKEND_REQUEST_VERSIONS, STAGE_VERSIONS
     from facade_dspy.extraction.dspy_steps import STEP_VERSIONS
 
-    return dict(STAGE_VERSIONS, **{f'dspy_steps.{step}': version for step, version in STEP_VERSIONS.items()})
+    return dict(
+        STAGE_VERSIONS,
+        **{f'dspy_steps.{step}': version for step, version in STEP_VERSIONS.items()},
+        **{f'backend.{name}': version for name, version in BACKEND_REQUEST_VERSIONS.items()},
+    )
 
 
 def _without_docstrings(node):
@@ -90,18 +103,91 @@ def _without_docstrings(node):
     return node
 
 
+_MODULES = {}
+
+
+def _module(path):
+    """(definitions, constants, imported names, imported modules) of a package file, parsed once."""
+    if path not in _MODULES:
+        tree = ast.parse((PACKAGE / path).read_text(encoding='utf-8'))
+        defs, constants, names, modules = {}, {}, {}, {}
+        for item in tree.body:
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                defs[item.name] = item
+            elif isinstance(item, (ast.Assign, ast.AnnAssign)):
+                for target in item.targets if isinstance(item, ast.Assign) else [item.target]:
+                    for name in ast.walk(target):
+                        if isinstance(name, ast.Name):
+                            constants[name.id] = item
+            elif isinstance(item, ast.ImportFrom) and (item.module or '').startswith('facade_dspy'):
+                base = item.module.removeprefix('facade_dspy').strip('.').replace('.', '/')
+                for alias in item.names:
+                    as_module = f'{base}/{alias.name}.py'.lstrip('/')
+                    if (PACKAGE / as_module).is_file():
+                        modules[alias.asname or alias.name] = as_module
+                    elif (PACKAGE / f'{base}.py').is_file():
+                        names[alias.asname or alias.name] = (f'{base}.py', alias.name)
+        _MODULES[path] = (tree, defs, constants, names, modules)
+    return _MODULES[path]
+
+
+def _node(path, name):
+    """The syntax node of a module ('') or of a dotted function, class or constant name in it."""
+    tree, defs, constants, _, _ = _module(path)
+    if not name:
+        return tree
+    first, *rest = name.split('.')
+    node = defs.get(first) or constants.get(first)
+    for part in rest:
+        node = next(
+            i
+            for i in node.body
+            if isinstance(i, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and i.name == part
+        )
+    return node
+
+
+def _uses(path, name, node):
+    """The package code a node uses: (path, name) of each function, class or constant it names."""
+    _, defs, constants, names, modules = _module(path)
+    owner = name.split('.')[0] if '.' in name else None
+    found = set()
+    for item in ast.walk(node):
+        if isinstance(item, ast.Name):
+            if item.id in defs or item.id in constants:
+                found.add((path, item.id))
+            elif item.id in names:
+                found.add(names[item.id])
+        elif isinstance(item, ast.Attribute) and isinstance(item.value, ast.Name):
+            if item.value.id in modules:
+                found.add((modules[item.value.id], item.attr))
+            elif item.value.id == 'self' and owner and isinstance(defs.get(owner), ast.ClassDef):
+                if any(getattr(m, 'name', None) == item.attr for m in defs[owner].body):
+                    found.add((path, f'{owner}.{item.attr}'))
+    return found
+
+
 def code_hash(target):
     """sha256 of a module ('contracts/schema.py') or of one function or class in it
-    ('pipeline/agent.py:FacadeExtractionAgent._read_visual'), docstrings, comments and layout excluded."""
+    ('pipeline/agent.py:FacadeExtractionAgent._read_visual') together with all the package code it uses,
+    docstrings, comments and layout excluded."""
     path, _, name = target.partition(':')
-    node = ast.parse((PACKAGE / path).read_text(encoding='utf-8'))
-    for part in filter(None, name.split('.')):
-        node = next(
-            item
-            for item in node.body
-            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and item.name == part
-        )
-    return hashlib.sha256(ast.dump(_without_docstrings(node), include_attributes=False).encode()).hexdigest()
+    seen, pending, parts = set(), [(path, name)], []
+    while pending:
+        key = pending.pop()
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            node = _node(*key)
+        except (StopIteration, AttributeError, FileNotFoundError):
+            continue  # a name re-exported or defined at run time: nothing more to pin
+        if node is None:
+            continue
+        where = '' if key[0] == path else key[0]  # the target's own file is named by its role, not its path
+        parts.append(f'{where}:{key[1]}=' + ast.dump(_without_docstrings(deepcopy(node)), include_attributes=False))
+        pending.extend(_uses(*key, node))
+    return hashlib.sha256('\n'.join(sorted(parts)).encode()).hexdigest()
 
 
 def current():
