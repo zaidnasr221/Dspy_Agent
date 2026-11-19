@@ -1,0 +1,77 @@
+{
+  "unit_id": "p0023:full",
+  "findings": [
+    {
+      "severity": "error",
+      "message": "Article 411406 is classified as a bar, but the printed note specifies a part clipped on the mullion nose between toggles, and the drawing shows separate fitted segments. Under the supplied point-fitted-part definition, its article_type is piece.",
+      "bbox": [
+        0.759,
+        0.921,
+        0.92,
+        0.945
+      ]
+    },
+    {
+      "severity": "error",
+      "message": "The two lower-left SINGLE GLAZING edge-spacing records assign an offset of -30. The page prints 30, not -30; the negative value is an inferred signed offset rather than a printed value.",
+      "bbox": [
+        0.155,
+        0.864,
+        0.193,
+        0.902
+      ]
+    }
+  ],
+  "scope": "Full target page; supporting pages used only to disambiguate matching articles.",
+  "tool_receipt": {
+    "output": {
+      "unit_id": "p0023:full",
+      "findings": [
+        {
+          "severity": "error",
+          "message": "Article 411406 is classified as a bar, but the printed note specifies a part clipped on the mullion nose between toggles, and the drawing shows separate fitted segments. Under the supplied point-fitted-part definition, its article_type is piece.",
+          "bbox": [
+            0.759,
+            0.921,
+            0.92,
+            0.945
+          ]
+        },
+        {
+          "severity": "error",
+          "message": "The two lower-left SINGLE GLAZING edge-spacing records assign an offset of -30. The page prints 30, not -30; the negative value is an inferred signed offset rather than a printed value.",
+          "bbox": [
+            0.155,
+            0.864,
+            0.193,
+            0.902
+          ]
+        }
+      ],
+      "scope": "Full target page; supporting pages used only to disambiguate matching articles."
+    },
+    "raw_response": "raw_responses/036362d0-64e1-4956-8189-79ca39e76812.json",
+    "usage": {
+      "input_tokens": 25389,
+      "input_tokens_details": {
+        "cache_write_tokens": 25386,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 25386
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 512,
+      "output_tokens_details": {
+        "reasoning_tokens": 288
+      },
+      "total_tokens": 25901
+    },
+    "reported_cost_usd": 0.055898,
+    "cache_hit": false,
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "low"
+  },
+  "review_status": "model_checked_not_human_verified"
+}

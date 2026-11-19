@@ -1,0 +1,811 @@
+{
+  "unit_id": "p0051:full",
+  "verdicts": [
+    {
+      "claim_id": "r1",
+      "source": "p1",
+      "predicate": "fixed_to",
+      "target": "p4",
+      "verdict": "supported",
+      "reason": "The depicted screw bears on the pressure plate, passes through its centre and the nose adaptor, and engages the transom screw channel.",
+      "bbox": [
+        0.437,
+        0.427,
+        0.612,
+        0.459
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r2",
+      "source": "p2",
+      "predicate": "clipped_into",
+      "target": "p1",
+      "verdict": "supported",
+      "reason": "The cap's upper and lower returns interlock with the pressure plate edge lips.",
+      "bbox": [
+        0.405,
+        0.358,
+        0.466,
+        0.524
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r3",
+      "source": "p8",
+      "predicate": "inserted_into",
+      "target": "p1",
+      "verdict": "supported",
+      "reason": "The upper gasket's enlarged retaining foot is enclosed by the pressure plate groove lips.",
+      "bbox": [
+        0.449,
+        0.363,
+        0.484,
+        0.401
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r4",
+      "source": "p9",
+      "predicate": "inserted_into",
+      "target": "p1",
+      "verdict": "supported",
+      "reason": "The lower gasket's retaining foot sits inside the pressure plate's re-entrant groove.",
+      "bbox": [
+        0.449,
+        0.479,
+        0.484,
+        0.527
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r5",
+      "source": "p8",
+      "predicate": "seals_against",
+      "target": "p10",
+      "verdict": "supported",
+      "reason": "The labelled outer rubber gasket has sealing lips bearing against the upper glass's exterior face.",
+      "bbox": [
+        0.465,
+        0.351,
+        0.485,
+        0.405
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r6",
+      "source": "p9",
+      "predicate": "seals_against",
+      "target": "p11",
+      "verdict": "supported",
+      "reason": "The lower outer rubber gasket lips bear against the exterior glass face.",
+      "bbox": [
+        0.465,
+        0.477,
+        0.485,
+        0.532
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r7",
+      "source": "p6",
+      "predicate": "inserted_into",
+      "target": "p4",
+      "verdict": "supported",
+      "reason": "Gasket 235545 has a shaped retaining foot captured in the upper transom groove.",
+      "bbox": [
+        0.592,
+        0.352,
+        0.637,
+        0.398
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r8",
+      "source": "p6",
+      "predicate": "seals_against",
+      "target": "p10",
+      "verdict": "supported",
+      "reason": "The inner gasket's projecting lips bear against the upper unit's inner glass face.",
+      "bbox": [
+        0.59,
+        0.352,
+        0.61,
+        0.399
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r9",
+      "source": "p7",
+      "predicate": "inserted_into",
+      "target": "p5",
+      "verdict": "supported",
+      "reason": "The retaining foot of 235546 is visibly captured within the glazing adaptor's groove.",
+      "bbox": [
+        0.509,
+        0.483,
+        0.562,
+        0.53
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r10",
+      "source": "p7",
+      "predicate": "seals_against",
+      "target": "p11",
+      "verdict": "supported",
+      "reason": "Gasket 235546 bears with projecting sealing lips against the lower pane's inner face.",
+      "bbox": [
+        0.508,
+        0.483,
+        0.524,
+        0.53
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r11",
+      "source": "p5",
+      "predicate": "inserted_into",
+      "target": "p4",
+      "verdict": "supported",
+      "reason": "The glazing adaptor sits within the lower transom rebate, with its shaped returns captured at the rebate lips.",
+      "bbox": [
+        0.546,
+        0.484,
+        0.647,
+        0.523
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r12",
+      "source": "p13",
+      "predicate": "supports",
+      "target": "p10",
+      "verdict": "supported",
+      "reason": "The labelled setting block is directly seated beneath the upper glazing edge, forming its bearing surface.",
+      "bbox": [
+        0.481,
+        0.399,
+        0.597,
+        0.416
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r13",
+      "source": "p14",
+      "predicate": "supports",
+      "target": "p13",
+      "verdict": "supported",
+      "reason": "The setting block rests on the glass holder's horizontal flange.",
+      "bbox": [
+        0.481,
+        0.404,
+        0.61,
+        0.438
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r14",
+      "source": "p14",
+      "predicate": "supported_by",
+      "target": "p4",
+      "verdict": "supported",
+      "reason": "The holder's bent right end bears on the transom nose shoulder.",
+      "bbox": [
+        0.578,
+        0.422,
+        0.615,
+        0.442
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r15",
+      "source": "p12",
+      "predicate": "contacts",
+      "target": "p10",
+      "verdict": "supported",
+      "reason": "The spacer's two side walls visibly meet the facing surfaces of the upper unit's panes.",
+      "bbox": [
+        0.509,
+        0.374,
+        0.566,
+        0.405
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r16",
+      "source": "p3",
+      "predicate": "contacts",
+      "target": "p1",
+      "verdict": "unsupported",
+      "reason": "The optional butyle tape is drawn between the nose adaptor's left end and the pressure plate; a direct interface between these two parts is not shown.",
+      "bbox": [
+        0.478,
+        0.426,
+        0.499,
+        0.459
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r17",
+      "source": "p3",
+      "predicate": "inserted_into",
+      "target": "p4",
+      "verdict": "supported",
+      "reason": "The adaptor's forked right returns enter the transom nose channel and engage its shaped mouth.",
+      "bbox": [
+        0.535,
+        0.426,
+        0.563,
+        0.459
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r18",
+      "source": "p15",
+      "predicate": "contacts",
+      "target": "p1",
+      "verdict": "supported",
+      "reason": "The optional tape is drawn as a thin strip directly following the pressure plate's inner central face.",
+      "bbox": [
+        0.478,
+        0.409,
+        0.489,
+        0.464
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r19",
+      "source": "t1",
+      "predicate": "fixed_to",
+      "target": "t7",
+      "verdict": "supported",
+      "reason": "The illustrated screw bears on the pressure plate, traverses the polyamide adaptor and engages the transom nose channel.",
+      "bbox": [
+        0.437,
+        0.777,
+        0.612,
+        0.813
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r20",
+      "source": "t2",
+      "predicate": "clipped_into",
+      "target": "t1",
+      "verdict": "uncertain",
+      "reason": "The circular detail crops out the cap's upper and lower retaining returns, so clip engagement is not visible in this detail.",
+      "bbox": [
+        0.405,
+        0.726,
+        0.465,
+        0.865
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r21",
+      "source": "t3",
+      "predicate": "contacts",
+      "target": "t1",
+      "verdict": "unsupported",
+      "reason": "The thin optional butyle tape separates the polyamide adaptor's left end from the pressure plate in the depicted detail.",
+      "bbox": [
+        0.478,
+        0.777,
+        0.496,
+        0.813
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r22",
+      "source": "t3",
+      "predicate": "inserted_into",
+      "target": "t7",
+      "verdict": "supported",
+      "reason": "The polyamide adaptor's forked returns visibly enter the shaped mouth of the transom nose channel.",
+      "bbox": [
+        0.538,
+        0.777,
+        0.565,
+        0.813
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r23",
+      "source": "t5",
+      "predicate": "supports",
+      "target": "t9",
+      "verdict": "supported",
+      "reason": "The labelled setting block provides the bearing surface immediately beneath the upper glazing edge.",
+      "bbox": [
+        0.481,
+        0.754,
+        0.598,
+        0.771
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r24",
+      "source": "t6",
+      "predicate": "supports",
+      "target": "t5",
+      "verdict": "supported",
+      "reason": "The setting block rests directly on the horizontal glass holder flange.",
+      "bbox": [
+        0.481,
+        0.759,
+        0.61,
+        0.792
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r25",
+      "source": "t6",
+      "predicate": "supported_by",
+      "target": "t7",
+      "verdict": "supported",
+      "reason": "The bent end of the glass holder bears on the upper shoulder of the transom nose.",
+      "bbox": [
+        0.578,
+        0.775,
+        0.615,
+        0.796
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r26",
+      "source": "t4",
+      "predicate": "contacts",
+      "target": "t1",
+      "verdict": "supported",
+      "reason": "The optional tape strip is visibly laid directly along the pressure plate's inner central face.",
+      "bbox": [
+        0.478,
+        0.768,
+        0.489,
+        0.82
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    }
+  ],
+  "tool_receipt": {
+    "output": {
+      "unit_id": "p0051:full",
+      "verdicts": [
+        {
+          "claim_id": "r1",
+          "source": "p1",
+          "predicate": "fixed_to",
+          "target": "p4",
+          "verdict": "supported",
+          "reason": "The depicted screw bears on the pressure plate, passes through its centre and the nose adaptor, and engages the transom screw channel.",
+          "bbox": [
+            0.437,
+            0.427,
+            0.612,
+            0.459
+          ]
+        },
+        {
+          "claim_id": "r2",
+          "source": "p2",
+          "predicate": "clipped_into",
+          "target": "p1",
+          "verdict": "supported",
+          "reason": "The cap's upper and lower returns interlock with the pressure plate edge lips.",
+          "bbox": [
+            0.405,
+            0.358,
+            0.466,
+            0.524
+          ]
+        },
+        {
+          "claim_id": "r3",
+          "source": "p8",
+          "predicate": "inserted_into",
+          "target": "p1",
+          "verdict": "supported",
+          "reason": "The upper gasket's enlarged retaining foot is enclosed by the pressure plate groove lips.",
+          "bbox": [
+            0.449,
+            0.363,
+            0.484,
+            0.401
+          ]
+        },
+        {
+          "claim_id": "r4",
+          "source": "p9",
+          "predicate": "inserted_into",
+          "target": "p1",
+          "verdict": "supported",
+          "reason": "The lower gasket's retaining foot sits inside the pressure plate's re-entrant groove.",
+          "bbox": [
+            0.449,
+            0.479,
+            0.484,
+            0.527
+          ]
+        },
+        {
+          "claim_id": "r5",
+          "source": "p8",
+          "predicate": "seals_against",
+          "target": "p10",
+          "verdict": "supported",
+          "reason": "The labelled outer rubber gasket has sealing lips bearing against the upper glass's exterior face.",
+          "bbox": [
+            0.465,
+            0.351,
+            0.485,
+            0.405
+          ]
+        },
+        {
+          "claim_id": "r6",
+          "source": "p9",
+          "predicate": "seals_against",
+          "target": "p11",
+          "verdict": "supported",
+          "reason": "The lower outer rubber gasket lips bear against the exterior glass face.",
+          "bbox": [
+            0.465,
+            0.477,
+            0.485,
+            0.532
+          ]
+        },
+        {
+          "claim_id": "r7",
+          "source": "p6",
+          "predicate": "inserted_into",
+          "target": "p4",
+          "verdict": "supported",
+          "reason": "Gasket 235545 has a shaped retaining foot captured in the upper transom groove.",
+          "bbox": [
+            0.592,
+            0.352,
+            0.637,
+            0.398
+          ]
+        },
+        {
+          "claim_id": "r8",
+          "source": "p6",
+          "predicate": "seals_against",
+          "target": "p10",
+          "verdict": "supported",
+          "reason": "The inner gasket's projecting lips bear against the upper unit's inner glass face.",
+          "bbox": [
+            0.59,
+            0.352,
+            0.61,
+            0.399
+          ]
+        },
+        {
+          "claim_id": "r9",
+          "source": "p7",
+          "predicate": "inserted_into",
+          "target": "p5",
+          "verdict": "supported",
+          "reason": "The retaining foot of 235546 is visibly captured within the glazing adaptor's groove.",
+          "bbox": [
+            0.509,
+            0.483,
+            0.562,
+            0.53
+          ]
+        },
+        {
+          "claim_id": "r10",
+          "source": "p7",
+          "predicate": "seals_against",
+          "target": "p11",
+          "verdict": "supported",
+          "reason": "Gasket 235546 bears with projecting sealing lips against the lower pane's inner face.",
+          "bbox": [
+            0.508,
+            0.483,
+            0.524,
+            0.53
+          ]
+        },
+        {
+          "claim_id": "r11",
+          "source": "p5",
+          "predicate": "inserted_into",
+          "target": "p4",
+          "verdict": "supported",
+          "reason": "The glazing adaptor sits within the lower transom rebate, with its shaped returns captured at the rebate lips.",
+          "bbox": [
+            0.546,
+            0.484,
+            0.647,
+            0.523
+          ]
+        },
+        {
+          "claim_id": "r12",
+          "source": "p13",
+          "predicate": "supports",
+          "target": "p10",
+          "verdict": "supported",
+          "reason": "The labelled setting block is directly seated beneath the upper glazing edge, forming its bearing surface.",
+          "bbox": [
+            0.481,
+            0.399,
+            0.597,
+            0.416
+          ]
+        },
+        {
+          "claim_id": "r13",
+          "source": "p14",
+          "predicate": "supports",
+          "target": "p13",
+          "verdict": "supported",
+          "reason": "The setting block rests on the glass holder's horizontal flange.",
+          "bbox": [
+            0.481,
+            0.404,
+            0.61,
+            0.438
+          ]
+        },
+        {
+          "claim_id": "r14",
+          "source": "p14",
+          "predicate": "supported_by",
+          "target": "p4",
+          "verdict": "supported",
+          "reason": "The holder's bent right end bears on the transom nose shoulder.",
+          "bbox": [
+            0.578,
+            0.422,
+            0.615,
+            0.442
+          ]
+        },
+        {
+          "claim_id": "r15",
+          "source": "p12",
+          "predicate": "contacts",
+          "target": "p10",
+          "verdict": "supported",
+          "reason": "The spacer's two side walls visibly meet the facing surfaces of the upper unit's panes.",
+          "bbox": [
+            0.509,
+            0.374,
+            0.566,
+            0.405
+          ]
+        },
+        {
+          "claim_id": "r16",
+          "source": "p3",
+          "predicate": "contacts",
+          "target": "p1",
+          "verdict": "unsupported",
+          "reason": "The optional butyle tape is drawn between the nose adaptor's left end and the pressure plate; a direct interface between these two parts is not shown.",
+          "bbox": [
+            0.478,
+            0.426,
+            0.499,
+            0.459
+          ]
+        },
+        {
+          "claim_id": "r17",
+          "source": "p3",
+          "predicate": "inserted_into",
+          "target": "p4",
+          "verdict": "supported",
+          "reason": "The adaptor's forked right returns enter the transom nose channel and engage its shaped mouth.",
+          "bbox": [
+            0.535,
+            0.426,
+            0.563,
+            0.459
+          ]
+        },
+        {
+          "claim_id": "r18",
+          "source": "p15",
+          "predicate": "contacts",
+          "target": "p1",
+          "verdict": "supported",
+          "reason": "The optional tape is drawn as a thin strip directly following the pressure plate's inner central face.",
+          "bbox": [
+            0.478,
+            0.409,
+            0.489,
+            0.464
+          ]
+        },
+        {
+          "claim_id": "r19",
+          "source": "t1",
+          "predicate": "fixed_to",
+          "target": "t7",
+          "verdict": "supported",
+          "reason": "The illustrated screw bears on the pressure plate, traverses the polyamide adaptor and engages the transom nose channel.",
+          "bbox": [
+            0.437,
+            0.777,
+            0.612,
+            0.813
+          ]
+        },
+        {
+          "claim_id": "r20",
+          "source": "t2",
+          "predicate": "clipped_into",
+          "target": "t1",
+          "verdict": "uncertain",
+          "reason": "The circular detail crops out the cap's upper and lower retaining returns, so clip engagement is not visible in this detail.",
+          "bbox": [
+            0.405,
+            0.726,
+            0.465,
+            0.865
+          ]
+        },
+        {
+          "claim_id": "r21",
+          "source": "t3",
+          "predicate": "contacts",
+          "target": "t1",
+          "verdict": "unsupported",
+          "reason": "The thin optional butyle tape separates the polyamide adaptor's left end from the pressure plate in the depicted detail.",
+          "bbox": [
+            0.478,
+            0.777,
+            0.496,
+            0.813
+          ]
+        },
+        {
+          "claim_id": "r22",
+          "source": "t3",
+          "predicate": "inserted_into",
+          "target": "t7",
+          "verdict": "supported",
+          "reason": "The polyamide adaptor's forked returns visibly enter the shaped mouth of the transom nose channel.",
+          "bbox": [
+            0.538,
+            0.777,
+            0.565,
+            0.813
+          ]
+        },
+        {
+          "claim_id": "r23",
+          "source": "t5",
+          "predicate": "supports",
+          "target": "t9",
+          "verdict": "supported",
+          "reason": "The labelled setting block provides the bearing surface immediately beneath the upper glazing edge.",
+          "bbox": [
+            0.481,
+            0.754,
+            0.598,
+            0.771
+          ]
+        },
+        {
+          "claim_id": "r24",
+          "source": "t6",
+          "predicate": "supports",
+          "target": "t5",
+          "verdict": "supported",
+          "reason": "The setting block rests directly on the horizontal glass holder flange.",
+          "bbox": [
+            0.481,
+            0.759,
+            0.61,
+            0.792
+          ]
+        },
+        {
+          "claim_id": "r25",
+          "source": "t6",
+          "predicate": "supported_by",
+          "target": "t7",
+          "verdict": "supported",
+          "reason": "The bent end of the glass holder bears on the upper shoulder of the transom nose.",
+          "bbox": [
+            0.578,
+            0.775,
+            0.615,
+            0.796
+          ]
+        },
+        {
+          "claim_id": "r26",
+          "source": "t4",
+          "predicate": "contacts",
+          "target": "t1",
+          "verdict": "supported",
+          "reason": "The optional tape strip is visibly laid directly along the pressure plate's inner central face.",
+          "bbox": [
+            0.478,
+            0.768,
+            0.489,
+            0.82
+          ]
+        }
+      ]
+    },
+    "raw_response": "raw_responses/31226526-da83-4b26-aaf4-db72d6d9f856.json",
+    "usage": {
+      "input_tokens": 22530,
+      "input_tokens_details": {
+        "cache_write_tokens": 22527,
+        "cached_tokens": 0
+      },
+      "output_tokens": 1818,
+      "output_tokens_details": {
+        "reasoning_tokens": 52
+      },
+      "total_tokens": 24348
+    },
+    "reported_cost_usd": 0.06324,
+    "cache_hit": false,
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "low"
+  },
+  "review_status": "model_relationship_check_not_human_verified"
+}

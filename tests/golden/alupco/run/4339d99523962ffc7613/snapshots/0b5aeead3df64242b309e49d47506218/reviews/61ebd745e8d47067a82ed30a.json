@@ -1,0 +1,93 @@
+{
+  "unit_id": "p0051:full",
+  "findings": [
+    {
+      "severity": "question",
+      "message": "Relationship r16: Direct nose-adaptor-to-pressure-plate contact is unclear. The optional Butyle tape is drawn at this interface, so the section does not clearly establish direct contact between these two profiles.",
+      "bbox": [
+        0.478,
+        0.426,
+        0.495,
+        0.456
+      ]
+    },
+    {
+      "severity": "question",
+      "message": "Relationship r20: The thermal-break enlargement cuts off the cover cap before its return-to-pressure-plate junctions. The claimed engagement of the cap returns is not visible within this detail.",
+      "bbox": [
+        0.405,
+        0.711,
+        0.484,
+        0.874
+      ]
+    },
+    {
+      "severity": "question",
+      "message": "Relationship r21: Direct polyamide-nose-adaptor-to-pressure-plate contact is unclear. The optional Butyle tape is shown along this interface, preventing a confident reading of direct contact.",
+      "bbox": [
+        0.479,
+        0.777,
+        0.496,
+        0.813
+      ]
+    }
+  ],
+  "scope": "Full target page, including the main transom section, thermal-break enlargement and facade location diagram; supporting pages used only for matching article variants.",
+  "tool_receipt": {
+    "output": {
+      "unit_id": "p0051:full",
+      "findings": [
+        {
+          "severity": "question",
+          "message": "Relationship r16: Direct nose-adaptor-to-pressure-plate contact is unclear. The optional Butyle tape is drawn at this interface, so the section does not clearly establish direct contact between these two profiles.",
+          "bbox": [
+            0.478,
+            0.426,
+            0.495,
+            0.456
+          ]
+        },
+        {
+          "severity": "question",
+          "message": "Relationship r20: The thermal-break enlargement cuts off the cover cap before its return-to-pressure-plate junctions. The claimed engagement of the cap returns is not visible within this detail.",
+          "bbox": [
+            0.405,
+            0.711,
+            0.484,
+            0.874
+          ]
+        },
+        {
+          "severity": "question",
+          "message": "Relationship r21: Direct polyamide-nose-adaptor-to-pressure-plate contact is unclear. The optional Butyle tape is shown along this interface, preventing a confident reading of direct contact.",
+          "bbox": [
+            0.479,
+            0.777,
+            0.496,
+            0.813
+          ]
+        }
+      ],
+      "scope": "Full target page, including the main transom section, thermal-break enlargement and facade location diagram; supporting pages used only for matching article variants."
+    },
+    "raw_response": "raw_responses/ec14db18-b5f6-48d8-b002-fc126b3ff47b.json",
+    "usage": {
+      "input_tokens": 25678,
+      "input_tokens_details": {
+        "cache_write_tokens": 25675,
+        "cached_tokens": 0
+      },
+      "output_tokens": 565,
+      "output_tokens_details": {
+        "reasoning_tokens": 265
+      },
+      "total_tokens": 26243
+    },
+    "reported_cost_usd": 0.057006,
+    "cache_hit": false,
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "low"
+  },
+  "review_status": "model_checked_not_human_verified"
+}

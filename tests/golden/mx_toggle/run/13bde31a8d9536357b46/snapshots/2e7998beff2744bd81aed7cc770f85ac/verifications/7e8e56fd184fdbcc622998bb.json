@@ -1,0 +1,65 @@
+{
+  "unit_id": "p0023:full",
+  "verdicts": [
+    {
+      "claim_id": "r1",
+      "source": "c1",
+      "predicate": "clipped_into",
+      "target": "c2",
+      "verdict": "supported",
+      "reason": "Note iii explicitly specifies that 411406 is clipped on the mullion nose between toggles, confirming the claimed clip engagement and location.",
+      "bbox": [
+        0.759,
+        0.923,
+        0.915,
+        0.946
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    }
+  ],
+  "tool_receipt": {
+    "output": {
+      "unit_id": "p0023:full",
+      "verdicts": [
+        {
+          "claim_id": "r1",
+          "source": "c1",
+          "predicate": "clipped_into",
+          "target": "c2",
+          "verdict": "supported",
+          "reason": "Note iii explicitly specifies that 411406 is clipped on the mullion nose between toggles, confirming the claimed clip engagement and location.",
+          "bbox": [
+            0.759,
+            0.923,
+            0.915,
+            0.946
+          ]
+        }
+      ]
+    },
+    "raw_response": "raw_responses/6e79418f-52e5-4866-85c8-a9726875be4d.json",
+    "usage": {
+      "input_tokens": 16977,
+      "input_tokens_details": {
+        "cache_write_tokens": 16974,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 16974
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 97,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 17074
+    },
+    "reported_cost_usd": 0.034924,
+    "cache_hit": false,
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "low"
+  },
+  "review_status": "model_relationship_check_not_human_verified"
+}

@@ -1,0 +1,4255 @@
+{
+  "unit": {
+    "unit_id": "p0049:full",
+    "pdf_page": 49,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": false
+  },
+  "extraction": {
+    "pdf_page": 49,
+    "page_kind": "accessory_table",
+    "details": [
+      {
+        "id": "d1",
+        "title": "2 Sided structural glazing system Accessories",
+        "drawing_refs": [],
+        "bbox": [
+          0.105,
+          0.123,
+          0.895,
+          0.945
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "table"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "detail_id": "d1",
+        "article_id": "32389",
+        "kind": "accessory",
+        "label": "Clamp block",
+        "material": "Aluminium",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.181,
+          0.496,
+          0.22
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n2",
+        "detail_id": "d1",
+        "article_id": "32432",
+        "kind": "accessory",
+        "label": "Double glazing spacer holder",
+        "material": "Aluminium",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.22,
+          0.496,
+          0.259
+        ],
+        "article_type": null,
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n3",
+        "detail_id": "d1",
+        "article_id": "32456",
+        "kind": "accessory",
+        "label": "glass support",
+        "material": "Aluminium",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.259,
+          0.496,
+          0.298
+        ],
+        "article_type": null,
+        "finish": null,
+        "color": null,
+        "profile_role": "glass_support",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n4",
+        "detail_id": "d1",
+        "article_id": "32388",
+        "kind": "profile",
+        "label": "Spandrel profile",
+        "material": "Aluminium",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.298,
+          0.496,
+          0.347
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n5",
+        "detail_id": "d1",
+        "article_id": "35405",
+        "kind": "profile",
+        "label": "Adaptor",
+        "material": "Aluminium",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.347,
+          0.496,
+          0.396
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n6",
+        "detail_id": "d1",
+        "article_id": "235918",
+        "kind": "accessory",
+        "label": "Nose adaptor",
+        "material": "PVC",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.435,
+          0.496,
+          0.474
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n7",
+        "detail_id": "d1",
+        "article_id": "235918",
+        "kind": "accessory",
+        "label": "Nose adaptor",
+        "material": "Polyamide",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.474,
+          0.496,
+          0.514
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n8",
+        "detail_id": "d1",
+        "article_id": "235545",
+        "kind": "gasket",
+        "label": "Inner glazing gasket (6mm)",
+        "material": "EPDM",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.514,
+          0.496,
+          0.546
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n9",
+        "detail_id": "d1",
+        "article_id": "235546",
+        "kind": "gasket",
+        "label": "Inner glazing gasket (8mm)",
+        "material": "EPDM",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.546,
+          0.496,
+          0.579
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n10",
+        "detail_id": "d1",
+        "article_id": "235547",
+        "kind": "gasket",
+        "label": "Inner glazing gasket (10mm)",
+        "material": "EPDM",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.579,
+          0.496,
+          0.612
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n11",
+        "detail_id": "d1",
+        "article_id": "237351",
+        "kind": "gasket",
+        "label": "Inner glazing gasket (12mm)",
+        "material": "EPDM",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.612,
+          0.496,
+          0.644
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n12",
+        "detail_id": "d1",
+        "article_id": "50SG01",
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.644,
+          0.496,
+          0.677
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n13",
+        "detail_id": "d1",
+        "article_id": "237583",
+        "kind": "gasket",
+        "label": "Outer glazing gasket (4mm)",
+        "material": "EPDM",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.677,
+          0.496,
+          0.71
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_external",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n14",
+        "detail_id": "d1",
+        "article_id": "270152",
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.71,
+          0.496,
+          0.742
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n15",
+        "detail_id": "d1",
+        "article_id": "270686",
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.742,
+          0.496,
+          0.775
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n16",
+        "detail_id": "d1",
+        "article_id": "50SG05",
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.775,
+          0.496,
+          0.808
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n17",
+        "detail_id": "d1",
+        "article_id": "235917",
+        "kind": "gasket",
+        "label": "Backing gasket",
+        "material": "EPDM",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.808,
+          0.496,
+          0.84
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n18",
+        "detail_id": "d1",
+        "article_id": "50SG07",
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.84,
+          0.496,
+          0.873
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n19",
+        "detail_id": "d1",
+        "article_id": "50SG03",
+        "kind": "gasket",
+        "label": "Spacer gasket",
+        "material": "EPDM",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.106,
+          0.873,
+          0.496,
+          0.907
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "spacer",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      }
+    ],
+    "relations": [],
+    "measurements": [
+      {
+        "subject": "n1",
+        "property": "printed size",
+        "value": 14.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.112,
+          0.203,
+          0.144,
+          0.213
+        ],
+        "evidence": "14mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n2",
+        "property": "printed size",
+        "value": 15.4,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.113,
+          0.23,
+          0.125,
+          0.255
+        ],
+        "evidence": "15.4mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n3",
+        "property": "printed size",
+        "value": 30.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.119,
+          0.283,
+          0.148,
+          0.292
+        ],
+        "evidence": "30mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n4",
+        "property": "printed size",
+        "value": 20.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.113,
+          0.313,
+          0.125,
+          0.336
+        ],
+        "evidence": "20mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n5",
+        "property": "dimension across profile",
+        "value": 36.0,
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.113,
+          0.35,
+          0.2,
+          0.361
+        ],
+        "evidence": "36",
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n6",
+        "property": "printed size",
+        "value": 14.5,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.129,
+          0.461,
+          0.166,
+          0.47
+        ],
+        "evidence": "14.5mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n7",
+        "property": "printed size",
+        "value": 20.5,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.134,
+          0.498,
+          0.171,
+          0.508
+        ],
+        "evidence": "20.5mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n8",
+        "property": "printed range",
+        "value": [
+          5.0,
+          7.0
+        ],
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.163,
+          0.525,
+          0.185,
+          0.537
+        ],
+        "evidence": "5-7",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "interval",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n9",
+        "property": "printed range",
+        "value": [
+          7.0,
+          9.0
+        ],
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.163,
+          0.556,
+          0.185,
+          0.568
+        ],
+        "evidence": "7-9",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "interval",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n10",
+        "property": "printed range",
+        "value": [
+          9.0,
+          11.0
+        ],
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.16,
+          0.59,
+          0.189,
+          0.602
+        ],
+        "evidence": "9-11",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "interval",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n11",
+        "property": "printed range",
+        "value": [
+          11.0,
+          13.0
+        ],
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.159,
+          0.622,
+          0.195,
+          0.634
+        ],
+        "evidence": "11-13",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "interval",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n13",
+        "property": "printed size",
+        "value": 4.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.16,
+          0.688,
+          0.191,
+          0.699
+        ],
+        "evidence": "4mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n18",
+        "property": "printed size",
+        "value": 18.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.169,
+          0.852,
+          0.207,
+          0.863
+        ],
+        "evidence": "18mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n19",
+        "property": "printed size",
+        "value": 3.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.158,
+          0.884,
+          0.189,
+          0.895
+        ],
+        "evidence": "3mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      }
+    ],
+    "tables": [
+      {
+        "id": "t1",
+        "title": "2 Sided structural glazing system Accessories",
+        "columns": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "rows": [
+          {
+            "cells": [
+              "14mm",
+              "Clamp block",
+              "32389",
+              "Aluminium",
+              "●",
+              "●",
+              "●",
+              "●",
+              "Available with ALUPCO"
+            ],
+            "bbox": [
+              0.106,
+              0.181,
+              0.894,
+              0.22
+            ]
+          },
+          {
+            "cells": [
+              "15.4mm",
+              "Double glazing spacer holder",
+              "32432",
+              "Aluminium",
+              "●",
+              "●",
+              "●",
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.22,
+              0.894,
+              0.259
+            ]
+          },
+          {
+            "cells": [
+              "30mm",
+              "glass support",
+              "32456",
+              "Aluminium",
+              null,
+              "●",
+              null,
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.259,
+              0.894,
+              0.298
+            ]
+          },
+          {
+            "cells": [
+              "20mm",
+              "Spandrel profile",
+              "32388",
+              "Aluminium",
+              "●",
+              "●",
+              "●",
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.298,
+              0.894,
+              0.347
+            ]
+          },
+          {
+            "cells": [
+              "36",
+              "Adaptor",
+              "35405",
+              "Aluminium",
+              "●",
+              "●",
+              null,
+              null,
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.347,
+              0.894,
+              0.396
+            ]
+          },
+          {
+            "cells": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "bbox": [
+              0.106,
+              0.396,
+              0.894,
+              0.435
+            ]
+          },
+          {
+            "cells": [
+              "14.5mm",
+              "Nose adaptor",
+              "235918",
+              "PVC",
+              "●",
+              "●",
+              "●",
+              "●",
+              "Available with PVC, Polyamide and Gasket suppliers"
+            ],
+            "bbox": [
+              0.106,
+              0.435,
+              0.894,
+              0.474
+            ]
+          },
+          {
+            "cells": [
+              "20.5mm",
+              "Nose adaptor",
+              "235918",
+              "Polyamide",
+              "●",
+              "●",
+              "●",
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.474,
+              0.894,
+              0.514
+            ]
+          },
+          {
+            "cells": [
+              "5-7",
+              "Inner glazing gasket (6mm)",
+              "235545",
+              "EPDM",
+              "●",
+              null,
+              null,
+              null,
+              "Available with PVC, Polyamide and Gasket suppliers"
+            ],
+            "bbox": [
+              0.106,
+              0.514,
+              0.894,
+              0.546
+            ]
+          },
+          {
+            "cells": [
+              "7-9",
+              "Inner glazing gasket (8mm)",
+              "235546",
+              "EPDM",
+              "●",
+              "●",
+              "●",
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.546,
+              0.894,
+              0.579
+            ]
+          },
+          {
+            "cells": [
+              "9-11",
+              "Inner glazing gasket (10mm)",
+              "235547",
+              "EPDM",
+              "●",
+              "●",
+              null,
+              null,
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.579,
+              0.894,
+              0.612
+            ]
+          },
+          {
+            "cells": [
+              "11-13",
+              "Inner glazing gasket (12mm)",
+              "237351",
+              "EPDM",
+              null,
+              null,
+              "●",
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.612,
+              0.894,
+              0.644
+            ]
+          },
+          {
+            "cells": [
+              null,
+              "Sealing gasket",
+              "50SG01",
+              "EPDM",
+              null,
+              null,
+              "●",
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.644,
+              0.894,
+              0.677
+            ]
+          },
+          {
+            "cells": [
+              "4mm",
+              "Outer glazing gasket (4mm)",
+              "237583",
+              "EPDM",
+              "●",
+              "●",
+              "●",
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.677,
+              0.894,
+              0.71
+            ]
+          },
+          {
+            "cells": [
+              null,
+              "Sealing gasket",
+              "270152",
+              "EPDM",
+              "●",
+              "●",
+              "●",
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.71,
+              0.894,
+              0.742
+            ]
+          },
+          {
+            "cells": [
+              null,
+              "Sealing gasket",
+              "270686",
+              "EPDM",
+              "●",
+              "●",
+              null,
+              null,
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.742,
+              0.894,
+              0.775
+            ]
+          },
+          {
+            "cells": [
+              null,
+              "Sealing gasket",
+              "50SG05",
+              "EPDM",
+              null,
+              null,
+              "●",
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.775,
+              0.894,
+              0.808
+            ]
+          },
+          {
+            "cells": [
+              null,
+              "Backing gasket",
+              "235917",
+              "EPDM",
+              "●",
+              "●",
+              "●",
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.808,
+              0.894,
+              0.84
+            ]
+          },
+          {
+            "cells": [
+              "18mm",
+              "Sealing gasket",
+              "50SG07",
+              "EPDM",
+              "●",
+              "●",
+              "●",
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.84,
+              0.894,
+              0.873
+            ]
+          },
+          {
+            "cells": [
+              "3mm",
+              "Spacer gasket",
+              "50SG03",
+              "EPDM",
+              null,
+              null,
+              "●",
+              "●",
+              "- do -"
+            ],
+            "bbox": [
+              0.106,
+              0.873,
+              0.894,
+              0.907
+            ]
+          },
+          {
+            "cells": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "bbox": [
+              0.106,
+              0.907,
+              0.894,
+              0.945
+            ]
+          }
+        ],
+        "footnotes": [],
+        "bbox": [
+          0.105,
+          0.123,
+          0.895,
+          0.945
+        ]
+      }
+    ],
+    "instructions": [],
+    "unresolved": [
+      "Table applicability marks are represented as ●; no printed symbol legend is shown.",
+      "No assembled glass-retention detail is shown; the system heading alone does not establish the retention mechanism.",
+      "235918 is printed for both nose adaptor rows, with different materials and size annotations; no variant suffix is printed.",
+      "The functions of unqualified size annotations and gasket ranges are not expressly defined.",
+      "Quantities, finishes and assembly interfaces are not specified in this table.",
+      "Proposal for engineering review, not approved fact."
+    ]
+  },
+  "source_text": [
+    {
+      "text": "ALUPCO 50SG",
+      "bbox": [
+        0.119,
+        0.055,
+        0.375,
+        0.076
+      ]
+    },
+    {
+      "text": "CURTAIN WALL SYSTEM",
+      "bbox": [
+        0.584,
+        0.055,
+        0.929,
+        0.076
+      ]
+    },
+    {
+      "text": "Items list",
+      "bbox": [
+        0.185,
+        0.09,
+        0.304,
+        0.111
+      ]
+    },
+    {
+      "text": "2 - Sided Structural Glazing",
+      "bbox": [
+        0.576,
+        0.085,
+        0.934,
+        0.108
+      ]
+    },
+    {
+      "text": "2 Sided structural glazing system\nAccessories",
+      "bbox": [
+        0.158,
+        0.126,
+        0.395,
+        0.151
+      ]
+    },
+    {
+      "text": "Non\nThermal break",
+      "bbox": [
+        0.501,
+        0.126,
+        0.609,
+        0.151
+      ]
+    },
+    {
+      "text": "Thermal break",
+      "bbox": [
+        0.62,
+        0.139,
+        0.726,
+        0.151
+      ]
+    },
+    {
+      "text": "Shape",
+      "bbox": [
+        0.129,
+        0.165,
+        0.179,
+        0.178
+      ]
+    },
+    {
+      "text": "Description",
+      "bbox": [
+        0.225,
+        0.165,
+        0.308,
+        0.178
+      ]
+    },
+    {
+      "text": "Number",
+      "bbox": [
+        0.334,
+        0.165,
+        0.395,
+        0.178
+      ]
+    },
+    {
+      "text": "Material",
+      "bbox": [
+        0.417,
+        0.165,
+        0.478,
+        0.178
+      ]
+    },
+    {
+      "text": "Mullion\nacces.",
+      "bbox": [
+        0.503,
+        0.158,
+        0.55,
+        0.179
+      ]
+    },
+    {
+      "text": "Transom\nacces.",
+      "bbox": [
+        0.559,
+        0.158,
+        0.61,
+        0.179
+      ]
+    },
+    {
+      "text": "Mullion\nacces.",
+      "bbox": [
+        0.621,
+        0.158,
+        0.669,
+        0.179
+      ]
+    },
+    {
+      "text": "Transom\nacces.",
+      "bbox": [
+        0.676,
+        0.158,
+        0.729,
+        0.179
+      ]
+    },
+    {
+      "text": "Suppliers",
+      "bbox": [
+        0.767,
+        0.165,
+        0.836,
+        0.178
+      ]
+    },
+    {
+      "text": "14mm",
+      "bbox": [
+        0.112,
+        0.203,
+        0.144,
+        0.213
+      ]
+    },
+    {
+      "text": "Clamp block",
+      "bbox": [
+        0.217,
+        0.196,
+        0.29,
+        0.207
+      ]
+    },
+    {
+      "text": "32389",
+      "bbox": [
+        0.331,
+        0.194,
+        0.38,
+        0.207
+      ]
+    },
+    {
+      "text": "Aluminium",
+      "bbox": [
+        0.42,
+        0.196,
+        0.484,
+        0.207
+      ]
+    },
+    {
+      "text": "Available with\nALUPCO",
+      "bbox": [
+        0.737,
+        0.19,
+        0.82,
+        0.211
+      ]
+    },
+    {
+      "text": "15.4mm",
+      "bbox": [
+        0.113,
+        0.23,
+        0.125,
+        0.255
+      ]
+    },
+    {
+      "text": "Double glazing\nspacer holder",
+      "bbox": [
+        0.217,
+        0.23,
+        0.304,
+        0.252
+      ]
+    },
+    {
+      "text": "32432",
+      "bbox": [
+        0.331,
+        0.235,
+        0.38,
+        0.248
+      ]
+    },
+    {
+      "text": "Aluminium",
+      "bbox": [
+        0.42,
+        0.236,
+        0.484,
+        0.247
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.771,
+        0.238,
+        0.805,
+        0.249
+      ]
+    },
+    {
+      "text": "30mm",
+      "bbox": [
+        0.119,
+        0.283,
+        0.148,
+        0.292
+      ]
+    },
+    {
+      "text": "glass support",
+      "bbox": [
+        0.217,
+        0.277,
+        0.297,
+        0.288
+      ]
+    },
+    {
+      "text": "32456",
+      "bbox": [
+        0.331,
+        0.277,
+        0.38,
+        0.289
+      ]
+    },
+    {
+      "text": "Aluminium",
+      "bbox": [
+        0.42,
+        0.277,
+        0.484,
+        0.289
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.771,
+        0.277,
+        0.805,
+        0.288
+      ]
+    },
+    {
+      "text": "20mm",
+      "bbox": [
+        0.113,
+        0.313,
+        0.125,
+        0.336
+      ]
+    },
+    {
+      "text": "Spandrel profile",
+      "bbox": [
+        0.217,
+        0.316,
+        0.307,
+        0.327
+      ]
+    },
+    {
+      "text": "32388",
+      "bbox": [
+        0.331,
+        0.317,
+        0.38,
+        0.33
+      ]
+    },
+    {
+      "text": "Aluminium",
+      "bbox": [
+        0.42,
+        0.317,
+        0.484,
+        0.329
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.771,
+        0.316,
+        0.805,
+        0.327
+      ]
+    },
+    {
+      "text": "36",
+      "bbox": [
+        0.152,
+        0.351,
+        0.165,
+        0.36
+      ]
+    },
+    {
+      "text": "Adaptor",
+      "bbox": [
+        0.217,
+        0.364,
+        0.26,
+        0.375
+      ]
+    },
+    {
+      "text": "35405",
+      "bbox": [
+        0.331,
+        0.365,
+        0.38,
+        0.378
+      ]
+    },
+    {
+      "text": "Aluminium",
+      "bbox": [
+        0.42,
+        0.365,
+        0.484,
+        0.377
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.771,
+        0.364,
+        0.805,
+        0.375
+      ]
+    },
+    {
+      "text": "14.5mm",
+      "bbox": [
+        0.129,
+        0.461,
+        0.166,
+        0.47
+      ]
+    },
+    {
+      "text": "Nose adaptor",
+      "bbox": [
+        0.218,
+        0.451,
+        0.299,
+        0.462
+      ]
+    },
+    {
+      "text": "235918",
+      "bbox": [
+        0.331,
+        0.451,
+        0.388,
+        0.464
+      ]
+    },
+    {
+      "text": "PVC",
+      "bbox": [
+        0.432,
+        0.451,
+        0.461,
+        0.463
+      ]
+    },
+    {
+      "text": "Available with PVC,\nPolyamide and\nGasket suppliers",
+      "bbox": [
+        0.737,
+        0.438,
+        0.853,
+        0.469
+      ]
+    },
+    {
+      "text": "20.5mm",
+      "bbox": [
+        0.134,
+        0.498,
+        0.171,
+        0.508
+      ]
+    },
+    {
+      "text": "Nose adaptor",
+      "bbox": [
+        0.217,
+        0.489,
+        0.298,
+        0.501
+      ]
+    },
+    {
+      "text": "235918",
+      "bbox": [
+        0.331,
+        0.489,
+        0.388,
+        0.502
+      ]
+    },
+    {
+      "text": "Polyamide",
+      "bbox": [
+        0.42,
+        0.489,
+        0.483,
+        0.501
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.784,
+        0.489,
+        0.818,
+        0.501
+      ]
+    },
+    {
+      "text": "5-7",
+      "bbox": [
+        0.163,
+        0.525,
+        0.185,
+        0.537
+      ]
+    },
+    {
+      "text": "Inner glazing\ngasket (6mm)",
+      "bbox": [
+        0.216,
+        0.517,
+        0.298,
+        0.539
+      ]
+    },
+    {
+      "text": "235545",
+      "bbox": [
+        0.331,
+        0.522,
+        0.388,
+        0.535
+      ]
+    },
+    {
+      "text": "EPDM",
+      "bbox": [
+        0.427,
+        0.522,
+        0.466,
+        0.534
+      ]
+    },
+    {
+      "text": "Available with PVC,\nPolyamide and\nGasket suppliers",
+      "bbox": [
+        0.737,
+        0.514,
+        0.853,
+        0.546
+      ]
+    },
+    {
+      "text": "7-9",
+      "bbox": [
+        0.163,
+        0.556,
+        0.185,
+        0.568
+      ]
+    },
+    {
+      "text": "Inner glazing\ngasket (8mm)",
+      "bbox": [
+        0.216,
+        0.549,
+        0.298,
+        0.571
+      ]
+    },
+    {
+      "text": "235546",
+      "bbox": [
+        0.331,
+        0.554,
+        0.388,
+        0.567
+      ]
+    },
+    {
+      "text": "EPDM",
+      "bbox": [
+        0.427,
+        0.554,
+        0.466,
+        0.566
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.784,
+        0.556,
+        0.818,
+        0.568
+      ]
+    },
+    {
+      "text": "9-11",
+      "bbox": [
+        0.16,
+        0.59,
+        0.189,
+        0.602
+      ]
+    },
+    {
+      "text": "Inner glazing\ngasket (10mm)",
+      "bbox": [
+        0.216,
+        0.582,
+        0.305,
+        0.604
+      ]
+    },
+    {
+      "text": "235547",
+      "bbox": [
+        0.331,
+        0.587,
+        0.388,
+        0.6
+      ]
+    },
+    {
+      "text": "EPDM",
+      "bbox": [
+        0.427,
+        0.587,
+        0.466,
+        0.599
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.784,
+        0.589,
+        0.818,
+        0.601
+      ]
+    },
+    {
+      "text": "11-13",
+      "bbox": [
+        0.159,
+        0.622,
+        0.195,
+        0.634
+      ]
+    },
+    {
+      "text": "Inner glazing gasket\n(12mm)",
+      "bbox": [
+        0.216,
+        0.615,
+        0.329,
+        0.637
+      ]
+    },
+    {
+      "text": "237351",
+      "bbox": [
+        0.331,
+        0.62,
+        0.388,
+        0.633
+      ]
+    },
+    {
+      "text": "EPDM",
+      "bbox": [
+        0.427,
+        0.62,
+        0.466,
+        0.632
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.784,
+        0.622,
+        0.818,
+        0.634
+      ]
+    },
+    {
+      "text": "Sealing gasket",
+      "bbox": [
+        0.216,
+        0.651,
+        0.306,
+        0.663
+      ]
+    },
+    {
+      "text": "50SG01",
+      "bbox": [
+        0.331,
+        0.651,
+        0.393,
+        0.664
+      ]
+    },
+    {
+      "text": "EPDM",
+      "bbox": [
+        0.427,
+        0.651,
+        0.466,
+        0.663
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.784,
+        0.654,
+        0.818,
+        0.666
+      ]
+    },
+    {
+      "text": "4mm",
+      "bbox": [
+        0.16,
+        0.688,
+        0.191,
+        0.699
+      ]
+    },
+    {
+      "text": "Outer glazing\ngasket (4mm)",
+      "bbox": [
+        0.216,
+        0.68,
+        0.298,
+        0.702
+      ]
+    },
+    {
+      "text": "237583",
+      "bbox": [
+        0.331,
+        0.685,
+        0.388,
+        0.698
+      ]
+    },
+    {
+      "text": "EPDM",
+      "bbox": [
+        0.427,
+        0.685,
+        0.466,
+        0.697
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.784,
+        0.688,
+        0.818,
+        0.7
+      ]
+    },
+    {
+      "text": "Sealing gasket",
+      "bbox": [
+        0.216,
+        0.718,
+        0.306,
+        0.729
+      ]
+    },
+    {
+      "text": "270152",
+      "bbox": [
+        0.331,
+        0.718,
+        0.388,
+        0.731
+      ]
+    },
+    {
+      "text": "EPDM",
+      "bbox": [
+        0.427,
+        0.718,
+        0.466,
+        0.73
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.784,
+        0.719,
+        0.818,
+        0.731
+      ]
+    },
+    {
+      "text": "Sealing gasket",
+      "bbox": [
+        0.218,
+        0.754,
+        0.308,
+        0.765
+      ]
+    },
+    {
+      "text": "270686",
+      "bbox": [
+        0.331,
+        0.752,
+        0.388,
+        0.765
+      ]
+    },
+    {
+      "text": "EPDM",
+      "bbox": [
+        0.427,
+        0.752,
+        0.466,
+        0.764
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.784,
+        0.754,
+        0.818,
+        0.766
+      ]
+    },
+    {
+      "text": "Sealing gasket",
+      "bbox": [
+        0.216,
+        0.787,
+        0.306,
+        0.798
+      ]
+    },
+    {
+      "text": "50SG05",
+      "bbox": [
+        0.331,
+        0.787,
+        0.393,
+        0.8
+      ]
+    },
+    {
+      "text": "EPDM",
+      "bbox": [
+        0.427,
+        0.787,
+        0.466,
+        0.799
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.784,
+        0.787,
+        0.818,
+        0.799
+      ]
+    },
+    {
+      "text": "Backing gasket",
+      "bbox": [
+        0.216,
+        0.815,
+        0.309,
+        0.827
+      ]
+    },
+    {
+      "text": "235917",
+      "bbox": [
+        0.331,
+        0.815,
+        0.388,
+        0.828
+      ]
+    },
+    {
+      "text": "EPDM",
+      "bbox": [
+        0.427,
+        0.815,
+        0.466,
+        0.827
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.784,
+        0.817,
+        0.818,
+        0.829
+      ]
+    },
+    {
+      "text": "18mm",
+      "bbox": [
+        0.169,
+        0.852,
+        0.207,
+        0.863
+      ]
+    },
+    {
+      "text": "Sealing gasket",
+      "bbox": [
+        0.216,
+        0.847,
+        0.306,
+        0.859
+      ]
+    },
+    {
+      "text": "50SG07",
+      "bbox": [
+        0.331,
+        0.847,
+        0.393,
+        0.86
+      ]
+    },
+    {
+      "text": "EPDM",
+      "bbox": [
+        0.427,
+        0.847,
+        0.466,
+        0.859
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.784,
+        0.849,
+        0.818,
+        0.861
+      ]
+    },
+    {
+      "text": "3mm",
+      "bbox": [
+        0.158,
+        0.884,
+        0.189,
+        0.895
+      ]
+    },
+    {
+      "text": "Spacer gasket",
+      "bbox": [
+        0.216,
+        0.881,
+        0.304,
+        0.893
+      ]
+    },
+    {
+      "text": "50SG03",
+      "bbox": [
+        0.331,
+        0.881,
+        0.393,
+        0.894
+      ]
+    },
+    {
+      "text": "EPDM",
+      "bbox": [
+        0.427,
+        0.881,
+        0.466,
+        0.893
+      ]
+    },
+    {
+      "text": "- do -",
+      "bbox": [
+        0.784,
+        0.883,
+        0.818,
+        0.895
+      ]
+    },
+    {
+      "text": "44",
+      "bbox": [
+        0.9,
+        0.953,
+        0.93,
+        0.97
+      ]
+    }
+  ],
+  "metadata": {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "identity": {
+      "manufacturer_brand": "ALUPCO",
+      "legal_manufacturer": "Aluminium Products Co. Ltd.",
+      "system_id": "ALUPCO 50SG",
+      "document_name": "CURTAIN WALL 50 SG",
+      "edition": "3rd. EDITION JAN. 2011",
+      "copyright_notice": "WARNING: The contents of this catalogue are protected and are issued on condition that they will not be copied, reprinted or disclosed to a third party in any way. It is specially forbidden the copying and reproduction of profiles of this catalogue and/or the production of profiles that have the same characteristics of the profiles as the ALUPCO Systems in this catalogue. ALUPCO reserves all its rights",
+      "evidence_pages": [
+        1,
+        2,
+        110
+      ],
+      "unresolved": []
+    },
+    "review_status": "proposed",
+    "method": "OpenAI Responses visual reading",
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "representation_repairs": {
+      "notes": [],
+      "unmapped_fields": []
+    },
+    "tool_receipt": {
+      "output": {
+        "unit_id": "p0049:full",
+        "source_text": [
+          {
+            "text": "ALUPCO 50SG",
+            "bbox": [
+              0.119,
+              0.055,
+              0.375,
+              0.076
+            ]
+          },
+          {
+            "text": "CURTAIN WALL SYSTEM",
+            "bbox": [
+              0.584,
+              0.055,
+              0.929,
+              0.076
+            ]
+          },
+          {
+            "text": "Items list",
+            "bbox": [
+              0.185,
+              0.09,
+              0.304,
+              0.111
+            ]
+          },
+          {
+            "text": "2 - Sided Structural Glazing",
+            "bbox": [
+              0.576,
+              0.085,
+              0.934,
+              0.108
+            ]
+          },
+          {
+            "text": "2 Sided structural glazing system\nAccessories",
+            "bbox": [
+              0.158,
+              0.126,
+              0.395,
+              0.151
+            ]
+          },
+          {
+            "text": "Non\nThermal break",
+            "bbox": [
+              0.501,
+              0.126,
+              0.609,
+              0.151
+            ]
+          },
+          {
+            "text": "Thermal break",
+            "bbox": [
+              0.62,
+              0.139,
+              0.726,
+              0.151
+            ]
+          },
+          {
+            "text": "Shape",
+            "bbox": [
+              0.129,
+              0.165,
+              0.179,
+              0.178
+            ]
+          },
+          {
+            "text": "Description",
+            "bbox": [
+              0.225,
+              0.165,
+              0.308,
+              0.178
+            ]
+          },
+          {
+            "text": "Number",
+            "bbox": [
+              0.334,
+              0.165,
+              0.395,
+              0.178
+            ]
+          },
+          {
+            "text": "Material",
+            "bbox": [
+              0.417,
+              0.165,
+              0.478,
+              0.178
+            ]
+          },
+          {
+            "text": "Mullion\nacces.",
+            "bbox": [
+              0.503,
+              0.158,
+              0.55,
+              0.179
+            ]
+          },
+          {
+            "text": "Transom\nacces.",
+            "bbox": [
+              0.559,
+              0.158,
+              0.61,
+              0.179
+            ]
+          },
+          {
+            "text": "Mullion\nacces.",
+            "bbox": [
+              0.621,
+              0.158,
+              0.669,
+              0.179
+            ]
+          },
+          {
+            "text": "Transom\nacces.",
+            "bbox": [
+              0.676,
+              0.158,
+              0.729,
+              0.179
+            ]
+          },
+          {
+            "text": "Suppliers",
+            "bbox": [
+              0.767,
+              0.165,
+              0.836,
+              0.178
+            ]
+          },
+          {
+            "text": "14mm",
+            "bbox": [
+              0.112,
+              0.203,
+              0.144,
+              0.213
+            ]
+          },
+          {
+            "text": "Clamp block",
+            "bbox": [
+              0.217,
+              0.196,
+              0.29,
+              0.207
+            ]
+          },
+          {
+            "text": "32389",
+            "bbox": [
+              0.331,
+              0.194,
+              0.38,
+              0.207
+            ]
+          },
+          {
+            "text": "Aluminium",
+            "bbox": [
+              0.42,
+              0.196,
+              0.484,
+              0.207
+            ]
+          },
+          {
+            "text": "Available with\nALUPCO",
+            "bbox": [
+              0.737,
+              0.19,
+              0.82,
+              0.211
+            ]
+          },
+          {
+            "text": "15.4mm",
+            "bbox": [
+              0.113,
+              0.23,
+              0.125,
+              0.255
+            ]
+          },
+          {
+            "text": "Double glazing\nspacer holder",
+            "bbox": [
+              0.217,
+              0.23,
+              0.304,
+              0.252
+            ]
+          },
+          {
+            "text": "32432",
+            "bbox": [
+              0.331,
+              0.235,
+              0.38,
+              0.248
+            ]
+          },
+          {
+            "text": "Aluminium",
+            "bbox": [
+              0.42,
+              0.236,
+              0.484,
+              0.247
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.771,
+              0.238,
+              0.805,
+              0.249
+            ]
+          },
+          {
+            "text": "30mm",
+            "bbox": [
+              0.119,
+              0.283,
+              0.148,
+              0.292
+            ]
+          },
+          {
+            "text": "glass support",
+            "bbox": [
+              0.217,
+              0.277,
+              0.297,
+              0.288
+            ]
+          },
+          {
+            "text": "32456",
+            "bbox": [
+              0.331,
+              0.277,
+              0.38,
+              0.289
+            ]
+          },
+          {
+            "text": "Aluminium",
+            "bbox": [
+              0.42,
+              0.277,
+              0.484,
+              0.289
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.771,
+              0.277,
+              0.805,
+              0.288
+            ]
+          },
+          {
+            "text": "20mm",
+            "bbox": [
+              0.113,
+              0.313,
+              0.125,
+              0.336
+            ]
+          },
+          {
+            "text": "Spandrel profile",
+            "bbox": [
+              0.217,
+              0.316,
+              0.307,
+              0.327
+            ]
+          },
+          {
+            "text": "32388",
+            "bbox": [
+              0.331,
+              0.317,
+              0.38,
+              0.33
+            ]
+          },
+          {
+            "text": "Aluminium",
+            "bbox": [
+              0.42,
+              0.317,
+              0.484,
+              0.329
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.771,
+              0.316,
+              0.805,
+              0.327
+            ]
+          },
+          {
+            "text": "36",
+            "bbox": [
+              0.152,
+              0.351,
+              0.165,
+              0.36
+            ]
+          },
+          {
+            "text": "Adaptor",
+            "bbox": [
+              0.217,
+              0.364,
+              0.26,
+              0.375
+            ]
+          },
+          {
+            "text": "35405",
+            "bbox": [
+              0.331,
+              0.365,
+              0.38,
+              0.378
+            ]
+          },
+          {
+            "text": "Aluminium",
+            "bbox": [
+              0.42,
+              0.365,
+              0.484,
+              0.377
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.771,
+              0.364,
+              0.805,
+              0.375
+            ]
+          },
+          {
+            "text": "14.5mm",
+            "bbox": [
+              0.129,
+              0.461,
+              0.166,
+              0.47
+            ]
+          },
+          {
+            "text": "Nose adaptor",
+            "bbox": [
+              0.218,
+              0.451,
+              0.299,
+              0.462
+            ]
+          },
+          {
+            "text": "235918",
+            "bbox": [
+              0.331,
+              0.451,
+              0.388,
+              0.464
+            ]
+          },
+          {
+            "text": "PVC",
+            "bbox": [
+              0.432,
+              0.451,
+              0.461,
+              0.463
+            ]
+          },
+          {
+            "text": "Available with PVC,\nPolyamide and\nGasket suppliers",
+            "bbox": [
+              0.737,
+              0.438,
+              0.853,
+              0.469
+            ]
+          },
+          {
+            "text": "20.5mm",
+            "bbox": [
+              0.134,
+              0.498,
+              0.171,
+              0.508
+            ]
+          },
+          {
+            "text": "Nose adaptor",
+            "bbox": [
+              0.217,
+              0.489,
+              0.298,
+              0.501
+            ]
+          },
+          {
+            "text": "235918",
+            "bbox": [
+              0.331,
+              0.489,
+              0.388,
+              0.502
+            ]
+          },
+          {
+            "text": "Polyamide",
+            "bbox": [
+              0.42,
+              0.489,
+              0.483,
+              0.501
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.784,
+              0.489,
+              0.818,
+              0.501
+            ]
+          },
+          {
+            "text": "5-7",
+            "bbox": [
+              0.163,
+              0.525,
+              0.185,
+              0.537
+            ]
+          },
+          {
+            "text": "Inner glazing\ngasket (6mm)",
+            "bbox": [
+              0.216,
+              0.517,
+              0.298,
+              0.539
+            ]
+          },
+          {
+            "text": "235545",
+            "bbox": [
+              0.331,
+              0.522,
+              0.388,
+              0.535
+            ]
+          },
+          {
+            "text": "EPDM",
+            "bbox": [
+              0.427,
+              0.522,
+              0.466,
+              0.534
+            ]
+          },
+          {
+            "text": "Available with PVC,\nPolyamide and\nGasket suppliers",
+            "bbox": [
+              0.737,
+              0.514,
+              0.853,
+              0.546
+            ]
+          },
+          {
+            "text": "7-9",
+            "bbox": [
+              0.163,
+              0.556,
+              0.185,
+              0.568
+            ]
+          },
+          {
+            "text": "Inner glazing\ngasket (8mm)",
+            "bbox": [
+              0.216,
+              0.549,
+              0.298,
+              0.571
+            ]
+          },
+          {
+            "text": "235546",
+            "bbox": [
+              0.331,
+              0.554,
+              0.388,
+              0.567
+            ]
+          },
+          {
+            "text": "EPDM",
+            "bbox": [
+              0.427,
+              0.554,
+              0.466,
+              0.566
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.784,
+              0.556,
+              0.818,
+              0.568
+            ]
+          },
+          {
+            "text": "9-11",
+            "bbox": [
+              0.16,
+              0.59,
+              0.189,
+              0.602
+            ]
+          },
+          {
+            "text": "Inner glazing\ngasket (10mm)",
+            "bbox": [
+              0.216,
+              0.582,
+              0.305,
+              0.604
+            ]
+          },
+          {
+            "text": "235547",
+            "bbox": [
+              0.331,
+              0.587,
+              0.388,
+              0.6
+            ]
+          },
+          {
+            "text": "EPDM",
+            "bbox": [
+              0.427,
+              0.587,
+              0.466,
+              0.599
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.784,
+              0.589,
+              0.818,
+              0.601
+            ]
+          },
+          {
+            "text": "11-13",
+            "bbox": [
+              0.159,
+              0.622,
+              0.195,
+              0.634
+            ]
+          },
+          {
+            "text": "Inner glazing gasket\n(12mm)",
+            "bbox": [
+              0.216,
+              0.615,
+              0.329,
+              0.637
+            ]
+          },
+          {
+            "text": "237351",
+            "bbox": [
+              0.331,
+              0.62,
+              0.388,
+              0.633
+            ]
+          },
+          {
+            "text": "EPDM",
+            "bbox": [
+              0.427,
+              0.62,
+              0.466,
+              0.632
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.784,
+              0.622,
+              0.818,
+              0.634
+            ]
+          },
+          {
+            "text": "Sealing gasket",
+            "bbox": [
+              0.216,
+              0.651,
+              0.306,
+              0.663
+            ]
+          },
+          {
+            "text": "50SG01",
+            "bbox": [
+              0.331,
+              0.651,
+              0.393,
+              0.664
+            ]
+          },
+          {
+            "text": "EPDM",
+            "bbox": [
+              0.427,
+              0.651,
+              0.466,
+              0.663
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.784,
+              0.654,
+              0.818,
+              0.666
+            ]
+          },
+          {
+            "text": "4mm",
+            "bbox": [
+              0.16,
+              0.688,
+              0.191,
+              0.699
+            ]
+          },
+          {
+            "text": "Outer glazing\ngasket (4mm)",
+            "bbox": [
+              0.216,
+              0.68,
+              0.298,
+              0.702
+            ]
+          },
+          {
+            "text": "237583",
+            "bbox": [
+              0.331,
+              0.685,
+              0.388,
+              0.698
+            ]
+          },
+          {
+            "text": "EPDM",
+            "bbox": [
+              0.427,
+              0.685,
+              0.466,
+              0.697
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.784,
+              0.688,
+              0.818,
+              0.7
+            ]
+          },
+          {
+            "text": "Sealing gasket",
+            "bbox": [
+              0.216,
+              0.718,
+              0.306,
+              0.729
+            ]
+          },
+          {
+            "text": "270152",
+            "bbox": [
+              0.331,
+              0.718,
+              0.388,
+              0.731
+            ]
+          },
+          {
+            "text": "EPDM",
+            "bbox": [
+              0.427,
+              0.718,
+              0.466,
+              0.73
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.784,
+              0.719,
+              0.818,
+              0.731
+            ]
+          },
+          {
+            "text": "Sealing gasket",
+            "bbox": [
+              0.218,
+              0.754,
+              0.308,
+              0.765
+            ]
+          },
+          {
+            "text": "270686",
+            "bbox": [
+              0.331,
+              0.752,
+              0.388,
+              0.765
+            ]
+          },
+          {
+            "text": "EPDM",
+            "bbox": [
+              0.427,
+              0.752,
+              0.466,
+              0.764
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.784,
+              0.754,
+              0.818,
+              0.766
+            ]
+          },
+          {
+            "text": "Sealing gasket",
+            "bbox": [
+              0.216,
+              0.787,
+              0.306,
+              0.798
+            ]
+          },
+          {
+            "text": "50SG05",
+            "bbox": [
+              0.331,
+              0.787,
+              0.393,
+              0.8
+            ]
+          },
+          {
+            "text": "EPDM",
+            "bbox": [
+              0.427,
+              0.787,
+              0.466,
+              0.799
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.784,
+              0.787,
+              0.818,
+              0.799
+            ]
+          },
+          {
+            "text": "Backing gasket",
+            "bbox": [
+              0.216,
+              0.815,
+              0.309,
+              0.827
+            ]
+          },
+          {
+            "text": "235917",
+            "bbox": [
+              0.331,
+              0.815,
+              0.388,
+              0.828
+            ]
+          },
+          {
+            "text": "EPDM",
+            "bbox": [
+              0.427,
+              0.815,
+              0.466,
+              0.827
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.784,
+              0.817,
+              0.818,
+              0.829
+            ]
+          },
+          {
+            "text": "18mm",
+            "bbox": [
+              0.169,
+              0.852,
+              0.207,
+              0.863
+            ]
+          },
+          {
+            "text": "Sealing gasket",
+            "bbox": [
+              0.216,
+              0.847,
+              0.306,
+              0.859
+            ]
+          },
+          {
+            "text": "50SG07",
+            "bbox": [
+              0.331,
+              0.847,
+              0.393,
+              0.86
+            ]
+          },
+          {
+            "text": "EPDM",
+            "bbox": [
+              0.427,
+              0.847,
+              0.466,
+              0.859
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.784,
+              0.849,
+              0.818,
+              0.861
+            ]
+          },
+          {
+            "text": "3mm",
+            "bbox": [
+              0.158,
+              0.884,
+              0.189,
+              0.895
+            ]
+          },
+          {
+            "text": "Spacer gasket",
+            "bbox": [
+              0.216,
+              0.881,
+              0.304,
+              0.893
+            ]
+          },
+          {
+            "text": "50SG03",
+            "bbox": [
+              0.331,
+              0.881,
+              0.393,
+              0.894
+            ]
+          },
+          {
+            "text": "EPDM",
+            "bbox": [
+              0.427,
+              0.881,
+              0.466,
+              0.893
+            ]
+          },
+          {
+            "text": "- do -",
+            "bbox": [
+              0.784,
+              0.883,
+              0.818,
+              0.895
+            ]
+          },
+          {
+            "text": "44",
+            "bbox": [
+              0.9,
+              0.953,
+              0.93,
+              0.97
+            ]
+          }
+        ],
+        "extraction": {
+          "pdf_page": 49,
+          "page_kind": "accessory_table",
+          "details": [
+            {
+              "id": "d1",
+              "title": "2 Sided structural glazing system Accessories",
+              "drawing_refs": [],
+              "bbox": [
+                0.105,
+                0.123,
+                0.895,
+                0.945
+              ],
+              "system_type": null,
+              "position": null,
+              "view_type": "table"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "n1",
+              "detail_id": "d1",
+              "article_id": "32389",
+              "kind": "accessory",
+              "label": "Clamp block",
+              "material": "Aluminium",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.181,
+                0.496,
+                0.22
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n2",
+              "detail_id": "d1",
+              "article_id": "32432",
+              "kind": "accessory",
+              "label": "Double glazing spacer holder",
+              "material": "Aluminium",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.22,
+                0.496,
+                0.259
+              ],
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n3",
+              "detail_id": "d1",
+              "article_id": "32456",
+              "kind": "accessory",
+              "label": "glass support",
+              "material": "Aluminium",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.259,
+                0.496,
+                0.298
+              ],
+              "profile_role": "glass_support",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n4",
+              "detail_id": "d1",
+              "article_id": "32388",
+              "kind": "profile",
+              "label": "Spandrel profile",
+              "material": "Aluminium",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.298,
+                0.496,
+                0.347
+              ],
+              "article_type": "bar",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n5",
+              "detail_id": "d1",
+              "article_id": "35405",
+              "kind": "profile",
+              "label": "Adaptor",
+              "material": "Aluminium",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.347,
+                0.496,
+                0.396
+              ],
+              "article_type": "bar",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n6",
+              "detail_id": "d1",
+              "article_id": "235918",
+              "kind": "accessory",
+              "label": "Nose adaptor",
+              "material": "PVC",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.435,
+                0.496,
+                0.474
+              ],
+              "article_type": "bar",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n7",
+              "detail_id": "d1",
+              "article_id": "235918",
+              "kind": "accessory",
+              "label": "Nose adaptor",
+              "material": "Polyamide",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.474,
+                0.496,
+                0.514
+              ],
+              "article_type": "bar",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n8",
+              "detail_id": "d1",
+              "article_id": "235545",
+              "kind": "gasket",
+              "label": "Inner glazing gasket (6mm)",
+              "material": "EPDM",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.514,
+                0.496,
+                0.546
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n9",
+              "detail_id": "d1",
+              "article_id": "235546",
+              "kind": "gasket",
+              "label": "Inner glazing gasket (8mm)",
+              "material": "EPDM",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.546,
+                0.496,
+                0.579
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n10",
+              "detail_id": "d1",
+              "article_id": "235547",
+              "kind": "gasket",
+              "label": "Inner glazing gasket (10mm)",
+              "material": "EPDM",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.579,
+                0.496,
+                0.612
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n11",
+              "detail_id": "d1",
+              "article_id": "237351",
+              "kind": "gasket",
+              "label": "Inner glazing gasket (12mm)",
+              "material": "EPDM",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.612,
+                0.496,
+                0.644
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n12",
+              "detail_id": "d1",
+              "article_id": "50SG01",
+              "kind": "gasket",
+              "label": "Sealing gasket",
+              "material": "EPDM",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.644,
+                0.496,
+                0.677
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n13",
+              "detail_id": "d1",
+              "article_id": "237583",
+              "kind": "gasket",
+              "label": "Outer glazing gasket (4mm)",
+              "material": "EPDM",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.677,
+                0.496,
+                0.71
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_external",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n14",
+              "detail_id": "d1",
+              "article_id": "270152",
+              "kind": "gasket",
+              "label": "Sealing gasket",
+              "material": "EPDM",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.71,
+                0.496,
+                0.742
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n15",
+              "detail_id": "d1",
+              "article_id": "270686",
+              "kind": "gasket",
+              "label": "Sealing gasket",
+              "material": "EPDM",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.742,
+                0.496,
+                0.775
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n16",
+              "detail_id": "d1",
+              "article_id": "50SG05",
+              "kind": "gasket",
+              "label": "Sealing gasket",
+              "material": "EPDM",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.775,
+                0.496,
+                0.808
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n17",
+              "detail_id": "d1",
+              "article_id": "235917",
+              "kind": "gasket",
+              "label": "Backing gasket",
+              "material": "EPDM",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.808,
+                0.496,
+                0.84
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n18",
+              "detail_id": "d1",
+              "article_id": "50SG07",
+              "kind": "gasket",
+              "label": "Sealing gasket",
+              "material": "EPDM",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.84,
+                0.496,
+                0.873
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n19",
+              "detail_id": "d1",
+              "article_id": "50SG03",
+              "kind": "gasket",
+              "label": "Spacer gasket",
+              "material": "EPDM",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.106,
+                0.873,
+                0.496,
+                0.907
+              ],
+              "article_type": "parameter",
+              "profile_role": "spacer",
+              "evidence_status": "explicit"
+            }
+          ],
+          "relations": [],
+          "measurements": [
+            {
+              "subject": "n1",
+              "property": "printed size",
+              "value": 14,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.112,
+                0.203,
+                0.144,
+                0.213
+              ],
+              "evidence": "14mm"
+            },
+            {
+              "subject": "n2",
+              "property": "printed size",
+              "value": 15.4,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.113,
+                0.23,
+                0.125,
+                0.255
+              ],
+              "evidence": "15.4mm"
+            },
+            {
+              "subject": "n3",
+              "property": "printed size",
+              "value": 30,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.119,
+                0.283,
+                0.148,
+                0.292
+              ],
+              "evidence": "30mm"
+            },
+            {
+              "subject": "n4",
+              "property": "printed size",
+              "value": 20,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.113,
+                0.313,
+                0.125,
+                0.336
+              ],
+              "evidence": "20mm"
+            },
+            {
+              "subject": "n5",
+              "property": "dimension across profile",
+              "value": 36,
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.113,
+                0.35,
+                0.2,
+                0.361
+              ],
+              "evidence": "36"
+            },
+            {
+              "subject": "n6",
+              "property": "printed size",
+              "value": 14.5,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.129,
+                0.461,
+                0.166,
+                0.47
+              ],
+              "evidence": "14.5mm"
+            },
+            {
+              "subject": "n7",
+              "property": "printed size",
+              "value": 20.5,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.134,
+                0.498,
+                0.171,
+                0.508
+              ],
+              "evidence": "20.5mm"
+            },
+            {
+              "subject": "n8",
+              "property": "printed range",
+              "value": [
+                5,
+                7
+              ],
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.163,
+                0.525,
+                0.185,
+                0.537
+              ],
+              "evidence": "5-7",
+              "bound": "interval"
+            },
+            {
+              "subject": "n9",
+              "property": "printed range",
+              "value": [
+                7,
+                9
+              ],
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.163,
+                0.556,
+                0.185,
+                0.568
+              ],
+              "evidence": "7-9",
+              "bound": "interval"
+            },
+            {
+              "subject": "n10",
+              "property": "printed range",
+              "value": [
+                9,
+                11
+              ],
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.16,
+                0.59,
+                0.189,
+                0.602
+              ],
+              "evidence": "9-11",
+              "bound": "interval"
+            },
+            {
+              "subject": "n11",
+              "property": "printed range",
+              "value": [
+                11,
+                13
+              ],
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.159,
+                0.622,
+                0.195,
+                0.634
+              ],
+              "evidence": "11-13",
+              "bound": "interval"
+            },
+            {
+              "subject": "n13",
+              "property": "printed size",
+              "value": 4,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.16,
+                0.688,
+                0.191,
+                0.699
+              ],
+              "evidence": "4mm"
+            },
+            {
+              "subject": "n18",
+              "property": "printed size",
+              "value": 18,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.169,
+                0.852,
+                0.207,
+                0.863
+              ],
+              "evidence": "18mm"
+            },
+            {
+              "subject": "n19",
+              "property": "printed size",
+              "value": 3,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.158,
+                0.884,
+                0.189,
+                0.895
+              ],
+              "evidence": "3mm"
+            }
+          ],
+          "tables": [
+            {
+              "id": "t1",
+              "title": "2 Sided structural glazing system Accessories",
+              "columns": [
+                "Shape annotation",
+                "Description",
+                "Number",
+                "Material",
+                "Non Thermal break / Mullion acces.",
+                "Non Thermal break / Transom acces.",
+                "Thermal break / Mullion acces.",
+                "Thermal break / Transom acces.",
+                "Suppliers"
+              ],
+              "units": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "14mm",
+                    "Clamp block",
+                    "32389",
+                    "Aluminium",
+                    "●",
+                    "●",
+                    "●",
+                    "●",
+                    "Available with ALUPCO"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.181,
+                    0.894,
+                    0.22
+                  ]
+                },
+                {
+                  "cells": [
+                    "15.4mm",
+                    "Double glazing spacer holder",
+                    "32432",
+                    "Aluminium",
+                    "●",
+                    "●",
+                    "●",
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.22,
+                    0.894,
+                    0.259
+                  ]
+                },
+                {
+                  "cells": [
+                    "30mm",
+                    "glass support",
+                    "32456",
+                    "Aluminium",
+                    null,
+                    "●",
+                    null,
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.259,
+                    0.894,
+                    0.298
+                  ]
+                },
+                {
+                  "cells": [
+                    "20mm",
+                    "Spandrel profile",
+                    "32388",
+                    "Aluminium",
+                    "●",
+                    "●",
+                    "●",
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.298,
+                    0.894,
+                    0.347
+                  ]
+                },
+                {
+                  "cells": [
+                    "36",
+                    "Adaptor",
+                    "35405",
+                    "Aluminium",
+                    "●",
+                    "●",
+                    null,
+                    null,
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.347,
+                    0.894,
+                    0.396
+                  ]
+                },
+                {
+                  "cells": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.396,
+                    0.894,
+                    0.435
+                  ]
+                },
+                {
+                  "cells": [
+                    "14.5mm",
+                    "Nose adaptor",
+                    "235918",
+                    "PVC",
+                    "●",
+                    "●",
+                    "●",
+                    "●",
+                    "Available with PVC, Polyamide and Gasket suppliers"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.435,
+                    0.894,
+                    0.474
+                  ]
+                },
+                {
+                  "cells": [
+                    "20.5mm",
+                    "Nose adaptor",
+                    "235918",
+                    "Polyamide",
+                    "●",
+                    "●",
+                    "●",
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.474,
+                    0.894,
+                    0.514
+                  ]
+                },
+                {
+                  "cells": [
+                    "5-7",
+                    "Inner glazing gasket (6mm)",
+                    "235545",
+                    "EPDM",
+                    "●",
+                    null,
+                    null,
+                    null,
+                    "Available with PVC, Polyamide and Gasket suppliers"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.514,
+                    0.894,
+                    0.546
+                  ]
+                },
+                {
+                  "cells": [
+                    "7-9",
+                    "Inner glazing gasket (8mm)",
+                    "235546",
+                    "EPDM",
+                    "●",
+                    "●",
+                    "●",
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.546,
+                    0.894,
+                    0.579
+                  ]
+                },
+                {
+                  "cells": [
+                    "9-11",
+                    "Inner glazing gasket (10mm)",
+                    "235547",
+                    "EPDM",
+                    "●",
+                    "●",
+                    null,
+                    null,
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.579,
+                    0.894,
+                    0.612
+                  ]
+                },
+                {
+                  "cells": [
+                    "11-13",
+                    "Inner glazing gasket (12mm)",
+                    "237351",
+                    "EPDM",
+                    null,
+                    null,
+                    "●",
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.612,
+                    0.894,
+                    0.644
+                  ]
+                },
+                {
+                  "cells": [
+                    null,
+                    "Sealing gasket",
+                    "50SG01",
+                    "EPDM",
+                    null,
+                    null,
+                    "●",
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.644,
+                    0.894,
+                    0.677
+                  ]
+                },
+                {
+                  "cells": [
+                    "4mm",
+                    "Outer glazing gasket (4mm)",
+                    "237583",
+                    "EPDM",
+                    "●",
+                    "●",
+                    "●",
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.677,
+                    0.894,
+                    0.71
+                  ]
+                },
+                {
+                  "cells": [
+                    null,
+                    "Sealing gasket",
+                    "270152",
+                    "EPDM",
+                    "●",
+                    "●",
+                    "●",
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.71,
+                    0.894,
+                    0.742
+                  ]
+                },
+                {
+                  "cells": [
+                    null,
+                    "Sealing gasket",
+                    "270686",
+                    "EPDM",
+                    "●",
+                    "●",
+                    null,
+                    null,
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.742,
+                    0.894,
+                    0.775
+                  ]
+                },
+                {
+                  "cells": [
+                    null,
+                    "Sealing gasket",
+                    "50SG05",
+                    "EPDM",
+                    null,
+                    null,
+                    "●",
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.775,
+                    0.894,
+                    0.808
+                  ]
+                },
+                {
+                  "cells": [
+                    null,
+                    "Backing gasket",
+                    "235917",
+                    "EPDM",
+                    "●",
+                    "●",
+                    "●",
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.808,
+                    0.894,
+                    0.84
+                  ]
+                },
+                {
+                  "cells": [
+                    "18mm",
+                    "Sealing gasket",
+                    "50SG07",
+                    "EPDM",
+                    "●",
+                    "●",
+                    "●",
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.84,
+                    0.894,
+                    0.873
+                  ]
+                },
+                {
+                  "cells": [
+                    "3mm",
+                    "Spacer gasket",
+                    "50SG03",
+                    "EPDM",
+                    null,
+                    null,
+                    "●",
+                    "●",
+                    "- do -"
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.873,
+                    0.894,
+                    0.907
+                  ]
+                },
+                {
+                  "cells": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "bbox": [
+                    0.106,
+                    0.907,
+                    0.894,
+                    0.945
+                  ]
+                }
+              ],
+              "footnotes": [],
+              "bbox": [
+                0.105,
+                0.123,
+                0.895,
+                0.945
+              ]
+            }
+          ],
+          "instructions": [],
+          "unresolved": [
+            "Table applicability marks are represented as ●; no printed symbol legend is shown.",
+            "No assembled glass-retention detail is shown; the system heading alone does not establish the retention mechanism.",
+            "235918 is printed for both nose adaptor rows, with different materials and size annotations; no variant suffix is printed.",
+            "The functions of unqualified size annotations and gasket ranges are not expressly defined.",
+            "Quantities, finishes and assembly interfaces are not specified in this table.",
+            "Proposal for engineering review, not approved fact."
+          ]
+        }
+      },
+      "raw_response": "raw_responses/071b51bf-170c-41ac-9640-8361cf6d320c.json",
+      "usage": {
+        "input_tokens": 13573,
+        "input_tokens_details": {
+          "cache_write_tokens": 13570,
+          "cached_tokens": 0
+        },
+        "output_tokens": 6422,
+        "output_tokens_details": {
+          "reasoning_tokens": 31
+        },
+        "total_tokens": 19995
+      },
+      "reported_cost_usd": 0.091366,
+      "cache_hit": false,
+      "backend": "openai",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "low"
+    },
+    "bbox_precision": "approximate full-page evidence locator; not CAD geometry"
+  }
+}

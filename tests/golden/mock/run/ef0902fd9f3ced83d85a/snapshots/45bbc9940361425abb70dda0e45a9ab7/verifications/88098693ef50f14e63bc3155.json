@@ -1,0 +1,46 @@
+{
+  "unit_id": "p0001:full",
+  "verdicts": [
+    {
+      "claim_id": "r1",
+      "source": "a",
+      "predicate": "fastened_by",
+      "target": "s",
+      "verdict": "supported",
+      "reason": "Test simulation",
+      "bbox": [
+        0.1,
+        0.47,
+        0.5,
+        0.53
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    }
+  ],
+  "tool_receipt": {
+    "output": {
+      "unit_id": "p0001:full",
+      "verdicts": [
+        {
+          "claim_id": "r1",
+          "source": "a",
+          "predicate": "fastened_by",
+          "target": "s",
+          "verdict": "supported",
+          "reason": "Test simulation",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ]
+        }
+      ]
+    },
+    "reported_cost_usd": 0,
+    "cache_hit": false,
+    "model": "test fake; no actual model call"
+  },
+  "review_status": "model_relationship_check_not_human_verified"
+}

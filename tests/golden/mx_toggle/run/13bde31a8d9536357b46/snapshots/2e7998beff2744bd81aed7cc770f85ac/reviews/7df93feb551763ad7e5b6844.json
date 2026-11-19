@@ -1,0 +1,35 @@
+{
+  "unit_id": "p0022:full",
+  "findings": [],
+  "scope": "Full-page review of the glass-variation table and insert-channel positioning detail; supporting pages used only for matching article identification and roles.",
+  "tool_receipt": {
+    "output": {
+      "unit_id": "p0022:full",
+      "findings": [],
+      "scope": "Full-page review of the glass-variation table and insert-channel positioning detail; supporting pages used only for matching article identification and roles."
+    },
+    "raw_response": "raw_responses/9de5d34b-1619-4f0b-94d1-2c22d714b3d0.json",
+    "usage": {
+      "input_tokens": 21564,
+      "input_tokens_details": {
+        "cache_write_tokens": 21561,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 21561
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 289,
+      "output_tokens_details": {
+        "reasoning_tokens": 237
+      },
+      "total_tokens": 21853
+    },
+    "reported_cost_usd": 0.046018,
+    "cache_hit": false,
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "low"
+  },
+  "review_status": "model_checked_not_human_verified"
+}

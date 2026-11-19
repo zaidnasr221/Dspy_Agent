@@ -1,0 +1,2473 @@
+{
+  "unit": {
+    "unit_id": "p0058:full",
+    "pdf_page": 58,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": false
+  },
+  "extraction": {
+    "pdf_page": 58,
+    "page_kind": "profile_drawings",
+    "details": [
+      {
+        "id": "d1",
+        "title": "Internal weather gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.084,
+          0.087,
+          0.352,
+          0.218
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d2",
+        "title": "4 angles w/ JM161",
+        "drawing_refs": [],
+        "bbox": [
+          0.361,
+          0.087,
+          0.629,
+          0.218
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d3",
+        "title": "9mm Internal gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.637,
+          0.087,
+          0.905,
+          0.218
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d4",
+        "title": "11mm Internal gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.084,
+          0.225,
+          0.352,
+          0.355
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d5",
+        "title": "15mm Internal gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.361,
+          0.225,
+          0.629,
+          0.355
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d6",
+        "title": "13mm Internal gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.637,
+          0.225,
+          0.905,
+          0.355
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d7",
+        "title": "17mm Internal gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.084,
+          0.362,
+          0.352,
+          0.493
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d8",
+        "title": "14mm Internal gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.361,
+          0.362,
+          0.629,
+          0.493
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d9",
+        "title": "6mm Internal gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.637,
+          0.362,
+          0.905,
+          0.493
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d10",
+        "title": "Bead clip gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.084,
+          0.499,
+          0.352,
+          0.63
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d11",
+        "title": "Top hung rebate gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.361,
+          0.499,
+          0.629,
+          0.63
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d12",
+        "title": "12mm Internal gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.637,
+          0.499,
+          0.905,
+          0.63
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d13",
+        "title": "5mm Internal gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.084,
+          0.636,
+          0.352,
+          0.767
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d14",
+        "title": "Italian fixed frame gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.361,
+          0.636,
+          0.629,
+          0.767
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d15",
+        "title": "Finishing italian fixed frame gasket",
+        "drawing_refs": [],
+        "bbox": [
+          0.637,
+          0.636,
+          0.905,
+          0.767
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d16",
+        "title": "Central gasket for EPDM finishing",
+        "drawing_refs": [],
+        "bbox": [
+          0.084,
+          0.773,
+          0.352,
+          0.905
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d17",
+        "title": "Central gasket for wet finishing",
+        "drawing_refs": [],
+        "bbox": [
+          0.361,
+          0.773,
+          0.629,
+          0.905
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      },
+      {
+        "id": "d18",
+        "title": "4 angles w/ JM166",
+        "drawing_refs": [],
+        "bbox": [
+          0.637,
+          0.773,
+          0.905,
+          0.905
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "profile_2d"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "detail_id": "d1",
+        "article_id": "CM031",
+        "kind": "gasket",
+        "label": "Top hung corner gasket — Internal weather gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.084,
+          0.087,
+          0.352,
+          0.218
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": [
+          "material",
+          "dimensions"
+        ]
+      },
+      {
+        "id": "n2",
+        "detail_id": "d2",
+        "article_id": "CM163",
+        "kind": "gasket",
+        "label": "4 angles w/ JM161",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.361,
+          0.087,
+          0.629,
+          0.218
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n3",
+        "detail_id": "d3",
+        "article_id": "JM001",
+        "kind": "gasket",
+        "label": "9mm Internal gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.637,
+          0.087,
+          0.905,
+          0.218
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n4",
+        "detail_id": "d4",
+        "article_id": "JM004",
+        "kind": "gasket",
+        "label": "11mm Internal gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.084,
+          0.225,
+          0.352,
+          0.355
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n5",
+        "detail_id": "d5",
+        "article_id": "JM006",
+        "kind": "gasket",
+        "label": "15mm Internal gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.361,
+          0.225,
+          0.629,
+          0.355
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n6",
+        "detail_id": "d6",
+        "article_id": "JM007",
+        "kind": "gasket",
+        "label": "13mm Internal gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.637,
+          0.225,
+          0.905,
+          0.355
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n7",
+        "detail_id": "d7",
+        "article_id": "JM008",
+        "kind": "gasket",
+        "label": "17mm Internal gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.084,
+          0.362,
+          0.352,
+          0.493
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n8",
+        "detail_id": "d8",
+        "article_id": "JM009",
+        "kind": "gasket",
+        "label": "14mm Internal gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.361,
+          0.362,
+          0.629,
+          0.493
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n9",
+        "detail_id": "d9",
+        "article_id": "JM010",
+        "kind": "gasket",
+        "label": "6mm Internal gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.637,
+          0.362,
+          0.905,
+          0.493
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n10",
+        "detail_id": "d10",
+        "article_id": "JM012",
+        "kind": "gasket",
+        "label": "Bead clip gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.084,
+          0.499,
+          0.352,
+          0.63
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n11",
+        "detail_id": "d11",
+        "article_id": "JM014",
+        "kind": "gasket",
+        "label": "Top hung rebate gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.361,
+          0.499,
+          0.629,
+          0.63
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n12",
+        "detail_id": "d12",
+        "article_id": "JM081",
+        "kind": "gasket",
+        "label": "12mm Internal gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.637,
+          0.499,
+          0.905,
+          0.63
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n13",
+        "detail_id": "d13",
+        "article_id": "JM132",
+        "kind": "gasket",
+        "label": "5mm Internal gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.084,
+          0.636,
+          0.352,
+          0.767
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n14",
+        "detail_id": "d14",
+        "article_id": "JM167",
+        "kind": "gasket",
+        "label": "Italian fixed frame  gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.361,
+          0.636,
+          0.629,
+          0.767
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n15",
+        "detail_id": "d15",
+        "article_id": "2409",
+        "kind": "gasket",
+        "label": "Finishing italian fixed frame  gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.637,
+          0.636,
+          0.905,
+          0.767
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n16",
+        "detail_id": "d16",
+        "article_id": "69A39",
+        "kind": "gasket",
+        "label": "Central gasket for EPDM finishing",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.084,
+          0.773,
+          0.352,
+          0.905
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n17",
+        "detail_id": "d17",
+        "article_id": "SG011",
+        "kind": "gasket",
+        "label": "Central gasket for wet finishing",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.361,
+          0.773,
+          0.629,
+          0.905
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n18",
+        "detail_id": "d18",
+        "article_id": "SG012",
+        "kind": "gasket",
+        "label": "4 angles w/ JM166",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.637,
+          0.773,
+          0.905,
+          0.905
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      }
+    ],
+    "relations": [],
+    "measurements": [
+      {
+        "subject": "n3",
+        "property": "nominal_size",
+        "value": 9.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.655,
+          0.2,
+          0.799,
+          0.213
+        ],
+        "evidence": "9mm Internal gasket",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n4",
+        "property": "nominal_size",
+        "value": 11.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.101,
+          0.337,
+          0.252,
+          0.35
+        ],
+        "evidence": "11mm Internal gasket",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n5",
+        "property": "nominal_size",
+        "value": 15.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.379,
+          0.337,
+          0.529,
+          0.35
+        ],
+        "evidence": "15mm Internal gasket",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n6",
+        "property": "nominal_size",
+        "value": 13.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.655,
+          0.337,
+          0.806,
+          0.35
+        ],
+        "evidence": "13mm Internal gasket",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n7",
+        "property": "nominal_size",
+        "value": 17.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.101,
+          0.475,
+          0.252,
+          0.488
+        ],
+        "evidence": "17mm Internal gasket",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n8",
+        "property": "nominal_size",
+        "value": 14.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.379,
+          0.475,
+          0.529,
+          0.488
+        ],
+        "evidence": "14mm Internal gasket",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n9",
+        "property": "nominal_size",
+        "value": 6.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.655,
+          0.475,
+          0.799,
+          0.488
+        ],
+        "evidence": "6mm Internal gasket",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n12",
+        "property": "nominal_size",
+        "value": 12.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.655,
+          0.612,
+          0.806,
+          0.625
+        ],
+        "evidence": "12mm Internal gasket",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n13",
+        "property": "nominal_size",
+        "value": 5.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.101,
+          0.749,
+          0.245,
+          0.762
+        ],
+        "evidence": "5mm Internal gasket",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      }
+    ],
+    "tables": [],
+    "instructions": [],
+    "unresolved": [
+      "Proposal for engineering review, not approved fact.",
+      "No assembly or glass-retention mechanism is shown; system_type is null for all details.",
+      "The printed size labels do not specify a dimension axis; recorded as nominal_size rather than inferred depth.",
+      "CM031, CM163 and SG012 carry the legend symbol 'Turning gasket for angles'; the other entries carry 'Linear gasket'.",
+      "'4 angles w/ JM161' and '4 angles w/ JM166' are preserved verbatim. JM161 and JM166 are referenced but are not separately drawn or identified sufficiently to create additional physical-part nodes or assembly relationships.",
+      "Materials, finishes, colors and installation interfaces are not specified. 'EPDM finishing' is retained as application wording, not treated as an explicit material specification for 69A39."
+    ]
+  },
+  "source_text": [
+    {
+      "text": "MX Toggle - Géode",
+      "bbox": [
+        0.079,
+        0.027,
+        0.248,
+        0.041
+      ]
+    },
+    {
+      "text": "Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wa",
+      "bbox": [
+        0.278,
+        0.028,
+        0.959,
+        0.041
+      ]
+    },
+    {
+      "text": "TECHNAL ®",
+      "bbox": [
+        0.039,
+        0.097,
+        0.058,
+        0.176
+      ]
+    },
+    {
+      "text": "Weather gasket summary",
+      "bbox": [
+        0.449,
+        0.054,
+        0.685,
+        0.069
+      ]
+    },
+    {
+      "text": "Top hung\ncorner gasket",
+      "bbox": [
+        0.222,
+        0.088,
+        0.304,
+        0.109
+      ]
+    },
+    {
+      "text": "CM031",
+      "bbox": [
+        0.223,
+        0.112,
+        0.278,
+        0.125
+      ]
+    },
+    {
+      "text": "Internal weather gasket",
+      "bbox": [
+        0.101,
+        0.2,
+        0.264,
+        0.213
+      ]
+    },
+    {
+      "text": "CM163",
+      "bbox": [
+        0.501,
+        0.112,
+        0.557,
+        0.125
+      ]
+    },
+    {
+      "text": "4 angles w/ JM161",
+      "bbox": [
+        0.379,
+        0.2,
+        0.511,
+        0.213
+      ]
+    },
+    {
+      "text": "JM001",
+      "bbox": [
+        0.78,
+        0.104,
+        0.835,
+        0.117
+      ]
+    },
+    {
+      "text": "9mm Internal gasket",
+      "bbox": [
+        0.655,
+        0.2,
+        0.799,
+        0.213
+      ]
+    },
+    {
+      "text": "JM004",
+      "bbox": [
+        0.227,
+        0.242,
+        0.281,
+        0.255
+      ]
+    },
+    {
+      "text": "11mm Internal gasket",
+      "bbox": [
+        0.101,
+        0.337,
+        0.252,
+        0.35
+      ]
+    },
+    {
+      "text": "JM006",
+      "bbox": [
+        0.503,
+        0.242,
+        0.557,
+        0.255
+      ]
+    },
+    {
+      "text": "15mm Internal gasket",
+      "bbox": [
+        0.379,
+        0.337,
+        0.529,
+        0.35
+      ]
+    },
+    {
+      "text": "JM007",
+      "bbox": [
+        0.78,
+        0.242,
+        0.834,
+        0.255
+      ]
+    },
+    {
+      "text": "13mm Internal gasket",
+      "bbox": [
+        0.655,
+        0.337,
+        0.806,
+        0.35
+      ]
+    },
+    {
+      "text": "JM008",
+      "bbox": [
+        0.227,
+        0.379,
+        0.281,
+        0.392
+      ]
+    },
+    {
+      "text": "17mm Internal gasket",
+      "bbox": [
+        0.101,
+        0.475,
+        0.252,
+        0.488
+      ]
+    },
+    {
+      "text": "JM009",
+      "bbox": [
+        0.503,
+        0.379,
+        0.557,
+        0.392
+      ]
+    },
+    {
+      "text": "14mm Internal gasket",
+      "bbox": [
+        0.379,
+        0.475,
+        0.529,
+        0.488
+      ]
+    },
+    {
+      "text": "JM010",
+      "bbox": [
+        0.78,
+        0.379,
+        0.834,
+        0.392
+      ]
+    },
+    {
+      "text": "6mm Internal gasket",
+      "bbox": [
+        0.655,
+        0.475,
+        0.799,
+        0.488
+      ]
+    },
+    {
+      "text": "JM012",
+      "bbox": [
+        0.227,
+        0.516,
+        0.281,
+        0.529
+      ]
+    },
+    {
+      "text": "Bead clip gasket",
+      "bbox": [
+        0.101,
+        0.612,
+        0.216,
+        0.625
+      ]
+    },
+    {
+      "text": "JM014",
+      "bbox": [
+        0.503,
+        0.516,
+        0.557,
+        0.529
+      ]
+    },
+    {
+      "text": "Top hung rebate gasket",
+      "bbox": [
+        0.379,
+        0.612,
+        0.544,
+        0.625
+      ]
+    },
+    {
+      "text": "JM081",
+      "bbox": [
+        0.78,
+        0.516,
+        0.834,
+        0.529
+      ]
+    },
+    {
+      "text": "12mm Internal gasket",
+      "bbox": [
+        0.655,
+        0.612,
+        0.806,
+        0.625
+      ]
+    },
+    {
+      "text": "JM132",
+      "bbox": [
+        0.227,
+        0.653,
+        0.281,
+        0.666
+      ]
+    },
+    {
+      "text": "5mm Internal gasket",
+      "bbox": [
+        0.101,
+        0.749,
+        0.245,
+        0.762
+      ]
+    },
+    {
+      "text": "JM167",
+      "bbox": [
+        0.503,
+        0.653,
+        0.557,
+        0.666
+      ]
+    },
+    {
+      "text": "Italian fixed frame  gasket",
+      "bbox": [
+        0.379,
+        0.749,
+        0.558,
+        0.762
+      ]
+    },
+    {
+      "text": "2409",
+      "bbox": [
+        0.794,
+        0.653,
+        0.834,
+        0.666
+      ]
+    },
+    {
+      "text": "Finishing italian fixed frame  gasket",
+      "bbox": [
+        0.655,
+        0.749,
+        0.898,
+        0.762
+      ]
+    },
+    {
+      "text": "69A39",
+      "bbox": [
+        0.226,
+        0.79,
+        0.278,
+        0.803
+      ]
+    },
+    {
+      "text": "Central gasket for EPDM finishing",
+      "bbox": [
+        0.101,
+        0.886,
+        0.336,
+        0.899
+      ]
+    },
+    {
+      "text": "SG011",
+      "bbox": [
+        0.503,
+        0.79,
+        0.557,
+        0.803
+      ]
+    },
+    {
+      "text": "Central gasket for wet finishing",
+      "bbox": [
+        0.379,
+        0.886,
+        0.594,
+        0.899
+      ]
+    },
+    {
+      "text": "SG012",
+      "bbox": [
+        0.779,
+        0.798,
+        0.835,
+        0.811
+      ]
+    },
+    {
+      "text": "4 angles w/ JM166",
+      "bbox": [
+        0.655,
+        0.886,
+        0.789,
+        0.899
+      ]
+    },
+    {
+      "text": "Turning gasket for angles",
+      "bbox": [
+        0.396,
+        0.917,
+        0.573,
+        0.93
+      ]
+    },
+    {
+      "text": "Linear gasket",
+      "bbox": [
+        0.692,
+        0.917,
+        0.786,
+        0.93
+      ]
+    },
+    {
+      "text": "54",
+      "bbox": [
+        0.486,
+        0.96,
+        0.509,
+        0.973
+      ]
+    }
+  ],
+  "metadata": {
+    "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+    "identity": {
+      "manufacturer_brand": "TECHNAL",
+      "legal_manufacturer": "Hydro Building Systems International",
+      "system_id": "MX Toggle",
+      "document_name": "Curtain wall MX Toggle",
+      "edition": null,
+      "copyright_notice": null,
+      "evidence_pages": [
+        1,
+        126
+      ],
+      "unresolved": [
+        "No edition or revision date/number is printed on the supplied pages.",
+        "No copyright notice is printed on the supplied pages."
+      ]
+    },
+    "review_status": "proposed",
+    "method": "OpenAI Responses visual reading",
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "representation_repairs": {
+      "notes": [],
+      "unmapped_fields": []
+    },
+    "tool_receipt": {
+      "output": {
+        "unit_id": "p0058:full",
+        "source_text": [
+          {
+            "text": "MX Toggle - Géode",
+            "bbox": [
+              0.079,
+              0.027,
+              0.248,
+              0.041
+            ]
+          },
+          {
+            "text": "Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wa",
+            "bbox": [
+              0.278,
+              0.028,
+              0.959,
+              0.041
+            ]
+          },
+          {
+            "text": "TECHNAL ®",
+            "bbox": [
+              0.039,
+              0.097,
+              0.058,
+              0.176
+            ]
+          },
+          {
+            "text": "Weather gasket summary",
+            "bbox": [
+              0.449,
+              0.054,
+              0.685,
+              0.069
+            ]
+          },
+          {
+            "text": "Top hung\ncorner gasket",
+            "bbox": [
+              0.222,
+              0.088,
+              0.304,
+              0.109
+            ]
+          },
+          {
+            "text": "CM031",
+            "bbox": [
+              0.223,
+              0.112,
+              0.278,
+              0.125
+            ]
+          },
+          {
+            "text": "Internal weather gasket",
+            "bbox": [
+              0.101,
+              0.2,
+              0.264,
+              0.213
+            ]
+          },
+          {
+            "text": "CM163",
+            "bbox": [
+              0.501,
+              0.112,
+              0.557,
+              0.125
+            ]
+          },
+          {
+            "text": "4 angles w/ JM161",
+            "bbox": [
+              0.379,
+              0.2,
+              0.511,
+              0.213
+            ]
+          },
+          {
+            "text": "JM001",
+            "bbox": [
+              0.78,
+              0.104,
+              0.835,
+              0.117
+            ]
+          },
+          {
+            "text": "9mm Internal gasket",
+            "bbox": [
+              0.655,
+              0.2,
+              0.799,
+              0.213
+            ]
+          },
+          {
+            "text": "JM004",
+            "bbox": [
+              0.227,
+              0.242,
+              0.281,
+              0.255
+            ]
+          },
+          {
+            "text": "11mm Internal gasket",
+            "bbox": [
+              0.101,
+              0.337,
+              0.252,
+              0.35
+            ]
+          },
+          {
+            "text": "JM006",
+            "bbox": [
+              0.503,
+              0.242,
+              0.557,
+              0.255
+            ]
+          },
+          {
+            "text": "15mm Internal gasket",
+            "bbox": [
+              0.379,
+              0.337,
+              0.529,
+              0.35
+            ]
+          },
+          {
+            "text": "JM007",
+            "bbox": [
+              0.78,
+              0.242,
+              0.834,
+              0.255
+            ]
+          },
+          {
+            "text": "13mm Internal gasket",
+            "bbox": [
+              0.655,
+              0.337,
+              0.806,
+              0.35
+            ]
+          },
+          {
+            "text": "JM008",
+            "bbox": [
+              0.227,
+              0.379,
+              0.281,
+              0.392
+            ]
+          },
+          {
+            "text": "17mm Internal gasket",
+            "bbox": [
+              0.101,
+              0.475,
+              0.252,
+              0.488
+            ]
+          },
+          {
+            "text": "JM009",
+            "bbox": [
+              0.503,
+              0.379,
+              0.557,
+              0.392
+            ]
+          },
+          {
+            "text": "14mm Internal gasket",
+            "bbox": [
+              0.379,
+              0.475,
+              0.529,
+              0.488
+            ]
+          },
+          {
+            "text": "JM010",
+            "bbox": [
+              0.78,
+              0.379,
+              0.834,
+              0.392
+            ]
+          },
+          {
+            "text": "6mm Internal gasket",
+            "bbox": [
+              0.655,
+              0.475,
+              0.799,
+              0.488
+            ]
+          },
+          {
+            "text": "JM012",
+            "bbox": [
+              0.227,
+              0.516,
+              0.281,
+              0.529
+            ]
+          },
+          {
+            "text": "Bead clip gasket",
+            "bbox": [
+              0.101,
+              0.612,
+              0.216,
+              0.625
+            ]
+          },
+          {
+            "text": "JM014",
+            "bbox": [
+              0.503,
+              0.516,
+              0.557,
+              0.529
+            ]
+          },
+          {
+            "text": "Top hung rebate gasket",
+            "bbox": [
+              0.379,
+              0.612,
+              0.544,
+              0.625
+            ]
+          },
+          {
+            "text": "JM081",
+            "bbox": [
+              0.78,
+              0.516,
+              0.834,
+              0.529
+            ]
+          },
+          {
+            "text": "12mm Internal gasket",
+            "bbox": [
+              0.655,
+              0.612,
+              0.806,
+              0.625
+            ]
+          },
+          {
+            "text": "JM132",
+            "bbox": [
+              0.227,
+              0.653,
+              0.281,
+              0.666
+            ]
+          },
+          {
+            "text": "5mm Internal gasket",
+            "bbox": [
+              0.101,
+              0.749,
+              0.245,
+              0.762
+            ]
+          },
+          {
+            "text": "JM167",
+            "bbox": [
+              0.503,
+              0.653,
+              0.557,
+              0.666
+            ]
+          },
+          {
+            "text": "Italian fixed frame  gasket",
+            "bbox": [
+              0.379,
+              0.749,
+              0.558,
+              0.762
+            ]
+          },
+          {
+            "text": "2409",
+            "bbox": [
+              0.794,
+              0.653,
+              0.834,
+              0.666
+            ]
+          },
+          {
+            "text": "Finishing italian fixed frame  gasket",
+            "bbox": [
+              0.655,
+              0.749,
+              0.898,
+              0.762
+            ]
+          },
+          {
+            "text": "69A39",
+            "bbox": [
+              0.226,
+              0.79,
+              0.278,
+              0.803
+            ]
+          },
+          {
+            "text": "Central gasket for EPDM finishing",
+            "bbox": [
+              0.101,
+              0.886,
+              0.336,
+              0.899
+            ]
+          },
+          {
+            "text": "SG011",
+            "bbox": [
+              0.503,
+              0.79,
+              0.557,
+              0.803
+            ]
+          },
+          {
+            "text": "Central gasket for wet finishing",
+            "bbox": [
+              0.379,
+              0.886,
+              0.594,
+              0.899
+            ]
+          },
+          {
+            "text": "SG012",
+            "bbox": [
+              0.779,
+              0.798,
+              0.835,
+              0.811
+            ]
+          },
+          {
+            "text": "4 angles w/ JM166",
+            "bbox": [
+              0.655,
+              0.886,
+              0.789,
+              0.899
+            ]
+          },
+          {
+            "text": "Turning gasket for angles",
+            "bbox": [
+              0.396,
+              0.917,
+              0.573,
+              0.93
+            ]
+          },
+          {
+            "text": "Linear gasket",
+            "bbox": [
+              0.692,
+              0.917,
+              0.786,
+              0.93
+            ]
+          },
+          {
+            "text": "54",
+            "bbox": [
+              0.486,
+              0.96,
+              0.509,
+              0.973
+            ]
+          }
+        ],
+        "extraction": {
+          "pdf_page": 58,
+          "page_kind": "profile_drawings",
+          "details": [
+            {
+              "id": "d1",
+              "title": "Internal weather gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.084,
+                0.087,
+                0.352,
+                0.218
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d2",
+              "title": "4 angles w/ JM161",
+              "drawing_refs": [],
+              "bbox": [
+                0.361,
+                0.087,
+                0.629,
+                0.218
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d3",
+              "title": "9mm Internal gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.637,
+                0.087,
+                0.905,
+                0.218
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d4",
+              "title": "11mm Internal gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.084,
+                0.225,
+                0.352,
+                0.355
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d5",
+              "title": "15mm Internal gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.361,
+                0.225,
+                0.629,
+                0.355
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d6",
+              "title": "13mm Internal gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.637,
+                0.225,
+                0.905,
+                0.355
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d7",
+              "title": "17mm Internal gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.084,
+                0.362,
+                0.352,
+                0.493
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d8",
+              "title": "14mm Internal gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.361,
+                0.362,
+                0.629,
+                0.493
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d9",
+              "title": "6mm Internal gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.637,
+                0.362,
+                0.905,
+                0.493
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d10",
+              "title": "Bead clip gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.084,
+                0.499,
+                0.352,
+                0.63
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d11",
+              "title": "Top hung rebate gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.361,
+                0.499,
+                0.629,
+                0.63
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d12",
+              "title": "12mm Internal gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.637,
+                0.499,
+                0.905,
+                0.63
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d13",
+              "title": "5mm Internal gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.084,
+                0.636,
+                0.352,
+                0.767
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d14",
+              "title": "Italian fixed frame gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.361,
+                0.636,
+                0.629,
+                0.767
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d15",
+              "title": "Finishing italian fixed frame gasket",
+              "drawing_refs": [],
+              "bbox": [
+                0.637,
+                0.636,
+                0.905,
+                0.767
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d16",
+              "title": "Central gasket for EPDM finishing",
+              "drawing_refs": [],
+              "bbox": [
+                0.084,
+                0.773,
+                0.352,
+                0.905
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d17",
+              "title": "Central gasket for wet finishing",
+              "drawing_refs": [],
+              "bbox": [
+                0.361,
+                0.773,
+                0.629,
+                0.905
+              ],
+              "view_type": "profile_2d"
+            },
+            {
+              "id": "d18",
+              "title": "4 angles w/ JM166",
+              "drawing_refs": [],
+              "bbox": [
+                0.637,
+                0.773,
+                0.905,
+                0.905
+              ],
+              "view_type": "profile_2d"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "n1",
+              "detail_id": "d1",
+              "article_id": "CM031",
+              "kind": "gasket",
+              "label": "Top hung corner gasket — Internal weather gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.084,
+                0.087,
+                0.352,
+                0.218
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit",
+              "missing_information": [
+                "material",
+                "dimensions"
+              ]
+            },
+            {
+              "id": "n2",
+              "detail_id": "d2",
+              "article_id": "CM163",
+              "kind": "gasket",
+              "label": "4 angles w/ JM161",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.361,
+                0.087,
+                0.629,
+                0.218
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n3",
+              "detail_id": "d3",
+              "article_id": "JM001",
+              "kind": "gasket",
+              "label": "9mm Internal gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.637,
+                0.087,
+                0.905,
+                0.218
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n4",
+              "detail_id": "d4",
+              "article_id": "JM004",
+              "kind": "gasket",
+              "label": "11mm Internal gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.084,
+                0.225,
+                0.352,
+                0.355
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n5",
+              "detail_id": "d5",
+              "article_id": "JM006",
+              "kind": "gasket",
+              "label": "15mm Internal gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.361,
+                0.225,
+                0.629,
+                0.355
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n6",
+              "detail_id": "d6",
+              "article_id": "JM007",
+              "kind": "gasket",
+              "label": "13mm Internal gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.637,
+                0.225,
+                0.905,
+                0.355
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n7",
+              "detail_id": "d7",
+              "article_id": "JM008",
+              "kind": "gasket",
+              "label": "17mm Internal gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.084,
+                0.362,
+                0.352,
+                0.493
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n8",
+              "detail_id": "d8",
+              "article_id": "JM009",
+              "kind": "gasket",
+              "label": "14mm Internal gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.361,
+                0.362,
+                0.629,
+                0.493
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n9",
+              "detail_id": "d9",
+              "article_id": "JM010",
+              "kind": "gasket",
+              "label": "6mm Internal gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.637,
+                0.362,
+                0.905,
+                0.493
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n10",
+              "detail_id": "d10",
+              "article_id": "JM012",
+              "kind": "gasket",
+              "label": "Bead clip gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.084,
+                0.499,
+                0.352,
+                0.63
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n11",
+              "detail_id": "d11",
+              "article_id": "JM014",
+              "kind": "gasket",
+              "label": "Top hung rebate gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.361,
+                0.499,
+                0.629,
+                0.63
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n12",
+              "detail_id": "d12",
+              "article_id": "JM081",
+              "kind": "gasket",
+              "label": "12mm Internal gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.637,
+                0.499,
+                0.905,
+                0.63
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n13",
+              "detail_id": "d13",
+              "article_id": "JM132",
+              "kind": "gasket",
+              "label": "5mm Internal gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.084,
+                0.636,
+                0.352,
+                0.767
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n14",
+              "detail_id": "d14",
+              "article_id": "JM167",
+              "kind": "gasket",
+              "label": "Italian fixed frame  gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.361,
+                0.636,
+                0.629,
+                0.767
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n15",
+              "detail_id": "d15",
+              "article_id": "2409",
+              "kind": "gasket",
+              "label": "Finishing italian fixed frame  gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.637,
+                0.636,
+                0.905,
+                0.767
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n16",
+              "detail_id": "d16",
+              "article_id": "69A39",
+              "kind": "gasket",
+              "label": "Central gasket for EPDM finishing",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.084,
+                0.773,
+                0.352,
+                0.905
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n17",
+              "detail_id": "d17",
+              "article_id": "SG011",
+              "kind": "gasket",
+              "label": "Central gasket for wet finishing",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.361,
+                0.773,
+                0.629,
+                0.905
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n18",
+              "detail_id": "d18",
+              "article_id": "SG012",
+              "kind": "gasket",
+              "label": "4 angles w/ JM166",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.637,
+                0.773,
+                0.905,
+                0.905
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            }
+          ],
+          "relations": [],
+          "measurements": [
+            {
+              "subject": "n3",
+              "property": "nominal_size",
+              "value": 9,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.655,
+                0.2,
+                0.799,
+                0.213
+              ],
+              "evidence": "9mm Internal gasket",
+              "bound": "exact"
+            },
+            {
+              "subject": "n4",
+              "property": "nominal_size",
+              "value": 11,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.101,
+                0.337,
+                0.252,
+                0.35
+              ],
+              "evidence": "11mm Internal gasket",
+              "bound": "exact"
+            },
+            {
+              "subject": "n5",
+              "property": "nominal_size",
+              "value": 15,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.379,
+                0.337,
+                0.529,
+                0.35
+              ],
+              "evidence": "15mm Internal gasket",
+              "bound": "exact"
+            },
+            {
+              "subject": "n6",
+              "property": "nominal_size",
+              "value": 13,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.655,
+                0.337,
+                0.806,
+                0.35
+              ],
+              "evidence": "13mm Internal gasket",
+              "bound": "exact"
+            },
+            {
+              "subject": "n7",
+              "property": "nominal_size",
+              "value": 17,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.101,
+                0.475,
+                0.252,
+                0.488
+              ],
+              "evidence": "17mm Internal gasket",
+              "bound": "exact"
+            },
+            {
+              "subject": "n8",
+              "property": "nominal_size",
+              "value": 14,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.379,
+                0.475,
+                0.529,
+                0.488
+              ],
+              "evidence": "14mm Internal gasket",
+              "bound": "exact"
+            },
+            {
+              "subject": "n9",
+              "property": "nominal_size",
+              "value": 6,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.655,
+                0.475,
+                0.799,
+                0.488
+              ],
+              "evidence": "6mm Internal gasket",
+              "bound": "exact"
+            },
+            {
+              "subject": "n12",
+              "property": "nominal_size",
+              "value": 12,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.655,
+                0.612,
+                0.806,
+                0.625
+              ],
+              "evidence": "12mm Internal gasket",
+              "bound": "exact"
+            },
+            {
+              "subject": "n13",
+              "property": "nominal_size",
+              "value": 5,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.101,
+                0.749,
+                0.245,
+                0.762
+              ],
+              "evidence": "5mm Internal gasket",
+              "bound": "exact"
+            }
+          ],
+          "tables": [],
+          "instructions": [],
+          "unresolved": [
+            "Proposal for engineering review, not approved fact.",
+            "No assembly or glass-retention mechanism is shown; system_type is null for all details.",
+            "The printed size labels do not specify a dimension axis; recorded as nominal_size rather than inferred depth.",
+            "CM031, CM163 and SG012 carry the legend symbol 'Turning gasket for angles'; the other entries carry 'Linear gasket'.",
+            "'4 angles w/ JM161' and '4 angles w/ JM166' are preserved verbatim. JM161 and JM166 are referenced but are not separately drawn or identified sufficiently to create additional physical-part nodes or assembly relationships.",
+            "Materials, finishes, colors and installation interfaces are not specified. 'EPDM finishing' is retained as application wording, not treated as an explicit material specification for 69A39."
+          ]
+        }
+      },
+      "raw_response": "raw_responses/4c17b381-67f8-4c9c-a8b3-c670b7264a37.json",
+      "usage": {
+        "input_tokens": 14615,
+        "input_tokens_details": {
+          "cache_write_tokens": 14612,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 14612
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 4212,
+        "output_tokens_details": {
+          "reasoning_tokens": 33
+        },
+        "total_tokens": 18827
+      },
+      "reported_cost_usd": 0.07135,
+      "cache_hit": false,
+      "backend": "openai",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "low"
+    },
+    "bbox_precision": "approximate full-page evidence locator; not CAD geometry"
+  }
+}

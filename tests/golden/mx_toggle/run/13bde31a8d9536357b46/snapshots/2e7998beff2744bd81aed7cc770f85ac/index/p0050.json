@@ -1,0 +1,99 @@
+{
+  "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+  "index_version": "native-images-regions-1",
+  "pdf_page": 50,
+  "printed_page": null,
+  "native_text": "0;\u0003\u0010\u0003*pRGH\n&XUWDLQ\u0010ZDOO\u0003ZLWK\u0003FRQWLQXRXV\u0003SUHVVXUH\u0003SODWH\u0003\u0010\u0003&XUWDLQ\u0010ZDOO\u0003ZLWK\u0003FRQWLQXRXV\u0003SUHVV\n\u0014\u0015\u0017\n6OHHYH\u0003\u0016\u0018\u0003[\u0003\u0016\u0018\u0003[\u0003\u0017\n$OXPLQLXP\u0003VKHHW\u0003PHWDO\u0003\u0014\u0018\u0012\u0014\u0013\n3URILOH\u0003VXPPDU\\\n0XOOLRQ\u0012WUDQVRP\u0003SURILOHV\n46\nMX Toggle - Géode Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall -\n",
+  "native_lines": [
+    {
+      "text": "0; *pRGH",
+      "bbox": [
+        0.17050503000179243,
+        0.03292972628124536,
+        0.2775020190556193,
+        0.04699803984363402
+      ]
+    },
+    {
+      "text": "&XUWDLQ ZDOO ZLWK FRQWLQXRXV SUHVVXUH SODWH &XUWDLQ ZDOO ZLWK FRQWLQXRXV SUHVV",
+      "bbox": [
+        0.3108241787088791,
+        0.03292972628124536,
+        0.986388652927928,
+        0.04699803984363402
+      ]
+    },
+    {
+      "text": "6OHHYH [ [",
+      "bbox": [
+        0.3689291437604516,
+        0.551100850954758,
+        0.4710539818976129,
+        0.5628362007775386
+      ]
+    },
+    {
+      "text": "$OXPLQLXP VKHHW PHWDO",
+      "bbox": [
+        0.5299722090170675,
+        0.6480659974159367,
+        0.669683936274544,
+        0.6598013472387173
+      ]
+    },
+    {
+      "text": "3URILOH VXPPDU\\",
+      "bbox": [
+        0.3154208628637735,
+        0.06543454421670873,
+        0.4932639526074632,
+        0.08184737434296596
+      ]
+    },
+    {
+      "text": "0XOOLRQ WUDQVRP SURILOHV",
+      "bbox": [
+        0.3154208628637735,
+        0.09131082276550438,
+        0.6542955331393782,
+        0.11241341996362826
+      ]
+    },
+    {
+      "text": "46",
+      "bbox": [
+        0.48518685852172727,
+        0.9607733864682304,
+        0.5068193629177107,
+        0.97452536104977
+      ]
+    },
+    {
+      "text": "MX Toggle - Géode Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall -",
+      "bbox": [
+        0.06535835699323345,
+        0.02155297838877046,
+        0.9736617322000097,
+        0.04128707559544797
+      ]
+    }
+  ],
+  "index_patterns_sha256": "7adb66771b52baf831b608f63b58548d0e24005b26cacad733415f788ec92cdb",
+  "reference_candidates": [],
+  "table_candidates": [],
+  "region_candidates": [
+    {
+      "kind": "full_page_coverage_fallback",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "boundary_status": "coverage_only"
+    }
+  ],
+  "image_sha256": "ec5bf3f9ba0b4c39054ca5ff4e1e4f1952d1d87e04089cb0d719bd61ee2f88f7",
+  "image": "images/p0050.png",
+  "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+}

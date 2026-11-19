@@ -1,0 +1,23 @@
+{
+  "status": "replayed_saved_results_no_model_calls",
+  "total_pdf_pages": 5,
+  "indexed_pages": 5,
+  "complete_proposal_pages": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "metadata_pages": [],
+  "remaining_pages": [],
+  "completed_region_proposals": 5,
+  "total_leaf_regions": 5,
+  "human_engineering_approved_records": 0,
+  "limitations": [
+    "Native text and region detection are retrieval aids.",
+    "Source boxes are approximate, not CAD geometry.",
+    "Model source checks are not human approval.",
+    "Material-string differences do not exhaust compatibility/geometry conflicts."
+  ]
+}

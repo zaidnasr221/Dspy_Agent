@@ -1,0 +1,339 @@
+{
+  "catalogue": "Curtain wall MX Toggle",
+  "assemblies": [
+    {
+      "assembly_id": "r1",
+      "detail_id": "detail:4d230b3e2e30119db4f1aed004aff835c37593dce65b50d54f4911249287776c",
+      "page": 22,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "insertion",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "LA024",
+          "role": "inserted_part",
+          "occurrence_id": "entity:1bb802f39ca17ddafd97ef1f4bc920c87d3263dd8dba4ee8cf3ce121eb2e14f3"
+        },
+        {
+          "article": "secondary sealant of the IGU",
+          "role": "host",
+          "occurrence_id": "entity:11c88a233ffab2864f4d57e3906be50951efc88143acaaedb0db301ee7cb6643"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [
+        "before the silicone curing"
+      ],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "inserted_into",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.163,
+            0.831,
+            0.375,
+            0.882
+          ],
+          "text": "LA024 is the insert channel integrated inside the secondary sealant of the IGU before the silicone curing"
+        }
+      ],
+      "evidence_status": "explicit",
+      "inference_reason": null,
+      "missing_information": [],
+      "catalogue": "Curtain wall MX Toggle",
+      "detail_title": "Insert channel integration and positioning jig"
+    },
+    {
+      "assembly_id": "r2",
+      "detail_id": "detail:4d230b3e2e30119db4f1aed004aff835c37593dce65b50d54f4911249287776c",
+      "page": 22,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "other",
+      "relation_clarification": "Temporary positioning-tool contact, not a permanent fixing.",
+      "participants": [
+        {
+          "article": "LA024",
+          "role": "source",
+          "occurrence_id": "entity:1bb802f39ca17ddafd97ef1f4bc920c87d3263dd8dba4ee8cf3ce121eb2e14f3"
+        },
+        {
+          "article": "JIG for positioning insert chanel",
+          "role": "target",
+          "occurrence_id": "entity:3580caaebb7d55c71621523332bb5a163319e502b797dff045d6c9d5ba139210"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "contacts",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.627,
+            0.834,
+            0.673,
+            0.865
+          ],
+          "text": "The positioning jig's central projection enters and touches the open interior of the C-shaped insert channel."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "The positioning jig's central projection enters and touches the open interior of the C-shaped insert channel.",
+      "missing_information": [],
+      "catalogue": "Curtain wall MX Toggle",
+      "detail_title": "Insert channel integration and positioning jig"
+    },
+    {
+      "assembly_id": "r3",
+      "detail_id": "detail:4d230b3e2e30119db4f1aed004aff835c37593dce65b50d54f4911249287776c",
+      "page": 22,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "other",
+      "relation_clarification": "Visible section interface; bond performance not specified.",
+      "participants": [
+        {
+          "article": "secondary sealant of the IGU",
+          "role": "source",
+          "occurrence_id": "entity:11c88a233ffab2864f4d57e3906be50951efc88143acaaedb0db301ee7cb6643"
+        },
+        {
+          "article": "glass",
+          "role": "target",
+          "occurrence_id": "entity:a195258dd72cc0d002c8ce56b972699480c424130d7ebb61baa45bd709be7d28"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "contacts",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.596,
+            0.812,
+            0.665,
+            0.819
+          ],
+          "text": "Secondary sealant section meets the inside face of the upper pane."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Secondary sealant section meets the inside face of the upper pane.",
+      "missing_information": [],
+      "catalogue": "Curtain wall MX Toggle",
+      "detail_title": "Insert channel integration and positioning jig"
+    },
+    {
+      "assembly_id": "r4",
+      "detail_id": "detail:4d230b3e2e30119db4f1aed004aff835c37593dce65b50d54f4911249287776c",
+      "page": 22,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "other",
+      "relation_clarification": "Visible section interface; bond performance not specified.",
+      "participants": [
+        {
+          "article": "secondary sealant of the IGU",
+          "role": "source",
+          "occurrence_id": "entity:11c88a233ffab2864f4d57e3906be50951efc88143acaaedb0db301ee7cb6643"
+        },
+        {
+          "article": "glass (glass2)",
+          "role": "target",
+          "occurrence_id": "entity:998b0383a1643b5049c96b4f50a99df4a75b0148c1847103405e26279b6110aa"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "contacts",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.596,
+            0.864,
+            0.665,
+            0.872
+          ],
+          "text": "Secondary sealant section meets the inside face of the lower pane."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Secondary sealant section meets the inside face of the lower pane.",
+      "missing_information": [],
+      "catalogue": "Curtain wall MX Toggle",
+      "detail_title": "Insert channel integration and positioning jig"
+    },
+    {
+      "assembly_id": "r5",
+      "detail_id": "detail:4d230b3e2e30119db4f1aed004aff835c37593dce65b50d54f4911249287776c",
+      "page": 22,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "other",
+      "relation_clarification": "Visible adjoining IGU materials.",
+      "participants": [
+        {
+          "article": "spacer",
+          "role": "source",
+          "occurrence_id": "entity:7697c41932e2cd97d02e9b28478e2cfd18bd27fc4cc8ca22167e204c65f5aff5"
+        },
+        {
+          "article": "secondary sealant of the IGU",
+          "role": "target",
+          "occurrence_id": "entity:11c88a233ffab2864f4d57e3906be50951efc88143acaaedb0db301ee7cb6643"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "contacts",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.592,
+            0.815,
+            0.612,
+            0.867
+          ],
+          "text": "The stippled spacer section adjoins the secondary sealant at its right edge."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "The stippled spacer section adjoins the secondary sealant at its right edge.",
+      "missing_information": [],
+      "catalogue": "Curtain wall MX Toggle",
+      "detail_title": "Insert channel integration and positioning jig"
+    },
+    {
+      "assembly_id": "r1",
+      "detail_id": "detail:52b0f084ea1fe846a70dacc8c6f8d948e1d9b47a69cbfa208d0d67a7ebd813b7",
+      "page": 23,
+      "view_type": "assembly_orthographic",
+      "system_part": null,
+      "relation": "insertion",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "411406",
+          "role": "inserted_part",
+          "occurrence_id": "entity:d5d47209b7f3d42400c0e97149a54aecab5ab6b3d18fcab3b831d031e6e76219"
+        },
+        {
+          "article": "mullion profile",
+          "role": "host",
+          "occurrence_id": "entity:8d7c4868d069ae523956d746732676ebce091154fac02355fbcc36e20330f2dc"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [
+        "Between toggles"
+      ],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "clipped_into",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.76,
+            0.924,
+            0.92,
+            0.944
+          ],
+          "text": "iii 411406 between toggles clipped on mullion nose"
+        }
+      ],
+      "evidence_status": "explicit",
+      "inference_reason": null,
+      "missing_information": [],
+      "catalogue": "Curtain wall MX Toggle",
+      "detail_title": "Reducer between toggles on mullion nose"
+    }
+  ]
+}

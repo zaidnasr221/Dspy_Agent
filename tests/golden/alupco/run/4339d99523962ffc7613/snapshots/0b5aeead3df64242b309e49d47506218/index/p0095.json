@@ -1,0 +1,25 @@
+{
+  "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+  "index_version": "native-images-regions-1",
+  "pdf_page": 95,
+  "printed_page": null,
+  "native_text": "",
+  "native_lines": [],
+  "reference_candidates": [],
+  "table_candidates": [],
+  "region_candidates": [
+    {
+      "kind": "full_page_coverage_fallback",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "boundary_status": "coverage_only"
+    }
+  ],
+  "image_sha256": "a6f4bd558c410dd141bb35d1ab38ec33af81fa46144cf1839ac2f8d7cf68e0eb",
+  "image": "images/p0095.png",
+  "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+}

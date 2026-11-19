@@ -1,0 +1,7651 @@
+{
+  "catalogue": "Curtain wall MX Toggle",
+  "articles": [
+    {
+      "profile_id": "411406",
+      "profile_role": "other",
+      "role_clarification": "profile",
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "quantity_rule": {
+          "value": "As per toggle distribution",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.199,
+                0.922,
+                0.232
+              ],
+              "text": "Quantity"
+            }
+          ]
+        },
+        "length_rule": {
+          "value": "n.(d - 115)",
+          "unit": null,
+          "bound": null,
+          "condition": "edge as per infill dim.",
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.199,
+                0.922,
+                0.232
+              ],
+              "text": "Cutting formula"
+            },
+            {
+              "page": 25,
+              "kind": "detail",
+              "bbox": [
+                0.761,
+                0.199,
+                0.922,
+                0.232
+              ],
+              "text": null
+            }
+          ]
+        }
+      },
+      "label": "Reducer 411406",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:a9ee2a5affe5e4afbd16954e80a55b502b32e482323acda437ffdf2af511b32b",
+          "occurrence_id": "entity:2d67c296d836e3781eab1f1194a78e890ba5b518b3f3d9f53eaab60f76d3035c",
+          "label": "Reducer 411406",
+          "view_type": "table"
+        },
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:cdefd66b6526d45b16af9368a3d9f1fe65309e0c34cae99d50d452c0b139307e",
+          "label": "Reducer (411406)",
+          "view_type": "assembly_section_2d"
+        },
+        {
+          "page": 23,
+          "detail_id": "detail:52b0f084ea1fe846a70dacc8c6f8d948e1d9b47a69cbfa208d0d67a7ebd813b7",
+          "occurrence_id": "entity:d5d47209b7f3d42400c0e97149a54aecab5ab6b3d18fcab3b831d031e6e76219",
+          "label": "411406",
+          "view_type": "assembly_orthographic"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:d745f1c1918ad5c9415b25c9",
+          "occurrence_id": "table-row:d745f1c1918ad5c9415b25c9",
+          "label": "411406",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.199,
+            0.422,
+            0.232
+          ],
+          "text": "Reducer 411406"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.199,
+            0.922,
+            0.232
+          ],
+          "text": "Reducer 411406 | As per toggle distribution | n.(d - 115)\nedge as per infill dim."
+        },
+        {
+          "page": 23,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article 411406"
+        },
+        {
+          "page": 24,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article 411406"
+        },
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.283,
+            0.263,
+            0.327,
+            0.278
+          ],
+          "text": "Reducer (411406)"
+        },
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.907,
+            0.22,
+            0.934,
+            0.537
+          ],
+          "text": "411406"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.199,
+            0.922,
+            0.232
+          ],
+          "text": "411406"
+        }
+      ],
+      "conflicts": [
+        "length_rule: d - 115 (p23) | n.(d - 115) (p25)"
+      ],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": "SP0070",
+      "profile_role": "other",
+      "role_clarification": "profile",
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "quantity_rule": {
+          "value": "As per SGU infills",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.232,
+                0.922,
+                0.265
+              ],
+              "text": "Quantity"
+            }
+          ]
+        },
+        "length_rule": {
+          "value": "h - 22",
+          "unit": null,
+          "bound": null,
+          "condition": "l - 22",
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.232,
+                0.922,
+                0.265
+              ],
+              "text": "Cutting formula"
+            },
+            {
+              "page": 25,
+              "kind": "detail",
+              "bbox": [
+                0.761,
+                0.232,
+                0.922,
+                0.265
+              ],
+              "text": null
+            }
+          ]
+        }
+      },
+      "label": "Shadow box SP0070",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:a9ee2a5affe5e4afbd16954e80a55b502b32e482323acda437ffdf2af511b32b",
+          "occurrence_id": "entity:09682fd367e9445c46976c5531eccfd5788917a1eedbd0bd400e98817ff80347",
+          "label": "Shadow box SP0070",
+          "view_type": "table"
+        },
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:ec5304e03077372186c87dbef9d35d5c25e74f3e08476d71950067aa66da0b9c",
+          "label": "Shadow box frame (SP0070)",
+          "view_type": "assembly_section_2d"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:0924bd99d4daec65fc15e5caa688fa6cea00ccea35e1486edb9f0bf1c548cfba",
+          "label": "SHADOWBOX (SP0070)",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:83ec0983999c760d250abf310107e33574b9472cb0f7379e04edf7b9a07c15fd",
+          "label": "SHADOWBOX (SP0070) (r6f)",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:dc136db7396b7b09d52e3c9e",
+          "occurrence_id": "table-row:dc136db7396b7b09d52e3c9e",
+          "label": "SP0070",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.232,
+            0.422,
+            0.265
+          ],
+          "text": "Shadow box SP0070"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.232,
+            0.922,
+            0.265
+          ],
+          "text": "Shadow box SP0070 | As per SGU infills | h - 22\nl - 22"
+        },
+        {
+          "page": 22,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article SP0070"
+        },
+        {
+          "page": 24,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article SP0070"
+        },
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.73,
+            0.664,
+            0.744,
+            0.773
+          ],
+          "text": "Shadow box frame (SP0070)"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.294,
+            0.184,
+            0.433,
+            0.254
+          ],
+          "text": "SHADOWBOX (SP0070)"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.294,
+            0.598,
+            0.433,
+            0.668
+          ],
+          "text": "SHADOWBOX (SP0070)"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.232,
+            0.922,
+            0.265
+          ],
+          "text": "SP0070"
+        }
+      ],
+      "conflicts": [
+        "length_rule: h - 22 (p25) | l - 22 (p25)"
+      ],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "mullion",
+      "role_clarification": null,
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "length_rule": {
+          "value": "H as per grids",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "detail",
+              "bbox": [
+                0.761,
+                0.134,
+                0.922,
+                0.167
+              ],
+              "text": null
+            }
+          ]
+        }
+      },
+      "label": "Mullion as per inertia",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:a9ee2a5affe5e4afbd16954e80a55b502b32e482323acda437ffdf2af511b32b",
+          "occurrence_id": "entity:65bc97be479e286a13d8724bcf2e13b8e7d55350027bad80664f7b07765384dc",
+          "label": "Mullion as per inertia",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.134,
+            0.422,
+            0.167
+          ],
+          "text": "Mullion as per inertia"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "transom",
+      "role_clarification": null,
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "length_rule": {
+          "value": "L - 52",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "detail",
+              "bbox": [
+                0.761,
+                0.167,
+                0.922,
+                0.199
+              ],
+              "text": null
+            }
+          ]
+        }
+      },
+      "label": "Transom as per inertia",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:a9ee2a5affe5e4afbd16954e80a55b502b32e482323acda437ffdf2af511b32b",
+          "occurrence_id": "entity:fd5a6339552cad36ecf05dd6f702c7514a95bc33cca43f67603726bbc2414fa1",
+          "label": "Transom as per inertia",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.167,
+            0.422,
+            0.199
+          ],
+          "text": "Transom as per inertia"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": "JM132",
+      "profile_role": "gasket_internal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": {
+        "value": 5.0,
+        "unit": "mm",
+        "bound": "exact",
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 58,
+            "kind": "detail",
+            "bbox": [
+              0.101,
+              0.749,
+              0.245,
+              0.762
+            ],
+            "text": "5mm Internal gasket"
+          },
+          {
+            "page": 22,
+            "kind": "detail",
+            "bbox": [
+              0.594,
+              0.245,
+              0.636,
+              0.256
+            ],
+            "text": "JM132 5 mm"
+          },
+          {
+            "page": 22,
+            "kind": "detail",
+            "bbox": [
+              0.594,
+              0.57,
+              0.636,
+              0.581
+            ],
+            "text": "JM132 5 mm"
+          },
+          {
+            "page": 22,
+            "kind": "detail",
+            "bbox": [
+              0.594,
+              0.659,
+              0.636,
+              0.67
+            ],
+            "text": "JM132 5 mm"
+          },
+          {
+            "page": 22,
+            "kind": "detail",
+            "bbox": [
+              0.594,
+              0.74,
+              0.636,
+              0.751
+            ],
+            "text": "JM132 5 mm"
+          }
+        ]
+      },
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "quantity_dimensions": {
+          "value": "Shadow box perimiter",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.376,
+                0.584,
+                0.401
+              ],
+              "text": "Quantity & dimensions"
+            }
+          ]
+        },
+        "nominal_size": {
+          "value": 5.0,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 58,
+              "kind": "detail",
+              "bbox": [
+                0.101,
+                0.749,
+                0.245,
+                0.762
+              ],
+              "text": "5mm Internal gasket"
+            }
+          ]
+        },
+        "length_rule": {
+          "value": "Shadow box perimiter",
+          "unit": null,
+          "bound": null,
+          "condition": "For shadow box infill",
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "detail",
+              "bbox": [
+                0.422,
+                0.376,
+                0.584,
+                0.401
+              ],
+              "text": null
+            }
+          ]
+        }
+      },
+      "label": "For shadow box infill",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:a6ff906f16b2ca640aefc21eebe0492c841c2bd5fe9fbebb492de1f09d1e081c",
+          "occurrence_id": "entity:1d882f4445b5292a96a92c047e5df2222f327704df18b9f633002dbf36cf07ec",
+          "label": "For shadow box infill",
+          "view_type": "table"
+        },
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:9eb62ee42622e4336d8648f77c828a8d0597d6d38308791b7eef9823a3798838",
+          "label": "JM132",
+          "view_type": "assembly_section_2d"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:72e9d7a026aa8efd7375e1dea720c67e01bf58484250ab68afe87a41b0956a87",
+          "label": "JM132 5 mm",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:160a980f07c319440e1935dc89736f12c18a5f30cf11c26a4c965759812c9ea5",
+          "label": "JM132 5 mm (r5g)",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:b7d2ee8c230b2acbbdc6d1ee39af4b2664c05426c340e11295e5dec2a0b9509f",
+          "label": "JM132 5 mm (r6g)",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:e45ccf753dd327fd440d436be33fbcb57e2affa95dac9af117c0f93bd5ca4e75",
+          "label": "JM132 5 mm (r7g)",
+          "view_type": "table"
+        },
+        {
+          "page": 58,
+          "detail_id": "detail:48bdba6c0eb4da61a6358873ee5867590d37be5ed37d60e59470dd10dd6dd0d1",
+          "occurrence_id": "entity:a9a0904430f5bd6876520b2a332f9f9b2f3b122fd0873a20e5020ad12049013e",
+          "label": "5mm Internal gasket",
+          "view_type": "profile_2d"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:22f282e2adf1511e2936dc09",
+          "occurrence_id": "table-row:22f282e2adf1511e2936dc09",
+          "label": "JM132",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.376,
+            0.422,
+            0.401
+          ],
+          "text": "For shadow box infill"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.376,
+            0.584,
+            0.401
+          ],
+          "text": "JM132 For shadow box infill | Shadow box perimiter"
+        },
+        {
+          "page": 22,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article JM132"
+        },
+        {
+          "page": 24,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article JM132"
+        },
+        {
+          "page": 58,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article JM132"
+        },
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.697,
+            0.71,
+            0.726,
+            0.736
+          ],
+          "text": "JM132"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.591,
+            0.198,
+            0.646,
+            0.256
+          ],
+          "text": "JM132 5 mm"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.591,
+            0.522,
+            0.646,
+            0.581
+          ],
+          "text": "JM132 5 mm"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.591,
+            0.612,
+            0.646,
+            0.67
+          ],
+          "text": "JM132 5 mm"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.591,
+            0.693,
+            0.646,
+            0.751
+          ],
+          "text": "JM132 5 mm"
+        },
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.084,
+            0.636,
+            0.352,
+            0.767
+          ],
+          "text": "5mm Internal gasket"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.376,
+            0.584,
+            0.401
+          ],
+          "text": "JM132"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": "SG011",
+      "profile_role": "gasket",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "quantity_dimensions": {
+          "value": "L / H - 22",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.401,
+                0.584,
+                0.425
+              ],
+              "text": "Quantity & dimensions"
+            }
+          ]
+        },
+        "length_rule": {
+          "value": "L / H - 22",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "detail",
+              "bbox": [
+                0.422,
+                0.401,
+                0.584,
+                0.425
+              ],
+              "text": null
+            }
+          ]
+        }
+      },
+      "label": "Central gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:a6ff906f16b2ca640aefc21eebe0492c841c2bd5fe9fbebb492de1f09d1e081c",
+          "occurrence_id": "entity:fc34f09e98ef7f1ec3deae09963b49217cfb6fec77327e211208fa9ae5c86348",
+          "label": "Central gasket",
+          "view_type": "table"
+        },
+        {
+          "page": 58,
+          "detail_id": "detail:c1e3c93e153919c01f13d36a277c8ea029b255ba9cfbf19f1c3c8a7141f54af1",
+          "occurrence_id": "entity:ae65c1c37362771bbec6b2c707d9b42561c26f0d8ddb5aa4185e46f9d7cdc90c",
+          "label": "Central gasket for wet finishing",
+          "view_type": "profile_2d"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:12d5bac161cda08ef05363ea",
+          "occurrence_id": "table-row:12d5bac161cda08ef05363ea",
+          "label": "SG011",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.401,
+            0.422,
+            0.425
+          ],
+          "text": "Central gasket"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.401,
+            0.584,
+            0.425
+          ],
+          "text": "SG011 Central gasket | L / H - 22"
+        },
+        {
+          "page": 58,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article SG011"
+        },
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.361,
+            0.773,
+            0.629,
+            0.905
+          ],
+          "text": "Central gasket for wet finishing"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.401,
+            0.584,
+            0.425
+          ],
+          "text": "SG011"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "gasket_internal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "length_rule": {
+          "value": "2 L / 2 H",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "detail",
+              "bbox": [
+                0.422,
+                0.352,
+                0.584,
+                0.376
+              ],
+              "text": null
+            }
+          ]
+        }
+      },
+      "label": "Internal gasket for IGU as per table",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:a6ff906f16b2ca640aefc21eebe0492c841c2bd5fe9fbebb492de1f09d1e081c",
+          "occurrence_id": "entity:0b576cbb874649b8a2e370bd0504aa4849164814cd18ea0d3b7c43e637b95dcc",
+          "label": "Internal gasket for IGU as per table",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.352,
+            0.422,
+            0.376
+          ],
+          "text": "Internal gasket for IGU as per table"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": "EM009",
+      "profile_role": "cleat",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": {
+        "value": 2.0,
+        "unit": null,
+        "bound": "exact",
+        "condition": "FACE MOUNTING ASSEMBLY",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 25,
+            "kind": "detail",
+            "bbox": [
+              0.278,
+              0.592,
+              0.422,
+              0.641
+            ],
+            "text": "2 per transom"
+          }
+        ],
+        "per": "transom",
+        "per_article": null,
+        "per_occurrence_id": null
+      },
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "Anti Rotation Spigot as per uasge chart (p.10)",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.592,
+                0.584,
+                0.641
+              ],
+              "text": "Description"
+            }
+          ]
+        }
+      },
+      "label": "Anti Rotation Spigot as per uasge chart (p.10)",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:fb19565da061c7850c7c95546fe8b90829b350d70689bece7272e822a0d8755c",
+          "occurrence_id": "entity:aa2ad089ac59349d81ab1ae65c3cff5e9c52d3cd0985015d3a2adb76cb8db79b",
+          "label": "Anti Rotation Spigot as per uasge chart (p.10)",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:6aa9a92e22d5d3a5c0712246",
+          "occurrence_id": "table-row:6aa9a92e22d5d3a5c0712246",
+          "label": "Anti Rotation Spigot as per uasge chart (p.10)",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.592,
+            0.584,
+            0.641
+          ],
+          "text": "Anti Rotation Spigot as per uasge chart (p.10)"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.592,
+            0.584,
+            0.641
+          ],
+          "text": "EM009 | 2 per transom | Anti Rotation Spigot as per uasge chart (p.10)"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.592,
+            0.584,
+            0.641
+          ],
+          "text": "EM009"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "material",
+        "finish",
+        "color",
+        "quantity reference occurrence unresolved"
+      ]
+    },
+    {
+      "profile_id": "EM070",
+      "profile_role": "cleat",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": {
+        "value": 2.0,
+        "unit": null,
+        "bound": "exact",
+        "condition": "FACE MOUNTING ASSEMBLY",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 25,
+            "kind": "detail",
+            "bbox": [
+              0.278,
+              0.519,
+              0.422,
+              0.544
+            ],
+            "text": "2 per transom"
+          }
+        ],
+        "per": "transom",
+        "per_article": null,
+        "per_occurrence_id": null
+      },
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "Face mounting junction",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.519,
+                0.584,
+                0.544
+              ],
+              "text": "Description"
+            }
+          ]
+        }
+      },
+      "label": "Face mounting junction",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:fb19565da061c7850c7c95546fe8b90829b350d70689bece7272e822a0d8755c",
+          "occurrence_id": "entity:13ed380734a92c7215e90adda2f4d5287307868c712fd0ed9084049646eda04e",
+          "label": "Face mounting junction",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:5790130b116861586b846942",
+          "occurrence_id": "table-row:5790130b116861586b846942",
+          "label": "Face mounting junction",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.519,
+            0.584,
+            0.544
+          ],
+          "text": "Face mounting junction"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.519,
+            0.584,
+            0.544
+          ],
+          "text": "EM070 | 2 per transom | Face mounting junction"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.519,
+            0.584,
+            0.544
+          ],
+          "text": "EM070"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "material",
+        "finish",
+        "color",
+        "quantity reference occurrence unresolved"
+      ]
+    },
+    {
+      "profile_id": "VE116",
+      "profile_role": "screw",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": {
+        "value": 2.0,
+        "unit": null,
+        "bound": "exact",
+        "condition": "FACE MOUNTING ASSEMBLY",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 25,
+            "kind": "detail",
+            "bbox": [
+              0.278,
+              0.544,
+              0.422,
+              0.568
+            ],
+            "text": "2 per transom"
+          }
+        ],
+        "per": "transom",
+        "per_article": null,
+        "per_occurrence_id": null
+      },
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "CBLX screw ST 4.8 x 32",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.544,
+                0.584,
+                0.568
+              ],
+              "text": "Description"
+            }
+          ]
+        }
+      },
+      "label": "CBLX screw ST 4.8 x 32",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:fb19565da061c7850c7c95546fe8b90829b350d70689bece7272e822a0d8755c",
+          "occurrence_id": "entity:8dcf9ff0dffcddac5b7778ebba896ed456b860de0a988d0121aed154b905c852",
+          "label": "CBLX screw ST 4.8 x 32",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:9b5b19327d4c4719106ff4f9",
+          "occurrence_id": "table-row:9b5b19327d4c4719106ff4f9",
+          "label": "CBLX screw ST 4.8 x 32",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.544,
+            0.584,
+            0.568
+          ],
+          "text": "CBLX screw ST 4.8 x 32"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.544,
+            0.584,
+            0.568
+          ],
+          "text": "VE116 | 2 per transom | CBLX screw ST 4.8 x 32"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.544,
+            0.584,
+            0.568
+          ],
+          "text": "VE116"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "material",
+        "finish",
+        "color",
+        "quantity reference occurrence unresolved"
+      ]
+    },
+    {
+      "profile_id": "VM034",
+      "profile_role": "screw",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": {
+        "value": 4.0,
+        "unit": null,
+        "bound": "exact",
+        "condition": "FACE MOUNTING ASSEMBLY",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 25,
+            "kind": "detail",
+            "bbox": [
+              0.278,
+              0.568,
+              0.422,
+              0.592
+            ],
+            "text": "4 per transom"
+          }
+        ],
+        "per": "transom",
+        "per_article": null,
+        "per_occurrence_id": null
+      },
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "CFX screw ST 4.8 x 19 C",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.568,
+                0.584,
+                0.592
+              ],
+              "text": "Description"
+            }
+          ]
+        }
+      },
+      "label": "CFX screw ST 4.8 x 19 C",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:fb19565da061c7850c7c95546fe8b90829b350d70689bece7272e822a0d8755c",
+          "occurrence_id": "entity:63b59e891b4d316f02774fb48c5eccd31fd0c39e16746576ef4954197db5c819",
+          "label": "CFX screw ST 4.8 x 19 C",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:c165896d0a99691c2ba24f90",
+          "occurrence_id": "table-row:c165896d0a99691c2ba24f90",
+          "label": "CFX screw ST 4.8 x 19 C",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.568,
+            0.584,
+            0.592
+          ],
+          "text": "CFX screw ST 4.8 x 19 C"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.568,
+            0.584,
+            0.592
+          ],
+          "text": "VM034 | 4 per transom | CFX screw ST 4.8 x 19 C"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.568,
+            0.584,
+            0.592
+          ],
+          "text": "VM034"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "material",
+        "finish",
+        "color",
+        "quantity reference occurrence unresolved"
+      ]
+    },
+    {
+      "profile_id": "CM014",
+      "profile_role": "cleat",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": {
+        "value": 2.0,
+        "unit": null,
+        "bound": "exact",
+        "condition": "SIDE MOUNTING ASSEMBLY",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 25,
+            "kind": "detail",
+            "bbox": [
+              0.278,
+              0.688,
+              0.422,
+              0.713
+            ],
+            "text": "2 per transom"
+          }
+        ],
+        "per": "transom",
+        "per_article": null,
+        "per_occurrence_id": null
+      },
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "Connector plug for side mounting",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.688,
+                0.584,
+                0.713
+              ],
+              "text": "Description"
+            }
+          ]
+        }
+      },
+      "label": "Connector plug for side mounting",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:429206a53d70e9ec4040482ce3d5397d0f8e6ba6ece41e9d8edf4a9627291234",
+          "occurrence_id": "entity:2c573dde1342f34abd01305242b78cd0be2e3a5d1a0f60e4cd25ca79a80f2177",
+          "label": "Connector plug for side mounting",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:b14ff491f9ad4689e92f8c5a",
+          "occurrence_id": "table-row:b14ff491f9ad4689e92f8c5a",
+          "label": "Connector plug for side mounting",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.688,
+            0.584,
+            0.713
+          ],
+          "text": "Connector plug for side mounting"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.688,
+            0.584,
+            0.713
+          ],
+          "text": "CM014 | 2 per transom | Connector plug for side mounting"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.688,
+            0.584,
+            0.713
+          ],
+          "text": "CM014"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "material",
+        "finish",
+        "color",
+        "quantity reference occurrence unresolved"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "cleat",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": {
+        "value": 2.0,
+        "unit": null,
+        "bound": "exact",
+        "condition": "SIDE MOUNTING ASSEMBLY",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 25,
+            "kind": "detail",
+            "bbox": [
+              0.278,
+              0.664,
+              0.422,
+              0.688
+            ],
+            "text": "2 per transom"
+          }
+        ],
+        "per": "transom",
+        "per_article": null,
+        "per_occurrence_id": null
+      },
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Connector as per transom",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:429206a53d70e9ec4040482ce3d5397d0f8e6ba6ece41e9d8edf4a9627291234",
+          "occurrence_id": "entity:78249cefd2f81446d55a3d53041152b523a7c20dcb807b6f622ed64c49a0b6a3",
+          "label": "Connector as per transom",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.664,
+            0.584,
+            0.688
+          ],
+          "text": "Connector as per transom"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "material",
+        "finish",
+        "color",
+        "quantity reference occurrence unresolved",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": "LA024",
+      "profile_role": "other",
+      "role_clarification": "accessory",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "IGU insert",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.754,
+                0.584,
+                0.778
+              ],
+              "text": "Description"
+            }
+          ]
+        },
+        "length": {
+          "value": 120.0,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": "d see page 8",
+          "datum": null,
+          "evidence": [
+            {
+              "page": 24,
+              "kind": "detail",
+              "bbox": [
+                0.093,
+                0.338,
+                0.242,
+                0.348
+              ],
+              "text": "L=120mm (d see page 8)"
+            }
+          ]
+        },
+        "quantity_rule": {
+          "value": "As per toggle distribution",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.754,
+                0.584,
+                0.778
+              ],
+              "text": "Quantity"
+            }
+          ]
+        }
+      },
+      "label": "IGU insert",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:ef1d39e869d4b434db8dda2bf6211e507e9a83b1d26249876ea8963b1f5cdf6c",
+          "occurrence_id": "entity:8cbdb42c79748e486b1f22e3f78cf979264a32945f57e596d611e3adfc7a5eab",
+          "label": "IGU insert",
+          "view_type": "table"
+        },
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:7d193558d08e50e5ec9edc6cbbac90c8017544af67b82c016fdb7df6518be63b",
+          "label": "IGU Insert (LA024), L=120mm (d see page 8)",
+          "view_type": "assembly_section_2d"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:4d230b3e2e30119db4f1aed004aff835c37593dce65b50d54f4911249287776c",
+          "occurrence_id": "entity:1bb802f39ca17ddafd97ef1f4bc920c87d3263dd8dba4ee8cf3ce121eb2e14f3",
+          "label": "insert channel",
+          "view_type": "assembly_section_2d"
+        },
+        {
+          "page": 23,
+          "detail_id": "detail:a83f5329a89d67d7e2c78c76cac9471c7307b388e42015dc10573f3ad84ce211",
+          "occurrence_id": "entity:73b5f0dc6e9d012cad1e0c20ba5abbe34262ea11cbc3298cf02fe0d24c7721b8",
+          "label": "LA024",
+          "view_type": "assembly_orthographic"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:13a8bf4e99df9316602421ea",
+          "occurrence_id": "table-row:13a8bf4e99df9316602421ea",
+          "label": "IGU insert",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.754,
+            0.584,
+            0.778
+          ],
+          "text": "IGU insert"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.754,
+            0.584,
+            0.778
+          ],
+          "text": "LA024 | As per toggle distribution | IGU insert"
+        },
+        {
+          "page": 22,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA024"
+        },
+        {
+          "page": 23,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA024"
+        },
+        {
+          "page": 24,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA024"
+        },
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.291,
+            0.293,
+            0.331,
+            0.319
+          ],
+          "text": "IGU Insert (LA024), L=120mm (d see page 8)"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.627,
+            0.834,
+            0.666,
+            0.865
+          ],
+          "text": "insert channel"
+        },
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.2,
+            0.152,
+            0.654,
+            0.477
+          ],
+          "text": "LA024"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.754,
+            0.584,
+            0.778
+          ],
+          "text": "LA024"
+        }
+      ],
+      "conflicts": [
+        "article_type: bar (p22) | piece (p23, p24, p25)"
+      ],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": "LA025",
+      "profile_role": "toggle",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": {
+        "value": [
+          100.0,
+          150.0
+        ],
+        "unit": "mm",
+        "bound": "interval",
+        "condition": "DOUBLE GLAZING",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.205,
+              0.127,
+              0.249,
+              0.145
+            ],
+            "text": "Min 100"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.205,
+              0.127,
+              0.249,
+              0.145
+            ],
+            "text": "Max 150"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.607,
+              0.127,
+              0.653,
+              0.145
+            ],
+            "text": "Min 100"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.607,
+              0.127,
+              0.653,
+              0.145
+            ],
+            "text": "Max 150"
+          }
+        ],
+        "edge_reference": {
+          "rail_end": "x0",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "rail": "top horizontal edge",
+        "printed_value": [
+          100.0,
+          150.0
+        ],
+        "offset_applied": "none"
+      },
+      "spacing": {
+        "value": "d",
+        "unit": null,
+        "bound": null,
+        "condition": "DOUBLE GLAZING; as defined at page 8",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.309,
+              0.127,
+              0.32,
+              0.139
+            ],
+            "text": "d; d is the distance between fixation points as defined at page 8"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.537,
+              0.127,
+              0.551,
+              0.139
+            ],
+            "text": "d"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.165,
+              0.228,
+              0.18,
+              0.236
+            ],
+            "text": "d"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.165,
+              0.389,
+              0.18,
+              0.398
+            ],
+            "text": "d"
+          }
+        ],
+        "rail": "top horizontal edge"
+      },
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "IGU Toggle",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.778,
+                0.584,
+                0.803
+              ],
+              "text": "Description"
+            }
+          ]
+        },
+        "length": {
+          "value": 50.0,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 24,
+              "kind": "detail",
+              "bbox": [
+                0.093,
+                0.31,
+                0.259,
+                0.321
+              ],
+              "text": "L=50mm +Screw 5.5x16mm"
+            }
+          ]
+        },
+        "spacing_span": {
+          "value": "n.d",
+          "unit": null,
+          "bound": null,
+          "condition": "DOUBLE GLAZING",
+          "datum": null,
+          "evidence": [
+            {
+              "page": 23,
+              "kind": "detail",
+              "bbox": [
+                0.411,
+                0.127,
+                0.455,
+                0.139
+              ],
+              "text": "/ n.d /"
+            }
+          ]
+        },
+        "edge_spacing_double_glazing_left_vertical_edge_x1": {
+          "value": 100.0,
+          "unit": "mm",
+          "bound": "minimum",
+          "condition": "DOUBLE GLAZING",
+          "datum": null,
+          "evidence": [
+            {
+              "page": 23,
+              "kind": "detail",
+              "bbox": [
+                0.155,
+                0.154,
+                0.178,
+                0.19
+              ],
+              "text": "Min 100"
+            }
+          ]
+        },
+        "edge_spacing_double_glazing_left_vertical_edge_x0": {
+          "value": 100.0,
+          "unit": "mm",
+          "bound": "minimum",
+          "condition": "DOUBLE GLAZING",
+          "datum": null,
+          "evidence": [
+            {
+              "page": 23,
+              "kind": "detail",
+              "bbox": [
+                0.155,
+                0.44,
+                0.179,
+                0.476
+              ],
+              "text": "Min 100"
+            }
+          ]
+        },
+        "quantity_rule": {
+          "value": "As per toggle distribution",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.778,
+                0.584,
+                0.803
+              ],
+              "text": "Quantity"
+            }
+          ]
+        }
+      },
+      "label": "IGU Toggle",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:ef1d39e869d4b434db8dda2bf6211e507e9a83b1d26249876ea8963b1f5cdf6c",
+          "occurrence_id": "entity:c57080c2846350a3a37bb1affaf7eda27d548a7cef1e0768faa6aece6cb7ae22",
+          "label": "IGU Toggle",
+          "view_type": "table"
+        },
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:3cb618947825c1d27f1c4763a8b81bdb872ba1ef62a345f83206fcf0463f462d",
+          "label": "IGU Toggle (LA025), L=50mm +Screw 5.5x16mm",
+          "view_type": "assembly_section_2d"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:031ef926c0c51036988e73929905cc49cc42b9a0e905d5cf5027304954c13104",
+          "label": "Glass holder",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:b4d7530399fe0dfc1010f0dcbcb61b1f40d120790a5355eaabcb08a6751abb42",
+          "label": "Glass holder (r3h)",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:eae77d978db980e750ce2aa2e42cd58586c2d8f861b8c9ca255c27435744658f",
+          "label": "Glass holder (r4h)",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:7308ba25075df96728788f65672269e393b359afa301d937aded4e2887f47f58",
+          "label": "Glass holder (r5h)",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:c7c6e2a4ef92944f29f59acac886fa2c3f0b621c8e1c80cfbb7e69dabcfd2ee4",
+          "label": "Glass holder (r7h)",
+          "view_type": "table"
+        },
+        {
+          "page": 23,
+          "detail_id": "detail:a83f5329a89d67d7e2c78c76cac9471c7307b388e42015dc10573f3ad84ce211",
+          "occurrence_id": "entity:03eb66b8312fa49def1dc2b2450532e32bd6d4525bd9b60fd603458b130692cd",
+          "label": "LA025",
+          "view_type": "assembly_orthographic"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:908b4066accccc303bbca88c",
+          "occurrence_id": "table-row:908b4066accccc303bbca88c",
+          "label": "IGU Toggle",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.778,
+            0.584,
+            0.803
+          ],
+          "text": "IGU Toggle"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.778,
+            0.584,
+            0.803
+          ],
+          "text": "LA025 | As per toggle distribution | IGU Toggle"
+        },
+        {
+          "page": 22,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA025"
+        },
+        {
+          "page": 23,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA025"
+        },
+        {
+          "page": 24,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA025"
+        },
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.294,
+            0.273,
+            0.333,
+            0.313
+          ],
+          "text": "IGU Toggle (LA025), L=50mm +Screw 5.5x16mm"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.719,
+            0.275,
+            0.768,
+            0.334
+          ],
+          "text": "Glass holder"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.719,
+            0.356,
+            0.768,
+            0.415
+          ],
+          "text": "Glass holder"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.719,
+            0.437,
+            0.768,
+            0.496
+          ],
+          "text": "Glass holder"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.719,
+            0.518,
+            0.768,
+            0.577
+          ],
+          "text": "Glass holder"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.719,
+            0.689,
+            0.768,
+            0.748
+          ],
+          "text": "Glass holder"
+        },
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.192,
+            0.146,
+            0.665,
+            0.487
+          ],
+          "text": "LA025"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.778,
+            0.584,
+            0.803
+          ],
+          "text": "LA025"
+        }
+      ],
+      "conflicts": [
+        "spacing_span: m.d (p23) | n.d (p23)"
+      ],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "spacing rail or unit unresolved"
+      ]
+    },
+    {
+      "profile_id": "LA027",
+      "profile_role": "glass_support",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": {
+        "value": 2.0,
+        "unit": null,
+        "bound": "exact",
+        "condition": "DOUBLE GLAZING FIXATION",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 25,
+            "kind": "detail",
+            "bbox": [
+              0.278,
+              0.803,
+              0.422,
+              0.827
+            ],
+            "text": "2 per panel"
+          }
+        ],
+        "per": "panel",
+        "per_article": null,
+        "per_occurrence_id": null
+      },
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "Glazing block support",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.803,
+                0.584,
+                0.827
+              ],
+              "text": "Description"
+            },
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.88,
+                0.584,
+                0.904
+              ],
+              "text": "Description"
+            }
+          ]
+        }
+      },
+      "label": "Glazing block support",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:ef1d39e869d4b434db8dda2bf6211e507e9a83b1d26249876ea8963b1f5cdf6c",
+          "occurrence_id": "entity:3048a489ac0cf0d643df9c6b8bf8e43612edca16f6e8d9b6452887176cc16795",
+          "label": "Glazing block support",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "detail:3a89fb19268184b8dbcb068220d5b4bacd4c94580a977072f11797b266399fe8",
+          "occurrence_id": "entity:9eef652e1aef8af537b071d5d0ad9a614138e0170eff3c394576f5406ffa92ca",
+          "label": "Glazing block support",
+          "view_type": "table"
+        },
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:513a4588b55c8b820a00d802e3b3abc9e18593e99a8c50be3354512df70c4e9b",
+          "label": "Glass support (LA027)",
+          "view_type": "assembly_section_2d"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:8885f334b2530bb5f99a5467f739c81fcefeee742a47314b66f5683b01f4e97a",
+          "label": "Glass Support",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:6330ec8b65ed96dfb70c3a215012c53b57b2267319458ffd887a5c96577dd4f7",
+          "label": "Glass Support (r2s)",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:2aaa4f416fa9be5c818a80abd2d75832a86d33af6ec8627afe3adbc5304d5b43",
+          "label": "Glass Support (r3s)",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:e111b95bebc711d0c13d94e54916c0fb1560fa904df2b09d1ea9294d325cedd4",
+          "label": "Glass Support (r4s)",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:4fc29c6110641982f5f6740a154408a6314aab06f1bd5107a1ce2292d650a445",
+          "label": "Glass Support (r5s)",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:377c9a21f9b08b5811ddf93acc6d7e075f425f5fba6edbcbd1c33716b52f9206",
+          "label": "Glass Support (r6s)",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:d706cd7a8e75447b3214a01536b75305833a61d21100fb16e6a9b4d2aa141764",
+          "label": "Glass Support (r7s)",
+          "view_type": "table"
+        },
+        {
+          "page": 23,
+          "detail_id": "detail:a83f5329a89d67d7e2c78c76cac9471c7307b388e42015dc10573f3ad84ce211",
+          "occurrence_id": "entity:6f5cb8814170e9b9f89209f29d4dac5bf8a17e793f75ee2c48c89540b61a18c4",
+          "label": "Glazing support",
+          "view_type": "assembly_orthographic"
+        },
+        {
+          "page": 23,
+          "detail_id": "detail:df90b6f812bc9b4d377aa485269e60122801720e8cc6a7b8a67366a7afe04e06",
+          "occurrence_id": "entity:2a59b0f5e56c04f045e58dfb390a3e510bdde8464e84355e60adddd80512942d",
+          "label": "Glazing support",
+          "view_type": "assembly_orthographic"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:d9ea99cd1620a82f1db65442",
+          "occurrence_id": "table-row:d9ea99cd1620a82f1db65442",
+          "label": "Glazing block support",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:b4a6eade0d000a8ece862a07",
+          "occurrence_id": "table-row:b4a6eade0d000a8ece862a07",
+          "label": "Glazing block support",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.803,
+            0.584,
+            0.827
+          ],
+          "text": "Glazing block support"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.803,
+            0.584,
+            0.827
+          ],
+          "text": "LA027 | 2 per panel | Glazing block support"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.88,
+            0.584,
+            0.904
+          ],
+          "text": "LA027 | 2 per panel | Glazing block support"
+        },
+        {
+          "page": 22,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA027"
+        },
+        {
+          "page": 23,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA027"
+        },
+        {
+          "page": 24,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA027"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.88,
+            0.584,
+            0.904
+          ],
+          "text": "Glazing block support"
+        },
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.285,
+            0.244,
+            0.39,
+            0.276
+          ],
+          "text": "Glass support (LA027)"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.804,
+            0.194,
+            0.899,
+            0.253
+          ],
+          "text": "Glass Support"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.804,
+            0.275,
+            0.899,
+            0.334
+          ],
+          "text": "Glass Support"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.804,
+            0.356,
+            0.899,
+            0.415
+          ],
+          "text": "Glass Support"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.804,
+            0.437,
+            0.899,
+            0.496
+          ],
+          "text": "Glass Support"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.804,
+            0.518,
+            0.899,
+            0.577
+          ],
+          "text": "Glass Support"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.804,
+            0.607,
+            0.899,
+            0.667
+          ],
+          "text": "Glass Support"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.804,
+            0.689,
+            0.899,
+            0.748
+          ],
+          "text": "Glass Support"
+        },
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.224,
+            0.473,
+            0.631,
+            0.49
+          ],
+          "text": "Glazing support"
+        },
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.224,
+            0.902,
+            0.631,
+            0.918
+          ],
+          "text": "Glazing support"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.803,
+            0.584,
+            0.827
+          ],
+          "text": "LA027"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.88,
+            0.584,
+            0.904
+          ],
+          "text": "LA027"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "material",
+        "finish",
+        "color",
+        "quantity reference occurrence unresolved"
+      ]
+    },
+    {
+      "profile_id": "LA026",
+      "profile_role": "toggle",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": {
+        "value": [
+          130.0,
+          180.0
+        ],
+        "unit": "mm",
+        "bound": "interval",
+        "condition": "SINGLE GLAZING",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.205,
+              0.556,
+              0.273,
+              0.575
+            ],
+            "text": "Min 100; 30"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.205,
+              0.556,
+              0.273,
+              0.575
+            ],
+            "text": "Max 150; 30"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.586,
+              0.556,
+              0.653,
+              0.575
+            ],
+            "text": "Min 100; 30"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.586,
+              0.556,
+              0.653,
+              0.575
+            ],
+            "text": "Max 150; 30"
+          }
+        ],
+        "edge_reference": {
+          "rail_end": "x0",
+          "measured_from": "dimension_line",
+          "offset": 30.0,
+          "offset_unit": null
+        },
+        "rail": "top horizontal edge",
+        "printed_value": [
+          100.0,
+          150.0
+        ],
+        "offset_applied": "added"
+      },
+      "spacing": {
+        "value": "d",
+        "unit": null,
+        "bound": null,
+        "condition": "SINGLE GLAZING; as defined at page 8",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.309,
+              0.556,
+              0.32,
+              0.566
+            ],
+            "text": "d"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.537,
+              0.556,
+              0.551,
+              0.566
+            ],
+            "text": "d"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.165,
+              0.657,
+              0.18,
+              0.667
+            ],
+            "text": "d"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.165,
+              0.82,
+              0.18,
+              0.83
+            ],
+            "text": "d"
+          }
+        ],
+        "rail": "top horizontal edge"
+      },
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": {
+        "value": "Black",
+        "unit": null,
+        "bound": null,
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 22,
+            "kind": "detail",
+            "bbox": [
+              0.718,
+              0.188,
+              0.772,
+              0.256
+            ],
+            "text": null
+          },
+          {
+            "page": 22,
+            "kind": "detail",
+            "bbox": [
+              0.718,
+              0.601,
+              0.772,
+              0.67
+            ],
+            "text": null
+          }
+        ]
+      },
+      "other": {
+        "description": {
+          "value": "SGU insert",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.855,
+                0.584,
+                0.88
+              ],
+              "text": "Description"
+            }
+          ]
+        },
+        "length": {
+          "value": 50.0,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 24,
+              "kind": "detail",
+              "bbox": [
+                0.791,
+                0.85,
+                0.896,
+                0.872
+              ],
+              "text": "L=50mm +Screw 5.5x16mm"
+            }
+          ]
+        },
+        "spacing_span": {
+          "value": "n.d",
+          "unit": null,
+          "bound": null,
+          "condition": "SINGLE GLAZING",
+          "datum": null,
+          "evidence": [
+            {
+              "page": 23,
+              "kind": "detail",
+              "bbox": [
+                0.411,
+                0.556,
+                0.455,
+                0.566
+              ],
+              "text": "/ n.d /"
+            }
+          ]
+        },
+        "edge_spacing_single_glazing_left_vertical_edge_x1": {
+          "value": 130.0,
+          "unit": "mm",
+          "bound": "minimum",
+          "condition": "SINGLE GLAZING",
+          "datum": null,
+          "evidence": [
+            {
+              "page": 23,
+              "kind": "detail",
+              "bbox": [
+                0.155,
+                0.582,
+                0.193,
+                0.632
+              ],
+              "text": "Min 100; 30"
+            }
+          ]
+        },
+        "edge_spacing_single_glazing_left_vertical_edge_x0": {
+          "value": 70.0,
+          "unit": "mm",
+          "bound": "minimum",
+          "condition": "SINGLE GLAZING",
+          "datum": null,
+          "evidence": [
+            {
+              "page": 23,
+              "kind": "detail",
+              "bbox": [
+                0.155,
+                0.864,
+                0.193,
+                0.902
+              ],
+              "text": "Min 100; 30"
+            }
+          ]
+        },
+        "quantity_rule": {
+          "value": "As per toggle distribution",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.855,
+                0.584,
+                0.88
+              ],
+              "text": "Quantity"
+            }
+          ]
+        }
+      },
+      "label": "SGU insert",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:3a89fb19268184b8dbcb068220d5b4bacd4c94580a977072f11797b266399fe8",
+          "occurrence_id": "entity:f6ab0cb781f8aa3d9a00c4f9134c9e30b394f2d72dff526daa8bc6c9f9e1e32e",
+          "label": "SGU insert",
+          "view_type": "table"
+        },
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:4203e5236b428ac5036504702a6b6317795983176e667fe767ba1fe1104a6ed3",
+          "label": "SGU Toggle (LA026) L=50mm +Screw 5.5x16mm",
+          "view_type": "assembly_section_2d"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:116b84cf3f38294c37dac39e82f7b8b988e2c0baab2fb3acc2da4fc3570b8178",
+          "label": "Glass holder (r1h)",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:4002e1adb01369c1f7d5a55f1817f1a63dfdaf36d4a3f1cb4ccdbe6a5bd4eb96",
+          "label": "Glass holder (r6h)",
+          "view_type": "table"
+        },
+        {
+          "page": 23,
+          "detail_id": "detail:df90b6f812bc9b4d377aa485269e60122801720e8cc6a7b8a67366a7afe04e06",
+          "occurrence_id": "entity:a725fe2a4738c17716e0225701dbac34ac104451b36f3f7af8dfad7063c00f8e",
+          "label": "LA026",
+          "view_type": "assembly_orthographic"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:5085649790cd8b4425a7c7e8",
+          "occurrence_id": "table-row:5085649790cd8b4425a7c7e8",
+          "label": "SGU insert",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.855,
+            0.584,
+            0.88
+          ],
+          "text": "SGU insert"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.855,
+            0.584,
+            0.88
+          ],
+          "text": "LA026 | As per toggle distribution | SGU insert"
+        },
+        {
+          "page": 22,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA026"
+        },
+        {
+          "page": 23,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA026"
+        },
+        {
+          "page": 24,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA026"
+        },
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.657,
+            0.743,
+            0.717,
+            0.762
+          ],
+          "text": "SGU Toggle (LA026) L=50mm +Screw 5.5x16mm"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.718,
+            0.188,
+            0.772,
+            0.256
+          ],
+          "text": "Glass holder"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.718,
+            0.601,
+            0.772,
+            0.67
+          ],
+          "text": "Glass holder"
+        },
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.192,
+            0.575,
+            0.665,
+            0.91
+          ],
+          "text": "LA026"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.855,
+            0.584,
+            0.88
+          ],
+          "text": "LA026"
+        }
+      ],
+      "conflicts": [
+        "spacing_span: m.d (p23) | n.d (p23)"
+      ],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "quantity",
+        "material",
+        "finish",
+        "profile_role",
+        "spacing rail or unit unresolved"
+      ]
+    },
+    {
+      "profile_id": "LA039",
+      "profile_role": "cleat",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": {
+        "value": 4.0,
+        "unit": null,
+        "bound": "exact",
+        "condition": "SINGLE GLAZING FIXATION",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 25,
+            "kind": "detail",
+            "bbox": [
+              0.278,
+              0.904,
+              0.422,
+              0.929
+            ],
+            "text": "4 per shadow box frame"
+          }
+        ],
+        "per": "shadow box frame",
+        "per_article": null,
+        "per_occurrence_id": null
+      },
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "Corner cleat cut from SP118, L=16.5 mm",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.136,
+                0.904,
+                0.584,
+                0.929
+              ],
+              "text": "Description"
+            }
+          ]
+        },
+        "length": {
+          "value": 16.5,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": "cut from SP118",
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "detail",
+              "bbox": [
+                0.422,
+                0.904,
+                0.584,
+                0.929
+              ],
+              "text": "Corner cleat cut from SP118, L=16.5 mm"
+            }
+          ]
+        }
+      },
+      "label": "Corner cleat cut from SP118, L=16.5 mm",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:3a89fb19268184b8dbcb068220d5b4bacd4c94580a977072f11797b266399fe8",
+          "occurrence_id": "entity:8b2e2560919ca74bae75ef34b71b112a42aea9b0c49e3db71c268f527c70f0cc",
+          "label": "Corner cleat cut from SP118, L=16.5 mm",
+          "view_type": "table"
+        },
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:b54c1a501f6c9358a75be7c0a35844eb5c9716452f3398dce75083e26530ef9f",
+          "label": "LA039",
+          "view_type": "assembly_section_2d"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:33e37f26fa58df9f7e5ef66d",
+          "occurrence_id": "table-row:33e37f26fa58df9f7e5ef66d",
+          "label": "Corner cleat cut from SP118, L=16.5 mm",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.904,
+            0.584,
+            0.929
+          ],
+          "text": "Corner cleat cut from SP118, L=16.5 mm"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.136,
+            0.904,
+            0.584,
+            0.929
+          ],
+          "text": "LA039 | 4 per shadow box frame | Corner cleat cut from SP118, L=16.5 mm"
+        },
+        {
+          "page": 24,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article LA039"
+        },
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.711,
+            0.762,
+            0.734,
+            0.773
+          ],
+          "text": "LA039"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.136,
+            0.904,
+            0.584,
+            0.929
+          ],
+          "text": "LA039"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "material",
+        "finish",
+        "color",
+        "quantity reference occurrence unresolved",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": "OM100",
+      "profile_role": "other",
+      "role_clarification": "tool",
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "Tool for EM070 connector",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.618,
+                0.519,
+                0.922,
+                0.544
+              ],
+              "text": "Description"
+            }
+          ]
+        }
+      },
+      "label": "Tool for EM070 connector",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:dd8183e27dc33d2677b2feb025d14d83c76da27e9a5a1d28474a3b8b9d6cacbf",
+          "occurrence_id": "entity:d7b05e102d9b8aaf5b5ebfd5675ccd6a4a9b21e9d975944a4a5a96c95299aeb0",
+          "label": "Tool for EM070 connector",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:d016186425ff8d24e905d6c9",
+          "occurrence_id": "table-row:d016186425ff8d24e905d6c9",
+          "label": "Tool for EM070 connector",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.618,
+            0.519,
+            0.922,
+            0.544
+          ],
+          "text": "Tool for EM070 connector"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.618,
+            0.519,
+            0.922,
+            0.544
+          ],
+          "text": "OM100 | Tool for EM070 connector"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.618,
+            0.519,
+            0.922,
+            0.544
+          ],
+          "text": "OM100"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": "OM004",
+      "profile_role": "other",
+      "role_clarification": "tool",
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "Template for side mounting",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.618,
+                0.617,
+                0.922,
+                0.641
+              ],
+              "text": "Description"
+            }
+          ]
+        }
+      },
+      "label": "Template for side mounting",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:69233d3dbfc563bf708b845828737ea99e5c86e88ca3d1ec2c0bcddb397d2055",
+          "occurrence_id": "entity:f8993ef54451640d36d075d8e825d132caca0a23957445c03e2b90e64f010b39",
+          "label": "Template for side mounting",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:c7fd4b75d10626c8fe719416",
+          "occurrence_id": "table-row:c7fd4b75d10626c8fe719416",
+          "label": "Template for side mounting",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.618,
+            0.617,
+            0.922,
+            0.641
+          ],
+          "text": "Template for side mounting"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.618,
+            0.617,
+            0.922,
+            0.641
+          ],
+          "text": "OM004 | Template for side mounting"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.618,
+            0.617,
+            0.922,
+            0.641
+          ],
+          "text": "OM004"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": "OM006",
+      "profile_role": "other",
+      "role_clarification": "tool",
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "Drill jig for mullion side mounting connector",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.618,
+                0.592,
+                0.922,
+                0.617
+              ],
+              "text": "Description"
+            }
+          ]
+        }
+      },
+      "label": "Drill jig for mullion side mounting connector",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:69233d3dbfc563bf708b845828737ea99e5c86e88ca3d1ec2c0bcddb397d2055",
+          "occurrence_id": "entity:d12d074cfa7e35715836263056854d1cb7fcaaf68e4315c60dafd9b949b5a4a4",
+          "label": "Drill jig for mullion side mounting connector",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:f1df10c489e6a52ff0af4e76",
+          "occurrence_id": "table-row:f1df10c489e6a52ff0af4e76",
+          "label": "Drill jig for mullion side mounting connector",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.618,
+            0.592,
+            0.922,
+            0.617
+          ],
+          "text": "Drill jig for mullion side mounting connector"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.618,
+            0.592,
+            0.922,
+            0.617
+          ],
+          "text": "OM006 | Drill jig for mullion side mounting connector"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.618,
+            0.592,
+            0.922,
+            0.617
+          ],
+          "text": "OM006"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": "OM023",
+      "profile_role": "other",
+      "role_clarification": "tool",
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "Pair of gasket scissors",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.618,
+                0.664,
+                0.922,
+                0.688
+              ],
+              "text": "Description"
+            }
+          ]
+        }
+      },
+      "label": "Pair of gasket scissors",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:d91d993078968185dbeb417ccbabf0d233732969d9917805a96a27763805ccca",
+          "occurrence_id": "entity:397f7c50819a6a301cbd95afef6f77780493fc98ca7ed148ae105df8eb5ea856",
+          "label": "Pair of gasket scissors",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:e66c1c8015f8e0f3735b1017",
+          "occurrence_id": "table-row:e66c1c8015f8e0f3735b1017",
+          "label": "Pair of gasket scissors",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.618,
+            0.664,
+            0.922,
+            0.688
+          ],
+          "text": "Pair of gasket scissors"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.618,
+            0.664,
+            0.922,
+            0.688
+          ],
+          "text": "OM023 | Pair of gasket scissors"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.618,
+            0.664,
+            0.922,
+            0.688
+          ],
+          "text": "OM023"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": "OM042",
+      "profile_role": "other",
+      "role_clarification": "tool",
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": {
+          "value": "Gasket roller",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.618,
+                0.688,
+                0.922,
+                0.713
+              ],
+              "text": "Description"
+            }
+          ]
+        }
+      },
+      "label": "Gasket roller",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:d91d993078968185dbeb417ccbabf0d233732969d9917805a96a27763805ccca",
+          "occurrence_id": "entity:06ddf34eb77b6bac73295cf2885285cbd2002581e53eeb64199269c186862463",
+          "label": "Gasket roller",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:ec69cbb8ec3509863a937eb2",
+          "occurrence_id": "table-row:ec69cbb8ec3509863a937eb2",
+          "label": "Gasket roller",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.618,
+            0.688,
+            0.922,
+            0.713
+          ],
+          "text": "Gasket roller"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.618,
+            0.688,
+            0.922,
+            0.713
+          ],
+          "text": "OM042 | Gasket roller"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.618,
+            0.688,
+            0.922,
+            0.713
+          ],
+          "text": "OM042"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": "W150",
+      "profile_role": "other",
+      "role_clarification": "accessory",
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": {
+        "value": "Butyl",
+        "unit": null,
+        "bound": null,
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 25,
+            "kind": "detail",
+            "bbox": [
+              0.618,
+              0.713,
+              0.922,
+              0.737
+            ],
+            "text": null
+          }
+        ]
+      },
+      "finish": null,
+      "color": {
+        "value": "black",
+        "unit": null,
+        "bound": null,
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 25,
+            "kind": "detail",
+            "bbox": [
+              0.618,
+              0.713,
+              0.922,
+              0.737
+            ],
+            "text": null
+          }
+        ]
+      },
+      "other": {
+        "description": {
+          "value": "Butyl cartridge, black",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 25,
+              "kind": "table",
+              "bbox": [
+                0.618,
+                0.713,
+                0.922,
+                0.737
+              ],
+              "text": "Description"
+            }
+          ]
+        }
+      },
+      "label": "Butyl cartridge, black",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 25,
+          "detail_id": "detail:d91d993078968185dbeb417ccbabf0d233732969d9917805a96a27763805ccca",
+          "occurrence_id": "entity:bae30874dd44e23673bc22d2f098d39baa7363637e039f76a5ce25b6461541a1",
+          "label": "Butyl cartridge, black",
+          "view_type": "table"
+        },
+        {
+          "page": 25,
+          "detail_id": "table-row:da0b3ebb359ff18dba049e37",
+          "occurrence_id": "table-row:da0b3ebb359ff18dba049e37",
+          "label": "Butyl cartridge, black",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.618,
+            0.713,
+            0.922,
+            0.737
+          ],
+          "text": "Butyl cartridge, black"
+        },
+        {
+          "page": 25,
+          "kind": "table",
+          "bbox": [
+            0.618,
+            0.713,
+            0.922,
+            0.737
+          ],
+          "text": "W150 | Butyl cartridge, black"
+        },
+        {
+          "page": 25,
+          "kind": "detail",
+          "bbox": [
+            0.618,
+            0.713,
+            0.922,
+            0.737
+          ],
+          "text": "W150"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "finish",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "setting_block",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": {
+        "value": 2.0,
+        "unit": null,
+        "bound": "exact",
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 24,
+            "kind": "detail",
+            "bbox": [
+              0.093,
+              0.244,
+              0.221,
+              0.255
+            ],
+            "text": "2 Glass wedges 10x2"
+          }
+        ],
+        "per": null,
+        "per_article": null,
+        "per_occurrence_id": null
+      },
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "size": {
+          "value": "10x2",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 24,
+              "kind": "detail",
+              "bbox": [
+                0.093,
+                0.244,
+                0.221,
+                0.255
+              ],
+              "text": "2 Glass wedges 10x2"
+            }
+          ]
+        }
+      },
+      "label": "Glass wedges 10x2",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:1c72d5e055d8009db16b0077d98c228bff196df279fb9b91513eea336d0defed",
+          "label": "Glass wedges 10x2",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.283,
+            0.248,
+            0.336,
+            0.269
+          ],
+          "text": "Glass wedges 10x2"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "weather_seal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": {
+        "value": "Black",
+        "unit": null,
+        "bound": null,
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 24,
+            "kind": "detail",
+            "bbox": [
+              0.284,
+              0.267,
+              0.328,
+              0.303
+            ],
+            "text": null
+          }
+        ]
+      },
+      "other": {},
+      "label": "Black weather sealant",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:b7f1d4e891ed3367ec20c53522a8916105c99abc7efb5eb285619dd2ddaae2b2",
+          "label": "Black weather sealant",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.284,
+            0.267,
+            0.328,
+            0.303
+          ],
+          "text": "Black weather sealant"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "gasket",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Central gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:139dfbd4f4bba37090178ca85fa517975ca3556712a0aafe0879d0e47a283c3f",
+          "label": "Central gasket",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.283,
+            0.267,
+            0.303,
+            0.302
+          ],
+          "text": "Central gasket"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "transom",
+      "role_clarification": null,
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Transom",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:a29c10debe0725f3f8933fa6c3c9cbca42c4ba50c1c064c367faa1fa55172f17",
+          "label": "Transom",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.368,
+            0.238,
+            0.561,
+            0.327
+          ],
+          "text": "Transom"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "gasket_internal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Inner gasket as per glass infill",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:5baebd924d1835927d8fd6d5e93adbdad3437774e454796a315f9b57567a7b7e",
+          "label": "Inner gasket as per glass infill",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.349,
+            0.308,
+            0.384,
+            0.327
+          ],
+          "text": "Inner gasket as per glass infill"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "structural_silicone",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": {
+        "value": "silicone",
+        "unit": null,
+        "bound": null,
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 24,
+            "kind": "detail",
+            "bbox": [
+              0.299,
+              0.316,
+              0.336,
+              0.335
+            ],
+            "text": null
+          }
+        ]
+      },
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Structural silicone TREMCO or from DOW CORNING or from GENERAL ELECTRIC",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:f426a0914380ba73b869e9cc5fc17d06bf5f43bd3da6b09dbfe705bf1b202393",
+          "label": "Structural silicone TREMCO or from DOW CORNING or from GENERAL ELECTRIC",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.299,
+            0.316,
+            0.336,
+            0.335
+          ],
+          "text": "Structural silicone TREMCO or from DOW CORNING or from GENERAL ELECTRIC"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as glass",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "glass",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:dd9925d105066b94bbc77d176e89b96c911ff490b7955788cd78de73b02b4e3e",
+          "label": "glass",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.284,
+            0.306,
+            0.352,
+            0.461
+          ],
+          "text": "glass"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as glass",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "glass (a12)",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:94f21048a68c0f4e80709d77a5349dedbe223b7dabe83c77f51fcccfd2232cd1",
+          "label": "glass (a12)",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.284,
+            0.082,
+            0.352,
+            0.267
+          ],
+          "text": "glass"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "screw",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "screw",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+          "occurrence_id": "entity:bf01fac1df2b7c5a185a09117e8c51dab610c37f07dca18c4b32be1889344b15",
+          "label": "screw",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.326,
+            0.276,
+            0.381,
+            0.287
+          ],
+          "text": "screw"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "mullion",
+      "role_clarification": null,
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Mullion",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:a14885ceb6802e557a65f444cc664de21d0b75b0d5f05242fecdf17051c5381b",
+          "label": "Mullion",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.598,
+            0.586,
+            0.723,
+            0.719
+          ],
+          "text": "Mullion"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "insulation",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Insulation",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:f80a4de86f50de3f46781f80b9a84131e37419e2452fe8b44818c5550fb84985",
+          "label": "Insulation",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.722,
+            0.613,
+            0.931,
+            0.666
+          ],
+          "text": "Insulation"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "sheet",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "thickness": {
+          "value": 1.5,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 24,
+              "kind": "detail",
+              "bbox": [
+                0.789,
+                0.588,
+                0.867,
+                0.609
+              ],
+              "text": "1.5mm vapor barrier sheet"
+            }
+          ]
+        }
+      },
+      "label": "1.5mm vapor barrier sheet",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:e99cfb96f904f34bc1a758ed28b19b66454d43f572b7b79ea2a797d148eefa09",
+          "label": "1.5mm vapor barrier sheet",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.735,
+            0.66,
+            0.93,
+            0.667
+          ],
+          "text": "1.5mm vapor barrier sheet"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "cleat",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "size": {
+          "value": "5.2x16.5",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 24,
+              "kind": "detail",
+              "bbox": [
+                0.791,
+                0.824,
+                0.918,
+                0.835
+              ],
+              "text": "Corner cleat 5.2x16.5"
+            }
+          ]
+        }
+      },
+      "label": "Corner cleat 5.2x16.5",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:fa16f69d59cffc56ec0990cd2d7d10290d4ed62d11241888039ae27fd548800a",
+          "label": "Corner cleat 5.2x16.5",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.722,
+            0.758,
+            0.737,
+            0.772
+          ],
+          "text": "Corner cleat 5.2x16.5"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "sealing_tape",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "size": {
+          "value": "6x6",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 24,
+              "kind": "detail",
+              "bbox": [
+                0.791,
+                0.877,
+                0.905,
+                0.889
+              ],
+              "text": "6x6 Norton tape +"
+            }
+          ]
+        }
+      },
+      "label": "6x6 Norton tape",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:285055083b68be4384dfba6ad4f7392ffd3d2141a62bc3b7ce4250310ab90280",
+          "label": "6x6 Norton tape",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.686,
+            0.762,
+            0.722,
+            0.773
+          ],
+          "text": "6x6 Norton tape"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "structural_silicone",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": {
+        "value": "silicone",
+        "unit": null,
+        "bound": null,
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 24,
+            "kind": "detail",
+            "bbox": [
+              0.687,
+              0.762,
+              0.723,
+              0.773
+            ],
+            "text": null
+          }
+        ]
+      },
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Structural silicone TREMCO or from DOW CORNING or from GENERAL ELECTRIC",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:03ca0ec8a1acf3802241c0862462fa17957e8d8ec92eb5986336bfc4736613e6",
+          "label": "Structural silicone TREMCO or from DOW CORNING or from GENERAL ELECTRIC",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.687,
+            0.762,
+            0.723,
+            0.773
+          ],
+          "text": "Structural silicone TREMCO or from DOW CORNING or from GENERAL ELECTRIC"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as glass",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "glass",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:d307ecbc9db0692c2f6ebc55533749bdf2a521738d9e9b36d9a3bf3dab3b889b",
+          "label": "glass",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.685,
+            0.772,
+            0.931,
+            0.784
+          ],
+          "text": "glass"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as profile",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "mullion profile",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:f8eb5410645f6271a112649ef4cd334e68fdef5b5d257d68e1b5b96dc76e74d4",
+          "label": "mullion profile",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.248,
+            0.586,
+            0.373,
+            0.719
+          ],
+          "text": "mullion profile"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "screw",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "screw",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 24,
+          "detail_id": "detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe",
+          "occurrence_id": "entity:2366ec22f35f8d760ad91b90384d80a99dd3ca04977af4b0ea2a10e2095dfca4",
+          "label": "screw",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 24,
+          "kind": "detail",
+          "bbox": [
+            0.654,
+            0.713,
+            0.668,
+            0.749
+          ],
+          "text": "screw"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": "JM001",
+      "profile_role": "gasket_internal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": {
+        "value": 9.0,
+        "unit": "mm",
+        "bound": "exact",
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 58,
+            "kind": "detail",
+            "bbox": [
+              0.655,
+              0.2,
+              0.799,
+              0.213
+            ],
+            "text": "9mm Internal gasket"
+          },
+          {
+            "page": 22,
+            "kind": "detail",
+            "bbox": [
+              0.594,
+              0.326,
+              0.636,
+              0.337
+            ],
+            "text": "JM001 9 mm"
+          }
+        ]
+      },
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "nominal_size": {
+          "value": 9.0,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 58,
+              "kind": "detail",
+              "bbox": [
+                0.655,
+                0.2,
+                0.799,
+                0.213
+              ],
+              "text": "9mm Internal gasket"
+            }
+          ]
+        }
+      },
+      "label": "JM001 9 mm",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:2f3393d52cbe985ae847ae6a35fd9e697cce100f330968dc572b4c1943ba0ffa",
+          "label": "JM001 9 mm",
+          "view_type": "table"
+        },
+        {
+          "page": 58,
+          "detail_id": "detail:1de9a1e536cb2c49e823dbf209596865b0cc0f7bf07fead48f90463624f3e3be",
+          "occurrence_id": "entity:74b8bf2b090e9744ad81a9a46cab47458078669dd344da77f948f72f87ce4ebb",
+          "label": "9mm Internal gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.591,
+            0.279,
+            0.646,
+            0.337
+          ],
+          "text": "JM001 9 mm"
+        },
+        {
+          "page": 58,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article JM001"
+        },
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.637,
+            0.087,
+            0.905,
+            0.218
+          ],
+          "text": "9mm Internal gasket"
+        },
+        {
+          "page": 22,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article JM001"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "JM010",
+      "profile_role": "gasket_internal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "nominal_size": {
+          "value": 6.0,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 58,
+              "kind": "detail",
+              "bbox": [
+                0.655,
+                0.475,
+                0.799,
+                0.488
+              ],
+              "text": "6mm Internal gasket"
+            }
+          ]
+        }
+      },
+      "label": "JM010 6-7 mm",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:5c79633bbc87f18684d064056c8c0678e13878386e989664fdbacfe714949a3a",
+          "label": "JM010 6-7 mm",
+          "view_type": "table"
+        },
+        {
+          "page": 22,
+          "detail_id": "detail:94d4b3b976397e5aed9e1ff836e24bc31d32fad6d4cc7ff1a2a0dc88c182d509",
+          "occurrence_id": "entity:23fdb82fa5e5a21fe1a35ea20966aa91c56bb3faed9cb52d6a5e78ac2c5076f1",
+          "label": "JM010 6-7 mm (r4g)",
+          "view_type": "table"
+        },
+        {
+          "page": 58,
+          "detail_id": "detail:7cc9cac69837d9fc19f9fea005bb5421fd1d22eee5026fe67a702a9d4647740d",
+          "occurrence_id": "entity:bc9e93b64e951580bef0026f3f1dadc7c25d0f83f79917a2ade82e9c7c3ab2e8",
+          "label": "6mm Internal gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.591,
+            0.36,
+            0.651,
+            0.419
+          ],
+          "text": "JM010 6-7 mm"
+        },
+        {
+          "page": 58,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article JM010"
+        },
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.591,
+            0.441,
+            0.651,
+            0.5
+          ],
+          "text": "JM010 6-7 mm"
+        },
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.637,
+            0.362,
+            0.905,
+            0.493
+          ],
+          "text": "6mm Internal gasket"
+        },
+        {
+          "page": 22,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article JM010"
+        }
+      ],
+      "conflicts": [
+        "constraint: 6 – 7 mm (p22) | 6 mm (p58)"
+      ],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "sealant",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "secondary sealant of the IGU",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 22,
+          "detail_id": "detail:4d230b3e2e30119db4f1aed004aff835c37593dce65b50d54f4911249287776c",
+          "occurrence_id": "entity:11c88a233ffab2864f4d57e3906be50951efc88143acaaedb0db301ee7cb6643",
+          "label": "secondary sealant of the IGU",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.596,
+            0.815,
+            0.665,
+            0.868
+          ],
+          "text": "secondary sealant of the IGU"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as glass",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "glass",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 22,
+          "detail_id": "detail:4d230b3e2e30119db4f1aed004aff835c37593dce65b50d54f4911249287776c",
+          "occurrence_id": "entity:a195258dd72cc0d002c8ce56b972699480c424130d7ebb61baa45bd709be7d28",
+          "label": "glass",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.429,
+            0.795,
+            0.665,
+            0.815
+          ],
+          "text": "glass"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as glass",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "glass (glass2)",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 22,
+          "detail_id": "detail:4d230b3e2e30119db4f1aed004aff835c37593dce65b50d54f4911249287776c",
+          "occurrence_id": "entity:998b0383a1643b5049c96b4f50a99df4a75b0148c1847103405e26279b6110aa",
+          "label": "glass (glass2)",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.429,
+            0.867,
+            0.665,
+            0.887
+          ],
+          "text": "glass"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as spacer",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "spacer",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 22,
+          "detail_id": "detail:4d230b3e2e30119db4f1aed004aff835c37593dce65b50d54f4911249287776c",
+          "occurrence_id": "entity:7697c41932e2cd97d02e9b28478e2cfd18bd27fc4cc8ca22167e204c65f5aff5",
+          "label": "spacer",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.569,
+            0.815,
+            0.608,
+            0.867
+          ],
+          "text": "spacer"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "tool",
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "JIG for positioning insert chanel",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 22,
+          "detail_id": "detail:4d230b3e2e30119db4f1aed004aff835c37593dce65b50d54f4911249287776c",
+          "occurrence_id": "entity:3580caaebb7d55c71621523332bb5a163319e502b797dff045d6c9d5ba139210",
+          "label": "JIG for positioning insert chanel",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 22,
+          "kind": "detail",
+          "bbox": [
+            0.549,
+            0.785,
+            0.711,
+            0.887
+          ],
+          "text": "JIG for positioning insert chanel"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as glass",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "glass",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 23,
+          "detail_id": "detail:a83f5329a89d67d7e2c78c76cac9471c7307b388e42015dc10573f3ad84ce211",
+          "occurrence_id": "entity:0443044db12b3ed66ceedc60fa35d16d0c912ee9e5cc75a89494d157bfd09983",
+          "label": "glass",
+          "view_type": "assembly_orthographic"
+        }
+      ],
+      "sources": [
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.2,
+            0.152,
+            0.658,
+            0.475
+          ],
+          "text": "glass"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "fixation_point",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": {
+        "value": 2.0,
+        "unit": null,
+        "bound": "minimum",
+        "condition": "DOUBLE GLAZING; for each side",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.76,
+              0.874,
+              0.919,
+              0.918
+            ],
+            "text": "for each side minimum 2 fixation points"
+          }
+        ],
+        "per": "side",
+        "per_article": null,
+        "per_occurrence_id": null
+      },
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "fixation point",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 23,
+          "detail_id": "detail:a83f5329a89d67d7e2c78c76cac9471c7307b388e42015dc10573f3ad84ce211",
+          "occurrence_id": "entity:5a85c11a472662ef94f10deedd3ee87609f860c740057c33e91b2ab0f79af245",
+          "label": "fixation point",
+          "view_type": "assembly_orthographic"
+        }
+      ],
+      "sources": [
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.2,
+            0.146,
+            0.665,
+            0.481
+          ],
+          "text": "fixation point"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "material",
+        "finish",
+        "color",
+        "quantity reference occurrence unresolved",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as glass",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "glass",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 23,
+          "detail_id": "detail:df90b6f812bc9b4d377aa485269e60122801720e8cc6a7b8a67366a7afe04e06",
+          "occurrence_id": "entity:66c918d97f9a18413271f507a005cf643eca6222090b800cd9a145b3bffb491f",
+          "label": "glass",
+          "view_type": "assembly_orthographic"
+        }
+      ],
+      "sources": [
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.2,
+            0.58,
+            0.658,
+            0.903
+          ],
+          "text": "glass"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "fixation_point",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": {
+        "value": 2.0,
+        "unit": null,
+        "bound": "minimum",
+        "condition": "SINGLE GLAZING; for each side",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.76,
+              0.874,
+              0.919,
+              0.918
+            ],
+            "text": "for each side minimum 2 fixation points"
+          }
+        ],
+        "per": "side",
+        "per_article": null,
+        "per_occurrence_id": null
+      },
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "fixation point",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 23,
+          "detail_id": "detail:df90b6f812bc9b4d377aa485269e60122801720e8cc6a7b8a67366a7afe04e06",
+          "occurrence_id": "entity:646e8be1c1d693c0415d2a2523173d1e3440d5ce7daf1452e5880294901d52b5",
+          "label": "fixation point",
+          "view_type": "assembly_orthographic"
+        }
+      ],
+      "sources": [
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.192,
+            0.575,
+            0.665,
+            0.91
+          ],
+          "text": "fixation point"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "material",
+        "finish",
+        "color",
+        "quantity reference occurrence unresolved",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "mullion",
+      "role_clarification": null,
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "mullion profile",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 23,
+          "detail_id": "detail:52b0f084ea1fe846a70dacc8c6f8d948e1d9b47a69cbfa208d0d67a7ebd813b7",
+          "occurrence_id": "entity:8d7c4868d069ae523956d746732676ebce091154fac02355fbcc36e20330f2dc",
+          "label": "mullion profile",
+          "view_type": "assembly_orthographic"
+        }
+      ],
+      "sources": [
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.807,
+            0.132,
+            0.855,
+            0.624
+          ],
+          "text": "mullion profile"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "toggle",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": {
+        "value": "d",
+        "unit": null,
+        "bound": null,
+        "condition": "As defined at page 8",
+        "datum": null,
+        "evidence": [
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.783,
+              0.297,
+              0.794,
+              0.305
+            ],
+            "text": "d; d is the distance between fixation points as defined at page 8"
+          },
+          {
+            "page": 23,
+            "kind": "detail",
+            "bbox": [
+              0.783,
+              0.492,
+              0.794,
+              0.5
+            ],
+            "text": "d"
+          }
+        ],
+        "rail": "vertical mullion"
+      },
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "toggle",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 23,
+          "detail_id": "detail:52b0f084ea1fe846a70dacc8c6f8d948e1d9b47a69cbfa208d0d67a7ebd813b7",
+          "occurrence_id": "entity:1d84bf2ba183f9dd20ed081dd35c59c27b2eb104e10a1ae660b1f7460803103a",
+          "label": "toggle",
+          "view_type": "assembly_orthographic"
+        }
+      ],
+      "sources": [
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.816,
+            0.147,
+            0.848,
+            0.609
+          ],
+          "text": "toggle"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "spacing rail or unit unresolved",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as profile",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "mullion profile",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 23,
+          "detail_id": "detail:8589624b2a7469829fe58f53474489da9ff35ef799867cde3587e813a04c048f",
+          "occurrence_id": "entity:cf467c80af831d000216d8b09e1e8bf1af6d18fd68993a146edab52003de417a",
+          "label": "mullion profile",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.807,
+            0.644,
+            0.856,
+            0.694
+          ],
+          "text": "mullion profile"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as fastener",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "screw",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 23,
+          "detail_id": "detail:8589624b2a7469829fe58f53474489da9ff35ef799867cde3587e813a04c048f",
+          "occurrence_id": "entity:592fbf48c8c6bcf161f8f05f14a87048587a1c4576644dc9c2cd1a749be5485b",
+          "label": "screw",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.826,
+            0.685,
+            0.837,
+            0.699
+          ],
+          "text": "screw"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as profile",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "mullion profile",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 23,
+          "detail_id": "detail:f3214c1997ea0b83a3466b702dafe6aee5da24347c583309df72b0de8cc933ff",
+          "occurrence_id": "entity:bb686fcefc01e4f7bd65302e66216c3a091d9acd157d97e734cff7eedec53e12",
+          "label": "mullion profile",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.807,
+            0.735,
+            0.856,
+            0.786
+          ],
+          "text": "mullion profile"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "other",
+      "role_clarification": "role not printed; drawn part read as fastener",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "screw",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 23,
+          "detail_id": "detail:f3214c1997ea0b83a3466b702dafe6aee5da24347c583309df72b0de8cc933ff",
+          "occurrence_id": "entity:8aa32e05c027da902b185fb02bd05c01e9fcda10a8035a4d6e64271d64eacbb1",
+          "label": "screw",
+          "view_type": "assembly_section_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 23,
+          "kind": "detail",
+          "bbox": [
+            0.826,
+            0.78,
+            0.837,
+            0.794
+          ],
+          "text": "screw"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "visual",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "glass",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "glass",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 10,
+          "detail_id": "detail:7cb5e88e316fb0bdb29aa0a7ee927d94045b7acb88d7e7c8096a98eb309dfbc4",
+          "occurrence_id": "entity:e5dac7ff301d18e7b17e86a3de7e155aade34c198fb6d981e35a86fef950c9d8",
+          "label": "glass",
+          "view_type": "assembly_orthographic"
+        }
+      ],
+      "sources": [
+        {
+          "page": 10,
+          "kind": "detail",
+          "bbox": [
+            0.157,
+            0.153,
+            0.533,
+            0.366
+          ],
+          "text": "glass"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "toggle",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": {
+        "value": [
+          100.0,
+          150.0
+        ],
+        "unit": "mm",
+        "bound": "interval",
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 10,
+            "kind": "detail",
+            "bbox": [
+              0.145,
+              0.115,
+              0.209,
+              0.154
+            ],
+            "text": "Min 100 Max 150"
+          },
+          {
+            "page": 10,
+            "kind": "detail",
+            "bbox": [
+              0.492,
+              0.115,
+              0.545,
+              0.154
+            ],
+            "text": "Min 100 Max 150"
+          }
+        ],
+        "edge_reference": {
+          "rail_end": "x0",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "rail": "horizontal top edge",
+        "printed_value": [
+          100.0,
+          150.0
+        ],
+        "offset_applied": "none"
+      },
+      "spacing": {
+        "value": "d",
+        "unit": null,
+        "bound": "exact",
+        "condition": null,
+        "datum": "d",
+        "evidence": [
+          {
+            "page": 10,
+            "kind": "detail",
+            "bbox": [
+              0.195,
+              0.136,
+              0.271,
+              0.154
+            ],
+            "text": "d"
+          },
+          {
+            "page": 10,
+            "kind": "detail",
+            "bbox": [
+              0.419,
+              0.136,
+              0.494,
+              0.154
+            ],
+            "text": "d"
+          },
+          {
+            "page": 10,
+            "kind": "detail",
+            "bbox": [
+              0.134,
+              0.18,
+              0.158,
+              0.238
+            ],
+            "text": "d"
+          },
+          {
+            "page": 10,
+            "kind": "detail",
+            "bbox": [
+              0.134,
+              0.287,
+              0.158,
+              0.344
+            ],
+            "text": "d"
+          }
+        ],
+        "rail": "horizontal top edge"
+      },
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "edge_spacing_vertical_left_edge_x1": {
+          "value": 100.0,
+          "unit": "mm",
+          "bound": "minimum",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 10,
+              "kind": "detail",
+              "bbox": [
+                0.104,
+                0.154,
+                0.159,
+                0.186
+              ],
+              "text": "Min 100"
+            }
+          ]
+        },
+        "edge_spacing_vertical_left_edge_x0": {
+          "value": 100.0,
+          "unit": "mm",
+          "bound": "minimum",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 10,
+              "kind": "detail",
+              "bbox": [
+                0.104,
+                0.331,
+                0.159,
+                0.365
+              ],
+              "text": "Min 100"
+            }
+          ]
+        },
+        "spacing_span": {
+          "value": "n.d",
+          "unit": null,
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 10,
+              "kind": "detail",
+              "bbox": [
+                0.27,
+                0.136,
+                0.42,
+                0.154
+              ],
+              "text": "/ n.d /"
+            }
+          ]
+        }
+      },
+      "label": "toggle",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 10,
+          "detail_id": "detail:7cb5e88e316fb0bdb29aa0a7ee927d94045b7acb88d7e7c8096a98eb309dfbc4",
+          "occurrence_id": "entity:f98c4cc05cdd0f16e4d8221d9d8471d9c09fb0d56760feab34d3fda5530254d4",
+          "label": "toggle",
+          "view_type": "assembly_orthographic"
+        }
+      ],
+      "sources": [
+        {
+          "page": 10,
+          "kind": "detail",
+          "bbox": [
+            0.195,
+            0.149,
+            0.21,
+            0.155
+          ],
+          "text": "toggle"
+        }
+      ],
+      "conflicts": [
+        "spacing_span: m.d (p10) | n.d (p10)"
+      ],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "spacing rail or unit unresolved",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "glass",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "glass",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 10,
+          "detail_id": "detail:bcbc6bea91d40d3f58e4d0e4fed4fc45ccc044ff968279ba47966ea1393594eb",
+          "occurrence_id": "entity:c44fb696dd7777be86aa47366e52ada50bf4f61f2232eea9a7d5328938ea785d",
+          "label": "glass",
+          "view_type": "assembly_orthographic"
+        }
+      ],
+      "sources": [
+        {
+          "page": 10,
+          "kind": "detail",
+          "bbox": [
+            0.6,
+            0.153,
+            0.902,
+            0.41
+          ],
+          "text": "glass"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": null,
+      "profile_role": "toggle",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": {
+        "value": [
+          100.0,
+          150.0
+        ],
+        "unit": "mm",
+        "bound": "interval",
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 10,
+            "kind": "detail",
+            "bbox": [
+              0.589,
+              0.115,
+              0.655,
+              0.154
+            ],
+            "text": "Min 100 Max 150"
+          },
+          {
+            "page": 10,
+            "kind": "detail",
+            "bbox": [
+              0.858,
+              0.115,
+              0.915,
+              0.154
+            ],
+            "text": "Min 100 Max 150"
+          }
+        ],
+        "edge_reference": {
+          "rail_end": "x0",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "rail": "horizontal top edge",
+        "printed_value": [
+          100.0,
+          150.0
+        ],
+        "offset_applied": "none"
+      },
+      "spacing": {
+        "value": "d",
+        "unit": null,
+        "bound": "exact",
+        "condition": null,
+        "datum": "d",
+        "evidence": [
+          {
+            "page": 10,
+            "kind": "detail",
+            "bbox": [
+              0.639,
+              0.136,
+              0.715,
+              0.154
+            ],
+            "text": "d"
+          },
+          {
+            "page": 10,
+            "kind": "detail",
+            "bbox": [
+              0.788,
+              0.136,
+              0.864,
+              0.154
+            ],
+            "text": "d"
+          },
+          {
+            "page": 10,
+            "kind": "detail",
+            "bbox": [
+              0.577,
+              0.18,
+              0.603,
+              0.238
+            ],
+            "text": "d"
+          },
+          {
+            "page": 10,
+            "kind": "detail",
+            "bbox": [
+              0.577,
+              0.33,
+              0.603,
+              0.388
+            ],
+            "text": "d"
+          }
+        ],
+        "rail": "horizontal top edge"
+      },
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "edge_spacing_vertical_left_edge_x1": {
+          "value": 100.0,
+          "unit": "mm",
+          "bound": "minimum",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 10,
+              "kind": "detail",
+              "bbox": [
+                0.551,
+                0.154,
+                0.601,
+                0.186
+              ],
+              "text": "Min 100"
+            }
+          ]
+        },
+        "edge_spacing_vertical_left_edge_x0": {
+          "value": 100.0,
+          "unit": "mm",
+          "bound": "minimum",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 10,
+              "kind": "detail",
+              "bbox": [
+                0.551,
+                0.379,
+                0.601,
+                0.412
+              ],
+              "text": "Min 100"
+            }
+          ]
+        },
+        "spacing_span": {
+          "value": "n.d",
+          "unit": null,
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 10,
+              "kind": "detail",
+              "bbox": [
+                0.713,
+                0.136,
+                0.79,
+                0.154
+              ],
+              "text": "/ n.d /"
+            }
+          ]
+        }
+      },
+      "label": "toggle",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 10,
+          "detail_id": "detail:bcbc6bea91d40d3f58e4d0e4fed4fc45ccc044ff968279ba47966ea1393594eb",
+          "occurrence_id": "entity:1d1061ac719e69bdfc8cb2aee7976f994cac47c52f9a82cbeedd52931934dab2",
+          "label": "toggle",
+          "view_type": "assembly_orthographic"
+        }
+      ],
+      "sources": [
+        {
+          "page": 10,
+          "kind": "detail",
+          "bbox": [
+            0.639,
+            0.149,
+            0.654,
+            0.155
+          ],
+          "text": "toggle"
+        }
+      ],
+      "conflicts": [
+        "spacing_span: m.d (p10) | n.d (p10)"
+      ],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "spacing rail or unit unresolved",
+        "article id not printed"
+      ]
+    },
+    {
+      "profile_id": "CM031",
+      "profile_role": "gasket_internal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Top hung corner gasket — Internal weather gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:edea3edc0f7182e9bde2304497764a65f0fea7851081bb0913ec95a8e9fec978",
+          "occurrence_id": "entity:756e2056144a41015a980a8f9193c941131ea000cbab843936d3fdcb4763fbeb",
+          "label": "Top hung corner gasket — Internal weather gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.084,
+            0.087,
+            0.352,
+            0.218
+          ],
+          "text": "Top hung corner gasket — Internal weather gasket"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "CM163",
+      "profile_role": "gasket",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "4 angles w/ JM161",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:6ce5557833e48da0b6a6c97e61dddcf500b0d5a6a6e6f446c18c9ebc167060a6",
+          "occurrence_id": "entity:feff197c5fec09a04bcc555484298d1fc3f514fd18217dc9e9c9396128e680d0",
+          "label": "4 angles w/ JM161",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.361,
+            0.087,
+            0.629,
+            0.218
+          ],
+          "text": "4 angles w/ JM161"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "JM004",
+      "profile_role": "gasket_internal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": {
+        "value": 11.0,
+        "unit": "mm",
+        "bound": "exact",
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 58,
+            "kind": "detail",
+            "bbox": [
+              0.101,
+              0.337,
+              0.252,
+              0.35
+            ],
+            "text": "11mm Internal gasket"
+          }
+        ]
+      },
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "nominal_size": {
+          "value": 11.0,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 58,
+              "kind": "detail",
+              "bbox": [
+                0.101,
+                0.337,
+                0.252,
+                0.35
+              ],
+              "text": "11mm Internal gasket"
+            }
+          ]
+        }
+      },
+      "label": "11mm Internal gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:4f6bbd635efd0b8eb445b619af56337509cebdd25020e5743285edf09db59725",
+          "occurrence_id": "entity:e1bf53710b31dd12d32a2556f717f8205c5fdcdc9ddcfe98ee3be5f5647240f4",
+          "label": "11mm Internal gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.084,
+            0.225,
+            0.352,
+            0.355
+          ],
+          "text": "11mm Internal gasket"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "JM006",
+      "profile_role": "gasket_internal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": {
+        "value": 15.0,
+        "unit": "mm",
+        "bound": "exact",
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 58,
+            "kind": "detail",
+            "bbox": [
+              0.379,
+              0.337,
+              0.529,
+              0.35
+            ],
+            "text": "15mm Internal gasket"
+          }
+        ]
+      },
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "nominal_size": {
+          "value": 15.0,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 58,
+              "kind": "detail",
+              "bbox": [
+                0.379,
+                0.337,
+                0.529,
+                0.35
+              ],
+              "text": "15mm Internal gasket"
+            }
+          ]
+        }
+      },
+      "label": "15mm Internal gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:24b931885e7331041bbd9634344fb7a5359366e4b4f64e7367dac9f21930a891",
+          "occurrence_id": "entity:9396d97813151e16fb4e4131bef22f953bf6b3c2d798768e2000332593866190",
+          "label": "15mm Internal gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.361,
+            0.225,
+            0.629,
+            0.355
+          ],
+          "text": "15mm Internal gasket"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "JM007",
+      "profile_role": "gasket_internal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": {
+        "value": 13.0,
+        "unit": "mm",
+        "bound": "exact",
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 58,
+            "kind": "detail",
+            "bbox": [
+              0.655,
+              0.337,
+              0.806,
+              0.35
+            ],
+            "text": "13mm Internal gasket"
+          }
+        ]
+      },
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "nominal_size": {
+          "value": 13.0,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 58,
+              "kind": "detail",
+              "bbox": [
+                0.655,
+                0.337,
+                0.806,
+                0.35
+              ],
+              "text": "13mm Internal gasket"
+            }
+          ]
+        }
+      },
+      "label": "13mm Internal gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:17b659ad6c085ec2a8d639affc88397884e494887fd88517353057f978b6c02e",
+          "occurrence_id": "entity:b3954ccdb59bf31ccb500fb7ac566249ea159edeb616eca557ea1b5dea34f582",
+          "label": "13mm Internal gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.637,
+            0.225,
+            0.905,
+            0.355
+          ],
+          "text": "13mm Internal gasket"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "JM008",
+      "profile_role": "gasket_internal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": {
+        "value": 17.0,
+        "unit": "mm",
+        "bound": "exact",
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 58,
+            "kind": "detail",
+            "bbox": [
+              0.101,
+              0.475,
+              0.252,
+              0.488
+            ],
+            "text": "17mm Internal gasket"
+          }
+        ]
+      },
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "nominal_size": {
+          "value": 17.0,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 58,
+              "kind": "detail",
+              "bbox": [
+                0.101,
+                0.475,
+                0.252,
+                0.488
+              ],
+              "text": "17mm Internal gasket"
+            }
+          ]
+        }
+      },
+      "label": "17mm Internal gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:40150044a09dde03e21f1221374f199e4f929de7f16f4841efa7e076de6ea1e3",
+          "occurrence_id": "entity:a510277ed5cfb9ea475a90aea9fa1e57487dd8a7dc266e498dfa4efd71cdf3fd",
+          "label": "17mm Internal gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.084,
+            0.362,
+            0.352,
+            0.493
+          ],
+          "text": "17mm Internal gasket"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "JM009",
+      "profile_role": "gasket_internal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": {
+        "value": 14.0,
+        "unit": "mm",
+        "bound": "exact",
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 58,
+            "kind": "detail",
+            "bbox": [
+              0.379,
+              0.475,
+              0.529,
+              0.488
+            ],
+            "text": "14mm Internal gasket"
+          }
+        ]
+      },
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "nominal_size": {
+          "value": 14.0,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 58,
+              "kind": "detail",
+              "bbox": [
+                0.379,
+                0.475,
+                0.529,
+                0.488
+              ],
+              "text": "14mm Internal gasket"
+            }
+          ]
+        }
+      },
+      "label": "14mm Internal gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:02a1b1e2d3d82f79547d93bf9c54d235ae4ef3b60a6dfb86722365330282923a",
+          "occurrence_id": "entity:61651e9c55addeb8f6cd1d20ed271250480200e8f66c687d30db84cccebb094b",
+          "label": "14mm Internal gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.361,
+            0.362,
+            0.629,
+            0.493
+          ],
+          "text": "14mm Internal gasket"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "JM012",
+      "profile_role": "gasket",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Bead clip gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:81b9535df26b0f925087dc7e690470f4f49cfec97e23c1d742263e46cebdae54",
+          "occurrence_id": "entity:497f18ec9765498e1bf48aad481fc5caaf5ce3812978d0efbc2ccb52857b9f16",
+          "label": "Bead clip gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.084,
+            0.499,
+            0.352,
+            0.63
+          ],
+          "text": "Bead clip gasket"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "JM014",
+      "profile_role": "other",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "model_role": {
+          "value": "gasket",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 58,
+              "kind": "detail",
+              "bbox": null,
+              "text": "Top hung rebate gasket"
+            }
+          ]
+        },
+        "scope": {
+          "value": "non_curtain_wall",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 58,
+              "kind": "detail",
+              "bbox": null,
+              "text": "Top hung rebate gasket"
+            }
+          ]
+        }
+      },
+      "label": "Top hung rebate gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:ecdaf491f5e3cc5a6e8e166c8a69b126ae82ef7d5958ba3499221cc5c4de0478",
+          "occurrence_id": "entity:3fbe2b958baa17127c90826c498af879b18a90d9eaed12b0ee6de9703cedb4fc",
+          "label": "Top hung rebate gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.361,
+            0.499,
+            0.629,
+            0.63
+          ],
+          "text": "Top hung rebate gasket"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "JM081",
+      "profile_role": "gasket_internal",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": {
+        "value": 12.0,
+        "unit": "mm",
+        "bound": "exact",
+        "condition": null,
+        "datum": null,
+        "evidence": [
+          {
+            "page": 58,
+            "kind": "detail",
+            "bbox": [
+              0.655,
+              0.612,
+              0.806,
+              0.625
+            ],
+            "text": "12mm Internal gasket"
+          }
+        ]
+      },
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "nominal_size": {
+          "value": 12.0,
+          "unit": "mm",
+          "bound": "exact",
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 58,
+              "kind": "detail",
+              "bbox": [
+                0.655,
+                0.612,
+                0.806,
+                0.625
+              ],
+              "text": "12mm Internal gasket"
+            }
+          ]
+        }
+      },
+      "label": "12mm Internal gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:0866b0473fd4f029158b348f8c5cae6d8fbd862abb7fe2fc31a8443297a2952b",
+          "occurrence_id": "entity:f46b0068139ed522eed77e3187b3a508822327cdf4259f7ee7e781546b454a91",
+          "label": "12mm Internal gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.637,
+            0.499,
+            0.905,
+            0.63
+          ],
+          "text": "12mm Internal gasket"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "JM167",
+      "profile_role": "gasket",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Italian fixed frame  gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:d4d6e1828ebc01e237a41a32b5cb087458107218629dce6aed3226e4d0454014",
+          "occurrence_id": "entity:3b9405e6fd0081fdb8a5d408dd8dc9d0e53b06ceb25886aa68597a28602d4b24",
+          "label": "Italian fixed frame  gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.361,
+            0.636,
+            0.629,
+            0.767
+          ],
+          "text": "Italian fixed frame  gasket"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "2409",
+      "profile_role": "gasket",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Finishing italian fixed frame  gasket",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:1ed76109e045a2b5cc643614a74c33e9a18154a9490dfcbbc1a50cb7eb23649a",
+          "occurrence_id": "entity:02c8706f8e6b9b7e2491153a93ef38ea53860742ea295bb2c802501028fe32aa",
+          "label": "Finishing italian fixed frame  gasket",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.637,
+            0.636,
+            0.905,
+            0.767
+          ],
+          "text": "Finishing italian fixed frame  gasket"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "69A39",
+      "profile_role": "gasket",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Central gasket for EPDM finishing",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:980ccb1075e26a34f0daaf4e3ebb92a9afea370db88b176e0de9d7188c3de867",
+          "occurrence_id": "entity:8ec362a9b1e1678144d66aa0d9bb33f664e35d8a65430c29eb15ff2caabf869b",
+          "label": "Central gasket for EPDM finishing",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.084,
+            0.773,
+            0.352,
+            0.905
+          ],
+          "text": "Central gasket for EPDM finishing"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    },
+    {
+      "profile_id": "SG012",
+      "profile_role": "gasket",
+      "role_clarification": null,
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "4 angles w/ JM166",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 58,
+          "detail_id": "detail:660e7112087ea44a11aa1d79edd589dd7e9028a88dc4ead8e7e22b75cc64ac72",
+          "occurrence_id": "entity:1dbaaeaf48de4a04eb82be3c54f4444ae14acab174c140f10215e3255dd91ab9",
+          "label": "4 angles w/ JM166",
+          "view_type": "profile_2d"
+        }
+      ],
+      "sources": [
+        {
+          "page": 58,
+          "kind": "detail",
+          "bbox": [
+            0.637,
+            0.773,
+            0.905,
+            0.905
+          ],
+          "text": "4 angles w/ JM166"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    }
+  ]
+}

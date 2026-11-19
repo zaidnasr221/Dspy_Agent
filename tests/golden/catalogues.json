@@ -1,0 +1,6 @@
+{
+  "_": "Golden master (#216): each run's saved readings are replayed (no model call) and its five deliverables must stay identical. pdf: the catalogue the run read; a path under data/ is not in the repository and the run is skipped without it.",
+  "mock": {"pdf": "tests/golden/mock/source.pdf"},
+  "mx_toggle": {"pdf": "data/MX_Toggle_conc_fab_02.pdf"},
+  "alupco": {"pdf": "data/ALUPCO50SG CAT.(3rd ED 2011).pdf"}
+}

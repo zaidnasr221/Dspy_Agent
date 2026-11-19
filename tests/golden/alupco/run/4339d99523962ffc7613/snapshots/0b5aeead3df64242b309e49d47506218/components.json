@@ -1,0 +1,4141 @@
+[
+  {
+    "component_id": "alupco:alupco50sg:17804",
+    "canonical_id": "component:f24ae90108426c3a22377d148e23e2e23a3ee92ad6a14593bd79afe9ea90c4d9",
+    "article_id": "17804",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "cleat",
+        "label": "cleat 17804",
+        "material": null,
+        "literal_article_id": "17804",
+        "canonical_entity_id": "entity:2d56ea650d625e94294fda78dfe916ecec64b9705e5c3c69810783baa95477e2",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.462,
+            0.552,
+            0.586,
+            0.575
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:17812",
+    "canonical_id": "component:3ef745678709ec57cf17a078e17b59314fac297650d2e62e6273ff9f0d3dd5a9",
+    "article_id": "17812",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "cleat",
+        "label": "cleat 17812",
+        "material": null,
+        "literal_article_id": "17812",
+        "canonical_entity_id": "entity:ca7dac27c0209b0cbeffe63821de9b459dfa6298b2705d7419d4f13aaefffbb0",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.553,
+            0.495,
+            0.737,
+            0.53
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:17814",
+    "canonical_id": "component:cb936f967629122a53ba76ed0c287d6c88c261983a2a28ff48102a74da307a7a",
+    "article_id": "17814",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "cleat",
+        "label": "cleat 17814",
+        "material": null,
+        "literal_article_id": "17814",
+        "canonical_entity_id": "entity:f55522a1c2360815eb8779f1ecfe0b346082a14de7293d2f3809fa0b9b48bdad",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.576,
+            0.611,
+            0.737,
+            0.647
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:235545",
+    "canonical_id": "component:921868fdd596025616cb82e6dfecd3907b9cc3e792d1856b46aca794b1cd2061",
+    "article_id": "235545",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Rubber gasket",
+        "material": null,
+        "literal_article_id": "235545",
+        "canonical_entity_id": "entity:f9950472955b69c85b2cb7b2a6dcdb17258b96d01b36684e5685357a5b743bab",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.592,
+            0.352,
+            0.636,
+            0.398
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Inner glazing gasket (6mm)",
+        "material": "EPDM",
+        "literal_article_id": "235545",
+        "canonical_entity_id": "entity:7c7ddafadeddc2e0cdd8344d1cb99e69da5b8d89fa050212da8fb058a7e0d056",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.514,
+            0.496,
+            0.546
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "5-7 | Inner glazing gasket (6mm) | 235545 | EPDM | ● | Unknown | Unknown | Unknown | Available with PVC, Polyamide and Gasket suppliers",
+        "material": null,
+        "literal_article_id": "235545",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "5-7",
+          "Inner glazing gasket (6mm)",
+          "235545",
+          "EPDM",
+          "●",
+          null,
+          null,
+          null,
+          "Available with PVC, Polyamide and Gasket suppliers"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.514,
+            0.894,
+            0.546
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Inner glazing gasket (6mm)",
+        "material": "EPDM",
+        "literal_article_id": "235545",
+        "canonical_entity_id": "entity:3763988952d287735d4c4cb75f01e76739a5ddaa11e97263d78eebee86081f4d",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.481,
+            0.482,
+            0.521
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "5-7 | Inner glazing gasket (6mm) | 235545 | EPDM | ● | Unknown | Unknown | Unknown | Available with PVC, Polyamide and Gasket suppliers | Unknown",
+        "material": null,
+        "literal_article_id": "235545",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "5-7",
+          "Inner glazing gasket (6mm)",
+          "235545",
+          "EPDM",
+          "●",
+          null,
+          null,
+          null,
+          "Available with PVC, Polyamide and Gasket suppliers",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.481,
+            0.88,
+            0.521
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:235546",
+    "canonical_id": "component:124fb829f9ff4c455f6f7c161d60fdcc3301afab17dbd3c332dad618826619d5",
+    "article_id": "235546",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Rubber gasket",
+        "material": null,
+        "literal_article_id": "235546",
+        "canonical_entity_id": "entity:de750602e2f246c2d8a5458998a98bdb6e62d34e6837b553d7cfe60bc8ef8e7f",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.509,
+            0.483,
+            0.562,
+            0.53
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Inner glazing gasket (8mm)",
+        "material": "EPDM",
+        "literal_article_id": "235546",
+        "canonical_entity_id": "entity:93f1fe2872f5572f8d11015ccd48d5cbdfb190b88eeb25bd88a745b2f3c79dc6",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.546,
+            0.496,
+            0.579
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "7-9 | Inner glazing gasket (8mm) | 235546 | EPDM | ● | ● | ● | ● | - do -",
+        "material": null,
+        "literal_article_id": "235546",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "7-9",
+          "Inner glazing gasket (8mm)",
+          "235546",
+          "EPDM",
+          "●",
+          "●",
+          "●",
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.546,
+            0.894,
+            0.579
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Inner glazing gasket (8mm)",
+        "material": "EPDM",
+        "literal_article_id": "235546",
+        "canonical_entity_id": "entity:e6140440fd39b3fff1f33b192995926a8d935ba3bb65e24756fff0d7d43f3a1f",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.521,
+            0.482,
+            0.562
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "7-9 | Inner glazing gasket (8mm) | 235546 | EPDM | ● | ● | ● | ● | - do - | Unknown",
+        "material": null,
+        "literal_article_id": "235546",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "7-9",
+          "Inner glazing gasket (8mm)",
+          "235546",
+          "EPDM",
+          "●",
+          "●",
+          "●",
+          "●",
+          "- do -",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.521,
+            0.88,
+            0.562
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Rubber gasket",
+        "material": "Rubber",
+        "literal_article_id": "235546",
+        "canonical_entity_id": "entity:799d71d141aad7bbf1a00cb52bd28186510a210e296b2ee4df50a5aabbb0d892",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.394,
+            0.786,
+            0.447,
+            0.83
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:235547",
+    "canonical_id": "component:d0319adf221ff785ebb78998ddc954ab41b8fb31fa353b64c490bf8da119ff5f",
+    "article_id": "235547",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Inner glazing gasket (10mm)",
+        "material": "EPDM",
+        "literal_article_id": "235547",
+        "canonical_entity_id": "entity:e81e8ffea26f7fd5b95fbbf9f449ee016d326483fd5c1da784ae6fa48af9fa34",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.579,
+            0.496,
+            0.612
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "9-11 | Inner glazing gasket (10mm) | 235547 | EPDM | ● | ● | Unknown | Unknown | - do -",
+        "material": null,
+        "literal_article_id": "235547",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "9-11",
+          "Inner glazing gasket (10mm)",
+          "235547",
+          "EPDM",
+          "●",
+          "●",
+          null,
+          null,
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.579,
+            0.894,
+            0.612
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Inner glazing gasket (10mm)",
+        "material": "EPDM",
+        "literal_article_id": "235547",
+        "canonical_entity_id": "entity:ee1598d2c985bfe3ebd2fb206939f795e9ec32f13d1f9c718eb50492cc56afec",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.562,
+            0.482,
+            0.602
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "9-11 | Inner glazing gasket (10mm) | 235547 | EPDM | ● | ● | Unknown | Unknown | - do - | Unknown",
+        "material": null,
+        "literal_article_id": "235547",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "9-11",
+          "Inner glazing gasket (10mm)",
+          "235547",
+          "EPDM",
+          "●",
+          "●",
+          null,
+          null,
+          "- do -",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.562,
+            0.88,
+            0.602
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Rubber gasket",
+        "material": "Rubber",
+        "literal_article_id": "235547",
+        "canonical_entity_id": "entity:42345239d72c1a5e645a2a27fcd233b0e0b7c42622cb42794544386e1bf39041",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.478,
+            0.484,
+            0.54,
+            0.528
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:235917",
+    "canonical_id": "component:e3dad62cccd0f892089c4601c17265b7eb32db1700c38535046be1898d4242e4",
+    "article_id": "235917",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Backing gasket",
+        "material": "EPDM",
+        "literal_article_id": "235917",
+        "canonical_entity_id": "entity:c90b3fe6bcb2d8d136444aa1f8167d32c041e61e5b9f809701e686589c085865",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.808,
+            0.496,
+            0.84
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "Unknown | Backing gasket | 235917 | EPDM | ● | ● | ● | ● | - do -",
+        "material": null,
+        "literal_article_id": "235917",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          null,
+          "Backing gasket",
+          "235917",
+          "EPDM",
+          "●",
+          "●",
+          "●",
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.808,
+            0.894,
+            0.84
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:235918",
+    "canonical_id": "component:acd61c093296e1dcfc58717820a675b0ed9b3b7a7c2fddc9e12cceaefafaf051",
+    "article_id": "235918",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "isolator",
+        "label": "Polyamide Nose adaptor 235918 (14.5mm Isolator)",
+        "material": "Polyamide",
+        "literal_article_id": "235918",
+        "canonical_entity_id": "entity:6d7831359660933dfa8140d44ecb82d63652ecbf97e5a7a3e6048a11d20de39c",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.481,
+            0.777,
+            0.559,
+            0.813
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Nose adaptor",
+        "material": "PVC",
+        "literal_article_id": "235918",
+        "canonical_entity_id": "entity:09305c71b9a16b924d779211b552e12e0b2a31fd485b448520942655842b2f05",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.435,
+            0.496,
+            0.474
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Nose adaptor",
+        "material": "Polyamide",
+        "literal_article_id": "235918",
+        "canonical_entity_id": "entity:c603ade705b18fd3fdc838283d5697da32aba504bebd98cc454d83259193c4b5",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.474,
+            0.496,
+            0.514
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "14.5mm | Nose adaptor | 235918 | PVC | ● | ● | ● | ● | Available with PVC, Polyamide and Gasket suppliers",
+        "material": null,
+        "literal_article_id": "235918",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "14.5mm",
+          "Nose adaptor",
+          "235918",
+          "PVC",
+          "●",
+          "●",
+          "●",
+          "●",
+          "Available with PVC, Polyamide and Gasket suppliers"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.435,
+            0.894,
+            0.474
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "20.5mm | Nose adaptor | 235918 | Polyamide | ● | ● | ● | ● | - do -",
+        "material": null,
+        "literal_article_id": "235918",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "20.5mm",
+          "Nose adaptor",
+          "235918",
+          "Polyamide",
+          "●",
+          "●",
+          "●",
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.474,
+            0.894,
+            0.514
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Nose adaptor 14.5mm",
+        "material": "Polyamide",
+        "literal_article_id": "235918",
+        "canonical_entity_id": "entity:816c8a01caaa5be702f2af62f54a9a1d3bdf31d867de057e055460bec6292a38",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.36,
+            0.482,
+            0.401
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Nose adaptor 18.5mm",
+        "material": "Polyamide",
+        "literal_article_id": "235918",
+        "canonical_entity_id": "entity:42459d1771522caa6eff9cb9f1fbf301807d0ebd15cd33f609957bed2c8ac5c4",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.401,
+            0.482,
+            0.441
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "14.5mm | Nose adaptor | 235918 | Polyamide | Unknown | Unknown | ● | ● | Available with PVC, Polyamide and Gasket suppliers | Unknown",
+        "material": null,
+        "literal_article_id": "235918",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "14.5mm",
+          "Nose adaptor",
+          "235918",
+          "Polyamide",
+          null,
+          null,
+          "●",
+          "●",
+          "Available with PVC, Polyamide and Gasket suppliers",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.36,
+            0.88,
+            0.401
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "18.5mm | Nose adaptor | 235918 | Polyamide | Unknown | Unknown | ● | ● | - do - | Unknown",
+        "material": null,
+        "literal_article_id": "235918",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "18.5mm",
+          "Nose adaptor",
+          "235918",
+          "Polyamide",
+          null,
+          null,
+          "●",
+          "●",
+          "- do -",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.401,
+            0.88,
+            0.441
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:237351",
+    "canonical_id": "component:60afa669f51886899070aef8bfac253c8076b1e8b51f7899e92ea3ab210c1669",
+    "article_id": "237351",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Inner glazing gasket (12mm)",
+        "material": "EPDM",
+        "literal_article_id": "237351",
+        "canonical_entity_id": "entity:89684cb2f293b2834c4c9ae2a7141a6e86b696004a6fbd286ee8f5efe6cd5dc4",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.612,
+            0.496,
+            0.644
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "11-13 | Inner glazing gasket (12mm) | 237351 | EPDM | Unknown | Unknown | ● | ● | - do -",
+        "material": null,
+        "literal_article_id": "237351",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "11-13",
+          "Inner glazing gasket (12mm)",
+          "237351",
+          "EPDM",
+          null,
+          null,
+          "●",
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.612,
+            0.894,
+            0.644
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Inner glazing gasket (12mm)",
+        "material": "EPDM",
+        "literal_article_id": "237351",
+        "canonical_entity_id": "entity:01678ca693c119df0856096d267c3e93c29b0ce05e1d09519af3a2b5f4b2ccc6",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.602,
+            0.482,
+            0.642
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "11-13 | Inner glazing gasket (12mm) | 237351 | EPDM | Unknown | Unknown | ● | ● | - do - | Unknown",
+        "material": null,
+        "literal_article_id": "237351",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "11-13",
+          "Inner glazing gasket (12mm)",
+          "237351",
+          "EPDM",
+          null,
+          null,
+          "●",
+          "●",
+          "- do -",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.602,
+            0.88,
+            0.642
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:237583",
+    "canonical_id": "component:d226a4f5ffdb4cdb2c100de859464f2fbc6ebb9479ad569da8a169a804951951",
+    "article_id": "237583",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Rubber gasket",
+        "material": null,
+        "literal_article_id": "237583",
+        "canonical_entity_id": "entity:10d6731bfb0b38665dc70b055d44e7dcc38a93c06dc51c8eb1d4ed905408f216",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.449,
+            0.351,
+            0.484,
+            0.405
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Rubber gasket",
+        "material": null,
+        "literal_article_id": "237583",
+        "canonical_entity_id": "entity:c433c7ffdd007b13fabc13bca78ea77657ca2eef88553df8acaa1bceda9cd867",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.449,
+            0.477,
+            0.484,
+            0.532
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Outer glazing gasket (4mm)",
+        "material": "EPDM",
+        "literal_article_id": "237583",
+        "canonical_entity_id": "entity:23ee75f3ff9a27a94eee5204953205f3bb13fb37d14aebb87f192e3d9823cc16",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.677,
+            0.496,
+            0.71
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "4mm | Outer glazing gasket (4mm) | 237583 | EPDM | ● | ● | ● | ● | - do -",
+        "material": null,
+        "literal_article_id": "237583",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "4mm",
+          "Outer glazing gasket (4mm)",
+          "237583",
+          "EPDM",
+          "●",
+          "●",
+          "●",
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.677,
+            0.894,
+            0.71
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Outer glazing gasket (4mm)",
+        "material": "EPDM",
+        "literal_article_id": "237583",
+        "canonical_entity_id": "entity:1c80ce82d6eb9d4a5cead5afaaf3c344271b55745543c6f5025602dc3720ed18",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.682,
+            0.482,
+            0.723
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "4mm | Outer glazing gasket (4mm) | 237583 | EPDM | ● | ● | ● | ● | - do - | Unknown",
+        "material": null,
+        "literal_article_id": "237583",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "4mm",
+          "Outer glazing gasket (4mm)",
+          "237583",
+          "EPDM",
+          "●",
+          "●",
+          "●",
+          "●",
+          "- do -",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.682,
+            0.88,
+            0.723
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Rubber gasket",
+        "material": "Rubber",
+        "literal_article_id": "237583",
+        "canonical_entity_id": "entity:d054c6721447f4045972c92f4e22596913c1fe6df9847dcfdcdf5a03f22c90e0",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.336,
+            0.777,
+            0.369,
+            0.833
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Rubber gasket",
+        "material": "Rubber",
+        "literal_article_id": "237583",
+        "canonical_entity_id": "entity:bedef60b77acbc26b6d316b158f0ad4a7e1fa002c01c2d1a824570ae313f6944",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.336,
+            0.667,
+            0.369,
+            0.719
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:270152",
+    "canonical_id": "component:28bacde316dd57207d1508420c0fdee8e3c5d9566489920d7671feff6ed33c12",
+    "article_id": "270152",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "literal_article_id": "270152",
+        "canonical_entity_id": "entity:aa57e6ae4d695970160a64193da91a0b71111b3f56e4a99af7d4b7a006d1dad0",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.71,
+            0.496,
+            0.742
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "Unknown | Sealing gasket | 270152 | EPDM | ● | ● | ● | ● | - do -",
+        "material": null,
+        "literal_article_id": "270152",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          null,
+          "Sealing gasket",
+          "270152",
+          "EPDM",
+          "●",
+          "●",
+          "●",
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.71,
+            0.894,
+            0.742
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "literal_article_id": "270152",
+        "canonical_entity_id": "entity:8f6e36bd780241823ae367fc88d5b21f989f7bad871856148ec5f80cb1b2290c",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.723,
+            0.482,
+            0.763
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "Unknown | Sealing gasket | 270152 | EPDM | ● | ● | ● | ● | - do - | Unknown",
+        "material": null,
+        "literal_article_id": "270152",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          null,
+          "Sealing gasket",
+          "270152",
+          "EPDM",
+          "●",
+          "●",
+          "●",
+          "●",
+          "- do -",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.723,
+            0.88,
+            0.763
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Sealing Rubber gasket",
+        "material": "Rubber",
+        "literal_article_id": "270152",
+        "canonical_entity_id": "entity:b22956d6128808be077699222545148a686d43b86d3a9af00f4beaeccd12a99c",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.419,
+            0.55,
+            0.453,
+            0.605
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:270686",
+    "canonical_id": "component:c1624ffa6882c593f547f5389ddb374ae965a589fa101615b246100829c711d4",
+    "article_id": "270686",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "literal_article_id": "270686",
+        "canonical_entity_id": "entity:43b98988849aeaec82ce306c8fea78cdadd51e1f581e3f2b602d7bf266b4ba2b",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.742,
+            0.496,
+            0.775
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "Unknown | Sealing gasket | 270686 | EPDM | ● | ● | Unknown | Unknown | - do -",
+        "material": null,
+        "literal_article_id": "270686",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          null,
+          "Sealing gasket",
+          "270686",
+          "EPDM",
+          "●",
+          "●",
+          null,
+          null,
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.742,
+            0.894,
+            0.775
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "literal_article_id": "270686",
+        "canonical_entity_id": "entity:7bdf53f76ce41e63ad85180d659967ac3ca3cdc53016c20c2f71ea0588e2f143",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.763,
+            0.482,
+            0.803
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "Unknown | Sealing gasket | 270686 | EPDM | ● | ● | Unknown | Unknown | - do - | Unknown",
+        "material": null,
+        "literal_article_id": "270686",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          null,
+          "Sealing gasket",
+          "270686",
+          "EPDM",
+          "●",
+          "●",
+          null,
+          null,
+          "- do -",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.763,
+            0.88,
+            0.803
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Rub. gasket",
+        "material": null,
+        "literal_article_id": "270686",
+        "canonical_entity_id": "entity:5112fc543c33546e5ee3a1d62b19c4cc74488302798be195f0e4a21bab4c695f",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.724,
+            0.548,
+            0.74,
+            0.577
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:32373",
+    "canonical_id": "component:7db9de4bd659a2b06453b3fd7a6c94d533f57283520c8ae3418436c7c1a1439e",
+    "article_id": "32373",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Cover cap",
+        "material": null,
+        "literal_article_id": "32373",
+        "canonical_entity_id": "entity:5b3ae2630292cad2defda8694361310c1b386d3dff4ad5e92e8a0e221e1c08c2",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.405,
+            0.358,
+            0.465,
+            0.524
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Cover cap",
+        "material": null,
+        "literal_article_id": "32373",
+        "canonical_entity_id": "entity:fb849f2958792a0a523fbeea0642f21996d76bf8021227f133265b7ef136156a",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.406,
+            0.758,
+            0.44,
+            0.828
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Cover cap",
+        "material": null,
+        "literal_article_id": "32373",
+        "canonical_entity_id": "entity:cb2037cb730c975708cbe952324b0b48ed1d77506c2fda423bea564f56e10325",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.291,
+            0.66,
+            0.331,
+            0.824
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:32374",
+    "canonical_id": "component:a8781f1fb179a264d7d7327dfddeeebab5a10cbcebc861d4032550762cb7075b",
+    "article_id": "32374",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Pressure plate",
+        "material": null,
+        "literal_article_id": "32374",
+        "canonical_entity_id": "entity:8831f87ae655ab23e634a7d38011ea276a468e6a8407f5da05cf3120759882a6",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.411,
+            0.362,
+            0.482,
+            0.52
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Pressure plate",
+        "material": null,
+        "literal_article_id": "32374",
+        "canonical_entity_id": "entity:a1096cc0b7374b437d9f56206edfc9647823748e2147953ee9bc99e8a9a35677",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.436,
+            0.726,
+            0.483,
+            0.865
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Pressure plate",
+        "material": null,
+        "literal_article_id": "32374",
+        "canonical_entity_id": "entity:4670b05bede107eeb64f4c722d99122c0150dd0c0f2aa2eb51e05b070b55f8f3",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.303,
+            0.661,
+            0.349,
+            0.821
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:32375",
+    "canonical_id": "component:4d37de8c28cc48823508b17395c0e0d73936e00bc70b54a5eb55e6064b180539",
+    "article_id": "32375",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Glazing adaptor 32375 (16mm)",
+        "material": null,
+        "literal_article_id": "32375",
+        "canonical_entity_id": "entity:907f493f673dbcb1c5d5918ca377360e8f967a5372b7caf016bddbe0429817ef",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.544,
+            0.484,
+            0.646,
+            0.523
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Glazing adaptor (spandrel prof.)",
+        "material": "Aluminium",
+        "literal_article_id": "32375",
+        "canonical_entity_id": "entity:2235ad714feb2e6de593c16a7ee79e399859bb6ceca3bcfac4d3e0344a73e806",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.24,
+            0.482,
+            0.28
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "16mm | Glazing adaptor (spandrel prof.) | 32375 | Aluminium | ● | ● | ● | ● | - do - | Unknown",
+        "material": null,
+        "literal_article_id": "32375",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "16mm",
+          "Glazing adaptor (spandrel prof.)",
+          "32375",
+          "Aluminium",
+          "●",
+          "●",
+          "●",
+          "●",
+          "- do -",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.24,
+            0.88,
+            0.28
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Glazing adaptor 32375 (16mm)",
+        "material": null,
+        "literal_article_id": "32375",
+        "canonical_entity_id": "entity:858bad8a1c54f54e8f2420e337c277cb2a9375978d83edb64dc267bb64495f5a",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.433,
+            0.785,
+            0.521,
+            0.824
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:32388",
+    "canonical_id": "component:3fec76613472548b812a49f7479f53662651ab03128d7ccefd308b9fd7ba00a6",
+    "article_id": "32388",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Spandrel profile",
+        "material": "Aluminium",
+        "literal_article_id": "32388",
+        "canonical_entity_id": "entity:d927e0f0b18627ad7ec34058028c0c7221acc837785db4f2dfdcf781633dd5e7",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.298,
+            0.496,
+            0.347
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "20mm | Spandrel profile | 32388 | Aluminium | ● | ● | ● | ● | - do -",
+        "material": null,
+        "literal_article_id": "32388",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "20mm",
+          "Spandrel profile",
+          "32388",
+          "Aluminium",
+          "●",
+          "●",
+          "●",
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.298,
+            0.894,
+            0.347
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:32389",
+    "canonical_id": "component:e7f5c9266329e3fb7d2875bd50beb0fb5ca18b2e00824305369773f4165001c6",
+    "article_id": "32389",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "accessory",
+        "label": "Clamp block",
+        "material": "Aluminium",
+        "literal_article_id": "32389",
+        "canonical_entity_id": "entity:5e580ff0aa1e2ecbd1fb921ec5f74c599140501b9ab0a934ae216621c88254b6",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.181,
+            0.496,
+            0.22
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "14mm | Clamp block | 32389 | Aluminium | ● | ● | ● | ● | Available with ALUPCO",
+        "material": null,
+        "literal_article_id": "32389",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "14mm",
+          "Clamp block",
+          "32389",
+          "Aluminium",
+          "●",
+          "●",
+          "●",
+          "●",
+          "Available with ALUPCO"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.181,
+            0.894,
+            0.22
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:32402",
+    "canonical_id": "component:b1140dfde95e16723bf88e6ede7e4f831c1a926fb5c416456e92868332567227",
+    "article_id": "32402",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "32402",
+        "material": null,
+        "literal_article_id": "32402",
+        "canonical_entity_id": "entity:3de0e596005b5726a060adad5ae9c7c1cbf529273e9c1a68f4345a677f8d5d27",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.622,
+            0.535,
+            0.718,
+            0.61
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:32432",
+    "canonical_id": "component:a0ab849d4a1edfceb12c7bc4812d56cfc6fd34dc85d4bf8c4ecbfd44e52fb65b",
+    "article_id": "32432",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "accessory",
+        "label": "Double glazing spacer holder",
+        "material": "Aluminium",
+        "literal_article_id": "32432",
+        "canonical_entity_id": "entity:381c2aca8006bf0e90c853aba5cff50acb70e5c7463d71dee28f13aac8e0cc3e",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.22,
+            0.496,
+            0.259
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "15.4mm | Double glazing spacer holder | 32432 | Aluminium | ● | ● | ● | ● | - do -",
+        "material": null,
+        "literal_article_id": "32432",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "15.4mm",
+          "Double glazing spacer holder",
+          "32432",
+          "Aluminium",
+          "●",
+          "●",
+          "●",
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.22,
+            0.894,
+            0.259
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:32443",
+    "canonical_id": "component:3140d089dc9680a9894463636ab93806e5c8b497bc3c619f5f7986dc55965752",
+    "article_id": "32443",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Vent frame",
+        "material": null,
+        "literal_article_id": "32443",
+        "canonical_entity_id": "entity:034b4e6d044e9b823b52d426031f3cf0031b04f1e7c6e397fd3d8d6e70c9bbcb",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.462,
+            0.606,
+            0.749,
+            0.654
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:32444",
+    "canonical_id": "component:d4f63e93a19e5899f0a03f88bbe31d7e34e8a39bb85147b7a392885ba3ebfa16",
+    "article_id": "32444",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Vent sash",
+        "material": null,
+        "literal_article_id": "32444",
+        "canonical_entity_id": "entity:f91ad0289c27dc244d5da70892b337535ea78b30da885fa456225948c8d122c9",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.524,
+            0.489,
+            0.747,
+            0.547
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:32445",
+    "canonical_id": "component:7d40bf6f8043c03c1c931bc9a823520debbfb2f158b3a4a7f7849552ff8b0db2",
+    "article_id": "32445",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Vent sash 32445 (black anodized)",
+        "material": null,
+        "literal_article_id": "32445",
+        "canonical_entity_id": "entity:2ce55215cb39ac2836f7b3faa18fc8ff06db6c261a841d901960e14e62a2c16e",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.394,
+            0.525,
+            0.549,
+            0.545
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:32456",
+    "canonical_id": "component:b35aa365d656679d0513c8a4e1df45b52bbf5de64e2954218029769da506eff2",
+    "article_id": "32456",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "accessory",
+        "label": "glass support",
+        "material": "Aluminium",
+        "literal_article_id": "32456",
+        "canonical_entity_id": "entity:08a4034d492293d9cf2fa20deed2e2d297a7f50c03dd0fa27e5ec0155799e736",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.259,
+            0.496,
+            0.298
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "30mm | glass support | 32456 | Aluminium | Unknown | ● | Unknown | ● | - do -",
+        "material": null,
+        "literal_article_id": "32456",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "30mm",
+          "glass support",
+          "32456",
+          "Aluminium",
+          null,
+          "●",
+          null,
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.259,
+            0.894,
+            0.298
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:32491",
+    "canonical_id": "component:6c4469593aefe2b04c5041bef2992372f1d7c05aa00a396ba0ee6669b8acf371",
+    "article_id": "32491",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Glass holder",
+        "material": null,
+        "literal_article_id": "32491",
+        "canonical_entity_id": "entity:50b64e12c4b2f1a0ae2232d05bf57e7f493e8d6f5d08e83d7bef2e40df8cd500",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.488,
+            0.414,
+            0.61,
+            0.438
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Glass holder",
+        "material": null,
+        "literal_article_id": "32491",
+        "canonical_entity_id": "entity:f433b2e4b398e04cdba568c0b5c73b095be88faabcdc7e34f3a39eb9e9370289",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.488,
+            0.768,
+            0.61,
+            0.792
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "glass holder",
+        "material": "Aluminium",
+        "literal_article_id": "32491",
+        "canonical_entity_id": "entity:ca3450ba985f354db794005587af9afc884c96c4c37592361f1eed78617033bc",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.2,
+            0.482,
+            0.24
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "23.5mm | glass holder | 32491 | Aluminium | Unknown | ● | Unknown | ● | Available with ALUPCO | Unknown",
+        "material": null,
+        "literal_article_id": "32491",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "23.5mm",
+          "glass holder",
+          "32491",
+          "Aluminium",
+          null,
+          "●",
+          null,
+          "●",
+          "Available with ALUPCO",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.2,
+            0.88,
+            0.24
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:35405",
+    "canonical_id": "component:aeb98d974e1afba4158c99ca7fec5c1698a3ef15585609fbf43baf1140eb8dde",
+    "article_id": "35405",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Adaptor",
+        "material": "Aluminium",
+        "literal_article_id": "35405",
+        "canonical_entity_id": "entity:e378282a8aa4177a17765c43a4f2c2b0b64cf9cf41f80a4b89a6dc51d825094c",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.347,
+            0.496,
+            0.396
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "36 | Adaptor | 35405 | Aluminium | ● | ● | Unknown | Unknown | - do -",
+        "material": null,
+        "literal_article_id": "35405",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "36",
+          "Adaptor",
+          "35405",
+          "Aluminium",
+          "●",
+          "●",
+          null,
+          null,
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.347,
+            0.894,
+            0.396
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:35447",
+    "canonical_id": "component:e22c85c14a7ac54cb9a4ced8ff4d8b248f3e176d1f5269d1c06ef248de46ac76",
+    "article_id": "35447",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Nose adaptor 35447 (14.5mm)",
+        "material": null,
+        "literal_article_id": "35447",
+        "canonical_entity_id": "entity:d050c572b414e5840d4db1cc9cd7394c7860d229b70de8bc73ec9c95e10d30a3",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 51,
+          "printed_page": null,
+          "region_id": "p0051:full",
+          "bbox": [
+            0.481,
+            0.426,
+            0.556,
+            0.456
+          ],
+          "source_image": "images/p0051.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Nose adaptor",
+        "material": "Aluminium",
+        "literal_article_id": "35447",
+        "canonical_entity_id": "entity:35543172dfdfd5e45827289d32a300283a06f2d7c4e9a8e70fb742e4ec66122d",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.32,
+            0.482,
+            0.36
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "14.5mm | Nose adaptor | 35447 | Aluminium | ● | ● | Unknown | Unknown | Unknown | Unknown",
+        "material": null,
+        "literal_article_id": "35447",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "14.5mm",
+          "Nose adaptor",
+          "35447",
+          "Aluminium",
+          "●",
+          "●",
+          null,
+          null,
+          null,
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.32,
+            0.88,
+            0.36
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Nose adaptor 35447 (14.5mm)",
+        "material": null,
+        "literal_article_id": "35447",
+        "canonical_entity_id": "entity:64ba877231eabcab1219a3e28c381e8f57a2154711ee0acdb188302fdc4384ff",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.369,
+            0.726,
+            0.465,
+            0.757
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:35453",
+    "canonical_id": "component:627ed275c9302d32a7282c508503a74f5a7da000e3deec8d9d0c9eb703637a0d",
+    "article_id": "35453",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Adaptor",
+        "material": "Aluminium",
+        "literal_article_id": "35453",
+        "canonical_entity_id": "entity:9a212b49cf742d750383aa1acd5a6b427884acc59f009c02f2ffc147fd962e36",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.28,
+            0.482,
+            0.32
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "Unknown | Adaptor | 35453 | Aluminium | ● | ● | Unknown | Unknown | - do - | Die not ordered",
+        "material": null,
+        "literal_article_id": "35453",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          null,
+          "Adaptor",
+          "35453",
+          "Aluminium",
+          "●",
+          "●",
+          null,
+          null,
+          "- do -",
+          "Die not ordered"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.28,
+            0.88,
+            0.32
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Adaptor 35453 (black anodized)",
+        "material": null,
+        "literal_article_id": "35453",
+        "canonical_entity_id": "entity:0ae41af3cd73bced5f9e14ec1103b604556e225c5bbed916fe1278a0cf52ed14",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 53,
+          "printed_page": null,
+          "region_id": "p0053:full",
+          "bbox": [
+            0.367,
+            0.659,
+            0.532,
+            0.712
+          ],
+          "source_image": "images/p0053.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:50SG01",
+    "canonical_id": "component:ccf057f373d0cac4721a9cfc5880a25751a41dcbe615c72d9fc10feb4b319785",
+    "article_id": "50SG01",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "literal_article_id": "50SG01",
+        "canonical_entity_id": "entity:94959630569c0747d8e7b779035fe4bab0db326a3509723ff20de7006a67a957",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.644,
+            0.496,
+            0.677
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "Unknown | Sealing gasket | 50SG01 | EPDM | Unknown | Unknown | ● | ● | - do -",
+        "material": null,
+        "literal_article_id": "50SG01",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          null,
+          "Sealing gasket",
+          "50SG01",
+          "EPDM",
+          null,
+          null,
+          "●",
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.644,
+            0.894,
+            0.677
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "literal_article_id": "50SG01",
+        "canonical_entity_id": "entity:d23f98eb37c85efc16cff6e4699c0bc3e09a58eca68cf2626b1b55d3812594b9",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.642,
+            0.482,
+            0.682
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "Unknown | Sealing gasket | 50SG01 | EPDM | Unknown | Unknown | ● | ● | - do - | Unknown",
+        "material": null,
+        "literal_article_id": "50SG01",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          null,
+          "Sealing gasket",
+          "50SG01",
+          "EPDM",
+          null,
+          null,
+          "●",
+          "●",
+          "- do -",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.642,
+            0.88,
+            0.682
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:50SG03",
+    "canonical_id": "component:db11df3d1472db80ab4cc9f21fbbf57ec357ca838d810e2153cd51fec7e8e2fd",
+    "article_id": "50SG03",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Spacer gasket",
+        "material": "EPDM",
+        "literal_article_id": "50SG03",
+        "canonical_entity_id": "entity:c73149d3a8aa25234b80b0514c72f4a77671a52cc37d360f6b0179b8038baf77",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.873,
+            0.496,
+            0.907
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "3mm | Spacer gasket | 50SG03 | EPDM | Unknown | Unknown | ● | ● | - do -",
+        "material": null,
+        "literal_article_id": "50SG03",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "3mm",
+          "Spacer gasket",
+          "50SG03",
+          "EPDM",
+          null,
+          null,
+          "●",
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.873,
+            0.894,
+            0.907
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Spacer gasket",
+        "material": "EPDM",
+        "literal_article_id": "50SG03",
+        "canonical_entity_id": "entity:5e834ee62c888c92e1eba5b746364b39baa280614578b9ab40804cf99508fa0e",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.843,
+            0.482,
+            0.883
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "3mm | Spacer gasket | 50SG03 | EPDM | Unknown | Unknown | ● | ● | - do - | Unknown",
+        "material": null,
+        "literal_article_id": "50SG03",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "3mm",
+          "Spacer gasket",
+          "50SG03",
+          "EPDM",
+          null,
+          null,
+          "●",
+          "●",
+          "- do -",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.843,
+            0.88,
+            0.883
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:50SG05",
+    "canonical_id": "component:02c7250f39095b714c88b5b99130b64af29ed2373c4a19c52203fe47dc72a978",
+    "article_id": "50SG05",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "literal_article_id": "50SG05",
+        "canonical_entity_id": "entity:c960a85b95afdf75823cf27e1b9aaeb1206233ab70e4b57259db82e62fb4450f",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.775,
+            0.496,
+            0.808
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "Unknown | Sealing gasket | 50SG05 | EPDM | Unknown | Unknown | ● | ● | - do -",
+        "material": null,
+        "literal_article_id": "50SG05",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          null,
+          "Sealing gasket",
+          "50SG05",
+          "EPDM",
+          null,
+          null,
+          "●",
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.775,
+            0.894,
+            0.808
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "literal_article_id": "50SG05",
+        "canonical_entity_id": "entity:d7cf40881b627725a5aeafeafe7ab3bd07ba2a362b0184e03ccbb8b601bc2219",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.092,
+            0.803,
+            0.482,
+            0.843
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "Unknown | Sealing gasket | 50SG05 | EPDM | Unknown | Unknown | ● | ● | - do - | Unknown",
+        "material": null,
+        "literal_article_id": "50SG05",
+        "headers": [
+          "Shape / printed size",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break — Mullion acces.",
+          "Non Thermal break — Transom acces.",
+          "Thermal break — Mullion acces.",
+          "Thermal break — Transom acces.",
+          "Suppliers",
+          "Note"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          null,
+          "Sealing gasket",
+          "50SG05",
+          "EPDM",
+          null,
+          null,
+          "●",
+          "●",
+          "- do -",
+          null
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 62,
+          "printed_page": null,
+          "region_id": "p0062:full",
+          "bbox": [
+            0.091,
+            0.803,
+            0.88,
+            0.843
+          ],
+          "source_image": "images/p0062.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "alupco:alupco50sg:50SG07",
+    "canonical_id": "component:fc6cafc60221bf78ee57b48d14f463fd3769d5f442304b24933bb5739e187e89",
+    "article_id": "50SG07",
+    "manufacturer_brand": "ALUPCO",
+    "system_id": "ALUPCO 50SG",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Sealing gasket",
+        "material": "EPDM",
+        "literal_article_id": "50SG07",
+        "canonical_entity_id": "entity:eaf0b941ee2b9f1bd4553cd56149228d3de58051d5637d150bc496d791a2ea8f",
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.84,
+            0.496,
+            0.873
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "18mm | Sealing gasket | 50SG07 | EPDM | ● | ● | ● | ● | - do -",
+        "material": null,
+        "literal_article_id": "50SG07",
+        "headers": [
+          "Shape annotation",
+          "Description",
+          "Number",
+          "Material",
+          "Non Thermal break / Mullion acces.",
+          "Non Thermal break / Transom acces.",
+          "Thermal break / Mullion acces.",
+          "Thermal break / Transom acces.",
+          "Suppliers"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "18mm",
+          "Sealing gasket",
+          "50SG07",
+          "EPDM",
+          "●",
+          "●",
+          "●",
+          "●",
+          "- do -"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "ALUPCO",
+          "system_id": "ALUPCO 50SG",
+          "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "edition": "3rd. EDITION JAN. 2011",
+          "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+          "pdf_page": 49,
+          "printed_page": null,
+          "region_id": "p0049:full",
+          "bbox": [
+            0.106,
+            0.84,
+            0.894,
+            0.873
+          ],
+          "source_image": "images/p0049.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  }
+]

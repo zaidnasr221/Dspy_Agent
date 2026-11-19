@@ -1,0 +1,105 @@
+{
+  "id": "resp_0eddd08fd24a75d6016afdb044af6487d2a5daf0c80f0967e0",
+  "object": "response",
+  "created_at": 1795010628,
+  "status": "completed",
+  "access_programs": {
+    "cyber": "standard"
+  },
+  "background": false,
+  "billing": {
+    "payer": "developer"
+  },
+  "completed_at": 1795010641,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "image": {
+    "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": 8000,
+  "max_tool_calls": null,
+  "model": "gpt-6.1-sol",
+  "moderation": null,
+  "output": [
+    {
+      "id": "msg_0eddd08fd24a75d6016afdb04d105087d298f5e3bc555031ac",
+      "type": "message",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "annotations": [],
+          "logprobs": [],
+          "text": "{\n  \"unit_id\": \"p0022:full\",\n  \"verdicts\": [\n    {\n      \"claim_id\": \"r1\",\n      \"source\": \"insert\",\n      \"predicate\": \"inserted_into\",\n      \"target\": \"seal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The text explicitly states that LA024 is integrated inside the IGU secondary sealant before silicone curing; the section shows it embedded there.\",\n      \"bbox\": [0.16, 0.814, 0.668, 0.883]\n    },\n    {\n      \"claim_id\": \"r2\",\n      \"source\": \"insert\",\n      \"predicate\": \"contacts\",\n      \"target\": \"jig\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The jig's central projection visibly meets the inner faces of the C-shaped LA024 channel in the positioning section.\",\n      \"bbox\": [0.626, 0.833, 0.676, 0.865]\n    },\n    {\n      \"claim_id\": \"r3\",\n      \"source\": \"seal\",\n      \"predicate\": \"contacts\",\n      \"target\": \"glass1\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The secondary sealant visibly meets the inside face of the upper pane along a continuous interface.\",\n      \"bbox\": [0.596, 0.812, 0.665, 0.821]\n    },\n    {\n      \"claim_id\": \"r4\",\n      \"source\": \"seal\",\n      \"predicate\": \"contacts\",\n      \"target\": \"glass2\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The secondary sealant visibly meets the inside face of the lower pane.\",\n      \"bbox\": [0.596, 0.862, 0.665, 0.871]\n    },\n    {\n      \"claim_id\": \"r5\",\n      \"source\": \"spacer\",\n      \"predicate\": \"contacts\",\n      \"target\": \"seal\",\n      \"verdict\": \"supported\",\n      \"reason\": \"The spacer's contoured right boundary directly adjoins the secondary sealant, with no visible gap.\",\n      \"bbox\": [0.591, 0.815, 0.613, 0.867]\n    }\n  ]\n}"
+        }
+      ],
+      "phase": "final_answer",
+      "role": "assistant"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+    "context": "all_turns",
+    "effort": "low",
+    "mode": "standard",
+    "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "store": false,
+  "temperature": 1.0,
+  "text": {
+    "format": {
+      "type": "json_object"
+    },
+    "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+    "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "total_tokens": 0
+    },
+    "web_search": {
+      "num_requests": 0
+    }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+    "input_tokens": 15230,
+    "input_tokens_details": {
+      "cache_write_tokens": 15227,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 15227
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 492,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 15722
+  },
+  "user": null,
+  "metadata": {}
+}

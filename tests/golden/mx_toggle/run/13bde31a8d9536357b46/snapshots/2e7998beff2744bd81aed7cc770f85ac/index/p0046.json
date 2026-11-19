@@ -1,0 +1,131 @@
+{
+  "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+  "index_version": "native-images-regions-1",
+  "pdf_page": 46,
+  "printed_page": null,
+  "native_text": "Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wa\nMXSSG - Géode\n36\n3UR¿OH\u0003VXPPDU\\\n0XOOLRQ\u0012WUDQVRP\u0003SURILOHV\nSleeve\nSleeve\nMX Toggle - Géode\n44\n",
+  "native_lines": [
+    {
+      "text": "Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wa",
+      "bbox": [
+        0.30967829542895653,
+        0.03425665649269086,
+        0.981354241821543,
+        0.04800867637942353
+      ]
+    },
+    {
+      "text": "MXSSG - Géode",
+      "bbox": [
+        0.1271918007474095,
+        0.03458038928106675,
+        0.27636239084897135,
+        0.04833240916779942
+      ]
+    },
+    {
+      "text": "36",
+      "bbox": [
+        0.48197339153354296,
+        0.9582431095512915,
+        0.5036058959295264,
+        0.9719950841328311
+      ]
+    },
+    {
+      "text": "3UR¿OH VXPPDU\\",
+      "bbox": [
+        0.3085247727562642,
+        0.07875496871114626,
+        0.4621573706707202,
+        0.09751280469735842
+      ]
+    },
+    {
+      "text": "0XOOLRQ WUDQVRP SURILOHV",
+      "bbox": [
+        0.3085247727562642,
+        0.10474166507675642,
+        0.5555353091708398,
+        0.12349950106296856
+      ]
+    },
+    {
+      "text": "Sleeve",
+      "bbox": [
+        0.18100787482962616,
+        0.581834190531751,
+        0.23056638457995235,
+        0.593294302244934
+      ]
+    },
+    {
+      "text": "Sleeve",
+      "bbox": [
+        0.6842000130433659,
+        0.581834190531751,
+        0.7337586509714231,
+        0.593294302244934
+      ]
+    },
+    {
+      "text": "MX Toggle - Géode",
+      "bbox": [
+        0.09990205683216018,
+        0.03067268951488504,
+        0.2760704019776696,
+        0.044424709401617704
+      ]
+    },
+    {
+      "text": "44",
+      "bbox": [
+        0.4811733574075039,
+        0.9591647259130047,
+        0.5028058618034873,
+        0.9729167004945443
+      ]
+    }
+  ],
+  "index_patterns_sha256": "7adb66771b52baf831b608f63b58548d0e24005b26cacad733415f788ec92cdb",
+  "reference_candidates": [],
+  "table_candidates": [
+    {
+      "bbox": [
+        0.18100787482962616,
+        0.03067268951488504,
+        0.5555353091708398,
+        0.593294302244934
+      ],
+      "rows": 9,
+      "columns": 2
+    }
+  ],
+  "region_candidates": [
+    {
+      "kind": "table_candidate",
+      "boundary_status": "unverified_text_alignment",
+      "bbox": [
+        0.18100787482962616,
+        0.03067268951488504,
+        0.5555353091708398,
+        0.593294302244934
+      ],
+      "rows": 9,
+      "columns": 2
+    },
+    {
+      "kind": "full_page_coverage_fallback",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "boundary_status": "coverage_only"
+    }
+  ],
+  "image_sha256": "b853b94a7483a6a3f2e937621088be20bc72a96b31e946d5463472749c76a5e1",
+  "image": "images/p0046.png",
+  "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+}

@@ -1,0 +1,99 @@
+{
+  "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+  "index_version": "native-images-regions-1",
+  "pdf_page": 51,
+  "printed_page": null,
+  "native_text": "V\n0;\u0003\u0010\u0003*pRGH\nVXUH\u0003SODWH\u0003\u0010\u0003&XUWDLQ\u0010ZDOO\u0003ZLWK\u0003FRQWLQXRXV\u0003SUHVVXUH\u0003SODWH\u0003\u0010\u0003&XUWDLQ\u0010ZDOO\u0003ZLWK\u0003FRQWLQXRXV\u0003SUHVVXUH\u0003SODWH\u0003\u0010\u0003&XUWDLQ\u0010ZDOO\n\u0014\u0015\u0016\n6WHHO\u0003WXEH\n3URILOH\u0003VXPPDU\\\n&RUQHU\u0003SRVW\n47\nll - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall\n",
+  "native_lines": [
+    {
+      "text": "V",
+      "bbox": [
+        0.011631834282805604,
+        0.03292972628124536,
+        0.021358659082509952,
+        0.04699803984363402
+      ]
+    },
+    {
+      "text": "0; *pRGH",
+      "bbox": [
+        0.722104988021022,
+        0.9587640105403801,
+        0.8291020155281681,
+        0.9728323241027687
+      ]
+    },
+    {
+      "text": "VXUH SODWH &XUWDLQ ZDOO ZLWK FRQWLQXRXV SUHVVXUH SODWH &XUWDLQ ZDOO ZLWK FRQWLQXRXV SUHVVXUH SODWH &XUWDLQ ZDOO",
+      "bbox": [
+        0.011631834282805604,
+        0.03292972628124536,
+        0.9819718534007705,
+        0.04699803984363402
+      ]
+    },
+    {
+      "text": "6WHHO WXEH",
+      "bbox": [
+        0.5537507675282535,
+        0.46847073878924805,
+        0.6095593003505713,
+        0.5078842634259947
+      ]
+    },
+    {
+      "text": "3URILOH VXPPDU\\",
+      "bbox": [
+        0.35562903785488315,
+        0.06516329296411075,
+        0.5334721275985728,
+        0.08157612309036799
+      ]
+    },
+    {
+      "text": "&RUQHU SRVW",
+      "bbox": [
+        0.35562903785488315,
+        0.0910394990245973,
+        0.5209957174281928,
+        0.1121420962227212
+      ]
+    },
+    {
+      "text": "47",
+      "bbox": [
+        0.48839068654453754,
+        0.9603657847062426,
+        0.5100231909405211,
+        0.9741177592877821
+      ]
+    },
+    {
+      "text": "ll - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall",
+      "bbox": [
+        0.007494204251624576,
+        0.02255650653975027,
+        0.9980702586236953,
+        0.038650331474539786
+      ]
+    }
+  ],
+  "index_patterns_sha256": "7adb66771b52baf831b608f63b58548d0e24005b26cacad733415f788ec92cdb",
+  "reference_candidates": [],
+  "table_candidates": [],
+  "region_candidates": [
+    {
+      "kind": "full_page_coverage_fallback",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "boundary_status": "coverage_only"
+    }
+  ],
+  "image_sha256": "c3f71f5efaa06cd4871b9ec7a66c08bc2c5e453eab26091836e789445a3783e7",
+  "image": "images/p0051.png",
+  "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+}

@@ -1,0 +1,341 @@
+{
+  "unit": {
+    "unit_id": "p0005:full",
+    "pdf_page": 5,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": true
+  },
+  "extraction": {
+    "pdf_page": 5,
+    "page_kind": "detail",
+    "details": [
+      {
+        "id": "d",
+        "title": "Synthetic fixture detail",
+        "drawing_refs": [],
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": null
+      }
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "detail_id": "d",
+        "article_id": "A100",
+        "kind": "component_instance",
+        "label": "Fixture connector",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "article_type": null,
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "s",
+        "detail_id": "d",
+        "article_id": "V100",
+        "kind": "fastener",
+        "label": "Fixture screw",
+        "material": null,
+        "quantity": 1.0,
+        "callout": "2",
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "article_type": null,
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "a",
+        "predicate": "fastened_by",
+        "target": "s",
+        "basis": "drawing_reading",
+        "condition": "Fixture only",
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "evidence": "Leader from screw callout 2 to connector A100",
+        "fastener_id": null,
+        "relation_type": null,
+        "relation_clarification": null,
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      }
+    ],
+    "measurements": [
+      {
+        "subject": "a",
+        "property": "width",
+        "value": 52.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "evidence": null,
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      }
+    ],
+    "tables": [
+      {
+        "id": "t",
+        "title": "Synthetic table",
+        "columns": [
+          "Article",
+          "Value"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "rows": [
+          {
+            "cells": [
+              "A100",
+              "52"
+            ],
+            "bbox": [
+              0.1,
+              0.47,
+              0.5,
+              0.53
+            ]
+          }
+        ],
+        "footnotes": [
+          "Unit is unknown in this fixture"
+        ],
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ]
+      }
+    ],
+    "instructions": [],
+    "unresolved": [
+      "Material and engineering applicability remain unknown"
+    ]
+  },
+  "source_text": [],
+  "metadata": {
+    "source_sha256": "ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+    "identity": {
+      "manufacturer_brand": "Demo",
+      "legal_manufacturer": null,
+      "system_id": "demo:facade",
+      "document_name": "Synthetic fixture catalogue",
+      "edition": "2026",
+      "copyright_notice": null,
+      "evidence_pages": [
+        1,
+        2
+      ],
+      "unresolved": []
+    },
+    "review_status": "proposed",
+    "method": "OpenCode/OpenAI visual reading",
+    "backend": "opencode",
+    "model": "openai/mock-fixture",
+    "representation_repairs": {
+      "notes": [],
+      "unmapped_fields": []
+    },
+    "tool_receipt": {
+      "output": {
+        "unit_id": "p0005:full",
+        "source_text": [],
+        "extraction": {
+          "pdf_page": 5,
+          "page_kind": "detail",
+          "details": [
+            {
+              "id": "d",
+              "title": "Synthetic fixture detail",
+              "drawing_refs": [],
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ]
+            }
+          ],
+          "nodes": [
+            {
+              "id": "a",
+              "detail_id": "d",
+              "article_id": "A100",
+              "kind": "component_instance",
+              "label": "Fixture connector",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ]
+            },
+            {
+              "id": "s",
+              "detail_id": "d",
+              "article_id": "V100",
+              "kind": "fastener",
+              "label": "Fixture screw",
+              "material": null,
+              "quantity": 1,
+              "callout": "2",
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ]
+            }
+          ],
+          "relations": [
+            {
+              "source": "a",
+              "predicate": "fastened_by",
+              "target": "s",
+              "basis": "drawing_reading",
+              "condition": "Fixture only",
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ],
+              "evidence": "Leader from screw callout 2 to connector A100"
+            }
+          ],
+          "measurements": [
+            {
+              "subject": "a",
+              "property": "width",
+              "value": 52,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "id": "t",
+              "title": "Synthetic table",
+              "columns": [
+                "Article",
+                "Value"
+              ],
+              "units": [
+                null,
+                null
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "A100",
+                    "52"
+                  ],
+                  "bbox": [
+                    0.1,
+                    0.47,
+                    0.5,
+                    0.53
+                  ]
+                }
+              ],
+              "footnotes": [
+                "Unit is unknown in this fixture"
+              ],
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ]
+            }
+          ],
+          "instructions": [],
+          "unresolved": [
+            "Material and engineering applicability remain unknown"
+          ]
+        }
+      },
+      "reported_cost_usd": 0,
+      "cache_hit": false,
+      "model": "test fake; no actual model call"
+    },
+    "bbox_precision": "approximate full-page evidence locator; not CAD geometry",
+    "original_proposal": "imported_originals/regions/092e0861c8b20b2302f90170.json",
+    "original_proposal_sha256": "35bd4e573a276c1d611c3e947973007e08a3ada1e809ec89e61601745144b238",
+    "replayed_from_snapshot": true
+  }
+}

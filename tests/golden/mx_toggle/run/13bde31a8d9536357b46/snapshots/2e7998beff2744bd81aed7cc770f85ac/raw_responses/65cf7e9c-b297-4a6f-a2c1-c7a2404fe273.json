@@ -1,0 +1,112 @@
+{
+  "id": "resp_0ec3572f293b01aa016afdb06fbc9c87d2959c61974b724027",
+  "object": "response",
+  "created_at": 1795010671,
+  "status": "completed",
+  "access_programs": {
+    "cyber": "standard"
+  },
+  "background": false,
+  "billing": {
+    "payer": "developer"
+  },
+  "completed_at": 1795010717,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "image": {
+    "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": 16000,
+  "max_tool_calls": null,
+  "model": "gpt-6.1-sol",
+  "moderation": null,
+  "output": [
+    {
+      "id": "rs_0ec3572f293b01aa016afdb078417887d2b54385af44bf1b07",
+      "type": "reasoning",
+      "content": [],
+      "encrypted_content": "gAAAAABq_bCdrdFXq7AVkXghjAnvLRaQQCjYzwKHzZA-WAkg7SA_FFJnzdAVOgSuZI952FNksQHRZ7dha-hO_C0tDjcw69hENdz7jOOVD-3NyxuAQmtxrcYe21Dk4qAlAegstQbwQASweALvQ4qL-qgljkqIZIOk2Zbdg84S1x18NtHE9RkEikslUJfvNX2ZGBfz-9PdAH1mg2aQOpnAp_6JMi3V5hGpELr4FvX9j8GXgKgA0lcPmwcpXVRpKox4ENHTixS2cDuaQMjMacLi7Fkchle_q18rjUkgvDW3qXtDVqnm5WxqHSBBkLwtGir8iq-ns4WNYZHbGT6MIzhFjB_XprHtxWygAWSZm3qMJAWUylGPDVd6y90gkE4cV1I-RgQRFcBlp306lZbtcVqBVkJG9nglPsLeXeeU4NqGJPvEjS8WNN7wxlCJKTZzTvV1uKbVDChfeEiZAaOlr-cFY8FQyRcu2sLSSfVasASSGdgWyo2qg353tcc8gFbj6xIsU_4SYhlPuWI0cK0yv9ZZd2sRtdPVtfIsDfuAMIrTp8RVoyRn5pMtwiVsGMhGe4krVItlhAo2acq5i6ALKk-cqjn4erf6YOjzdXb6Y_d0ZXX5mnPE_UbuXfmgM6YooPiE6crypGZ9-Hcl4Li9dav9lBnGWOvbLtQXlBaB50HKiF6CVeCKPw689SBMeiwELLn7XpblC0bleJMCym9unsO81myhEXsblA4fTV3mEigc01e38N3ETGRLArI9XCK4erVVZ7YNjOYUyFzvRlWnSxq_4KRcbGZMo_Gz9SJgpCzBurU5s17_zfzb6gCNCmH5-T3Sozp9u73W5nhuUVaVmFxNvwY0rukURGLiWBes3GxnwqaGZAUYaXgtrIDFJvBXdwprlwyCKenA_xaMGj2FCpV0otAY1GO7Y724GS2YxPSr71q1L08eMecyXWY7zJWk9uhweMbKmEPjdkkPESAanaPpMiwtcHRVbPbbSAlbWrWfHpp3B0AnMETsAfJI3e5NbbXMQZVgDJUTe6bhOr6U3_etQX_TZBZhGIW42ztVG-LtAHEXcw04JzIQ7bOReASlgL6F_HN6j1ae3oe-zylz0CQYYnSKgPc1MEg6UmOdgpQ0Mw_RuoJ9e2faHGDmXSSwkOY8k0Bv7Nuia1eIC3D_NqGXpFNbbUWqzKorPvcJ8PuLcTCYqJ6QfuRBMhy-vL4x7h4Z55YeocGusBJHLMfIhm9yqM3H6u9czlUudYjD3lw-9KI1LYigWWZ_pT46l9_WC2FOXyGblIfoeQKLs-msdAbIHaWi93XRCSdU5efnebIlk74nCJYmFe-Wgk3hqZZ25Rb3Cbc2AsK_AYwQyP8qc8LIlXbOZjVT-i8JsLwcMbiNhJ0OdcoFn3xjgQZmVImA3M9ABlK0w-ai57lfcApUpQk4lOtrA4yzzmQdEgN3L4DVJfGv1Daqo4ctnoTVyfgCeuKmV5Jo4ovVpRyEXK7NgV4xvJ5WDqZgDs6EeXQCe9onzMwa7MqDJymY5flIj5aH-2MkZX_Q7f9nItHhuIlhjDWv-r5mKf9G44JY3obhoycvgdDDtb-5WhRIAqVMBEMgl7kf5_J_rJ24WxwgDijmKY5pvBzRoAzlE2Qz4qYmHT3c0fLHP-4tMWN5y0g8reWTjn6Gv5VwPPsHdhKHkPh_PtI6If7rytfh188UmRKzy2e4HC6B2O1JioIqBVKGw6z78waiPLGwTZ0OI7DwPLY_NmO_ZdNvMzUcpYAal3m-my0Zz7RRHf0KgUR_c7x3v8XWPluv9do_tA6J0vWSFEvck3YVWlRXvFQs0hlHvjjCFsXdQ8S9cTqiPc_RhOlztEK4-jd5kopWpYeOxYrBZneRuGXduBCZ1VfEZ0kjtNkgKpbMdukzB7XdCBH5LtVqesOXqeyJTV07YZ-iBxfMyfr9lm9SabwL9ZoDuVYmzPaL3T-HZgrquig8jFI8aKKN3xSFOp_7AMLEul6Om0esCM5ByBDLfrR-MPC4mKxUhp5pZlb1mKigSpbbg0ROAaibgK7Xu8B7Rmb0uRczPh6hyIgwJyMIv_lNHpnmf6ajJdwllG0I9oBTJpX5vUt5rp9EU9feOY0jBu27_Dj8orcC3_rzxNSaO3AVqPoyAHnrf58z_crXxQi8awPffnlj1We7dSujoBPuK45bZRbvlIss0Qmq9bB2cAWdMgVDnCOUv73F-dgJIixR_1P_zKvHj9VMha6VtkdwNW--DnVGDTtwuiwoZpLZe8Khs_kGTh_ZWXoD3U2vqJ16Rv0spamwwDxfsqrna-_WIok6WgDd7LCzrJXK4Fv4A9_KOTieiMHXeYlMLUzOjfZkatASgVQGCvZXVLnsCaRFHp8-7KdmY74yFDODiv9vkTnegFJgVbfh4Lt8Z3-0CDPPWFk2pUZQLFTH6APMI9a2-6d5aFssxamaVPI-tjEqY8j_Ec7ZpSxhda2sMrIbSQfC_q-sg2atyf-58hhygikxSrXDqK8LTs8B1YoYZGH-kxvPMbZXdSMiMCJPxEqZO1L7HH5bIl99QfKcQTQfaaMXbGR0xIS9ApKTpWv9LxBnI5J3vfZiEn_i7yE_RsFDvv5dN05mDRPCNcU_VYB7D0LRvvu3SFBOS4uhYZQqZpKNNioPydQu_OXAOjixJQgDTN6ydsvFgfA96D9IgXTMQxmOEY4EVyfhe3Hut8SGfjoL4-gtToJOCfBZ5v62Yo1fLDgaUdQZ9PQriijNS6iMTKrti-LA9teE_N2LeRcQDKPokCbdN5xvto9wKlLGz4melP2Wl2hyYBXfzlqoEzjALR_OO9LN6ESjJtZi-yukdWhKCopF3a9lku-8LdXIRHbKYnbbc-wRaxgxoW9JCN7NtED1Kjg6rKOaFyIyKaYFm6k9mJdmi34QFje75RapjiSZBPJmOI3oPC_NZLuKmC6ZEJaddofaviEqc_jIImOcOKIDLXTlL4udgqFspTmRfdXBqF4y6sz7ncuu3bIzzRbdfbLdNMk4JemXYXCjEh7YgGSQumWZOpojLYcFxd35_ruTNIX1S861imqgBUC6Ms4Ylqo7Jj08Igei0OVTxE01YJnPg0u4CLm1XcUchEqYM0D6KBtH3l-S9KjKE30bFuxIupzXQP76rNWvp90pgZunWkpyQfI9Z1ME2ofwLHDmEsq3NIffmnbJ5Ez82tk=",
+      "summary": []
+    },
+    {
+      "id": "msg_0ec3572f293b01aa016afdb07aba6887d29d888f91960ef73b",
+      "type": "message",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "annotations": [],
+          "logprobs": [],
+          "text": "{\n  \"unit_id\": \"p0010:full\",\n  \"source_text\": [\n    {\"text\":\"MX Toggle - Géode\",\"bbox\":[0.079,0.027,0.248,0.041]},\n    {\"text\":\"Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wa\",\"bbox\":[0.278,0.028,0.96,0.042]},\n    {\"text\":\"TECHNAL ®\",\"bbox\":[0.039,0.097,0.058,0.176]},\n    {\"text\":\"Usage Charts\",\"bbox\":[0.457,0.058,0.563,0.071]},\n    {\"text\":\"Distance between toggles\",\"bbox\":[0.457,0.074,0.695,0.089]},\n    {\"text\":\"Min 100\\nMax 150\",\"bbox\":[0.155,0.116,0.207,0.137]},\n    {\"text\":\"Min 100\\nMax 150\",\"bbox\":[0.493,0.116,0.545,0.137]},\n    {\"text\":\"Min 100\\nMax 150\",\"bbox\":[0.6,0.116,0.65,0.137]},\n    {\"text\":\"Min 100\\nMax 150\",\"bbox\":[0.859,0.116,0.91,0.137]},\n    {\"text\":\"d\",\"bbox\":[0.228,0.136,0.238,0.146]},\n    {\"text\":\"/ n.d /\",\"bbox\":[0.332,0.136,0.365,0.146]},\n    {\"text\":\"d\",\"bbox\":[0.454,0.136,0.463,0.146]},\n    {\"text\":\"d\",\"bbox\":[0.673,0.136,0.682,0.146]},\n    {\"text\":\"/ n.d /\",\"bbox\":[0.739,0.136,0.769,0.146]},\n    {\"text\":\"d\",\"bbox\":[0.822,0.136,0.832,0.146]},\n    {\"text\":\"Min 100\\nMax d/2\",\"bbox\":[0.105,0.154,0.133,0.188]},\n    {\"text\":\"Min 100\\nMax d/2\",\"bbox\":[0.105,0.331,0.133,0.365]},\n    {\"text\":\"Min 100\\nMax d/2\",\"bbox\":[0.552,0.154,0.581,0.188]},\n    {\"text\":\"Min 100\\nMax d/2\",\"bbox\":[0.552,0.379,0.581,0.412]},\n    {\"text\":\"d\",\"bbox\":[0.134,0.202,0.145,0.211]},\n    {\"text\":\"/ m.d /\",\"bbox\":[0.134,0.247,0.145,0.271]},\n    {\"text\":\"d\",\"bbox\":[0.134,0.309,0.145,0.319]},\n    {\"text\":\"d\",\"bbox\":[0.578,0.202,0.59,0.211]},\n    {\"text\":\"/ m.d /\",\"bbox\":[0.578,0.269,0.59,0.293]},\n    {\"text\":\"d\",\"bbox\":[0.578,0.351,0.59,0.36]},\n    {\"text\":\"Shortest glass size\",\"bbox\":[0.087,0.213,0.104,0.314]},\n    {\"text\":\"Shortest glass size\",\"bbox\":[0.687,0.414,0.831,0.428]},\n    {\"text\":\"F is the maximum service load per toggle < 600 N\",\"bbox\":[0.09,0.391,0.483,0.406]},\n    {\"text\":\"P is the peak Service Wind Pressure (Pa)\",\"bbox\":[0.09,0.407,0.417,0.422]},\n    {\"text\":\"The maximum distance between glass holders is noted d ,it is defined according to the shortest\\ndimension of the glass :x =(Minimum between width W and height H ).The distance d remains the same\\nfor both direction width and height of the glass\",\"bbox\":[0.09,0.443,0.919,0.488]},\n    {\"text\":\"P = FServiced load per toggle / (d . x / 2)\",\"bbox\":[0.663,0.482,0.922,0.523]},\n    {\"text\":\"Peak serviced wind pressure (Pa)\",\"bbox\":[0.09,0.638,0.109,0.842]},\n    {\"text\":\"3000\",\"bbox\":[0.129,0.531,0.167,0.543]},\n    {\"text\":\"2800\",\"bbox\":[0.129,0.562,0.167,0.574]},\n    {\"text\":\"2600\",\"bbox\":[0.129,0.593,0.167,0.605]},\n    {\"text\":\"2400\",\"bbox\":[0.129,0.624,0.167,0.636]},\n    {\"text\":\"2200\",\"bbox\":[0.129,0.655,0.167,0.667]},\n    {\"text\":\"2000\",\"bbox\":[0.129,0.686,0.167,0.698]},\n    {\"text\":\"1800\",\"bbox\":[0.129,0.717,0.167,0.729]},\n    {\"text\":\"1600\",\"bbox\":[0.129,0.748,0.167,0.76]},\n    {\"text\":\"1400\",\"bbox\":[0.129,0.779,0.167,0.791]},\n    {\"text\":\"1200\",\"bbox\":[0.129,0.81,0.167,0.822]},\n    {\"text\":\"1000\",\"bbox\":[0.129,0.841,0.167,0.853]},\n    {\"text\":\"800\",\"bbox\":[0.138,0.871,0.167,0.883]},\n    {\"text\":\"750\",\"bbox\":[0.156,0.89,0.186,0.902]},\n    {\"text\":\"1000\",\"bbox\":[0.263,0.89,0.301,0.902]},\n    {\"text\":\"1250\",\"bbox\":[0.368,0.89,0.406,0.902]},\n    {\"text\":\"1500\",\"bbox\":[0.474,0.89,0.512,0.902]},\n    {\"text\":\"1750\",\"bbox\":[0.58,0.89,0.618,0.902]},\n    {\"text\":\"2000\",\"bbox\":[0.685,0.89,0.724,0.902]},\n    {\"text\":\"2250\",\"bbox\":[0.791,0.89,0.83,0.902]},\n    {\"text\":\"2500\",\"bbox\":[0.897,0.89,0.935,0.902]},\n    {\"text\":\"Shortest glass dimension (mm )\",\"bbox\":[0.36,0.907,0.635,0.922]},\n    {\"text\":\"d = 250mm\",\"bbox\":[0.721,0.672,0.813,0.707]},\n    {\"text\":\"d = 300mm\",\"bbox\":[0.721,0.728,0.813,0.76]},\n    {\"text\":\"d = 400mm\",\"bbox\":[0.72,0.791,0.813,0.823]},\n    {\"text\":\"d = 500mm\",\"bbox\":[0.688,0.821,0.78,0.852]},\n    {\"text\":\"d = 600mm\",\"bbox\":[0.537,0.821,0.63,0.852]},\n    {\"text\":\"d = 700mm\",\"bbox\":[0.44,0.821,0.533,0.852]},\n    {\"text\":\"d = 800mm\",\"bbox\":[0.358,0.821,0.45,0.852]},\n    {\"text\":\"8\",\"bbox\":[0.494,0.96,0.505,0.974]}\n  ],\n  \"extraction\": {\n    \"pdf_page\":10,\n    \"page_kind\":\"piece_layout\",\n    \"details\":[\n      {\"id\":\"d1\",\"title\":\"Toggle spacing — landscape glass\",\"drawing_refs\":[],\"bbox\":[0.087,0.115,0.546,0.37],\"system_type\":null,\"position\":null,\"view_type\":\"assembly_orthographic\"},\n      {\"id\":\"d2\",\"title\":\"Toggle spacing — portrait glass\",\"drawing_refs\":[],\"bbox\":[0.552,0.115,0.915,0.429],\"system_type\":null,\"position\":null,\"view_type\":\"assembly_orthographic\"},\n      {\"id\":\"d3\",\"title\":\"Usage chart: distance between toggles\",\"drawing_refs\":[],\"bbox\":[0.089,0.482,0.936,0.923],\"system_type\":null,\"position\":null,\"view_type\":null}\n    ],\n    \"nodes\":[\n      {\"id\":\"g1\",\"detail_id\":\"d1\",\"article_id\":null,\"kind\":\"glass\",\"label\":\"glass\",\"material\":null,\"quantity\":null,\"callout\":null,\"bbox\":[0.157,0.153,0.533,0.366],\"article_type\":\"parameter\",\"profile_role\":\"glass\",\"evidence_status\":\"explicit\"},\n      {\"id\":\"t1\",\"detail_id\":\"d1\",\"article_id\":null,\"kind\":\"accessory\",\"label\":\"toggle\",\"material\":null,\"quantity\":null,\"callout\":null,\"bbox\":[0.195,0.149,0.21,0.155],\"article_type\":\"piece\",\"profile_role\":\"toggle\",\"evidence_status\":\"explicit\",\"missing_information\":[\"article number\",\"material\",\"documented count\"]},\n      {\"id\":\"g2\",\"detail_id\":\"d2\",\"article_id\":null,\"kind\":\"glass\",\"label\":\"glass\",\"material\":null,\"quantity\":null,\"callout\":null,\"bbox\":[0.6,0.153,0.902,0.41],\"article_type\":\"parameter\",\"profile_role\":\"glass\",\"evidence_status\":\"explicit\"},\n      {\"id\":\"t2\",\"detail_id\":\"d2\",\"article_id\":null,\"kind\":\"accessory\",\"label\":\"toggle\",\"material\":null,\"quantity\":null,\"callout\":null,\"bbox\":[0.639,0.149,0.654,0.155],\"article_type\":\"piece\",\"profile_role\":\"toggle\",\"evidence_status\":\"explicit\",\"missing_information\":[\"article number\",\"material\",\"documented count\"]}\n    ],\n    \"relations\":[],\n    \"measurements\":[\n      {\"subject\":\"t1\",\"property\":\"edge_spacing\",\"value\":[100,150],\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.145,0.115,0.209,0.154],\"evidence\":\"Min 100 Max 150\",\"rail\":\"horizontal top edge\",\"bound\":\"interval\",\"edge_reference\":{\"rail_end\":\"x0\",\"measured_from\":\"rail_end\"}},\n      {\"subject\":\"t1\",\"property\":\"spacing\",\"value\":\"d\",\"unit\":null,\"datum\":\"d\",\"condition\":null,\"bbox\":[0.195,0.136,0.271,0.154],\"evidence\":\"d\",\"rail\":\"horizontal top edge\",\"bound\":\"exact\"},\n      {\"subject\":\"t1\",\"property\":\"spacing_span\",\"value\":\"n.d\",\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.27,0.136,0.42,0.154],\"evidence\":\"/ n.d /\",\"rail\":\"horizontal top edge\",\"bound\":\"exact\"},\n      {\"subject\":\"t1\",\"property\":\"spacing\",\"value\":\"d\",\"unit\":null,\"datum\":\"d\",\"condition\":null,\"bbox\":[0.419,0.136,0.494,0.154],\"evidence\":\"d\",\"rail\":\"horizontal top edge\",\"bound\":\"exact\"},\n      {\"subject\":\"t1\",\"property\":\"edge_spacing\",\"value\":[100,150],\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.492,0.115,0.545,0.154],\"evidence\":\"Min 100 Max 150\",\"rail\":\"horizontal top edge\",\"bound\":\"interval\",\"edge_reference\":{\"rail_end\":\"x1\",\"measured_from\":\"rail_end\"}},\n      {\"subject\":\"t1\",\"property\":\"edge_spacing\",\"value\":100,\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.104,0.154,0.159,0.186],\"evidence\":\"Min 100\",\"rail\":\"vertical left edge\",\"bound\":\"minimum\",\"edge_reference\":{\"rail_end\":\"x1\",\"measured_from\":\"rail_end\"}},\n      {\"subject\":\"t1\",\"property\":\"edge_spacing\",\"value\":\"d/2\",\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.104,0.154,0.159,0.186],\"evidence\":\"Max d/2\",\"rail\":\"vertical left edge\",\"bound\":\"maximum\",\"edge_reference\":{\"rail_end\":\"x1\",\"measured_from\":\"rail_end\"}},\n      {\"subject\":\"t1\",\"property\":\"spacing\",\"value\":\"d\",\"unit\":null,\"datum\":\"d\",\"condition\":null,\"bbox\":[0.134,0.18,0.158,0.238],\"evidence\":\"d\",\"rail\":\"vertical left edge\",\"bound\":\"exact\"},\n      {\"subject\":\"t1\",\"property\":\"spacing_span\",\"value\":\"m.d\",\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.134,0.237,0.158,0.291],\"evidence\":\"/ m.d /\",\"rail\":\"vertical left edge\",\"bound\":\"exact\"},\n      {\"subject\":\"t1\",\"property\":\"spacing\",\"value\":\"d\",\"unit\":null,\"datum\":\"d\",\"condition\":null,\"bbox\":[0.134,0.287,0.158,0.344],\"evidence\":\"d\",\"rail\":\"vertical left edge\",\"bound\":\"exact\"},\n      {\"subject\":\"t1\",\"property\":\"edge_spacing\",\"value\":100,\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.104,0.331,0.159,0.365],\"evidence\":\"Min 100\",\"rail\":\"vertical left edge\",\"bound\":\"minimum\",\"edge_reference\":{\"rail_end\":\"x0\",\"measured_from\":\"rail_end\"}},\n      {\"subject\":\"t1\",\"property\":\"edge_spacing\",\"value\":\"d/2\",\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.104,0.331,0.159,0.365],\"evidence\":\"Max d/2\",\"rail\":\"vertical left edge\",\"bound\":\"maximum\",\"edge_reference\":{\"rail_end\":\"x0\",\"measured_from\":\"rail_end\"}},\n      {\"subject\":\"t2\",\"property\":\"edge_spacing\",\"value\":[100,150],\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.589,0.115,0.655,0.154],\"evidence\":\"Min 100 Max 150\",\"rail\":\"horizontal top edge\",\"bound\":\"interval\",\"edge_reference\":{\"rail_end\":\"x0\",\"measured_from\":\"rail_end\"}},\n      {\"subject\":\"t2\",\"property\":\"spacing\",\"value\":\"d\",\"unit\":null,\"datum\":\"d\",\"condition\":null,\"bbox\":[0.639,0.136,0.715,0.154],\"evidence\":\"d\",\"rail\":\"horizontal top edge\",\"bound\":\"exact\"},\n      {\"subject\":\"t2\",\"property\":\"spacing_span\",\"value\":\"n.d\",\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.713,0.136,0.79,0.154],\"evidence\":\"/ n.d /\",\"rail\":\"horizontal top edge\",\"bound\":\"exact\"},\n      {\"subject\":\"t2\",\"property\":\"spacing\",\"value\":\"d\",\"unit\":null,\"datum\":\"d\",\"condition\":null,\"bbox\":[0.788,0.136,0.864,0.154],\"evidence\":\"d\",\"rail\":\"horizontal top edge\",\"bound\":\"exact\"},\n      {\"subject\":\"t2\",\"property\":\"edge_spacing\",\"value\":[100,150],\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.858,0.115,0.915,0.154],\"evidence\":\"Min 100 Max 150\",\"rail\":\"horizontal top edge\",\"bound\":\"interval\",\"edge_reference\":{\"rail_end\":\"x1\",\"measured_from\":\"rail_end\"}},\n      {\"subject\":\"t2\",\"property\":\"edge_spacing\",\"value\":100,\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.551,0.154,0.601,0.186],\"evidence\":\"Min 100\",\"rail\":\"vertical left edge\",\"bound\":\"minimum\",\"edge_reference\":{\"rail_end\":\"x1\",\"measured_from\":\"rail_end\"}},\n      {\"subject\":\"t2\",\"property\":\"edge_spacing\",\"value\":\"d/2\",\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.551,0.154,0.601,0.186],\"evidence\":\"Max d/2\",\"rail\":\"vertical left edge\",\"bound\":\"maximum\",\"edge_reference\":{\"rail_end\":\"x1\",\"measured_from\":\"rail_end\"}},\n      {\"subject\":\"t2\",\"property\":\"spacing\",\"value\":\"d\",\"unit\":null,\"datum\":\"d\",\"condition\":null,\"bbox\":[0.577,0.18,0.603,0.238],\"evidence\":\"d\",\"rail\":\"vertical left edge\",\"bound\":\"exact\"},\n      {\"subject\":\"t2\",\"property\":\"spacing_span\",\"value\":\"m.d\",\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.577,0.237,0.603,0.334],\"evidence\":\"/ m.d /\",\"rail\":\"vertical left edge\",\"bound\":\"exact\"},\n      {\"subject\":\"t2\",\"property\":\"spacing\",\"value\":\"d\",\"unit\":null,\"datum\":\"d\",\"condition\":null,\"bbox\":[0.577,0.33,0.603,0.388],\"evidence\":\"d\",\"rail\":\"vertical left edge\",\"bound\":\"exact\"},\n      {\"subject\":\"t2\",\"property\":\"edge_spacing\",\"value\":100,\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.551,0.379,0.601,0.412],\"evidence\":\"Min 100\",\"rail\":\"vertical left edge\",\"bound\":\"minimum\",\"edge_reference\":{\"rail_end\":\"x0\",\"measured_from\":\"rail_end\"}},\n      {\"subject\":\"t2\",\"property\":\"edge_spacing\",\"value\":\"d/2\",\"unit\":null,\"datum\":null,\"condition\":null,\"bbox\":[0.551,0.379,0.601,0.412],\"evidence\":\"Max d/2\",\"rail\":\"vertical left edge\",\"bound\":\"maximum\",\"edge_reference\":{\"rail_end\":\"x0\",\"measured_from\":\"rail_end\"}}\n    ],\n    \"tables\":[],\n    \"instructions\":[],\n    \"unresolved\":[\n      \"Proposal for engineering review, not approved fact.\",\n      \"No article numbers are printed on this page.\",\n      \"Toggle nodes represent the dimensioned repeated article in each layout; drawn repetitions are not documented quantities.\",\n      \"Layout edge-distance numbers do not explicitly print a unit. The chart prints mm for shortest glass dimension and curve spacing labels.\",\n      \"No dimension chains are printed along the bottom or right edges; their limits have not been inferred from the top and left chains.\",\n      \"The drawing does not resolve the toggle-to-glass retention mechanism or fastener interfaces; no assembly relationships or system classification are asserted.\",\n      \"The chart's formula is transcribed in linear notation; on the page F carries the subscript 'Serviced load per toggle' and the denominator is d . x / 2.\",\n      \"Chart curves are labelled d = 250mm, 300mm, 400mm, 500mm, 600mm, 700mm and 800mm. No points have been measured or calculated from the curves.\",\n      \"The note defines d using the shortest glass dimension and states that it remains the same for width and height. It does not provide a single numerical spacing applicable to either layout.\",\n      \"F is stated to be the maximum service load per toggle < 600 N; the strict inequality has not been converted to an inclusive maximum.\"\n    ]\n  }\n}"
+        }
+      ],
+      "phase": "final_answer",
+      "role": "assistant"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+    "context": "all_turns",
+    "effort": "low",
+    "mode": "standard",
+    "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "store": false,
+  "temperature": 1.0,
+  "text": {
+    "format": {
+      "type": "json_object"
+    },
+    "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+    "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "total_tokens": 0
+    },
+    "web_search": {
+      "num_requests": 0
+    }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+    "input_tokens": 14726,
+    "input_tokens_details": {
+      "cache_write_tokens": 14723,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 14723
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 4329,
+    "output_tokens_details": {
+      "reasoning_tokens": 52
+    },
+    "total_tokens": 19055
+  },
+  "user": null,
+  "metadata": {}
+}

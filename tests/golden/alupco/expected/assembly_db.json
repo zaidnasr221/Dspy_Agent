@@ -1,0 +1,1316 @@
+{
+  "catalogue": "CURTAIN WALL 50 SG",
+  "assemblies": [
+    {
+      "assembly_id": "r1",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": "CC",
+      "relation": "fixed",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "32374",
+          "role": "fixed_part",
+          "occurrence_id": "entity:8831f87ae655ab23e634a7d38011ea276a468e6a8407f5da05cf3120759882a6"
+        },
+        {
+          "article": "Transom",
+          "role": "host",
+          "occurrence_id": "entity:3badbb7275c3ee9ff9bf3965f866dfc4e5338303e985c07873e3361f4af3ce04"
+        }
+      ],
+      "fastener_assigned": {
+        "article_id": null,
+        "type": "screw",
+        "size": null,
+        "occurrence_id": "entity:80bf7d04e4019a83c22c4ae53a25d8d336f1514dfe4eec5ddf574fd2b6d2f299",
+        "passes_through": [
+          "32374",
+          "35447"
+        ],
+        "path_occurrence_ids": [
+          "entity:8831f87ae655ab23e634a7d38011ea276a468e6a8407f5da05cf3120759882a6",
+          "entity:d050c572b414e5840d4db1cc9cd7394c7860d229b70de8bc73ec9c95e10d30a3"
+        ],
+        "engages_in": "Transom",
+        "engages_in_occurrence_id": "entity:3badbb7275c3ee9ff9bf3965f866dfc4e5338303e985c07873e3361f4af3ce04",
+        "insertion_direction": null,
+        "position": null,
+        "distance_offset": [],
+        "edge_spacing": null,
+        "spacing": null,
+        "quantity": null
+      },
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "fixed_to",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.437,
+            0.427,
+            0.61,
+            0.455
+          ],
+          "text": "Screw head bears on pressure plate; shank crosses nose adaptor and ends in the transom nose."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Screw head bears on pressure plate; shank crosses nose adaptor and ends in the transom nose.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r2",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": "CC",
+      "relation": "insertion",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "32373",
+          "role": "inserted_part",
+          "occurrence_id": "entity:5b3ae2630292cad2defda8694361310c1b386d3dff4ad5e92e8a0e221e1c08c2"
+        },
+        {
+          "article": "32374",
+          "role": "host",
+          "occurrence_id": "entity:8831f87ae655ab23e634a7d38011ea276a468e6a8407f5da05cf3120759882a6"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "clipped_into",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.405,
+            0.358,
+            0.466,
+            0.524
+          ],
+          "text": "Cover cap return lips engage the pressure plate at both ends."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Cover cap return lips engage the pressure plate at both ends.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r3",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": "CC",
+      "relation": "insertion",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "237583",
+          "role": "inserted_part",
+          "occurrence_id": "entity:10d6731bfb0b38665dc70b055d44e7dcc38a93c06dc51c8eb1d4ed905408f216"
+        },
+        {
+          "article": "32374",
+          "role": "host",
+          "occurrence_id": "entity:8831f87ae655ab23e634a7d38011ea276a468e6a8407f5da05cf3120759882a6"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "inserted_into",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.449,
+            0.363,
+            0.484,
+            0.401
+          ],
+          "text": "Upper outer gasket foot is captured in the pressure plate groove."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Upper outer gasket foot is captured in the pressure plate groove.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r4",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": "CC",
+      "relation": "insertion",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "237583",
+          "role": "inserted_part",
+          "occurrence_id": "entity:c433c7ffdd007b13fabc13bca78ea77657ca2eef88553df8acaa1bceda9cd867"
+        },
+        {
+          "article": "32374",
+          "role": "host",
+          "occurrence_id": "entity:8831f87ae655ab23e634a7d38011ea276a468e6a8407f5da05cf3120759882a6"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "inserted_into",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.449,
+            0.479,
+            0.484,
+            0.527
+          ],
+          "text": "Lower outer gasket foot is captured in the pressure plate groove."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Lower outer gasket foot is captured in the pressure plate groove.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r5",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": "CC",
+      "relation": "other",
+      "relation_clarification": "Glazing gasket contact against glass.",
+      "participants": [
+        {
+          "article": "237583",
+          "role": "source",
+          "occurrence_id": "entity:10d6731bfb0b38665dc70b055d44e7dcc38a93c06dc51c8eb1d4ed905408f216"
+        },
+        {
+          "article": "glass",
+          "role": "target",
+          "occurrence_id": "entity:ba06afa3bc99b61e86246873877ecbea74c81e9c5137ff0b0264aac36ce6d65e"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "seals_against",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.471,
+            0.351,
+            0.485,
+            0.405
+          ],
+          "text": "Upper outer gasket lip bears along the outer glass face."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Upper outer gasket lip bears along the outer glass face.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r6",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": "CC",
+      "relation": "other",
+      "relation_clarification": "Glazing gasket contact against glass.",
+      "participants": [
+        {
+          "article": "237583",
+          "role": "source",
+          "occurrence_id": "entity:c433c7ffdd007b13fabc13bca78ea77657ca2eef88553df8acaa1bceda9cd867"
+        },
+        {
+          "article": "glass (p11)",
+          "role": "target",
+          "occurrence_id": "entity:163aeda629e7b9f170515f30e4f164396d7c5c69341caf76d06c13d547722f29"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "seals_against",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.47,
+            0.477,
+            0.485,
+            0.532
+          ],
+          "text": "Lower outer gasket lip bears along the outer glass face."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Lower outer gasket lip bears along the outer glass face.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r7",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "insertion",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "235545",
+          "role": "inserted_part",
+          "occurrence_id": "entity:f9950472955b69c85b2cb7b2a6dcdb17258b96d01b36684e5685357a5b743bab"
+        },
+        {
+          "article": "Transom",
+          "role": "host",
+          "occurrence_id": "entity:3badbb7275c3ee9ff9bf3965f866dfc4e5338303e985c07873e3361f4af3ce04"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "inserted_into",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.592,
+            0.352,
+            0.637,
+            0.398
+          ],
+          "text": "235545 has a retaining foot inside the upper transom rebate."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "235545 has a retaining foot inside the upper transom rebate.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r8",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "other",
+      "relation_clarification": "Inner glazing gasket contact.",
+      "participants": [
+        {
+          "article": "235545",
+          "role": "source",
+          "occurrence_id": "entity:f9950472955b69c85b2cb7b2a6dcdb17258b96d01b36684e5685357a5b743bab"
+        },
+        {
+          "article": "glass",
+          "role": "target",
+          "occurrence_id": "entity:ba06afa3bc99b61e86246873877ecbea74c81e9c5137ff0b0264aac36ce6d65e"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "seals_against",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.59,
+            0.352,
+            0.61,
+            0.399
+          ],
+          "text": "235545 lip bears against the inner pane face."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "235545 lip bears against the inner pane face.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r9",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "insertion",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "235546",
+          "role": "inserted_part",
+          "occurrence_id": "entity:de750602e2f246c2d8a5458998a98bdb6e62d34e6837b553d7cfe60bc8ef8e7f"
+        },
+        {
+          "article": "32375",
+          "role": "host",
+          "occurrence_id": "entity:907f493f673dbcb1c5d5918ca377360e8f967a5372b7caf016bddbe0429817ef"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "inserted_into",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.509,
+            0.483,
+            0.562,
+            0.53
+          ],
+          "text": "235546 retaining foot enters the glazing adaptor groove."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "235546 retaining foot enters the glazing adaptor groove.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r10",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "other",
+      "relation_clarification": "Inner glazing gasket contact.",
+      "participants": [
+        {
+          "article": "235546",
+          "role": "source",
+          "occurrence_id": "entity:de750602e2f246c2d8a5458998a98bdb6e62d34e6837b553d7cfe60bc8ef8e7f"
+        },
+        {
+          "article": "glass (p11)",
+          "role": "target",
+          "occurrence_id": "entity:163aeda629e7b9f170515f30e4f164396d7c5c69341caf76d06c13d547722f29"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "seals_against",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.508,
+            0.483,
+            0.524,
+            0.53
+          ],
+          "text": "235546 lip bears against the inner face of the lower glass."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "235546 lip bears against the inner face of the lower glass.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r11",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "insertion",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "32375",
+          "role": "inserted_part",
+          "occurrence_id": "entity:907f493f673dbcb1c5d5918ca377360e8f967a5372b7caf016bddbe0429817ef"
+        },
+        {
+          "article": "Transom",
+          "role": "host",
+          "occurrence_id": "entity:3badbb7275c3ee9ff9bf3965f866dfc4e5338303e985c07873e3361f4af3ce04"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "inserted_into",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.546,
+            0.484,
+            0.647,
+            0.523
+          ],
+          "text": "Glazing adaptor return ends engage the lower transom rebate."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Glazing adaptor return ends engage the lower transom rebate.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r12",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "supported",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "Setting block",
+          "role": "support",
+          "occurrence_id": "entity:7625f8cb21ff5cf4993805853f74d4e7eeb1a838869ff47ebf49a21c3feef601"
+        },
+        {
+          "article": "glass",
+          "role": "supported_part",
+          "occurrence_id": "entity:ba06afa3bc99b61e86246873877ecbea74c81e9c5137ff0b0264aac36ce6d65e"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "supports",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.481,
+            0.399,
+            0.597,
+            0.416
+          ],
+          "text": "Setting block lies directly below the upper glass edge."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Setting block lies directly below the upper glass edge.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r13",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "supported",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "32491",
+          "role": "support",
+          "occurrence_id": "entity:50b64e12c4b2f1a0ae2232d05bf57e7f493e8d6f5d08e83d7bef2e40df8cd500"
+        },
+        {
+          "article": "Setting block",
+          "role": "supported_part",
+          "occurrence_id": "entity:7625f8cb21ff5cf4993805853f74d4e7eeb1a838869ff47ebf49a21c3feef601"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "supports",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.481,
+            0.404,
+            0.61,
+            0.438
+          ],
+          "text": "Glass holder horizontal flange is under the setting block."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Glass holder horizontal flange is under the setting block.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r14",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "supported",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "32491",
+          "role": "supported_part",
+          "occurrence_id": "entity:50b64e12c4b2f1a0ae2232d05bf57e7f493e8d6f5d08e83d7bef2e40df8cd500"
+        },
+        {
+          "article": "Transom",
+          "role": "support",
+          "occurrence_id": "entity:3badbb7275c3ee9ff9bf3965f866dfc4e5338303e985c07873e3361f4af3ce04"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "supported_by",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.578,
+            0.422,
+            0.611,
+            0.439
+          ],
+          "text": "Bent end of glass holder rests on the transom nose shoulder."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Bent end of glass holder rests on the transom nose shoulder.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r15",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "other",
+      "relation_clarification": "Visible spacer-to-pane interfaces.",
+      "participants": [
+        {
+          "article": "D/G spacer",
+          "role": "source",
+          "occurrence_id": "entity:5dd85a398f1a5217b2614fc8a0ae0f678bd37e29ebfc06b562f4826658f7cbf4"
+        },
+        {
+          "article": "glass",
+          "role": "target",
+          "occurrence_id": "entity:ba06afa3bc99b61e86246873877ecbea74c81e9c5137ff0b0264aac36ce6d65e"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "contacts",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.509,
+            0.374,
+            0.566,
+            0.405
+          ],
+          "text": "D/G spacer spans the cavity and touches both panes."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "D/G spacer spans the cavity and touches both panes.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r17",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "insertion",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "35447",
+          "role": "inserted_part",
+          "occurrence_id": "entity:d050c572b414e5840d4db1cc9cd7394c7860d229b70de8bc73ec9c95e10d30a3"
+        },
+        {
+          "article": "Transom",
+          "role": "host",
+          "occurrence_id": "entity:3badbb7275c3ee9ff9bf3965f866dfc4e5338303e985c07873e3361f4af3ce04"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "inserted_into",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.535,
+            0.426,
+            0.559,
+            0.455
+          ],
+          "text": "Nose adaptor forked end enters the transom nose around the screw."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Nose adaptor forked end enters the transom nose around the screw.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r18",
+      "detail_id": "detail:27435f6da1360240ae8a9ea8e939a23fcb0ac9a40e8c593e287e257b676063a3",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": "CC",
+      "relation": "other",
+      "relation_clarification": "Tape-to-plate contact.",
+      "participants": [
+        {
+          "article": "Butyle tape (optional)",
+          "role": "source",
+          "occurrence_id": "entity:25f9bf7330f547f8a5d9835dd05713c7fb51bd6891ac91ceb7ccec884ab00455"
+        },
+        {
+          "article": "32374",
+          "role": "target",
+          "occurrence_id": "entity:8831f87ae655ab23e634a7d38011ea276a468e6a8407f5da05cf3120759882a6"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [
+        "optional"
+      ],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "contacts",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.478,
+            0.409,
+            0.489,
+            0.464
+          ],
+          "text": "Butyle tape leader ends on the thin strip along the inner face of the pressure plate."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Butyle tape leader ends on the thin strip along the inner face of the pressure plate.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Conventional glazing transom section"
+    },
+    {
+      "assembly_id": "r19",
+      "detail_id": "detail:1dacd6e154d8b5c65a3c0a4ebd2684a8f08e478b8b644ee38c908e7379f63404",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": "CC",
+      "relation": "fixed",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "32374",
+          "role": "fixed_part",
+          "occurrence_id": "entity:a1096cc0b7374b437d9f56206edfc9647823748e2147953ee9bc99e8a9a35677"
+        },
+        {
+          "article": "transom profile",
+          "role": "host",
+          "occurrence_id": "entity:4ab0736fc3523ba27cbaeaec98456ae3915a4883061dd786e2b157d905724dfc"
+        }
+      ],
+      "fastener_assigned": {
+        "article_id": null,
+        "type": "screw",
+        "size": null,
+        "occurrence_id": "entity:5668ca9401615282caa733281a378465b5a8246f9effd6dad9e74488feb9a343",
+        "passes_through": [
+          "32374",
+          "235918"
+        ],
+        "path_occurrence_ids": [
+          "entity:a1096cc0b7374b437d9f56206edfc9647823748e2147953ee9bc99e8a9a35677",
+          "entity:6d7831359660933dfa8140d44ecb82d63652ecbf97e5a7a3e6048a11d20de39c"
+        ],
+        "engages_in": "transom profile",
+        "engages_in_occurrence_id": "entity:4ab0736fc3523ba27cbaeaec98456ae3915a4883061dd786e2b157d905724dfc",
+        "insertion_direction": null,
+        "position": null,
+        "distance_offset": [],
+        "edge_spacing": null,
+        "spacing": null,
+        "quantity": null
+      },
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "fixed_to",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.437,
+            0.78,
+            0.61,
+            0.808
+          ],
+          "text": "Screw head bears on pressure plate and threaded end enters transom nose through the polyamide nose adaptor."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Screw head bears on pressure plate and threaded end enters transom nose through the polyamide nose adaptor.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Detail with thermal break"
+    },
+    {
+      "assembly_id": "r22",
+      "detail_id": "detail:1dacd6e154d8b5c65a3c0a4ebd2684a8f08e478b8b644ee38c908e7379f63404",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "insertion",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "235918",
+          "role": "inserted_part",
+          "occurrence_id": "entity:6d7831359660933dfa8140d44ecb82d63652ecbf97e5a7a3e6048a11d20de39c"
+        },
+        {
+          "article": "transom profile",
+          "role": "host",
+          "occurrence_id": "entity:4ab0736fc3523ba27cbaeaec98456ae3915a4883061dd786e2b157d905724dfc"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "inserted_into",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.538,
+            0.777,
+            0.56,
+            0.813
+          ],
+          "text": "Forked end of polyamide adaptor enters transom nose around screw."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Forked end of polyamide adaptor enters transom nose around screw.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Detail with thermal break"
+    },
+    {
+      "assembly_id": "r23",
+      "detail_id": "detail:1dacd6e154d8b5c65a3c0a4ebd2684a8f08e478b8b644ee38c908e7379f63404",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "supported",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "Setting block",
+          "role": "support",
+          "occurrence_id": "entity:b14f7c1fd352715aa45be667b6b35401bd4c81de9adce15588292b9ab59a4407"
+        },
+        {
+          "article": "glass",
+          "role": "supported_part",
+          "occurrence_id": "entity:f217c4014742d3ba8eee5bc4b751ff90e1a3e5e764883fb06db0edb1524ba08e"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "supports",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.481,
+            0.754,
+            0.598,
+            0.771
+          ],
+          "text": "Setting block lies immediately below upper glass edge."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Setting block lies immediately below upper glass edge.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Detail with thermal break"
+    },
+    {
+      "assembly_id": "r24",
+      "detail_id": "detail:1dacd6e154d8b5c65a3c0a4ebd2684a8f08e478b8b644ee38c908e7379f63404",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "supported",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "32491",
+          "role": "support",
+          "occurrence_id": "entity:f433b2e4b398e04cdba568c0b5c73b095be88faabcdc7e34f3a39eb9e9370289"
+        },
+        {
+          "article": "Setting block",
+          "role": "supported_part",
+          "occurrence_id": "entity:b14f7c1fd352715aa45be667b6b35401bd4c81de9adce15588292b9ab59a4407"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "supports",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.481,
+            0.759,
+            0.61,
+            0.792
+          ],
+          "text": "Glass holder flange lies under the setting block."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Glass holder flange lies under the setting block.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Detail with thermal break"
+    },
+    {
+      "assembly_id": "r25",
+      "detail_id": "detail:1dacd6e154d8b5c65a3c0a4ebd2684a8f08e478b8b644ee38c908e7379f63404",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": null,
+      "relation": "supported",
+      "relation_clarification": null,
+      "participants": [
+        {
+          "article": "32491",
+          "role": "supported_part",
+          "occurrence_id": "entity:f433b2e4b398e04cdba568c0b5c73b095be88faabcdc7e34f3a39eb9e9370289"
+        },
+        {
+          "article": "transom profile",
+          "role": "support",
+          "occurrence_id": "entity:4ab0736fc3523ba27cbaeaec98456ae3915a4883061dd786e2b157d905724dfc"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "supported_by",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.578,
+            0.775,
+            0.611,
+            0.792
+          ],
+          "text": "Glass holder bent end rests on transom nose shoulder."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Glass holder bent end rests on transom nose shoulder.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Detail with thermal break"
+    },
+    {
+      "assembly_id": "r26",
+      "detail_id": "detail:1dacd6e154d8b5c65a3c0a4ebd2684a8f08e478b8b644ee38c908e7379f63404",
+      "page": 51,
+      "view_type": "assembly_section_2d",
+      "system_part": "CC",
+      "relation": "other",
+      "relation_clarification": "Tape-to-plate contact.",
+      "participants": [
+        {
+          "article": "Butyle tape (optional)",
+          "role": "source",
+          "occurrence_id": "entity:9fdbe6d0041c012aac0f1c7957aa8806478ada898818fd3356cd8257e6d4f651"
+        },
+        {
+          "article": "32374",
+          "role": "target",
+          "occurrence_id": "entity:a1096cc0b7374b437d9f56206edfc9647823748e2147953ee9bc99e8a9a35677"
+        }
+      ],
+      "fastener_assigned": null,
+      "position": null,
+      "orientation": null,
+      "sequence": [],
+      "conditions": [
+        "optional"
+      ],
+      "cross_references": [],
+      "other": {
+        "predicate": {
+          "value": "contacts",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": []
+        }
+      },
+      "evidence": [
+        {
+          "page": 51,
+          "kind": "detail",
+          "bbox": [
+            0.478,
+            0.768,
+            0.489,
+            0.82
+          ],
+          "text": "Tape leader ends at the thin strip on the pressure plate inner face."
+        }
+      ],
+      "evidence_status": "visual",
+      "inference_reason": "Tape leader ends at the thin strip on the pressure plate inner face.",
+      "missing_information": [],
+      "catalogue": "CURTAIN WALL 50 SG",
+      "detail_title": "Detail with thermal break"
+    }
+  ]
+}

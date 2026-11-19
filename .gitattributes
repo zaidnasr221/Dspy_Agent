@@ -1,3 +1,6 @@
 # Text files are stored with LF in the repository; each checkout keeps its own line endings
 # (CRLF on Windows), so no platform sees every file as modified.
 * text=auto
+
+# Golden master runs (#216) are compared byte for byte and hashed by the queue: never convert them.
+tests/golden/** -text

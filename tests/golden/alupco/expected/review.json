@@ -1,0 +1,982 @@
+{
+  "catalogue": "CURTAIN WALL 50 SG",
+  "articles": [
+    {
+      "profile_id": "235545",
+      "profile_role": "gasket_internal",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "EPDM",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "5-7",
+        "description": "Inner glazing gasket (6mm)",
+        "non_thermal_break_mullion_acces": "●",
+        "suppliers": "Available with PVC, Polyamide and Gasket suppliers",
+        "nominal_gasket_size": "6 mm"
+      },
+      "pages": [
+        49,
+        51,
+        62
+      ],
+      "relations": [
+        {
+          "relation": "insertion",
+          "role": "inserted_part",
+          "with": [
+            "Transom"
+          ],
+          "page": 51
+        },
+        {
+          "relation": "other: Inner glazing gasket contact.",
+          "role": "source",
+          "with": [
+            "glass"
+          ],
+          "page": 51
+        }
+      ]
+    },
+    {
+      "profile_id": "235546",
+      "profile_role": "gasket_internal",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "EPDM",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "7-9",
+        "description": "Inner glazing gasket (8mm)",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●",
+        "nominal_gasket_size": "8 mm"
+      },
+      "pages": [
+        49,
+        51,
+        53,
+        62
+      ],
+      "relations": [
+        {
+          "relation": "insertion",
+          "role": "inserted_part",
+          "with": [
+            "32375"
+          ],
+          "page": 51
+        },
+        {
+          "relation": "other: Inner glazing gasket contact.",
+          "role": "source",
+          "with": [
+            "glass (p11)"
+          ],
+          "page": 51
+        }
+      ],
+      "conflicts": [
+        "material: EPDM (p49, p62) | Rubber (p53)"
+      ]
+    },
+    {
+      "profile_id": "237583",
+      "profile_role": "gasket_external",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": "4 mm",
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "EPDM",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "4mm",
+        "description": "Outer glazing gasket (4mm)",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●",
+        "nominal_gasket_size": "4 mm"
+      },
+      "pages": [
+        49,
+        51,
+        53,
+        62
+      ],
+      "relations": [
+        {
+          "relation": "insertion",
+          "role": "inserted_part",
+          "with": [
+            "32374"
+          ],
+          "page": 51,
+          "system": "CC"
+        },
+        {
+          "relation": "insertion",
+          "role": "inserted_part",
+          "with": [
+            "32374"
+          ],
+          "page": 51,
+          "system": "CC"
+        },
+        {
+          "relation": "other: Glazing gasket contact against glass.",
+          "role": "source",
+          "with": [
+            "glass"
+          ],
+          "page": 51,
+          "system": "CC"
+        },
+        {
+          "relation": "other: Glazing gasket contact against glass.",
+          "role": "source",
+          "with": [
+            "glass (p11)"
+          ],
+          "page": 51,
+          "system": "CC"
+        }
+      ],
+      "conflicts": [
+        "material: EPDM (p49, p62) | Rubber (p53)"
+      ]
+    },
+    {
+      "profile_id": "32373",
+      "profile_role": "cover_cap",
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "pages": [
+        51,
+        53
+      ],
+      "relations": [
+        {
+          "relation": "insertion",
+          "role": "inserted_part",
+          "with": [
+            "32374"
+          ],
+          "page": 51,
+          "system": "CC"
+        }
+      ]
+    },
+    {
+      "profile_id": "32374",
+      "profile_role": "pressure_plate",
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "pages": [
+        51,
+        53
+      ],
+      "relations": [
+        {
+          "relation": "fixed",
+          "role": "fixed_part",
+          "with": [
+            "Transom"
+          ],
+          "fastener": "screw",
+          "page": 51,
+          "system": "CC"
+        },
+        {
+          "relation": "insertion",
+          "role": "host",
+          "with": [
+            "32373"
+          ],
+          "page": 51,
+          "system": "CC"
+        },
+        {
+          "relation": "insertion",
+          "role": "host",
+          "with": [
+            "237583"
+          ],
+          "page": 51,
+          "system": "CC"
+        },
+        {
+          "relation": "insertion",
+          "role": "host",
+          "with": [
+            "237583"
+          ],
+          "page": 51,
+          "system": "CC"
+        },
+        {
+          "relation": "other: Tape-to-plate contact.",
+          "role": "target",
+          "with": [
+            "Butyle tape (optional)"
+          ],
+          "page": 51,
+          "system": "CC"
+        },
+        {
+          "relation": "fixed",
+          "role": "fixed_part",
+          "with": [
+            "transom profile"
+          ],
+          "fastener": "screw",
+          "page": 51,
+          "system": "CC"
+        },
+        {
+          "relation": "other: Tape-to-plate contact.",
+          "role": "target",
+          "with": [
+            "Butyle tape (optional)"
+          ],
+          "page": 51,
+          "system": "CC"
+        }
+      ]
+    },
+    {
+      "profile_id": "32375",
+      "profile_role": "glazing_adaptor",
+      "article_type": "bar",
+      "depth": "16 mm",
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "Aluminium",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "16mm",
+        "description": "Glazing adaptor (spandrel prof.)",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●"
+      },
+      "pages": [
+        51,
+        53,
+        62
+      ],
+      "relations": [
+        {
+          "relation": "insertion",
+          "role": "host",
+          "with": [
+            "235546"
+          ],
+          "page": 51
+        },
+        {
+          "relation": "insertion",
+          "role": "inserted_part",
+          "with": [
+            "Transom"
+          ],
+          "page": 51
+        }
+      ]
+    },
+    {
+      "profile_id": "32491",
+      "profile_role": "glass_support",
+      "article_type": "bar",
+      "depth": "23.5 mm",
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "Aluminium",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "23.5mm",
+        "description": "glass holder",
+        "non_thermal_break_transom_acces": "●",
+        "thermal_break_transom_acces": "●",
+        "suppliers": "Available with ALUPCO"
+      },
+      "pages": [
+        51,
+        62
+      ],
+      "relations": [
+        {
+          "relation": "supported",
+          "role": "support",
+          "with": [
+            "Setting block"
+          ],
+          "page": 51
+        },
+        {
+          "relation": "supported",
+          "role": "supported_part",
+          "with": [
+            "Transom"
+          ],
+          "page": 51
+        },
+        {
+          "relation": "supported",
+          "role": "support",
+          "with": [
+            "Setting block"
+          ],
+          "page": 51
+        },
+        {
+          "relation": "supported",
+          "role": "supported_part",
+          "with": [
+            "transom profile"
+          ],
+          "page": 51
+        }
+      ]
+    },
+    {
+      "profile_id": "35447",
+      "profile_role": "glazing_adaptor",
+      "article_type": "bar",
+      "depth": "14.5 mm",
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "Aluminium",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "14.5mm",
+        "description": "Nose adaptor",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●"
+      },
+      "pages": [
+        51,
+        53,
+        62
+      ],
+      "relations": [
+        {
+          "relation": "insertion",
+          "role": "inserted_part",
+          "with": [
+            "Transom"
+          ],
+          "page": 51
+        }
+      ]
+    },
+    {
+      "profile_id": "235918",
+      "profile_role": "glazing_adaptor",
+      "article_type": "bar",
+      "depth": "14.5 mm",
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "PVC",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "14.5mm",
+        "description": "Nose adaptor",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●",
+        "suppliers": "Available with PVC, Polyamide and Gasket suppliers"
+      },
+      "pages": [
+        49,
+        51,
+        62
+      ],
+      "relations": [
+        {
+          "relation": "insertion",
+          "role": "inserted_part",
+          "with": [
+            "transom profile"
+          ],
+          "page": 51
+        }
+      ],
+      "conflicts": [
+        "material: PVC (p49) | Polyamide (p49, p51, p62)",
+        "printed_size: 14.5 mm (p49, p62) | 20.5 mm (p49) | 18.5 mm (p62)"
+      ]
+    },
+    {
+      "profile_id": "235547",
+      "profile_role": "gasket_internal",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "EPDM",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "9-11",
+        "description": "Inner glazing gasket (10mm)",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●",
+        "nominal_gasket_size": "10 mm"
+      },
+      "pages": [
+        49,
+        53,
+        62
+      ],
+      "relations": [],
+      "conflicts": [
+        "material: EPDM (p49, p62) | Rubber (p53)"
+      ]
+    },
+    {
+      "profile_id": "235917",
+      "profile_role": "gasket_internal",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "EPDM",
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": "Backing gasket",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●"
+      },
+      "pages": [
+        49
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "237351",
+      "profile_role": "gasket_internal",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "EPDM",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "11-13",
+        "description": "Inner glazing gasket (12mm)",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●",
+        "nominal_gasket_size": "12 mm"
+      },
+      "pages": [
+        49,
+        62
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "270152",
+      "profile_role": "gasket",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "EPDM",
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": "Sealing gasket",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●"
+      },
+      "pages": [
+        49,
+        53,
+        62
+      ],
+      "relations": [],
+      "conflicts": [
+        "material: EPDM (p49, p62) | Rubber (p53)"
+      ]
+    },
+    {
+      "profile_id": "270686",
+      "profile_role": "gasket",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "EPDM",
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": "Sealing gasket",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●"
+      },
+      "pages": [
+        49,
+        53,
+        62
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "32388",
+      "profile_role": "other",
+      "article_type": "bar",
+      "depth": "20 mm",
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "Aluminium",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "20mm",
+        "description": "Spandrel profile",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●",
+        "label": "profile"
+      },
+      "pages": [
+        49
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "32389",
+      "profile_role": "other",
+      "article_type": "piece",
+      "depth": "14 mm",
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "Aluminium",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "14mm",
+        "description": "Clamp block",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●",
+        "suppliers": "Available with ALUPCO",
+        "label": "accessory"
+      },
+      "pages": [
+        49
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "32432",
+      "profile_role": "other",
+      "article_type": null,
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "Aluminium",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "15.4mm",
+        "description": "Double glazing spacer holder",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●",
+        "label": "accessory"
+      },
+      "pages": [
+        49
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "32456",
+      "profile_role": "glass_support",
+      "article_type": "piece",
+      "depth": "30 mm",
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "Aluminium",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "30mm",
+        "description": "glass support",
+        "non_thermal_break_transom_acces": "●",
+        "thermal_break_transom_acces": "●"
+      },
+      "pages": [
+        49
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "35405",
+      "profile_role": "glazing_adaptor",
+      "article_type": "bar",
+      "depth": "36 mm",
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "Aluminium",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "36",
+        "description": "Adaptor",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●"
+      },
+      "pages": [
+        49
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "50SG01",
+      "profile_role": "gasket",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "EPDM",
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": "Sealing gasket",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●"
+      },
+      "pages": [
+        49,
+        62
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "50SG03",
+      "profile_role": "gasket",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": "3 mm",
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "EPDM",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "3mm",
+        "description": "Spacer gasket",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●"
+      },
+      "pages": [
+        49,
+        62
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "50SG05",
+      "profile_role": "gasket",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "EPDM",
+      "finish": null,
+      "color": null,
+      "other": {
+        "description": "Sealing gasket",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●"
+      },
+      "pages": [
+        49,
+        62
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "50SG07",
+      "profile_role": "gasket",
+      "article_type": "parameter",
+      "depth": null,
+      "constraint": "18 mm",
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "EPDM",
+      "finish": null,
+      "color": null,
+      "other": {
+        "printed_size": "18mm",
+        "description": "Sealing gasket",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●",
+        "thermal_break_mullion_acces": "●",
+        "thermal_break_transom_acces": "●"
+      },
+      "pages": [
+        49
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "35453",
+      "profile_role": "glazing_adaptor",
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": "Aluminium",
+      "finish": "anodized",
+      "color": "black",
+      "other": {
+        "description": "Adaptor",
+        "non_thermal_break_mullion_acces": "●",
+        "non_thermal_break_transom_acces": "●",
+        "note": "Die not ordered"
+      },
+      "pages": [
+        53,
+        62
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "17804",
+      "profile_role": "other",
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "model_role": "cleat",
+        "scope": "non_curtain_wall",
+        "label": "cleat 17804"
+      },
+      "pages": [
+        53
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "17812",
+      "profile_role": "other",
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "model_role": "cleat",
+        "scope": "non_curtain_wall",
+        "label": "cleat 17812"
+      },
+      "pages": [
+        53
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "17814",
+      "profile_role": "other",
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "model_role": "cleat",
+        "scope": "non_curtain_wall",
+        "label": "cleat 17814"
+      },
+      "pages": [
+        53
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "32402",
+      "profile_role": "other",
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "scope": "non_curtain_wall",
+        "label": "profile"
+      },
+      "pages": [
+        53
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "32443",
+      "profile_role": "other",
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "scope": "non_curtain_wall",
+        "label": "profile"
+      },
+      "pages": [
+        53
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "32444",
+      "profile_role": "other",
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "scope": "non_curtain_wall",
+        "label": "profile"
+      },
+      "pages": [
+        53
+      ],
+      "relations": []
+    },
+    {
+      "profile_id": "32445",
+      "profile_role": "other",
+      "article_type": "bar",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": "anodized",
+      "color": "black",
+      "other": {
+        "scope": "non_curtain_wall",
+        "label": "profile"
+      },
+      "pages": [
+        53
+      ],
+      "relations": []
+    }
+  ]
+}

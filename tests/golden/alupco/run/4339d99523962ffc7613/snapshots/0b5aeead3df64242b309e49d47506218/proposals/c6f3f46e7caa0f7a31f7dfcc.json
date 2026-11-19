@@ -1,0 +1,3571 @@
+{
+  "unit": {
+    "unit_id": "p0053:full",
+    "pdf_page": 53,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": true
+  },
+  "extraction": {
+    "pdf_page": 53,
+    "page_kind": "detail",
+    "details": [
+      {
+        "id": "d1",
+        "title": "Vent and fixed glazing transom section",
+        "drawing_refs": [],
+        "bbox": [
+          0.273,
+          0.277,
+          0.808,
+          0.899
+        ],
+        "system_type": "semi-SG",
+        "position": "Transom",
+        "view_type": "assembly_section_2d"
+      },
+      {
+        "id": "d2",
+        "title": "Facade location diagram",
+        "drawing_refs": [],
+        "bbox": [
+          0.097,
+          0.125,
+          0.288,
+          0.27
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "assembly_orthographic"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "detail_id": "d1",
+        "article_id": "235547",
+        "kind": "gasket",
+        "label": "Rubber gasket",
+        "material": "Rubber",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.478,
+          0.484,
+          0.54,
+          0.528
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n2",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "spacer",
+        "label": "D/G spacer",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.395,
+          0.497,
+          0.451,
+          0.529
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "spacer",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n3",
+        "detail_id": "d1",
+        "article_id": "32445",
+        "kind": "profile",
+        "label": "Vent sash 32445 (black anodized)",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.394,
+          0.525,
+          0.549,
+          0.545
+        ],
+        "article_type": "bar",
+        "finish": "anodized",
+        "color": "black",
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n4",
+        "detail_id": "d1",
+        "article_id": "270152",
+        "kind": "gasket",
+        "label": "Sealing Rubber gasket",
+        "material": "Rubber",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.419,
+          0.55,
+          0.453,
+          0.605
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n5",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "sealant",
+        "label": "Structural silicone",
+        "material": "silicone",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.395,
+          0.582,
+          0.419,
+          0.632
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "structural_silicone",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n6",
+        "detail_id": "d1",
+        "article_id": "35453",
+        "kind": "profile",
+        "label": "Adaptor 35453 (black anodized)",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.367,
+          0.659,
+          0.532,
+          0.712
+        ],
+        "article_type": "bar",
+        "finish": "anodized",
+        "color": "black",
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n7",
+        "detail_id": "d1",
+        "article_id": "32374",
+        "kind": "profile",
+        "label": "Pressure plate",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.303,
+          0.661,
+          0.349,
+          0.821
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": "pressure_plate",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n8",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "tape",
+        "label": "Butyle tape",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.362,
+          0.714,
+          0.374,
+          0.781
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "sealing_tape",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n9",
+        "detail_id": "d1",
+        "article_id": "32373",
+        "kind": "profile",
+        "label": "Cover cap",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.291,
+          0.66,
+          0.331,
+          0.824
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": "cover_cap",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n10",
+        "detail_id": "d1",
+        "article_id": "35447",
+        "kind": "profile",
+        "label": "Nose adaptor 35447 (14.5mm)",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.369,
+          0.726,
+          0.465,
+          0.757
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n11",
+        "detail_id": "d1",
+        "article_id": "237583",
+        "kind": "gasket",
+        "label": "Rubber gasket",
+        "material": "Rubber",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.336,
+          0.777,
+          0.369,
+          0.833
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_external",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n12",
+        "detail_id": "d1",
+        "article_id": "235546",
+        "kind": "gasket",
+        "label": "Rubber gasket",
+        "material": "Rubber",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.394,
+          0.786,
+          0.447,
+          0.83
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n13",
+        "detail_id": "d1",
+        "article_id": "32375",
+        "kind": "profile",
+        "label": "Glazing adaptor 32375 (16mm)",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.433,
+          0.785,
+          0.521,
+          0.824
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": "glazing_adaptor",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n14",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "profile",
+        "label": "Transom",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.369,
+          0.659,
+          0.808,
+          0.825
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": "transom",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n15",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "sealant",
+        "label": "Silicone with backing rod",
+        "material": "silicone",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.496,
+          0.633,
+          0.553,
+          0.67
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n16",
+        "detail_id": "d1",
+        "article_id": "32443",
+        "kind": "profile",
+        "label": "Vent frame",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.462,
+          0.606,
+          0.749,
+          0.654
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n17",
+        "detail_id": "d1",
+        "article_id": "17814",
+        "kind": "cleat",
+        "label": "cleat 17814",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.576,
+          0.611,
+          0.737,
+          0.647
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "cleat",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n18",
+        "detail_id": "d1",
+        "article_id": "17804",
+        "kind": "cleat",
+        "label": "cleat 17804",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.462,
+          0.552,
+          0.586,
+          0.575
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "cleat",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n19",
+        "detail_id": "d1",
+        "article_id": "270686",
+        "kind": "gasket",
+        "label": "Rub. gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.724,
+          0.548,
+          0.74,
+          0.577
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n20",
+        "detail_id": "d1",
+        "article_id": "32402",
+        "kind": "profile",
+        "label": "32402",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.622,
+          0.535,
+          0.718,
+          0.61
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n21",
+        "detail_id": "d1",
+        "article_id": "17812",
+        "kind": "cleat",
+        "label": "cleat 17812",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.553,
+          0.495,
+          0.737,
+          0.53
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "cleat",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n22",
+        "detail_id": "d1",
+        "article_id": "32444",
+        "kind": "profile",
+        "label": "Vent sash",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.524,
+          0.489,
+          0.747,
+          0.547
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n23",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "accessory",
+        "label": "Handle",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.569,
+          0.29,
+          0.724,
+          0.491
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n24",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "glass",
+        "label": "glass",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.367,
+          0.277,
+          0.396,
+          0.641
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass",
+        "role_clarification": null,
+        "evidence_status": "visual",
+        "inference_reason": "Parallel cyan pane outlines.",
+        "missing_information": null
+      },
+      {
+        "id": "n25",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "glass",
+        "label": "glass",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.452,
+          0.277,
+          0.479,
+          0.528
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass",
+        "role_clarification": null,
+        "evidence_status": "visual",
+        "inference_reason": "Second pane adjoining the D/G spacer.",
+        "missing_information": null
+      },
+      {
+        "id": "n26",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "glass",
+        "label": "glass",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.367,
+          0.777,
+          0.396,
+          0.898
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass",
+        "role_clarification": null,
+        "evidence_status": "visual",
+        "inference_reason": "Fixed pane drawn between opposed gaskets.",
+        "missing_information": null
+      },
+      {
+        "id": "n27",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "fastener",
+        "label": "screw",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.322,
+          0.727,
+          0.491,
+          0.754
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "screw",
+        "role_clarification": null,
+        "evidence_status": "visual",
+        "inference_reason": "Head and threaded shaft drawn through pressure plate into transom.",
+        "missing_information": [
+          "screw size"
+        ]
+      },
+      {
+        "id": "n28",
+        "detail_id": "d1",
+        "article_id": "237583",
+        "kind": "gasket",
+        "label": "Rubber gasket",
+        "material": "Rubber",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.336,
+          0.667,
+          0.369,
+          0.719
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_external",
+        "role_clarification": null,
+        "evidence_status": "visual",
+        "inference_reason": "Repeated matching external gasket section on upper side of pressure plate.",
+        "missing_information": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "n1",
+        "predicate": "inserted_into",
+        "target": "n22",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.521,
+          0.495,
+          0.547,
+          0.526
+        ],
+        "evidence": "Gasket foot is enclosed in the sash groove.",
+        "fastener_id": null,
+        "relation_type": "insertion",
+        "relation_clarification": null,
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": "visual",
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n1",
+        "predicate": "seals_against",
+        "target": "n25",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.474,
+          0.486,
+          0.486,
+          0.528
+        ],
+        "evidence": "Gasket lips press against the inner pane face.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Gasket-to-pane sealing contact.",
+        "system_part": "SG",
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": "visual",
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n2",
+        "predicate": "contacts",
+        "target": "n24",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.394,
+          0.498,
+          0.401,
+          0.528
+        ],
+        "evidence": "Spacer edge meets outer pane.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Visible interface.",
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n2",
+        "predicate": "contacts",
+        "target": "n25",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.446,
+          0.498,
+          0.454,
+          0.528
+        ],
+        "evidence": "Spacer edge meets inner pane.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Visible interface.",
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n5",
+        "predicate": "bonded_to",
+        "target": "n24",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.392,
+          0.582,
+          0.401,
+          0.632
+        ],
+        "evidence": "Labelled structural silicone occupies the interface against the outer pane.",
+        "fastener_id": null,
+        "relation_type": "bonded",
+        "relation_clarification": null,
+        "system_part": "SG",
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n5",
+        "predicate": "bonded_to",
+        "target": "n3",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.412,
+          0.582,
+          0.422,
+          0.632
+        ],
+        "evidence": "Structural silicone abuts the vertical extension of vent sash 32445.",
+        "fastener_id": null,
+        "relation_type": "bonded",
+        "relation_clarification": null,
+        "system_part": "SG",
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n4",
+        "predicate": "contacts",
+        "target": "n3",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.419,
+          0.549,
+          0.447,
+          0.606
+        ],
+        "evidence": "Sealing gasket sits against the sash extension.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Visible gasket/profile interface.",
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n21",
+        "predicate": "inserted_into",
+        "target": "n22",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.551,
+          0.493,
+          0.742,
+          0.532
+        ],
+        "evidence": "Cleat 17812 is enclosed by the sash chamber.",
+        "fastener_id": null,
+        "relation_type": "insertion",
+        "relation_clarification": null,
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n18",
+        "predicate": "inserted_into",
+        "target": "n20",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.459,
+          0.548,
+          0.593,
+          0.58
+        ],
+        "evidence": "Cleat 17804 lies inside the profile chamber.",
+        "fastener_id": null,
+        "relation_type": "insertion",
+        "relation_clarification": null,
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n17",
+        "predicate": "inserted_into",
+        "target": "n16",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.574,
+          0.608,
+          0.747,
+          0.652
+        ],
+        "evidence": "Cleat 17814 is enclosed by the vent frame chamber.",
+        "fastener_id": null,
+        "relation_type": "insertion",
+        "relation_clarification": null,
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n19",
+        "predicate": "inserted_into",
+        "target": "n20",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.724,
+          0.55,
+          0.741,
+          0.577
+        ],
+        "evidence": "Rubber gasket foot is retained in the right-hand profile groove.",
+        "fastener_id": null,
+        "relation_type": "insertion",
+        "relation_clarification": null,
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n13",
+        "predicate": "inserted_into",
+        "target": "n14",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.497,
+          0.786,
+          0.521,
+          0.821
+        ],
+        "evidence": "Glazing adaptor hooks engage the transom recess.",
+        "fastener_id": null,
+        "relation_type": "insertion",
+        "relation_clarification": null,
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n12",
+        "predicate": "inserted_into",
+        "target": "n13",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.431,
+          0.79,
+          0.449,
+          0.818
+        ],
+        "evidence": "Internal gasket foot is enclosed in glazing adaptor groove.",
+        "fastener_id": null,
+        "relation_type": "insertion",
+        "relation_clarification": null,
+        "system_part": "CC",
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n12",
+        "predicate": "seals_against",
+        "target": "n26",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.394,
+          0.786,
+          0.404,
+          0.829
+        ],
+        "evidence": "Internal gasket lips bear against fixed glass.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Gasket sealing interface.",
+        "system_part": "CC",
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n11",
+        "predicate": "inserted_into",
+        "target": "n7",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.334,
+          0.783,
+          0.35,
+          0.809
+        ],
+        "evidence": "External gasket foot occupies pressure plate groove.",
+        "fastener_id": null,
+        "relation_type": "insertion",
+        "relation_clarification": null,
+        "system_part": "CC",
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n11",
+        "predicate": "seals_against",
+        "target": "n26",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.359,
+          0.778,
+          0.369,
+          0.832
+        ],
+        "evidence": "External gasket lips press against fixed glass.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Gasket sealing interface.",
+        "system_part": "CC",
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n28",
+        "predicate": "inserted_into",
+        "target": "n7",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.334,
+          0.673,
+          0.35,
+          0.703
+        ],
+        "evidence": "Upper external gasket foot occupies pressure plate groove.",
+        "fastener_id": null,
+        "relation_type": "insertion",
+        "relation_clarification": null,
+        "system_part": "CC",
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n28",
+        "predicate": "contacts",
+        "target": "n6",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.359,
+          0.667,
+          0.372,
+          0.713
+        ],
+        "evidence": "Upper external gasket bears against adaptor face.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Visible gasket/adaptor interface.",
+        "system_part": "CC",
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n7",
+        "predicate": "fixed_to",
+        "target": "n14",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.322,
+          0.727,
+          0.496,
+          0.756
+        ],
+        "evidence": "Screw head bears on pressure plate and threaded tip enters transom screw channel.",
+        "fastener_id": "n27",
+        "relation_type": "fixed",
+        "relation_clarification": null,
+        "system_part": "CC",
+        "passes_through": [
+          "n7",
+          "n10"
+        ],
+        "engages_in": "n14",
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": "engagement",
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n9",
+        "predicate": "clipped_into",
+        "target": "n7",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.29,
+          0.66,
+          0.35,
+          0.825
+        ],
+        "evidence": "Cover cap return hooks engage pressure plate edges.",
+        "fastener_id": null,
+        "relation_type": "insertion",
+        "relation_clarification": null,
+        "system_part": "CC",
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n10",
+        "predicate": "contacts",
+        "target": "n14",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.458,
+          0.727,
+          0.476,
+          0.758
+        ],
+        "evidence": "Nose adaptor end meets transom central channel.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Visible profile interface.",
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n8",
+        "predicate": "contacts",
+        "target": "n10",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.362,
+          0.727,
+          0.375,
+          0.759
+        ],
+        "evidence": "Tape line crosses the nose adaptor front face.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Visible tape interface.",
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n15",
+        "predicate": "contacts",
+        "target": "n16",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.495,
+          0.633,
+          0.554,
+          0.655
+        ],
+        "evidence": "Silicone/backing-rod joint meets the underside of vent frame.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Joint contact.",
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "n15",
+        "predicate": "contacts",
+        "target": "n14",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.495,
+          0.653,
+          0.554,
+          0.67
+        ],
+        "evidence": "Silicone/backing-rod joint meets the transom top edge.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Joint contact.",
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": null,
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      }
+    ],
+    "measurements": [
+      {
+        "subject": "n10",
+        "property": "size designation",
+        "value": 14.5,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.129,
+          0.769,
+          0.251,
+          0.796
+        ],
+        "evidence": "35447 (14.5mm)",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n13",
+        "property": "size designation",
+        "value": 16.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.569,
+          0.837,
+          0.685,
+          0.864
+        ],
+        "evidence": "32375 (16mm)",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "d1",
+        "property": "upper assembly horizontal dimension",
+        "value": 82.0,
+        "unit": null,
+        "datum": "Outer glass face to vent sash rear face",
+        "condition": null,
+        "bbox": [
+          0.365,
+          0.201,
+          0.749,
+          0.219
+        ],
+        "evidence": "82",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n14",
+        "property": "section height",
+        "value": 50.0,
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.86,
+          0.735,
+          0.879,
+          0.75
+        ],
+        "evidence": "50",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "d1",
+        "property": "combined section height",
+        "value": 102.0,
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.895,
+          0.647,
+          0.911,
+          0.666
+        ],
+        "evidence": "102",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      }
+    ],
+    "tables": [],
+    "instructions": [],
+    "unresolved": [
+      "All output is a proposal for engineering review, not approved fact.",
+      "Dimension units are not stated for the dimension lines in this region.",
+      "The location diagram is schematic; its individual members have no article callouts.",
+      "The repeated upper external gasket is identified visually by its matching section; its article number is not separately printed.",
+      "Handle mounting and several interlocking profile interfaces are not sufficiently clear to assert a fixing.",
+      "Adaptor 35453 and transom contact is visible but the precise retention mechanism is unclear.",
+      "The silicone-with-backing-rod callout describes a composite joint; separate boundaries of silicone and backing rod are not sufficiently clear for independent nodes.",
+      "The section combines structural-silicone vent glazing with pressure-plate fixed glazing; the semi-SG classification refers to this mixed retention in the section, not an inferred axis arrangement."
+    ]
+  },
+  "source_text": [
+    {
+      "text": "ALUPCO 50SG",
+      "bbox": [
+        0.118,
+        0.055,
+        0.376,
+        0.077
+      ]
+    },
+    {
+      "text": "CURTAIN WALL SYSTEM",
+      "bbox": [
+        0.583,
+        0.055,
+        0.929,
+        0.078
+      ]
+    },
+    {
+      "text": "Non Thermal break",
+      "bbox": [
+        0.118,
+        0.089,
+        0.372,
+        0.113
+      ]
+    },
+    {
+      "text": "Conventional Glazing",
+      "bbox": [
+        0.616,
+        0.084,
+        0.891,
+        0.109
+      ]
+    },
+    {
+      "text": "82",
+      "bbox": [
+        0.547,
+        0.201,
+        0.568,
+        0.213
+      ]
+    },
+    {
+      "text": "6",
+      "bbox": [
+        0.376,
+        0.238,
+        0.389,
+        0.25
+      ]
+    },
+    {
+      "text": "12",
+      "bbox": [
+        0.414,
+        0.238,
+        0.434,
+        0.25
+      ]
+    },
+    {
+      "text": "6",
+      "bbox": [
+        0.459,
+        0.238,
+        0.472,
+        0.25
+      ]
+    },
+    {
+      "text": "10",
+      "bbox": [
+        0.492,
+        0.238,
+        0.514,
+        0.25
+      ]
+    },
+    {
+      "text": "48",
+      "bbox": [
+        0.625,
+        0.238,
+        0.647,
+        0.25
+      ]
+    },
+    {
+      "text": "16.5",
+      "bbox": [
+        0.293,
+        0.29,
+        0.329,
+        0.303
+      ]
+    },
+    {
+      "text": "Rubber gasket\n235547",
+      "bbox": [
+        0.146,
+        0.372,
+        0.254,
+        0.398
+      ]
+    },
+    {
+      "text": "D/G spacer",
+      "bbox": [
+        0.165,
+        0.42,
+        0.25,
+        0.433
+      ]
+    },
+    {
+      "text": "Handle",
+      "bbox": [
+        0.779,
+        0.393,
+        0.835,
+        0.406
+      ]
+    },
+    {
+      "text": "Vent sash\n32444",
+      "bbox": [
+        0.779,
+        0.449,
+        0.858,
+        0.476
+      ]
+    },
+    {
+      "text": "Vent sash 32445\n(black anodized)",
+      "bbox": [
+        0.129,
+        0.492,
+        0.255,
+        0.519
+      ]
+    },
+    {
+      "text": "cleat 17812",
+      "bbox": [
+        0.608,
+        0.506,
+        0.696,
+        0.519
+      ]
+    },
+    {
+      "text": "32402",
+      "bbox": [
+        0.779,
+        0.503,
+        0.829,
+        0.516
+      ]
+    },
+    {
+      "text": "Sealing Rubber gasket\n270152",
+      "bbox": [
+        0.087,
+        0.526,
+        0.254,
+        0.553
+      ]
+    },
+    {
+      "text": "cleat 17804",
+      "bbox": [
+        0.492,
+        0.558,
+        0.581,
+        0.572
+      ]
+    },
+    {
+      "text": "Rub. gasket\n270686",
+      "bbox": [
+        0.774,
+        0.56,
+        0.867,
+        0.587
+      ]
+    },
+    {
+      "text": "Structural silicone",
+      "bbox": [
+        0.123,
+        0.567,
+        0.253,
+        0.58
+      ]
+    },
+    {
+      "text": "Adaptor 35453\n(black anodized)",
+      "bbox": [
+        0.129,
+        0.609,
+        0.253,
+        0.637
+      ]
+    },
+    {
+      "text": "Vent frame\n32443",
+      "bbox": [
+        0.774,
+        0.61,
+        0.858,
+        0.637
+      ]
+    },
+    {
+      "text": "cleat 17814",
+      "bbox": [
+        0.626,
+        0.624,
+        0.713,
+        0.637
+      ]
+    },
+    {
+      "text": "Pressure plate\n32374",
+      "bbox": [
+        0.144,
+        0.661,
+        0.251,
+        0.688
+      ]
+    },
+    {
+      "text": "Silicone with\nbacking rod",
+      "bbox": [
+        0.597,
+        0.682,
+        0.691,
+        0.709
+      ]
+    },
+    {
+      "text": "Butyle tape",
+      "bbox": [
+        0.166,
+        0.707,
+        0.251,
+        0.721
+      ]
+    },
+    {
+      "text": "Cover cap\n32373",
+      "bbox": [
+        0.174,
+        0.734,
+        0.252,
+        0.761
+      ]
+    },
+    {
+      "text": "Nose adaptor\n35447 (14.5mm)",
+      "bbox": [
+        0.129,
+        0.769,
+        0.251,
+        0.796
+      ]
+    },
+    {
+      "text": "Transom",
+      "bbox": [
+        0.574,
+        0.795,
+        0.644,
+        0.809
+      ]
+    },
+    {
+      "text": "Glazing adaptor\n32375 (16mm)",
+      "bbox": [
+        0.569,
+        0.837,
+        0.685,
+        0.864
+      ]
+    },
+    {
+      "text": "Rubber gasket\n237583",
+      "bbox": [
+        0.147,
+        0.851,
+        0.254,
+        0.878
+      ]
+    },
+    {
+      "text": "Rubber gasket\n235546",
+      "bbox": [
+        0.571,
+        0.876,
+        0.68,
+        0.903
+      ]
+    },
+    {
+      "text": "14",
+      "bbox": [
+        0.861,
+        0.507,
+        0.879,
+        0.52
+      ]
+    },
+    {
+      "text": "5",
+      "bbox": [
+        0.861,
+        0.54,
+        0.879,
+        0.551
+      ]
+    },
+    {
+      "text": "31",
+      "bbox": [
+        0.86,
+        0.597,
+        0.879,
+        0.61
+      ]
+    },
+    {
+      "text": "2",
+      "bbox": [
+        0.778,
+        0.643,
+        0.793,
+        0.654
+      ]
+    },
+    {
+      "text": "50",
+      "bbox": [
+        0.86,
+        0.735,
+        0.879,
+        0.75
+      ]
+    },
+    {
+      "text": "102",
+      "bbox": [
+        0.895,
+        0.647,
+        0.911,
+        0.666
+      ]
+    },
+    {
+      "text": "11",
+      "bbox": [
+        0.613,
+        0.753,
+        0.629,
+        0.768
+      ]
+    },
+    {
+      "text": "4",
+      "bbox": [
+        0.352,
+        0.612,
+        0.364,
+        0.624
+      ]
+    },
+    {
+      "text": "6",
+      "bbox": [
+        0.314,
+        0.645,
+        0.329,
+        0.657
+      ]
+    },
+    {
+      "text": "12.5",
+      "bbox": [
+        0.304,
+        0.909,
+        0.338,
+        0.922
+      ]
+    },
+    {
+      "text": "4",
+      "bbox": [
+        0.353,
+        0.909,
+        0.365,
+        0.922
+      ]
+    },
+    {
+      "text": "6",
+      "bbox": [
+        0.376,
+        0.909,
+        0.389,
+        0.922
+      ]
+    },
+    {
+      "text": "8",
+      "bbox": [
+        0.407,
+        0.909,
+        0.42,
+        0.922
+      ]
+    },
+    {
+      "text": "16",
+      "bbox": [
+        0.459,
+        0.909,
+        0.48,
+        0.922
+      ]
+    },
+    {
+      "text": "20.5",
+      "bbox": [
+        0.303,
+        0.929,
+        0.338,
+        0.942
+      ]
+    },
+    {
+      "text": "30",
+      "bbox": [
+        0.425,
+        0.929,
+        0.448,
+        0.942
+      ]
+    },
+    {
+      "text": "48",
+      "bbox": [
+        0.899,
+        0.953,
+        0.929,
+        0.97
+      ]
+    }
+  ],
+  "metadata": {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "identity": {
+      "manufacturer_brand": "ALUPCO",
+      "legal_manufacturer": "Aluminium Products Co. Ltd.",
+      "system_id": "ALUPCO 50SG",
+      "document_name": "CURTAIN WALL 50 SG",
+      "edition": "3rd. EDITION JAN. 2011",
+      "copyright_notice": "WARNING: The contents of this catalogue are protected and are issued on condition that they will not be copied, reprinted or disclosed to a third party in any way. It is specially forbidden the copying and reproduction of profiles of this catalogue and/or the production of profiles that have the same characteristics of the profiles as the ALUPCO Systems in this catalogue. ALUPCO reserves all its rights",
+      "evidence_pages": [
+        1,
+        2,
+        110
+      ],
+      "unresolved": []
+    },
+    "review_status": "proposed",
+    "method": "OpenAI Responses visual reading",
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "representation_repairs": {
+      "notes": [],
+      "unmapped_fields": []
+    },
+    "tool_receipt": {
+      "output": {
+        "unit_id": "p0053:full",
+        "source_text": [
+          {
+            "text": "ALUPCO 50SG",
+            "bbox": [
+              0.118,
+              0.055,
+              0.376,
+              0.077
+            ]
+          },
+          {
+            "text": "CURTAIN WALL SYSTEM",
+            "bbox": [
+              0.583,
+              0.055,
+              0.929,
+              0.078
+            ]
+          },
+          {
+            "text": "Non Thermal break",
+            "bbox": [
+              0.118,
+              0.089,
+              0.372,
+              0.113
+            ]
+          },
+          {
+            "text": "Conventional Glazing",
+            "bbox": [
+              0.616,
+              0.084,
+              0.891,
+              0.109
+            ]
+          },
+          {
+            "text": "82",
+            "bbox": [
+              0.547,
+              0.201,
+              0.568,
+              0.213
+            ]
+          },
+          {
+            "text": "6",
+            "bbox": [
+              0.376,
+              0.238,
+              0.389,
+              0.25
+            ]
+          },
+          {
+            "text": "12",
+            "bbox": [
+              0.414,
+              0.238,
+              0.434,
+              0.25
+            ]
+          },
+          {
+            "text": "6",
+            "bbox": [
+              0.459,
+              0.238,
+              0.472,
+              0.25
+            ]
+          },
+          {
+            "text": "10",
+            "bbox": [
+              0.492,
+              0.238,
+              0.514,
+              0.25
+            ]
+          },
+          {
+            "text": "48",
+            "bbox": [
+              0.625,
+              0.238,
+              0.647,
+              0.25
+            ]
+          },
+          {
+            "text": "16.5",
+            "bbox": [
+              0.293,
+              0.29,
+              0.329,
+              0.303
+            ]
+          },
+          {
+            "text": "Rubber gasket\n235547",
+            "bbox": [
+              0.146,
+              0.372,
+              0.254,
+              0.398
+            ]
+          },
+          {
+            "text": "D/G spacer",
+            "bbox": [
+              0.165,
+              0.42,
+              0.25,
+              0.433
+            ]
+          },
+          {
+            "text": "Handle",
+            "bbox": [
+              0.779,
+              0.393,
+              0.835,
+              0.406
+            ]
+          },
+          {
+            "text": "Vent sash\n32444",
+            "bbox": [
+              0.779,
+              0.449,
+              0.858,
+              0.476
+            ]
+          },
+          {
+            "text": "Vent sash 32445\n(black anodized)",
+            "bbox": [
+              0.129,
+              0.492,
+              0.255,
+              0.519
+            ]
+          },
+          {
+            "text": "cleat 17812",
+            "bbox": [
+              0.608,
+              0.506,
+              0.696,
+              0.519
+            ]
+          },
+          {
+            "text": "32402",
+            "bbox": [
+              0.779,
+              0.503,
+              0.829,
+              0.516
+            ]
+          },
+          {
+            "text": "Sealing Rubber gasket\n270152",
+            "bbox": [
+              0.087,
+              0.526,
+              0.254,
+              0.553
+            ]
+          },
+          {
+            "text": "cleat 17804",
+            "bbox": [
+              0.492,
+              0.558,
+              0.581,
+              0.572
+            ]
+          },
+          {
+            "text": "Rub. gasket\n270686",
+            "bbox": [
+              0.774,
+              0.56,
+              0.867,
+              0.587
+            ]
+          },
+          {
+            "text": "Structural silicone",
+            "bbox": [
+              0.123,
+              0.567,
+              0.253,
+              0.58
+            ]
+          },
+          {
+            "text": "Adaptor 35453\n(black anodized)",
+            "bbox": [
+              0.129,
+              0.609,
+              0.253,
+              0.637
+            ]
+          },
+          {
+            "text": "Vent frame\n32443",
+            "bbox": [
+              0.774,
+              0.61,
+              0.858,
+              0.637
+            ]
+          },
+          {
+            "text": "cleat 17814",
+            "bbox": [
+              0.626,
+              0.624,
+              0.713,
+              0.637
+            ]
+          },
+          {
+            "text": "Pressure plate\n32374",
+            "bbox": [
+              0.144,
+              0.661,
+              0.251,
+              0.688
+            ]
+          },
+          {
+            "text": "Silicone with\nbacking rod",
+            "bbox": [
+              0.597,
+              0.682,
+              0.691,
+              0.709
+            ]
+          },
+          {
+            "text": "Butyle tape",
+            "bbox": [
+              0.166,
+              0.707,
+              0.251,
+              0.721
+            ]
+          },
+          {
+            "text": "Cover cap\n32373",
+            "bbox": [
+              0.174,
+              0.734,
+              0.252,
+              0.761
+            ]
+          },
+          {
+            "text": "Nose adaptor\n35447 (14.5mm)",
+            "bbox": [
+              0.129,
+              0.769,
+              0.251,
+              0.796
+            ]
+          },
+          {
+            "text": "Transom",
+            "bbox": [
+              0.574,
+              0.795,
+              0.644,
+              0.809
+            ]
+          },
+          {
+            "text": "Glazing adaptor\n32375 (16mm)",
+            "bbox": [
+              0.569,
+              0.837,
+              0.685,
+              0.864
+            ]
+          },
+          {
+            "text": "Rubber gasket\n237583",
+            "bbox": [
+              0.147,
+              0.851,
+              0.254,
+              0.878
+            ]
+          },
+          {
+            "text": "Rubber gasket\n235546",
+            "bbox": [
+              0.571,
+              0.876,
+              0.68,
+              0.903
+            ]
+          },
+          {
+            "text": "14",
+            "bbox": [
+              0.861,
+              0.507,
+              0.879,
+              0.52
+            ]
+          },
+          {
+            "text": "5",
+            "bbox": [
+              0.861,
+              0.54,
+              0.879,
+              0.551
+            ]
+          },
+          {
+            "text": "31",
+            "bbox": [
+              0.86,
+              0.597,
+              0.879,
+              0.61
+            ]
+          },
+          {
+            "text": "2",
+            "bbox": [
+              0.778,
+              0.643,
+              0.793,
+              0.654
+            ]
+          },
+          {
+            "text": "50",
+            "bbox": [
+              0.86,
+              0.735,
+              0.879,
+              0.75
+            ]
+          },
+          {
+            "text": "102",
+            "bbox": [
+              0.895,
+              0.647,
+              0.911,
+              0.666
+            ]
+          },
+          {
+            "text": "11",
+            "bbox": [
+              0.613,
+              0.753,
+              0.629,
+              0.768
+            ]
+          },
+          {
+            "text": "4",
+            "bbox": [
+              0.352,
+              0.612,
+              0.364,
+              0.624
+            ]
+          },
+          {
+            "text": "6",
+            "bbox": [
+              0.314,
+              0.645,
+              0.329,
+              0.657
+            ]
+          },
+          {
+            "text": "12.5",
+            "bbox": [
+              0.304,
+              0.909,
+              0.338,
+              0.922
+            ]
+          },
+          {
+            "text": "4",
+            "bbox": [
+              0.353,
+              0.909,
+              0.365,
+              0.922
+            ]
+          },
+          {
+            "text": "6",
+            "bbox": [
+              0.376,
+              0.909,
+              0.389,
+              0.922
+            ]
+          },
+          {
+            "text": "8",
+            "bbox": [
+              0.407,
+              0.909,
+              0.42,
+              0.922
+            ]
+          },
+          {
+            "text": "16",
+            "bbox": [
+              0.459,
+              0.909,
+              0.48,
+              0.922
+            ]
+          },
+          {
+            "text": "20.5",
+            "bbox": [
+              0.303,
+              0.929,
+              0.338,
+              0.942
+            ]
+          },
+          {
+            "text": "30",
+            "bbox": [
+              0.425,
+              0.929,
+              0.448,
+              0.942
+            ]
+          },
+          {
+            "text": "48",
+            "bbox": [
+              0.899,
+              0.953,
+              0.929,
+              0.97
+            ]
+          }
+        ],
+        "extraction": {
+          "pdf_page": 53,
+          "page_kind": "detail",
+          "details": [
+            {
+              "id": "d1",
+              "title": "Vent and fixed glazing transom section",
+              "drawing_refs": [],
+              "bbox": [
+                0.273,
+                0.277,
+                0.808,
+                0.899
+              ],
+              "system_type": "semi-SG",
+              "position": "Transom",
+              "view_type": "assembly_section_2d"
+            },
+            {
+              "id": "d2",
+              "title": "Facade location diagram",
+              "drawing_refs": [],
+              "bbox": [
+                0.097,
+                0.125,
+                0.288,
+                0.27
+              ],
+              "system_type": null,
+              "position": null,
+              "view_type": "assembly_orthographic"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "n1",
+              "detail_id": "d1",
+              "article_id": "235547",
+              "kind": "gasket",
+              "label": "Rubber gasket",
+              "material": "Rubber",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.478,
+                0.484,
+                0.54,
+                0.528
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n2",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "spacer",
+              "label": "D/G spacer",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.395,
+                0.497,
+                0.451,
+                0.529
+              ],
+              "article_type": "parameter",
+              "profile_role": "spacer",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n3",
+              "detail_id": "d1",
+              "article_id": "32445",
+              "kind": "profile",
+              "label": "Vent sash 32445 (black anodized)",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.394,
+                0.525,
+                0.549,
+                0.545
+              ],
+              "article_type": "bar",
+              "finish": "anodized",
+              "color": "black",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n4",
+              "detail_id": "d1",
+              "article_id": "270152",
+              "kind": "gasket",
+              "label": "Sealing Rubber gasket",
+              "material": "Rubber",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.419,
+                0.55,
+                0.453,
+                0.605
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n5",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "sealant",
+              "label": "Structural silicone",
+              "material": "silicone",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.395,
+                0.582,
+                0.419,
+                0.632
+              ],
+              "article_type": "parameter",
+              "profile_role": "structural_silicone",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n6",
+              "detail_id": "d1",
+              "article_id": "35453",
+              "kind": "profile",
+              "label": "Adaptor 35453 (black anodized)",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.367,
+                0.659,
+                0.532,
+                0.712
+              ],
+              "article_type": "bar",
+              "finish": "anodized",
+              "color": "black",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n7",
+              "detail_id": "d1",
+              "article_id": "32374",
+              "kind": "profile",
+              "label": "Pressure plate",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.303,
+                0.661,
+                0.349,
+                0.821
+              ],
+              "article_type": "bar",
+              "profile_role": "pressure_plate",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n8",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "tape",
+              "label": "Butyle tape",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.362,
+                0.714,
+                0.374,
+                0.781
+              ],
+              "article_type": "parameter",
+              "profile_role": "sealing_tape",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n9",
+              "detail_id": "d1",
+              "article_id": "32373",
+              "kind": "profile",
+              "label": "Cover cap",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.291,
+                0.66,
+                0.331,
+                0.824
+              ],
+              "article_type": "bar",
+              "profile_role": "cover_cap",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n10",
+              "detail_id": "d1",
+              "article_id": "35447",
+              "kind": "profile",
+              "label": "Nose adaptor 35447 (14.5mm)",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.369,
+                0.726,
+                0.465,
+                0.757
+              ],
+              "article_type": "bar",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n11",
+              "detail_id": "d1",
+              "article_id": "237583",
+              "kind": "gasket",
+              "label": "Rubber gasket",
+              "material": "Rubber",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.336,
+                0.777,
+                0.369,
+                0.833
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_external",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n12",
+              "detail_id": "d1",
+              "article_id": "235546",
+              "kind": "gasket",
+              "label": "Rubber gasket",
+              "material": "Rubber",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.394,
+                0.786,
+                0.447,
+                0.83
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n13",
+              "detail_id": "d1",
+              "article_id": "32375",
+              "kind": "profile",
+              "label": "Glazing adaptor 32375 (16mm)",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.433,
+                0.785,
+                0.521,
+                0.824
+              ],
+              "article_type": "bar",
+              "profile_role": "glazing_adaptor",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n14",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "profile",
+              "label": "Transom",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.369,
+                0.659,
+                0.808,
+                0.825
+              ],
+              "article_type": "bar",
+              "profile_role": "transom",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n15",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "sealant",
+              "label": "Silicone with backing rod",
+              "material": "silicone",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.496,
+                0.633,
+                0.553,
+                0.67
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n16",
+              "detail_id": "d1",
+              "article_id": "32443",
+              "kind": "profile",
+              "label": "Vent frame",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.462,
+                0.606,
+                0.749,
+                0.654
+              ],
+              "article_type": "bar",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n17",
+              "detail_id": "d1",
+              "article_id": "17814",
+              "kind": "cleat",
+              "label": "cleat 17814",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.576,
+                0.611,
+                0.737,
+                0.647
+              ],
+              "article_type": "piece",
+              "profile_role": "cleat",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n18",
+              "detail_id": "d1",
+              "article_id": "17804",
+              "kind": "cleat",
+              "label": "cleat 17804",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.462,
+                0.552,
+                0.586,
+                0.575
+              ],
+              "article_type": "piece",
+              "profile_role": "cleat",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n19",
+              "detail_id": "d1",
+              "article_id": "270686",
+              "kind": "gasket",
+              "label": "Rub. gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.724,
+                0.548,
+                0.74,
+                0.577
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n20",
+              "detail_id": "d1",
+              "article_id": "32402",
+              "kind": "profile",
+              "label": "32402",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.622,
+                0.535,
+                0.718,
+                0.61
+              ],
+              "article_type": "bar",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n21",
+              "detail_id": "d1",
+              "article_id": "17812",
+              "kind": "cleat",
+              "label": "cleat 17812",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.553,
+                0.495,
+                0.737,
+                0.53
+              ],
+              "article_type": "piece",
+              "profile_role": "cleat",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n22",
+              "detail_id": "d1",
+              "article_id": "32444",
+              "kind": "profile",
+              "label": "Vent sash",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.524,
+                0.489,
+                0.747,
+                0.547
+              ],
+              "article_type": "bar",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n23",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "accessory",
+              "label": "Handle",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.569,
+                0.29,
+                0.724,
+                0.491
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n24",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "glass",
+              "label": "glass",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.367,
+                0.277,
+                0.396,
+                0.641
+              ],
+              "article_type": "parameter",
+              "profile_role": "glass",
+              "evidence_status": "visual",
+              "inference_reason": "Parallel cyan pane outlines."
+            },
+            {
+              "id": "n25",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "glass",
+              "label": "glass",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.452,
+                0.277,
+                0.479,
+                0.528
+              ],
+              "article_type": "parameter",
+              "profile_role": "glass",
+              "evidence_status": "visual",
+              "inference_reason": "Second pane adjoining the D/G spacer."
+            },
+            {
+              "id": "n26",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "glass",
+              "label": "glass",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.367,
+                0.777,
+                0.396,
+                0.898
+              ],
+              "article_type": "parameter",
+              "profile_role": "glass",
+              "evidence_status": "visual",
+              "inference_reason": "Fixed pane drawn between opposed gaskets."
+            },
+            {
+              "id": "n27",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "fastener",
+              "label": "screw",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.322,
+                0.727,
+                0.491,
+                0.754
+              ],
+              "article_type": "piece",
+              "profile_role": "screw",
+              "evidence_status": "visual",
+              "inference_reason": "Head and threaded shaft drawn through pressure plate into transom.",
+              "missing_information": [
+                "screw size"
+              ]
+            },
+            {
+              "id": "n28",
+              "detail_id": "d1",
+              "article_id": "237583",
+              "kind": "gasket",
+              "label": "Rubber gasket",
+              "material": "Rubber",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.336,
+                0.667,
+                0.369,
+                0.719
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_external",
+              "evidence_status": "visual",
+              "inference_reason": "Repeated matching external gasket section on upper side of pressure plate."
+            }
+          ],
+          "relations": [
+            {
+              "source": "n1",
+              "predicate": "inserted_into",
+              "target": "n22",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.521,
+                0.495,
+                0.547,
+                0.526
+              ],
+              "evidence": "Gasket foot is enclosed in the sash groove.",
+              "relation_type": "insertion",
+              "evidence_status": "visual"
+            },
+            {
+              "source": "n1",
+              "predicate": "seals_against",
+              "target": "n25",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.474,
+                0.486,
+                0.486,
+                0.528
+              ],
+              "evidence": "Gasket lips press against the inner pane face.",
+              "relation_type": "other",
+              "relation_clarification": "Gasket-to-pane sealing contact.",
+              "system_part": "SG",
+              "evidence_status": "visual"
+            },
+            {
+              "source": "n2",
+              "predicate": "contacts",
+              "target": "n24",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.394,
+                0.498,
+                0.401,
+                0.528
+              ],
+              "evidence": "Spacer edge meets outer pane.",
+              "relation_type": "other",
+              "relation_clarification": "Visible interface."
+            },
+            {
+              "source": "n2",
+              "predicate": "contacts",
+              "target": "n25",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.446,
+                0.498,
+                0.454,
+                0.528
+              ],
+              "evidence": "Spacer edge meets inner pane.",
+              "relation_type": "other",
+              "relation_clarification": "Visible interface."
+            },
+            {
+              "source": "n5",
+              "predicate": "bonded_to",
+              "target": "n24",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.392,
+                0.582,
+                0.401,
+                0.632
+              ],
+              "evidence": "Labelled structural silicone occupies the interface against the outer pane.",
+              "relation_type": "bonded",
+              "system_part": "SG"
+            },
+            {
+              "source": "n5",
+              "predicate": "bonded_to",
+              "target": "n3",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.412,
+                0.582,
+                0.422,
+                0.632
+              ],
+              "evidence": "Structural silicone abuts the vertical extension of vent sash 32445.",
+              "relation_type": "bonded",
+              "system_part": "SG"
+            },
+            {
+              "source": "n4",
+              "predicate": "contacts",
+              "target": "n3",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.419,
+                0.549,
+                0.447,
+                0.606
+              ],
+              "evidence": "Sealing gasket sits against the sash extension.",
+              "relation_type": "other",
+              "relation_clarification": "Visible gasket/profile interface."
+            },
+            {
+              "source": "n21",
+              "predicate": "inserted_into",
+              "target": "n22",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.551,
+                0.493,
+                0.742,
+                0.532
+              ],
+              "evidence": "Cleat 17812 is enclosed by the sash chamber.",
+              "relation_type": "insertion"
+            },
+            {
+              "source": "n18",
+              "predicate": "inserted_into",
+              "target": "n20",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.459,
+                0.548,
+                0.593,
+                0.58
+              ],
+              "evidence": "Cleat 17804 lies inside the profile chamber.",
+              "relation_type": "insertion"
+            },
+            {
+              "source": "n17",
+              "predicate": "inserted_into",
+              "target": "n16",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.574,
+                0.608,
+                0.747,
+                0.652
+              ],
+              "evidence": "Cleat 17814 is enclosed by the vent frame chamber.",
+              "relation_type": "insertion"
+            },
+            {
+              "source": "n19",
+              "predicate": "inserted_into",
+              "target": "n20",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.724,
+                0.55,
+                0.741,
+                0.577
+              ],
+              "evidence": "Rubber gasket foot is retained in the right-hand profile groove.",
+              "relation_type": "insertion"
+            },
+            {
+              "source": "n13",
+              "predicate": "inserted_into",
+              "target": "n14",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.497,
+                0.786,
+                0.521,
+                0.821
+              ],
+              "evidence": "Glazing adaptor hooks engage the transom recess.",
+              "relation_type": "insertion"
+            },
+            {
+              "source": "n12",
+              "predicate": "inserted_into",
+              "target": "n13",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.431,
+                0.79,
+                0.449,
+                0.818
+              ],
+              "evidence": "Internal gasket foot is enclosed in glazing adaptor groove.",
+              "relation_type": "insertion",
+              "system_part": "CC"
+            },
+            {
+              "source": "n12",
+              "predicate": "seals_against",
+              "target": "n26",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.394,
+                0.786,
+                0.404,
+                0.829
+              ],
+              "evidence": "Internal gasket lips bear against fixed glass.",
+              "relation_type": "other",
+              "relation_clarification": "Gasket sealing interface.",
+              "system_part": "CC"
+            },
+            {
+              "source": "n11",
+              "predicate": "inserted_into",
+              "target": "n7",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.334,
+                0.783,
+                0.35,
+                0.809
+              ],
+              "evidence": "External gasket foot occupies pressure plate groove.",
+              "relation_type": "insertion",
+              "system_part": "CC"
+            },
+            {
+              "source": "n11",
+              "predicate": "seals_against",
+              "target": "n26",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.359,
+                0.778,
+                0.369,
+                0.832
+              ],
+              "evidence": "External gasket lips press against fixed glass.",
+              "relation_type": "other",
+              "relation_clarification": "Gasket sealing interface.",
+              "system_part": "CC"
+            },
+            {
+              "source": "n28",
+              "predicate": "inserted_into",
+              "target": "n7",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.334,
+                0.673,
+                0.35,
+                0.703
+              ],
+              "evidence": "Upper external gasket foot occupies pressure plate groove.",
+              "relation_type": "insertion",
+              "system_part": "CC"
+            },
+            {
+              "source": "n28",
+              "predicate": "contacts",
+              "target": "n6",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.359,
+                0.667,
+                0.372,
+                0.713
+              ],
+              "evidence": "Upper external gasket bears against adaptor face.",
+              "relation_type": "other",
+              "relation_clarification": "Visible gasket/adaptor interface.",
+              "system_part": "CC"
+            },
+            {
+              "source": "n7",
+              "predicate": "fixed_to",
+              "target": "n14",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.322,
+                0.727,
+                0.496,
+                0.756
+              ],
+              "evidence": "Screw head bears on pressure plate and threaded tip enters transom screw channel.",
+              "fastener_id": "n27",
+              "relation_type": "fixed",
+              "system_part": "CC",
+              "passes_through": [
+                "n7",
+                "n10"
+              ],
+              "engages_in": "n14",
+              "fixing_evidence": "engagement"
+            },
+            {
+              "source": "n9",
+              "predicate": "clipped_into",
+              "target": "n7",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.29,
+                0.66,
+                0.35,
+                0.825
+              ],
+              "evidence": "Cover cap return hooks engage pressure plate edges.",
+              "relation_type": "insertion",
+              "system_part": "CC"
+            },
+            {
+              "source": "n10",
+              "predicate": "contacts",
+              "target": "n14",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.458,
+                0.727,
+                0.476,
+                0.758
+              ],
+              "evidence": "Nose adaptor end meets transom central channel.",
+              "relation_type": "other",
+              "relation_clarification": "Visible profile interface."
+            },
+            {
+              "source": "n8",
+              "predicate": "contacts",
+              "target": "n10",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.362,
+                0.727,
+                0.375,
+                0.759
+              ],
+              "evidence": "Tape line crosses the nose adaptor front face.",
+              "relation_type": "other",
+              "relation_clarification": "Visible tape interface."
+            },
+            {
+              "source": "n15",
+              "predicate": "contacts",
+              "target": "n16",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.495,
+                0.633,
+                0.554,
+                0.655
+              ],
+              "evidence": "Silicone/backing-rod joint meets the underside of vent frame.",
+              "relation_type": "other",
+              "relation_clarification": "Joint contact."
+            },
+            {
+              "source": "n15",
+              "predicate": "contacts",
+              "target": "n14",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.495,
+                0.653,
+                0.554,
+                0.67
+              ],
+              "evidence": "Silicone/backing-rod joint meets the transom top edge.",
+              "relation_type": "other",
+              "relation_clarification": "Joint contact."
+            }
+          ],
+          "measurements": [
+            {
+              "subject": "n10",
+              "property": "size designation",
+              "value": 14.5,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.129,
+                0.769,
+                0.251,
+                0.796
+              ],
+              "evidence": "35447 (14.5mm)",
+              "bound": "exact"
+            },
+            {
+              "subject": "n13",
+              "property": "size designation",
+              "value": 16,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.569,
+                0.837,
+                0.685,
+                0.864
+              ],
+              "evidence": "32375 (16mm)",
+              "bound": "exact"
+            },
+            {
+              "subject": "d1",
+              "property": "upper assembly horizontal dimension",
+              "value": 82,
+              "unit": null,
+              "datum": "Outer glass face to vent sash rear face",
+              "condition": null,
+              "bbox": [
+                0.365,
+                0.201,
+                0.749,
+                0.219
+              ],
+              "evidence": "82",
+              "bound": "exact"
+            },
+            {
+              "subject": "n14",
+              "property": "section height",
+              "value": 50,
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.86,
+                0.735,
+                0.879,
+                0.75
+              ],
+              "evidence": "50",
+              "bound": "exact"
+            },
+            {
+              "subject": "d1",
+              "property": "combined section height",
+              "value": 102,
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.895,
+                0.647,
+                0.911,
+                0.666
+              ],
+              "evidence": "102",
+              "bound": "exact"
+            }
+          ],
+          "tables": [],
+          "instructions": [],
+          "unresolved": [
+            "All output is a proposal for engineering review, not approved fact.",
+            "Dimension units are not stated for the dimension lines in this region.",
+            "The location diagram is schematic; its individual members have no article callouts.",
+            "The repeated upper external gasket is identified visually by its matching section; its article number is not separately printed.",
+            "Handle mounting and several interlocking profile interfaces are not sufficiently clear to assert a fixing.",
+            "Adaptor 35453 and transom contact is visible but the precise retention mechanism is unclear.",
+            "The silicone-with-backing-rod callout describes a composite joint; separate boundaries of silicone and backing rod are not sufficiently clear for independent nodes.",
+            "The section combines structural-silicone vent glazing with pressure-plate fixed glazing; the semi-SG classification refers to this mixed retention in the section, not an inferred axis arrangement."
+          ]
+        }
+      },
+      "raw_response": "raw_responses/c2ee1bb5-4a35-4979-9067-22857aea9ac4.json",
+      "usage": {
+        "input_tokens": 13357,
+        "input_tokens_details": {
+          "cache_write_tokens": 13354,
+          "cached_tokens": 0
+        },
+        "output_tokens": 6086,
+        "output_tokens_details": {
+          "reasoning_tokens": 60
+        },
+        "total_tokens": 19443
+      },
+      "reported_cost_usd": 0.087574,
+      "cache_hit": false,
+      "backend": "openai",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "low"
+    },
+    "bbox_precision": "approximate full-page evidence locator; not CAD geometry",
+    "original_proposal": "imported_originals/regions/c6f3f46e7caa0f7a31f7dfcc.json",
+    "original_proposal_sha256": "a9c458f1ab765826f3b9c0a8312ebf3afe24ed0224bc4a0a64b6c42ebfc2da0c",
+    "replayed_from_snapshot": true
+  }
+}

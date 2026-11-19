@@ -1,0 +1,2516 @@
+{
+  "unit": {
+    "unit_id": "p0010:full",
+    "pdf_page": 10,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": false
+  },
+  "extraction": {
+    "pdf_page": 10,
+    "page_kind": "piece_layout",
+    "details": [
+      {
+        "id": "d1",
+        "title": "Toggle spacing — landscape glass",
+        "drawing_refs": [],
+        "bbox": [
+          0.087,
+          0.115,
+          0.546,
+          0.37
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "assembly_orthographic"
+      },
+      {
+        "id": "d2",
+        "title": "Toggle spacing — portrait glass",
+        "drawing_refs": [],
+        "bbox": [
+          0.552,
+          0.115,
+          0.915,
+          0.429
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "assembly_orthographic"
+      },
+      {
+        "id": "d3",
+        "title": "Usage chart: distance between toggles",
+        "drawing_refs": [],
+        "bbox": [
+          0.089,
+          0.482,
+          0.936,
+          0.923
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": null
+      }
+    ],
+    "nodes": [
+      {
+        "id": "g1",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "glass",
+        "label": "glass",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.157,
+          0.153,
+          0.533,
+          0.366
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "t1",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "accessory",
+        "label": "toggle",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.195,
+          0.149,
+          0.21,
+          0.155
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "toggle",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": [
+          "article number",
+          "material",
+          "documented count"
+        ]
+      },
+      {
+        "id": "g2",
+        "detail_id": "d2",
+        "article_id": null,
+        "kind": "glass",
+        "label": "glass",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.6,
+          0.153,
+          0.902,
+          0.41
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "t2",
+        "detail_id": "d2",
+        "article_id": null,
+        "kind": "accessory",
+        "label": "toggle",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.639,
+          0.149,
+          0.654,
+          0.155
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "toggle",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": [
+          "article number",
+          "material",
+          "documented count"
+        ]
+      }
+    ],
+    "relations": [],
+    "measurements": [
+      {
+        "subject": "t1",
+        "property": "edge_spacing",
+        "value": [
+          100.0,
+          150.0
+        ],
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.145,
+          0.115,
+          0.209,
+          0.154
+        ],
+        "evidence": "Min 100 Max 150",
+        "rail": "horizontal top edge",
+        "edge_reference": {
+          "rail_end": "x0",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "bound": "interval",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t1",
+        "property": "spacing",
+        "value": "d",
+        "unit": null,
+        "datum": "d",
+        "condition": null,
+        "bbox": [
+          0.195,
+          0.136,
+          0.271,
+          0.154
+        ],
+        "evidence": "d",
+        "rail": "horizontal top edge",
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t1",
+        "property": "spacing_span",
+        "value": "n.d",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.27,
+          0.136,
+          0.42,
+          0.154
+        ],
+        "evidence": "/ n.d /",
+        "rail": "horizontal top edge",
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t1",
+        "property": "spacing",
+        "value": "d",
+        "unit": null,
+        "datum": "d",
+        "condition": null,
+        "bbox": [
+          0.419,
+          0.136,
+          0.494,
+          0.154
+        ],
+        "evidence": "d",
+        "rail": "horizontal top edge",
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t1",
+        "property": "edge_spacing",
+        "value": [
+          100.0,
+          150.0
+        ],
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.492,
+          0.115,
+          0.545,
+          0.154
+        ],
+        "evidence": "Min 100 Max 150",
+        "rail": "horizontal top edge",
+        "edge_reference": {
+          "rail_end": "x1",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "bound": "interval",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t1",
+        "property": "edge_spacing",
+        "value": 100.0,
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.104,
+          0.154,
+          0.159,
+          0.186
+        ],
+        "evidence": "Min 100",
+        "rail": "vertical left edge",
+        "edge_reference": {
+          "rail_end": "x1",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "bound": "minimum",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t1",
+        "property": "edge_spacing",
+        "value": "d/2",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.104,
+          0.154,
+          0.159,
+          0.186
+        ],
+        "evidence": "Max d/2",
+        "rail": "vertical left edge",
+        "edge_reference": {
+          "rail_end": "x1",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "bound": "maximum",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t1",
+        "property": "spacing",
+        "value": "d",
+        "unit": null,
+        "datum": "d",
+        "condition": null,
+        "bbox": [
+          0.134,
+          0.18,
+          0.158,
+          0.238
+        ],
+        "evidence": "d",
+        "rail": "vertical left edge",
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t1",
+        "property": "spacing_span",
+        "value": "m.d",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.134,
+          0.237,
+          0.158,
+          0.291
+        ],
+        "evidence": "/ m.d /",
+        "rail": "vertical left edge",
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t1",
+        "property": "spacing",
+        "value": "d",
+        "unit": null,
+        "datum": "d",
+        "condition": null,
+        "bbox": [
+          0.134,
+          0.287,
+          0.158,
+          0.344
+        ],
+        "evidence": "d",
+        "rail": "vertical left edge",
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t1",
+        "property": "edge_spacing",
+        "value": 100.0,
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.104,
+          0.331,
+          0.159,
+          0.365
+        ],
+        "evidence": "Min 100",
+        "rail": "vertical left edge",
+        "edge_reference": {
+          "rail_end": "x0",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "bound": "minimum",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t1",
+        "property": "edge_spacing",
+        "value": "d/2",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.104,
+          0.331,
+          0.159,
+          0.365
+        ],
+        "evidence": "Max d/2",
+        "rail": "vertical left edge",
+        "edge_reference": {
+          "rail_end": "x0",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "bound": "maximum",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t2",
+        "property": "edge_spacing",
+        "value": [
+          100.0,
+          150.0
+        ],
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.589,
+          0.115,
+          0.655,
+          0.154
+        ],
+        "evidence": "Min 100 Max 150",
+        "rail": "horizontal top edge",
+        "edge_reference": {
+          "rail_end": "x0",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "bound": "interval",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t2",
+        "property": "spacing",
+        "value": "d",
+        "unit": null,
+        "datum": "d",
+        "condition": null,
+        "bbox": [
+          0.639,
+          0.136,
+          0.715,
+          0.154
+        ],
+        "evidence": "d",
+        "rail": "horizontal top edge",
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t2",
+        "property": "spacing_span",
+        "value": "n.d",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.713,
+          0.136,
+          0.79,
+          0.154
+        ],
+        "evidence": "/ n.d /",
+        "rail": "horizontal top edge",
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t2",
+        "property": "spacing",
+        "value": "d",
+        "unit": null,
+        "datum": "d",
+        "condition": null,
+        "bbox": [
+          0.788,
+          0.136,
+          0.864,
+          0.154
+        ],
+        "evidence": "d",
+        "rail": "horizontal top edge",
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t2",
+        "property": "edge_spacing",
+        "value": [
+          100.0,
+          150.0
+        ],
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.858,
+          0.115,
+          0.915,
+          0.154
+        ],
+        "evidence": "Min 100 Max 150",
+        "rail": "horizontal top edge",
+        "edge_reference": {
+          "rail_end": "x1",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "bound": "interval",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t2",
+        "property": "edge_spacing",
+        "value": 100.0,
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.551,
+          0.154,
+          0.601,
+          0.186
+        ],
+        "evidence": "Min 100",
+        "rail": "vertical left edge",
+        "edge_reference": {
+          "rail_end": "x1",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "bound": "minimum",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t2",
+        "property": "edge_spacing",
+        "value": "d/2",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.551,
+          0.154,
+          0.601,
+          0.186
+        ],
+        "evidence": "Max d/2",
+        "rail": "vertical left edge",
+        "edge_reference": {
+          "rail_end": "x1",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "bound": "maximum",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t2",
+        "property": "spacing",
+        "value": "d",
+        "unit": null,
+        "datum": "d",
+        "condition": null,
+        "bbox": [
+          0.577,
+          0.18,
+          0.603,
+          0.238
+        ],
+        "evidence": "d",
+        "rail": "vertical left edge",
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t2",
+        "property": "spacing_span",
+        "value": "m.d",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.577,
+          0.237,
+          0.603,
+          0.334
+        ],
+        "evidence": "/ m.d /",
+        "rail": "vertical left edge",
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t2",
+        "property": "spacing",
+        "value": "d",
+        "unit": null,
+        "datum": "d",
+        "condition": null,
+        "bbox": [
+          0.577,
+          0.33,
+          0.603,
+          0.388
+        ],
+        "evidence": "d",
+        "rail": "vertical left edge",
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t2",
+        "property": "edge_spacing",
+        "value": 100.0,
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.551,
+          0.379,
+          0.601,
+          0.412
+        ],
+        "evidence": "Min 100",
+        "rail": "vertical left edge",
+        "edge_reference": {
+          "rail_end": "x0",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "bound": "minimum",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "t2",
+        "property": "edge_spacing",
+        "value": "d/2",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.551,
+          0.379,
+          0.601,
+          0.412
+        ],
+        "evidence": "Max d/2",
+        "rail": "vertical left edge",
+        "edge_reference": {
+          "rail_end": "x0",
+          "measured_from": "rail_end",
+          "offset": null,
+          "offset_unit": null
+        },
+        "bound": "maximum",
+        "per": null,
+        "per_node_id": null
+      }
+    ],
+    "tables": [],
+    "instructions": [],
+    "unresolved": [
+      "Proposal for engineering review, not approved fact.",
+      "No article numbers are printed on this page.",
+      "Toggle nodes represent the dimensioned repeated article in each layout; drawn repetitions are not documented quantities.",
+      "Layout edge-distance numbers do not explicitly print a unit. The chart prints mm for shortest glass dimension and curve spacing labels.",
+      "No dimension chains are printed along the bottom or right edges; their limits have not been inferred from the top and left chains.",
+      "The drawing does not resolve the toggle-to-glass retention mechanism or fastener interfaces; no assembly relationships or system classification are asserted.",
+      "The chart's formula is transcribed in linear notation; on the page F carries the subscript 'Serviced load per toggle' and the denominator is d . x / 2.",
+      "Chart curves are labelled d = 250mm, 300mm, 400mm, 500mm, 600mm, 700mm and 800mm. No points have been measured or calculated from the curves.",
+      "The note defines d using the shortest glass dimension and states that it remains the same for width and height. It does not provide a single numerical spacing applicable to either layout.",
+      "F is stated to be the maximum service load per toggle < 600 N; the strict inequality has not been converted to an inclusive maximum."
+    ]
+  },
+  "source_text": [
+    {
+      "text": "MX Toggle - Géode",
+      "bbox": [
+        0.079,
+        0.027,
+        0.248,
+        0.041
+      ]
+    },
+    {
+      "text": "Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wa",
+      "bbox": [
+        0.278,
+        0.028,
+        0.96,
+        0.042
+      ]
+    },
+    {
+      "text": "TECHNAL ®",
+      "bbox": [
+        0.039,
+        0.097,
+        0.058,
+        0.176
+      ]
+    },
+    {
+      "text": "Usage Charts",
+      "bbox": [
+        0.457,
+        0.058,
+        0.563,
+        0.071
+      ]
+    },
+    {
+      "text": "Distance between toggles",
+      "bbox": [
+        0.457,
+        0.074,
+        0.695,
+        0.089
+      ]
+    },
+    {
+      "text": "Min 100\nMax 150",
+      "bbox": [
+        0.155,
+        0.116,
+        0.207,
+        0.137
+      ]
+    },
+    {
+      "text": "Min 100\nMax 150",
+      "bbox": [
+        0.493,
+        0.116,
+        0.545,
+        0.137
+      ]
+    },
+    {
+      "text": "Min 100\nMax 150",
+      "bbox": [
+        0.6,
+        0.116,
+        0.65,
+        0.137
+      ]
+    },
+    {
+      "text": "Min 100\nMax 150",
+      "bbox": [
+        0.859,
+        0.116,
+        0.91,
+        0.137
+      ]
+    },
+    {
+      "text": "d",
+      "bbox": [
+        0.228,
+        0.136,
+        0.238,
+        0.146
+      ]
+    },
+    {
+      "text": "/ n.d /",
+      "bbox": [
+        0.332,
+        0.136,
+        0.365,
+        0.146
+      ]
+    },
+    {
+      "text": "d",
+      "bbox": [
+        0.454,
+        0.136,
+        0.463,
+        0.146
+      ]
+    },
+    {
+      "text": "d",
+      "bbox": [
+        0.673,
+        0.136,
+        0.682,
+        0.146
+      ]
+    },
+    {
+      "text": "/ n.d /",
+      "bbox": [
+        0.739,
+        0.136,
+        0.769,
+        0.146
+      ]
+    },
+    {
+      "text": "d",
+      "bbox": [
+        0.822,
+        0.136,
+        0.832,
+        0.146
+      ]
+    },
+    {
+      "text": "Min 100\nMax d/2",
+      "bbox": [
+        0.105,
+        0.154,
+        0.133,
+        0.188
+      ]
+    },
+    {
+      "text": "Min 100\nMax d/2",
+      "bbox": [
+        0.105,
+        0.331,
+        0.133,
+        0.365
+      ]
+    },
+    {
+      "text": "Min 100\nMax d/2",
+      "bbox": [
+        0.552,
+        0.154,
+        0.581,
+        0.188
+      ]
+    },
+    {
+      "text": "Min 100\nMax d/2",
+      "bbox": [
+        0.552,
+        0.379,
+        0.581,
+        0.412
+      ]
+    },
+    {
+      "text": "d",
+      "bbox": [
+        0.134,
+        0.202,
+        0.145,
+        0.211
+      ]
+    },
+    {
+      "text": "/ m.d /",
+      "bbox": [
+        0.134,
+        0.247,
+        0.145,
+        0.271
+      ]
+    },
+    {
+      "text": "d",
+      "bbox": [
+        0.134,
+        0.309,
+        0.145,
+        0.319
+      ]
+    },
+    {
+      "text": "d",
+      "bbox": [
+        0.578,
+        0.202,
+        0.59,
+        0.211
+      ]
+    },
+    {
+      "text": "/ m.d /",
+      "bbox": [
+        0.578,
+        0.269,
+        0.59,
+        0.293
+      ]
+    },
+    {
+      "text": "d",
+      "bbox": [
+        0.578,
+        0.351,
+        0.59,
+        0.36
+      ]
+    },
+    {
+      "text": "Shortest glass size",
+      "bbox": [
+        0.087,
+        0.213,
+        0.104,
+        0.314
+      ]
+    },
+    {
+      "text": "Shortest glass size",
+      "bbox": [
+        0.687,
+        0.414,
+        0.831,
+        0.428
+      ]
+    },
+    {
+      "text": "F is the maximum service load per toggle < 600 N",
+      "bbox": [
+        0.09,
+        0.391,
+        0.483,
+        0.406
+      ]
+    },
+    {
+      "text": "P is the peak Service Wind Pressure (Pa)",
+      "bbox": [
+        0.09,
+        0.407,
+        0.417,
+        0.422
+      ]
+    },
+    {
+      "text": "The maximum distance between glass holders is noted d ,it is defined according to the shortest\ndimension of the glass :x =(Minimum between width W and height H ).The distance d remains the same\nfor both direction width and height of the glass",
+      "bbox": [
+        0.09,
+        0.443,
+        0.919,
+        0.488
+      ]
+    },
+    {
+      "text": "P = FServiced load per toggle / (d . x / 2)",
+      "bbox": [
+        0.663,
+        0.482,
+        0.922,
+        0.523
+      ]
+    },
+    {
+      "text": "Peak serviced wind pressure (Pa)",
+      "bbox": [
+        0.09,
+        0.638,
+        0.109,
+        0.842
+      ]
+    },
+    {
+      "text": "3000",
+      "bbox": [
+        0.129,
+        0.531,
+        0.167,
+        0.543
+      ]
+    },
+    {
+      "text": "2800",
+      "bbox": [
+        0.129,
+        0.562,
+        0.167,
+        0.574
+      ]
+    },
+    {
+      "text": "2600",
+      "bbox": [
+        0.129,
+        0.593,
+        0.167,
+        0.605
+      ]
+    },
+    {
+      "text": "2400",
+      "bbox": [
+        0.129,
+        0.624,
+        0.167,
+        0.636
+      ]
+    },
+    {
+      "text": "2200",
+      "bbox": [
+        0.129,
+        0.655,
+        0.167,
+        0.667
+      ]
+    },
+    {
+      "text": "2000",
+      "bbox": [
+        0.129,
+        0.686,
+        0.167,
+        0.698
+      ]
+    },
+    {
+      "text": "1800",
+      "bbox": [
+        0.129,
+        0.717,
+        0.167,
+        0.729
+      ]
+    },
+    {
+      "text": "1600",
+      "bbox": [
+        0.129,
+        0.748,
+        0.167,
+        0.76
+      ]
+    },
+    {
+      "text": "1400",
+      "bbox": [
+        0.129,
+        0.779,
+        0.167,
+        0.791
+      ]
+    },
+    {
+      "text": "1200",
+      "bbox": [
+        0.129,
+        0.81,
+        0.167,
+        0.822
+      ]
+    },
+    {
+      "text": "1000",
+      "bbox": [
+        0.129,
+        0.841,
+        0.167,
+        0.853
+      ]
+    },
+    {
+      "text": "800",
+      "bbox": [
+        0.138,
+        0.871,
+        0.167,
+        0.883
+      ]
+    },
+    {
+      "text": "750",
+      "bbox": [
+        0.156,
+        0.89,
+        0.186,
+        0.902
+      ]
+    },
+    {
+      "text": "1000",
+      "bbox": [
+        0.263,
+        0.89,
+        0.301,
+        0.902
+      ]
+    },
+    {
+      "text": "1250",
+      "bbox": [
+        0.368,
+        0.89,
+        0.406,
+        0.902
+      ]
+    },
+    {
+      "text": "1500",
+      "bbox": [
+        0.474,
+        0.89,
+        0.512,
+        0.902
+      ]
+    },
+    {
+      "text": "1750",
+      "bbox": [
+        0.58,
+        0.89,
+        0.618,
+        0.902
+      ]
+    },
+    {
+      "text": "2000",
+      "bbox": [
+        0.685,
+        0.89,
+        0.724,
+        0.902
+      ]
+    },
+    {
+      "text": "2250",
+      "bbox": [
+        0.791,
+        0.89,
+        0.83,
+        0.902
+      ]
+    },
+    {
+      "text": "2500",
+      "bbox": [
+        0.897,
+        0.89,
+        0.935,
+        0.902
+      ]
+    },
+    {
+      "text": "Shortest glass dimension (mm )",
+      "bbox": [
+        0.36,
+        0.907,
+        0.635,
+        0.922
+      ]
+    },
+    {
+      "text": "d = 250mm",
+      "bbox": [
+        0.721,
+        0.672,
+        0.813,
+        0.707
+      ]
+    },
+    {
+      "text": "d = 300mm",
+      "bbox": [
+        0.721,
+        0.728,
+        0.813,
+        0.76
+      ]
+    },
+    {
+      "text": "d = 400mm",
+      "bbox": [
+        0.72,
+        0.791,
+        0.813,
+        0.823
+      ]
+    },
+    {
+      "text": "d = 500mm",
+      "bbox": [
+        0.688,
+        0.821,
+        0.78,
+        0.852
+      ]
+    },
+    {
+      "text": "d = 600mm",
+      "bbox": [
+        0.537,
+        0.821,
+        0.63,
+        0.852
+      ]
+    },
+    {
+      "text": "d = 700mm",
+      "bbox": [
+        0.44,
+        0.821,
+        0.533,
+        0.852
+      ]
+    },
+    {
+      "text": "d = 800mm",
+      "bbox": [
+        0.358,
+        0.821,
+        0.45,
+        0.852
+      ]
+    },
+    {
+      "text": "8",
+      "bbox": [
+        0.494,
+        0.96,
+        0.505,
+        0.974
+      ]
+    }
+  ],
+  "metadata": {
+    "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+    "identity": {
+      "manufacturer_brand": "TECHNAL",
+      "legal_manufacturer": "Hydro Building Systems International",
+      "system_id": "MX Toggle",
+      "document_name": "Curtain wall MX Toggle",
+      "edition": null,
+      "copyright_notice": null,
+      "evidence_pages": [
+        1,
+        126
+      ],
+      "unresolved": [
+        "No edition or revision date/number is printed on the supplied pages.",
+        "No copyright notice is printed on the supplied pages."
+      ]
+    },
+    "review_status": "proposed",
+    "method": "OpenAI Responses visual reading",
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "representation_repairs": {
+      "notes": [],
+      "unmapped_fields": []
+    },
+    "tool_receipt": {
+      "output": {
+        "unit_id": "p0010:full",
+        "source_text": [
+          {
+            "text": "MX Toggle - Géode",
+            "bbox": [
+              0.079,
+              0.027,
+              0.248,
+              0.041
+            ]
+          },
+          {
+            "text": "Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wa",
+            "bbox": [
+              0.278,
+              0.028,
+              0.96,
+              0.042
+            ]
+          },
+          {
+            "text": "TECHNAL ®",
+            "bbox": [
+              0.039,
+              0.097,
+              0.058,
+              0.176
+            ]
+          },
+          {
+            "text": "Usage Charts",
+            "bbox": [
+              0.457,
+              0.058,
+              0.563,
+              0.071
+            ]
+          },
+          {
+            "text": "Distance between toggles",
+            "bbox": [
+              0.457,
+              0.074,
+              0.695,
+              0.089
+            ]
+          },
+          {
+            "text": "Min 100\nMax 150",
+            "bbox": [
+              0.155,
+              0.116,
+              0.207,
+              0.137
+            ]
+          },
+          {
+            "text": "Min 100\nMax 150",
+            "bbox": [
+              0.493,
+              0.116,
+              0.545,
+              0.137
+            ]
+          },
+          {
+            "text": "Min 100\nMax 150",
+            "bbox": [
+              0.6,
+              0.116,
+              0.65,
+              0.137
+            ]
+          },
+          {
+            "text": "Min 100\nMax 150",
+            "bbox": [
+              0.859,
+              0.116,
+              0.91,
+              0.137
+            ]
+          },
+          {
+            "text": "d",
+            "bbox": [
+              0.228,
+              0.136,
+              0.238,
+              0.146
+            ]
+          },
+          {
+            "text": "/ n.d /",
+            "bbox": [
+              0.332,
+              0.136,
+              0.365,
+              0.146
+            ]
+          },
+          {
+            "text": "d",
+            "bbox": [
+              0.454,
+              0.136,
+              0.463,
+              0.146
+            ]
+          },
+          {
+            "text": "d",
+            "bbox": [
+              0.673,
+              0.136,
+              0.682,
+              0.146
+            ]
+          },
+          {
+            "text": "/ n.d /",
+            "bbox": [
+              0.739,
+              0.136,
+              0.769,
+              0.146
+            ]
+          },
+          {
+            "text": "d",
+            "bbox": [
+              0.822,
+              0.136,
+              0.832,
+              0.146
+            ]
+          },
+          {
+            "text": "Min 100\nMax d/2",
+            "bbox": [
+              0.105,
+              0.154,
+              0.133,
+              0.188
+            ]
+          },
+          {
+            "text": "Min 100\nMax d/2",
+            "bbox": [
+              0.105,
+              0.331,
+              0.133,
+              0.365
+            ]
+          },
+          {
+            "text": "Min 100\nMax d/2",
+            "bbox": [
+              0.552,
+              0.154,
+              0.581,
+              0.188
+            ]
+          },
+          {
+            "text": "Min 100\nMax d/2",
+            "bbox": [
+              0.552,
+              0.379,
+              0.581,
+              0.412
+            ]
+          },
+          {
+            "text": "d",
+            "bbox": [
+              0.134,
+              0.202,
+              0.145,
+              0.211
+            ]
+          },
+          {
+            "text": "/ m.d /",
+            "bbox": [
+              0.134,
+              0.247,
+              0.145,
+              0.271
+            ]
+          },
+          {
+            "text": "d",
+            "bbox": [
+              0.134,
+              0.309,
+              0.145,
+              0.319
+            ]
+          },
+          {
+            "text": "d",
+            "bbox": [
+              0.578,
+              0.202,
+              0.59,
+              0.211
+            ]
+          },
+          {
+            "text": "/ m.d /",
+            "bbox": [
+              0.578,
+              0.269,
+              0.59,
+              0.293
+            ]
+          },
+          {
+            "text": "d",
+            "bbox": [
+              0.578,
+              0.351,
+              0.59,
+              0.36
+            ]
+          },
+          {
+            "text": "Shortest glass size",
+            "bbox": [
+              0.087,
+              0.213,
+              0.104,
+              0.314
+            ]
+          },
+          {
+            "text": "Shortest glass size",
+            "bbox": [
+              0.687,
+              0.414,
+              0.831,
+              0.428
+            ]
+          },
+          {
+            "text": "F is the maximum service load per toggle < 600 N",
+            "bbox": [
+              0.09,
+              0.391,
+              0.483,
+              0.406
+            ]
+          },
+          {
+            "text": "P is the peak Service Wind Pressure (Pa)",
+            "bbox": [
+              0.09,
+              0.407,
+              0.417,
+              0.422
+            ]
+          },
+          {
+            "text": "The maximum distance between glass holders is noted d ,it is defined according to the shortest\ndimension of the glass :x =(Minimum between width W and height H ).The distance d remains the same\nfor both direction width and height of the glass",
+            "bbox": [
+              0.09,
+              0.443,
+              0.919,
+              0.488
+            ]
+          },
+          {
+            "text": "P = FServiced load per toggle / (d . x / 2)",
+            "bbox": [
+              0.663,
+              0.482,
+              0.922,
+              0.523
+            ]
+          },
+          {
+            "text": "Peak serviced wind pressure (Pa)",
+            "bbox": [
+              0.09,
+              0.638,
+              0.109,
+              0.842
+            ]
+          },
+          {
+            "text": "3000",
+            "bbox": [
+              0.129,
+              0.531,
+              0.167,
+              0.543
+            ]
+          },
+          {
+            "text": "2800",
+            "bbox": [
+              0.129,
+              0.562,
+              0.167,
+              0.574
+            ]
+          },
+          {
+            "text": "2600",
+            "bbox": [
+              0.129,
+              0.593,
+              0.167,
+              0.605
+            ]
+          },
+          {
+            "text": "2400",
+            "bbox": [
+              0.129,
+              0.624,
+              0.167,
+              0.636
+            ]
+          },
+          {
+            "text": "2200",
+            "bbox": [
+              0.129,
+              0.655,
+              0.167,
+              0.667
+            ]
+          },
+          {
+            "text": "2000",
+            "bbox": [
+              0.129,
+              0.686,
+              0.167,
+              0.698
+            ]
+          },
+          {
+            "text": "1800",
+            "bbox": [
+              0.129,
+              0.717,
+              0.167,
+              0.729
+            ]
+          },
+          {
+            "text": "1600",
+            "bbox": [
+              0.129,
+              0.748,
+              0.167,
+              0.76
+            ]
+          },
+          {
+            "text": "1400",
+            "bbox": [
+              0.129,
+              0.779,
+              0.167,
+              0.791
+            ]
+          },
+          {
+            "text": "1200",
+            "bbox": [
+              0.129,
+              0.81,
+              0.167,
+              0.822
+            ]
+          },
+          {
+            "text": "1000",
+            "bbox": [
+              0.129,
+              0.841,
+              0.167,
+              0.853
+            ]
+          },
+          {
+            "text": "800",
+            "bbox": [
+              0.138,
+              0.871,
+              0.167,
+              0.883
+            ]
+          },
+          {
+            "text": "750",
+            "bbox": [
+              0.156,
+              0.89,
+              0.186,
+              0.902
+            ]
+          },
+          {
+            "text": "1000",
+            "bbox": [
+              0.263,
+              0.89,
+              0.301,
+              0.902
+            ]
+          },
+          {
+            "text": "1250",
+            "bbox": [
+              0.368,
+              0.89,
+              0.406,
+              0.902
+            ]
+          },
+          {
+            "text": "1500",
+            "bbox": [
+              0.474,
+              0.89,
+              0.512,
+              0.902
+            ]
+          },
+          {
+            "text": "1750",
+            "bbox": [
+              0.58,
+              0.89,
+              0.618,
+              0.902
+            ]
+          },
+          {
+            "text": "2000",
+            "bbox": [
+              0.685,
+              0.89,
+              0.724,
+              0.902
+            ]
+          },
+          {
+            "text": "2250",
+            "bbox": [
+              0.791,
+              0.89,
+              0.83,
+              0.902
+            ]
+          },
+          {
+            "text": "2500",
+            "bbox": [
+              0.897,
+              0.89,
+              0.935,
+              0.902
+            ]
+          },
+          {
+            "text": "Shortest glass dimension (mm )",
+            "bbox": [
+              0.36,
+              0.907,
+              0.635,
+              0.922
+            ]
+          },
+          {
+            "text": "d = 250mm",
+            "bbox": [
+              0.721,
+              0.672,
+              0.813,
+              0.707
+            ]
+          },
+          {
+            "text": "d = 300mm",
+            "bbox": [
+              0.721,
+              0.728,
+              0.813,
+              0.76
+            ]
+          },
+          {
+            "text": "d = 400mm",
+            "bbox": [
+              0.72,
+              0.791,
+              0.813,
+              0.823
+            ]
+          },
+          {
+            "text": "d = 500mm",
+            "bbox": [
+              0.688,
+              0.821,
+              0.78,
+              0.852
+            ]
+          },
+          {
+            "text": "d = 600mm",
+            "bbox": [
+              0.537,
+              0.821,
+              0.63,
+              0.852
+            ]
+          },
+          {
+            "text": "d = 700mm",
+            "bbox": [
+              0.44,
+              0.821,
+              0.533,
+              0.852
+            ]
+          },
+          {
+            "text": "d = 800mm",
+            "bbox": [
+              0.358,
+              0.821,
+              0.45,
+              0.852
+            ]
+          },
+          {
+            "text": "8",
+            "bbox": [
+              0.494,
+              0.96,
+              0.505,
+              0.974
+            ]
+          }
+        ],
+        "extraction": {
+          "pdf_page": 10,
+          "page_kind": "piece_layout",
+          "details": [
+            {
+              "id": "d1",
+              "title": "Toggle spacing — landscape glass",
+              "drawing_refs": [],
+              "bbox": [
+                0.087,
+                0.115,
+                0.546,
+                0.37
+              ],
+              "system_type": null,
+              "position": null,
+              "view_type": "assembly_orthographic"
+            },
+            {
+              "id": "d2",
+              "title": "Toggle spacing — portrait glass",
+              "drawing_refs": [],
+              "bbox": [
+                0.552,
+                0.115,
+                0.915,
+                0.429
+              ],
+              "system_type": null,
+              "position": null,
+              "view_type": "assembly_orthographic"
+            },
+            {
+              "id": "d3",
+              "title": "Usage chart: distance between toggles",
+              "drawing_refs": [],
+              "bbox": [
+                0.089,
+                0.482,
+                0.936,
+                0.923
+              ],
+              "system_type": null,
+              "position": null,
+              "view_type": null
+            }
+          ],
+          "nodes": [
+            {
+              "id": "g1",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "glass",
+              "label": "glass",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.157,
+                0.153,
+                0.533,
+                0.366
+              ],
+              "article_type": "parameter",
+              "profile_role": "glass",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "t1",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "accessory",
+              "label": "toggle",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.195,
+                0.149,
+                0.21,
+                0.155
+              ],
+              "article_type": "piece",
+              "profile_role": "toggle",
+              "evidence_status": "explicit",
+              "missing_information": [
+                "article number",
+                "material",
+                "documented count"
+              ]
+            },
+            {
+              "id": "g2",
+              "detail_id": "d2",
+              "article_id": null,
+              "kind": "glass",
+              "label": "glass",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.6,
+                0.153,
+                0.902,
+                0.41
+              ],
+              "article_type": "parameter",
+              "profile_role": "glass",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "t2",
+              "detail_id": "d2",
+              "article_id": null,
+              "kind": "accessory",
+              "label": "toggle",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.639,
+                0.149,
+                0.654,
+                0.155
+              ],
+              "article_type": "piece",
+              "profile_role": "toggle",
+              "evidence_status": "explicit",
+              "missing_information": [
+                "article number",
+                "material",
+                "documented count"
+              ]
+            }
+          ],
+          "relations": [],
+          "measurements": [
+            {
+              "subject": "t1",
+              "property": "edge_spacing",
+              "value": [
+                100,
+                150
+              ],
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.145,
+                0.115,
+                0.209,
+                0.154
+              ],
+              "evidence": "Min 100 Max 150",
+              "rail": "horizontal top edge",
+              "bound": "interval",
+              "edge_reference": {
+                "rail_end": "x0",
+                "measured_from": "rail_end"
+              }
+            },
+            {
+              "subject": "t1",
+              "property": "spacing",
+              "value": "d",
+              "unit": null,
+              "datum": "d",
+              "condition": null,
+              "bbox": [
+                0.195,
+                0.136,
+                0.271,
+                0.154
+              ],
+              "evidence": "d",
+              "rail": "horizontal top edge",
+              "bound": "exact"
+            },
+            {
+              "subject": "t1",
+              "property": "spacing_span",
+              "value": "n.d",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.27,
+                0.136,
+                0.42,
+                0.154
+              ],
+              "evidence": "/ n.d /",
+              "rail": "horizontal top edge",
+              "bound": "exact"
+            },
+            {
+              "subject": "t1",
+              "property": "spacing",
+              "value": "d",
+              "unit": null,
+              "datum": "d",
+              "condition": null,
+              "bbox": [
+                0.419,
+                0.136,
+                0.494,
+                0.154
+              ],
+              "evidence": "d",
+              "rail": "horizontal top edge",
+              "bound": "exact"
+            },
+            {
+              "subject": "t1",
+              "property": "edge_spacing",
+              "value": [
+                100,
+                150
+              ],
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.492,
+                0.115,
+                0.545,
+                0.154
+              ],
+              "evidence": "Min 100 Max 150",
+              "rail": "horizontal top edge",
+              "bound": "interval",
+              "edge_reference": {
+                "rail_end": "x1",
+                "measured_from": "rail_end"
+              }
+            },
+            {
+              "subject": "t1",
+              "property": "edge_spacing",
+              "value": 100,
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.104,
+                0.154,
+                0.159,
+                0.186
+              ],
+              "evidence": "Min 100",
+              "rail": "vertical left edge",
+              "bound": "minimum",
+              "edge_reference": {
+                "rail_end": "x1",
+                "measured_from": "rail_end"
+              }
+            },
+            {
+              "subject": "t1",
+              "property": "edge_spacing",
+              "value": "d/2",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.104,
+                0.154,
+                0.159,
+                0.186
+              ],
+              "evidence": "Max d/2",
+              "rail": "vertical left edge",
+              "bound": "maximum",
+              "edge_reference": {
+                "rail_end": "x1",
+                "measured_from": "rail_end"
+              }
+            },
+            {
+              "subject": "t1",
+              "property": "spacing",
+              "value": "d",
+              "unit": null,
+              "datum": "d",
+              "condition": null,
+              "bbox": [
+                0.134,
+                0.18,
+                0.158,
+                0.238
+              ],
+              "evidence": "d",
+              "rail": "vertical left edge",
+              "bound": "exact"
+            },
+            {
+              "subject": "t1",
+              "property": "spacing_span",
+              "value": "m.d",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.134,
+                0.237,
+                0.158,
+                0.291
+              ],
+              "evidence": "/ m.d /",
+              "rail": "vertical left edge",
+              "bound": "exact"
+            },
+            {
+              "subject": "t1",
+              "property": "spacing",
+              "value": "d",
+              "unit": null,
+              "datum": "d",
+              "condition": null,
+              "bbox": [
+                0.134,
+                0.287,
+                0.158,
+                0.344
+              ],
+              "evidence": "d",
+              "rail": "vertical left edge",
+              "bound": "exact"
+            },
+            {
+              "subject": "t1",
+              "property": "edge_spacing",
+              "value": 100,
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.104,
+                0.331,
+                0.159,
+                0.365
+              ],
+              "evidence": "Min 100",
+              "rail": "vertical left edge",
+              "bound": "minimum",
+              "edge_reference": {
+                "rail_end": "x0",
+                "measured_from": "rail_end"
+              }
+            },
+            {
+              "subject": "t1",
+              "property": "edge_spacing",
+              "value": "d/2",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.104,
+                0.331,
+                0.159,
+                0.365
+              ],
+              "evidence": "Max d/2",
+              "rail": "vertical left edge",
+              "bound": "maximum",
+              "edge_reference": {
+                "rail_end": "x0",
+                "measured_from": "rail_end"
+              }
+            },
+            {
+              "subject": "t2",
+              "property": "edge_spacing",
+              "value": [
+                100,
+                150
+              ],
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.589,
+                0.115,
+                0.655,
+                0.154
+              ],
+              "evidence": "Min 100 Max 150",
+              "rail": "horizontal top edge",
+              "bound": "interval",
+              "edge_reference": {
+                "rail_end": "x0",
+                "measured_from": "rail_end"
+              }
+            },
+            {
+              "subject": "t2",
+              "property": "spacing",
+              "value": "d",
+              "unit": null,
+              "datum": "d",
+              "condition": null,
+              "bbox": [
+                0.639,
+                0.136,
+                0.715,
+                0.154
+              ],
+              "evidence": "d",
+              "rail": "horizontal top edge",
+              "bound": "exact"
+            },
+            {
+              "subject": "t2",
+              "property": "spacing_span",
+              "value": "n.d",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.713,
+                0.136,
+                0.79,
+                0.154
+              ],
+              "evidence": "/ n.d /",
+              "rail": "horizontal top edge",
+              "bound": "exact"
+            },
+            {
+              "subject": "t2",
+              "property": "spacing",
+              "value": "d",
+              "unit": null,
+              "datum": "d",
+              "condition": null,
+              "bbox": [
+                0.788,
+                0.136,
+                0.864,
+                0.154
+              ],
+              "evidence": "d",
+              "rail": "horizontal top edge",
+              "bound": "exact"
+            },
+            {
+              "subject": "t2",
+              "property": "edge_spacing",
+              "value": [
+                100,
+                150
+              ],
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.858,
+                0.115,
+                0.915,
+                0.154
+              ],
+              "evidence": "Min 100 Max 150",
+              "rail": "horizontal top edge",
+              "bound": "interval",
+              "edge_reference": {
+                "rail_end": "x1",
+                "measured_from": "rail_end"
+              }
+            },
+            {
+              "subject": "t2",
+              "property": "edge_spacing",
+              "value": 100,
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.551,
+                0.154,
+                0.601,
+                0.186
+              ],
+              "evidence": "Min 100",
+              "rail": "vertical left edge",
+              "bound": "minimum",
+              "edge_reference": {
+                "rail_end": "x1",
+                "measured_from": "rail_end"
+              }
+            },
+            {
+              "subject": "t2",
+              "property": "edge_spacing",
+              "value": "d/2",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.551,
+                0.154,
+                0.601,
+                0.186
+              ],
+              "evidence": "Max d/2",
+              "rail": "vertical left edge",
+              "bound": "maximum",
+              "edge_reference": {
+                "rail_end": "x1",
+                "measured_from": "rail_end"
+              }
+            },
+            {
+              "subject": "t2",
+              "property": "spacing",
+              "value": "d",
+              "unit": null,
+              "datum": "d",
+              "condition": null,
+              "bbox": [
+                0.577,
+                0.18,
+                0.603,
+                0.238
+              ],
+              "evidence": "d",
+              "rail": "vertical left edge",
+              "bound": "exact"
+            },
+            {
+              "subject": "t2",
+              "property": "spacing_span",
+              "value": "m.d",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.577,
+                0.237,
+                0.603,
+                0.334
+              ],
+              "evidence": "/ m.d /",
+              "rail": "vertical left edge",
+              "bound": "exact"
+            },
+            {
+              "subject": "t2",
+              "property": "spacing",
+              "value": "d",
+              "unit": null,
+              "datum": "d",
+              "condition": null,
+              "bbox": [
+                0.577,
+                0.33,
+                0.603,
+                0.388
+              ],
+              "evidence": "d",
+              "rail": "vertical left edge",
+              "bound": "exact"
+            },
+            {
+              "subject": "t2",
+              "property": "edge_spacing",
+              "value": 100,
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.551,
+                0.379,
+                0.601,
+                0.412
+              ],
+              "evidence": "Min 100",
+              "rail": "vertical left edge",
+              "bound": "minimum",
+              "edge_reference": {
+                "rail_end": "x0",
+                "measured_from": "rail_end"
+              }
+            },
+            {
+              "subject": "t2",
+              "property": "edge_spacing",
+              "value": "d/2",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.551,
+                0.379,
+                0.601,
+                0.412
+              ],
+              "evidence": "Max d/2",
+              "rail": "vertical left edge",
+              "bound": "maximum",
+              "edge_reference": {
+                "rail_end": "x0",
+                "measured_from": "rail_end"
+              }
+            }
+          ],
+          "tables": [],
+          "instructions": [],
+          "unresolved": [
+            "Proposal for engineering review, not approved fact.",
+            "No article numbers are printed on this page.",
+            "Toggle nodes represent the dimensioned repeated article in each layout; drawn repetitions are not documented quantities.",
+            "Layout edge-distance numbers do not explicitly print a unit. The chart prints mm for shortest glass dimension and curve spacing labels.",
+            "No dimension chains are printed along the bottom or right edges; their limits have not been inferred from the top and left chains.",
+            "The drawing does not resolve the toggle-to-glass retention mechanism or fastener interfaces; no assembly relationships or system classification are asserted.",
+            "The chart's formula is transcribed in linear notation; on the page F carries the subscript 'Serviced load per toggle' and the denominator is d . x / 2.",
+            "Chart curves are labelled d = 250mm, 300mm, 400mm, 500mm, 600mm, 700mm and 800mm. No points have been measured or calculated from the curves.",
+            "The note defines d using the shortest glass dimension and states that it remains the same for width and height. It does not provide a single numerical spacing applicable to either layout.",
+            "F is stated to be the maximum service load per toggle < 600 N; the strict inequality has not been converted to an inclusive maximum."
+          ]
+        }
+      },
+      "raw_response": "raw_responses/65cf7e9c-b297-4a6f-a2c1-c7a2404fe273.json",
+      "usage": {
+        "input_tokens": 14726,
+        "input_tokens_details": {
+          "cache_write_tokens": 14723,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 14723
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 4329,
+        "output_tokens_details": {
+          "reasoning_tokens": 52
+        },
+        "total_tokens": 19055
+      },
+      "reported_cost_usd": 0.072742,
+      "cache_hit": false,
+      "backend": "openai",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "low"
+    },
+    "bbox_precision": "approximate full-page evidence locator; not CAD geometry"
+  }
+}

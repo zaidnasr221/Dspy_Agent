@@ -1,0 +1,53 @@
+{
+  "unit_id": "p0062:full",
+  "findings": [
+    {
+      "severity": "error",
+      "message": "Table t1 adds a 'Note' column that is not printed. 'Die not ordered' is printed within the Number cell beneath article 35453, not in a separate column.",
+      "bbox": [
+        0.313,
+        0.28,
+        0.396,
+        0.32
+      ]
+    }
+  ],
+  "scope": "Full target page, including the accessory table, article labels, applicability marks and printed sizes.",
+  "tool_receipt": {
+    "output": {
+      "unit_id": "p0062:full",
+      "findings": [
+        {
+          "severity": "error",
+          "message": "Table t1 adds a 'Note' column that is not printed. 'Die not ordered' is printed within the Number cell beneath article 35453, not in a separate column.",
+          "bbox": [
+            0.313,
+            0.28,
+            0.396,
+            0.32
+          ]
+        }
+      ],
+      "scope": "Full target page, including the accessory table, article labels, applicability marks and printed sizes."
+    },
+    "raw_response": "raw_responses/a4d88671-673c-4836-808d-93367a138dcb.json",
+    "usage": {
+      "input_tokens": 19731,
+      "input_tokens_details": {
+        "cache_write_tokens": 19728,
+        "cached_tokens": 0
+      },
+      "output_tokens": 211,
+      "output_tokens_details": {
+        "reasoning_tokens": 80
+      },
+      "total_tokens": 19942
+    },
+    "reported_cost_usd": 0.041572,
+    "cache_hit": false,
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "low"
+  },
+  "review_status": "model_checked_not_human_verified"
+}

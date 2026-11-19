@@ -1,0 +1,3622 @@
+{
+  "unit": {
+    "unit_id": "p0022:full",
+    "pdf_page": 22,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": false
+  },
+  "extraction": {
+    "pdf_page": 22,
+    "page_kind": "profile_table",
+    "details": [
+      {
+        "id": "d1",
+        "title": "Glass variation",
+        "drawing_refs": [],
+        "bbox": [
+          0.159,
+          0.116,
+          0.913,
+          0.758
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "table"
+      },
+      {
+        "id": "d2",
+        "title": "Insert channel integration and positioning jig",
+        "drawing_refs": [],
+        "bbox": [
+          0.161,
+          0.772,
+          0.914,
+          0.917
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "assembly_section_2d"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "r1g",
+        "detail_id": "d1",
+        "article_id": "JM132",
+        "kind": "gasket",
+        "label": "JM132 5 mm",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.591,
+          0.198,
+          0.646,
+          0.256
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r1h",
+        "detail_id": "d1",
+        "article_id": "LA026",
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.718,
+          0.188,
+          0.772,
+          0.256
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": "Black",
+        "profile_role": "toggle",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r1s",
+        "detail_id": "d1",
+        "article_id": "LA027",
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.804,
+          0.194,
+          0.899,
+          0.253
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass_support",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r1f",
+        "detail_id": "d1",
+        "article_id": "SP0070",
+        "kind": "profile",
+        "label": "SHADOWBOX (SP0070)",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.294,
+          0.184,
+          0.433,
+          0.254
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r2g",
+        "detail_id": "d1",
+        "article_id": "JM001",
+        "kind": "gasket",
+        "label": "JM001 9 mm",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.591,
+          0.279,
+          0.646,
+          0.337
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r2h",
+        "detail_id": "d1",
+        "article_id": "LA025",
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.719,
+          0.275,
+          0.768,
+          0.334
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "toggle",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r2s",
+        "detail_id": "d1",
+        "article_id": "LA027",
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.804,
+          0.275,
+          0.899,
+          0.334
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass_support",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r3g",
+        "detail_id": "d1",
+        "article_id": "JM010",
+        "kind": "gasket",
+        "label": "JM010 6-7 mm",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.591,
+          0.36,
+          0.651,
+          0.419
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r3h",
+        "detail_id": "d1",
+        "article_id": "LA025",
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.719,
+          0.356,
+          0.768,
+          0.415
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "toggle",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r3s",
+        "detail_id": "d1",
+        "article_id": "LA027",
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.804,
+          0.356,
+          0.899,
+          0.415
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass_support",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r4g",
+        "detail_id": "d1",
+        "article_id": "JM010",
+        "kind": "gasket",
+        "label": "JM010 6-7 mm",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.591,
+          0.441,
+          0.651,
+          0.5
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r4h",
+        "detail_id": "d1",
+        "article_id": "LA025",
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.719,
+          0.437,
+          0.768,
+          0.496
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "toggle",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r4s",
+        "detail_id": "d1",
+        "article_id": "LA027",
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.804,
+          0.437,
+          0.899,
+          0.496
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass_support",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r5g",
+        "detail_id": "d1",
+        "article_id": "JM132",
+        "kind": "gasket",
+        "label": "JM132 5 mm",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.591,
+          0.522,
+          0.646,
+          0.581
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r5h",
+        "detail_id": "d1",
+        "article_id": "LA025",
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.719,
+          0.518,
+          0.768,
+          0.577
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "toggle",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r5s",
+        "detail_id": "d1",
+        "article_id": "LA027",
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.804,
+          0.518,
+          0.899,
+          0.577
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass_support",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r6g",
+        "detail_id": "d1",
+        "article_id": "JM132",
+        "kind": "gasket",
+        "label": "JM132 5 mm",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.591,
+          0.612,
+          0.646,
+          0.67
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r6h",
+        "detail_id": "d1",
+        "article_id": "LA026",
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.718,
+          0.601,
+          0.772,
+          0.67
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": "Black",
+        "profile_role": "toggle",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r6s",
+        "detail_id": "d1",
+        "article_id": "LA027",
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.804,
+          0.607,
+          0.899,
+          0.667
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass_support",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r6f",
+        "detail_id": "d1",
+        "article_id": "SP0070",
+        "kind": "profile",
+        "label": "SHADOWBOX (SP0070)",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.294,
+          0.598,
+          0.433,
+          0.668
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r7g",
+        "detail_id": "d1",
+        "article_id": "JM132",
+        "kind": "gasket",
+        "label": "JM132 5 mm",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.591,
+          0.693,
+          0.646,
+          0.751
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r7h",
+        "detail_id": "d1",
+        "article_id": "LA025",
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.719,
+          0.689,
+          0.768,
+          0.748
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "toggle",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "r7s",
+        "detail_id": "d1",
+        "article_id": "LA027",
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.804,
+          0.689,
+          0.899,
+          0.748
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass_support",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "insert",
+        "detail_id": "d2",
+        "article_id": "LA024",
+        "kind": "accessory",
+        "label": "insert channel",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.627,
+          0.834,
+          0.666,
+          0.865
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": [
+          "Material",
+          "Length on this page"
+        ]
+      },
+      {
+        "id": "seal",
+        "detail_id": "d2",
+        "article_id": null,
+        "kind": "sealant",
+        "label": "secondary sealant of the IGU",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.596,
+          0.815,
+          0.665,
+          0.868
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "glass1",
+        "detail_id": "d2",
+        "article_id": null,
+        "kind": "glass",
+        "label": "glass",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.429,
+          0.795,
+          0.665,
+          0.815
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass",
+        "role_clarification": null,
+        "evidence_status": "visual",
+        "inference_reason": "Upper pane of the illustrated IGU.",
+        "missing_information": null
+      },
+      {
+        "id": "glass2",
+        "detail_id": "d2",
+        "article_id": null,
+        "kind": "glass",
+        "label": "glass",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.429,
+          0.867,
+          0.665,
+          0.887
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass",
+        "role_clarification": null,
+        "evidence_status": "visual",
+        "inference_reason": "Lower pane of the illustrated IGU.",
+        "missing_information": null
+      },
+      {
+        "id": "spacer",
+        "detail_id": "d2",
+        "article_id": null,
+        "kind": "spacer",
+        "label": "spacer",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.569,
+          0.815,
+          0.608,
+          0.867
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": "spacer",
+        "role_clarification": null,
+        "evidence_status": "visual",
+        "inference_reason": "Enclosed stippled section between IGU panes beside secondary sealant.",
+        "missing_information": null
+      },
+      {
+        "id": "jig",
+        "detail_id": "d2",
+        "article_id": null,
+        "kind": "tool",
+        "label": "JIG for positioning insert chanel",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.549,
+          0.785,
+          0.711,
+          0.887
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      }
+    ],
+    "relations": [
+      {
+        "source": "insert",
+        "predicate": "inserted_into",
+        "target": "seal",
+        "basis": "explicit_text",
+        "condition": "before the silicone curing",
+        "bbox": [
+          0.163,
+          0.831,
+          0.375,
+          0.882
+        ],
+        "evidence": "LA024 is the insert channel integrated inside the secondary sealant of the IGU before the silicone curing",
+        "fastener_id": null,
+        "relation_type": "insertion",
+        "relation_clarification": null,
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "insert",
+        "predicate": "contacts",
+        "target": "jig",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.627,
+          0.834,
+          0.673,
+          0.865
+        ],
+        "evidence": "The positioning jig's central projection enters and touches the open interior of the C-shaped insert channel.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Temporary positioning-tool contact, not a permanent fixing.",
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": "visual",
+        "inference_reason": "Visible nested outlines in the enlarged section.",
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "seal",
+        "predicate": "contacts",
+        "target": "glass1",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.596,
+          0.812,
+          0.665,
+          0.819
+        ],
+        "evidence": "Secondary sealant section meets the inside face of the upper pane.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Visible section interface; bond performance not specified.",
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": "visual",
+        "inference_reason": "Contiguous outlines in IGU section.",
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "seal",
+        "predicate": "contacts",
+        "target": "glass2",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.596,
+          0.864,
+          0.665,
+          0.872
+        ],
+        "evidence": "Secondary sealant section meets the inside face of the lower pane.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Visible section interface; bond performance not specified.",
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": "visual",
+        "inference_reason": "Contiguous outlines in IGU section.",
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      },
+      {
+        "source": "spacer",
+        "predicate": "contacts",
+        "target": "seal",
+        "basis": "drawing_reading",
+        "condition": null,
+        "bbox": [
+          0.592,
+          0.815,
+          0.612,
+          0.867
+        ],
+        "evidence": "The stippled spacer section adjoins the secondary sealant at its right edge.",
+        "fastener_id": null,
+        "relation_type": "other",
+        "relation_clarification": "Visible adjoining IGU materials.",
+        "system_part": null,
+        "passes_through": null,
+        "engages_in": null,
+        "insertion_direction": null,
+        "evidence_status": "visual",
+        "inference_reason": "Shared section boundary.",
+        "missing_information": null,
+        "participants": null,
+        "fixing_evidence": null,
+        "fastener_position": null,
+        "fastener_size": null,
+        "distance_offsets": null
+      }
+    ],
+    "measurements": [
+      {
+        "subject": "r1g",
+        "property": "depth",
+        "value": 5.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": "6mm glass or composite sh.",
+        "bbox": [
+          0.594,
+          0.245,
+          0.636,
+          0.256
+        ],
+        "evidence": "JM132 5 mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "r2g",
+        "property": "depth",
+        "value": 9.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": "28 mm infill",
+        "bbox": [
+          0.594,
+          0.326,
+          0.636,
+          0.337
+        ],
+        "evidence": "JM001 9 mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "r3g",
+        "property": "depth",
+        "value": [
+          6.0,
+          7.0
+        ],
+        "unit": "mm",
+        "datum": null,
+        "condition": "30 mm infill",
+        "bbox": [
+          0.594,
+          0.408,
+          0.651,
+          0.419
+        ],
+        "evidence": "JM010 6-7 mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "interval",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "r4g",
+        "property": "depth",
+        "value": [
+          6.0,
+          7.0
+        ],
+        "unit": "mm",
+        "datum": null,
+        "condition": "31 mm infill",
+        "bbox": [
+          0.594,
+          0.489,
+          0.651,
+          0.5
+        ],
+        "evidence": "JM010 6-7 mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "interval",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "r5g",
+        "property": "depth",
+        "value": 5.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": "32 mm infill",
+        "bbox": [
+          0.594,
+          0.57,
+          0.636,
+          0.581
+        ],
+        "evidence": "JM132 5 mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "r6g",
+        "property": "depth",
+        "value": 5.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": "8 mm infill",
+        "bbox": [
+          0.594,
+          0.659,
+          0.636,
+          0.67
+        ],
+        "evidence": "JM132 5 mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "r7g",
+        "property": "depth",
+        "value": 5.0,
+        "unit": "mm",
+        "datum": null,
+        "condition": "34.76 mm infill",
+        "bbox": [
+          0.594,
+          0.74,
+          0.636,
+          0.751
+        ],
+        "evidence": "JM132 5 mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "d2",
+        "property": "outside pane to jig datum",
+        "value": 16.0,
+        "unit": null,
+        "datum": "Outside",
+        "condition": null,
+        "bbox": [
+          0.536,
+          0.815,
+          0.551,
+          0.851
+        ],
+        "evidence": "16",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "d2",
+        "property": "IGU spacer edge to inner glass edge",
+        "value": 20.0,
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.572,
+          0.888,
+          0.665,
+          0.901
+        ],
+        "evidence": "20",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      }
+    ],
+    "tables": [
+      {
+        "id": "t1",
+        "title": "Glass variation",
+        "columns": [
+          "Infill mm",
+          "Glass Configuration",
+          "Inner gasket",
+          "Glass holder",
+          "Glass Support"
+        ],
+        "units": [
+          "mm",
+          null,
+          null,
+          null,
+          null
+        ],
+        "rows": [
+          {
+            "cells": [
+              "6mm glass or composite sh.",
+              "SHADOWBOX (SP0070)",
+              "JM132\n5 mm",
+              "LA026\n(Black)",
+              "LA027"
+            ],
+            "bbox": [
+              0.159,
+              0.181,
+              0.913,
+              0.262
+            ]
+          },
+          {
+            "cells": [
+              "28",
+              null,
+              "JM001\n9 mm",
+              "LA025",
+              "LA027"
+            ],
+            "bbox": [
+              0.159,
+              0.262,
+              0.913,
+              0.343
+            ]
+          },
+          {
+            "cells": [
+              "30",
+              null,
+              "JM010\n6-7 mm",
+              "LA025",
+              "LA027"
+            ],
+            "bbox": [
+              0.159,
+              0.343,
+              0.913,
+              0.424
+            ]
+          },
+          {
+            "cells": [
+              "31",
+              null,
+              "JM010\n6-7 mm",
+              "LA025",
+              "LA027"
+            ],
+            "bbox": [
+              0.159,
+              0.424,
+              0.913,
+              0.505
+            ]
+          },
+          {
+            "cells": [
+              "32",
+              null,
+              "JM132\n5 mm",
+              "LA025",
+              "LA027"
+            ],
+            "bbox": [
+              0.159,
+              0.505,
+              0.913,
+              0.587
+            ]
+          },
+          {
+            "cells": [
+              "8",
+              "SHADOWBOX (SP0070)",
+              "JM132\n5 mm",
+              "LA026\n(Black)",
+              "LA027"
+            ],
+            "bbox": [
+              0.159,
+              0.595,
+              0.913,
+              0.676
+            ]
+          },
+          {
+            "cells": [
+              "34.76",
+              null,
+              "JM132\n5 mm",
+              "LA025",
+              "LA027"
+            ],
+            "bbox": [
+              0.159,
+              0.676,
+              0.913,
+              0.758
+            ]
+          }
+        ],
+        "footnotes": [
+          "(*) Means the glass jig has to be positionned according to inner face"
+        ],
+        "bbox": [
+          0.159,
+          0.116,
+          0.913,
+          0.758
+        ]
+      }
+    ],
+    "instructions": [
+      {
+        "detail_id": "d2",
+        "sequence": null,
+        "text": "Integrate insert channel LA024 inside the secondary sealant of the IGU before the silicone curing; the illustrated jig positions the insert channel.",
+        "condition": null,
+        "article_refs": [
+          "LA024"
+        ],
+        "bbox": [
+          0.163,
+          0.785,
+          0.913,
+          0.916
+        ]
+      }
+    ],
+    "unresolved": [
+      "Proposal for engineering review, not approved fact.",
+      "Glass-configuration cells contain section illustrations rather than textual configurations; null table cells do not mean that the illustrations are absent.",
+      "Dimension strings of the configuration illustrations are transcribed in source_text; their individual geometric subjects have not all been resolved into measurement rows.",
+      "The table presents separate gasket, holder and support sections, not their assembled contacts; no mechanical relationships are asserted between these separate illustrations.",
+      "Toggle roles of LA025 and LA026 are disambiguated by matching article callouts on supporting page 24; no supporting-page dimensions or fixing specifications are imported.",
+      "The standalone LA024 section and enlarged installed section are treated as representations of the same insert-channel article within the explanatory detail, not as a documented quantity.",
+      "No unit legend is visible for the bottom positioning-jig dimensions 16 and 20.",
+      "(*) Means the glass jig has to be positionned according to inner face",
+      "The printed laminated pane notations '4,4.2' and '6,6.2' are preserved without interpreting or calculating their thickness.",
+      "The IGU insert-channel integration drawing alone does not establish how the facade retains the glass; system_type is null."
+    ]
+  },
+  "source_text": [
+    {
+      "text": "MX Toggle - Géode",
+      "bbox": [
+        0.08,
+        0.03,
+        0.249,
+        0.045
+      ]
+    },
+    {
+      "text": "Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wa",
+      "bbox": [
+        0.279,
+        0.03,
+        0.958,
+        0.045
+      ]
+    },
+    {
+      "text": "TECHNAL ®",
+      "bbox": [
+        0.04,
+        0.1,
+        0.058,
+        0.178
+      ]
+    },
+    {
+      "text": "Infill",
+      "bbox": [
+        0.428,
+        0.066,
+        0.459,
+        0.077
+      ]
+    },
+    {
+      "text": "Glass variation",
+      "bbox": [
+        0.428,
+        0.08,
+        0.541,
+        0.091
+      ]
+    },
+    {
+      "text": "Infill\nmm",
+      "bbox": [
+        0.19,
+        0.132,
+        0.226,
+        0.16
+      ]
+    },
+    {
+      "text": "Glass Configuration",
+      "bbox": [
+        0.34,
+        0.14,
+        0.516,
+        0.154
+      ]
+    },
+    {
+      "text": "Inner\ngasket",
+      "bbox": [
+        0.592,
+        0.132,
+        0.651,
+        0.161
+      ]
+    },
+    {
+      "text": "Glass\nholder",
+      "bbox": [
+        0.707,
+        0.132,
+        0.762,
+        0.161
+      ]
+    },
+    {
+      "text": "Glass\nSupport",
+      "bbox": [
+        0.823,
+        0.132,
+        0.89,
+        0.161
+      ]
+    },
+    {
+      "text": "6mm glass or\ncomposite sh.",
+      "bbox": [
+        0.166,
+        0.204,
+        0.265,
+        0.229
+      ]
+    },
+    {
+      "text": "SHADOWBOX (SP0070)",
+      "bbox": [
+        0.32,
+        0.208,
+        0.4,
+        0.215
+      ]
+    },
+    {
+      "text": "6",
+      "bbox": [
+        0.448,
+        0.181,
+        0.455,
+        0.188
+      ]
+    },
+    {
+      "text": "16",
+      "bbox": [
+        0.434,
+        0.254,
+        0.443,
+        0.261
+      ]
+    },
+    {
+      "text": "JM132\n5 mm",
+      "bbox": [
+        0.594,
+        0.233,
+        0.645,
+        0.256
+      ]
+    },
+    {
+      "text": "LA026\n(Black)",
+      "bbox": [
+        0.719,
+        0.232,
+        0.771,
+        0.256
+      ]
+    },
+    {
+      "text": "LA027",
+      "bbox": [
+        0.834,
+        0.242,
+        0.881,
+        0.253
+      ]
+    },
+    {
+      "text": "28",
+      "bbox": [
+        0.196,
+        0.298,
+        0.214,
+        0.309
+      ]
+    },
+    {
+      "text": "6     16     6",
+      "bbox": [
+        0.306,
+        0.268,
+        0.363,
+        0.276
+      ]
+    },
+    {
+      "text": "20",
+      "bbox": [
+        0.275,
+        0.308,
+        0.284,
+        0.318
+      ]
+    },
+    {
+      "text": "16",
+      "bbox": [
+        0.342,
+        0.329,
+        0.353,
+        0.336
+      ]
+    },
+    {
+      "text": "JM001\n9 mm",
+      "bbox": [
+        0.594,
+        0.314,
+        0.645,
+        0.337
+      ]
+    },
+    {
+      "text": "LA025",
+      "bbox": [
+        0.719,
+        0.323,
+        0.767,
+        0.334
+      ]
+    },
+    {
+      "text": "LA027",
+      "bbox": [
+        0.834,
+        0.323,
+        0.881,
+        0.334
+      ]
+    },
+    {
+      "text": "30",
+      "bbox": [
+        0.196,
+        0.379,
+        0.214,
+        0.39
+      ]
+    },
+    {
+      "text": "6     16     8",
+      "bbox": [
+        0.301,
+        0.349,
+        0.361,
+        0.357
+      ]
+    },
+    {
+      "text": "8     16     6",
+      "bbox": [
+        0.392,
+        0.349,
+        0.452,
+        0.357
+      ]
+    },
+    {
+      "text": "20",
+      "bbox": [
+        0.275,
+        0.389,
+        0.284,
+        0.399
+      ]
+    },
+    {
+      "text": "16",
+      "bbox": [
+        0.341,
+        0.41,
+        0.352,
+        0.417
+      ]
+    },
+    {
+      "text": "16",
+      "bbox": [
+        0.431,
+        0.41,
+        0.442,
+        0.417
+      ]
+    },
+    {
+      "text": "JM010\n6-7 mm",
+      "bbox": [
+        0.594,
+        0.396,
+        0.651,
+        0.419
+      ]
+    },
+    {
+      "text": "LA025",
+      "bbox": [
+        0.719,
+        0.404,
+        0.767,
+        0.415
+      ]
+    },
+    {
+      "text": "LA027",
+      "bbox": [
+        0.834,
+        0.404,
+        0.881,
+        0.415
+      ]
+    },
+    {
+      "text": "31",
+      "bbox": [
+        0.196,
+        0.46,
+        0.214,
+        0.471
+      ]
+    },
+    {
+      "text": "4,4.2     16     6",
+      "bbox": [
+        0.295,
+        0.43,
+        0.363,
+        0.438
+      ]
+    },
+    {
+      "text": "20",
+      "bbox": [
+        0.275,
+        0.47,
+        0.284,
+        0.48
+      ]
+    },
+    {
+      "text": "16",
+      "bbox": [
+        0.342,
+        0.491,
+        0.353,
+        0.498
+      ]
+    },
+    {
+      "text": "JM010\n6-7 mm",
+      "bbox": [
+        0.594,
+        0.477,
+        0.651,
+        0.5
+      ]
+    },
+    {
+      "text": "LA025",
+      "bbox": [
+        0.719,
+        0.485,
+        0.767,
+        0.496
+      ]
+    },
+    {
+      "text": "LA027",
+      "bbox": [
+        0.834,
+        0.485,
+        0.881,
+        0.496
+      ]
+    },
+    {
+      "text": "32",
+      "bbox": [
+        0.196,
+        0.541,
+        0.214,
+        0.552
+      ]
+    },
+    {
+      "text": "6     16     10",
+      "bbox": [
+        0.295,
+        0.511,
+        0.362,
+        0.519
+      ]
+    },
+    {
+      "text": "8     16     8",
+      "bbox": [
+        0.391,
+        0.511,
+        0.452,
+        0.519
+      ]
+    },
+    {
+      "text": "10     16     6",
+      "bbox": [
+        0.48,
+        0.511,
+        0.548,
+        0.519
+      ]
+    },
+    {
+      "text": "20",
+      "bbox": [
+        0.275,
+        0.551,
+        0.284,
+        0.561
+      ]
+    },
+    {
+      "text": "16",
+      "bbox": [
+        0.341,
+        0.572,
+        0.352,
+        0.579
+      ]
+    },
+    {
+      "text": "16",
+      "bbox": [
+        0.432,
+        0.572,
+        0.443,
+        0.579
+      ]
+    },
+    {
+      "text": "16",
+      "bbox": [
+        0.524,
+        0.572,
+        0.535,
+        0.579
+      ]
+    },
+    {
+      "text": "JM132\n5 mm",
+      "bbox": [
+        0.594,
+        0.558,
+        0.645,
+        0.581
+      ]
+    },
+    {
+      "text": "LA025",
+      "bbox": [
+        0.719,
+        0.566,
+        0.767,
+        0.577
+      ]
+    },
+    {
+      "text": "LA027",
+      "bbox": [
+        0.834,
+        0.566,
+        0.881,
+        0.577
+      ]
+    },
+    {
+      "text": "8",
+      "bbox": [
+        0.211,
+        0.617,
+        0.221,
+        0.628
+      ]
+    },
+    {
+      "text": "SHADOWBOX (SP0070)",
+      "bbox": [
+        0.32,
+        0.623,
+        0.4,
+        0.63
+      ]
+    },
+    {
+      "text": "8",
+      "bbox": [
+        0.451,
+        0.596,
+        0.458,
+        0.603
+      ]
+    },
+    {
+      "text": "19",
+      "bbox": [
+        0.434,
+        0.668,
+        0.444,
+        0.675
+      ]
+    },
+    {
+      "text": "JM132\n5 mm",
+      "bbox": [
+        0.594,
+        0.647,
+        0.645,
+        0.67
+      ]
+    },
+    {
+      "text": "LA026\n(Black)",
+      "bbox": [
+        0.719,
+        0.646,
+        0.771,
+        0.67
+      ]
+    },
+    {
+      "text": "LA027",
+      "bbox": [
+        0.834,
+        0.656,
+        0.881,
+        0.667
+      ]
+    },
+    {
+      "text": "34.76",
+      "bbox": [
+        0.194,
+        0.699,
+        0.236,
+        0.71
+      ]
+    },
+    {
+      "text": "6     16     6,6.2",
+      "bbox": [
+        0.296,
+        0.681,
+        0.368,
+        0.689
+      ]
+    },
+    {
+      "text": "20",
+      "bbox": [
+        0.275,
+        0.721,
+        0.284,
+        0.731
+      ]
+    },
+    {
+      "text": "16 *",
+      "bbox": [
+        0.302,
+        0.743,
+        0.322,
+        0.75
+      ]
+    },
+    {
+      "text": "19",
+      "bbox": [
+        0.345,
+        0.743,
+        0.356,
+        0.75
+      ]
+    },
+    {
+      "text": "(*) Means the glass jig has to be\npositionned according to inner face",
+      "bbox": [
+        0.383,
+        0.731,
+        0.565,
+        0.748
+      ]
+    },
+    {
+      "text": "JM132\n5 mm",
+      "bbox": [
+        0.594,
+        0.728,
+        0.645,
+        0.751
+      ]
+    },
+    {
+      "text": "LA025",
+      "bbox": [
+        0.719,
+        0.737,
+        0.767,
+        0.748
+      ]
+    },
+    {
+      "text": "LA027",
+      "bbox": [
+        0.834,
+        0.737,
+        0.881,
+        0.748
+      ]
+    },
+    {
+      "text": "Outside",
+      "bbox": [
+        0.462,
+        0.774,
+        0.507,
+        0.782
+      ]
+    },
+    {
+      "text": "LA024 is the insert channel\nintegrated inside the\nsecondary sealant of the IGU\nbefore the silicone curing",
+      "bbox": [
+        0.163,
+        0.831,
+        0.375,
+        0.882
+      ]
+    },
+    {
+      "text": "16",
+      "bbox": [
+        0.536,
+        0.815,
+        0.551,
+        0.828
+      ]
+    },
+    {
+      "text": "20",
+      "bbox": [
+        0.615,
+        0.895,
+        0.624,
+        0.901
+      ]
+    },
+    {
+      "text": "JIG for positioning\ninsert chanel",
+      "bbox": [
+        0.76,
+        0.892,
+        0.887,
+        0.916
+      ]
+    },
+    {
+      "text": "20",
+      "bbox": [
+        0.487,
+        0.96,
+        0.507,
+        0.973
+      ]
+    }
+  ],
+  "metadata": {
+    "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+    "identity": {
+      "manufacturer_brand": "TECHNAL",
+      "legal_manufacturer": "Hydro Building Systems International",
+      "system_id": "MX Toggle",
+      "document_name": "Curtain wall MX Toggle",
+      "edition": null,
+      "copyright_notice": null,
+      "evidence_pages": [
+        1,
+        126
+      ],
+      "unresolved": [
+        "No edition or revision date/number is printed on the supplied pages.",
+        "No copyright notice is printed on the supplied pages."
+      ]
+    },
+    "review_status": "proposed",
+    "method": "OpenAI Responses visual reading",
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "representation_repairs": {
+      "notes": [],
+      "unmapped_fields": []
+    },
+    "tool_receipt": {
+      "output": {
+        "unit_id": "p0022:full",
+        "source_text": [
+          {
+            "text": "MX Toggle - Géode",
+            "bbox": [
+              0.08,
+              0.03,
+              0.249,
+              0.045
+            ]
+          },
+          {
+            "text": "Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wa",
+            "bbox": [
+              0.279,
+              0.03,
+              0.958,
+              0.045
+            ]
+          },
+          {
+            "text": "TECHNAL ®",
+            "bbox": [
+              0.04,
+              0.1,
+              0.058,
+              0.178
+            ]
+          },
+          {
+            "text": "Infill",
+            "bbox": [
+              0.428,
+              0.066,
+              0.459,
+              0.077
+            ]
+          },
+          {
+            "text": "Glass variation",
+            "bbox": [
+              0.428,
+              0.08,
+              0.541,
+              0.091
+            ]
+          },
+          {
+            "text": "Infill\nmm",
+            "bbox": [
+              0.19,
+              0.132,
+              0.226,
+              0.16
+            ]
+          },
+          {
+            "text": "Glass Configuration",
+            "bbox": [
+              0.34,
+              0.14,
+              0.516,
+              0.154
+            ]
+          },
+          {
+            "text": "Inner\ngasket",
+            "bbox": [
+              0.592,
+              0.132,
+              0.651,
+              0.161
+            ]
+          },
+          {
+            "text": "Glass\nholder",
+            "bbox": [
+              0.707,
+              0.132,
+              0.762,
+              0.161
+            ]
+          },
+          {
+            "text": "Glass\nSupport",
+            "bbox": [
+              0.823,
+              0.132,
+              0.89,
+              0.161
+            ]
+          },
+          {
+            "text": "6mm glass or\ncomposite sh.",
+            "bbox": [
+              0.166,
+              0.204,
+              0.265,
+              0.229
+            ]
+          },
+          {
+            "text": "SHADOWBOX (SP0070)",
+            "bbox": [
+              0.32,
+              0.208,
+              0.4,
+              0.215
+            ]
+          },
+          {
+            "text": "6",
+            "bbox": [
+              0.448,
+              0.181,
+              0.455,
+              0.188
+            ]
+          },
+          {
+            "text": "16",
+            "bbox": [
+              0.434,
+              0.254,
+              0.443,
+              0.261
+            ]
+          },
+          {
+            "text": "JM132\n5 mm",
+            "bbox": [
+              0.594,
+              0.233,
+              0.645,
+              0.256
+            ]
+          },
+          {
+            "text": "LA026\n(Black)",
+            "bbox": [
+              0.719,
+              0.232,
+              0.771,
+              0.256
+            ]
+          },
+          {
+            "text": "LA027",
+            "bbox": [
+              0.834,
+              0.242,
+              0.881,
+              0.253
+            ]
+          },
+          {
+            "text": "28",
+            "bbox": [
+              0.196,
+              0.298,
+              0.214,
+              0.309
+            ]
+          },
+          {
+            "text": "6     16     6",
+            "bbox": [
+              0.306,
+              0.268,
+              0.363,
+              0.276
+            ]
+          },
+          {
+            "text": "20",
+            "bbox": [
+              0.275,
+              0.308,
+              0.284,
+              0.318
+            ]
+          },
+          {
+            "text": "16",
+            "bbox": [
+              0.342,
+              0.329,
+              0.353,
+              0.336
+            ]
+          },
+          {
+            "text": "JM001\n9 mm",
+            "bbox": [
+              0.594,
+              0.314,
+              0.645,
+              0.337
+            ]
+          },
+          {
+            "text": "LA025",
+            "bbox": [
+              0.719,
+              0.323,
+              0.767,
+              0.334
+            ]
+          },
+          {
+            "text": "LA027",
+            "bbox": [
+              0.834,
+              0.323,
+              0.881,
+              0.334
+            ]
+          },
+          {
+            "text": "30",
+            "bbox": [
+              0.196,
+              0.379,
+              0.214,
+              0.39
+            ]
+          },
+          {
+            "text": "6     16     8",
+            "bbox": [
+              0.301,
+              0.349,
+              0.361,
+              0.357
+            ]
+          },
+          {
+            "text": "8     16     6",
+            "bbox": [
+              0.392,
+              0.349,
+              0.452,
+              0.357
+            ]
+          },
+          {
+            "text": "20",
+            "bbox": [
+              0.275,
+              0.389,
+              0.284,
+              0.399
+            ]
+          },
+          {
+            "text": "16",
+            "bbox": [
+              0.341,
+              0.41,
+              0.352,
+              0.417
+            ]
+          },
+          {
+            "text": "16",
+            "bbox": [
+              0.431,
+              0.41,
+              0.442,
+              0.417
+            ]
+          },
+          {
+            "text": "JM010\n6-7 mm",
+            "bbox": [
+              0.594,
+              0.396,
+              0.651,
+              0.419
+            ]
+          },
+          {
+            "text": "LA025",
+            "bbox": [
+              0.719,
+              0.404,
+              0.767,
+              0.415
+            ]
+          },
+          {
+            "text": "LA027",
+            "bbox": [
+              0.834,
+              0.404,
+              0.881,
+              0.415
+            ]
+          },
+          {
+            "text": "31",
+            "bbox": [
+              0.196,
+              0.46,
+              0.214,
+              0.471
+            ]
+          },
+          {
+            "text": "4,4.2     16     6",
+            "bbox": [
+              0.295,
+              0.43,
+              0.363,
+              0.438
+            ]
+          },
+          {
+            "text": "20",
+            "bbox": [
+              0.275,
+              0.47,
+              0.284,
+              0.48
+            ]
+          },
+          {
+            "text": "16",
+            "bbox": [
+              0.342,
+              0.491,
+              0.353,
+              0.498
+            ]
+          },
+          {
+            "text": "JM010\n6-7 mm",
+            "bbox": [
+              0.594,
+              0.477,
+              0.651,
+              0.5
+            ]
+          },
+          {
+            "text": "LA025",
+            "bbox": [
+              0.719,
+              0.485,
+              0.767,
+              0.496
+            ]
+          },
+          {
+            "text": "LA027",
+            "bbox": [
+              0.834,
+              0.485,
+              0.881,
+              0.496
+            ]
+          },
+          {
+            "text": "32",
+            "bbox": [
+              0.196,
+              0.541,
+              0.214,
+              0.552
+            ]
+          },
+          {
+            "text": "6     16     10",
+            "bbox": [
+              0.295,
+              0.511,
+              0.362,
+              0.519
+            ]
+          },
+          {
+            "text": "8     16     8",
+            "bbox": [
+              0.391,
+              0.511,
+              0.452,
+              0.519
+            ]
+          },
+          {
+            "text": "10     16     6",
+            "bbox": [
+              0.48,
+              0.511,
+              0.548,
+              0.519
+            ]
+          },
+          {
+            "text": "20",
+            "bbox": [
+              0.275,
+              0.551,
+              0.284,
+              0.561
+            ]
+          },
+          {
+            "text": "16",
+            "bbox": [
+              0.341,
+              0.572,
+              0.352,
+              0.579
+            ]
+          },
+          {
+            "text": "16",
+            "bbox": [
+              0.432,
+              0.572,
+              0.443,
+              0.579
+            ]
+          },
+          {
+            "text": "16",
+            "bbox": [
+              0.524,
+              0.572,
+              0.535,
+              0.579
+            ]
+          },
+          {
+            "text": "JM132\n5 mm",
+            "bbox": [
+              0.594,
+              0.558,
+              0.645,
+              0.581
+            ]
+          },
+          {
+            "text": "LA025",
+            "bbox": [
+              0.719,
+              0.566,
+              0.767,
+              0.577
+            ]
+          },
+          {
+            "text": "LA027",
+            "bbox": [
+              0.834,
+              0.566,
+              0.881,
+              0.577
+            ]
+          },
+          {
+            "text": "8",
+            "bbox": [
+              0.211,
+              0.617,
+              0.221,
+              0.628
+            ]
+          },
+          {
+            "text": "SHADOWBOX (SP0070)",
+            "bbox": [
+              0.32,
+              0.623,
+              0.4,
+              0.63
+            ]
+          },
+          {
+            "text": "8",
+            "bbox": [
+              0.451,
+              0.596,
+              0.458,
+              0.603
+            ]
+          },
+          {
+            "text": "19",
+            "bbox": [
+              0.434,
+              0.668,
+              0.444,
+              0.675
+            ]
+          },
+          {
+            "text": "JM132\n5 mm",
+            "bbox": [
+              0.594,
+              0.647,
+              0.645,
+              0.67
+            ]
+          },
+          {
+            "text": "LA026\n(Black)",
+            "bbox": [
+              0.719,
+              0.646,
+              0.771,
+              0.67
+            ]
+          },
+          {
+            "text": "LA027",
+            "bbox": [
+              0.834,
+              0.656,
+              0.881,
+              0.667
+            ]
+          },
+          {
+            "text": "34.76",
+            "bbox": [
+              0.194,
+              0.699,
+              0.236,
+              0.71
+            ]
+          },
+          {
+            "text": "6     16     6,6.2",
+            "bbox": [
+              0.296,
+              0.681,
+              0.368,
+              0.689
+            ]
+          },
+          {
+            "text": "20",
+            "bbox": [
+              0.275,
+              0.721,
+              0.284,
+              0.731
+            ]
+          },
+          {
+            "text": "16 *",
+            "bbox": [
+              0.302,
+              0.743,
+              0.322,
+              0.75
+            ]
+          },
+          {
+            "text": "19",
+            "bbox": [
+              0.345,
+              0.743,
+              0.356,
+              0.75
+            ]
+          },
+          {
+            "text": "(*) Means the glass jig has to be\npositionned according to inner face",
+            "bbox": [
+              0.383,
+              0.731,
+              0.565,
+              0.748
+            ]
+          },
+          {
+            "text": "JM132\n5 mm",
+            "bbox": [
+              0.594,
+              0.728,
+              0.645,
+              0.751
+            ]
+          },
+          {
+            "text": "LA025",
+            "bbox": [
+              0.719,
+              0.737,
+              0.767,
+              0.748
+            ]
+          },
+          {
+            "text": "LA027",
+            "bbox": [
+              0.834,
+              0.737,
+              0.881,
+              0.748
+            ]
+          },
+          {
+            "text": "Outside",
+            "bbox": [
+              0.462,
+              0.774,
+              0.507,
+              0.782
+            ]
+          },
+          {
+            "text": "LA024 is the insert channel\nintegrated inside the\nsecondary sealant of the IGU\nbefore the silicone curing",
+            "bbox": [
+              0.163,
+              0.831,
+              0.375,
+              0.882
+            ]
+          },
+          {
+            "text": "16",
+            "bbox": [
+              0.536,
+              0.815,
+              0.551,
+              0.828
+            ]
+          },
+          {
+            "text": "20",
+            "bbox": [
+              0.615,
+              0.895,
+              0.624,
+              0.901
+            ]
+          },
+          {
+            "text": "JIG for positioning\ninsert chanel",
+            "bbox": [
+              0.76,
+              0.892,
+              0.887,
+              0.916
+            ]
+          },
+          {
+            "text": "20",
+            "bbox": [
+              0.487,
+              0.96,
+              0.507,
+              0.973
+            ]
+          }
+        ],
+        "extraction": {
+          "pdf_page": 22,
+          "page_kind": "profile_table",
+          "details": [
+            {
+              "id": "d1",
+              "title": "Glass variation",
+              "drawing_refs": [],
+              "bbox": [
+                0.159,
+                0.116,
+                0.913,
+                0.758
+              ],
+              "system_type": null,
+              "view_type": "table"
+            },
+            {
+              "id": "d2",
+              "title": "Insert channel integration and positioning jig",
+              "drawing_refs": [],
+              "bbox": [
+                0.161,
+                0.772,
+                0.914,
+                0.917
+              ],
+              "system_type": null,
+              "view_type": "assembly_section_2d"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "r1g",
+              "detail_id": "d1",
+              "article_id": "JM132",
+              "kind": "gasket",
+              "label": "JM132 5 mm",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.591,
+                0.198,
+                0.646,
+                0.256
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r1h",
+              "detail_id": "d1",
+              "article_id": "LA026",
+              "kind": "accessory",
+              "label": "Glass holder",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.718,
+                0.188,
+                0.772,
+                0.256
+              ],
+              "article_type": "piece",
+              "profile_role": "toggle",
+              "color": "Black",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r1s",
+              "detail_id": "d1",
+              "article_id": "LA027",
+              "kind": "accessory",
+              "label": "Glass Support",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.804,
+                0.194,
+                0.899,
+                0.253
+              ],
+              "article_type": "piece",
+              "profile_role": "glass_support",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r1f",
+              "detail_id": "d1",
+              "article_id": "SP0070",
+              "kind": "profile",
+              "label": "SHADOWBOX (SP0070)",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.294,
+                0.184,
+                0.433,
+                0.254
+              ],
+              "article_type": "bar",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r2g",
+              "detail_id": "d1",
+              "article_id": "JM001",
+              "kind": "gasket",
+              "label": "JM001 9 mm",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.591,
+                0.279,
+                0.646,
+                0.337
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r2h",
+              "detail_id": "d1",
+              "article_id": "LA025",
+              "kind": "accessory",
+              "label": "Glass holder",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.719,
+                0.275,
+                0.768,
+                0.334
+              ],
+              "article_type": "piece",
+              "profile_role": "toggle",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r2s",
+              "detail_id": "d1",
+              "article_id": "LA027",
+              "kind": "accessory",
+              "label": "Glass Support",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.804,
+                0.275,
+                0.899,
+                0.334
+              ],
+              "article_type": "piece",
+              "profile_role": "glass_support",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r3g",
+              "detail_id": "d1",
+              "article_id": "JM010",
+              "kind": "gasket",
+              "label": "JM010 6-7 mm",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.591,
+                0.36,
+                0.651,
+                0.419
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r3h",
+              "detail_id": "d1",
+              "article_id": "LA025",
+              "kind": "accessory",
+              "label": "Glass holder",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.719,
+                0.356,
+                0.768,
+                0.415
+              ],
+              "article_type": "piece",
+              "profile_role": "toggle",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r3s",
+              "detail_id": "d1",
+              "article_id": "LA027",
+              "kind": "accessory",
+              "label": "Glass Support",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.804,
+                0.356,
+                0.899,
+                0.415
+              ],
+              "article_type": "piece",
+              "profile_role": "glass_support",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r4g",
+              "detail_id": "d1",
+              "article_id": "JM010",
+              "kind": "gasket",
+              "label": "JM010 6-7 mm",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.591,
+                0.441,
+                0.651,
+                0.5
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r4h",
+              "detail_id": "d1",
+              "article_id": "LA025",
+              "kind": "accessory",
+              "label": "Glass holder",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.719,
+                0.437,
+                0.768,
+                0.496
+              ],
+              "article_type": "piece",
+              "profile_role": "toggle",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r4s",
+              "detail_id": "d1",
+              "article_id": "LA027",
+              "kind": "accessory",
+              "label": "Glass Support",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.804,
+                0.437,
+                0.899,
+                0.496
+              ],
+              "article_type": "piece",
+              "profile_role": "glass_support",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r5g",
+              "detail_id": "d1",
+              "article_id": "JM132",
+              "kind": "gasket",
+              "label": "JM132 5 mm",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.591,
+                0.522,
+                0.646,
+                0.581
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r5h",
+              "detail_id": "d1",
+              "article_id": "LA025",
+              "kind": "accessory",
+              "label": "Glass holder",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.719,
+                0.518,
+                0.768,
+                0.577
+              ],
+              "article_type": "piece",
+              "profile_role": "toggle",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r5s",
+              "detail_id": "d1",
+              "article_id": "LA027",
+              "kind": "accessory",
+              "label": "Glass Support",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.804,
+                0.518,
+                0.899,
+                0.577
+              ],
+              "article_type": "piece",
+              "profile_role": "glass_support",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r6g",
+              "detail_id": "d1",
+              "article_id": "JM132",
+              "kind": "gasket",
+              "label": "JM132 5 mm",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.591,
+                0.612,
+                0.646,
+                0.67
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r6h",
+              "detail_id": "d1",
+              "article_id": "LA026",
+              "kind": "accessory",
+              "label": "Glass holder",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.718,
+                0.601,
+                0.772,
+                0.67
+              ],
+              "article_type": "piece",
+              "profile_role": "toggle",
+              "color": "Black",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r6s",
+              "detail_id": "d1",
+              "article_id": "LA027",
+              "kind": "accessory",
+              "label": "Glass Support",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.804,
+                0.607,
+                0.899,
+                0.667
+              ],
+              "article_type": "piece",
+              "profile_role": "glass_support",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r6f",
+              "detail_id": "d1",
+              "article_id": "SP0070",
+              "kind": "profile",
+              "label": "SHADOWBOX (SP0070)",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.294,
+                0.598,
+                0.433,
+                0.668
+              ],
+              "article_type": "bar",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r7g",
+              "detail_id": "d1",
+              "article_id": "JM132",
+              "kind": "gasket",
+              "label": "JM132 5 mm",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.591,
+                0.693,
+                0.646,
+                0.751
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r7h",
+              "detail_id": "d1",
+              "article_id": "LA025",
+              "kind": "accessory",
+              "label": "Glass holder",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.719,
+                0.689,
+                0.768,
+                0.748
+              ],
+              "article_type": "piece",
+              "profile_role": "toggle",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "r7s",
+              "detail_id": "d1",
+              "article_id": "LA027",
+              "kind": "accessory",
+              "label": "Glass Support",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.804,
+                0.689,
+                0.899,
+                0.748
+              ],
+              "article_type": "piece",
+              "profile_role": "glass_support",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "insert",
+              "detail_id": "d2",
+              "article_id": "LA024",
+              "kind": "accessory",
+              "label": "insert channel",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.627,
+                0.834,
+                0.666,
+                0.865
+              ],
+              "article_type": "bar",
+              "profile_role": null,
+              "evidence_status": "explicit",
+              "missing_information": [
+                "Material",
+                "Length on this page"
+              ]
+            },
+            {
+              "id": "seal",
+              "detail_id": "d2",
+              "article_id": null,
+              "kind": "sealant",
+              "label": "secondary sealant of the IGU",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.596,
+                0.815,
+                0.665,
+                0.868
+              ],
+              "article_type": "parameter",
+              "profile_role": null,
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "glass1",
+              "detail_id": "d2",
+              "article_id": null,
+              "kind": "glass",
+              "label": "glass",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.429,
+                0.795,
+                0.665,
+                0.815
+              ],
+              "article_type": "parameter",
+              "profile_role": "glass",
+              "evidence_status": "visual",
+              "inference_reason": "Upper pane of the illustrated IGU."
+            },
+            {
+              "id": "glass2",
+              "detail_id": "d2",
+              "article_id": null,
+              "kind": "glass",
+              "label": "glass",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.429,
+                0.867,
+                0.665,
+                0.887
+              ],
+              "article_type": "parameter",
+              "profile_role": "glass",
+              "evidence_status": "visual",
+              "inference_reason": "Lower pane of the illustrated IGU."
+            },
+            {
+              "id": "spacer",
+              "detail_id": "d2",
+              "article_id": null,
+              "kind": "spacer",
+              "label": "spacer",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.569,
+                0.815,
+                0.608,
+                0.867
+              ],
+              "article_type": "bar",
+              "profile_role": "spacer",
+              "evidence_status": "visual",
+              "inference_reason": "Enclosed stippled section between IGU panes beside secondary sealant."
+            },
+            {
+              "id": "jig",
+              "detail_id": "d2",
+              "article_id": null,
+              "kind": "tool",
+              "label": "JIG for positioning insert chanel",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.549,
+                0.785,
+                0.711,
+                0.887
+              ],
+              "article_type": "piece",
+              "profile_role": null,
+              "evidence_status": "explicit"
+            }
+          ],
+          "tables": [
+            {
+              "id": "t1",
+              "title": "Glass variation",
+              "columns": [
+                "Infill mm",
+                "Glass Configuration",
+                "Inner gasket",
+                "Glass holder",
+                "Glass Support"
+              ],
+              "units": [
+                "mm",
+                null,
+                null,
+                null,
+                null
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "6mm glass or composite sh.",
+                    "SHADOWBOX (SP0070)",
+                    "JM132\n5 mm",
+                    "LA026\n(Black)",
+                    "LA027"
+                  ],
+                  "bbox": [
+                    0.159,
+                    0.181,
+                    0.913,
+                    0.262
+                  ]
+                },
+                {
+                  "cells": [
+                    "28",
+                    null,
+                    "JM001\n9 mm",
+                    "LA025",
+                    "LA027"
+                  ],
+                  "bbox": [
+                    0.159,
+                    0.262,
+                    0.913,
+                    0.343
+                  ]
+                },
+                {
+                  "cells": [
+                    "30",
+                    null,
+                    "JM010\n6-7 mm",
+                    "LA025",
+                    "LA027"
+                  ],
+                  "bbox": [
+                    0.159,
+                    0.343,
+                    0.913,
+                    0.424
+                  ]
+                },
+                {
+                  "cells": [
+                    "31",
+                    null,
+                    "JM010\n6-7 mm",
+                    "LA025",
+                    "LA027"
+                  ],
+                  "bbox": [
+                    0.159,
+                    0.424,
+                    0.913,
+                    0.505
+                  ]
+                },
+                {
+                  "cells": [
+                    "32",
+                    null,
+                    "JM132\n5 mm",
+                    "LA025",
+                    "LA027"
+                  ],
+                  "bbox": [
+                    0.159,
+                    0.505,
+                    0.913,
+                    0.587
+                  ]
+                },
+                {
+                  "cells": [
+                    "8",
+                    "SHADOWBOX (SP0070)",
+                    "JM132\n5 mm",
+                    "LA026\n(Black)",
+                    "LA027"
+                  ],
+                  "bbox": [
+                    0.159,
+                    0.595,
+                    0.913,
+                    0.676
+                  ]
+                },
+                {
+                  "cells": [
+                    "34.76",
+                    null,
+                    "JM132\n5 mm",
+                    "LA025",
+                    "LA027"
+                  ],
+                  "bbox": [
+                    0.159,
+                    0.676,
+                    0.913,
+                    0.758
+                  ]
+                }
+              ],
+              "footnotes": [
+                "(*) Means the glass jig has to be positionned according to inner face"
+              ],
+              "bbox": [
+                0.159,
+                0.116,
+                0.913,
+                0.758
+              ]
+            }
+          ],
+          "measurements": [
+            {
+              "subject": "r1g",
+              "property": "depth",
+              "value": 5,
+              "unit": "mm",
+              "datum": null,
+              "condition": "6mm glass or composite sh.",
+              "bbox": [
+                0.594,
+                0.245,
+                0.636,
+                0.256
+              ],
+              "evidence": "JM132 5 mm",
+              "bound": "exact"
+            },
+            {
+              "subject": "r2g",
+              "property": "depth",
+              "value": 9,
+              "unit": "mm",
+              "datum": null,
+              "condition": "28 mm infill",
+              "bbox": [
+                0.594,
+                0.326,
+                0.636,
+                0.337
+              ],
+              "evidence": "JM001 9 mm",
+              "bound": "exact"
+            },
+            {
+              "subject": "r3g",
+              "property": "depth",
+              "value": [
+                6,
+                7
+              ],
+              "unit": "mm",
+              "datum": null,
+              "condition": "30 mm infill",
+              "bbox": [
+                0.594,
+                0.408,
+                0.651,
+                0.419
+              ],
+              "evidence": "JM010 6-7 mm",
+              "bound": "interval"
+            },
+            {
+              "subject": "r4g",
+              "property": "depth",
+              "value": [
+                6,
+                7
+              ],
+              "unit": "mm",
+              "datum": null,
+              "condition": "31 mm infill",
+              "bbox": [
+                0.594,
+                0.489,
+                0.651,
+                0.5
+              ],
+              "evidence": "JM010 6-7 mm",
+              "bound": "interval"
+            },
+            {
+              "subject": "r5g",
+              "property": "depth",
+              "value": 5,
+              "unit": "mm",
+              "datum": null,
+              "condition": "32 mm infill",
+              "bbox": [
+                0.594,
+                0.57,
+                0.636,
+                0.581
+              ],
+              "evidence": "JM132 5 mm",
+              "bound": "exact"
+            },
+            {
+              "subject": "r6g",
+              "property": "depth",
+              "value": 5,
+              "unit": "mm",
+              "datum": null,
+              "condition": "8 mm infill",
+              "bbox": [
+                0.594,
+                0.659,
+                0.636,
+                0.67
+              ],
+              "evidence": "JM132 5 mm",
+              "bound": "exact"
+            },
+            {
+              "subject": "r7g",
+              "property": "depth",
+              "value": 5,
+              "unit": "mm",
+              "datum": null,
+              "condition": "34.76 mm infill",
+              "bbox": [
+                0.594,
+                0.74,
+                0.636,
+                0.751
+              ],
+              "evidence": "JM132 5 mm",
+              "bound": "exact"
+            },
+            {
+              "subject": "d2",
+              "property": "outside pane to jig datum",
+              "value": 16,
+              "unit": null,
+              "datum": "Outside",
+              "condition": null,
+              "bbox": [
+                0.536,
+                0.815,
+                0.551,
+                0.851
+              ],
+              "evidence": "16",
+              "bound": "exact"
+            },
+            {
+              "subject": "d2",
+              "property": "IGU spacer edge to inner glass edge",
+              "value": 20,
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.572,
+                0.888,
+                0.665,
+                0.901
+              ],
+              "evidence": "20",
+              "bound": "exact"
+            }
+          ],
+          "relations": [
+            {
+              "source": "insert",
+              "predicate": "inserted_into",
+              "target": "seal",
+              "basis": "explicit_text",
+              "condition": "before the silicone curing",
+              "bbox": [
+                0.163,
+                0.831,
+                0.375,
+                0.882
+              ],
+              "evidence": "LA024 is the insert channel integrated inside the secondary sealant of the IGU before the silicone curing",
+              "relation_type": "insertion",
+              "evidence_status": "explicit"
+            },
+            {
+              "source": "insert",
+              "predicate": "contacts",
+              "target": "jig",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.627,
+                0.834,
+                0.673,
+                0.865
+              ],
+              "evidence": "The positioning jig's central projection enters and touches the open interior of the C-shaped insert channel.",
+              "relation_type": "other",
+              "relation_clarification": "Temporary positioning-tool contact, not a permanent fixing.",
+              "evidence_status": "visual",
+              "inference_reason": "Visible nested outlines in the enlarged section."
+            },
+            {
+              "source": "seal",
+              "predicate": "contacts",
+              "target": "glass1",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.596,
+                0.812,
+                0.665,
+                0.819
+              ],
+              "evidence": "Secondary sealant section meets the inside face of the upper pane.",
+              "relation_type": "other",
+              "relation_clarification": "Visible section interface; bond performance not specified.",
+              "evidence_status": "visual",
+              "inference_reason": "Contiguous outlines in IGU section."
+            },
+            {
+              "source": "seal",
+              "predicate": "contacts",
+              "target": "glass2",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.596,
+                0.864,
+                0.665,
+                0.872
+              ],
+              "evidence": "Secondary sealant section meets the inside face of the lower pane.",
+              "relation_type": "other",
+              "relation_clarification": "Visible section interface; bond performance not specified.",
+              "evidence_status": "visual",
+              "inference_reason": "Contiguous outlines in IGU section."
+            },
+            {
+              "source": "spacer",
+              "predicate": "contacts",
+              "target": "seal",
+              "basis": "drawing_reading",
+              "condition": null,
+              "bbox": [
+                0.592,
+                0.815,
+                0.612,
+                0.867
+              ],
+              "evidence": "The stippled spacer section adjoins the secondary sealant at its right edge.",
+              "relation_type": "other",
+              "relation_clarification": "Visible adjoining IGU materials.",
+              "evidence_status": "visual",
+              "inference_reason": "Shared section boundary."
+            }
+          ],
+          "instructions": [
+            {
+              "detail_id": "d2",
+              "sequence": null,
+              "text": "Integrate insert channel LA024 inside the secondary sealant of the IGU before the silicone curing; the illustrated jig positions the insert channel.",
+              "condition": null,
+              "article_refs": [
+                "LA024"
+              ],
+              "bbox": [
+                0.163,
+                0.785,
+                0.913,
+                0.916
+              ]
+            }
+          ],
+          "unresolved": [
+            "Proposal for engineering review, not approved fact.",
+            "Glass-configuration cells contain section illustrations rather than textual configurations; null table cells do not mean that the illustrations are absent.",
+            "Dimension strings of the configuration illustrations are transcribed in source_text; their individual geometric subjects have not all been resolved into measurement rows.",
+            "The table presents separate gasket, holder and support sections, not their assembled contacts; no mechanical relationships are asserted between these separate illustrations.",
+            "Toggle roles of LA025 and LA026 are disambiguated by matching article callouts on supporting page 24; no supporting-page dimensions or fixing specifications are imported.",
+            "The standalone LA024 section and enlarged installed section are treated as representations of the same insert-channel article within the explanatory detail, not as a documented quantity.",
+            "No unit legend is visible for the bottom positioning-jig dimensions 16 and 20.",
+            "(*) Means the glass jig has to be positionned according to inner face",
+            "The printed laminated pane notations '4,4.2' and '6,6.2' are preserved without interpreting or calculating their thickness.",
+            "The IGU insert-channel integration drawing alone does not establish how the facade retains the glass; system_type is null."
+          ]
+        }
+      },
+      "raw_response": "raw_responses/eddf141a-8a7f-4f39-b013-1f8af6c79e72.json",
+      "usage": {
+        "input_tokens": 20835,
+        "input_tokens_details": {
+          "cache_write_tokens": 20832,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 20832
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 6356,
+        "output_tokens_details": {
+          "reasoning_tokens": 88
+        },
+        "total_tokens": 27191
+      },
+      "reported_cost_usd": 0.10523,
+      "cache_hit": false,
+      "backend": "openai",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "low"
+    },
+    "bbox_precision": "approximate full-page evidence locator; not CAD geometry"
+  }
+}

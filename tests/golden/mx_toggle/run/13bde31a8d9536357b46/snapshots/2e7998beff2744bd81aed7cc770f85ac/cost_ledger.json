@@ -1,0 +1,354 @@
+[
+  {
+    "attempt_id": "5382b09b-051c-42b5-981f-74bdd9cb3a87",
+    "request_hash": "6326b9ba89b4e72f0839c9346a1e5a67fe2dc6c4e5f9b1782ed15bd608316c53",
+    "status": "settled",
+    "reserved_usd": 0.033776,
+    "preflight": {
+      "backend": "OpenAI Responses",
+      "model": "gpt-6.1-sol",
+      "input_tokens": 9388,
+      "max_output_tokens": 1500
+    },
+    "cost_mode": "OpenAI Responses client-side estimate; not a guaranteed provider billing ceiling",
+    "reported_cost_usd": 0.019906,
+    "usage": {
+      "input_tokens": 9388,
+      "input_tokens_details": {
+        "cache_write_tokens": 9385,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 9385
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 113,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 9501
+    },
+    "model_usage": null,
+    "reservation_exceeded": false
+  },
+  {
+    "attempt_id": "af4a9ce8-a881-4801-9929-d378e0b81860",
+    "request_hash": "deeddd425555beda5da50b29f9c9906293f03c6fc12eb208c0282cbaba443af9",
+    "status": "settled",
+    "reserved_usd": 0.189374,
+    "preflight": {
+      "backend": "OpenAI Responses",
+      "model": "gpt-6.1-sol",
+      "input_tokens": 14687,
+      "max_output_tokens": 16000
+    },
+    "cost_mode": "OpenAI Responses client-side estimate; not a guaranteed provider billing ceiling",
+    "reported_cost_usd": 0.083294,
+    "usage": {
+      "input_tokens": 14687,
+      "input_tokens_details": {
+        "cache_write_tokens": 14684,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 14684
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 5392,
+      "output_tokens_details": {
+        "reasoning_tokens": 20
+      },
+      "total_tokens": 20079
+    },
+    "model_usage": null,
+    "reservation_exceeded": false
+  },
+  {
+    "attempt_id": "4c17b381-67f8-4c9c-a8b3-c670b7264a37",
+    "request_hash": "4478d07ad72571c568eeb76b1b375a2beaf0de04bca10180715c9a146ab484f1",
+    "status": "settled",
+    "reserved_usd": 0.18923,
+    "preflight": {
+      "backend": "OpenAI Responses",
+      "model": "gpt-6.1-sol",
+      "input_tokens": 14615,
+      "max_output_tokens": 16000
+    },
+    "cost_mode": "OpenAI Responses client-side estimate; not a guaranteed provider billing ceiling",
+    "reported_cost_usd": 0.07135,
+    "usage": {
+      "input_tokens": 14615,
+      "input_tokens_details": {
+        "cache_write_tokens": 14612,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 14612
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 4212,
+      "output_tokens_details": {
+        "reasoning_tokens": 33
+      },
+      "total_tokens": 18827
+    },
+    "model_usage": null,
+    "reservation_exceeded": false
+  },
+  {
+    "attempt_id": "eddf141a-8a7f-4f39-b013-1f8af6c79e72",
+    "request_hash": "5c72527856eb3c6a1332c6955c420bd8e49c45190d4a75f850e6d55718d20f51",
+    "status": "settled",
+    "reserved_usd": 0.20167,
+    "preflight": {
+      "backend": "OpenAI Responses",
+      "model": "gpt-6.1-sol",
+      "input_tokens": 20835,
+      "max_output_tokens": 16000
+    },
+    "cost_mode": "OpenAI Responses client-side estimate; not a guaranteed provider billing ceiling",
+    "reported_cost_usd": 0.10523,
+    "usage": {
+      "input_tokens": 20835,
+      "input_tokens_details": {
+        "cache_write_tokens": 20832,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 20832
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 6356,
+      "output_tokens_details": {
+        "reasoning_tokens": 88
+      },
+      "total_tokens": 27191
+    },
+    "model_usage": null,
+    "reservation_exceeded": false
+  },
+  {
+    "attempt_id": "121aabba-1641-43a5-a112-b11ebf5868a0",
+    "request_hash": "2a1f31df0ddac08feeb2df478500055304d3f33cafd406e5532a251201b4a63c",
+    "status": "settled",
+    "reserved_usd": 0.11046,
+    "preflight": {
+      "backend": "OpenAI Responses",
+      "model": "gpt-6.1-sol",
+      "input_tokens": 15230,
+      "max_output_tokens": 8000
+    },
+    "cost_mode": "OpenAI Responses client-side estimate; not a guaranteed provider billing ceiling",
+    "reported_cost_usd": 0.03538,
+    "usage": {
+      "input_tokens": 15230,
+      "input_tokens_details": {
+        "cache_write_tokens": 15227,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 15227
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 492,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 15722
+    },
+    "model_usage": null,
+    "reservation_exceeded": false
+  },
+  {
+    "attempt_id": "9de5d34b-1619-4f0b-94d1-2c22d714b3d0",
+    "request_hash": "711b148b5654cbbbb413c491d6b7da3546898b3dcc76fcc0b6903f02afecc104",
+    "status": "settled",
+    "reserved_usd": 0.093128,
+    "preflight": {
+      "backend": "OpenAI Responses",
+      "model": "gpt-6.1-sol",
+      "input_tokens": 21564,
+      "max_output_tokens": 5000
+    },
+    "cost_mode": "OpenAI Responses client-side estimate; not a guaranteed provider billing ceiling",
+    "reported_cost_usd": 0.046018,
+    "usage": {
+      "input_tokens": 21564,
+      "input_tokens_details": {
+        "cache_write_tokens": 21561,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 21561
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 289,
+      "output_tokens_details": {
+        "reasoning_tokens": 237
+      },
+      "total_tokens": 21853
+    },
+    "model_usage": null,
+    "reservation_exceeded": false
+  },
+  {
+    "attempt_id": "65cf7e9c-b297-4a6f-a2c1-c7a2404fe273",
+    "request_hash": "96808d655f4befdb8a6c89acb72ce885b962ed608fe02cfd9ce4af032f191d56",
+    "status": "settled",
+    "reserved_usd": 0.189452,
+    "preflight": {
+      "backend": "OpenAI Responses",
+      "model": "gpt-6.1-sol",
+      "input_tokens": 14726,
+      "max_output_tokens": 16000
+    },
+    "cost_mode": "OpenAI Responses client-side estimate; not a guaranteed provider billing ceiling",
+    "reported_cost_usd": 0.072742,
+    "usage": {
+      "input_tokens": 14726,
+      "input_tokens_details": {
+        "cache_write_tokens": 14723,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 14723
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 4329,
+      "output_tokens_details": {
+        "reasoning_tokens": 52
+      },
+      "total_tokens": 19055
+    },
+    "model_usage": null,
+    "reservation_exceeded": false
+  },
+  {
+    "attempt_id": "ed4e5113-0f69-4990-8ec5-c318a1e44688",
+    "request_hash": "97852e3c57807e8fd8872a9cc373275a6045a7b389adb2c415244988a924c51a",
+    "status": "settled",
+    "reserved_usd": 0.189828,
+    "preflight": {
+      "backend": "OpenAI Responses",
+      "model": "gpt-6.1-sol",
+      "input_tokens": 14914,
+      "max_output_tokens": 16000
+    },
+    "cost_mode": "OpenAI Responses client-side estimate; not a guaranteed provider billing ceiling",
+    "reported_cost_usd": 0.096958,
+    "usage": {
+      "input_tokens": 14914,
+      "input_tokens_details": {
+        "cache_write_tokens": 14911,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 14911
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 6713,
+      "output_tokens_details": {
+        "reasoning_tokens": 24
+      },
+      "total_tokens": 21627
+    },
+    "model_usage": null,
+    "reservation_exceeded": false
+  },
+  {
+    "attempt_id": "ced8f9ef-8fd8-4054-b594-6c56621ffa0e",
+    "request_hash": "1c49e646a236831cc91992163bc020cb04577a59a6cbf589710ee2dbfe11b9fc",
+    "status": "settled",
+    "reserved_usd": 0.207786,
+    "preflight": {
+      "backend": "OpenAI Responses",
+      "model": "gpt-6.1-sol",
+      "input_tokens": 23893,
+      "max_output_tokens": 16000
+    },
+    "cost_mode": "OpenAI Responses client-side estimate; not a guaranteed provider billing ceiling",
+    "reported_cost_usd": 0.122746,
+    "usage": {
+      "input_tokens": 23893,
+      "input_tokens_details": {
+        "cache_write_tokens": 23890,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 23890
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 7496,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 31389
+    },
+    "model_usage": null,
+    "reservation_exceeded": false
+  },
+  {
+    "attempt_id": "6e79418f-52e5-4866-85c8-a9726875be4d",
+    "request_hash": "fd06708dd7aeab80cd5d98094e9db9785b0bcb0598f8ad09ed602429be35cc1d",
+    "status": "settled",
+    "reserved_usd": 0.113954,
+    "preflight": {
+      "backend": "OpenAI Responses",
+      "model": "gpt-6.1-sol",
+      "input_tokens": 16977,
+      "max_output_tokens": 8000
+    },
+    "cost_mode": "OpenAI Responses client-side estimate; not a guaranteed provider billing ceiling",
+    "reported_cost_usd": 0.034924,
+    "usage": {
+      "input_tokens": 16977,
+      "input_tokens_details": {
+        "cache_write_tokens": 16974,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 16974
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 97,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 17074
+    },
+    "model_usage": null,
+    "reservation_exceeded": false
+  },
+  {
+    "attempt_id": "036362d0-64e1-4956-8189-79ca39e76812",
+    "request_hash": "77e26e97bc4c7737515afa8d13bdd97b4ca2882c6815d2eefef227b43a2e6ad6",
+    "status": "settled",
+    "reserved_usd": 0.100778,
+    "preflight": {
+      "backend": "OpenAI Responses",
+      "model": "gpt-6.1-sol",
+      "input_tokens": 25389,
+      "max_output_tokens": 5000
+    },
+    "cost_mode": "OpenAI Responses client-side estimate; not a guaranteed provider billing ceiling",
+    "reported_cost_usd": 0.055898,
+    "usage": {
+      "input_tokens": 25389,
+      "input_tokens_details": {
+        "cache_write_tokens": 25386,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 25386
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 512,
+      "output_tokens_details": {
+        "reasoning_tokens": 288
+      },
+      "total_tokens": 25901
+    },
+    "model_usage": null,
+    "reservation_exceeded": false
+  }
+]

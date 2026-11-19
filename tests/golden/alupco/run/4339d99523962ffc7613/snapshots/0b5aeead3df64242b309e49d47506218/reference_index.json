@@ -1,0 +1,2752 @@
+[
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 1,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "e354373be4eb93ed691fe1539cf2b6fd4155b8962a94265a9641f8d4adc579a1",
+    "image": "images/p0001.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 2,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "5c4ab81aa5312175f92a285cade11f6c18a47340c5888db6577a19a85b39efdb",
+    "image": "images/p0002.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 3,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "f2cb71532a03cc9ac966c7affb8a8ae49f40deb90a130415ac0a4964d8374f41",
+    "image": "images/p0003.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 4,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "4d7f43a5dcd0d515c00abf1de3a3a260220181cec34f5b797911040b714f602d",
+    "image": "images/p0004.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 5,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "efd56065b8618f0ddd38ce62376ee18de434ce07601bf67e3906a6e18a53eb18",
+    "image": "images/p0005.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 6,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "d082f36e95dcd60d8aa2e320432fa624903a977da24ca9e0de33f7002970d295",
+    "image": "images/p0006.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 7,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "7de9f5d757f6c4a5852e313fa4f2b23e57e1b18d4f5dcd4a232cc526ace13d4f",
+    "image": "images/p0007.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 8,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "075e2d5ec6f279f1b292bbf50e611010d200e294f7fb645d792e364b1fb98bd3",
+    "image": "images/p0008.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 9,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "f176e18133d4218d87febf750c6919a54da248267d66591aceb9d7f82ed925a2",
+    "image": "images/p0009.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 10,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "c510a611e3401e4a2afc6cc7ce1e114e13d8d7ffce9a2dc94557c117cc95afea",
+    "image": "images/p0010.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 11,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "207b00424cc8b45640b6267285ff7082f50c0d7bc867fdb8b937ae9f71c2be23",
+    "image": "images/p0011.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 12,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "68508c06bf42c48ea15a2a29aa0c0c0d1924dc5a0228234e1420711f03cec1fe",
+    "image": "images/p0012.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 13,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "d539456bb19cb9b63084dda588459d8aa0e367b4203a3351bdac3c39ed708463",
+    "image": "images/p0013.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 14,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "13fd857160f73f9e171873a404f407d19a46ae077795e09a5773962f1396fe62",
+    "image": "images/p0014.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 15,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "cdd184933e50daa9c2236eb61b5e04c5f075d49b2e24152d879e4b85ad0d9780",
+    "image": "images/p0015.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 16,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "4a5b6e783298d21214c668969d160785594d97d3b7f496dd37a1783495a429ef",
+    "image": "images/p0016.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 17,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "6dd927cffdbcaf3881baee677d74daa36fda27dee9d6c05d99d046c8e3fb5455",
+    "image": "images/p0017.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 18,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "2b6101f937f4c7ae50074727d945b94e3f79d7f42c1e60fb9feda1e343c87c9b",
+    "image": "images/p0018.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 19,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "fa859f4e489333d21df31b267a5f5f92a5efa5126d2e165daca9af95d43257eb",
+    "image": "images/p0019.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 20,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "d36f52817acd4289c1df346def31058a0a19e8164fa17560ae4b4f73b6bf2d29",
+    "image": "images/p0020.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 21,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "d4d10f942beeac0d64fd4e3b3d9d85ac6ae120fff1cae4ca5cd018b40511c748",
+    "image": "images/p0021.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 22,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "f19a2a01e497b94d90ce25502b05fbf2ef5f8dd10911472fc850e26db55e46f2",
+    "image": "images/p0022.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 23,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "a13a92bbb9f295c5a57f4109b09b76b41d69c37ba314c2e60c3983872925a19b",
+    "image": "images/p0023.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 24,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "31dd230aa0183fa6a9ada76cfcb1b8c7332b1af072f309e7b778bb34fcbc988f",
+    "image": "images/p0024.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 25,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "299fe88709d9d6ed918084f665ef9ae3ee6f09ef15228429d46456a9a93283ba",
+    "image": "images/p0025.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 26,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "b41d92c2890ddce7124be342e0976a457237068fea52aa6d4f90f4ce1dbdf3f8",
+    "image": "images/p0026.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 27,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "9e51e394b712e8c4670b167882899d4b43ab93fac553ac11b2269c6902e7e9ee",
+    "image": "images/p0027.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 28,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "7c701217144ceda656a8a350c466e160ebd0389d6f1accf80cd772da953a622f",
+    "image": "images/p0028.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 29,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "70eb79be09ba2507f567555590734d2202839d809f564ebfa339b6a8ecffe973",
+    "image": "images/p0029.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 30,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "1624b61b96685de85a7b3ee4e5f9832b7ff6a816cccbb6d8e770114f8066f70c",
+    "image": "images/p0030.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 31,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "496f9102a94629898c1369b9ed46963f4bd5625374a5248b39ebd3fb5ee2f10d",
+    "image": "images/p0031.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 32,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "a0853ed9af023374dce7835b02eeceb0a4f4fbcbdce58f35fd26d0a079c23287",
+    "image": "images/p0032.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 33,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "318692b49a2d115561ed0bc916043874f324cf689713292019f93868fa39ecfb",
+    "image": "images/p0033.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 34,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "787fad25887f0a6ff2a280144469ade51e595de212ddb5ba28db7bee416a7206",
+    "image": "images/p0034.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 35,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "791f99e541b14ec780fdbc7ca6adf32d58dc83463f600b6a8dfaf8a28b0d1b10",
+    "image": "images/p0035.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 36,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "5cb89ab3038f37cd934900639c3ccf71ac9874c781ce837634bd8cfbe4e5e4b3",
+    "image": "images/p0036.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 37,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "ac57dcc7c5d7bcb8d3d6f4602f0d5c7080dbe3187ec5e659ca155068baa41c1e",
+    "image": "images/p0037.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 38,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "debb92584688dddc32d1ca3d17036acd874e50e730dcfed07fce79e71bfeca7c",
+    "image": "images/p0038.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 39,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "27fe969600ecfe67239c9195b7f279336c240170aff2050a27f2153d0a141847",
+    "image": "images/p0039.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 40,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "64d7fa944b41333e24635b97543933815e46598efb3949ca3c2809e8f9282bb0",
+    "image": "images/p0040.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 41,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "91b6689ba8d56bcd22d50bf5eefc2d886fab4e12c72364d1d54ad054199dd933",
+    "image": "images/p0041.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 42,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "4797dd37767ad5ad4ee976558ead1bfb22047dc43182baadcf428e2c8e1c39ce",
+    "image": "images/p0042.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 43,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "aca85083e4a827f3e00214684c320f21e414bc91d7992e529b56d14ff830a309",
+    "image": "images/p0043.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 44,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "2be6cdeb98ac17b89c059ce12660c938c1946ad45e19bfab9aa5857a4c529784",
+    "image": "images/p0044.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 45,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "392a665c8267a0f180b56826178ae2de43969c974542301041b66c6ef18e9083",
+    "image": "images/p0045.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 46,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "6df7cf8b44ed06afb87aaabde9f5ecbaad523844d701e6d20786e39b1cde122f",
+    "image": "images/p0046.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 47,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "c988513e2d4b3c5b6b68979cc2861e8fb325e50e996ce25aa6b99ae1b88f3c11",
+    "image": "images/p0047.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 48,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "645bcd59c5a5968af5edd337073fc1a69ca7c23aa68cf86a5ed20cf8b55a884c",
+    "image": "images/p0048.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 49,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "e85497d502e300fc37d40724128aa1efad804152f168bfc16331982021102e74",
+    "image": "images/p0049.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 50,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "774abd19f23bc12de6581437ecc45b30d2d236f5fbc0fabe296068ce2f3c2687",
+    "image": "images/p0050.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 51,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "3011031918db06b0f5dcdae12d6cf0564e4d2a9f956c225c48aefdd90f6b17d0",
+    "image": "images/p0051.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 52,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "e4d0bff75a8819d115f7d64844abd5b507998eb179361d2f8ec38fdd5c253be8",
+    "image": "images/p0052.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 53,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "b3001348024e3650f34338a77fafc66aafb586479262cf460d250f4612f212c9",
+    "image": "images/p0053.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 54,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "372f2278b1572aba57f450c623b1e7179326a6d59307587c1c49a521dce9f5c7",
+    "image": "images/p0054.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 55,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "c2632778da7af488c6d43c994b2eb725f716f0c80fcf3b8ba6f3cca4119a7947",
+    "image": "images/p0055.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 56,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "7b13fd4d306f1f10abf99213e7c4728de5982f85a1bace760d8444912e3c1e4e",
+    "image": "images/p0056.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 57,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "5b54ff8784de5863df26f3be3ec07bcb404311becb87394d496744d60716be90",
+    "image": "images/p0057.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 58,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "f8c5f28fed50f29017335bbcfe43204f4c735da3d5f1323b3d83031e6b82e533",
+    "image": "images/p0058.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 59,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "33f051c33c387490f7885083ee41cccb0669659de8eaa346278a5443bf1b5d6f",
+    "image": "images/p0059.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 60,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "2de78dd3a3776af77d05492e3f0a67a9c5d282346c41faa7e0837740749e2fa2",
+    "image": "images/p0060.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 61,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "c2a03e4f6aa190589afa69b68dacf9f05966fc842c9c607eb40ebb5f62dead30",
+    "image": "images/p0061.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 62,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "adc70c8e51b49a63702af19ffb09c719caa017e474806072fa4d63cc4d01ac64",
+    "image": "images/p0062.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 63,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "693903c00e7ceccbb61152bd568ba0f090b725705f8f9eebb8785cd4c45a010f",
+    "image": "images/p0063.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 64,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "09713cf5fceeaa2bd2c4d5299743e2e327dc756da1c8907990bd3d57d70b4805",
+    "image": "images/p0064.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 65,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "34dcd0f86d168fa8b34c02848f66d94e7c5edb55c6e889396d5d2058501d6197",
+    "image": "images/p0065.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 66,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "65779b8dcfec2b6392274e603671f63a86fa7d881ae07a9dd5841f2677a13b6c",
+    "image": "images/p0066.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 67,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "71c5b65923597089be3ddb34b06eb29082021d4af1e777841d5b14adfee27d42",
+    "image": "images/p0067.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 68,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "493ec2466a4ee848d154b8fdd7c0d8fb2f66a686eab8efd1d7f40ba402ed80a4",
+    "image": "images/p0068.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 69,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "db131edfae6751f884776165937ceecc88bb580f56e4e7c83f6b905fcbf07996",
+    "image": "images/p0069.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 70,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "cd7605703d00b4c9c4bf64af24ee39ca70d8f69ace4018a4bfc15bcf2313a357",
+    "image": "images/p0070.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 71,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "50f65a4e3452de57d97bd1a73c7afc0c5c9c24d34f7349c74d55222a933e13dc",
+    "image": "images/p0071.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 72,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "a1f80013381a2fc1c68a89d8927fd204bbe149e6d190d55928deb3818b69fc27",
+    "image": "images/p0072.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 73,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "9972ee2092adb48b8823ea08530ed78373481f3a91e38ddbf7475f04a7412794",
+    "image": "images/p0073.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 74,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "5d3d9cf0edc6024049c8047ed10d621068385fd0673a60255a1c829eae230e8a",
+    "image": "images/p0074.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 75,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "0e694378090296addab7aa2d991f36437dcc62eb0b9a318adc92ccbd3cb47307",
+    "image": "images/p0075.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 76,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "87486605a09ffcd9385475fa348530c2f6ee75e5d77356ec5c6e752c98ec787f",
+    "image": "images/p0076.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 77,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "b5c482cbff5bf6497be4060f6b7463dc99510abdc4ffca7b39ee087978e674c7",
+    "image": "images/p0077.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 78,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "61a64b9554545aa0fab34e6fb4e3da651328c8da22d5dae4bd6eb781ee3cfac2",
+    "image": "images/p0078.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 79,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "54d5893203aab528763b1aa6ed776b9512403b3d3cf24e82c3e43732063effa3",
+    "image": "images/p0079.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 80,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "61ac9415afa902c32eda308e2eb879746b4a70048939e69cd34da04a70843900",
+    "image": "images/p0080.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 81,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "347c7b4614881654c87a75ec1cb75db92e83c520023ccc0bb923d0b11bc4e112",
+    "image": "images/p0081.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 82,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "cdcc51ac46f0a9745265806f058df9ed975a34cb8c91ae2210413cf8aa25fa43",
+    "image": "images/p0082.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 83,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "0b540a5950dd3c40a5e369e06e5f1b44e774e375e0d720d6e43e94f5fc6ed74b",
+    "image": "images/p0083.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 84,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "3d530a262ed032b278367488c9296ed54b3038e82330f82e77a0c5a335587864",
+    "image": "images/p0084.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 85,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "0e485dbf2180abcf1b798f750e3fc7b9959d354dd7b2ca6518e5700885e685ed",
+    "image": "images/p0085.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 86,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "1ad67e5e217c58eabbf800d55f3c22a5e140e9b55d49e4a33da0742b6198cc84",
+    "image": "images/p0086.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 87,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "5cf162ed603a421b70aa3c352dfd0ffe33fa1ec38bdae819d56565b8d340bb0b",
+    "image": "images/p0087.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 88,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "0f0fae47b2d171e0b0c11ede424d0cfe7ee8c09f7ef171ca24d67edf0c0c4a02",
+    "image": "images/p0088.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 89,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "fff42c9412efd375fd2dcfea600973aaee47a55f9fa5b68dd9b2fe999e934d18",
+    "image": "images/p0089.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 90,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "11f83c40922f24b86716f4c4513e28e55f2d412d8e11145a7eea3a02f0a5eefa",
+    "image": "images/p0090.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 91,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "cb0f8dd24a1444e817832811fec1e4f55661d9dc7951693736790d495cdfaef9",
+    "image": "images/p0091.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 92,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "a1cff72b53d6ac8942f4daa5be5e10fe6ae723b4d92c5b9b6e0e8972fe462105",
+    "image": "images/p0092.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 93,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "0547a262722a6087ebc0e54f3b3089a2957a4ca6d750e254e2b722d81065b719",
+    "image": "images/p0093.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 94,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "206bf612de40eef3917609102f01c596983ca7e46922e26404f1d5f2c02672dd",
+    "image": "images/p0094.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 95,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "a6f4bd558c410dd141bb35d1ab38ec33af81fa46144cf1839ac2f8d7cf68e0eb",
+    "image": "images/p0095.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 96,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "ea0c4c606886dc6f34b672667f44867a62408b97b97ff4445bde76108eb8ee94",
+    "image": "images/p0096.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 97,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "72218fd3e0ced62fc06ba2c8dce3d493365785ffc21f4bba1a797842a04764e2",
+    "image": "images/p0097.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 98,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "70d1f47a2b44fa471d5fd4f3c7b306475827d97d9e5c81f796e706593f425308",
+    "image": "images/p0098.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 99,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "8e94d9f9327c09ffb87df42cf627eb95e8ebc8485d8a6f3fa5e8168a38a3ff47",
+    "image": "images/p0099.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 100,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "b49693438f1854ae8fe9171966b50e6d65fa55b74d3ab9415953a0aece483930",
+    "image": "images/p0100.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 101,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "1b75a20dc0f7cb3a268977ea20ac77d88b079a7c5bfc2dee562ce952f4491b6e",
+    "image": "images/p0101.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 102,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "5251e2081f40b1dd8cefe444a8c68f16845b1c048906abe9db4cb9758abf21fe",
+    "image": "images/p0102.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 103,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "991f9ff26e661439bd95d185a9770182bf24a08b2a29017cd681fdb5ce176d18",
+    "image": "images/p0103.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 104,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "36a748e19ee46ef487ce637f2c84a5d12164bff5d68488b15d25c5ba3eafccf9",
+    "image": "images/p0104.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 105,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "bc43220ff2af8237153b42a98682c971cb85abd4468dd0731a1f1157d8af4a05",
+    "image": "images/p0105.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 106,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "270faa5515c8e59aafd18c00c7a378a912b392b36884005025e20eedda3c66f9",
+    "image": "images/p0106.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 107,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "a0ea2d8a195ea8b7e17c2a5ae7dc075d3d5d11d177f3165323853c8b31a45331",
+    "image": "images/p0107.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 108,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "f8b4815c3989f9375388d81cd14b5cfdc37a50ee45292df49990d5630249316b",
+    "image": "images/p0108.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 109,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "fec3e72a3628141d919ba52a444dccf797e128f2d844dfa00adb538673c3b179",
+    "image": "images/p0109.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  },
+  {
+    "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+    "index_version": "native-images-regions-1",
+    "pdf_page": 110,
+    "printed_page": null,
+    "native_text": "",
+    "native_lines": [],
+    "reference_candidates": [],
+    "table_candidates": [],
+    "region_candidates": [
+      {
+        "kind": "full_page_coverage_fallback",
+        "bbox": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "boundary_status": "coverage_only"
+      }
+    ],
+    "image_sha256": "715056471e658e61dd22ab38908e8894b39c03e0816fc2bd83845818cf8536f4",
+    "image": "images/p0110.png",
+    "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+  }
+]

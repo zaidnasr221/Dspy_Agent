@@ -1,0 +1,584 @@
+{
+  "catalogue": "Synthetic fixture catalogue",
+  "articles": [
+    {
+      "profile_id": "A100",
+      "profile_role": "cleat",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {
+        "value": {
+          "value": "52",
+          "unit": null,
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 5,
+              "kind": "table",
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ],
+              "text": "Value"
+            },
+            {
+              "page": 3,
+              "kind": "table",
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ],
+              "text": "Value"
+            },
+            {
+              "page": 2,
+              "kind": "table",
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ],
+              "text": "Value"
+            },
+            {
+              "page": 4,
+              "kind": "table",
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ],
+              "text": "Value"
+            },
+            {
+              "page": 1,
+              "kind": "table",
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ],
+              "text": "Value"
+            }
+          ]
+        },
+        "width": {
+          "value": 52.0,
+          "unit": "mm",
+          "bound": null,
+          "condition": null,
+          "datum": null,
+          "evidence": [
+            {
+              "page": 5,
+              "kind": "detail",
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ],
+              "text": null
+            },
+            {
+              "page": 3,
+              "kind": "detail",
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ],
+              "text": null
+            },
+            {
+              "page": 2,
+              "kind": "detail",
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ],
+              "text": null
+            },
+            {
+              "page": 4,
+              "kind": "detail",
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ],
+              "text": null
+            },
+            {
+              "page": 1,
+              "kind": "detail",
+              "bbox": [
+                0.1,
+                0.47,
+                0.5,
+                0.53
+              ],
+              "text": null
+            }
+          ]
+        }
+      },
+      "label": "Fixture connector",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 5,
+          "detail_id": "detail:95f994538ec8dea4dd8e97008adba42030d38d01da3b8be92d4ba1d861a4a7b2",
+          "occurrence_id": "entity:bbd9f26b8abbe1f4c2b181d6f64c951827c21f3c67c90a4e1dc48213cb273904",
+          "label": "Fixture connector",
+          "view_type": null
+        },
+        {
+          "page": 3,
+          "detail_id": "detail:ed79e4d78f61b72095b8efdf52889fcd8f9b161d06933ec4b53fd95284bdedbe",
+          "occurrence_id": "entity:50b1ba02ec15b30f5bfd069d6cb0b7a17ea1a3ae5ed74607a06cb41bf6873113",
+          "label": "Fixture connector",
+          "view_type": null
+        },
+        {
+          "page": 2,
+          "detail_id": "detail:0da9b6d1c1721050fd134c3b5144b67b1bc0e3bdc84421ed582df960551422f4",
+          "occurrence_id": "entity:feaea794629e120c8de7619da57e341a9ca7ef6ecfc2a41ae474b5ceaae8e31c",
+          "label": "Fixture connector",
+          "view_type": null
+        },
+        {
+          "page": 4,
+          "detail_id": "detail:96446bdecf3ea404add4f30342ca7f8d907aae759ad6d6409d54a7d2959aacb0",
+          "occurrence_id": "entity:bcb7471063e8f2fbbef4946f235eb76e2d80d08c248a8a7957c03b860aad8dac",
+          "label": "Fixture connector",
+          "view_type": null
+        },
+        {
+          "page": 1,
+          "detail_id": "detail:4b1c1b5b63d43c7dbc2d038f0eaf97cfa480951dc8a586524b4e50060251dcf6",
+          "occurrence_id": "entity:89a3563851080cf89b94f0187252a8bd17c09c9beb338435596def8b2292c021",
+          "label": "Fixture connector",
+          "view_type": null
+        },
+        {
+          "page": 5,
+          "detail_id": "table-row:c1b18a9d557bf1e6b08c24db",
+          "occurrence_id": "table-row:c1b18a9d557bf1e6b08c24db",
+          "label": "A100",
+          "view_type": "table"
+        },
+        {
+          "page": 3,
+          "detail_id": "table-row:f6e7f4b1c55be0ad44c8f7a9",
+          "occurrence_id": "table-row:f6e7f4b1c55be0ad44c8f7a9",
+          "label": "A100",
+          "view_type": "table"
+        },
+        {
+          "page": 2,
+          "detail_id": "table-row:fc8eebedd16f356a2f7f8fc3",
+          "occurrence_id": "table-row:fc8eebedd16f356a2f7f8fc3",
+          "label": "A100",
+          "view_type": "table"
+        },
+        {
+          "page": 4,
+          "detail_id": "table-row:cea5bc27907caea764c083de",
+          "occurrence_id": "table-row:cea5bc27907caea764c083de",
+          "label": "A100",
+          "view_type": "table"
+        },
+        {
+          "page": 1,
+          "detail_id": "table-row:a448f9a6f8b68486911a7ede",
+          "occurrence_id": "table-row:a448f9a6f8b68486911a7ede",
+          "label": "A100",
+          "view_type": "table"
+        }
+      ],
+      "sources": [
+        {
+          "page": 5,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "Fixture connector"
+        },
+        {
+          "page": 5,
+          "kind": "table",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "A100 | 52"
+        },
+        {
+          "page": 3,
+          "kind": "table",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "A100 | 52"
+        },
+        {
+          "page": 2,
+          "kind": "table",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "A100 | 52"
+        },
+        {
+          "page": 4,
+          "kind": "table",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "A100 | 52"
+        },
+        {
+          "page": 1,
+          "kind": "table",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "A100 | 52"
+        },
+        {
+          "page": 3,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "Fixture connector"
+        },
+        {
+          "page": 2,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "Fixture connector"
+        },
+        {
+          "page": 4,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "Fixture connector"
+        },
+        {
+          "page": 1,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "Fixture connector"
+        },
+        {
+          "page": 5,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "A100"
+        },
+        {
+          "page": 1,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article A100"
+        },
+        {
+          "page": 2,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article A100"
+        },
+        {
+          "page": 3,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article A100"
+        },
+        {
+          "page": 4,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article A100"
+        },
+        {
+          "page": 3,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "A100"
+        },
+        {
+          "page": 5,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article A100"
+        },
+        {
+          "page": 2,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "A100"
+        },
+        {
+          "page": 4,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "A100"
+        },
+        {
+          "page": 1,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "A100"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color",
+        "profile_role"
+      ]
+    },
+    {
+      "profile_id": "V100",
+      "profile_role": "screw",
+      "role_clarification": null,
+      "article_type": "piece",
+      "depth": null,
+      "constraint": null,
+      "edge_spacing": null,
+      "spacing": null,
+      "quantity": null,
+      "material": null,
+      "finish": null,
+      "color": null,
+      "other": {},
+      "label": "Fixture screw",
+      "systems": [],
+      "occurrences": [
+        {
+          "page": 5,
+          "detail_id": "detail:95f994538ec8dea4dd8e97008adba42030d38d01da3b8be92d4ba1d861a4a7b2",
+          "occurrence_id": "entity:0756a14e4b24158e49206088fcb35df6336d16eaa160211900cfbbe853a03d1a",
+          "label": "Fixture screw",
+          "view_type": null
+        },
+        {
+          "page": 3,
+          "detail_id": "detail:ed79e4d78f61b72095b8efdf52889fcd8f9b161d06933ec4b53fd95284bdedbe",
+          "occurrence_id": "entity:e6b3a04b8c8604d551444ba776d9a57c395097d87a3b383c40ab481f21496755",
+          "label": "Fixture screw",
+          "view_type": null
+        },
+        {
+          "page": 2,
+          "detail_id": "detail:0da9b6d1c1721050fd134c3b5144b67b1bc0e3bdc84421ed582df960551422f4",
+          "occurrence_id": "entity:5edd65c7541c8850c4df47c73002d52e5f76093be1696091ee4c137ef5d4046b",
+          "label": "Fixture screw",
+          "view_type": null
+        },
+        {
+          "page": 4,
+          "detail_id": "detail:96446bdecf3ea404add4f30342ca7f8d907aae759ad6d6409d54a7d2959aacb0",
+          "occurrence_id": "entity:65c0a2304d4cafbfe0bb86eeb77e17d7640ca74f20a09287fce5b9a905ee9f8d",
+          "label": "Fixture screw",
+          "view_type": null
+        },
+        {
+          "page": 1,
+          "detail_id": "detail:4b1c1b5b63d43c7dbc2d038f0eaf97cfa480951dc8a586524b4e50060251dcf6",
+          "occurrence_id": "entity:c49c5dd6685a24d61f34883d33658bb4c64fb76d6f833aaf5ff80aa201be8fdc",
+          "label": "Fixture screw",
+          "view_type": null
+        }
+      ],
+      "sources": [
+        {
+          "page": 5,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "2"
+        },
+        {
+          "page": 1,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article V100"
+        },
+        {
+          "page": 2,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article V100"
+        },
+        {
+          "page": 3,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article V100"
+        },
+        {
+          "page": 4,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article V100"
+        },
+        {
+          "page": 3,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "2"
+        },
+        {
+          "page": 5,
+          "kind": "other",
+          "bbox": null,
+          "text": "linked article V100"
+        },
+        {
+          "page": 2,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "2"
+        },
+        {
+          "page": 4,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "2"
+        },
+        {
+          "page": 1,
+          "kind": "detail",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "text": "2"
+        }
+      ],
+      "conflicts": [],
+      "evidence_status": "explicit",
+      "missing_information": [
+        "depth",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "material",
+        "finish",
+        "color"
+      ]
+    }
+  ]
+}

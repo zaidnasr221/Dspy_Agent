@@ -1,0 +1,342 @@
+[
+  {
+    "component_id": "demo:demo:facade:A100",
+    "canonical_id": "component:8a867c3318dd0360cdf28e45489bc5aec6786035cbafebe25fa30ffdd54e46b6",
+    "article_id": "A100",
+    "manufacturer_brand": "Demo",
+    "system_id": "demo:facade",
+    "observations": [
+      {
+        "kind": "component_instance",
+        "label": "Fixture connector",
+        "material": null,
+        "literal_article_id": "A100",
+        "canonical_entity_id": "entity:bbd9f26b8abbe1f4c2b181d6f64c951827c21f3c67c90a4e1dc48213cb273904",
+        "provenance": {
+          "manufacturer_brand": "Demo",
+          "system_id": "demo:facade",
+          "document_id": "pdf:ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "edition": "2026",
+          "source_sha256": "ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "pdf_page": 5,
+          "printed_page": null,
+          "region_id": "p0005:full",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "source_image": "images/p0005.png",
+          "reading_method": "OpenCode/OpenAI visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "A100 | 52",
+        "material": null,
+        "literal_article_id": "A100",
+        "headers": [
+          "Article",
+          "Value"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "A100",
+          "52"
+        ],
+        "footnotes": [
+          "Unit is unknown in this fixture"
+        ],
+        "provenance": {
+          "manufacturer_brand": "Demo",
+          "system_id": "demo:facade",
+          "document_id": "pdf:ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "edition": "2026",
+          "source_sha256": "ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "pdf_page": 5,
+          "printed_page": null,
+          "region_id": "p0005:full",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "source_image": "images/p0005.png",
+          "reading_method": "OpenCode/OpenAI visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "component_instance",
+        "label": "Fixture connector",
+        "material": null,
+        "literal_article_id": "A100",
+        "canonical_entity_id": "entity:50b1ba02ec15b30f5bfd069d6cb0b7a17ea1a3ae5ed74607a06cb41bf6873113",
+        "provenance": {
+          "manufacturer_brand": "Demo",
+          "system_id": "demo:facade",
+          "document_id": "pdf:ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "edition": "2026",
+          "source_sha256": "ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "pdf_page": 3,
+          "printed_page": null,
+          "region_id": "p0003:full",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "source_image": "images/p0003.png",
+          "reading_method": "OpenCode/OpenAI visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "A100 | 52",
+        "material": null,
+        "literal_article_id": "A100",
+        "headers": [
+          "Article",
+          "Value"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "A100",
+          "52"
+        ],
+        "footnotes": [
+          "Unit is unknown in this fixture"
+        ],
+        "provenance": {
+          "manufacturer_brand": "Demo",
+          "system_id": "demo:facade",
+          "document_id": "pdf:ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "edition": "2026",
+          "source_sha256": "ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "pdf_page": 3,
+          "printed_page": null,
+          "region_id": "p0003:full",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "source_image": "images/p0003.png",
+          "reading_method": "OpenCode/OpenAI visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "component_instance",
+        "label": "Fixture connector",
+        "material": null,
+        "literal_article_id": "A100",
+        "canonical_entity_id": "entity:feaea794629e120c8de7619da57e341a9ca7ef6ecfc2a41ae474b5ceaae8e31c",
+        "provenance": {
+          "manufacturer_brand": "Demo",
+          "system_id": "demo:facade",
+          "document_id": "pdf:ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "edition": "2026",
+          "source_sha256": "ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "pdf_page": 2,
+          "printed_page": null,
+          "region_id": "p0002:full",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "source_image": "images/p0002.png",
+          "reading_method": "OpenCode/OpenAI visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "A100 | 52",
+        "material": null,
+        "literal_article_id": "A100",
+        "headers": [
+          "Article",
+          "Value"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "A100",
+          "52"
+        ],
+        "footnotes": [
+          "Unit is unknown in this fixture"
+        ],
+        "provenance": {
+          "manufacturer_brand": "Demo",
+          "system_id": "demo:facade",
+          "document_id": "pdf:ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "edition": "2026",
+          "source_sha256": "ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "pdf_page": 2,
+          "printed_page": null,
+          "region_id": "p0002:full",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "source_image": "images/p0002.png",
+          "reading_method": "OpenCode/OpenAI visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "component_instance",
+        "label": "Fixture connector",
+        "material": null,
+        "literal_article_id": "A100",
+        "canonical_entity_id": "entity:bcb7471063e8f2fbbef4946f235eb76e2d80d08c248a8a7957c03b860aad8dac",
+        "provenance": {
+          "manufacturer_brand": "Demo",
+          "system_id": "demo:facade",
+          "document_id": "pdf:ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "edition": "2026",
+          "source_sha256": "ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "pdf_page": 4,
+          "printed_page": null,
+          "region_id": "p0004:full",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "source_image": "images/p0004.png",
+          "reading_method": "OpenCode/OpenAI visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "A100 | 52",
+        "material": null,
+        "literal_article_id": "A100",
+        "headers": [
+          "Article",
+          "Value"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "A100",
+          "52"
+        ],
+        "footnotes": [
+          "Unit is unknown in this fixture"
+        ],
+        "provenance": {
+          "manufacturer_brand": "Demo",
+          "system_id": "demo:facade",
+          "document_id": "pdf:ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "edition": "2026",
+          "source_sha256": "ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "pdf_page": 4,
+          "printed_page": null,
+          "region_id": "p0004:full",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "source_image": "images/p0004.png",
+          "reading_method": "OpenCode/OpenAI visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "component_instance",
+        "label": "Fixture connector",
+        "material": null,
+        "literal_article_id": "A100",
+        "canonical_entity_id": "entity:89a3563851080cf89b94f0187252a8bd17c09c9beb338435596def8b2292c021",
+        "provenance": {
+          "manufacturer_brand": "Demo",
+          "system_id": "demo:facade",
+          "document_id": "pdf:ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "edition": "2026",
+          "source_sha256": "ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "pdf_page": 1,
+          "printed_page": null,
+          "region_id": "p0001:full",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "source_image": "images/p0001.png",
+          "reading_method": "OpenCode/OpenAI visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "A100 | 52",
+        "material": null,
+        "literal_article_id": "A100",
+        "headers": [
+          "Article",
+          "Value"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "A100",
+          "52"
+        ],
+        "footnotes": [
+          "Unit is unknown in this fixture"
+        ],
+        "provenance": {
+          "manufacturer_brand": "Demo",
+          "system_id": "demo:facade",
+          "document_id": "pdf:ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "edition": "2026",
+          "source_sha256": "ef0902fd9f3ced83d85a53fb59da7b5c79f2c345cfb32de613fb22bd85c81d6c",
+          "pdf_page": 1,
+          "printed_page": null,
+          "region_id": "p0001:full",
+          "bbox": [
+            0.1,
+            0.47,
+            0.5,
+            0.53
+          ],
+          "source_image": "images/p0001.png",
+          "reading_method": "OpenCode/OpenAI visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  }
+]

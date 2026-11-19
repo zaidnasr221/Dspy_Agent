@@ -1,0 +1,3935 @@
+{
+  "unit": {
+    "unit_id": "p0025:full",
+    "pdf_page": 25,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": false
+  },
+  "extraction": {
+    "pdf_page": 25,
+    "page_kind": "accessory_table",
+    "details": [
+      {
+        "id": "d1",
+        "title": "PROFILES",
+        "drawing_refs": [],
+        "bbox": [
+          0.136,
+          0.076,
+          0.922,
+          0.265
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "table"
+      },
+      {
+        "id": "d2",
+        "title": "WEATHERING PROFILES",
+        "drawing_refs": [],
+        "bbox": [
+          0.136,
+          0.294,
+          0.584,
+          0.425
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "table"
+      },
+      {
+        "id": "d3",
+        "title": "FACE MOUNTING ASSEMBLY",
+        "drawing_refs": [],
+        "bbox": [
+          0.136,
+          0.473,
+          0.584,
+          0.641
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "table"
+      },
+      {
+        "id": "d4",
+        "title": "SIDE MOUNTING ASSEMBLY",
+        "drawing_refs": [],
+        "bbox": [
+          0.136,
+          0.65,
+          0.584,
+          0.713
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "table"
+      },
+      {
+        "id": "d5",
+        "title": "PIECE ARTICLES FOR DOUBLE GLAZING FIXATION",
+        "drawing_refs": [],
+        "bbox": [
+          0.136,
+          0.734,
+          0.584,
+          0.827
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "table"
+      },
+      {
+        "id": "d6",
+        "title": "PIECE ARTICLES FOR SINGLE GLAZING FIXATION",
+        "drawing_refs": [],
+        "bbox": [
+          0.136,
+          0.836,
+          0.584,
+          0.929
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "table"
+      },
+      {
+        "id": "d7",
+        "title": "MACHINING FOR FACE MOUNTING",
+        "drawing_refs": [],
+        "bbox": [
+          0.618,
+          0.473,
+          0.922,
+          0.544
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "table"
+      },
+      {
+        "id": "d8",
+        "title": "MACHINING FOR SIDE MOUNTING",
+        "drawing_refs": [],
+        "bbox": [
+          0.618,
+          0.579,
+          0.922,
+          0.641
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "table"
+      },
+      {
+        "id": "d9",
+        "title": "Tools and butyl cartridge",
+        "drawing_refs": [],
+        "bbox": [
+          0.618,
+          0.664,
+          0.922,
+          0.737
+        ],
+        "system_type": null,
+        "position": null,
+        "view_type": "table"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n1",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "profile",
+        "label": "Mullion as per inertia",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.134,
+          0.422,
+          0.167
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": "mullion",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n2",
+        "detail_id": "d1",
+        "article_id": null,
+        "kind": "profile",
+        "label": "Transom as per inertia",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.167,
+          0.422,
+          0.199
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": "transom",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n3",
+        "detail_id": "d1",
+        "article_id": "411406",
+        "kind": "profile",
+        "label": "Reducer 411406",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.199,
+          0.422,
+          0.232
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n4",
+        "detail_id": "d1",
+        "article_id": "SP0070",
+        "kind": "profile",
+        "label": "Shadow box SP0070",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.232,
+          0.422,
+          0.265
+        ],
+        "article_type": "bar",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n5",
+        "detail_id": "d2",
+        "article_id": null,
+        "kind": "gasket",
+        "label": "Internal gasket for IGU as per table",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.352,
+          0.422,
+          0.376
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": "gasket_internal",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n6",
+        "detail_id": "d2",
+        "article_id": "JM132",
+        "kind": "gasket",
+        "label": "For shadow box infill",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.376,
+          0.422,
+          0.401
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n7",
+        "detail_id": "d2",
+        "article_id": "SG011",
+        "kind": "gasket",
+        "label": "Central gasket",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.401,
+          0.422,
+          0.425
+        ],
+        "article_type": "parameter",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n8",
+        "detail_id": "d3",
+        "article_id": "EM070",
+        "kind": "connector",
+        "label": "Face mounting junction",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.519,
+          0.584,
+          0.544
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n9",
+        "detail_id": "d3",
+        "article_id": "VE116",
+        "kind": "fastener",
+        "label": "CBLX screw ST 4.8 x 32",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.544,
+          0.584,
+          0.568
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "screw",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n10",
+        "detail_id": "d3",
+        "article_id": "VM034",
+        "kind": "fastener",
+        "label": "CFX screw ST 4.8 x 19 C",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.568,
+          0.584,
+          0.592
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "screw",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n11",
+        "detail_id": "d3",
+        "article_id": "EM009",
+        "kind": "accessory",
+        "label": "Anti Rotation Spigot as per uasge chart (p.10)",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.592,
+          0.584,
+          0.641
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n12",
+        "detail_id": "d4",
+        "article_id": null,
+        "kind": "connector",
+        "label": "Connector as per transom",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.664,
+          0.584,
+          0.688
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n13",
+        "detail_id": "d4",
+        "article_id": "CM014",
+        "kind": "connector",
+        "label": "Connector plug for side mounting",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.688,
+          0.584,
+          0.713
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n14",
+        "detail_id": "d5",
+        "article_id": "LA024",
+        "kind": "accessory",
+        "label": "IGU insert",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.754,
+          0.584,
+          0.778
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n15",
+        "detail_id": "d5",
+        "article_id": "LA025",
+        "kind": "accessory",
+        "label": "IGU Toggle",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.778,
+          0.584,
+          0.803
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "toggle",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n16",
+        "detail_id": "d5",
+        "article_id": "LA027",
+        "kind": "accessory",
+        "label": "Glazing block support",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.803,
+          0.584,
+          0.827
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass_support",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n17",
+        "detail_id": "d6",
+        "article_id": "LA026",
+        "kind": "accessory",
+        "label": "SGU insert",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.855,
+          0.584,
+          0.88
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n18",
+        "detail_id": "d6",
+        "article_id": "LA027",
+        "kind": "accessory",
+        "label": "Glazing block support",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.88,
+          0.584,
+          0.904
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "glass_support",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n19",
+        "detail_id": "d6",
+        "article_id": "LA039",
+        "kind": "cleat",
+        "label": "Corner cleat cut from SP118, L=16.5 mm",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.136,
+          0.904,
+          0.584,
+          0.929
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": "cleat",
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n20",
+        "detail_id": "d7",
+        "article_id": "OM100",
+        "kind": "tool",
+        "label": "Tool for EM070 connector",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.618,
+          0.519,
+          0.922,
+          0.544
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n21",
+        "detail_id": "d8",
+        "article_id": "OM006",
+        "kind": "tool",
+        "label": "Drill jig for mullion side mounting connector",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.618,
+          0.592,
+          0.922,
+          0.617
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n22",
+        "detail_id": "d8",
+        "article_id": "OM004",
+        "kind": "tool",
+        "label": "Template for side mounting",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.618,
+          0.617,
+          0.922,
+          0.641
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n23",
+        "detail_id": "d9",
+        "article_id": "OM023",
+        "kind": "tool",
+        "label": "Pair of gasket scissors",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.618,
+          0.664,
+          0.922,
+          0.688
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n24",
+        "detail_id": "d9",
+        "article_id": "OM042",
+        "kind": "tool",
+        "label": "Gasket roller",
+        "material": null,
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.618,
+          0.688,
+          0.922,
+          0.713
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": null,
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      },
+      {
+        "id": "n25",
+        "detail_id": "d9",
+        "article_id": "W150",
+        "kind": "accessory",
+        "label": "Butyl cartridge, black",
+        "material": "Butyl",
+        "quantity": null,
+        "callout": null,
+        "bbox": [
+          0.618,
+          0.713,
+          0.922,
+          0.737
+        ],
+        "article_type": "piece",
+        "finish": null,
+        "color": "black",
+        "profile_role": null,
+        "role_clarification": null,
+        "evidence_status": "explicit",
+        "inference_reason": null,
+        "missing_information": null
+      }
+    ],
+    "relations": [],
+    "measurements": [
+      {
+        "subject": "d1",
+        "property": "cutting_allowance",
+        "value": 0.5,
+        "unit": "mm",
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.761,
+          0.09,
+          0.917,
+          0.1
+        ],
+        "evidence": "Cutting allowance = 0.5mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n1",
+        "property": "length",
+        "value": "H as per grids",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.761,
+          0.134,
+          0.922,
+          0.167
+        ],
+        "evidence": null,
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n2",
+        "property": "length",
+        "value": "L - 52",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.761,
+          0.167,
+          0.922,
+          0.199
+        ],
+        "evidence": null,
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n3",
+        "property": "length",
+        "value": "n.(d - 115)",
+        "unit": null,
+        "datum": null,
+        "condition": "edge as per infill dim.",
+        "bbox": [
+          0.761,
+          0.199,
+          0.922,
+          0.232
+        ],
+        "evidence": null,
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n4",
+        "property": "length",
+        "value": "h - 22",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.761,
+          0.232,
+          0.922,
+          0.265
+        ],
+        "evidence": null,
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n4",
+        "property": "length",
+        "value": "l - 22",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.761,
+          0.232,
+          0.922,
+          0.265
+        ],
+        "evidence": null,
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n5",
+        "property": "length",
+        "value": "2 L / 2 H",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.422,
+          0.352,
+          0.584,
+          0.376
+        ],
+        "evidence": null,
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n6",
+        "property": "length",
+        "value": "Shadow box perimiter",
+        "unit": null,
+        "datum": null,
+        "condition": "For shadow box infill",
+        "bbox": [
+          0.422,
+          0.376,
+          0.584,
+          0.401
+        ],
+        "evidence": null,
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n7",
+        "property": "length",
+        "value": "L / H - 22",
+        "unit": null,
+        "datum": null,
+        "condition": null,
+        "bbox": [
+          0.422,
+          0.401,
+          0.584,
+          0.425
+        ],
+        "evidence": null,
+        "rail": null,
+        "edge_reference": null,
+        "bound": null,
+        "per": null,
+        "per_node_id": null
+      },
+      {
+        "subject": "n8",
+        "property": "quantity",
+        "value": 2.0,
+        "unit": null,
+        "datum": null,
+        "condition": "FACE MOUNTING ASSEMBLY",
+        "bbox": [
+          0.278,
+          0.519,
+          0.422,
+          0.544
+        ],
+        "evidence": "2 per transom",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": "transom",
+        "per_node_id": null
+      },
+      {
+        "subject": "n9",
+        "property": "quantity",
+        "value": 2.0,
+        "unit": null,
+        "datum": null,
+        "condition": "FACE MOUNTING ASSEMBLY",
+        "bbox": [
+          0.278,
+          0.544,
+          0.422,
+          0.568
+        ],
+        "evidence": "2 per transom",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": "transom",
+        "per_node_id": null
+      },
+      {
+        "subject": "n10",
+        "property": "quantity",
+        "value": 4.0,
+        "unit": null,
+        "datum": null,
+        "condition": "FACE MOUNTING ASSEMBLY",
+        "bbox": [
+          0.278,
+          0.568,
+          0.422,
+          0.592
+        ],
+        "evidence": "4 per transom",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": "transom",
+        "per_node_id": null
+      },
+      {
+        "subject": "n11",
+        "property": "quantity",
+        "value": 2.0,
+        "unit": null,
+        "datum": null,
+        "condition": "FACE MOUNTING ASSEMBLY",
+        "bbox": [
+          0.278,
+          0.592,
+          0.422,
+          0.641
+        ],
+        "evidence": "2 per transom",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": "transom",
+        "per_node_id": null
+      },
+      {
+        "subject": "n12",
+        "property": "quantity",
+        "value": 2.0,
+        "unit": null,
+        "datum": null,
+        "condition": "SIDE MOUNTING ASSEMBLY",
+        "bbox": [
+          0.278,
+          0.664,
+          0.422,
+          0.688
+        ],
+        "evidence": "2 per transom",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": "transom",
+        "per_node_id": null
+      },
+      {
+        "subject": "n13",
+        "property": "quantity",
+        "value": 2.0,
+        "unit": null,
+        "datum": null,
+        "condition": "SIDE MOUNTING ASSEMBLY",
+        "bbox": [
+          0.278,
+          0.688,
+          0.422,
+          0.713
+        ],
+        "evidence": "2 per transom",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": "transom",
+        "per_node_id": null
+      },
+      {
+        "subject": "n16",
+        "property": "quantity",
+        "value": 2.0,
+        "unit": null,
+        "datum": null,
+        "condition": "DOUBLE GLAZING FIXATION",
+        "bbox": [
+          0.278,
+          0.803,
+          0.422,
+          0.827
+        ],
+        "evidence": "2 per panel",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": "panel",
+        "per_node_id": null
+      },
+      {
+        "subject": "n18",
+        "property": "quantity",
+        "value": 2.0,
+        "unit": null,
+        "datum": null,
+        "condition": "SINGLE GLAZING FIXATION",
+        "bbox": [
+          0.278,
+          0.88,
+          0.422,
+          0.904
+        ],
+        "evidence": "2 per panel",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": "panel",
+        "per_node_id": null
+      },
+      {
+        "subject": "n19",
+        "property": "quantity",
+        "value": 4.0,
+        "unit": null,
+        "datum": null,
+        "condition": "SINGLE GLAZING FIXATION",
+        "bbox": [
+          0.278,
+          0.904,
+          0.422,
+          0.929
+        ],
+        "evidence": "4 per shadow box frame",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": "shadow box frame",
+        "per_node_id": null
+      },
+      {
+        "subject": "n19",
+        "property": "length",
+        "value": 16.5,
+        "unit": "mm",
+        "datum": null,
+        "condition": "cut from SP118",
+        "bbox": [
+          0.422,
+          0.904,
+          0.584,
+          0.929
+        ],
+        "evidence": "Corner cleat cut from SP118, L=16.5 mm",
+        "rail": null,
+        "edge_reference": null,
+        "bound": "exact",
+        "per": null,
+        "per_node_id": null
+      }
+    ],
+    "tables": [
+      {
+        "id": "t1",
+        "title": "PROFILES",
+        "columns": [
+          "References",
+          "Preperation",
+          "Quantity",
+          "Cutting formula"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Mullion as per inertia",
+              null,
+              "As per grids",
+              "H as per grids"
+            ],
+            "bbox": [
+              0.136,
+              0.134,
+              0.922,
+              0.167
+            ]
+          },
+          {
+            "cells": [
+              "Transom as per inertia",
+              null,
+              "As per grids",
+              "L - 52"
+            ],
+            "bbox": [
+              0.136,
+              0.167,
+              0.922,
+              0.199
+            ]
+          },
+          {
+            "cells": [
+              "Reducer 411406",
+              null,
+              "As per toggle distribution",
+              "n.(d - 115)\nedge as per infill dim."
+            ],
+            "bbox": [
+              0.136,
+              0.199,
+              0.922,
+              0.232
+            ]
+          },
+          {
+            "cells": [
+              "Shadow box SP0070",
+              null,
+              "As per SGU infills",
+              "h - 22\nl - 22"
+            ],
+            "bbox": [
+              0.136,
+              0.232,
+              0.922,
+              0.265
+            ]
+          }
+        ],
+        "footnotes": [
+          "Cutting allowance = 0.5mm"
+        ],
+        "bbox": [
+          0.136,
+          0.102,
+          0.922,
+          0.265
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "WEATHERING PROFILES",
+        "columns": [
+          "References",
+          "Quantity & dimensions"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Internal gasket for IGU as per table",
+              "2 L / 2 H"
+            ],
+            "bbox": [
+              0.136,
+              0.352,
+              0.584,
+              0.376
+            ]
+          },
+          {
+            "cells": [
+              "JM132 For shadow box infill",
+              "Shadow box perimiter"
+            ],
+            "bbox": [
+              0.136,
+              0.376,
+              0.584,
+              0.401
+            ]
+          },
+          {
+            "cells": [
+              "SG011 Central gasket",
+              "L / H - 22"
+            ],
+            "bbox": [
+              0.136,
+              0.401,
+              0.584,
+              0.425
+            ]
+          }
+        ],
+        "footnotes": [],
+        "bbox": [
+          0.136,
+          0.319,
+          0.584,
+          0.425
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "FACE MOUNTING ASSEMBLY",
+        "columns": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "rows": [
+          {
+            "cells": [
+              "EM070",
+              "2 per transom",
+              "Face mounting junction"
+            ],
+            "bbox": [
+              0.136,
+              0.519,
+              0.584,
+              0.544
+            ]
+          },
+          {
+            "cells": [
+              "VE116",
+              "2 per transom",
+              "CBLX screw ST 4.8 x 32"
+            ],
+            "bbox": [
+              0.136,
+              0.544,
+              0.584,
+              0.568
+            ]
+          },
+          {
+            "cells": [
+              "VM034",
+              "4 per transom",
+              "CFX screw ST 4.8 x 19 C"
+            ],
+            "bbox": [
+              0.136,
+              0.568,
+              0.584,
+              0.592
+            ]
+          },
+          {
+            "cells": [
+              "EM009",
+              "2 per transom",
+              "Anti Rotation Spigot as per uasge chart (p.10)"
+            ],
+            "bbox": [
+              0.136,
+              0.592,
+              0.584,
+              0.641
+            ]
+          }
+        ],
+        "footnotes": [],
+        "bbox": [
+          0.136,
+          0.487,
+          0.584,
+          0.641
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "SIDE MOUNTING ASSEMBLY",
+        "columns": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Connector as per transom",
+              "2 per transom",
+              "Face mounting junction"
+            ],
+            "bbox": [
+              0.136,
+              0.664,
+              0.584,
+              0.688
+            ]
+          },
+          {
+            "cells": [
+              "CM014",
+              "2 per transom",
+              "Connector plug for side mounting"
+            ],
+            "bbox": [
+              0.136,
+              0.688,
+              0.584,
+              0.713
+            ]
+          }
+        ],
+        "footnotes": [],
+        "bbox": [
+          0.136,
+          0.664,
+          0.584,
+          0.713
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "PIECE ARTICLES FOR DOUBLE GLAZING FIXATION",
+        "columns": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "rows": [
+          {
+            "cells": [
+              "LA024",
+              "As per toggle distribution",
+              "IGU insert"
+            ],
+            "bbox": [
+              0.136,
+              0.754,
+              0.584,
+              0.778
+            ]
+          },
+          {
+            "cells": [
+              "LA025",
+              "As per toggle distribution",
+              "IGU Toggle"
+            ],
+            "bbox": [
+              0.136,
+              0.778,
+              0.584,
+              0.803
+            ]
+          },
+          {
+            "cells": [
+              "LA027",
+              "2 per panel",
+              "Glazing block support"
+            ],
+            "bbox": [
+              0.136,
+              0.803,
+              0.584,
+              0.827
+            ]
+          }
+        ],
+        "footnotes": [],
+        "bbox": [
+          0.136,
+          0.754,
+          0.584,
+          0.827
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "PIECE ARTICLES FOR SINGLE GLAZING FIXATION",
+        "columns": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "rows": [
+          {
+            "cells": [
+              "LA026",
+              "As per toggle distribution",
+              "SGU insert"
+            ],
+            "bbox": [
+              0.136,
+              0.855,
+              0.584,
+              0.88
+            ]
+          },
+          {
+            "cells": [
+              "LA027",
+              "2 per panel",
+              "Glazing block support"
+            ],
+            "bbox": [
+              0.136,
+              0.88,
+              0.584,
+              0.904
+            ]
+          },
+          {
+            "cells": [
+              "LA039",
+              "4 per shadow box frame",
+              "Corner cleat cut from SP118, L=16.5 mm"
+            ],
+            "bbox": [
+              0.136,
+              0.904,
+              0.584,
+              0.929
+            ]
+          }
+        ],
+        "footnotes": [],
+        "bbox": [
+          0.136,
+          0.855,
+          0.584,
+          0.929
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "MACHINING FOR FACE MOUNTING",
+        "columns": [
+          "References",
+          "Description"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "rows": [
+          {
+            "cells": [
+              "OM100",
+              "Tool for EM070 connector"
+            ],
+            "bbox": [
+              0.618,
+              0.519,
+              0.922,
+              0.544
+            ]
+          }
+        ],
+        "footnotes": [],
+        "bbox": [
+          0.618,
+          0.487,
+          0.922,
+          0.544
+        ]
+      },
+      {
+        "id": "t8",
+        "title": "MACHINING FOR SIDE MOUNTING",
+        "columns": [
+          "References",
+          "Description"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "rows": [
+          {
+            "cells": [
+              "OM006",
+              "Drill jig for mullion side mounting connector"
+            ],
+            "bbox": [
+              0.618,
+              0.592,
+              0.922,
+              0.617
+            ]
+          },
+          {
+            "cells": [
+              "OM004",
+              "Template for side mounting"
+            ],
+            "bbox": [
+              0.618,
+              0.617,
+              0.922,
+              0.641
+            ]
+          }
+        ],
+        "footnotes": [],
+        "bbox": [
+          0.618,
+          0.592,
+          0.922,
+          0.641
+        ]
+      },
+      {
+        "id": "t9",
+        "title": "Tools and butyl cartridge",
+        "columns": [
+          "References",
+          "Description"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "rows": [
+          {
+            "cells": [
+              "OM023",
+              "Pair of gasket scissors"
+            ],
+            "bbox": [
+              0.618,
+              0.664,
+              0.922,
+              0.688
+            ]
+          },
+          {
+            "cells": [
+              "OM042",
+              "Gasket roller"
+            ],
+            "bbox": [
+              0.618,
+              0.688,
+              0.922,
+              0.713
+            ]
+          },
+          {
+            "cells": [
+              "W150",
+              "Butyl cartridge, black"
+            ],
+            "bbox": [
+              0.618,
+              0.713,
+              0.922,
+              0.737
+            ]
+          }
+        ],
+        "footnotes": [
+          "See fabrication catalogue for machining"
+        ],
+        "bbox": [
+          0.618,
+          0.664,
+          0.922,
+          0.737
+        ]
+      }
+    ],
+    "instructions": [],
+    "unresolved": [
+      "Proposal for engineering review, not approved fact.",
+      "See fabrication catalogue for machining",
+      "Anti Rotation Spigot as per uasge chart (p.10)",
+      "Preparation cells show rectangular cut sketches for the first three profiles and a mitred-end sketch for SP0070; no cut angles are printed.",
+      "Symbols H, L, h, l, n and d are not defined on this page. No general dimensional unit is printed.",
+      "The internal IGU gasket refers to a table not identified on this page.",
+      "No assembled section or glass-retention mechanism is shown; system types and fixing relationships are therefore not assigned.",
+      "Column names for tables without repeated headers follow the corresponding preceding table."
+    ]
+  },
+  "source_text": [
+    {
+      "text": "PROFILES",
+      "bbox": [
+        0.136,
+        0.076,
+        0.218,
+        0.087
+      ]
+    },
+    {
+      "text": "Cutting allowance = 0.5mm",
+      "bbox": [
+        0.761,
+        0.09,
+        0.917,
+        0.1
+      ]
+    },
+    {
+      "text": "References | Preperation | Quantity | Cutting formula",
+      "bbox": [
+        0.136,
+        0.102,
+        0.922,
+        0.134
+      ]
+    },
+    {
+      "text": "Mullion as per inertia | As per grids | H as per grids",
+      "bbox": [
+        0.136,
+        0.134,
+        0.922,
+        0.167
+      ]
+    },
+    {
+      "text": "Transom as per inertia | As per grids | L - 52",
+      "bbox": [
+        0.136,
+        0.167,
+        0.922,
+        0.199
+      ]
+    },
+    {
+      "text": "Reducer 411406 | As per toggle distribution | n.(d - 115) edge as per infill dim.",
+      "bbox": [
+        0.136,
+        0.199,
+        0.922,
+        0.232
+      ]
+    },
+    {
+      "text": "Shadow box SP0070 | As per SGU infills | h - 22 | l - 22",
+      "bbox": [
+        0.136,
+        0.232,
+        0.922,
+        0.265
+      ]
+    },
+    {
+      "text": "WEATHERING PROFILES",
+      "bbox": [
+        0.136,
+        0.294,
+        0.332,
+        0.305
+      ]
+    },
+    {
+      "text": "References | Quantity & dimensions",
+      "bbox": [
+        0.136,
+        0.319,
+        0.584,
+        0.352
+      ]
+    },
+    {
+      "text": "Internal gasket for IGU as per table | 2 L / 2 H",
+      "bbox": [
+        0.136,
+        0.352,
+        0.584,
+        0.376
+      ]
+    },
+    {
+      "text": "JM132 | For shadow box infill | Shadow box perimiter",
+      "bbox": [
+        0.136,
+        0.376,
+        0.584,
+        0.401
+      ]
+    },
+    {
+      "text": "SG011 | Central gasket | L / H - 22",
+      "bbox": [
+        0.136,
+        0.401,
+        0.584,
+        0.425
+      ]
+    },
+    {
+      "text": "ACCESSORIES",
+      "bbox": [
+        0.136,
+        0.454,
+        0.255,
+        0.465
+      ]
+    },
+    {
+      "text": "FACE MOUNTING ASSEMBLY",
+      "bbox": [
+        0.136,
+        0.473,
+        0.318,
+        0.482
+      ]
+    },
+    {
+      "text": "References | Quantity | Description",
+      "bbox": [
+        0.136,
+        0.487,
+        0.584,
+        0.519
+      ]
+    },
+    {
+      "text": "EM070 | 2 per transom | Face mounting junction",
+      "bbox": [
+        0.136,
+        0.519,
+        0.584,
+        0.544
+      ]
+    },
+    {
+      "text": "VE116 | 2 per transom | CBLX screw ST 4.8 x 32",
+      "bbox": [
+        0.136,
+        0.544,
+        0.584,
+        0.568
+      ]
+    },
+    {
+      "text": "VM034 | 4 per transom | CFX screw ST 4.8 x 19 C",
+      "bbox": [
+        0.136,
+        0.568,
+        0.584,
+        0.592
+      ]
+    },
+    {
+      "text": "EM009 | 2 per transom | Anti Rotation Spigot as per uasge chart (p.10)",
+      "bbox": [
+        0.136,
+        0.592,
+        0.584,
+        0.641
+      ]
+    },
+    {
+      "text": "SIDE MOUNTING ASSEMBLY",
+      "bbox": [
+        0.136,
+        0.65,
+        0.312,
+        0.66
+      ]
+    },
+    {
+      "text": "Connector as per transom | 2 per transom | Face mounting junction",
+      "bbox": [
+        0.136,
+        0.664,
+        0.584,
+        0.688
+      ]
+    },
+    {
+      "text": "CM014 | 2 per transom | Connector plug for side mounting",
+      "bbox": [
+        0.136,
+        0.688,
+        0.584,
+        0.713
+      ]
+    },
+    {
+      "text": "PIECE ARTICLES FOR DOUBLE GLAZING FIXATION",
+      "bbox": [
+        0.136,
+        0.734,
+        0.454,
+        0.744
+      ]
+    },
+    {
+      "text": "LA024 | As per toggle distribution | IGU insert",
+      "bbox": [
+        0.136,
+        0.754,
+        0.584,
+        0.778
+      ]
+    },
+    {
+      "text": "LA025 | As per toggle distribution | IGU Toggle",
+      "bbox": [
+        0.136,
+        0.778,
+        0.584,
+        0.803
+      ]
+    },
+    {
+      "text": "LA027 | 2 per panel | Glazing block support",
+      "bbox": [
+        0.136,
+        0.803,
+        0.584,
+        0.827
+      ]
+    },
+    {
+      "text": "PIECE ARTICLES FOR SINGLE GLAZING FIXATION",
+      "bbox": [
+        0.136,
+        0.836,
+        0.448,
+        0.846
+      ]
+    },
+    {
+      "text": "LA026 | As per toggle distribution | SGU insert",
+      "bbox": [
+        0.136,
+        0.855,
+        0.584,
+        0.88
+      ]
+    },
+    {
+      "text": "LA027 | 2 per panel | Glazing block support",
+      "bbox": [
+        0.136,
+        0.88,
+        0.584,
+        0.904
+      ]
+    },
+    {
+      "text": "LA039 | 4 per shadow box frame | Corner cleat cut from SP118, L=16.5 mm",
+      "bbox": [
+        0.136,
+        0.904,
+        0.584,
+        0.929
+      ]
+    },
+    {
+      "text": "TOOLS",
+      "bbox": [
+        0.619,
+        0.454,
+        0.676,
+        0.465
+      ]
+    },
+    {
+      "text": "MACHINING FOR FACE MOUNTING",
+      "bbox": [
+        0.618,
+        0.473,
+        0.833,
+        0.482
+      ]
+    },
+    {
+      "text": "References | Description",
+      "bbox": [
+        0.618,
+        0.487,
+        0.922,
+        0.519
+      ]
+    },
+    {
+      "text": "OM100 | Tool for EM070 connector",
+      "bbox": [
+        0.618,
+        0.519,
+        0.922,
+        0.544
+      ]
+    },
+    {
+      "text": "MACHINING FOR SIDE MOUNTING",
+      "bbox": [
+        0.618,
+        0.579,
+        0.828,
+        0.589
+      ]
+    },
+    {
+      "text": "OM006 | Drill jig for mullion side mounting connector",
+      "bbox": [
+        0.618,
+        0.592,
+        0.922,
+        0.617
+      ]
+    },
+    {
+      "text": "OM004 | Template for side mounting",
+      "bbox": [
+        0.618,
+        0.617,
+        0.922,
+        0.641
+      ]
+    },
+    {
+      "text": "OM023 | Pair of gasket scissors",
+      "bbox": [
+        0.618,
+        0.664,
+        0.922,
+        0.688
+      ]
+    },
+    {
+      "text": "OM042 | Gasket roller",
+      "bbox": [
+        0.618,
+        0.688,
+        0.922,
+        0.713
+      ]
+    },
+    {
+      "text": "W150 | Butyl cartridge, black",
+      "bbox": [
+        0.618,
+        0.713,
+        0.922,
+        0.737
+      ]
+    },
+    {
+      "text": "See fabrication catalogue for machining",
+      "bbox": [
+        0.698,
+        0.747,
+        0.922,
+        0.756
+      ]
+    },
+    {
+      "text": "23",
+      "bbox": [
+        0.441,
+        0.96,
+        0.462,
+        0.973
+      ]
+    },
+    {
+      "text": "MX Toggle - Géode",
+      "bbox": [
+        0.748,
+        0.96,
+        0.916,
+        0.974
+      ]
+    },
+    {
+      "text": "TECHNAL ®",
+      "bbox": [
+        0.94,
+        0.827,
+        0.959,
+        0.905
+      ]
+    }
+  ],
+  "metadata": {
+    "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+    "identity": {
+      "manufacturer_brand": "TECHNAL",
+      "legal_manufacturer": "Hydro Building Systems International",
+      "system_id": "MX Toggle",
+      "document_name": "Curtain wall MX Toggle",
+      "edition": null,
+      "copyright_notice": null,
+      "evidence_pages": [
+        1,
+        126
+      ],
+      "unresolved": [
+        "No edition or revision date/number is printed on the supplied pages.",
+        "No copyright notice is printed on the supplied pages."
+      ]
+    },
+    "review_status": "proposed",
+    "method": "OpenAI Responses visual reading",
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "representation_repairs": {
+      "notes": [],
+      "unmapped_fields": []
+    },
+    "tool_receipt": {
+      "output": {
+        "unit_id": "p0025:full",
+        "source_text": [
+          {
+            "text": "PROFILES",
+            "bbox": [
+              0.136,
+              0.076,
+              0.218,
+              0.087
+            ]
+          },
+          {
+            "text": "Cutting allowance = 0.5mm",
+            "bbox": [
+              0.761,
+              0.09,
+              0.917,
+              0.1
+            ]
+          },
+          {
+            "text": "References | Preperation | Quantity | Cutting formula",
+            "bbox": [
+              0.136,
+              0.102,
+              0.922,
+              0.134
+            ]
+          },
+          {
+            "text": "Mullion as per inertia | As per grids | H as per grids",
+            "bbox": [
+              0.136,
+              0.134,
+              0.922,
+              0.167
+            ]
+          },
+          {
+            "text": "Transom as per inertia | As per grids | L - 52",
+            "bbox": [
+              0.136,
+              0.167,
+              0.922,
+              0.199
+            ]
+          },
+          {
+            "text": "Reducer 411406 | As per toggle distribution | n.(d - 115) edge as per infill dim.",
+            "bbox": [
+              0.136,
+              0.199,
+              0.922,
+              0.232
+            ]
+          },
+          {
+            "text": "Shadow box SP0070 | As per SGU infills | h - 22 | l - 22",
+            "bbox": [
+              0.136,
+              0.232,
+              0.922,
+              0.265
+            ]
+          },
+          {
+            "text": "WEATHERING PROFILES",
+            "bbox": [
+              0.136,
+              0.294,
+              0.332,
+              0.305
+            ]
+          },
+          {
+            "text": "References | Quantity & dimensions",
+            "bbox": [
+              0.136,
+              0.319,
+              0.584,
+              0.352
+            ]
+          },
+          {
+            "text": "Internal gasket for IGU as per table | 2 L / 2 H",
+            "bbox": [
+              0.136,
+              0.352,
+              0.584,
+              0.376
+            ]
+          },
+          {
+            "text": "JM132 | For shadow box infill | Shadow box perimiter",
+            "bbox": [
+              0.136,
+              0.376,
+              0.584,
+              0.401
+            ]
+          },
+          {
+            "text": "SG011 | Central gasket | L / H - 22",
+            "bbox": [
+              0.136,
+              0.401,
+              0.584,
+              0.425
+            ]
+          },
+          {
+            "text": "ACCESSORIES",
+            "bbox": [
+              0.136,
+              0.454,
+              0.255,
+              0.465
+            ]
+          },
+          {
+            "text": "FACE MOUNTING ASSEMBLY",
+            "bbox": [
+              0.136,
+              0.473,
+              0.318,
+              0.482
+            ]
+          },
+          {
+            "text": "References | Quantity | Description",
+            "bbox": [
+              0.136,
+              0.487,
+              0.584,
+              0.519
+            ]
+          },
+          {
+            "text": "EM070 | 2 per transom | Face mounting junction",
+            "bbox": [
+              0.136,
+              0.519,
+              0.584,
+              0.544
+            ]
+          },
+          {
+            "text": "VE116 | 2 per transom | CBLX screw ST 4.8 x 32",
+            "bbox": [
+              0.136,
+              0.544,
+              0.584,
+              0.568
+            ]
+          },
+          {
+            "text": "VM034 | 4 per transom | CFX screw ST 4.8 x 19 C",
+            "bbox": [
+              0.136,
+              0.568,
+              0.584,
+              0.592
+            ]
+          },
+          {
+            "text": "EM009 | 2 per transom | Anti Rotation Spigot as per uasge chart (p.10)",
+            "bbox": [
+              0.136,
+              0.592,
+              0.584,
+              0.641
+            ]
+          },
+          {
+            "text": "SIDE MOUNTING ASSEMBLY",
+            "bbox": [
+              0.136,
+              0.65,
+              0.312,
+              0.66
+            ]
+          },
+          {
+            "text": "Connector as per transom | 2 per transom | Face mounting junction",
+            "bbox": [
+              0.136,
+              0.664,
+              0.584,
+              0.688
+            ]
+          },
+          {
+            "text": "CM014 | 2 per transom | Connector plug for side mounting",
+            "bbox": [
+              0.136,
+              0.688,
+              0.584,
+              0.713
+            ]
+          },
+          {
+            "text": "PIECE ARTICLES FOR DOUBLE GLAZING FIXATION",
+            "bbox": [
+              0.136,
+              0.734,
+              0.454,
+              0.744
+            ]
+          },
+          {
+            "text": "LA024 | As per toggle distribution | IGU insert",
+            "bbox": [
+              0.136,
+              0.754,
+              0.584,
+              0.778
+            ]
+          },
+          {
+            "text": "LA025 | As per toggle distribution | IGU Toggle",
+            "bbox": [
+              0.136,
+              0.778,
+              0.584,
+              0.803
+            ]
+          },
+          {
+            "text": "LA027 | 2 per panel | Glazing block support",
+            "bbox": [
+              0.136,
+              0.803,
+              0.584,
+              0.827
+            ]
+          },
+          {
+            "text": "PIECE ARTICLES FOR SINGLE GLAZING FIXATION",
+            "bbox": [
+              0.136,
+              0.836,
+              0.448,
+              0.846
+            ]
+          },
+          {
+            "text": "LA026 | As per toggle distribution | SGU insert",
+            "bbox": [
+              0.136,
+              0.855,
+              0.584,
+              0.88
+            ]
+          },
+          {
+            "text": "LA027 | 2 per panel | Glazing block support",
+            "bbox": [
+              0.136,
+              0.88,
+              0.584,
+              0.904
+            ]
+          },
+          {
+            "text": "LA039 | 4 per shadow box frame | Corner cleat cut from SP118, L=16.5 mm",
+            "bbox": [
+              0.136,
+              0.904,
+              0.584,
+              0.929
+            ]
+          },
+          {
+            "text": "TOOLS",
+            "bbox": [
+              0.619,
+              0.454,
+              0.676,
+              0.465
+            ]
+          },
+          {
+            "text": "MACHINING FOR FACE MOUNTING",
+            "bbox": [
+              0.618,
+              0.473,
+              0.833,
+              0.482
+            ]
+          },
+          {
+            "text": "References | Description",
+            "bbox": [
+              0.618,
+              0.487,
+              0.922,
+              0.519
+            ]
+          },
+          {
+            "text": "OM100 | Tool for EM070 connector",
+            "bbox": [
+              0.618,
+              0.519,
+              0.922,
+              0.544
+            ]
+          },
+          {
+            "text": "MACHINING FOR SIDE MOUNTING",
+            "bbox": [
+              0.618,
+              0.579,
+              0.828,
+              0.589
+            ]
+          },
+          {
+            "text": "OM006 | Drill jig for mullion side mounting connector",
+            "bbox": [
+              0.618,
+              0.592,
+              0.922,
+              0.617
+            ]
+          },
+          {
+            "text": "OM004 | Template for side mounting",
+            "bbox": [
+              0.618,
+              0.617,
+              0.922,
+              0.641
+            ]
+          },
+          {
+            "text": "OM023 | Pair of gasket scissors",
+            "bbox": [
+              0.618,
+              0.664,
+              0.922,
+              0.688
+            ]
+          },
+          {
+            "text": "OM042 | Gasket roller",
+            "bbox": [
+              0.618,
+              0.688,
+              0.922,
+              0.713
+            ]
+          },
+          {
+            "text": "W150 | Butyl cartridge, black",
+            "bbox": [
+              0.618,
+              0.713,
+              0.922,
+              0.737
+            ]
+          },
+          {
+            "text": "See fabrication catalogue for machining",
+            "bbox": [
+              0.698,
+              0.747,
+              0.922,
+              0.756
+            ]
+          },
+          {
+            "text": "23",
+            "bbox": [
+              0.441,
+              0.96,
+              0.462,
+              0.973
+            ]
+          },
+          {
+            "text": "MX Toggle - Géode",
+            "bbox": [
+              0.748,
+              0.96,
+              0.916,
+              0.974
+            ]
+          },
+          {
+            "text": "TECHNAL ®",
+            "bbox": [
+              0.94,
+              0.827,
+              0.959,
+              0.905
+            ]
+          }
+        ],
+        "extraction": {
+          "pdf_page": 25,
+          "page_kind": "accessory_table",
+          "details": [
+            {
+              "id": "d1",
+              "title": "PROFILES",
+              "drawing_refs": [],
+              "bbox": [
+                0.136,
+                0.076,
+                0.922,
+                0.265
+              ],
+              "view_type": "table"
+            },
+            {
+              "id": "d2",
+              "title": "WEATHERING PROFILES",
+              "drawing_refs": [],
+              "bbox": [
+                0.136,
+                0.294,
+                0.584,
+                0.425
+              ],
+              "view_type": "table"
+            },
+            {
+              "id": "d3",
+              "title": "FACE MOUNTING ASSEMBLY",
+              "drawing_refs": [],
+              "bbox": [
+                0.136,
+                0.473,
+                0.584,
+                0.641
+              ],
+              "view_type": "table"
+            },
+            {
+              "id": "d4",
+              "title": "SIDE MOUNTING ASSEMBLY",
+              "drawing_refs": [],
+              "bbox": [
+                0.136,
+                0.65,
+                0.584,
+                0.713
+              ],
+              "view_type": "table"
+            },
+            {
+              "id": "d5",
+              "title": "PIECE ARTICLES FOR DOUBLE GLAZING FIXATION",
+              "drawing_refs": [],
+              "bbox": [
+                0.136,
+                0.734,
+                0.584,
+                0.827
+              ],
+              "view_type": "table"
+            },
+            {
+              "id": "d6",
+              "title": "PIECE ARTICLES FOR SINGLE GLAZING FIXATION",
+              "drawing_refs": [],
+              "bbox": [
+                0.136,
+                0.836,
+                0.584,
+                0.929
+              ],
+              "view_type": "table"
+            },
+            {
+              "id": "d7",
+              "title": "MACHINING FOR FACE MOUNTING",
+              "drawing_refs": [],
+              "bbox": [
+                0.618,
+                0.473,
+                0.922,
+                0.544
+              ],
+              "view_type": "table"
+            },
+            {
+              "id": "d8",
+              "title": "MACHINING FOR SIDE MOUNTING",
+              "drawing_refs": [],
+              "bbox": [
+                0.618,
+                0.579,
+                0.922,
+                0.641
+              ],
+              "view_type": "table"
+            },
+            {
+              "id": "d9",
+              "title": "Tools and butyl cartridge",
+              "drawing_refs": [],
+              "bbox": [
+                0.618,
+                0.664,
+                0.922,
+                0.737
+              ],
+              "view_type": "table"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "n1",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "profile",
+              "label": "Mullion as per inertia",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.134,
+                0.422,
+                0.167
+              ],
+              "article_type": "bar",
+              "profile_role": "mullion",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n2",
+              "detail_id": "d1",
+              "article_id": null,
+              "kind": "profile",
+              "label": "Transom as per inertia",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.167,
+                0.422,
+                0.199
+              ],
+              "article_type": "bar",
+              "profile_role": "transom",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n3",
+              "detail_id": "d1",
+              "article_id": "411406",
+              "kind": "profile",
+              "label": "Reducer 411406",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.199,
+                0.422,
+                0.232
+              ],
+              "article_type": "bar",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n4",
+              "detail_id": "d1",
+              "article_id": "SP0070",
+              "kind": "profile",
+              "label": "Shadow box SP0070",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.232,
+                0.422,
+                0.265
+              ],
+              "article_type": "bar",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n5",
+              "detail_id": "d2",
+              "article_id": null,
+              "kind": "gasket",
+              "label": "Internal gasket for IGU as per table",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.352,
+                0.422,
+                0.376
+              ],
+              "article_type": "parameter",
+              "profile_role": "gasket_internal",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n6",
+              "detail_id": "d2",
+              "article_id": "JM132",
+              "kind": "gasket",
+              "label": "For shadow box infill",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.376,
+                0.422,
+                0.401
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n7",
+              "detail_id": "d2",
+              "article_id": "SG011",
+              "kind": "gasket",
+              "label": "Central gasket",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.401,
+                0.422,
+                0.425
+              ],
+              "article_type": "parameter",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n8",
+              "detail_id": "d3",
+              "article_id": "EM070",
+              "kind": "connector",
+              "label": "Face mounting junction",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.519,
+                0.584,
+                0.544
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n9",
+              "detail_id": "d3",
+              "article_id": "VE116",
+              "kind": "fastener",
+              "label": "CBLX screw ST 4.8 x 32",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.544,
+                0.584,
+                0.568
+              ],
+              "article_type": "piece",
+              "profile_role": "screw",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n10",
+              "detail_id": "d3",
+              "article_id": "VM034",
+              "kind": "fastener",
+              "label": "CFX screw ST 4.8 x 19 C",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.568,
+                0.584,
+                0.592
+              ],
+              "article_type": "piece",
+              "profile_role": "screw",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n11",
+              "detail_id": "d3",
+              "article_id": "EM009",
+              "kind": "accessory",
+              "label": "Anti Rotation Spigot as per uasge chart (p.10)",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.592,
+                0.584,
+                0.641
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n12",
+              "detail_id": "d4",
+              "article_id": null,
+              "kind": "connector",
+              "label": "Connector as per transom",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.664,
+                0.584,
+                0.688
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n13",
+              "detail_id": "d4",
+              "article_id": "CM014",
+              "kind": "connector",
+              "label": "Connector plug for side mounting",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.688,
+                0.584,
+                0.713
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n14",
+              "detail_id": "d5",
+              "article_id": "LA024",
+              "kind": "accessory",
+              "label": "IGU insert",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.754,
+                0.584,
+                0.778
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n15",
+              "detail_id": "d5",
+              "article_id": "LA025",
+              "kind": "accessory",
+              "label": "IGU Toggle",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.778,
+                0.584,
+                0.803
+              ],
+              "article_type": "piece",
+              "profile_role": "toggle",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n16",
+              "detail_id": "d5",
+              "article_id": "LA027",
+              "kind": "accessory",
+              "label": "Glazing block support",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.803,
+                0.584,
+                0.827
+              ],
+              "article_type": "piece",
+              "profile_role": "glass_support",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n17",
+              "detail_id": "d6",
+              "article_id": "LA026",
+              "kind": "accessory",
+              "label": "SGU insert",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.855,
+                0.584,
+                0.88
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n18",
+              "detail_id": "d6",
+              "article_id": "LA027",
+              "kind": "accessory",
+              "label": "Glazing block support",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.88,
+                0.584,
+                0.904
+              ],
+              "article_type": "piece",
+              "profile_role": "glass_support",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n19",
+              "detail_id": "d6",
+              "article_id": "LA039",
+              "kind": "cleat",
+              "label": "Corner cleat cut from SP118, L=16.5 mm",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.136,
+                0.904,
+                0.584,
+                0.929
+              ],
+              "article_type": "piece",
+              "profile_role": "cleat",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n20",
+              "detail_id": "d7",
+              "article_id": "OM100",
+              "kind": "tool",
+              "label": "Tool for EM070 connector",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.618,
+                0.519,
+                0.922,
+                0.544
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n21",
+              "detail_id": "d8",
+              "article_id": "OM006",
+              "kind": "tool",
+              "label": "Drill jig for mullion side mounting connector",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.618,
+                0.592,
+                0.922,
+                0.617
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n22",
+              "detail_id": "d8",
+              "article_id": "OM004",
+              "kind": "tool",
+              "label": "Template for side mounting",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.618,
+                0.617,
+                0.922,
+                0.641
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n23",
+              "detail_id": "d9",
+              "article_id": "OM023",
+              "kind": "tool",
+              "label": "Pair of gasket scissors",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.618,
+                0.664,
+                0.922,
+                0.688
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n24",
+              "detail_id": "d9",
+              "article_id": "OM042",
+              "kind": "tool",
+              "label": "Gasket roller",
+              "material": null,
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.618,
+                0.688,
+                0.922,
+                0.713
+              ],
+              "article_type": "piece",
+              "evidence_status": "explicit"
+            },
+            {
+              "id": "n25",
+              "detail_id": "d9",
+              "article_id": "W150",
+              "kind": "accessory",
+              "label": "Butyl cartridge, black",
+              "material": "Butyl",
+              "quantity": null,
+              "callout": null,
+              "bbox": [
+                0.618,
+                0.713,
+                0.922,
+                0.737
+              ],
+              "article_type": "piece",
+              "color": "black",
+              "evidence_status": "explicit"
+            }
+          ],
+          "relations": [],
+          "measurements": [
+            {
+              "subject": "d1",
+              "property": "cutting_allowance",
+              "value": 0.5,
+              "unit": "mm",
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.761,
+                0.09,
+                0.917,
+                0.1
+              ],
+              "evidence": "Cutting allowance = 0.5mm",
+              "bound": "exact"
+            },
+            {
+              "subject": "n1",
+              "property": "length",
+              "value": "H as per grids",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.761,
+                0.134,
+                0.922,
+                0.167
+              ]
+            },
+            {
+              "subject": "n2",
+              "property": "length",
+              "value": "L - 52",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.761,
+                0.167,
+                0.922,
+                0.199
+              ]
+            },
+            {
+              "subject": "n3",
+              "property": "length",
+              "value": "n.(d - 115)",
+              "unit": null,
+              "datum": null,
+              "condition": "edge as per infill dim.",
+              "bbox": [
+                0.761,
+                0.199,
+                0.922,
+                0.232
+              ]
+            },
+            {
+              "subject": "n4",
+              "property": "length",
+              "value": "h - 22",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.761,
+                0.232,
+                0.922,
+                0.265
+              ]
+            },
+            {
+              "subject": "n4",
+              "property": "length",
+              "value": "l - 22",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.761,
+                0.232,
+                0.922,
+                0.265
+              ]
+            },
+            {
+              "subject": "n5",
+              "property": "length",
+              "value": "2 L / 2 H",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.422,
+                0.352,
+                0.584,
+                0.376
+              ]
+            },
+            {
+              "subject": "n6",
+              "property": "length",
+              "value": "Shadow box perimiter",
+              "unit": null,
+              "datum": null,
+              "condition": "For shadow box infill",
+              "bbox": [
+                0.422,
+                0.376,
+                0.584,
+                0.401
+              ]
+            },
+            {
+              "subject": "n7",
+              "property": "length",
+              "value": "L / H - 22",
+              "unit": null,
+              "datum": null,
+              "condition": null,
+              "bbox": [
+                0.422,
+                0.401,
+                0.584,
+                0.425
+              ]
+            },
+            {
+              "subject": "n8",
+              "property": "quantity",
+              "value": 2,
+              "unit": null,
+              "datum": null,
+              "condition": "FACE MOUNTING ASSEMBLY",
+              "per": "transom",
+              "bbox": [
+                0.278,
+                0.519,
+                0.422,
+                0.544
+              ],
+              "evidence": "2 per transom",
+              "bound": "exact"
+            },
+            {
+              "subject": "n9",
+              "property": "quantity",
+              "value": 2,
+              "unit": null,
+              "datum": null,
+              "condition": "FACE MOUNTING ASSEMBLY",
+              "per": "transom",
+              "bbox": [
+                0.278,
+                0.544,
+                0.422,
+                0.568
+              ],
+              "evidence": "2 per transom",
+              "bound": "exact"
+            },
+            {
+              "subject": "n10",
+              "property": "quantity",
+              "value": 4,
+              "unit": null,
+              "datum": null,
+              "condition": "FACE MOUNTING ASSEMBLY",
+              "per": "transom",
+              "bbox": [
+                0.278,
+                0.568,
+                0.422,
+                0.592
+              ],
+              "evidence": "4 per transom",
+              "bound": "exact"
+            },
+            {
+              "subject": "n11",
+              "property": "quantity",
+              "value": 2,
+              "unit": null,
+              "datum": null,
+              "condition": "FACE MOUNTING ASSEMBLY",
+              "per": "transom",
+              "bbox": [
+                0.278,
+                0.592,
+                0.422,
+                0.641
+              ],
+              "evidence": "2 per transom",
+              "bound": "exact"
+            },
+            {
+              "subject": "n12",
+              "property": "quantity",
+              "value": 2,
+              "unit": null,
+              "datum": null,
+              "condition": "SIDE MOUNTING ASSEMBLY",
+              "per": "transom",
+              "bbox": [
+                0.278,
+                0.664,
+                0.422,
+                0.688
+              ],
+              "evidence": "2 per transom",
+              "bound": "exact"
+            },
+            {
+              "subject": "n13",
+              "property": "quantity",
+              "value": 2,
+              "unit": null,
+              "datum": null,
+              "condition": "SIDE MOUNTING ASSEMBLY",
+              "per": "transom",
+              "bbox": [
+                0.278,
+                0.688,
+                0.422,
+                0.713
+              ],
+              "evidence": "2 per transom",
+              "bound": "exact"
+            },
+            {
+              "subject": "n16",
+              "property": "quantity",
+              "value": 2,
+              "unit": null,
+              "datum": null,
+              "condition": "DOUBLE GLAZING FIXATION",
+              "per": "panel",
+              "bbox": [
+                0.278,
+                0.803,
+                0.422,
+                0.827
+              ],
+              "evidence": "2 per panel",
+              "bound": "exact"
+            },
+            {
+              "subject": "n18",
+              "property": "quantity",
+              "value": 2,
+              "unit": null,
+              "datum": null,
+              "condition": "SINGLE GLAZING FIXATION",
+              "per": "panel",
+              "bbox": [
+                0.278,
+                0.88,
+                0.422,
+                0.904
+              ],
+              "evidence": "2 per panel",
+              "bound": "exact"
+            },
+            {
+              "subject": "n19",
+              "property": "quantity",
+              "value": 4,
+              "unit": null,
+              "datum": null,
+              "condition": "SINGLE GLAZING FIXATION",
+              "per": "shadow box frame",
+              "bbox": [
+                0.278,
+                0.904,
+                0.422,
+                0.929
+              ],
+              "evidence": "4 per shadow box frame",
+              "bound": "exact"
+            },
+            {
+              "subject": "n19",
+              "property": "length",
+              "value": 16.5,
+              "unit": "mm",
+              "datum": null,
+              "condition": "cut from SP118",
+              "bbox": [
+                0.422,
+                0.904,
+                0.584,
+                0.929
+              ],
+              "evidence": "Corner cleat cut from SP118, L=16.5 mm",
+              "bound": "exact"
+            }
+          ],
+          "tables": [
+            {
+              "id": "t1",
+              "title": "PROFILES",
+              "columns": [
+                "References",
+                "Preperation",
+                "Quantity",
+                "Cutting formula"
+              ],
+              "units": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "Mullion as per inertia",
+                    null,
+                    "As per grids",
+                    "H as per grids"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.134,
+                    0.922,
+                    0.167
+                  ]
+                },
+                {
+                  "cells": [
+                    "Transom as per inertia",
+                    null,
+                    "As per grids",
+                    "L - 52"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.167,
+                    0.922,
+                    0.199
+                  ]
+                },
+                {
+                  "cells": [
+                    "Reducer 411406",
+                    null,
+                    "As per toggle distribution",
+                    "n.(d - 115)\nedge as per infill dim."
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.199,
+                    0.922,
+                    0.232
+                  ]
+                },
+                {
+                  "cells": [
+                    "Shadow box SP0070",
+                    null,
+                    "As per SGU infills",
+                    "h - 22\nl - 22"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.232,
+                    0.922,
+                    0.265
+                  ]
+                }
+              ],
+              "footnotes": [
+                "Cutting allowance = 0.5mm"
+              ],
+              "bbox": [
+                0.136,
+                0.102,
+                0.922,
+                0.265
+              ]
+            },
+            {
+              "id": "t2",
+              "title": "WEATHERING PROFILES",
+              "columns": [
+                "References",
+                "Quantity & dimensions"
+              ],
+              "units": [
+                null,
+                null
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "Internal gasket for IGU as per table",
+                    "2 L / 2 H"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.352,
+                    0.584,
+                    0.376
+                  ]
+                },
+                {
+                  "cells": [
+                    "JM132 For shadow box infill",
+                    "Shadow box perimiter"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.376,
+                    0.584,
+                    0.401
+                  ]
+                },
+                {
+                  "cells": [
+                    "SG011 Central gasket",
+                    "L / H - 22"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.401,
+                    0.584,
+                    0.425
+                  ]
+                }
+              ],
+              "footnotes": [],
+              "bbox": [
+                0.136,
+                0.319,
+                0.584,
+                0.425
+              ]
+            },
+            {
+              "id": "t3",
+              "title": "FACE MOUNTING ASSEMBLY",
+              "columns": [
+                "References",
+                "Quantity",
+                "Description"
+              ],
+              "units": [
+                null,
+                null,
+                null
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "EM070",
+                    "2 per transom",
+                    "Face mounting junction"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.519,
+                    0.584,
+                    0.544
+                  ]
+                },
+                {
+                  "cells": [
+                    "VE116",
+                    "2 per transom",
+                    "CBLX screw ST 4.8 x 32"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.544,
+                    0.584,
+                    0.568
+                  ]
+                },
+                {
+                  "cells": [
+                    "VM034",
+                    "4 per transom",
+                    "CFX screw ST 4.8 x 19 C"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.568,
+                    0.584,
+                    0.592
+                  ]
+                },
+                {
+                  "cells": [
+                    "EM009",
+                    "2 per transom",
+                    "Anti Rotation Spigot as per uasge chart (p.10)"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.592,
+                    0.584,
+                    0.641
+                  ]
+                }
+              ],
+              "footnotes": [],
+              "bbox": [
+                0.136,
+                0.487,
+                0.584,
+                0.641
+              ]
+            },
+            {
+              "id": "t4",
+              "title": "SIDE MOUNTING ASSEMBLY",
+              "columns": [
+                "References",
+                "Quantity",
+                "Description"
+              ],
+              "units": [
+                null,
+                null,
+                null
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "Connector as per transom",
+                    "2 per transom",
+                    "Face mounting junction"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.664,
+                    0.584,
+                    0.688
+                  ]
+                },
+                {
+                  "cells": [
+                    "CM014",
+                    "2 per transom",
+                    "Connector plug for side mounting"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.688,
+                    0.584,
+                    0.713
+                  ]
+                }
+              ],
+              "footnotes": [],
+              "bbox": [
+                0.136,
+                0.664,
+                0.584,
+                0.713
+              ]
+            },
+            {
+              "id": "t5",
+              "title": "PIECE ARTICLES FOR DOUBLE GLAZING FIXATION",
+              "columns": [
+                "References",
+                "Quantity",
+                "Description"
+              ],
+              "units": [
+                null,
+                null,
+                null
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "LA024",
+                    "As per toggle distribution",
+                    "IGU insert"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.754,
+                    0.584,
+                    0.778
+                  ]
+                },
+                {
+                  "cells": [
+                    "LA025",
+                    "As per toggle distribution",
+                    "IGU Toggle"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.778,
+                    0.584,
+                    0.803
+                  ]
+                },
+                {
+                  "cells": [
+                    "LA027",
+                    "2 per panel",
+                    "Glazing block support"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.803,
+                    0.584,
+                    0.827
+                  ]
+                }
+              ],
+              "footnotes": [],
+              "bbox": [
+                0.136,
+                0.754,
+                0.584,
+                0.827
+              ]
+            },
+            {
+              "id": "t6",
+              "title": "PIECE ARTICLES FOR SINGLE GLAZING FIXATION",
+              "columns": [
+                "References",
+                "Quantity",
+                "Description"
+              ],
+              "units": [
+                null,
+                null,
+                null
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "LA026",
+                    "As per toggle distribution",
+                    "SGU insert"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.855,
+                    0.584,
+                    0.88
+                  ]
+                },
+                {
+                  "cells": [
+                    "LA027",
+                    "2 per panel",
+                    "Glazing block support"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.88,
+                    0.584,
+                    0.904
+                  ]
+                },
+                {
+                  "cells": [
+                    "LA039",
+                    "4 per shadow box frame",
+                    "Corner cleat cut from SP118, L=16.5 mm"
+                  ],
+                  "bbox": [
+                    0.136,
+                    0.904,
+                    0.584,
+                    0.929
+                  ]
+                }
+              ],
+              "footnotes": [],
+              "bbox": [
+                0.136,
+                0.855,
+                0.584,
+                0.929
+              ]
+            },
+            {
+              "id": "t7",
+              "title": "MACHINING FOR FACE MOUNTING",
+              "columns": [
+                "References",
+                "Description"
+              ],
+              "units": [
+                null,
+                null
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "OM100",
+                    "Tool for EM070 connector"
+                  ],
+                  "bbox": [
+                    0.618,
+                    0.519,
+                    0.922,
+                    0.544
+                  ]
+                }
+              ],
+              "footnotes": [],
+              "bbox": [
+                0.618,
+                0.487,
+                0.922,
+                0.544
+              ]
+            },
+            {
+              "id": "t8",
+              "title": "MACHINING FOR SIDE MOUNTING",
+              "columns": [
+                "References",
+                "Description"
+              ],
+              "units": [
+                null,
+                null
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "OM006",
+                    "Drill jig for mullion side mounting connector"
+                  ],
+                  "bbox": [
+                    0.618,
+                    0.592,
+                    0.922,
+                    0.617
+                  ]
+                },
+                {
+                  "cells": [
+                    "OM004",
+                    "Template for side mounting"
+                  ],
+                  "bbox": [
+                    0.618,
+                    0.617,
+                    0.922,
+                    0.641
+                  ]
+                }
+              ],
+              "footnotes": [],
+              "bbox": [
+                0.618,
+                0.592,
+                0.922,
+                0.641
+              ]
+            },
+            {
+              "id": "t9",
+              "title": "Tools and butyl cartridge",
+              "columns": [
+                "References",
+                "Description"
+              ],
+              "units": [
+                null,
+                null
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "OM023",
+                    "Pair of gasket scissors"
+                  ],
+                  "bbox": [
+                    0.618,
+                    0.664,
+                    0.922,
+                    0.688
+                  ]
+                },
+                {
+                  "cells": [
+                    "OM042",
+                    "Gasket roller"
+                  ],
+                  "bbox": [
+                    0.618,
+                    0.688,
+                    0.922,
+                    0.713
+                  ]
+                },
+                {
+                  "cells": [
+                    "W150",
+                    "Butyl cartridge, black"
+                  ],
+                  "bbox": [
+                    0.618,
+                    0.713,
+                    0.922,
+                    0.737
+                  ]
+                }
+              ],
+              "footnotes": [
+                "See fabrication catalogue for machining"
+              ],
+              "bbox": [
+                0.618,
+                0.664,
+                0.922,
+                0.737
+              ]
+            }
+          ],
+          "instructions": [],
+          "unresolved": [
+            "Proposal for engineering review, not approved fact.",
+            "See fabrication catalogue for machining",
+            "Anti Rotation Spigot as per uasge chart (p.10)",
+            "Preparation cells show rectangular cut sketches for the first three profiles and a mitred-end sketch for SP0070; no cut angles are printed.",
+            "Symbols H, L, h, l, n and d are not defined on this page. No general dimensional unit is printed.",
+            "The internal IGU gasket refers to a table not identified on this page.",
+            "No assembled section or glass-retention mechanism is shown; system types and fixing relationships are therefore not assigned.",
+            "Column names for tables without repeated headers follow the corresponding preceding table."
+          ]
+        }
+      },
+      "raw_response": "raw_responses/ed4e5113-0f69-4990-8ec5-c318a1e44688.json",
+      "usage": {
+        "input_tokens": 14914,
+        "input_tokens_details": {
+          "cache_write_tokens": 14911,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 14911
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 6713,
+        "output_tokens_details": {
+          "reasoning_tokens": 24
+        },
+        "total_tokens": 21627
+      },
+      "reported_cost_usd": 0.096958,
+      "cache_hit": false,
+      "backend": "openai",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "low"
+    },
+    "bbox_precision": "approximate full-page evidence locator; not CAD geometry"
+  }
+}

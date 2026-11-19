@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "files": {
+    "document.json": "24774f2164545247d00ef5c7247ebc11c0d1e76970176ff440e8ce988e882e7e",
+    "imported_originals/regions/61ebd745e8d47067a82ed30a.json": "4dfb3b0f72fb45b0e90778f48383072b7189bdd94a9ffc1f5ff05b1a5fcf7fe6",
+    "imported_originals/regions/67a604fd2c82ccfcf718c582.json": "43bbfff4c823c5f0cb201eb5acf6227fcda7dd517158e101396ab8138400b457",
+    "imported_originals/regions/8b3b0be8a95b030e3f8abda4.json": "8f7e06b40edf3797cf4a475984c7a044859317e431c62e1f534feebde3018270",
+    "imported_originals/regions/c6f3f46e7caa0f7a31f7dfcc.json": "a9c458f1ab765826f3b9c0a8312ebf3afe24ed0224bc4a0a64b6c42ebfc2da0c",
+    "proposals/61ebd745e8d47067a82ed30a.json": "0a500bad30a614c21468348c7af74dc317012c6364fa76dec3435011c38bbf58",
+    "proposals/67a604fd2c82ccfcf718c582.json": "0c07c1425f3467ff3c4b58c965c68422f6934f0a10a91c2b52189a6c3c5bd78a",
+    "proposals/8b3b0be8a95b030e3f8abda4.json": "37f8d12a696129e1d355baaee1e7d460bf4b5fcddc415471c32da4603626aab8",
+    "proposals/c6f3f46e7caa0f7a31f7dfcc.json": "044cc90fdbefec1fd7e45f11ea92e51e976c3ef255f61f53b99cb5a8ea9b5d3c",
+    "raw_responses/071b51bf-170c-41ac-9640-8361cf6d320c.json": "041258b6cfd68f607a12604de1299511b0f906a28f11604a88ae24127fc478aa",
+    "raw_responses/31226526-da83-4b26-aaf4-db72d6d9f856.json": "5d21531160952068d5b3fbfaf8caa4e19d8580574248852b287a3e8638e6fe5d",
+    "raw_responses/47da302a-2dbd-4fb4-9823-4e04a30154ab.json": "0d8863481bb5af0e7fbe2dec18ea274561f0f34c65997ccbebdccfac7322ff92",
+    "raw_responses/a4d88671-673c-4836-808d-93367a138dcb.json": "61b590c549ed3ebe7c4911697638fa4650e4f5df3b72009a471ce4292bdf6aff",
+    "raw_responses/aaaad13a-ee2a-4bd7-a1a9-0d1ed559a4bd.json": "2371d46f21d8a284b620ade303f22b7d43d6be773378263c3bd5f911a257f31c",
+    "raw_responses/c2ee1bb5-4a35-4979-9067-22857aea9ac4.json": "7b72ebcaf63445f97bf2377d627f401a960f5fc8b6643d24c72dc6594949d169",
+    "raw_responses/ec14db18-b5f6-48d8-b002-fc126b3ff47b.json": "5b8ba6a43dccac720a309b57fa3c1c087af143f3e8a253e48eee97668a1729aa",
+    "reviews/61ebd745e8d47067a82ed30a.json": "a5c9bf2a6a729202b3d36363c4d2d0bc6787b5f4ec22af00fabe45aafd854af1",
+    "reviews/8b3b0be8a95b030e3f8abda4.json": "2dbc70eefbb7baacf541b6f7145b9582fa7a8de283937cf1908d84a4a6f4ea3c",
+    "units.json": "58baf69c115b0ce9b1e91461c3554ff6fb1391a281d1dfedebfbfe87e589b12c",
+    "verifications/61ebd745e8d47067a82ed30a.json": "e28676538261952bde23f6f856282f1cb80e79f939bb94fb761965b50f80ee0c"
+  }
+}

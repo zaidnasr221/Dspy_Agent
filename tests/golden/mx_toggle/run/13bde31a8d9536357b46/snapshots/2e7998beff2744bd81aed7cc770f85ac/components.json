@@ -1,0 +1,3181 @@
+[
+  {
+    "component_id": "technal:mxtoggle:411406",
+    "canonical_id": "component:f4e05830c5db9444d8b2357f8354bdbc961bd616944cbe31733d9d213fe29bb2",
+    "article_id": "411406",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Reducer 411406",
+        "material": null,
+        "literal_article_id": "411406",
+        "canonical_entity_id": "entity:2d67c296d836e3781eab1f1194a78e890ba5b518b3f3d9f53eaab60f76d3035c",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.199,
+            0.422,
+            0.232
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "Reducer 411406 | Unknown | As per toggle distribution | n.(d - 115)\nedge as per infill dim.",
+        "material": null,
+        "literal_article_id": "411406",
+        "headers": [
+          "References",
+          "Preperation",
+          "Quantity",
+          "Cutting formula"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "Reducer 411406",
+          null,
+          "As per toggle distribution",
+          "n.(d - 115)\nedge as per infill dim."
+        ],
+        "footnotes": [
+          "Cutting allowance = 0.5mm"
+        ],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.199,
+            0.922,
+            0.232
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Reducer (411406)",
+        "material": null,
+        "literal_article_id": "411406",
+        "canonical_entity_id": "entity:cdefd66b6526d45b16af9368a3d9f1fe65309e0c34cae99d50d452c0b139307e",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 24,
+          "printed_page": null,
+          "region_id": "p0024:full",
+          "bbox": [
+            0.283,
+            0.263,
+            0.327,
+            0.278
+          ],
+          "source_image": "images/p0024.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "411406",
+        "material": null,
+        "literal_article_id": "411406",
+        "canonical_entity_id": "entity:d5d47209b7f3d42400c0e97149a54aecab5ab6b3d18fcab3b831d031e6e76219",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 23,
+          "printed_page": null,
+          "region_id": "p0023:full",
+          "bbox": [
+            0.907,
+            0.22,
+            0.934,
+            0.537
+          ],
+          "source_image": "images/p0023.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:69A39",
+    "canonical_id": "component:15310ec2825401a39ca36450a954a37ad3868c0c15f23b401cde522f8c8b946b",
+    "article_id": "69A39",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Central gasket for EPDM finishing",
+        "material": null,
+        "literal_article_id": "69A39",
+        "canonical_entity_id": "entity:8ec362a9b1e1678144d66aa0d9bb33f664e35d8a65430c29eb15ff2caabf869b",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.084,
+            0.773,
+            0.352,
+            0.905
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:CM014",
+    "canonical_id": "component:51f34dd89a274108716d43ce970dc0b65a25ab162d4a068fc98e57e60e2aaf49",
+    "article_id": "CM014",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "connector",
+        "label": "Connector plug for side mounting",
+        "material": null,
+        "literal_article_id": "CM014",
+        "canonical_entity_id": "entity:2c573dde1342f34abd01305242b78cd0be2e3a5d1a0f60e4cd25ca79a80f2177",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.688,
+            0.584,
+            0.713
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "CM014 | 2 per transom | Connector plug for side mounting",
+        "material": null,
+        "literal_article_id": "CM014",
+        "headers": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "CM014",
+          "2 per transom",
+          "Connector plug for side mounting"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.688,
+            0.584,
+            0.713
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:CM031",
+    "canonical_id": "component:d984475769509f912a6993d8c7d77157811141a42c11b6c9e553e2888ca65744",
+    "article_id": "CM031",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Top hung corner gasket — Internal weather gasket",
+        "material": null,
+        "literal_article_id": "CM031",
+        "canonical_entity_id": "entity:756e2056144a41015a980a8f9193c941131ea000cbab843936d3fdcb4763fbeb",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.084,
+            0.087,
+            0.352,
+            0.218
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:CM163",
+    "canonical_id": "component:33ad8429e092228f0418cf74ae479824b5a8e21415b70873f0d3d8540b35e8b5",
+    "article_id": "CM163",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "4 angles w/ JM161",
+        "material": null,
+        "literal_article_id": "CM163",
+        "canonical_entity_id": "entity:feff197c5fec09a04bcc555484298d1fc3f514fd18217dc9e9c9396128e680d0",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.361,
+            0.087,
+            0.629,
+            0.218
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:EM009",
+    "canonical_id": "component:9844eaa69146cc37ed832355b0749daf25f495ad068067be8682db96b4acb07b",
+    "article_id": "EM009",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "accessory",
+        "label": "Anti Rotation Spigot as per uasge chart (p.10)",
+        "material": null,
+        "literal_article_id": "EM009",
+        "canonical_entity_id": "entity:aa2ad089ac59349d81ab1ae65c3cff5e9c52d3cd0985015d3a2adb76cb8db79b",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.592,
+            0.584,
+            0.641
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "EM009 | 2 per transom | Anti Rotation Spigot as per uasge chart (p.10)",
+        "material": null,
+        "literal_article_id": "EM009",
+        "headers": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "EM009",
+          "2 per transom",
+          "Anti Rotation Spigot as per uasge chart (p.10)"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.592,
+            0.584,
+            0.641
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:EM070",
+    "canonical_id": "component:d9140712affd016c576e1962093b4195db1b1e654a3ec43fb24a4d75428d1773",
+    "article_id": "EM070",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "connector",
+        "label": "Face mounting junction",
+        "material": null,
+        "literal_article_id": "EM070",
+        "canonical_entity_id": "entity:13ed380734a92c7215e90adda2f4d5287307868c712fd0ed9084049646eda04e",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.519,
+            0.584,
+            0.544
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "EM070 | 2 per transom | Face mounting junction",
+        "material": null,
+        "literal_article_id": "EM070",
+        "headers": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "EM070",
+          "2 per transom",
+          "Face mounting junction"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.519,
+            0.584,
+            0.544
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:JM001",
+    "canonical_id": "component:f985a00a636ff9e589d0253ae6a0878374db513d542f5014aaa36865c774c7aa",
+    "article_id": "JM001",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "JM001 9 mm",
+        "material": null,
+        "literal_article_id": "JM001",
+        "canonical_entity_id": "entity:2f3393d52cbe985ae847ae6a35fd9e697cce100f330968dc572b4c1943ba0ffa",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.591,
+            0.279,
+            0.646,
+            0.337
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "9mm Internal gasket",
+        "material": null,
+        "literal_article_id": "JM001",
+        "canonical_entity_id": "entity:74b8bf2b090e9744ad81a9a46cab47458078669dd344da77f948f72f87ce4ebb",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.637,
+            0.087,
+            0.905,
+            0.218
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:JM004",
+    "canonical_id": "component:47b634658d53190761f5e5cff23e9e36d268b83d4c88f1eda21e41d3b30ce87c",
+    "article_id": "JM004",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "11mm Internal gasket",
+        "material": null,
+        "literal_article_id": "JM004",
+        "canonical_entity_id": "entity:e1bf53710b31dd12d32a2556f717f8205c5fdcdc9ddcfe98ee3be5f5647240f4",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.084,
+            0.225,
+            0.352,
+            0.355
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:JM006",
+    "canonical_id": "component:f6728e61d10664355a7469ea024d8c703040002b1bdc60247e15e33274361461",
+    "article_id": "JM006",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "15mm Internal gasket",
+        "material": null,
+        "literal_article_id": "JM006",
+        "canonical_entity_id": "entity:9396d97813151e16fb4e4131bef22f953bf6b3c2d798768e2000332593866190",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.361,
+            0.225,
+            0.629,
+            0.355
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:JM007",
+    "canonical_id": "component:1c6ba696e6dcf8d6e2950f2597d8907c1d75999f5f906e2265802c043f7914b8",
+    "article_id": "JM007",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "13mm Internal gasket",
+        "material": null,
+        "literal_article_id": "JM007",
+        "canonical_entity_id": "entity:b3954ccdb59bf31ccb500fb7ac566249ea159edeb616eca557ea1b5dea34f582",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.637,
+            0.225,
+            0.905,
+            0.355
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:JM008",
+    "canonical_id": "component:3196bc510b772a40dac894e652f523697d41af0f2bb7e6c04905409af38c2abf",
+    "article_id": "JM008",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "17mm Internal gasket",
+        "material": null,
+        "literal_article_id": "JM008",
+        "canonical_entity_id": "entity:a510277ed5cfb9ea475a90aea9fa1e57487dd8a7dc266e498dfa4efd71cdf3fd",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.084,
+            0.362,
+            0.352,
+            0.493
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:JM009",
+    "canonical_id": "component:344ac278817df5d61a2df19fefa22adf44cdfdaf2415cf45b2c3404acd1b37f3",
+    "article_id": "JM009",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "14mm Internal gasket",
+        "material": null,
+        "literal_article_id": "JM009",
+        "canonical_entity_id": "entity:61651e9c55addeb8f6cd1d20ed271250480200e8f66c687d30db84cccebb094b",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.361,
+            0.362,
+            0.629,
+            0.493
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:JM010",
+    "canonical_id": "component:43ef4e813dc836ab26326089b0ea96f35ac85a5c16a327d4aea8dbf500621365",
+    "article_id": "JM010",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "JM010 6-7 mm",
+        "material": null,
+        "literal_article_id": "JM010",
+        "canonical_entity_id": "entity:5c79633bbc87f18684d064056c8c0678e13878386e989664fdbacfe714949a3a",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.591,
+            0.36,
+            0.651,
+            0.419
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "JM010 6-7 mm",
+        "material": null,
+        "literal_article_id": "JM010",
+        "canonical_entity_id": "entity:23fdb82fa5e5a21fe1a35ea20966aa91c56bb3faed9cb52d6a5e78ac2c5076f1",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.591,
+            0.441,
+            0.651,
+            0.5
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "6mm Internal gasket",
+        "material": null,
+        "literal_article_id": "JM010",
+        "canonical_entity_id": "entity:bc9e93b64e951580bef0026f3f1dadc7c25d0f83f79917a2ade82e9c7c3ab2e8",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.637,
+            0.362,
+            0.905,
+            0.493
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:JM012",
+    "canonical_id": "component:6f997a9bb5a4b8c621ccfbb64b3e5dab1f207d123840ac69d4a0c94be8713631",
+    "article_id": "JM012",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Bead clip gasket",
+        "material": null,
+        "literal_article_id": "JM012",
+        "canonical_entity_id": "entity:497f18ec9765498e1bf48aad481fc5caaf5ce3812978d0efbc2ccb52857b9f16",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.084,
+            0.499,
+            0.352,
+            0.63
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:JM014",
+    "canonical_id": "component:723d58285476c23b12d8c2053fe6541f1fb4a5a8bd2ea60b54e3ccf5f9f3957c",
+    "article_id": "JM014",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Top hung rebate gasket",
+        "material": null,
+        "literal_article_id": "JM014",
+        "canonical_entity_id": "entity:3fbe2b958baa17127c90826c498af879b18a90d9eaed12b0ee6de9703cedb4fc",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.361,
+            0.499,
+            0.629,
+            0.63
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:JM081",
+    "canonical_id": "component:39bfb3b3411185ec99b1ecc906717bc7236f80e3177769f6e93d4171b42d4e79",
+    "article_id": "JM081",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "12mm Internal gasket",
+        "material": null,
+        "literal_article_id": "JM081",
+        "canonical_entity_id": "entity:f46b0068139ed522eed77e3187b3a508822327cdf4259f7ee7e781546b454a91",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.637,
+            0.499,
+            0.905,
+            0.63
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:JM132",
+    "canonical_id": "component:ed0048fa88b69aed2202a2a858742edcb69683c73b78129738cf6dee223660dc",
+    "article_id": "JM132",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "For shadow box infill",
+        "material": null,
+        "literal_article_id": "JM132",
+        "canonical_entity_id": "entity:1d882f4445b5292a96a92c047e5df2222f327704df18b9f633002dbf36cf07ec",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.376,
+            0.422,
+            0.401
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "JM132 For shadow box infill | Shadow box perimiter",
+        "material": null,
+        "literal_article_id": "JM132",
+        "headers": [
+          "References",
+          "Quantity & dimensions"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "JM132 For shadow box infill",
+          "Shadow box perimiter"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.376,
+            0.584,
+            0.401
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "JM132",
+        "material": null,
+        "literal_article_id": "JM132",
+        "canonical_entity_id": "entity:9eb62ee42622e4336d8648f77c828a8d0597d6d38308791b7eef9823a3798838",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 24,
+          "printed_page": null,
+          "region_id": "p0024:full",
+          "bbox": [
+            0.697,
+            0.71,
+            0.726,
+            0.736
+          ],
+          "source_image": "images/p0024.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "JM132 5 mm",
+        "material": null,
+        "literal_article_id": "JM132",
+        "canonical_entity_id": "entity:72e9d7a026aa8efd7375e1dea720c67e01bf58484250ab68afe87a41b0956a87",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.591,
+            0.198,
+            0.646,
+            0.256
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "JM132 5 mm",
+        "material": null,
+        "literal_article_id": "JM132",
+        "canonical_entity_id": "entity:160a980f07c319440e1935dc89736f12c18a5f30cf11c26a4c965759812c9ea5",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.591,
+            0.522,
+            0.646,
+            0.581
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "JM132 5 mm",
+        "material": null,
+        "literal_article_id": "JM132",
+        "canonical_entity_id": "entity:b7d2ee8c230b2acbbdc6d1ee39af4b2664c05426c340e11295e5dec2a0b9509f",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.591,
+            0.612,
+            0.646,
+            0.67
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "JM132 5 mm",
+        "material": null,
+        "literal_article_id": "JM132",
+        "canonical_entity_id": "entity:e45ccf753dd327fd440d436be33fbcb57e2affa95dac9af117c0f93bd5ca4e75",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.591,
+            0.693,
+            0.646,
+            0.751
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "5mm Internal gasket",
+        "material": null,
+        "literal_article_id": "JM132",
+        "canonical_entity_id": "entity:a9a0904430f5bd6876520b2a332f9f9b2f3b122fd0873a20e5020ad12049013e",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.084,
+            0.636,
+            0.352,
+            0.767
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:JM167",
+    "canonical_id": "component:1c2937648b26ac119d000684bd8a141fb0a569ce45ff0e2722517d0c5becba77",
+    "article_id": "JM167",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Italian fixed frame  gasket",
+        "material": null,
+        "literal_article_id": "JM167",
+        "canonical_entity_id": "entity:3b9405e6fd0081fdb8a5d408dd8dc9d0e53b06ceb25886aa68597a28602d4b24",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.361,
+            0.636,
+            0.629,
+            0.767
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:LA024",
+    "canonical_id": "component:ea0054a756451fc66e5c98d8656e6cc5f201b7affaea8e4a66a6331cec2a6f93",
+    "article_id": "LA024",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "accessory",
+        "label": "IGU insert",
+        "material": null,
+        "literal_article_id": "LA024",
+        "canonical_entity_id": "entity:8cbdb42c79748e486b1f22e3f78cf979264a32945f57e596d611e3adfc7a5eab",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.754,
+            0.584,
+            0.778
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "LA024 | As per toggle distribution | IGU insert",
+        "material": null,
+        "literal_article_id": "LA024",
+        "headers": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "LA024",
+          "As per toggle distribution",
+          "IGU insert"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.754,
+            0.584,
+            0.778
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "IGU Insert (LA024), L=120mm (d see page 8)",
+        "material": null,
+        "literal_article_id": "LA024",
+        "canonical_entity_id": "entity:7d193558d08e50e5ec9edc6cbbac90c8017544af67b82c016fdb7df6518be63b",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 24,
+          "printed_page": null,
+          "region_id": "p0024:full",
+          "bbox": [
+            0.291,
+            0.293,
+            0.331,
+            0.319
+          ],
+          "source_image": "images/p0024.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "insert channel",
+        "material": null,
+        "literal_article_id": "LA024",
+        "canonical_entity_id": "entity:1bb802f39ca17ddafd97ef1f4bc920c87d3263dd8dba4ee8cf3ce121eb2e14f3",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.627,
+            0.834,
+            0.666,
+            0.865
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "LA024",
+        "material": null,
+        "literal_article_id": "LA024",
+        "canonical_entity_id": "entity:73b5f0dc6e9d012cad1e0c20ba5abbe34262ea11cbc3298cf02fe0d24c7721b8",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 23,
+          "printed_page": null,
+          "region_id": "p0023:full",
+          "bbox": [
+            0.2,
+            0.152,
+            0.654,
+            0.477
+          ],
+          "source_image": "images/p0023.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:LA025",
+    "canonical_id": "component:b74eaa798de7b4e2129b9749eb5f27c931b641bd03a8bd2b38740e4cc3c04796",
+    "article_id": "LA025",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "accessory",
+        "label": "IGU Toggle",
+        "material": null,
+        "literal_article_id": "LA025",
+        "canonical_entity_id": "entity:c57080c2846350a3a37bb1affaf7eda27d548a7cef1e0768faa6aece6cb7ae22",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.778,
+            0.584,
+            0.803
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "LA025 | As per toggle distribution | IGU Toggle",
+        "material": null,
+        "literal_article_id": "LA025",
+        "headers": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "LA025",
+          "As per toggle distribution",
+          "IGU Toggle"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.778,
+            0.584,
+            0.803
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "toggle",
+        "label": "IGU Toggle (LA025), L=50mm +Screw 5.5x16mm",
+        "material": null,
+        "literal_article_id": "LA025",
+        "canonical_entity_id": "entity:3cb618947825c1d27f1c4763a8b81bdb872ba1ef62a345f83206fcf0463f462d",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 24,
+          "printed_page": null,
+          "region_id": "p0024:full",
+          "bbox": [
+            0.294,
+            0.273,
+            0.333,
+            0.313
+          ],
+          "source_image": "images/p0024.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "literal_article_id": "LA025",
+        "canonical_entity_id": "entity:031ef926c0c51036988e73929905cc49cc42b9a0e905d5cf5027304954c13104",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.719,
+            0.275,
+            0.768,
+            0.334
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "literal_article_id": "LA025",
+        "canonical_entity_id": "entity:b4d7530399fe0dfc1010f0dcbcb61b1f40d120790a5355eaabcb08a6751abb42",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.719,
+            0.356,
+            0.768,
+            0.415
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "literal_article_id": "LA025",
+        "canonical_entity_id": "entity:eae77d978db980e750ce2aa2e42cd58586c2d8f861b8c9ca255c27435744658f",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.719,
+            0.437,
+            0.768,
+            0.496
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "literal_article_id": "LA025",
+        "canonical_entity_id": "entity:7308ba25075df96728788f65672269e393b359afa301d937aded4e2887f47f58",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.719,
+            0.518,
+            0.768,
+            0.577
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "literal_article_id": "LA025",
+        "canonical_entity_id": "entity:c7c6e2a4ef92944f29f59acac886fa2c3f0b621c8e1c80cfbb7e69dabcfd2ee4",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.719,
+            0.689,
+            0.768,
+            0.748
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "LA025",
+        "material": null,
+        "literal_article_id": "LA025",
+        "canonical_entity_id": "entity:03eb66b8312fa49def1dc2b2450532e32bd6d4525bd9b60fd603458b130692cd",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 23,
+          "printed_page": null,
+          "region_id": "p0023:full",
+          "bbox": [
+            0.192,
+            0.146,
+            0.665,
+            0.487
+          ],
+          "source_image": "images/p0023.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:LA026",
+    "canonical_id": "component:1a738d2d8fd42fb29a7d17178000587a9f74c35c8c381921b3f7e9d8f7d5a472",
+    "article_id": "LA026",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "accessory",
+        "label": "SGU insert",
+        "material": null,
+        "literal_article_id": "LA026",
+        "canonical_entity_id": "entity:f6ab0cb781f8aa3d9a00c4f9134c9e30b394f2d72dff526daa8bc6c9f9e1e32e",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.855,
+            0.584,
+            0.88
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "LA026 | As per toggle distribution | SGU insert",
+        "material": null,
+        "literal_article_id": "LA026",
+        "headers": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "LA026",
+          "As per toggle distribution",
+          "SGU insert"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.855,
+            0.584,
+            0.88
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "toggle",
+        "label": "SGU Toggle (LA026) L=50mm +Screw 5.5x16mm",
+        "material": null,
+        "literal_article_id": "LA026",
+        "canonical_entity_id": "entity:4203e5236b428ac5036504702a6b6317795983176e667fe767ba1fe1104a6ed3",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 24,
+          "printed_page": null,
+          "region_id": "p0024:full",
+          "bbox": [
+            0.657,
+            0.743,
+            0.717,
+            0.762
+          ],
+          "source_image": "images/p0024.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "literal_article_id": "LA026",
+        "canonical_entity_id": "entity:116b84cf3f38294c37dac39e82f7b8b988e2c0baab2fb3acc2da4fc3570b8178",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.718,
+            0.188,
+            0.772,
+            0.256
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass holder",
+        "material": null,
+        "literal_article_id": "LA026",
+        "canonical_entity_id": "entity:4002e1adb01369c1f7d5a55f1817f1a63dfdaf36d4a3f1cb4ccdbe6a5bd4eb96",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.718,
+            0.601,
+            0.772,
+            0.67
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "LA026",
+        "material": null,
+        "literal_article_id": "LA026",
+        "canonical_entity_id": "entity:a725fe2a4738c17716e0225701dbac34ac104451b36f3f7af8dfad7063c00f8e",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 23,
+          "printed_page": null,
+          "region_id": "p0023:full",
+          "bbox": [
+            0.192,
+            0.575,
+            0.665,
+            0.91
+          ],
+          "source_image": "images/p0023.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:LA027",
+    "canonical_id": "component:e8ca1584dedb88bf972dee96b749c2834c6ffdabf56949bcc6836c1df6e510ff",
+    "article_id": "LA027",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "accessory",
+        "label": "Glazing block support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "canonical_entity_id": "entity:3048a489ac0cf0d643df9c6b8bf8e43612edca16f6e8d9b6452887176cc16795",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.803,
+            0.584,
+            0.827
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glazing block support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "canonical_entity_id": "entity:9eef652e1aef8af537b071d5d0ad9a614138e0170eff3c394576f5406ffa92ca",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.88,
+            0.584,
+            0.904
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "LA027 | 2 per panel | Glazing block support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "headers": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "LA027",
+          "2 per panel",
+          "Glazing block support"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.803,
+            0.584,
+            0.827
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "LA027 | 2 per panel | Glazing block support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "headers": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "LA027",
+          "2 per panel",
+          "Glazing block support"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.88,
+            0.584,
+            0.904
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass support (LA027)",
+        "material": null,
+        "literal_article_id": "LA027",
+        "canonical_entity_id": "entity:513a4588b55c8b820a00d802e3b3abc9e18593e99a8c50be3354512df70c4e9b",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 24,
+          "printed_page": null,
+          "region_id": "p0024:full",
+          "bbox": [
+            0.285,
+            0.244,
+            0.39,
+            0.276
+          ],
+          "source_image": "images/p0024.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "canonical_entity_id": "entity:8885f334b2530bb5f99a5467f739c81fcefeee742a47314b66f5683b01f4e97a",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.804,
+            0.194,
+            0.899,
+            0.253
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "canonical_entity_id": "entity:6330ec8b65ed96dfb70c3a215012c53b57b2267319458ffd887a5c96577dd4f7",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.804,
+            0.275,
+            0.899,
+            0.334
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "canonical_entity_id": "entity:2aaa4f416fa9be5c818a80abd2d75832a86d33af6ec8627afe3adbc5304d5b43",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.804,
+            0.356,
+            0.899,
+            0.415
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "canonical_entity_id": "entity:e111b95bebc711d0c13d94e54916c0fb1560fa904df2b09d1ea9294d325cedd4",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.804,
+            0.437,
+            0.899,
+            0.496
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "canonical_entity_id": "entity:4fc29c6110641982f5f6740a154408a6314aab06f1bd5107a1ce2292d650a445",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.804,
+            0.518,
+            0.899,
+            0.577
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "canonical_entity_id": "entity:377c9a21f9b08b5811ddf93acc6d7e075f425f5fba6edbcbd1c33716b52f9206",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.804,
+            0.607,
+            0.899,
+            0.667
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glass Support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "canonical_entity_id": "entity:d706cd7a8e75447b3214a01536b75305833a61d21100fb16e6a9b4d2aa141764",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.804,
+            0.689,
+            0.899,
+            0.748
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glazing support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "canonical_entity_id": "entity:6f5cb8814170e9b9f89209f29d4dac5bf8a17e793f75ee2c48c89540b61a18c4",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 23,
+          "printed_page": null,
+          "region_id": "p0023:full",
+          "bbox": [
+            0.224,
+            0.473,
+            0.631,
+            0.49
+          ],
+          "source_image": "images/p0023.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "Glazing support",
+        "material": null,
+        "literal_article_id": "LA027",
+        "canonical_entity_id": "entity:2a59b0f5e56c04f045e58dfb390a3e510bdde8464e84355e60adddd80512942d",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 23,
+          "printed_page": null,
+          "region_id": "p0023:full",
+          "bbox": [
+            0.224,
+            0.902,
+            0.631,
+            0.918
+          ],
+          "source_image": "images/p0023.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:LA039",
+    "canonical_id": "component:2059c71832620bb49485857c49c08710b330c6f6d8e93d909987dc6f63f96d52",
+    "article_id": "LA039",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "cleat",
+        "label": "Corner cleat cut from SP118, L=16.5 mm",
+        "material": null,
+        "literal_article_id": "LA039",
+        "canonical_entity_id": "entity:8b2e2560919ca74bae75ef34b71b112a42aea9b0c49e3db71c268f527c70f0cc",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.904,
+            0.584,
+            0.929
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "LA039 | 4 per shadow box frame | Corner cleat cut from SP118, L=16.5 mm",
+        "material": null,
+        "literal_article_id": "LA039",
+        "headers": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "LA039",
+          "4 per shadow box frame",
+          "Corner cleat cut from SP118, L=16.5 mm"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.904,
+            0.584,
+            0.929
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "accessory",
+        "label": "LA039",
+        "material": null,
+        "literal_article_id": "LA039",
+        "canonical_entity_id": "entity:b54c1a501f6c9358a75be7c0a35844eb5c9716452f3398dce75083e26530ef9f",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 24,
+          "printed_page": null,
+          "region_id": "p0024:full",
+          "bbox": [
+            0.711,
+            0.762,
+            0.734,
+            0.773
+          ],
+          "source_image": "images/p0024.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:OM004",
+    "canonical_id": "component:f805856fa6795d5f0d4f2fc5d4c15e207e4660d88f568e8ac7257a005fda3682",
+    "article_id": "OM004",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "tool",
+        "label": "Template for side mounting",
+        "material": null,
+        "literal_article_id": "OM004",
+        "canonical_entity_id": "entity:f8993ef54451640d36d075d8e825d132caca0a23957445c03e2b90e64f010b39",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.618,
+            0.617,
+            0.922,
+            0.641
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "OM004 | Template for side mounting",
+        "material": null,
+        "literal_article_id": "OM004",
+        "headers": [
+          "References",
+          "Description"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "OM004",
+          "Template for side mounting"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.618,
+            0.617,
+            0.922,
+            0.641
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:OM006",
+    "canonical_id": "component:7c7e25c4c28422479e81cbd2eff09b807bb4f2196979fbfe7833ceb9482e2250",
+    "article_id": "OM006",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "tool",
+        "label": "Drill jig for mullion side mounting connector",
+        "material": null,
+        "literal_article_id": "OM006",
+        "canonical_entity_id": "entity:d12d074cfa7e35715836263056854d1cb7fcaaf68e4315c60dafd9b949b5a4a4",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.618,
+            0.592,
+            0.922,
+            0.617
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "OM006 | Drill jig for mullion side mounting connector",
+        "material": null,
+        "literal_article_id": "OM006",
+        "headers": [
+          "References",
+          "Description"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "OM006",
+          "Drill jig for mullion side mounting connector"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.618,
+            0.592,
+            0.922,
+            0.617
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:OM023",
+    "canonical_id": "component:f9ddbbd12aeb62bc5d45491787b463a853d12a46819c3265d3f8df778ee1a246",
+    "article_id": "OM023",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "tool",
+        "label": "Pair of gasket scissors",
+        "material": null,
+        "literal_article_id": "OM023",
+        "canonical_entity_id": "entity:397f7c50819a6a301cbd95afef6f77780493fc98ca7ed148ae105df8eb5ea856",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.618,
+            0.664,
+            0.922,
+            0.688
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "OM023 | Pair of gasket scissors",
+        "material": null,
+        "literal_article_id": "OM023",
+        "headers": [
+          "References",
+          "Description"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "OM023",
+          "Pair of gasket scissors"
+        ],
+        "footnotes": [
+          "See fabrication catalogue for machining"
+        ],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.618,
+            0.664,
+            0.922,
+            0.688
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:OM042",
+    "canonical_id": "component:52be32c9dcd028976abc489d4c911a21e48f91970c817972d51267629040f23a",
+    "article_id": "OM042",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "tool",
+        "label": "Gasket roller",
+        "material": null,
+        "literal_article_id": "OM042",
+        "canonical_entity_id": "entity:06ddf34eb77b6bac73295cf2885285cbd2002581e53eeb64199269c186862463",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.618,
+            0.688,
+            0.922,
+            0.713
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "OM042 | Gasket roller",
+        "material": null,
+        "literal_article_id": "OM042",
+        "headers": [
+          "References",
+          "Description"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "OM042",
+          "Gasket roller"
+        ],
+        "footnotes": [
+          "See fabrication catalogue for machining"
+        ],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.618,
+            0.688,
+            0.922,
+            0.713
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:OM100",
+    "canonical_id": "component:38559f58f3a769f48ec9a21448f1a573a171fbe8e019a76ec3403cddd0153020",
+    "article_id": "OM100",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "tool",
+        "label": "Tool for EM070 connector",
+        "material": null,
+        "literal_article_id": "OM100",
+        "canonical_entity_id": "entity:d7b05e102d9b8aaf5b5ebfd5675ccd6a4a9b21e9d975944a4a5a96c95299aeb0",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.618,
+            0.519,
+            0.922,
+            0.544
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "OM100 | Tool for EM070 connector",
+        "material": null,
+        "literal_article_id": "OM100",
+        "headers": [
+          "References",
+          "Description"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "OM100",
+          "Tool for EM070 connector"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.618,
+            0.519,
+            0.922,
+            0.544
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:SG011",
+    "canonical_id": "component:1fce5e7f319fa4f0bd42c2c27f038bba3ee470aceb82e029b92aae532c7f837d",
+    "article_id": "SG011",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "Central gasket",
+        "material": null,
+        "literal_article_id": "SG011",
+        "canonical_entity_id": "entity:fc34f09e98ef7f1ec3deae09963b49217cfb6fec77327e211208fa9ae5c86348",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.401,
+            0.422,
+            0.425
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "SG011 Central gasket | L / H - 22",
+        "material": null,
+        "literal_article_id": "SG011",
+        "headers": [
+          "References",
+          "Quantity & dimensions"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "SG011 Central gasket",
+          "L / H - 22"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.401,
+            0.584,
+            0.425
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "gasket",
+        "label": "Central gasket for wet finishing",
+        "material": null,
+        "literal_article_id": "SG011",
+        "canonical_entity_id": "entity:ae65c1c37362771bbec6b2c707d9b42561c26f0d8ddb5aa4185e46f9d7cdc90c",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.361,
+            0.773,
+            0.629,
+            0.905
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:SG012",
+    "canonical_id": "component:ebfb985b3abef9cd72c8288c2843246d1faecb275873fd9e5c70c623134985aa",
+    "article_id": "SG012",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "gasket",
+        "label": "4 angles w/ JM166",
+        "material": null,
+        "literal_article_id": "SG012",
+        "canonical_entity_id": "entity:1dbaaeaf48de4a04eb82be3c54f4444ae14acab174c140f10215e3255dd91ab9",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 58,
+          "printed_page": null,
+          "region_id": "p0058:full",
+          "bbox": [
+            0.637,
+            0.773,
+            0.905,
+            0.905
+          ],
+          "source_image": "images/p0058.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:SP0070",
+    "canonical_id": "component:9dd224e9e5568e37295f12a5bf111343af8bb8acc3342b37c38ddecf03bf7115",
+    "article_id": "SP0070",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "profile",
+        "label": "Shadow box SP0070",
+        "material": null,
+        "literal_article_id": "SP0070",
+        "canonical_entity_id": "entity:09682fd367e9445c46976c5531eccfd5788917a1eedbd0bd400e98817ff80347",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.232,
+            0.422,
+            0.265
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "Shadow box SP0070 | Unknown | As per SGU infills | h - 22\nl - 22",
+        "material": null,
+        "literal_article_id": "SP0070",
+        "headers": [
+          "References",
+          "Preperation",
+          "Quantity",
+          "Cutting formula"
+        ],
+        "units": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "Shadow box SP0070",
+          null,
+          "As per SGU infills",
+          "h - 22\nl - 22"
+        ],
+        "footnotes": [
+          "Cutting allowance = 0.5mm"
+        ],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.232,
+            0.922,
+            0.265
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "Shadow box frame (SP0070)",
+        "material": null,
+        "literal_article_id": "SP0070",
+        "canonical_entity_id": "entity:ec5304e03077372186c87dbef9d35d5c25e74f3e08476d71950067aa66da0b9c",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 24,
+          "printed_page": null,
+          "region_id": "p0024:full",
+          "bbox": [
+            0.73,
+            0.664,
+            0.744,
+            0.773
+          ],
+          "source_image": "images/p0024.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "SHADOWBOX (SP0070)",
+        "material": null,
+        "literal_article_id": "SP0070",
+        "canonical_entity_id": "entity:0924bd99d4daec65fc15e5caa688fa6cea00ccea35e1486edb9f0bf1c548cfba",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.294,
+            0.184,
+            0.433,
+            0.254
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "profile",
+        "label": "SHADOWBOX (SP0070)",
+        "material": null,
+        "literal_article_id": "SP0070",
+        "canonical_entity_id": "entity:83ec0983999c760d250abf310107e33574b9472cb0f7379e04edf7b9a07c15fd",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 22,
+          "printed_page": null,
+          "region_id": "p0022:full",
+          "bbox": [
+            0.294,
+            0.598,
+            0.433,
+            0.668
+          ],
+          "source_image": "images/p0022.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:VE116",
+    "canonical_id": "component:09bc397b0476d1b18e3e5e5ac5b73d5ebcec65689ec035daedab177bc9259730",
+    "article_id": "VE116",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "fastener",
+        "label": "CBLX screw ST 4.8 x 32",
+        "material": null,
+        "literal_article_id": "VE116",
+        "canonical_entity_id": "entity:8dcf9ff0dffcddac5b7778ebba896ed456b860de0a988d0121aed154b905c852",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.544,
+            0.584,
+            0.568
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "VE116 | 2 per transom | CBLX screw ST 4.8 x 32",
+        "material": null,
+        "literal_article_id": "VE116",
+        "headers": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "VE116",
+          "2 per transom",
+          "CBLX screw ST 4.8 x 32"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.544,
+            0.584,
+            0.568
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:VM034",
+    "canonical_id": "component:954eb339ebe86b44440279cacf251576960ed5504b5cf7e638d4c0e8b8f1558a",
+    "article_id": "VM034",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "fastener",
+        "label": "CFX screw ST 4.8 x 19 C",
+        "material": null,
+        "literal_article_id": "VM034",
+        "canonical_entity_id": "entity:63b59e891b4d316f02774fb48c5eccd31fd0c39e16746576ef4954197db5c819",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.568,
+            0.584,
+            0.592
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "VM034 | 4 per transom | CFX screw ST 4.8 x 19 C",
+        "material": null,
+        "literal_article_id": "VM034",
+        "headers": [
+          "References",
+          "Quantity",
+          "Description"
+        ],
+        "units": [
+          null,
+          null,
+          null
+        ],
+        "cells": [
+          "VM034",
+          "4 per transom",
+          "CFX screw ST 4.8 x 19 C"
+        ],
+        "footnotes": [],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.136,
+            0.568,
+            0.584,
+            0.592
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  },
+  {
+    "component_id": "technal:mxtoggle:W150",
+    "canonical_id": "component:7bb0bc5f14e9697b3bd5bb8007294d7261c90aec153677695038de3f33824bf7",
+    "article_id": "W150",
+    "manufacturer_brand": "TECHNAL",
+    "system_id": "MX Toggle",
+    "observations": [
+      {
+        "kind": "accessory",
+        "label": "Butyl cartridge, black",
+        "material": "Butyl",
+        "literal_article_id": "W150",
+        "canonical_entity_id": "entity:bae30874dd44e23673bc22d2f098d39baa7363637e039f76a5ce25b6461541a1",
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.618,
+            0.713,
+            0.922,
+            0.737
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      },
+      {
+        "kind": "table_reference",
+        "label": "W150 | Butyl cartridge, black",
+        "material": null,
+        "literal_article_id": "W150",
+        "headers": [
+          "References",
+          "Description"
+        ],
+        "units": [
+          null,
+          null
+        ],
+        "cells": [
+          "W150",
+          "Butyl cartridge, black"
+        ],
+        "footnotes": [
+          "See fabrication catalogue for machining"
+        ],
+        "provenance": {
+          "manufacturer_brand": "TECHNAL",
+          "system_id": "MX Toggle",
+          "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "edition": null,
+          "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+          "pdf_page": 25,
+          "printed_page": null,
+          "region_id": "p0025:full",
+          "bbox": [
+            0.618,
+            0.713,
+            0.922,
+            0.737
+          ],
+          "source_image": "images/p0025.png",
+          "reading_method": "OpenAI Responses visual reading",
+          "review_status": "proposed"
+        }
+      }
+    ],
+    "review_status": "proposed"
+  }
+]

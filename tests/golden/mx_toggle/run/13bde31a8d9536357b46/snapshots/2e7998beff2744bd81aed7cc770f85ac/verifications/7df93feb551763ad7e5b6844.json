@@ -1,0 +1,185 @@
+{
+  "unit_id": "p0022:full",
+  "verdicts": [
+    {
+      "claim_id": "r1",
+      "source": "insert",
+      "predicate": "inserted_into",
+      "target": "seal",
+      "verdict": "supported",
+      "reason": "The text explicitly states that LA024 is integrated inside the IGU secondary sealant before silicone curing; the section shows it embedded there.",
+      "bbox": [
+        0.16,
+        0.814,
+        0.668,
+        0.883
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r2",
+      "source": "insert",
+      "predicate": "contacts",
+      "target": "jig",
+      "verdict": "supported",
+      "reason": "The jig's central projection visibly meets the inner faces of the C-shaped LA024 channel in the positioning section.",
+      "bbox": [
+        0.626,
+        0.833,
+        0.676,
+        0.865
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r3",
+      "source": "seal",
+      "predicate": "contacts",
+      "target": "glass1",
+      "verdict": "supported",
+      "reason": "The secondary sealant visibly meets the inside face of the upper pane along a continuous interface.",
+      "bbox": [
+        0.596,
+        0.812,
+        0.665,
+        0.821
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r4",
+      "source": "seal",
+      "predicate": "contacts",
+      "target": "glass2",
+      "verdict": "supported",
+      "reason": "The secondary sealant visibly meets the inside face of the lower pane.",
+      "bbox": [
+        0.596,
+        0.862,
+        0.665,
+        0.871
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    },
+    {
+      "claim_id": "r5",
+      "source": "spacer",
+      "predicate": "contacts",
+      "target": "seal",
+      "verdict": "supported",
+      "reason": "The spacer's contoured right boundary directly adjoins the secondary sealant, with no visible gap.",
+      "bbox": [
+        0.591,
+        0.815,
+        0.613,
+        0.867
+      ],
+      "observed_contact": null,
+      "observed_insertion_target": null
+    }
+  ],
+  "tool_receipt": {
+    "output": {
+      "unit_id": "p0022:full",
+      "verdicts": [
+        {
+          "claim_id": "r1",
+          "source": "insert",
+          "predicate": "inserted_into",
+          "target": "seal",
+          "verdict": "supported",
+          "reason": "The text explicitly states that LA024 is integrated inside the IGU secondary sealant before silicone curing; the section shows it embedded there.",
+          "bbox": [
+            0.16,
+            0.814,
+            0.668,
+            0.883
+          ]
+        },
+        {
+          "claim_id": "r2",
+          "source": "insert",
+          "predicate": "contacts",
+          "target": "jig",
+          "verdict": "supported",
+          "reason": "The jig's central projection visibly meets the inner faces of the C-shaped LA024 channel in the positioning section.",
+          "bbox": [
+            0.626,
+            0.833,
+            0.676,
+            0.865
+          ]
+        },
+        {
+          "claim_id": "r3",
+          "source": "seal",
+          "predicate": "contacts",
+          "target": "glass1",
+          "verdict": "supported",
+          "reason": "The secondary sealant visibly meets the inside face of the upper pane along a continuous interface.",
+          "bbox": [
+            0.596,
+            0.812,
+            0.665,
+            0.821
+          ]
+        },
+        {
+          "claim_id": "r4",
+          "source": "seal",
+          "predicate": "contacts",
+          "target": "glass2",
+          "verdict": "supported",
+          "reason": "The secondary sealant visibly meets the inside face of the lower pane.",
+          "bbox": [
+            0.596,
+            0.862,
+            0.665,
+            0.871
+          ]
+        },
+        {
+          "claim_id": "r5",
+          "source": "spacer",
+          "predicate": "contacts",
+          "target": "seal",
+          "verdict": "supported",
+          "reason": "The spacer's contoured right boundary directly adjoins the secondary sealant, with no visible gap.",
+          "bbox": [
+            0.591,
+            0.815,
+            0.613,
+            0.867
+          ]
+        }
+      ]
+    },
+    "raw_response": "raw_responses/121aabba-1641-43a5-a112-b11ebf5868a0.json",
+    "usage": {
+      "input_tokens": 15230,
+      "input_tokens_details": {
+        "cache_write_tokens": 15227,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 15227
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 492,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 15722
+    },
+    "reported_cost_usd": 0.03538,
+    "cache_hit": false,
+    "backend": "openai",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "low"
+  },
+  "review_status": "model_relationship_check_not_human_verified"
+}

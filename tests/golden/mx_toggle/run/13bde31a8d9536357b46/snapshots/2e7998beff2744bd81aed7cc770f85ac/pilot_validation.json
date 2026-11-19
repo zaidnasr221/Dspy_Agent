@@ -1,0 +1,7 @@
+{
+  "passed": false,
+  "reviewed_units": [
+    "p0022:full"
+  ],
+  "scope": "Selected model source checks plus structural validation; not human engineering acceptance"
+}

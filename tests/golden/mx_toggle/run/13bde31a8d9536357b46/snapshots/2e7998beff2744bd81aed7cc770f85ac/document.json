@@ -1,0 +1,36 @@
+{
+  "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+  "source_url": "file:///E:/projects_DomApp/details_ocr_graph/facade_dspy/data/MX_Toggle_conc_fab_02.pdf",
+  "page_count": 126,
+  "pdf_metadata": {
+    "format": "PDF 1.6",
+    "title": "E:\\TME Documents\\Mx Toggle TME\\MX toggle catalogue V 1.00 Model (1)",
+    "author": "samiz",
+    "subject": "",
+    "keywords": "",
+    "creator": "PScript5.dll Version 5.2",
+    "producer": "Acrobat Distiller 7.0.5 (Windows)",
+    "creationDate": "D:20110706173447+03'00'",
+    "modDate": "D:20120314183154+03'00'",
+    "trapped": "",
+    "encryption": "Standard V2 R3 128-bit RC4"
+  },
+  "manufacturer_brand": "TECHNAL",
+  "legal_manufacturer": "Hydro Building Systems International",
+  "system_id": "MX Toggle",
+  "document_name": "Curtain wall MX Toggle",
+  "edition": null,
+  "copyright_notice": null,
+  "evidence_pages": [
+    1,
+    126
+  ],
+  "unresolved": [
+    "No edition or revision date/number is printed on the supplied pages.",
+    "No copyright notice is printed on the supplied pages."
+  ],
+  "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+  "sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+  "review_status": "proposed",
+  "replay_manifest_version": 1
+}

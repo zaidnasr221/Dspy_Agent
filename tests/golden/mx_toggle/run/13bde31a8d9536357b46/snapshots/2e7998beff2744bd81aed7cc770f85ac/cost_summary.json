@@ -1,0 +1,14 @@
+{
+  "authorized_cumulative_budget_usd": 2.0,
+  "reported_cost_usd": 0.744446,
+  "outstanding_reservations_usd": 0,
+  "unverified_calls": 0,
+  "unverified_reserved_usd": 0,
+  "largest_overrun_usd": 0.0,
+  "committed_estimate_usd": 0.744446,
+  "headroom_usd": 1.255554,
+  "full_cli_precount_available": false,
+  "provider_hard_cost_guarantee": false,
+  "limit": "The input token count and the output cap reserve the maximum at the listed prices. Usage receipts settle each call.",
+  "input_precount_available": true
+}

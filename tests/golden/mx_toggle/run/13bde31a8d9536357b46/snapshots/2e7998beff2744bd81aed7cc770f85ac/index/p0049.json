@@ -1,0 +1,99 @@
+{
+  "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+  "index_version": "native-images-regions-1",
+  "pdf_page": 49,
+  "printed_page": null,
+  "native_text": "ll - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - C\n37\nMXSSG - Géode\nSleeve\nMullion\nonly\nMX Toggle - Géode\n45\n",
+  "native_lines": [
+    {
+      "text": "ll - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - Curtain wall - C",
+      "bbox": [
+        0.01603373635317333,
+        0.03425665649269086,
+        0.984903944633783,
+        0.04800867637942353
+      ]
+    },
+    {
+      "text": "37",
+      "bbox": [
+        0.4851564547639253,
+        0.9582478937796912,
+        0.5067889591599088,
+        0.9719998683612306
+      ]
+    },
+    {
+      "text": "MXSSG - Géode",
+      "bbox": [
+        0.7197333923702872,
+        0.9583855490786446,
+        0.8678339932264735,
+        0.9721375236601841
+      ]
+    },
+    {
+      "text": "Sleeve",
+      "bbox": [
+        0.4188192749365161,
+        0.42428375026675696,
+        0.4683778872290271,
+        0.43574386197993986
+      ]
+    },
+    {
+      "text": "Mullion",
+      "bbox": [
+        0.43306189733394423,
+        0.48464893332003417,
+        0.5011497029763075,
+        0.49840094414572816
+      ]
+    },
+    {
+      "text": "only",
+      "bbox": [
+        0.44711130461960746,
+        0.5011513680573597,
+        0.4871080376255988,
+        0.5149033788830537
+      ]
+    },
+    {
+      "text": "MX Toggle - Géode",
+      "bbox": [
+        0.7203966864928563,
+        0.9595186863262694,
+        0.8965650829094581,
+        0.9732706609078088
+      ]
+    },
+    {
+      "text": "45",
+      "bbox": [
+        0.4840123403366911,
+        0.9597378184846348,
+        0.5056448447326746,
+        0.9734897930661743
+      ]
+    }
+  ],
+  "index_patterns_sha256": "7adb66771b52baf831b608f63b58548d0e24005b26cacad733415f788ec92cdb",
+  "reference_candidates": [],
+  "table_candidates": [],
+  "region_candidates": [
+    {
+      "kind": "full_page_coverage_fallback",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "boundary_status": "coverage_only"
+    }
+  ],
+  "image_sha256": "b7b18db3953115f7489cb188df564e5e1a1051cd57cf8c53c85ad27d49268c59",
+  "image": "images/p0049.png",
+  "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+}

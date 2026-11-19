@@ -1,0 +1,16 @@
+{
+  "unit_id": "p0002:full",
+  "findings": [],
+  "scope": "Test simulation, not a real model review",
+  "tool_receipt": {
+    "output": {
+      "unit_id": "p0002:full",
+      "findings": [],
+      "scope": "Test simulation, not a real model review"
+    },
+    "reported_cost_usd": 0,
+    "cache_hit": false,
+    "model": "test fake; no actual model call"
+  },
+  "review_status": "model_checked_not_human_verified"
+}

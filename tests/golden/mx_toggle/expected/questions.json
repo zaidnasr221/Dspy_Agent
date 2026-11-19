@@ -1,0 +1,1479 @@
+[
+  {
+    "category": "source_or_model_question",
+    "message": "No article numbers are printed on this page.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 10,
+      "printed_page": null,
+      "region_id": "p0010:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0010.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Toggle nodes represent the dimensioned repeated article in each layout; drawn repetitions are not documented quantities.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 10,
+      "printed_page": null,
+      "region_id": "p0010:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0010.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Layout edge-distance numbers do not explicitly print a unit. The chart prints mm for shortest glass dimension and curve spacing labels.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 10,
+      "printed_page": null,
+      "region_id": "p0010:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0010.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "No dimension chains are printed along the bottom or right edges; their limits have not been inferred from the top and left chains.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 10,
+      "printed_page": null,
+      "region_id": "p0010:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0010.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The drawing does not resolve the toggle-to-glass retention mechanism or fastener interfaces; no assembly relationships or system classification are asserted.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 10,
+      "printed_page": null,
+      "region_id": "p0010:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0010.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The chart's formula is transcribed in linear notation; on the page F carries the subscript 'Serviced load per toggle' and the denominator is d . x / 2.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 10,
+      "printed_page": null,
+      "region_id": "p0010:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0010.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Chart curves are labelled d = 250mm, 300mm, 400mm, 500mm, 600mm, 700mm and 800mm. No points have been measured or calculated from the curves.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 10,
+      "printed_page": null,
+      "region_id": "p0010:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0010.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The note defines d using the shortest glass dimension and states that it remains the same for width and height. It does not provide a single numerical spacing applicable to either layout.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 10,
+      "printed_page": null,
+      "region_id": "p0010:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0010.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "F is stated to be the maximum service load per toggle < 600 N; the strict inequality has not been converted to an inclusive maximum.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 10,
+      "printed_page": null,
+      "region_id": "p0010:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0010.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Glass-configuration cells contain section illustrations rather than textual configurations; null table cells do not mean that the illustrations are absent.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 22,
+      "printed_page": null,
+      "region_id": "p0022:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0022.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Dimension strings of the configuration illustrations are transcribed in source_text; their individual geometric subjects have not all been resolved into measurement rows.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 22,
+      "printed_page": null,
+      "region_id": "p0022:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0022.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The table presents separate gasket, holder and support sections, not their assembled contacts; no mechanical relationships are asserted between these separate illustrations.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 22,
+      "printed_page": null,
+      "region_id": "p0022:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0022.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Toggle roles of LA025 and LA026 are disambiguated by matching article callouts on supporting page 24; no supporting-page dimensions or fixing specifications are imported.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 22,
+      "printed_page": null,
+      "region_id": "p0022:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0022.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The standalone LA024 section and enlarged installed section are treated as representations of the same insert-channel article within the explanatory detail, not as a documented quantity.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 22,
+      "printed_page": null,
+      "region_id": "p0022:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0022.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "No unit legend is visible for the bottom positioning-jig dimensions 16 and 20.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 22,
+      "printed_page": null,
+      "region_id": "p0022:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0022.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "(*) Means the glass jig has to be positionned according to inner face",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 22,
+      "printed_page": null,
+      "region_id": "p0022:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0022.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The printed laminated pane notations '4,4.2' and '6,6.2' are preserved without interpreting or calculating their thickness.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 22,
+      "printed_page": null,
+      "region_id": "p0022:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0022.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The IGU insert-channel integration drawing alone does not establish how the facade retains the glass; system_type is null.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 22,
+      "printed_page": null,
+      "region_id": "p0022:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0022.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "edge_spacing_offset_direction",
+    "message": "LA026: edge_spacing minimum 100.0 mm on rail left SINGLE GLAZING: the offset is read inward at one end and outward at the other; check its direction",
+    "profile_id": "LA026",
+    "rail": "left",
+    "condition": "SINGLE GLAZING",
+    "provenance": {
+      "pdf_page": 23
+    }
+  },
+  {
+    "category": "edge_spacing_offset_direction",
+    "message": "LA026: edge_spacing maximum d/2 on rail left SINGLE GLAZING: the offset is read inward at one end and outward at the other; check its direction",
+    "profile_id": "LA026",
+    "rail": "left",
+    "condition": "SINGLE GLAZING",
+    "provenance": {
+      "pdf_page": 23
+    }
+  },
+  {
+    "category": "piece_layout_missing_rail",
+    "message": "no rail recorded on piece_layout page",
+    "profile_id": "LA024",
+    "label": "LA024",
+    "provenance": {
+      "pdf_page": 23
+    }
+  },
+  {
+    "category": "piece_layout_missing_rail",
+    "message": "no rail recorded on piece_layout page",
+    "profile_id": "LA027",
+    "label": "Glazing support",
+    "provenance": {
+      "pdf_page": 23
+    }
+  },
+  {
+    "category": "piece_layout_missing_rail",
+    "message": "no rail recorded on piece_layout page",
+    "profile_id": null,
+    "label": "fixation point",
+    "provenance": {
+      "pdf_page": 23
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "No unit legend is printed in the target region; dimension units remain null.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 23,
+      "printed_page": null,
+      "region_id": "p0023:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0023.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "d is defined by the printed note: 'd is the distance between fixation points as defined at page 8 & for each side minimum 2 fixation points'. The support page is not transcribed as target data.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 23,
+      "printed_page": null,
+      "region_id": "p0023:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0023.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Repeated article callouts are recorded as layout article groups rather than inferred quantities; drawn repetitions must not be used as counts.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 23,
+      "printed_page": null,
+      "region_id": "p0023:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0023.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "LA024 contacts and the final fixing engagement of LA025 and LA026 cannot be established reliably from the layout outlines.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 23,
+      "printed_page": null,
+      "region_id": "p0023:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0023.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "LA027 is explicitly described as a glazing support working as glass holder and panel guide; its load-bearing contact is not resolved in this layout.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 23,
+      "printed_page": null,
+      "region_id": "p0023:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0023.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The two small sections contain additional unnumbered infill, gasket and fixing outlines whose individual identities are not reliably resolved. Exploded screws do not establish final engagement.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 23,
+      "printed_page": null,
+      "region_id": "p0023:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0023.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "411406 is identified by its separate section and the note specifying clipping on the mullion nose; no article number is assigned to the unnamed parts in the two fixing sections.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 23,
+      "printed_page": null,
+      "region_id": "p0023:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0023.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Top and bottom truncated d segments in the mullion elevation end at drawing limits rather than clearly identified neighbouring pieces; no full spacing claim is made for those segments.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 23,
+      "printed_page": null,
+      "region_id": "p0023:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0023.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "No edge-spacing dimensions are printed for the bottom and right panel edges.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 23,
+      "printed_page": null,
+      "region_id": "p0023:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0023.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The repeating running header is clipped at the right page boundary.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 23,
+      "printed_page": null,
+      "region_id": "p0023:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0023.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "unresolved_reference",
+    "message": "as defined at page 8",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 23,
+      "printed_page": null,
+      "region_id": "p0023:full",
+      "bbox": [
+        0.309,
+        0.127,
+        0.32,
+        0.139
+      ],
+      "source_image": "images/p0023.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "unresolved_reference",
+    "message": "as defined\nat page 8",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 23,
+      "printed_page": null,
+      "region_id": "p0023:full",
+      "bbox": [
+        0.76,
+        0.874,
+        0.919,
+        0.918
+      ],
+      "source_image": "images/p0023.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "relationship_validation",
+    "message": "a9 -inserted_into-> a8: unresolved (relationship_not_verified)",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0.35,
+        0.308,
+        0.385,
+        0.328
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "relationship_validation",
+    "message": "a9 -seals_against-> a11: unresolved (relationship_not_verified)",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0.345,
+        0.308,
+        0.372,
+        0.328
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "relationship_validation",
+    "message": "a10 -bonded_to-> a11: unresolved (relationship_not_verified)",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0.295,
+        0.314,
+        0.336,
+        0.336
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "relationship_validation",
+    "message": "a6 -fixed_to-> a8: unresolved (relationship_not_verified)",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0.3,
+        0.272,
+        0.393,
+        0.292
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "relationship_validation",
+    "message": "b2 -inserted_into-> b1: unresolved (relationship_not_verified)",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0.696,
+        0.708,
+        0.726,
+        0.735
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "relationship_validation",
+    "message": "b10 -bonded_to-> b11: unresolved (relationship_not_verified)",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0.684,
+        0.761,
+        0.732,
+        0.778
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "relationship_validation",
+    "message": "b8 -fixed_to-> b1: unresolved (relationship_not_verified)",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0.647,
+        0.712,
+        0.708,
+        0.765
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "IGU Insert (LA024): printed cross-reference '(d see page 8)' is retained; the referenced page is not evaluated here.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The lower section contains additional unnumbered repeated glazing, gaskets, inserts and a left central screw not individually resolved into nodes.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Glass support LA027, wedges, reducer 411406, central gasket and LA024 occupy densely overlapping outlines; their precise individual contacts are not confidently resolved.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "LA039 and the corner cleat have closely spaced leaders at the shadow box edge; exact interfaces are unclear.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The '5x20' notation inside the shadow box has no confidently identifiable associated part or unit.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The overview is schematic; individual building and facade components have not been decomposed.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "No general dimension unit is printed in the supplied region. Units are recorded only where explicitly printed.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "No quantity is inferred from the repeated facade illustration.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "system_type_check",
+    "message": "{\"detail_id\": \"detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575\", \"issue\": \"system_type_without_retention_evidence\", \"declared\": \"SG\"}",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0.091,
+        0.08,
+        0.582,
+        0.486
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "system_type_check",
+    "message": "{\"detail_id\": \"detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe\", \"issue\": \"system_type_without_retention_evidence\", \"declared\": \"SG\"}",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0.129,
+        0.541,
+        0.935,
+        0.944
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "unresolved_reference",
+    "message": "see page 8",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 24,
+      "printed_page": null,
+      "region_id": "p0024:full",
+      "bbox": [
+        0.093,
+        0.338,
+        0.242,
+        0.348
+      ],
+      "source_image": "images/p0024.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "See fabrication catalogue for machining",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 25,
+      "printed_page": null,
+      "region_id": "p0025:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0025.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Anti Rotation Spigot as per uasge chart (p.10)",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 25,
+      "printed_page": null,
+      "region_id": "p0025:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0025.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Preparation cells show rectangular cut sketches for the first three profiles and a mitred-end sketch for SP0070; no cut angles are printed.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 25,
+      "printed_page": null,
+      "region_id": "p0025:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0025.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Symbols H, L, h, l, n and d are not defined on this page. No general dimensional unit is printed.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 25,
+      "printed_page": null,
+      "region_id": "p0025:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0025.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The internal IGU gasket refers to a table not identified on this page.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 25,
+      "printed_page": null,
+      "region_id": "p0025:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0025.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "No assembled section or glass-retention mechanism is shown; system types and fixing relationships are therefore not assigned.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 25,
+      "printed_page": null,
+      "region_id": "p0025:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0025.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Column names for tables without repeated headers follow the corresponding preceding table.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 25,
+      "printed_page": null,
+      "region_id": "p0025:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0025.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "No assembly or glass-retention mechanism is shown; system_type is null for all details.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 58,
+      "printed_page": null,
+      "region_id": "p0058:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0058.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "The printed size labels do not specify a dimension axis; recorded as nominal_size rather than inferred depth.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 58,
+      "printed_page": null,
+      "region_id": "p0058:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0058.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "CM031, CM163 and SG012 carry the legend symbol 'Turning gasket for angles'; the other entries carry 'Linear gasket'.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 58,
+      "printed_page": null,
+      "region_id": "p0058:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0058.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "'4 angles w/ JM161' and '4 angles w/ JM166' are preserved verbatim. JM161 and JM166 are referenced but are not separately drawn or identified sufficiently to create additional physical-part nodes or assembly relationships.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 58,
+      "printed_page": null,
+      "region_id": "p0058:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0058.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "source_or_model_question",
+    "message": "Materials, finishes, colors and installation interfaces are not specified. 'EPDM finishing' is retained as application wording, not treated as an explicit material specification for 69A39.",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 58,
+      "printed_page": null,
+      "region_id": "p0058:full",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "source_image": "images/p0058.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "unresolved_article_label",
+    "message": "2409",
+    "article_status": "unparsed_article_label",
+    "provenance": {
+      "manufacturer_brand": "TECHNAL",
+      "system_id": "MX Toggle",
+      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "edition": null,
+      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+      "pdf_page": 58,
+      "printed_page": null,
+      "region_id": "p0058:full",
+      "bbox": [
+        0.637,
+        0.636,
+        0.905,
+        0.767
+      ],
+      "source_image": "images/p0058.png",
+      "reading_method": "OpenAI Responses visual reading",
+      "review_status": "proposed"
+    }
+  },
+  {
+    "category": "model_source_check",
+    "unit_id": "p0023:full",
+    "severity": "error",
+    "message": "Article 411406 is classified as a bar, but the printed note specifies a part clipped on the mullion nose between toggles, and the drawing shows separate fitted segments. Under the supplied point-fitted-part definition, its article_type is piece.",
+    "bbox": [
+      0.759,
+      0.921,
+      0.92,
+      0.945
+    ],
+    "status": "unresolved; not human approval"
+  },
+  {
+    "category": "model_source_check",
+    "unit_id": "p0023:full",
+    "severity": "error",
+    "message": "The two lower-left SINGLE GLAZING edge-spacing records assign an offset of -30. The page prints 30, not -30; the negative value is an inferred signed offset rather than a printed value.",
+    "bbox": [
+      0.155,
+      0.864,
+      0.193,
+      0.902
+    ],
+    "status": "unresolved; not human approval"
+  }
+]

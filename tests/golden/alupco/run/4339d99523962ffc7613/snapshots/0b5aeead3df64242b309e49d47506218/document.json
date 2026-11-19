@@ -1,0 +1,36 @@
+{
+  "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+  "source_url": "file:///E:/projects_DomApp/details_ocr_graph/facade_dspy/data/ALUPCO50SG%20CAT.%283rd%20ED%202011%29.pdf",
+  "page_count": 110,
+  "pdf_metadata": {
+    "format": "PDF 1.6",
+    "title": "",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "PScript5.dll Version 5.2.2",
+    "producer": "Acrobat Distiller 9.0.0 (Windows)",
+    "creationDate": "D:20110118175726+03'00'",
+    "modDate": "D:20110202111332+03'00'",
+    "trapped": "",
+    "encryption": null
+  },
+  "manufacturer_brand": "ALUPCO",
+  "legal_manufacturer": "Aluminium Products Co. Ltd.",
+  "system_id": "ALUPCO 50SG",
+  "document_name": "CURTAIN WALL 50 SG",
+  "edition": "3rd. EDITION JAN. 2011",
+  "copyright_notice": "WARNING: The contents of this catalogue are protected and are issued on condition that they will not be copied, reprinted or disclosed to a third party in any way. It is specially forbidden the copying and reproduction of profiles of this catalogue and/or the production of profiles that have the same characteristics of the profiles as the ALUPCO Systems in this catalogue. ALUPCO reserves all its rights",
+  "evidence_pages": [
+    1,
+    2,
+    110
+  ],
+  "unresolved": [
+    "Identity reused from a matching-hash saved manifest; no new visual identity verification."
+  ],
+  "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+  "sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
+  "review_status": "proposed",
+  "replay_manifest_version": 1
+}

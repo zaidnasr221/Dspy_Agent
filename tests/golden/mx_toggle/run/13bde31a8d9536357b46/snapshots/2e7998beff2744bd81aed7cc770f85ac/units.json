@@ -1,0 +1,80 @@
+[
+  {
+    "unit_id": "p0010:full",
+    "pdf_page": 10,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": false
+  },
+  {
+    "unit_id": "p0022:full",
+    "pdf_page": 22,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": false
+  },
+  {
+    "unit_id": "p0023:full",
+    "pdf_page": 23,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": false
+  },
+  {
+    "unit_id": "p0024:full",
+    "pdf_page": 24,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": false
+  },
+  {
+    "unit_id": "p0025:full",
+    "pdf_page": 25,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": false
+  },
+  {
+    "unit_id": "p0058:full",
+    "pdf_page": 58,
+    "bbox": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "depth": 0,
+    "parent": null,
+    "imported": false
+  }
+]

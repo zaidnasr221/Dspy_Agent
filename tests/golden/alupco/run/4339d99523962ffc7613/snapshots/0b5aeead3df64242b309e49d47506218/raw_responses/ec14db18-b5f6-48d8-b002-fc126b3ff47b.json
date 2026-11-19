@@ -1,0 +1,108 @@
+{
+  "id": "resp_0c24f6f9196547f2016af643e8341887d294762791f92093d5",
+  "object": "response",
+  "created_at": 1794524136,
+  "status": "completed",
+  "access_programs": {
+    "cyber": "standard"
+  },
+  "background": false,
+  "billing": {
+    "payer": "developer"
+  },
+  "completed_at": 1794524151,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "image": {
+    "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": 5000,
+  "max_tool_calls": null,
+  "model": "gpt-6.1-sol",
+  "moderation": null,
+  "output": [
+    {
+      "id": "rs_0c24f6f9196547f2016af643e9ce5887d28cbdb27653a6b94e",
+      "type": "reasoning",
+      "content": [],
+      "encrypted_content": "gAAAAABq9kP3-XxjWfFCzwnBrB0E9P9w9A0Xr5Jy1ZyU61I-0m1xl-SR8y3c3jAMu3othKGHxWTSPUdYQ_ZdtXYfmNknNpGi_dxGLSzIMS5Nx7jn5H9rudRmZGJ1duwaLAxC04oy9i9freuux1EC87cmgEPBFhKiQxCvzeE66P4NP5SwlcKEtaiYGZK3tvll9iu6HX63c-olUr-qpk3OeATKPRkmIaeodVluJuRhMDlOmoV2cENm9pCzcxb-s56PWjpnbh74cz5bPtqhM1jPSbxXe3Mv2BaMZaO4YV_YFHXm3muQh-ryjbWenNfkjjZO-UI1RwmX_exjVWUN2kCfU3xgIXRRBLjK0LWA02wdFvykOHCNyMjyuYdjqtpYwhlpKCoHJQZ50IhFtbaWcE_2jbxlpnmyqV4khjCp8VeesuQVDAkOlGGhtyciHhUnZINDInOaHBO6DSyOcJivaaM17hzIo9ukBEx4ZCSIKUnu14dNHa1pz_FjHiX8jLTur5Eq8v5_CzEFF32uD4wB3bdqalfPjiB0HQzOwCGPQJI6a4ZNJmxWL7YGOYjx0xA5fuUf5n0chQqI1aZQtcyYwAsu6Io5tc0MCHgIVfGzFMJ1yLF4a6FQ8i-sVkzb42X5y25CUesrIdX0j0dZJHBhEMZ21UFfQ0kbVH6l4SGtnTq0mL_1BDJbeubM4jBujJfzcfWbg_mTGi4IYdFyqW3IklZtRtOCdLoV2elOFqyZcZwOsslnUpswNIvZh8m6fPO6WvSBhn9ySiGGNvTu52gYEy-MHkGwBMyBg99rxtfJZTBnk77OpsiPCREH4W9TIxYVcKxmpdb-v25EVCoKYOjJpK5iDUEy5AtYzcqBWKJYtuOaILhN0nUDhemAR9_YdfKS6SVDw2XAB3ohQf_JDY9g4WEOsQdicGISnWMmXLPJIZ_I7TZDfss0-HFtlVmloRTyGum1rtetPyGhaylLK_4aZW5Q_C-_Vac4BQk9Lh2p1Sdq5WCJu6aQ6JeFii1BysM5gBbWp14tPcCNyFoIdpSKruW00V3d6RwRM1sBg_r9VjUe6Y2f4_fH57ffV8SlIbqDIiDAsCS1qEFStDs2M_Dggv8WuY1LXjBBIZyjVbC8n4nINvOyBMbrQEKMv7bDAvfMFnukmOKdrku0j85t1XiGekP8u4HMcfZ5sPJkQzdS8V2tjEAZgUpTafdvWnEEtPhRRS42G4Y0YfIeFeQWRxJSbNxb0digZvPctDNmuyPjPPs4RpDgGLKlpL2a8OxQlV8xREDB6xDq6PEpKBecNxPVCqFzLVLBK8UrBpvnAp-avMjBp7dWsDgP_1G3mZZOBXz6yWL7M8myy83l416vfvZYE7m-mmrppd2obzjj49nQcK8NEsdZl2kMmaGxhjxsWS7_bFjLGGHwDNW4zN3FkyE1Xy3kqg9vNX_qJkn4JkHj_lpxLrqYxrrf96DSp0x1d7yhrBs1rVK3AATtJvwhX5a4xhxg7ydHVVYis43ajnponqr69W_QTP5nsnRuOzl5G5_SCpEDoUjYgUoHIFQxtDtZB8VnKjBSqJkvlVaH4ONASa5uQCruovUSJyxyriGbZpTj7SdYY8XWmL7kd7y4JsQOMP2CVXIPfhZXNnqu3SzozZS2n9SL1CxOHlllE5ax0D18FvZOXKyrVtlECrG41zX229ZH4if0zdKwBxrEyFWKmryiAPhUYV5-iF598o1dkycnpZjA4eGUkvhlAaGmH4WtLlBxp9qN9mN9cffQ6HTvir8lOoH-IS8Nip7kCK3ZsTFFYG6ASuWE4EmS_J09HNSnxdT7sjldXDAbIrfGtx5zfrZopdelLKZaNHUoMv3vYNuqkjiEYoGxRrhKE20WtL7eas-qy7PDJz6Ts07A_igd_d72xTmDOPNpJoqyB_7keMG4oU-L0zInUZw9mkDt9I2WSik5z0i2OGwR3bteZi63tEYCV-YGMHK8nITn1wIZnTraOfG2v_9NINDWfVP4ge0NnGnOsGX2_60E6Tv5vo7GLgjkV9zh6aCeP4Zar8OQNFnuXQoJByz4mWloLwEEx04pJ-0SPjDT1s3ZwUcsp1_kmCHZTIGUqGq4qfaZ2lgNhUcQ0NDnrxIT9K8LESuGsRnBW69_y64OSpXZiVb9XNrMZ7G_ar1_EPjGte0AzYjaATy8JOfoWasZgaQxX_h99jcnIgktLmkoJ94ZgSmfoqvvvZVA83aqvUqYJSrnXTod02btODp2RkoiI82Xp_puD8sidynAHh9v1z9aH3lbacQzOH9S9DDBqjzlwggml_UD5yIaTpRVBnmVuXvXxWW4T2rMAiQb1_TojXJbd6171tFZLNP77H4WBUBic-2jVIKnv-fuZ7MieNwFYuZ-46tre6mAN4C5DW-VFzSAGGadqNHAzgxyCzdp3Bl7kL5mGoBk-Leo4JBO1sf5BRbv9ZaIGlR0kJzmdgAbnaKVQc8xa0rTs4FbN0lpbD7dfHW3Mk6vhyP_hkq3BD4RtcEmQWn-zWuYa0YmxlBOcs-Rh1MNyJ9MHxlKKsRXqPbZykAVHiUTm7yzNvZlG_r0NZjbF0ezZKgzw62tnIbfrCu1ItJg0So2RwGsLXLSfi-gBY4ExNQiGgc-T3wfbUjemigzoFjn5piRJ93fh0pl2hN8LRNsR7LhyuoID8g04jEgoGQqUol5BGWvf0oOYk1nClpIX0_GO71Tm6t8-QWZBm1DQ3dYPYFs5hpmUaBHXeEbbDBME7TNYVlbRBRiTl7puuhi5_48709tidQ7nTyAUUpKdZ7Bokd6u7La9zLEIlhzrFkfd5ImRYR1Eyvw1AAo9FKZXFrcrGOECXmUFKcGS5Cju1n-WB8cw8n_0v1vv1QUuajqP4GB02YecpUTduBATETbCiJJeP6xaQfsGEaykLUH2MOC2_CtJ-XZ88Ud0TtAQ8GJ1GUeRVusL2GfiwKyrPpC0d0VUekJzYun1LOHTlyyH9S2uJXNGVdZTmMissLj3dA_Qy-KNdEZIvhbxjcX1q2HeTNfEU4bZOaNOL8Kih8l9KbQjHjPN-Y47nbkGlSM5KiEvU1QFC19r3bqC3-yrtflRqWO1uNDMM3KagYIugi1uoob-xKC-Euj5IvdZ_iiUu6K7KZG64e4JwCJ3yUPIsptnKPt5MdNFp5V2Z-4SMSxN2gBeM67hqFQ0tUGT9ZAyhp_TNP6hPDh5cxsTHnLYiCIJNkCL0im3QdzaO_iTxVoZPZUoQDD9O_zoFmXZPhKADQWanyEZ3LlEXLgivkj6FubpjZg_sBNdBlBIdeg98QqGF5jLidhehE5Sgi5UdCv--jGODmEWFWThh1DoHoxIyXSYdBy-cbUOB0wb126dh-HuxXyUpzpK2-jEPrhqK-Bvf-n9_B2_iLaWTcV7geG29dUYH6N1kMcjI5woVMO5cElJNA74ez55x-rNIRuC18MLGEtpk6n8Z5tn81GrBdxQS22xIG0Di-GZ_GAo75-I2D4PCqlkLF0Pj5_18c7BkmuKYs4lE8gPFTL3Tt45nboUYhRSgNSbZECgV-oqb5AaG1NIScUEdPm2g7pTO0nT-6Wi6WC2Bo9zTX93HWBWIsDziUPce74U5yyGdmM31VPfbchFc1D6xm8Ld642JpY1dYcrXLj1YwAxwN9Wj3SwZ1fWA5AKS_R5gOtXm7BMRbsVkkao_j-LWn6ko7Hjmjw1fdsbJbItWsEEn-eN0vQNAngteb1WiIUlh5RJAWHctN6glR0lRzcQo3EnPbYJOdt6HaCZdX_UIV3pwJbf24GD7jJiyqktrI4V3x3PF8jg3qGGTRYx5pzBguKC-3nzLaZUKpJrN3qdmGhLIP-2WZgx7qVHnGNBsG72t4A3-jvuE3QspVBQbgYLiKTkLJqQnDWsksj2Su0R3d9ZnU6c8fX0HmRo5qdtdLL--Y4zbEPy8DbZ66CsSKuJuDY1mSf2ph3nFcEVOngrzA4ao-ITRr-dldpmspiBq8jpmGyNUPiWX4u2HK2CkP_dz2DDEtK8p5XxOc8DXdCtmS0DzZL1Qlxr4CchvxNT9HILCfAOU9ZzQxV6goYuQgwES_Jm9ZP9sobpJkAdSpuEa7zOKyBzGIoM4mvPxlTznaspEunZs1DUCpofS0MwrdjanXKwYKhKDNi7PuJhkbTV34dLop2IC53IoFvS8oElMlRdiWajiOOjyK37dgEyYStQ-nJ3-w2ZUww5YaFdPcfq89mBo8EJTDPnVKO4pSJgKsXqpdNCVYPhXihVlfs9Y8ksHQXrcn5RB0qEQpIKmui_8sSnL4scmJs--9yg_UL7FuGuDKjAwlIPXkXsuAqDq6V_TcM_95r8X8XHlMfmg2aHwKnH-yWKmrbo67qye-wpXve57wauiO7H2IEVhQ2s9LOTQrp7W_J4NMfiVdTRhaNTjBWzhKs5_eWNV2FXOZfF7ql5Eqe5amcQkx7luHF-nenC8QyQuOvxv2MRjfdo0P75IjIBXNghFaFMq4ML4rLntR6893g7InPRwRyhD21sR4I1F66Bkm5acoe3Xq0-DQtYk_7NVHud9vCtKXeQzOShOFFF4NvimVpOg0_zWjF2IM5AV2XfU3dOQgY9Fff3JLNMd4tf-wnb9QJfKgHBIsqei6yJCRwj3kk7WGsLSZC9T2dZw09dbrxt9vAX8Fg0Bb7XJcgnusBMva9MGm-K5dxLUAxDppugMZ2Lgv5Jb5wKt919zk61o6lRpNM7fPoLzGM4ler9K0470C8xwoqxJN6SJGpC4Ip72tWEInLFELX2a_zK77E6IK5BIDf8MRW32gx0UgFF6gCQd0zGCBeS8UfLONaAZUnoAbIsHZ-_-VKehojdlnxonQtbvtYZDhat0XCdttR-KRk0bUdvxeX8dI8XetnbhRaeh-HIAvWSQhwiE7YQ80pWHYJuX-TwOUGLIsC1isK5G4FTpXGZxfL4m3gxhY3Gb5poTtiCB4HDRIlVQv15JBjMuUa23xalr4UDv6KSHxw03rgGs-01dCFaF_n-3qDVWuOYFHVahJHb_n8rEy21aWFpOGw8bn8rrsAOL1krCFF5DtvDCMjF-_zrhjbWo3bAqsd2Whk0jRNg-zcLzomLrNK-IX-mS9EvEhNF5X5vOrRYqbtdDR5MSeh4cN-AfsNzLz8WK-XwsGWWwdNJmZPIP9wTfefCn_YXngenCN_r0smdMCSIU2VGp33Vhxb_mUTxkuiw11Cp-d60pvsfHcsGac0MWnTPTWMY878yRSg7dEWbRlPaZ-iSFUORaqivWQI0xYL22Dodu2dPx6_E3yuu0kj3x5Ho_ej3ZZFl1FMGCpSOfTNODgrmA0UiWhN1jVObtvegy1MFlMeVjt_Ebapy9B-bBX3deABfOHKNT4H4TkMYNABpftAfIqxVQejTwM_SWqQFIyqMKuFfoO6JZuAa5Gb4XcZnKpk7KRbziKxkT2K9vE3QNHlfUPoXBFIOg_zqB4rltFi5-vc60gueG-Lw7SDOoPNfXse3BavPiO5QqXroN3P9OB1bQ0MNm5ffLjqee1efGloHqX-LCcwhCfxwZW4dEEVSiPVQkY-8V56Z3y-CmnD41hJkdRSgM_HqdJ1Q6zYVMX7wCgyCHLKaxrEyhV0fllk0OF3r8HY9FPJFP1WdtHSUPAPYUUyd5kOAanzqigY6-6UPoJUg_FeT8VJ9MAf5_merH6zTzEe_NZMGK4F6JWrkTn1ccwop-v0KDB6hoU4HDdNFeS54rAmFgwImzUbORGi_WW10YlqpaK8c7zW9P9LSQ2ns-zIaoNbwkBihYcK95ctsSxXKL3G3IsUDB4fYlU3QYxLXM_zl3uRq1I-mCgctuo1ZgCsSAFjL4W54rJyf9wi-H_rIJ4EV_LMqT0lNbWmoFbUpctWnzg0FcaFNJ7dFNy6db4uvw5NkDNZGwgoZvfQqQAAn99szAwnquibDc7AMz70o8jkUbau3jgmRX6vIRqljBlb5gjezZMb",
+      "summary": []
+    },
+    {
+      "id": "msg_0c24f6f9196547f2016af643f32d7487d29ebd8e6101ab3e8a",
+      "type": "message",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "annotations": [],
+          "logprobs": [],
+          "text": "{\n  \"unit_id\": \"p0051:full\",\n  \"findings\": [\n    {\n      \"severity\": \"question\",\n      \"message\": \"Relationship r16: Direct nose-adaptor-to-pressure-plate contact is unclear. The optional Butyle tape is drawn at this interface, so the section does not clearly establish direct contact between these two profiles.\",\n      \"bbox\": [0.478, 0.426, 0.495, 0.456]\n    },\n    {\n      \"severity\": \"question\",\n      \"message\": \"Relationship r20: The thermal-break enlargement cuts off the cover cap before its return-to-pressure-plate junctions. The claimed engagement of the cap returns is not visible within this detail.\",\n      \"bbox\": [0.405, 0.711, 0.484, 0.874]\n    },\n    {\n      \"severity\": \"question\",\n      \"message\": \"Relationship r21: Direct polyamide-nose-adaptor-to-pressure-plate contact is unclear. The optional Butyle tape is shown along this interface, preventing a confident reading of direct contact.\",\n      \"bbox\": [0.479, 0.777, 0.496, 0.813]\n    }\n  ],\n  \"scope\": \"Full target page, including the main transom section, thermal-break enlargement and facade location diagram; supporting pages used only for matching article variants.\"\n}"
+        }
+      ],
+      "phase": "final_answer",
+      "role": "assistant"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+    "context": "all_turns",
+    "effort": "low",
+    "mode": "standard",
+    "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "store": false,
+  "temperature": 1.0,
+  "text": {
+    "format": {
+      "type": "json_object"
+    },
+    "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+    "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "total_tokens": 0
+    },
+    "web_search": {
+      "num_requests": 0
+    }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+    "input_tokens": 25678,
+    "input_tokens_details": {
+      "cache_write_tokens": 25675,
+      "cached_tokens": 0
+    },
+    "output_tokens": 565,
+    "output_tokens_details": {
+      "reasoning_tokens": 265
+    },
+    "total_tokens": 26243
+  },
+  "user": null,
+  "metadata": {}
+}

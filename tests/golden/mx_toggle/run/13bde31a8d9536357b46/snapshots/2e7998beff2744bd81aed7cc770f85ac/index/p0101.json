@@ -1,0 +1,38 @@
+{
+  "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
+  "index_version": "native-images-regions-1",
+  "pdf_page": 101,
+  "printed_page": null,
+  "native_text": "LA040\n",
+  "native_lines": [
+    {
+      "text": "LA040",
+      "bbox": [
+        0.31322587049086126,
+        0.19526003658629937,
+        0.34494893604279864,
+        0.20471822054539043
+      ]
+    }
+  ],
+  "index_patterns_sha256": "7adb66771b52baf831b608f63b58548d0e24005b26cacad733415f788ec92cdb",
+  "reference_candidates": [
+    "LA040"
+  ],
+  "table_candidates": [],
+  "region_candidates": [
+    {
+      "kind": "full_page_coverage_fallback",
+      "bbox": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "boundary_status": "coverage_only"
+    }
+  ],
+  "image_sha256": "54c97ac2443c129862377de9a1d64ac0093bf992f95496c381cb6d0ca9788cc1",
+  "image": "images/p0101.png",
+  "ocr_status": "Not performed by local indexing; visual reading is tracked by region jobs"
+}

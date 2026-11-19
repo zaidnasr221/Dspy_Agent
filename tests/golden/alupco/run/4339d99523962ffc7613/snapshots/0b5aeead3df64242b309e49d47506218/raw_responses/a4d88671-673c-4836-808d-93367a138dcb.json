@@ -1,0 +1,108 @@
+{
+  "id": "resp_096421b39afff73b016af64318751887d290f571de1f5ff2c6",
+  "object": "response",
+  "created_at": 1794523928,
+  "status": "completed",
+  "access_programs": {
+    "cyber": "standard"
+  },
+  "background": false,
+  "billing": {
+    "payer": "developer"
+  },
+  "completed_at": 1794523935,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "image": {
+    "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": 5000,
+  "max_tool_calls": null,
+  "model": "gpt-6.1-sol",
+  "moderation": null,
+  "output": [
+    {
+      "id": "rs_096421b39afff73b016af6431a6e8c87d2b5e738ccfd5eff4e",
+      "type": "reasoning",
+      "content": [],
+      "encrypted_content": "gAAAAABq9kMf-pvEyC0BDY7PADO2I9CdCtC6VKI8FR71k-qXUxYwGeg5WzjEbt3GDs_o9-JL1FRbYH3C6I6WsyGB6-FC1MJemjLl01x0CEbD70YjTOJ4JZRvpqnjud-PjW_UtKE8xFB8HD-d3_W59mOjQoJ0POBboJHc7fKOoBSs18lwXBCb3h2LzkqklQeFyUEfuf9YxnoVaq08i7ac4MKnSg1qVGS8-BHzyX8RPcEvFDL4p-aYjT1221AVJLjUvhTC_0Kre6LeqjQXF_cZIyYFuKKBwBjLeyk1CBX4JjPxt7pqtuxPeYbqUcJdWkgkbJHmOlO4aFzjF63d2EdtOQuZtsNSmJ7gfqGGsLj9IFYvfMOFsknQr7sn282okqUrzjld7MaYCRCmhbSr8yyWO-FDLHJYxA-_cfevT2jEllJLNo6onUg3aYs_eoJbswptDG8oBSX-koudOHolnrH8hagq4im-UNvKyTshtkEiIyNUKR7tfDuRhNb6PVq3P5CYBZZj8hE9jwH8RfNb95hLJ0Lo6STENuxUhtcQCMOjCHjHxHroL7yp52b5uN4UQDWxXl8rAwzv_qurkbGFD7SIITlvDTE9eqDTUS9Uz8KD7yRsZfYNj0HWpavwuzrLyFln8kQifrKnlq-Bb8xgnaDfdro_8LjvebYdjFm0PuxLro_e5PqGkJkmGFOtChERHmrMdVZ8kOQKpfx2f9q4eY7J9yyMuKEWfJZQLGc8J-9pwezJaMm_lsYwi5S9v56QOQDqZEUikuEENOJir6uL6kXZdBLjuRCR-DNokjQ3zNbp_nI5nOcB15xjfoGeSvCxYmJGMhMkZPL_58TSXg7I3Alx7xPT9fiGFRzRgcEckTTCOygNBlAIfV4BcYl0F4LUMH5zaoqT9zys5Z-H06-QrhhNc9O2rLUv7EBpEIXXNRvzH-xDv94FLXDHffXv75OMCas7Z1p3u7KBB2sa1oVBAWY-sCjZvC62LROzkmhqbBVVxwUIElzlfFqqbODPQTQX3pW14JaoQH6nbrMd59jAY8x3PRpze_IuwdLoaNlcRt1fYFafkuh6anfqMZ__idRoQiytpRjwfF4bQkyzoPxmXsySnB8M_YwrX2_1s9D09RDzLHuIvOnLIFkLvH_HrleeW9jtm2cb8Jg-skNlZotcIbYUWx9Kr57VC41CE10GLE3LAQ9UmXtvHkCSRMR_jwQOOc96iD51JiuWwgUVvWSis9h74eA5gjszjofpOdUEmaVV8NZpdtwCwZbR_aiNUWjua937vLyXsK2cEeR4O55cxeodn2DDN6v9ebmlqeyCXRNnABpJ1gtwzSixX4Ym-nAEEOqPojcaNmicK3zfqIyU5athhrAjTSjNqBKxNLks7SxEtOGJvlxtC1IFHbeQh94e8MAfUUAi_vRc9enyFwjjRpx33_UVG7Ox0VEoQxn3gzyIeYMZijZCxKjVAGDUgpvrBA2WELKaTa7BsnBY98SAQdIeXAEmig-0i4So8ik38Wklj7TwgobVeOA2ldh8PDkMMR4QbuID-1An1258CrJFvxxMLO8E9U52QqQI30ex3oND5txwprlI1DbOF4goTodi68TtWjCmgF0n6u7kGPDkHM5hCejZ_Iiul1PxbA54NAVd9sBn2VksxvSQVq6KoTjomelYaLT2sHjncwxqIn6p9GlP2CfbWQmhPjRBINc1pYCfYI5pt2dXSwmvWf-FU5aIDk_bw5kuEZvir8lLvImY0qmNDGvL3ZIY5aA_5q4J0kCXomyNPKGA6gv0mf-UyjfXSc9lw1v3dQX3vFDb_WI9OcYkmTtDFCZx6AHmGksUnCjNDlEd10q9gHEv5P7JVUyFoTn1NBU_-c7ysZDTyOxHmXQ_IOGk-HIdtwJSQ184DjUqPJVvF02-VJS2hMyA-oG0f0SfS0xUZLFWKg7BDyLzxEBNOIBiwa_SD5d8WemxEXjYAtTa3GIlGYfbFUUmEyJHNHGzsW6dwmHmyxCzBA0DEBWpkmJ3Fx8rHbIWG5g1Aj9IFNuGkdXFveLbswJ3iOwxESxK4zJVbgiO_5X8TA6alueZCGVbwYuT7LtOMPqIM3_dW9lsWrBFPx1c9j1upmvTEgYQeQdQf2TxgLO2ECbxNBcZ7HidRR4xisrZ92kDkTjwRT-67IMnhx29-_bxEf6KB1LMnyyVLX3UgKVAU9v818keTSeia1ivMkXFrYEptk3fh96dUyg_F7g9RMXHk0Fag-LOzU0mXlHeV8-aaLkwmvwa7lqQRXDDnmswSWH4zox171EEJVlBS70pcMU2_hVQ7WDa6bbFk-dozoqnXO6cLmGJMNtDAzkUapGbK5xRSy02alCheM8sixgqbQO-2pfJ9-acqnp69ZFLEfU80nI72CjHL6hl2eR60q2wvdseT4dKr2MKVjwy10OuUxQ1XZzTC4kV8MPxGXkguYOcgOBpN-ZE8yNym6WyZIBBnyRmM9za08hEp4lIH99LW9mJhUDZZ2LAP4V-Ia5m1Q7owD-6_sDmsE_BqRastVkLJZmpcJFI1bQmjEbabAotHzsREgzUuKp4JWTZ323SmI1-brdULnxdkHt4Ea21WCOvmNBXe4fapAzVMP9V-ho2fHzNUdU2XKujbyTiGo4K47m8G4ajoIblu2qH_Ms9KW2FVuLy0oMDylyopnQSph8R-BZGdXlsgd_GETHdEGKHHd4mnGUn4ikWWnOY9ubAQbiBDGjZ24QykhQ_bLbJq3E6B2stSxzJgv3nL9LxBp9SUCASlJZWXS1JxOZQAT2-F8q1eTpSV6fASH378S81lJOj9b3tyXrzBk6BV-tuQEwgFaB_jAtPJ7DO-hEZvRfHc4YZrNOR1zlCpX3UnxYYiFym8n2Ci2F_kFBxAbVim56qITqgGRy2fNEgLALq8jz7OtjDBs_nH8D455dqeVlId8prM1QBh5vQT7KpTn_8yLC1NOTGO4cIjFJ1UHLAXBLJd0iUZuRQeX2dcKSMzVH4f8tSdb8spRbsbsb5UE7g1wmDTc2aZaNdS7zLZJVyElV4Kz998GSAcCCWgS3Ya1a9xIQMG5rT_0-Q7Htif4N9XHb-FFnu995VKv8AE0UgXu83f1mJ86qZ43373TSntl_xeODwPYMsDHaUXT2prsz00mBgxnZxijYeK0UTkICF_VFmQPDbQB_qTvPCnIQGKCKsQmSchTD86Fn9YsjgSjAVkqtxeOWzla_6p8iJ7RpcZg0310OJZz4WaHebrs3UP5WmlnCtI-MByrPJnrKyWhO1KtZHXqSUdCNyhnHnDod210zU918oNeXho4Op6-iwGIVUjHgd8iBSRpwXm-UUP9tsGw6I-uKK09U1XsLb6vClTcSCsVYlhetqbQrW8Qd9lq6rBR-DPEz9fyebVxR8bvFjifDupUytGocJFF2GxXA7xx0uFPzkLXtZCvFwDkCq7DKXZx4ybyZd8skb1aWy1W2YXRp2uKfAlrs5ou-Lvl2TSAlWs5FsdEQsLalBlQYpzdIUUw6FrGDnPFR2v_Z65uQuCjEJfdOvDt9_3FcIvX540vNlWOLvkqTZUfXj7rT4094tYvKc4IjSbo9ZRmAo-PWKIG-tCqeU",
+      "summary": []
+    },
+    {
+      "id": "msg_096421b39afff73b016af6431dd48487d2a8a3a601765d3a22",
+      "type": "message",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "annotations": [],
+          "logprobs": [],
+          "text": "{\n  \"unit_id\": \"p0062:full\",\n  \"findings\": [\n    {\n      \"severity\": \"error\",\n      \"message\": \"Table t1 adds a 'Note' column that is not printed. 'Die not ordered' is printed within the Number cell beneath article 35453, not in a separate column.\",\n      \"bbox\": [0.313, 0.28, 0.396, 0.32]\n    }\n  ],\n  \"scope\": \"Full target page, including the accessory table, article labels, applicability marks and printed sizes.\"\n}"
+        }
+      ],
+      "phase": "final_answer",
+      "role": "assistant"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+    "context": "all_turns",
+    "effort": "low",
+    "mode": "standard",
+    "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "store": false,
+  "temperature": 1.0,
+  "text": {
+    "format": {
+      "type": "json_object"
+    },
+    "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+    "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "total_tokens": 0
+    },
+    "web_search": {
+      "num_requests": 0
+    }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+    "input_tokens": 19731,
+    "input_tokens_details": {
+      "cache_write_tokens": 19728,
+      "cached_tokens": 0
+    },
+    "output_tokens": 211,
+    "output_tokens_details": {
+      "reasoning_tokens": 80
+    },
+    "total_tokens": 19942
+  },
+  "user": null,
+  "metadata": {}
+}
