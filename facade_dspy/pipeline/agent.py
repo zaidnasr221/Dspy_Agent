@@ -41,7 +41,9 @@ from facade_dspy.core.tool_protocol import (
     IncompleteRead,
     InsufficientCredits,
     MalformedReply,
+    NetworkGuard,
     RateLimitFailure,
+    ReplyRejected,
     ToolFailure,
 )
 from pydantic import ValidationError
@@ -55,11 +57,12 @@ from facade_dspy.output.publication import publish, published_directory
 from facade_dspy.extraction.fixing_trace import trace_empty_paths
 from facade_dspy.extraction.dspy_steps import execute_typed
 
-# What a model call is expected to fail with: a backend failure (ToolFailure and its kinds), a reply that
-# does not fit the schema or the checks (ValidationError, ValueError, DSPyError) or the network (OSError).
-# The region is then left for review. Anything else (KeyError, TypeError, AttributeError...) is a bug: it
-# stops the run with its traceback instead of passing for a skipped page.
-EXPECTED_FAILURES = (ToolFailure, ValidationError, ValueError, DSPyError, OSError)
+# What a model call is expected to fail with: a backend failure (ToolFailure and its kinds, a network error
+# of the call included: NetworkGuard), a reply that does not fit the schema (ValidationError, DSPyError) or a
+# reply a check refuses on purpose (ReplyRejected). The region is then left for review. Anything else - a
+# KeyError, TypeError, a plain ValueError (a bad unpack) or OSError (a missing file, an encoding error) from
+# our own code - is a bug: it stops the run with its traceback instead of passing for a skipped page.
+EXPECTED_FAILURES = (ToolFailure, ValidationError, ReplyRejected, DSPyError)
 
 _READING_RULES_TEMPLATE = '''You are reading one region of a facade/curtain-wall system catalogue page.
 Goal: a faithful record of what the page shows: every part, every printed value, and how the parts
@@ -519,7 +522,7 @@ class FacadeExtractionAgent(dspy.Module):
         reply = execute_typed(self.backend, 'extraction', prompt, VisualResult, folder, self._heartbeat)
         visual = self.profiling.call('response_schema_validation', VisualResult.model_validate, reply['output'])
         if visual.unit_id != unit_id:
-            raise ValueError('Response belongs to a different region')
+            raise ReplyRejected('Response belongs to a different region')
         value, repairs = self.profiling.call('normalization', normalize, visual.extraction.model_dump())
 
         # One bad box or reference drops that item, not the region; this runs before any repair below
@@ -537,7 +540,7 @@ class FacadeExtractionAgent(dspy.Module):
         value, dropped = prune(value)
         repairs['notes'] += dropped
         if had and not content(value):
-            raise ValueError(
+            raise ReplyRejected(
                 'Every detail, part and table of the reply was dropped ('
                 + '; '.join(dropped[:3])
                 + '); the region stays failed: read it again with --retry-pages '
@@ -568,7 +571,7 @@ class FacadeExtractionAgent(dspy.Module):
         for span in visual.source_text:
             a, b, c, d = span.bbox
             if not 0 <= a <= c <= 1 or not 0 <= b <= d <= 1:
-                raise ValueError('Invalid transcription locator')
+                raise ReplyRejected('Invalid transcription locator')
         return dict(
             unit=unit,
             extraction=value,
@@ -613,11 +616,11 @@ class FacadeExtractionAgent(dspy.Module):
         reply = execute_typed(self.backend, 'review', prompt, VisualReview, folder, self._heartbeat)
         review = VisualReview.model_validate(reply['output'])
         if review.unit_id != unit_id:
-            raise ValueError('Review belongs to another region')
+            raise ReplyRejected('Review belongs to another region')
         for f in review.findings:
             a, b, c, d = f.bbox
             if not 0 <= a <= c <= 1 or not 0 <= b <= d <= 1:
-                raise ValueError('Invalid source-review locator')
+                raise ReplyRejected('Invalid source-review locator')
         return dict(**review.model_dump(), tool_receipt=reply, review_status='model_checked_not_human_verified')
 
     def candidate_relations(self, record):
@@ -698,13 +701,13 @@ class FacadeExtractionAgent(dspy.Module):
         reply = execute_typed(self.backend, 'relation_check', prompt, RelationCheck, folder, self._heartbeat)
         check = RelationCheck.model_validate(reply['output'])
         if check.unit_id != unit_id:
-            raise ValueError('Relationship check belongs to another region')
+            raise ReplyRejected('Relationship check belongs to another region')
         asked = {c['claim_id']: rules.relation_key(c) for c in claims}
         enriched = {c['claim_id']: c['bbox'] for c in claims if c['participants'] or c['distance_offsets']}
         for v in check.verdicts:
             a, b, c, d = v.bbox
             if not 0 <= a <= c <= 1 or not 0 <= b <= d <= 1:
-                raise ValueError('Invalid relationship-check locator')
+                raise ReplyRejected('Invalid relationship-check locator')
         # Verdicts for relationships that were not asked about are ignored; unanswered ones stay unverified.
         verdicts = []
         for v in check.verdicts:
@@ -982,7 +985,7 @@ class FacadeExtractionAgent(dspy.Module):
         reply = self.backend.execute('identity', prompt, Identity.model_json_schema(), folder, self._heartbeat)
         identity = Identity.model_validate(reply['output']).model_dump()
         if any(p not in selected for p in identity['evidence_pages']):
-            raise ValueError('Identity evidence references an unseen page')
+            raise ReplyRejected('Identity evidence references an unseen page')
         return dict(identity=identity, tool_receipt=reply)
 
     def _seed(self, unit):
@@ -1088,7 +1091,7 @@ class FacadeExtractionAgent(dspy.Module):
                     dump(selection, self.model_config.as_dict())
                 self.budget = Budget(self.run, self.cap, self.reserve)
                 self.budget.recover_in_flight()  # under .agent.lock: in-flight calls are from a stopped run
-                self.backend = self.backend_factory(self.run, self.budget)
+                self.backend = NetworkGuard(self.backend_factory(self.run, self.budget))
             if not self.index_only:
                 self._write_contracts()  # an index-only run reads nothing
             try:

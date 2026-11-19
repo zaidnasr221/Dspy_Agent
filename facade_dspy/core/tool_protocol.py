@@ -8,6 +8,41 @@ class ToolFailure(RuntimeError):
     pass
 
 
+class ReplyRejected(ValueError):
+    """A model reply that a check refuses on purpose (wrong page, undefined part, empty after pruning...):
+    the region is left for review. Any other ValueError is a bug and stops the run."""
+
+
+class NetworkFailure(ToolFailure):
+    """The backend call did not reach the provider or got no complete reply (see NETWORK_ERRORS)."""
+
+
+def network_errors():
+    """What only the network raises during a backend call; a local file or encoding error is a bug."""
+    import http.client
+    import ssl
+    from urllib.error import URLError
+
+    return (URLError, TimeoutError, ConnectionError, ssl.SSLError, http.client.HTTPException)
+
+
+class NetworkGuard:
+    """The backend as the pipeline calls it: a network error of the call becomes NetworkFailure, an
+    expected failure that skips the region; everything else is passed through unchanged."""
+
+    def __init__(self, backend):
+        self.inner = backend
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def execute(self, *args, **kwargs):
+        try:
+            return self.inner.execute(*args, **kwargs)
+        except network_errors() as error:
+            raise NetworkFailure(f'{type(error).__name__}: {error}'[:500]) from error
+
+
 # --fresh-read: while set, backends send a new (paid) request instead of replaying a saved reply.
 FRESH_READ = __import__('contextvars').ContextVar('fresh_read', default=False)
 

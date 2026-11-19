@@ -3,6 +3,7 @@
 import math
 import re
 from typing import Literal
+from facade_dspy.core.tool_protocol import ReplyRejected
 from facade_dspy.knowledge import rules
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -347,48 +348,48 @@ def prune(result):
 def validate(result, n, drawing_patterns=None):
     obj = PageResult.model_validate(result)
     if obj.pdf_page != n:
-        raise ValueError('Wrong source page')
+        raise ReplyRejected('Wrong source page')
     details = {d.id for d in obj.details}
     nodes = {node.id for node in obj.nodes}
     if len(nodes) != len(obj.nodes) or len(details) != len(obj.details):
-        raise ValueError('Duplicate local IDs')
+        raise ReplyRejected('Duplicate local IDs')
     for node in obj.nodes:
         if node.detail_id not in details:
-            raise ValueError(f'Unknown detail: {node.detail_id}')
+            raise ReplyRejected(f'Unknown detail: {node.detail_id}')
         # Drawing-ID patterns come from configuration (rules.py); none are hard-coded here.
         patterns = _drawing_patterns() if drawing_patterns is None else drawing_patterns
         if node.article_id and any(re.match(p + r'(?:\b|$)', node.article_id.strip(), re.I) for p in patterns):
-            raise ValueError('Drawing ID used as article')
+            raise ReplyRejected('Drawing ID used as article')
     for rel in obj.relations:
         if rel.source not in nodes or rel.target not in nodes:
-            raise ValueError(f'Relation references undefined node: {rel.source} -> {rel.target}')
+            raise ReplyRejected(f'Relation references undefined node: {rel.source} -> {rel.target}')
         for ref in [
             *(rel.passes_through or []),
             *([rel.engages_in] if rel.engages_in else []),
             *([rel.fastener_id] if rel.fastener_id else []),
         ]:
             if ref not in nodes:
-                raise ValueError(f'Relation fastener path references undefined node: {ref}')
+                raise ReplyRejected(f'Relation fastener path references undefined node: {ref}')
         if any(p.node_id not in nodes for p in rel.participants or []):
-            raise ValueError('Relation participant references undefined node')
+            raise ReplyRejected('Relation participant references undefined node')
     for m in obj.measurements:
         if m.subject not in nodes | details:
-            raise ValueError(f'Measurement references undefined subject: {m.subject}')
+            raise ReplyRejected(f'Measurement references undefined subject: {m.subject}')
         if m.per_node_id is not None and m.per_node_id not in nodes:
-            raise ValueError(f'Measurement quantity references undefined node: {m.per_node_id}')
+            raise ReplyRejected(f'Measurement quantity references undefined node: {m.per_node_id}')
     for ins in obj.instructions:
         if ins.detail_id not in details:
-            raise ValueError('Instruction references undefined detail')
+            raise ReplyRejected('Instruction references undefined detail')
     for table in obj.tables:
         if len(table.columns) != len(table.units) or any(len(row.cells) != len(table.columns) for row in table.rows):
-            raise ValueError(f'Inconsistent table width: {table.id}')
+            raise ReplyRejected(f'Inconsistent table width: {table.id}')
 
     def boxes(value):
         if isinstance(value, dict):
             if 'bbox' in value:
                 a, b, c, d = value['bbox']
                 if not all(math.isfinite(x) for x in [a, b, c, d]) or not (0 <= a <= c <= 1 and 0 <= b <= d <= 1):
-                    raise ValueError('Invalid source bounding box')
+                    raise ReplyRejected('Invalid source bounding box')
             for v in value.values():
                 boxes(v)
         elif isinstance(value, list):
@@ -399,7 +400,7 @@ def validate(result, n, drawing_patterns=None):
 
     def finite(value):
         if isinstance(value, float) and not math.isfinite(value):
-            raise ValueError('Non-finite numeric value')
+            raise ReplyRejected('Non-finite numeric value')
         if isinstance(value, dict):
             for v in value.values():
                 finite(v)
@@ -409,7 +410,7 @@ def validate(result, n, drawing_patterns=None):
 
     finite(obj.model_dump())
     if len({t.id for t in obj.tables}) != len(obj.tables):
-        raise ValueError('Duplicate table IDs within one region')
+        raise ReplyRejected('Duplicate table IDs within one region')
     # Catalogues are read in English. A stray non-English printed word (a label, a title) does not reject
     # the page, but controlled vocabulary and units written as free strings must be English so the rules
     # can read them. Unit symbols (°, ², ⁴, µ) are fine; prune() drops a measurement with a non-English unit
@@ -424,7 +425,7 @@ def validate(result, n, drawing_patterns=None):
     controlled += [('unit', m.edge_reference.offset_unit) for m in obj.measurements if m.edge_reference]
     for name, value in controlled:
         if foreign_letters(value):
-            raise ValueError(f'{name} must use the English vocabulary: {value!r}')
+            raise ReplyRejected(f'{name} must use the English vocabulary: {value!r}')
     return obj.model_dump()
 
 

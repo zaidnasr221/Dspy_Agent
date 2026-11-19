@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from facade_dspy.core.storage import read
-from facade_dspy.core.tool_protocol import ToolFailure
+from facade_dspy.core.tool_protocol import ReplyRejected, ToolFailure
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from helpers.pipeline import FakeBackend, pdf_file
 
@@ -59,8 +59,15 @@ def run(tmp_path, error, page=2, pdf=None, **options):
 @pytest.mark.parametrize('workers', [1, 2])
 @pytest.mark.parametrize(
     'bug',
-    [KeyError('missing_field'), TypeError('NoneType is not subscriptable'), AttributeError('no attribute bbox')],
-    ids=['KeyError', 'TypeError', 'AttributeError'],
+    [
+        KeyError('missing_field'),
+        TypeError('NoneType is not subscriptable'),
+        AttributeError('no attribute bbox'),
+        ValueError('not enough values to unpack (expected 2, got 1)'),  # a plain ValueError is a bug too
+        FileNotFoundError(2, 'No such file or directory', 'scope.json'),  # a local OSError is not the network
+        UnicodeDecodeError('utf-8', b'\xff', 0, 1, 'invalid start byte'),
+    ],
+    ids=['KeyError', 'TypeError', 'AttributeError', 'bad unpack', 'FileNotFoundError', 'UnicodeDecodeError'],
 )
 def test_a_bug_stops_the_run_instead_of_skipping_the_page(tmp_path, bug, workers):
     with pytest.raises(type(bug)):
@@ -103,3 +110,21 @@ def test_a_pilot_failure_stops_a_target_pages_run(tmp_path):
     missing = {item['pdf_page']: item for item in result.coverage['missing_regions']}
     assert missing[1]['error_type'] == 'ToolFailure'
     assert missing[3] == dict(pdf_page=3, unit_id='p0003:full', job_status='pending')
+
+
+@pytest.mark.parametrize(
+    'error,kind',
+    [
+        (__import__('urllib.error').error.URLError(TimeoutError('timed out')), 'NetworkFailure'),
+        (TimeoutError('The read operation timed out'), 'NetworkFailure'),
+        (ConnectionResetError(104, 'Connection reset by peer'), 'NetworkFailure'),
+        (ReplyRejected('Wrong source page'), 'ReplyRejected'),
+    ],
+    ids=['URLError', 'TimeoutError', 'ConnectionResetError', 'ReplyRejected'],
+)
+def test_a_network_error_of_the_call_or_a_rejected_reply_skips_the_region(tmp_path, error, kind):
+    result, _ = run(tmp_path, error)
+    assert result.coverage['status'] == 'processing_finished_with_coverage_report'
+    assert result.coverage['complete_proposal_pages'] == [1]
+    [missing] = result.coverage['missing_regions']
+    assert (missing['pdf_page'], missing['job_status'], missing['error_type']) == (2, 'failed', kind)

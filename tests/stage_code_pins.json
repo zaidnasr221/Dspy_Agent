@@ -1,7 +1,7 @@
 {
  "document_identity": {
   "code": {
-   "pipeline/agent.py:FacadeExtractionAgent._read_identity": "027a31b898e090826fc59d28ee00c0ecf258adeaca57b422e5c2600a0d9fc0aa"
+   "pipeline/agent.py:FacadeExtractionAgent._read_identity": "1c87fc9081b7959e9a8e9ffd83e3d901bf33fe412bd6d47f7c4d1166c045dfac"
   },
   "version": 1
  },
@@ -48,7 +48,7 @@
  "region_extraction": {
   "code": {
    "contracts/normalize.py": "8ac46e23f3f9830cf90931a329e068ff0a79198c5b170524d461914401d3aeea",
-   "contracts/schema.py": "6bc526c4757986ec8dee8a30e8f48f753f245e94a8a715a2dab6f5a69936b784",
+   "contracts/schema.py": "333d6c32f090509afad9b4d98a0fb07294724589dcc9caca0cb61776915f5846",
    "document/source.py:prepare_images": "46955ab6b3f313c304696fe2e5a4be843d586196ba259639bbd6fd8363f9dcde",
    "extraction/dspy_steps.py:ProductionAdapter": "6fc67310065e94827ba8f1cda05a03b966b4b57a8e35d5df313a78b04ff45270",
    "extraction/dspy_steps.py:drop_empty_extra_keys": "3c345f44a637bb2dee1a940f9f4f6c57dd1da11593568d676ae86a55a8d4e6c8",
@@ -56,7 +56,7 @@
    "extraction/fixing_trace.py:overlaps": "7f3f0e7cc57caa032b12ea6e496e1fcb407d898b0928f02ca1d3e7a9791729fb",
    "extraction/fixing_trace.py:trace_empty_paths": "3f2d2a82afabbd70459dec2f4751f92ed208d70393361d2f809fbbe4d0d82136",
    "knowledge/rules.py": "fce8af54f76710258c310115d2f13b465a03c98705b818b61954752d1abad43d",
-   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "ba8fe4c5f0187101450674f7f7d6bbd2da837e94047eb9148f59c1148b4dcde8",
+   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "a72974520c82752bf61c94831326b63679ca2406fd88d29854f17d58e8996360",
    "pipeline/agent.py:FacadeExtractionAgent._support_inputs": "9c57a0b2ddbed242420dca90f3502d8561bc78d9fa88e1d27ec30534d1ad1dd3"
   },
   "version": 4
@@ -64,7 +64,7 @@
  "relationship_verification": {
   "code": {
    "knowledge/rules.py": "fce8af54f76710258c310115d2f13b465a03c98705b818b61954752d1abad43d",
-   "pipeline/agent.py:FacadeExtractionAgent._verify_relations": "445c506f02224344458f6e5a57bb6408a115a1829ee2d7346904be09aa3eacc1",
+   "pipeline/agent.py:FacadeExtractionAgent._verify_relations": "017f722fa0c6a3c02a43244eebeafc65b5d2df1546430dfb7d8db86c7c932e3c",
    "pipeline/agent.py:FacadeExtractionAgent.candidate_relations": "9c432a698bb4b0159f4838a1568ec55ed7f6f39fbfe6d687764fb1c46f5e8e76"
   },
   "version": 1
@@ -72,7 +72,7 @@
  "selected_source_verification": {
   "code": {
    "pipeline/agent.py:FacadeExtractionAgent._critical_review_errors": "23e4d4da8db3ae48c7a419b7e65a0daeb920b8a40a603c7ffdaf07b704e72aac",
-   "pipeline/agent.py:FacadeExtractionAgent._review_visual": "538ea824e6a0fb583638bf12e4a399248a62c54ae7edaeae6107475655d2a896"
+   "pipeline/agent.py:FacadeExtractionAgent._review_visual": "06b40c8ff97ae2a5c4c9e437ff9b1dc1debb150a17007129336660c3777a9dd4"
   },
   "version": 1
  }
