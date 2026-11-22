@@ -152,11 +152,11 @@ def test_piece_layout_prompt_reads_notation_and_classes(monkeypatch):
     notation = rules.knowledge('spacing_notation')
     for key, markers in notation.items():
         if key.endswith('_markers') or key == 'symbol_examples':
-            assert all(marker in agent.READING_RULES for marker in markers)
+            assert all(marker in agent.PIECE_LAYOUT_RULES for marker in markers)
     original = rules.knowledge
     changed = dict(notation, edge_markers=[m for m in notation['edge_markers'] if m != 'first fixing'])
     monkeypatch.setattr(rules, 'knowledge', lambda name: changed if name == 'spacing_notation' else original(name))
-    assert 'first fixing' not in agent.render_reading_rules()
+    assert 'first fixing' not in ''.join(agent.render_reading_rules())
 
 
 def test_longest_synonym_wins_across_kind_and_label():
@@ -184,3 +184,9 @@ def test_system_profiles_reference_only_known_classes():
         for name, roles in profiles[field].items():
             if not name.startswith('_'):
                 assert set(roles) <= known
+
+
+def test_piece_layout_rules_go_only_to_pages_printing_spacing_words():
+    from facade_dspy.knowledge.numbers import names_spacing
+
+    assert names_spacing('Toggles 300 c/c') and names_spacing('2 per side') and not names_spacing('Mullion section')

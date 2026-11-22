@@ -85,6 +85,18 @@ def printed_count(token):
     return notation()['number_words'].get(text)
 
 
+def names_spacing(text):
+    """The text prints a spacing, edge-distance, bound or count word of spacing_notation.json."""
+    config = notation()
+    words = [
+        m
+        for key in ('spacing', 'edge', 'both_ends', 'per_side', 'minimum', 'maximum')
+        for m in config[key + '_markers']
+    ]
+    counts = [re.escape(m).replace(re.escape('{n}'), r'\d+') for m in config['count_markers']]
+    return bool(re.search(rf'(?<!\w)(?:{alternatives(words)}|{"|".join(counts)})(?!\w)', text, re.I))
+
+
 def cued_lengths(text):
     """Read explicit edge/spacing clauses in a composite printed value."""
     config = notation()

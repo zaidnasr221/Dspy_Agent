@@ -34,6 +34,7 @@ from facade_dspy.contracts.schema import (
 )
 from facade_dspy.contracts.normalize import UNASSIGNED_DETAIL, normalize
 from facade_dspy.knowledge import rules
+from facade_dspy.knowledge.numbers import names_spacing
 from facade_dspy.backends.budget import Budget, BudgetStopped
 from facade_dspy.core.tool_protocol import (
     AuthenticationFailure,
@@ -101,7 +102,14 @@ Work in this order:
 1. TRANSCRIBE. Put every readable label in source_text with its bbox: article numbers, callout texts,
    leader labels, table headers and cells, notes. Copy characters exactly (keep spaces: '<article no with spaces>').
    Do not add anything you cannot read. This transcription is used to check your article IDs.
-2. DETAILS. One detail per separate drawing, section or table on the region. An installation or
+2. TABLES, before the drawings. Headers (with merged-header meaning), units, every readable row in
+   order, footnotes. Empty-looking cells stay null; keep applicability conditions on the exact row. Keep
+   the article column exactly as printed, including variant suffixes ('<article_no>-<size>').
+   A table row is the first source for its article: take its article number, name and printed values
+   from the row, and from the drawings add only what the row does not give. If a drawing prints a
+   different value for the same article and property under the same condition, record both with their
+   evidence; never choose between them.
+3. DETAILS. One detail per separate drawing, section or table on the region. An installation or
    assembly sequence (POSITION 1, 2, 3 ... or step views of the same parts) is ONE detail, not one per view.
    view_type: profile_2d (single article profile drawing), assembly_section_2d (assembled cross-section),
    assembly_isometric (3D view),
@@ -120,7 +128,7 @@ Work in this order:
    Typical parts (a guide for recognising parts, never a reason to add one that is not drawn):
      CC: {cc_parts}
      SG: {sg_parts}
-3. COMPONENTS (nodes). One node per physical part shown or listed: profile, gasket, isolator,
+4. COMPONENTS (nodes). One node per physical part shown or listed: profile, gasket, isolator,
    spacer, setting block, bracket, cleat, anchor, fastener, glass, sealant, tool, accessory.
    - article_id: only a number printed for that part (in a callout, leader label or table row).
      Copy it exactly as printed. Never invent, complete, or reuse a number from another part.
@@ -148,9 +156,6 @@ Work in this order:
    - evidence_status: explicit when the part is named or numbered in print, visual when you identified
      it from the drawing only (then say why in inference_reason). missing_information lists what the
      page does not give about the part (e.g. 'screw size').
-4. TABLES. Headers (with merged-header meaning), units, every readable row in order, footnotes.
-   Empty-looking cells stay null; keep applicability conditions on the exact row. Keep the article
-   column exactly as printed, including variant suffixes ('<article_no>-<size>').
 5. MEASUREMENTS. Only printed values; unit null unless printed or stated in a legend. 'subject' must be
    the ID of a node or detail you created; for a dimension between parts or across an assembly, use the
    detail ID and describe what is measured in 'property'. Never write a free-text description as subject.
@@ -161,46 +166,25 @@ Work in this order:
    Assign the measurement to the relevant article node and quote the evidence. Identify the rail
    if stated or identifiable. For edge_spacing give edge_reference.rail_end (x0 or x1 if known),
    measured_from (rail_end or dimension_line), and the printed offset and its unit if applicable.
+   Rail ends: {rail_ends}.
    Preserve a printed bound as exact, minimum, maximum, interval or approx. An approximate marker
-   such as the one listed below qualifies a numeric value; keep the number and set bound to approx.
+   ({approximate_markers}) qualifies a numeric value; keep the number and set bound to approx.
    For a count per part, subject is the counted part, per is the printed denominator (e.g. cleat),
    and per_node_id is that part's local ID when identified. Do not put a part count on the detail.
    Keep value as the printed distance. For a dimension line give a positive offset if the line is
    inward from that rail end, or negative if outward. Leave uncertain direction, value or units unknown.
-PIECE LAYOUT. For each rail and piece article on a piece_layout page, record Measurement rows
-   with rail and condition. Use the drawing's section heading, such as the glazing type, as the
-   condition.
-   Every edge_spacing, spacing and spacing_span measurement on a piece_layout page must have rail
-   set to the side or member the dimension runs along (horizontal or vertical edge, or the member
-   name). Never leave rail empty: horizontal and vertical rails often print different limits, and
-   a value without its rail cannot be used.
-   For a dimension chain along a rail, record each printed segment verbatim as its own measurement
-   in order: edge segment from the end or axis, then the spacings between pieces. Preserve each
-   segment's bound, including approximate values. Never add segments together. Record a segment
-   to a datum as a measurement with that datum in datum; never leave a printed value only in notes.
-   Record edge_spacing for every rail shown and each applicable end, including symbolic
-   bounds. Use edge_reference.rail_end for the end, and keep end labels out of condition.
-   Put a printed offset between the piece and the dimension line in edge_reference.offset of that
-   edge_spacing, with measured_from and offset_unit. If that edge_spacing is unclear, record it as
-   its own offset measurement with rail and article, never only as a note. Record spacing with its
-   bound and quantity with per and per_node_id when identified. A numbered block or pad against
-   the glass is a separate part. Do not assign the glass role to a numbered article.
-   Copy symbolic values verbatim as strings. Never calculate a symbolic expression. For a printed
-   repeat span consisting of a count multiplied by spacing, use property spacing_span instead
-   of spacing. Put a cut length or length rule of a bar in property length, never depth.
-   Record shared counts of fixation points as quantity measurements with a fixation_point node
-   as subject. Preserve their printed rail scope. Assign them to a numbered article only if the
-   page explicitly gives that article the count.
-   For a printed
-   definition of a spacing symbol, record the printed number as spacing with the exact symbol in
-   datum, its printed condition, and the evidence quote.
+   Copy symbolic values verbatim as strings; never calculate a symbolic expression. For a printed
+   repeat span (a count multiplied by a spacing) use property spacing_span instead of spacing. Put a
+   cut length or length rule of a bar in property length, never depth.
+   Record shared counts of fixation points as quantity measurements with a fixation_point node as
+   subject, keeping their printed rail scope; give them to a numbered article only if the page
+   explicitly gives that article the count.
+   For a printed definition of a spacing symbol, record the number as spacing with the exact symbol in
+   datum, its printed condition and the evidence quote.
    Copy notes, including cross-references such as "as defined at page N", verbatim into source_text
-   and unresolved. Include the reference in the spacing evidence when it applies to that claim.
+   and unresolved, and include the reference in the evidence of the claim it applies to.
    Never count drawn pieces: repeated pieces in a drawing are an illustration.
-   Never measure distances from the image.
-   Rail ends: {rail_ends}
-   Spacing notation: {spacing_markers}
-6. RELATIONSHIPS, last, and only between nodes you created in step 3. Assert one ONLY when the page
+6. RELATIONSHIPS, last, and only between nodes you created in step 4. Assert one ONLY when the page
    shows it: a leader/callout or contact in the same section drawing (basis 'drawing_reading') or a
    sentence/table that states it (basis 'explicit_text'). Put what you saw in 'evidence' (quote the
    text, or describe the leader/contact, e.g. 'gasket <article_no> drawn pressed against glass edge').
@@ -212,7 +196,7 @@ PIECE LAYOUT. For each rail and piece article on a piece_layout page, record Mea
    into, what it presses or seals against, what supports it or what it supports, what fastens it.
    The other part may be a node without an article number (glass, a profile, a screw, a pressure
    plate ...) when it is clearly drawn in the same section and its contact with the callout part is
-   visible; use the node you created for it in step 3. Do not relate outlines whose identity you
+   visible; use the node you created for it in step 4. Do not relate outlines whose identity you
    could not establish. Contact alone does not establish sealing, support, clipping, or fastening;
    describe the visible feature that distinguishes the predicate. Use contacts (relation_type other,
    with a clarification) when the interface is visible but its mechanical function is unknown.
@@ -271,30 +255,56 @@ ARTICLE_TYPES = """article_type, from what is printed about the part (a table co
      shape alone decides nothing."""
 
 
+# Sent only for a region whose page prints a spacing, edge-distance, bound or count word (or has no text).
+_PIECE_LAYOUT_TEMPLATE = '''
+PIECE LAYOUT (this page prints spacings, edge distances or counts along rails). On a piece_layout page:
+   For each rail and piece article record Measurement rows with rail and condition. Use the drawing's
+   section heading, such as the glazing type, as the condition.
+   Every edge_spacing, spacing and spacing_span measurement must have rail set to the side or member the
+   dimension runs along (horizontal or vertical edge, or the member name). Never leave rail empty:
+   horizontal and vertical rails often print different limits, and a value without its rail cannot be used.
+   For a dimension chain along a rail, record each printed segment verbatim as its own measurement
+   in order: edge segment from the end or axis, then the spacings between pieces. Preserve each
+   segment's bound, including approximate values. Never add segments together. Record a segment
+   to a datum as a measurement with that datum in datum; never leave a printed value only in notes.
+   Record edge_spacing for every rail shown and each applicable end, including symbolic
+   bounds. Use edge_reference.rail_end for the end, and keep end labels out of condition.
+   Put a printed offset between the piece and the dimension line in edge_reference.offset of that
+   edge_spacing, with measured_from and offset_unit. If that edge_spacing is unclear, record it as
+   its own offset measurement with rail and article, never only as a note. Record spacing with its
+   bound and quantity with per and per_node_id when identified. A numbered block or pad against
+   the glass is a separate part. Do not assign the glass role to a numbered article.
+   Printed words that mark each kind of value:
+{spacing_markers}
+'''
+
+
 def render_reading_rules():
+    """The rules sent with every region, and the piece-layout rules sent with some."""
     notation = rules.knowledge('spacing_notation')
     systems = rules.knowledge('system_profiles')['systems']
-    return (
+    ends = notation['rail_end_convention']
+    markers = {name: values for name, values in notation.items() if name.endswith('_markers')}
+    reading = (
         _READING_RULES_TEMPLATE.replace('{predicates}', rules.predicate_guide())
         .replace('{article_types}', ARTICLE_TYPES)
         .replace('{cc_parts}', ', '.join(systems['CC']['expected']))
         .replace('{sg_parts}', ', '.join(systems['SG']['expected']))
-        .replace('{rail_ends}', json.dumps(notation['rail_end_convention'], ensure_ascii=False))
         .replace(
-            '{spacing_markers}',
-            json.dumps(
-                {
-                    name: values
-                    for name, values in notation.items()
-                    if name.endswith('_markers') or name == 'symbol_examples'
-                },
-                ensure_ascii=False,
-            ),
+            '{rail_ends}',
+            '; '.join(f'{rail} ' + ', '.join(f'{k} = {v}' for k, v in e.items()) for rail, e in ends.items()),
         )
+        .replace('{approximate_markers}', ', '.join(notation['approximate_markers']))
     )
+    words = [
+        f"     {name.removesuffix('_markers').replace('_', ' ')}: {', '.join(values)}"
+        for name, values in markers.items()
+    ]
+    words.append('     symbols: ' + ', '.join(notation['symbol_examples']))
+    return reading, _PIECE_LAYOUT_TEMPLATE.replace('{spacing_markers}', '\n'.join(words))
 
 
-READING_RULES = render_reading_rules()
+READING_RULES, PIECE_LAYOUT_RULES = render_reading_rules()
 
 REVIEW_RULES = '''You are checking a proposed extraction (proposal.json) against the page images.
 source.png is the whole page; focus.png is the high-resolution region in scope.json.
@@ -508,6 +518,13 @@ class FacadeExtractionAgent(dspy.Module):
             'Keep uncertain assembly claims unresolved.\n'
         )
 
+    def _layout_rules(self, unit, folder):
+        """The piece-layout rules, for a page whose text (native or OCR) prints a spacing, edge-distance,
+        bound or count word, and for a page with no text to check."""
+        search = self.run / 'search_ocr_v1' / f'p{unit["pdf_page"]:04}.json'
+        text = (folder / 'native.txt').read_text(encoding='utf-8') + (read(search)['text'] if search.exists() else '')
+        return PIECE_LAYOUT_RULES if not text.strip() or names_spacing(text) else ''
+
     def _read_visual(self, unit_id: str) -> dict:
         """Read one registered region, with full source context and isolated read-only tools."""
         unit = next(u for u in self.units if u['unit_id'] == unit_id)
@@ -515,6 +532,7 @@ class FacadeExtractionAgent(dspy.Module):
         focus = self.profiling.call('image_preparation', prepare_images, self.run, unit, folder)
         prompt = (
             READING_RULES
+            + self._layout_rules(unit, folder)
             + self._support_inputs(unit, folder)
             + '\nFOCUS PAGE BOX: '
             + json.dumps(focus)
@@ -942,7 +960,7 @@ class FacadeExtractionAgent(dspy.Module):
         selection = self.model_config.as_dict()
         stages = {
             'document_identity': (IDENTITY_RULES, Identity),
-            'region_extraction': (READING_RULES, VisualResult),
+            'region_extraction': (READING_RULES + PIECE_LAYOUT_RULES, VisualResult),
             'selected_source_verification': (REVIEW_RULES, VisualReview),
             'relationship_verification': (RELATION_RULES, RelationCheck),
         }
