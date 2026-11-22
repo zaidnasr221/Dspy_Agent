@@ -9,7 +9,7 @@ import pytest
 from facade_dspy.backends.budget import Budget
 from facade_dspy.core.storage import read
 from facade_dspy.core.tool_protocol import IncompleteRead, MalformedReply, ToolFailure
-from facade_dspy.document.source import drawing_cut, split_unit
+from facade_dspy.document.source import band_split, drawing_cut, split_unit
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from helpers.pipeline import FakeBackend, pdf_file
 
@@ -209,3 +209,10 @@ def test_a_truncated_drawing_that_cannot_be_cut_is_not_split(tmp_path, make):
     agent = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Truncating(calls))
     result = agent(pdf_url=make(tmp_path / 'fixture.pdf').as_uri())
     assert unit_ids(result) == ['p0001:full', 'p0002:full'] and calls.count('truncated') == 1
+
+
+def test_band_split_avoids_cutting_tables():
+    assert band_split([]) == 0.5
+    assert band_split([{'bbox': [0, 0.4, 1, 0.6]}]) == 0.4
+    assert band_split([{'bbox': [0, 0.1, 1, 0.9]}]) == 0.5  # no safe edge: unchanged midline
+    assert band_split([{'triage_error': 'X'}]) == 0.5

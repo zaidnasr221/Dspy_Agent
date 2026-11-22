@@ -8,7 +8,7 @@ from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
 from helpers.pipeline import pdf_file
 from helpers.relationships import PipelineBackend, cc_section, gold_detail, node, BOX, record
-from facade_dspy.output.relationship_status import verified_contacts, verified_insertions
+from facade_dspy.output.relationship_status import occurrence_keys, verified_contacts, verified_insertions
 
 
 def test_classification_needs_glass_retention():
@@ -200,3 +200,12 @@ def test_corrected_chamber_requires_same_detail_and_located_evidence():
     assert [r['target'] for r in recovered] == ['sash']
     nodes['sash']['detail_id'] = 'another-section'
     assert not verified_insertions([claim], [check], {'r1': 'unsupported'}, set(), SCOPE, nodes)
+
+
+def test_record_keys_do_not_depend_on_list_order():
+    a = [{'p': 'fixed_to', 'n': 1}, {'p': 'seals', 'n': 2}, {'p': 'fixed_to', 'n': 1}]
+    content = lambda r: [r['p'], r['n']]
+    forward = occurrence_keys(a, content)
+    backward = occurrence_keys(a[::-1], content)
+    assert set(forward) == set(backward)
+    assert len(set(forward)) == 3  # identical records stay distinct by occurrence
