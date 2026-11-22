@@ -13,6 +13,7 @@ from facade_dspy.document import references
 from facade_dspy.knowledge import rules
 from facade_dspy.contracts.contract_files import CONTRACTS, render
 from facade_dspy.evaluation.metric import score, score_detail
+from facade_dspy.contracts.published_schema import Article
 from facade_dspy.pipeline.agent import FacadeExtractionAgent, READING_RULES
 from facade_dspy.contracts.schema import ProfileRole, validate_output
 from facade_dspy.core.storage import read
@@ -370,9 +371,9 @@ def test_output_folder_has_only_the_needed_files(tmp_path):
     data = Path(result.snapshot_directory) / 'data'
     names = {p.name for p in data.iterdir() if p.is_file()}
     # Only the deliverables and the open questions sit in data/; the rest is intermediate.
-    assert names == {'article_db.json', 'article_table.json', 'assembly_db.json', 'questions.json'}
+    assert names == {'article_db.json', 'assembly_db.json', 'questions.json'}
     internal = {p.name for p in (data / 'internal').iterdir() if p.is_file()}
-    assert {'detail_outputs.json', 'article_database.json', 'assembly_database.json', 'article_index.json'} <= internal
+    assert {'detail_outputs.json', 'catalogue_articles.json', 'article_table.json', 'article_index.json'} <= internal
     assert not [n for n in internal if n.endswith(('.csv', '.parquet'))]
     for dropped in (
         'drawing_instances',
@@ -399,25 +400,12 @@ def test_catalogue_deliverables_follow_the_process(tmp_path):
         pdf_url=pdf.as_uri()
     )
     data = Path(result.snapshot_directory) / 'data'
-    article_db, assembly_db = read(data / 'article_db.json'), read(data / 'assembly_db.json')
-    first = article_db['articles'][0]
-    # Deliverable field order: profile_id, profile_role, depth, constraint, edge_spacing, spacing, quantity, material,
-    # finish, color, all else.
-    assert list(first)[:13] == [
-        'profile_id',
-        'profile_role',
-        'role_clarification',
-        'article_type',
-        'depth',
-        'constraint',
-        'edge_spacing',
-        'spacing',
-        'quantity',
-        'material',
-        'finish',
-        'color',
-        'other',
-    ]
+    published = read(data / 'article_db.json')['articles']
+    assert list(published[0]) == list(Article.model_fields)
+    assert {a['profile_id'] for a in published} >= {'PP100', 'CC200', '235918'}
+    # The process rules, on the full records the deliverables are projected from.
+    article_db = read(data / 'internal/catalogue_articles.json')
+    assembly_db = read(data / 'internal/catalogue_assemblies.json')
     ids = [a['profile_id'] for a in article_db['articles'] if a['profile_id']]
     assert len(ids) == len(set(ids)) and {'PP100', 'CC200', '235918'} <= set(ids)
     by_id = {a['profile_id'] or a['label']: a for a in article_db['articles']}

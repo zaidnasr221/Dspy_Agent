@@ -3,12 +3,16 @@
 Reads curtain-wall catalogue PDFs (drawings, tables and callouts) and produces two
 deliverables per catalogue:
 
-- **ARTICLE DB** (`article_db.json`): one record per `profile_id` with `profile_role`,
-  `article_type` (bar / piece / parameter), `depth`, `edge_spacing`, `spacing`, `quantity`,
-  `material`, `finish`, `color` and everything else found (`other`).
+- **ARTICLE DB** (`article_db.json`): one record per `profile_id` with its printed `name`,
+  `article_type` (bar / piece / parameter), `depth`, `constraint`, `material`, `finish`, `color`,
+  `placements` (per rail and condition: `edge_spacing`, `spacing`, `spacing_span`, `quantity`) and
+  everything else printed (`other`). Values are text as printed, e.g. `"100-150 mm"` or `"d"`.
 - **ASSEMBLY DB** (`assembly_db.json`): one record per relationship between articles.
   `relation` is one of `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or
-  `other` (with a clarification). `fastener_assigned` is present only when `relation = fixed`.
+  `other: <clarification>`. `fastener` is given only when `relation = fixed`.
+
+Conflicts, missing fields and the evidence of each value are not in the deliverables: they are in
+`data/questions.json` for the reviewer.
 
 Both are **proposals for a technical reviewer**. The reviewer checks `review.html` against the PDF, answers
 `data/questions.json`, and only then are the values accepted. The accepted `article_db.json` and
@@ -141,11 +145,11 @@ Environment variables (in `.env` or the shell):
   data/
     article_db.json           ARTICLE DB
     assembly_db.json          ASSEMBLY DB
-    article_table.json        article values grouped by profile_id, rail and condition
-    questions.json            values the source does not settle, for the reviewer
-    internal/                 intermediate files (detail outputs, article index, per-detail JSON)
+    questions.json            for the reviewer: conflicts, missing fields, evidence and open questions
+    internal/                 intermediate files: the full records the deliverables are projected from
+                              (catalogue_articles.json, catalogue_assemblies.json, article_table.json),
+                              detail outputs, article index, per-detail JSON
   review.html                 report for the reviewer (open this first)
-  article_table_summary.md    the article table grouped by page
   coverage.json               status of the run, which pages are complete / remaining, and why each
                               missing region is missing (missing_regions: job status, error type/message)
   cost_summary.json           budget, spent and reserved amounts
@@ -164,10 +168,9 @@ The JSON Schemas of the published files are in `schemas/`:
 |---|---|
 | `article_db.schema.json` | `data/article_db.json` |
 | `assembly_db.schema.json` | `data/assembly_db.json` |
-| `article_table.schema.json` | `data/article_table.json` |
 
 `python -m facade_dspy.contracts.contract_files` regenerates them from the Pydantic models in
-`facade_dspy/contracts/schema.py` and `facade_dspy/contracts/article_table_schema.py`; a test
+`facade_dspy/contracts/published_schema.py`; a test
 fails if they drift.
 
 ## Rules worth knowing
@@ -177,7 +180,7 @@ fails if they drift.
 - `depth` is the bar's or piece's own depth. A size printed beside an article that is not its depth is its
   `constraint`: a parameter's size (gasket "5 mm") or a printed range of any article ("6-7 mm" as
   [min, max]). `knowledge/printed_size.json` lists the size properties; different printed sizes are a
-  conflict. `constraint` is in `article_db.json` and `article_table.json`, next to `depth`.
+  conflict. `constraint` is in `article_db.json`, next to `depth`.
 - A minimum and a maximum printed for the same place (rail, rail end, condition) are one interval.
 - An article's own fields (role, type, depth, material, finish, color) come from its article table first,
   then from printed text in the drawing; a drawing that prints another value is a conflict. The role
@@ -193,7 +196,7 @@ fails if they drift.
 - `spacing` and `edge_spacing` exist only for pieces. For bars and parameters (gaskets),
   any printed spacing is kept in `other`.
 - `edge_spacing` is end-to-centre (E/C) in mm, computed in one place
-  (`catalogue/edge_spacing.py:edge_to_centre`) for `article_db.json`, `article_table.json`, the
+  (`catalogue/edge_spacing.py:edge_to_centre`) for `article_db.json`, the
   assembly view and `dspy_steps`. Measured to a dimension line, the printed offset is added with its
   sign (positive inward); value and offset are each converted to mm. No rail end shown: the value applies
   to both x0 and x1. Inputs keep their signs; a negative result is illogical, so it

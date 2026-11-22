@@ -1,6 +1,6 @@
 {
   "$defs": {
-    "CatalogueArticle": {
+    "Article": {
       "additionalProperties": false,
       "properties": {
         "profile_id": {
@@ -12,15 +12,10 @@
               "type": "null"
             }
           ],
-          "description": "Article ID as printed; null only for a part shown without an ID.",
+          "description": "Article ID as printed; null only for a part printed without one.",
           "title": "Profile Id"
         },
-        "profile_role": {
-          "description": "A role from knowledge/classes.json; a part with no class has its printed name; other when nothing printed names it.",
-          "title": "Profile Role",
-          "type": "string"
-        },
-        "role_clarification": {
+        "name": {
           "anyOf": [
             {
               "type": "string"
@@ -29,8 +24,8 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Role Clarification"
+          "description": "Name or description as printed.",
+          "title": "Name"
         },
         "article_type": {
           "anyOf": [
@@ -46,110 +41,21 @@
               "type": "null"
             }
           ],
-          "description": "Fabrication (FWR) type: bar, piece or parameter.",
+          "description": "bar, piece or parameter as printed; null when not settled.",
           "title": "Article Type"
         },
         "depth": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Value"
+              "type": "string"
             },
             {
               "type": "null"
             }
           ],
-          "default": null,
-          "description": "The bar's or piece's own depth."
+          "title": "Depth"
         },
         "constraint": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Value"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Printed size that is not the article's depth: a parameter's size (gasket '5 mm') or a printed range of any article; a number, or [min, max] with bound interval."
-        },
-        "edge_spacing": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/EdgeSpacing"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Pieces only."
-        },
-        "spacing": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Spacing"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Pieces only."
-        },
-        "quantity": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Quantity"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
-        },
-        "material": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Value"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
-        },
-        "finish": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Value"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
-        },
-        "color": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Value"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
-        },
-        "other": {
-          "additionalProperties": {
-            "$ref": "#/$defs/Value"
-          },
-          "description": "All else found.",
-          "title": "Other",
-          "type": "object"
-        },
-        "label": {
           "anyOf": [
             {
               "type": "string"
@@ -158,228 +64,87 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Label"
+          "description": "Printed size that is not the depth, e.g. a gasket \"6-7 mm\".",
+          "title": "Constraint"
         },
-        "systems": {
-          "items": {
-            "enum": [
-              "SG",
-              "CC",
-              "semi-SG"
-            ],
-            "type": "string"
-          },
-          "title": "Systems",
-          "type": "array"
-        },
-        "occurrences": {
-          "items": {
-            "$ref": "#/$defs/Occurrence"
-          },
-          "minItems": 1,
-          "title": "Occurrences",
-          "type": "array"
-        },
-        "sources": {
-          "items": {
-            "$ref": "#/$defs/SourceRef"
-          },
-          "title": "Sources",
-          "type": "array"
-        },
-        "conflicts": {
-          "items": {
-            "type": "string"
-          },
-          "title": "Conflicts",
-          "type": "array"
-        },
-        "evidence_status": {
-          "enum": [
-            "explicit",
-            "visual",
-            "unresolved"
+        "material": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
           ],
-          "title": "Evidence Status",
-          "type": "string"
+          "title": "Material"
         },
-        "missing_information": {
+        "finish": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Finish"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Color"
+        },
+        "placements": {
+          "description": "Pieces only.",
           "items": {
+            "$ref": "#/$defs/Placement"
+          },
+          "title": "Placements",
+          "type": "array"
+        },
+        "other": {
+          "additionalProperties": {
             "type": "string"
           },
-          "title": "Missing Information",
+          "description": "Any other printed value, by name.",
+          "title": "Other",
+          "type": "object"
+        },
+        "pages": {
+          "description": "Physical PDF pages where the article appears, sorted.",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Pages",
           "type": "array"
         }
       },
       "required": [
         "profile_id",
-        "profile_role",
+        "name",
         "article_type",
-        "occurrences",
-        "evidence_status"
+        "depth",
+        "constraint",
+        "material",
+        "finish",
+        "color",
+        "placements",
+        "other",
+        "pages"
       ],
-      "title": "CatalogueArticle",
+      "title": "Article",
       "type": "object"
     },
-    "EdgeReference": {
+    "Placement": {
       "additionalProperties": false,
+      "description": "Where and how a piece is placed: one per rail and printed condition.",
       "properties": {
-        "rail_end": {
-          "anyOf": [
-            {
-              "enum": [
-                "x0",
-                "x1"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Rail End"
-        },
-        "measured_from": {
-          "enum": [
-            "rail_end",
-            "dimension_line"
-          ],
-          "title": "Measured From",
-          "type": "string"
-        },
-        "offset": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Offset"
-        },
-        "offset_unit": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Offset Unit"
-        }
-      },
-      "required": [
-        "rail_end",
-        "measured_from"
-      ],
-      "title": "EdgeReference",
-      "type": "object"
-    },
-    "EdgeSpacing": {
-      "additionalProperties": false,
-      "description": "End-to-centre distance from a rail end (x0 or x1) to the centre of the nearest article.\nWhen the catalogue measures to a dimension line, the line offset is added or subtracted.",
-      "properties": {
-        "value": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "string"
-            },
-            {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Value"
-        },
-        "unit": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Unit"
-        },
-        "bound": {
-          "anyOf": [
-            {
-              "enum": [
-                "exact",
-                "minimum",
-                "maximum",
-                "interval",
-                "approx"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Bound"
-        },
-        "condition": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Condition"
-        },
-        "datum": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Datum"
-        },
-        "evidence": {
-          "items": {
-            "$ref": "#/$defs/SourceRef"
-          },
-          "title": "Evidence",
-          "type": "array"
-        },
-        "edge_reference": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/EdgeReference"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
-        },
         "rail": {
           "anyOf": [
             {
@@ -389,174 +154,9 @@
               "type": "null"
             }
           ],
-          "default": null,
+          "description": "Rail as printed, e.g. top, left; null when the value is for any rail.",
           "title": "Rail"
         },
-        "printed_value": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Value as printed, before the dimension-line offset.",
-          "title": "Printed Value"
-        },
-        "offset_applied": {
-          "anyOf": [
-            {
-              "enum": [
-                "added",
-                "subtracted",
-                "none"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Offset Applied"
-        }
-      },
-      "required": [
-        "value"
-      ],
-      "title": "EdgeSpacing",
-      "type": "object"
-    },
-    "Occurrence": {
-      "additionalProperties": false,
-      "properties": {
-        "page": {
-          "title": "Page",
-          "type": "integer"
-        },
-        "detail_id": {
-          "title": "Detail Id",
-          "type": "string"
-        },
-        "occurrence_id": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Occurrence Id"
-        },
-        "label": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Label"
-        },
-        "view_type": {
-          "anyOf": [
-            {
-              "enum": [
-                "profile_2d",
-                "assembly_section_2d",
-                "assembly_isometric",
-                "assembly_orthographic",
-                "table"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "View Type"
-        }
-      },
-      "required": [
-        "page",
-        "detail_id"
-      ],
-      "title": "Occurrence",
-      "type": "object"
-    },
-    "Quantity": {
-      "additionalProperties": false,
-      "properties": {
-        "value": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "string"
-            },
-            {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Value"
-        },
-        "unit": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Unit"
-        },
-        "bound": {
-          "anyOf": [
-            {
-              "enum": [
-                "exact",
-                "minimum",
-                "maximum",
-                "interval",
-                "approx"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Bound"
-        },
         "condition": {
           "anyOf": [
             {
@@ -566,10 +166,10 @@
               "type": "null"
             }
           ],
-          "default": null,
+          "description": "Printed condition, e.g. the glazing type.",
           "title": "Condition"
         },
-        "datum": {
+        "edge_spacing": {
           "anyOf": [
             {
               "type": "string"
@@ -578,17 +178,10 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Datum"
+          "description": "Rail end to the centre of the first piece, e.g. \"100-150 mm\".",
+          "title": "Edge Spacing"
         },
-        "evidence": {
-          "items": {
-            "$ref": "#/$defs/SourceRef"
-          },
-          "title": "Evidence",
-          "type": "array"
-        },
-        "per": {
+        "spacing": {
           "anyOf": [
             {
               "type": "string"
@@ -597,10 +190,10 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Per"
+          "description": "Centre-to-centre spacing, e.g. \"max 300 mm\" or a printed symbol \"d\".",
+          "title": "Spacing"
         },
-        "per_article": {
+        "spacing_span": {
           "anyOf": [
             {
               "type": "string"
@@ -609,10 +202,10 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Per Article"
+          "description": "Printed repeat span, e.g. \"n.d\".",
+          "title": "Spacing Span"
         },
-        "per_occurrence_id": {
+        "quantity": {
           "anyOf": [
             {
               "type": "string"
@@ -621,272 +214,19 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Per Occurrence Id"
+          "description": "Printed count (\"2 per transom\"), else the formula from edge_spacing and spacing, rounded to the nearest whole number; L, the rail length, is entered by the project.",
+          "title": "Quantity"
         }
       },
       "required": [
-        "value"
+        "rail",
+        "condition",
+        "edge_spacing",
+        "spacing",
+        "spacing_span",
+        "quantity"
       ],
-      "title": "Quantity",
-      "type": "object"
-    },
-    "SourceRef": {
-      "additionalProperties": false,
-      "properties": {
-        "page": {
-          "title": "Page",
-          "type": "integer"
-        },
-        "kind": {
-          "enum": [
-            "detail",
-            "table",
-            "profile_drawing",
-            "text",
-            "other"
-          ],
-          "title": "Kind",
-          "type": "string"
-        },
-        "bbox": {
-          "anyOf": [
-            {
-              "items": {
-                "type": "number"
-              },
-              "maxItems": 4,
-              "minItems": 4,
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Bbox"
-        },
-        "text": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Text"
-        }
-      },
-      "required": [
-        "page",
-        "kind"
-      ],
-      "title": "SourceRef",
-      "type": "object"
-    },
-    "Spacing": {
-      "additionalProperties": false,
-      "description": "Centre-to-centre distance between neighbouring articles on the same rail.",
-      "properties": {
-        "value": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "string"
-            },
-            {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Value"
-        },
-        "unit": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Unit"
-        },
-        "bound": {
-          "anyOf": [
-            {
-              "enum": [
-                "exact",
-                "minimum",
-                "maximum",
-                "interval",
-                "approx"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Bound"
-        },
-        "condition": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Condition"
-        },
-        "datum": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Datum"
-        },
-        "evidence": {
-          "items": {
-            "$ref": "#/$defs/SourceRef"
-          },
-          "title": "Evidence",
-          "type": "array"
-        },
-        "rail": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Rail"
-        }
-      },
-      "required": [
-        "value"
-      ],
-      "title": "Spacing",
-      "type": "object"
-    },
-    "Value": {
-      "additionalProperties": false,
-      "properties": {
-        "value": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "string"
-            },
-            {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Value"
-        },
-        "unit": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Unit"
-        },
-        "bound": {
-          "anyOf": [
-            {
-              "enum": [
-                "exact",
-                "minimum",
-                "maximum",
-                "interval",
-                "approx"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Bound"
-        },
-        "condition": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Condition"
-        },
-        "datum": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Datum"
-        },
-        "evidence": {
-          "items": {
-            "$ref": "#/$defs/SourceRef"
-          },
-          "title": "Evidence",
-          "type": "array"
-        }
-      },
-      "required": [
-        "value"
-      ],
-      "title": "Value",
+      "title": "Placement",
       "type": "object"
     }
   },
@@ -898,7 +238,7 @@
     },
     "articles": {
       "items": {
-        "$ref": "#/$defs/CatalogueArticle"
+        "$ref": "#/$defs/Article"
       },
       "title": "Articles",
       "type": "array"

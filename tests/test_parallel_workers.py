@@ -10,7 +10,7 @@ from helpers.pipeline import FakeBackend, pdf_file, no_external_network  # noqa:
 FILES = [
     'data/article_db.json',
     'data/assembly_db.json',
-    'data/article_table.json',
+    'data/internal/article_table.json',
     'data/questions.json',
     'data/internal/measurements.json',
     'data/internal/relationships.json',

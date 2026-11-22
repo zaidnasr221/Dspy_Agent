@@ -22,7 +22,6 @@ def mirror_legacy_paths(snapshot, run, previous):
         'document.json',
         'components.json',
         'review.html',
-        'article_table_summary.md',
     ):
         mirror_file(snapshot / name, run / name)
     for name in ('data', 'full', 'crops'):

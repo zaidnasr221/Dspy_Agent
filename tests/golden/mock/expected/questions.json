@@ -348,5 +348,138 @@
       "reading_method": "OpenCode/OpenAI visual reading",
       "review_status": "proposed"
     }
+  },
+  {
+    "category": "missing_information",
+    "message": "A100: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, profile_role",
+    "provenance": {
+      "pdf_page": 1
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "A100",
+    "evidence": [
+      {
+        "page": 5,
+        "kind": "table",
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "text": "Value"
+      },
+      {
+        "page": 3,
+        "kind": "table",
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "text": "Value"
+      },
+      {
+        "page": 2,
+        "kind": "table",
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "text": "Value"
+      },
+      {
+        "page": 4,
+        "kind": "table",
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "text": "Value"
+      },
+      {
+        "page": 1,
+        "kind": "table",
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "text": "Value"
+      },
+      {
+        "page": 5,
+        "kind": "detail",
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "text": null
+      },
+      {
+        "page": 3,
+        "kind": "detail",
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "text": null
+      },
+      {
+        "page": 2,
+        "kind": "detail",
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "text": null
+      },
+      {
+        "page": 4,
+        "kind": "detail",
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "text": null
+      },
+      {
+        "page": 1,
+        "kind": "detail",
+        "bbox": [
+          0.1,
+          0.47,
+          0.5,
+          0.53
+        ],
+        "text": null
+      }
+    ],
+    "provenance": {
+      "pdf_page": 1
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "V100: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 1
+    }
   }
 ]

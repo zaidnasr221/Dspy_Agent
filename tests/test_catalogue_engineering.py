@@ -25,7 +25,7 @@ def test_supported_fixing_keeps_unknown_engagement_path_as_question(tmp_path):
         pdf_url=pdf.as_uri()
     )
     data = Path(run.snapshot_directory) / 'data'
-    fixed = [r for r in read(data / 'assembly_db.json')['assemblies'] if r['relation'] == 'fixed']
+    fixed = [r for r in read(data / 'internal/catalogue_assemblies.json')['assemblies'] if r['relation'] == 'fixed']
     assert fixed
     assert fixed[0]['fastener_assigned']['engages_in'] is None
     assert 'fastener engagement part not stated' in fixed[0]['missing_information']
@@ -88,7 +88,7 @@ def test_printed_piece_values_reach_catalogue_database(tmp_path):
     run = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: PrintedBackend([]))(
         pdf_url=pdf.as_uri()
     )
-    rows = read(Path(run.snapshot_directory) / 'data/article_db.json')['articles']
+    rows = read(Path(run.snapshot_directory) / 'data/internal/catalogue_articles.json')['articles']
     piece = next(a for a in rows if a['profile_id'] == 'FASTENER-X')
     assert piece['depth']['value'] == 12
     assert piece['spacing']['value'] == 120
@@ -109,7 +109,7 @@ def test_table_rows_and_callouts_share_catalogue_article_and_pages(tmp_path):
         backend_factory=lambda *_: PipelineBackend([]),
     )(pdf_url=pdf.as_uri())
     data = Path(run.snapshot_directory) / 'data'
-    articles = read(data / 'article_db.json')['articles']
+    articles = read(data / 'internal/catalogue_articles.json')['articles']
     plate = next(a for a in articles if a['profile_id'] == 'PP100')
     assert {o['page'] for o in plate['occurrences']} == {1, 2}
     assert plate['other']['description']['value'] == 'Pressure plate'

@@ -1,0 +1,159 @@
+"""The two published deliverables, projected from the internal article database, assembly database and
+article table. Conflicts, missing fields and evidence go to questions.json, not into the deliverables."""
+
+import re
+
+from facade_dspy.catalogue.deliverables import printed_name
+from facade_dspy.contracts.published_schema import ArticleDB, AssemblyDB
+
+FIELDS = ('depth', 'constraint', 'material', 'finish', 'color')
+PLACED = ('edge_spacing', 'spacing')
+BOUND = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max ', 'approx': 'approx '}
+
+
+def _number(value):
+    return str(int(value)) if isinstance(value, float) and value.is_integer() else str(value)
+
+
+def _text(fact):
+    """A value as printed: number(s) with unit and bound, or a rule; its printed condition in brackets."""
+    if not fact or fact.get('value') is None:
+        return None
+    value = fact['value']
+    text = '-'.join(map(_number, value)) if isinstance(value, list) else _number(value)
+    text = BOUND.get(fact.get('bound'), '') + text + (' ' + fact['unit'] if fact.get('unit') else '')
+    return text + (f" ({fact['condition']})" if fact.get('condition') else '')
+
+
+def _limit(low, high):
+    part = [x if x is None or isinstance(x, str) else _number(x) + ' mm' for x in (low, high)]
+    if part[0] is None or part[1] is None:
+        return part[0] and 'min ' + part[0] or part[1] and 'max ' + part[1]
+    if part[0] == part[1]:
+        return part[0]
+    both_mm = all(isinstance(x, (int, float)) for x in (low, high))
+    return f'{_number(low)}-{_number(high)} mm' if both_mm else f'min {part[0]}, max {part[1]}'
+
+
+def _edge(row):
+    numbers, rules = row.get('edge_spacing') or {}, row.get('edge_spacing_rule') or {}
+    approx = row.get('edge_spacing_bound') or {}
+    ends = {}
+    for end in ('x0', 'x1'):
+        low, high = numbers.get(end) or (None, None)
+        rule_low, rule_high = rules.get(end) or (None, None)
+        text = _limit(low if low is not None else rule_low, high if high is not None else rule_high)
+        ends[end] = text and ('approx ' if end in approx else '') + text
+    if ends['x0'] == ends['x1']:
+        return ends['x0']
+    return '; '.join(f'{end}: {text}' for end, text in ends.items() if text)
+
+
+def _placement(row):
+    spacing = row.get('spacing_rule')
+    if row.get('spacing') is not None:
+        spacing = BOUND.get(row.get('spacing_bound'), '') + _number(row['spacing']) + ' mm'
+    quantity = row.get('quantity_rule')
+    if row.get('quantity') is not None:
+        per = f" per {row['quantity_per']}" if row.get('quantity_per') else ''
+        quantity = BOUND.get(row.get('quantity_bound'), '') + _number(row['quantity']) + per
+    values = dict(
+        edge_spacing=_edge(row), spacing=spacing, spacing_span=row.get('spacing_span_rule'), quantity=quantity
+    )
+    return dict(rail=row.get('rail'), condition=row.get('condition'), **values) if any(values.values()) else None
+
+
+def _name(article):
+    """The printed description, else the printed label; a bare size ('6-7 mm') is not a name."""
+    name = _text((article.get('other') or {}).get('description')) or printed_name(article)
+    return name if name and re.search(r'[^\W\d_]{3}', name) else None
+
+
+def _article(article, rows):
+    placements = [p for p in map(_placement, rows) if p]
+    if not rows and any(article.get(f) for f in ('edge_spacing', 'spacing', 'quantity')):  # no article table
+        values = {f: _text(article.get(f)) for f in ('edge_spacing', 'spacing', 'quantity')}
+        placements = [
+            dict(rail=(article.get('edge_spacing') or {}).get('rail'), condition=None, spacing_span=None, **values)
+        ]
+    return dict(
+        profile_id=article.get('profile_id'),
+        name=_name(article) if article.get('label') else article.get('profile_role'),
+        article_type=article.get('article_type') or next((r['article_type'] for r in rows), None),
+        **{field: _text(article.get(field)) for field in FIELDS},
+        placements=placements,
+        # Per-rail values are in placements; 'other' keeps the rest.
+        other={
+            key: _text(value)
+            for key, value in (article.get('other') or {}).items()
+            if _text(value) and key != 'description' and not (placements and key.startswith(PLACED))
+        },
+        pages=sorted({o['page'] for o in article.get('occurrences') or []} | {p for r in rows for p in r['pages']}),
+    )
+
+
+def _assembly(item, ids):
+    relation = item['relation'] + (': ' + item['relation_clarification'] if item['relation'] == 'other' else '')
+    fastener = item.get('fastener_assigned') or {}
+    note = [*item.get('conditions', []), *item.get('sequence', []), item.get('position'), item.get('orientation')]
+    return dict(
+        relation=relation,
+        participants=[
+            dict(profile_id=p['article'], name=None, role=p['role'])
+            if p['article'] in ids
+            else dict(profile_id=None, name=p['article'], role=p['role'])
+            for p in item['participants']
+        ],
+        fastener=(fastener.get('article_id') or fastener.get('type')) if item['relation'] == 'fixed' else None,
+        system=item.get('system_part'),
+        page=item['page'],
+        note='; '.join(n for n in note if n) or None,
+    )
+
+
+def _review(article_db, assembly_db):
+    """questions.json entries for what the deliverables leave out: conflicts, missing fields and evidence."""
+    items = []
+    for article in article_db['articles']:
+        name = article.get('profile_id') or article.get('label')
+        page = min((o['page'] for o in article.get('occurrences') or []), default=None)
+        where = dict(pdf_page=page)
+        items += [dict(category='conflict', message=f'{name}: {c}', provenance=where) for c in article['conflicts']]
+        if article.get('missing_information'):
+            message = f"{name}: not printed: {', '.join(article['missing_information'])}"
+            items.append(dict(category='missing_information', message=message, provenance=where))
+        evidence = [ref for value in article.values() if isinstance(value, dict) for ref in value.get('evidence') or []]
+        evidence += [ref for value in article.get('other', {}).values() for ref in value.get('evidence') or []]
+        if evidence:
+            items.append(dict(category='evidence', message=str(name), evidence=evidence, provenance=where))
+    for item in assembly_db['assemblies']:
+        names = ' / '.join(p['article'] for p in item['participants'])
+        message = f"{item['relation']}: {names}" + (
+            f" ({item['inference_reason']})" if item.get('inference_reason') else ''
+        )
+        items.append(
+            dict(
+                category='evidence', message=message, evidence=item['evidence'], provenance=dict(pdf_page=item['page'])
+            )
+        )
+        if item.get('missing_information'):
+            message = f"{names}: not printed: {', '.join(item['missing_information'])}"
+            items.append(dict(category='missing_information', message=message, provenance=dict(pdf_page=item['page'])))
+    return items
+
+
+def publish(article_db, assembly_db, table):
+    """(article_db, assembly_db, review items) in the published form, validated against its schema."""
+    rows = {}
+    for row in table['articles']:
+        rows.setdefault(row['profile_id'] or row['profile_role'], []).append(row)
+    numbered = [a for a in article_db['articles'] if a.get('profile_id')]
+    ids = {a['profile_id'] for a in numbered}
+    articles = [_article(a, rows.pop(a['profile_id'], [])) for a in numbered]
+    articles += [_article(dict(profile_id=g[0]['profile_id'], profile_role=name), g) for name, g in rows.items()]
+    assemblies = [_assembly(item, ids) for item in assembly_db['assemblies']]
+    published = (
+        ArticleDB(catalogue=article_db['catalogue'], articles=articles).model_dump(),
+        AssemblyDB(catalogue=assembly_db['catalogue'], assemblies=assemblies).model_dump(),
+    )
+    return (*published, _review(article_db, assembly_db))

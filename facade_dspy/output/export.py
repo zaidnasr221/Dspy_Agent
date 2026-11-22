@@ -1,11 +1,11 @@
 """Source-scoped analytical exports and an offline searchable HTML review."""
 
+from facade_dspy.output.published import publish
 from facade_dspy.output.article_table import (
     link_edge_offsets,
     offset_direction_questions,
     build_article_table,
     article_table_review_questions,
-    article_table_summary,
     article_table_value_questions,
 )
 from facade_dspy.output.files import write_report, table, dataset
@@ -803,7 +803,7 @@ def _more_questions(found, outputs, conflicts):
 
 
 def _write_data(run, scope, found, catalogue):
-    """Datasets, the two deliverables, the article table and the open questions. Returns the questions."""
+    """Datasets, the two deliverables and the questions for the reviewer. Returns the questions."""
     identity, source, docid = scope.identity, scope.source, scope.docid
     article_database, assembly_database, index, reference_links, outputs = catalogue
     questions, measurements, relations, transcription = (
@@ -850,12 +850,14 @@ def _write_data(run, scope, found, catalogue):
     questions.extend(offset_direction_questions(in_scope, labels))
     questions, model_notes = tidy_questions(questions)
     dump(run / 'data/internal/model_notes.json', model_notes)
-    dataset(run, 'questions', questions)
-    deliverables.name_unclassed_parts(article_db, table_data)
-    dump(run / 'data/article_db.json', article_db)
-    dump(run / 'data/article_table.json', table_data)
-    (run / 'article_table_summary.md').write_text(article_table_summary(table_data), encoding='utf-8')
-    dump(run / 'data/assembly_db.json', assembly_db)
+    published, assemblies, review = publish(article_db, assembly_db, table_data)
+    dataset(run, 'questions', questions + review)
+    dump(run / 'data/article_db.json', published)
+    dump(run / 'data/assembly_db.json', assemblies)
+    # The full internal records the deliverables are projected from, for tracing a value back.
+    dump(run / 'data/internal/catalogue_articles.json', article_db)
+    dump(run / 'data/internal/catalogue_assemblies.json', assembly_db)
+    dump(run / 'data/internal/article_table.json', table_data)
     for output in outputs:
         dump(run / 'data/internal/details' / detail_assembly.file_name(output), output)
     dump(run / 'data/internal/assembly_database.json', assembly_database)

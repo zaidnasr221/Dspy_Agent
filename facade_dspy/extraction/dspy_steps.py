@@ -34,6 +34,7 @@ from pydantic import BaseModel, Field
 
 from facade_dspy.backends.budget import BudgetStopped
 from facade_dspy.catalogue import deliverables
+from facade_dspy.output.published import publish
 from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.edge_spacing import edge_to_centre
 from facade_dspy.knowledge.numbers import NUMBER as PRINTED_NUMBER, printed_number
@@ -591,8 +592,9 @@ def main():
             catalogue = completed[0]['catalogue'] if completed else source.name
             article_db, assembly_db = deliverables.build(catalogue, completed)
             dump(out / 'data/internal/detail_outputs.json', completed)
-            dump(out / 'data/article_db.json', article_db)
-            dump(out / 'data/assembly_db.json', assembly_db)
+            published, assemblies, _ = publish(article_db, assembly_db, dict(articles=[]))
+            dump(out / 'data/article_db.json', published)
+            dump(out / 'data/assembly_db.json', assemblies)
             dump(
                 out / 'data/questions.json',
                 [

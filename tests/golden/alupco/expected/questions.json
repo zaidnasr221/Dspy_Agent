@@ -1411,5 +1411,4097 @@
       0.813
     ],
     "status": "unresolved; not human approval"
+  },
+  {
+    "category": "missing_information",
+    "message": "235545: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "235545",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.514,
+          0.894,
+          0.546
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.481,
+          0.88,
+          0.521
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.514,
+          0.894,
+          0.546
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.481,
+          0.88,
+          0.521
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.163,
+          0.525,
+          0.185,
+          0.537
+        ],
+        "text": "5-7"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.148,
+          0.494,
+          0.171,
+          0.506
+        ],
+        "text": "5-7"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.514,
+          0.894,
+          0.546
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.481,
+          0.88,
+          0.521
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.514,
+          0.894,
+          0.546
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.481,
+          0.88,
+          0.521
+        ],
+        "text": "Non Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.514,
+          0.894,
+          0.546
+        ],
+        "text": "Suppliers"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.481,
+          0.88,
+          0.521
+        ],
+        "text": "Suppliers"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.202,
+          0.487,
+          0.291,
+          0.509
+        ],
+        "text": "Inner glazing gasket (6mm)"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "235546: material: EPDM (p49, p62) | Rubber (p53)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "235546: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "235546",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.546,
+          0.894,
+          0.579
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.521,
+          0.88,
+          0.562
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.546,
+          0.894,
+          0.579
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.521,
+          0.88,
+          0.562
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.163,
+          0.556,
+          0.185,
+          0.568
+        ],
+        "text": "7-9"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.148,
+          0.534,
+          0.171,
+          0.546
+        ],
+        "text": "7-9"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.546,
+          0.894,
+          0.579
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.521,
+          0.88,
+          0.562
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.546,
+          0.894,
+          0.579
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.521,
+          0.88,
+          0.562
+        ],
+        "text": "Non Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.546,
+          0.894,
+          0.579
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.521,
+          0.88,
+          0.562
+        ],
+        "text": "Non Thermal break — Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.546,
+          0.894,
+          0.579
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.521,
+          0.88,
+          0.562
+        ],
+        "text": "Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.546,
+          0.894,
+          0.579
+        ],
+        "text": "Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.521,
+          0.88,
+          0.562
+        ],
+        "text": "Thermal break — Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.202,
+          0.527,
+          0.291,
+          0.549
+        ],
+        "text": "Inner glazing gasket (8mm)"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "237583: material: EPDM (p49, p62) | Rubber (p53)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "237583: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "237583",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.677,
+          0.894,
+          0.71
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.682,
+          0.88,
+          0.723
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.16,
+          0.688,
+          0.191,
+          0.699
+        ],
+        "text": "4mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.677,
+          0.894,
+          0.71
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.682,
+          0.88,
+          0.723
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.677,
+          0.894,
+          0.71
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.682,
+          0.88,
+          0.723
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.16,
+          0.688,
+          0.191,
+          0.699
+        ],
+        "text": "4mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.677,
+          0.894,
+          0.71
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.682,
+          0.88,
+          0.723
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.677,
+          0.894,
+          0.71
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.682,
+          0.88,
+          0.723
+        ],
+        "text": "Non Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.677,
+          0.894,
+          0.71
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.682,
+          0.88,
+          0.723
+        ],
+        "text": "Non Thermal break — Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.677,
+          0.894,
+          0.71
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.682,
+          0.88,
+          0.723
+        ],
+        "text": "Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.677,
+          0.894,
+          0.71
+        ],
+        "text": "Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.682,
+          0.88,
+          0.723
+        ],
+        "text": "Thermal break — Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.202,
+          0.691,
+          0.291,
+          0.713
+        ],
+        "text": "Outer glazing gasket (4mm); 4mm beside shape"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32373: not printed: depth, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32374: not printed: depth, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32375: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "32375",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.684,
+          0.536,
+          0.801,
+          0.564
+        ],
+        "text": "32375 (16mm)"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.24,
+          0.88,
+          0.28
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.24,
+          0.88,
+          0.28
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.123,
+          0.269,
+          0.153,
+          0.278
+        ],
+        "text": "16mm"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": [
+          0.569,
+          0.837,
+          0.685,
+          0.864
+        ],
+        "text": "32375 (16mm)"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.24,
+          0.88,
+          0.28
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.24,
+          0.88,
+          0.28
+        ],
+        "text": "Non Thermal break — Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.24,
+          0.88,
+          0.28
+        ],
+        "text": "Non Thermal break — Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.24,
+          0.88,
+          0.28
+        ],
+        "text": "Thermal break — Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.24,
+          0.88,
+          0.28
+        ],
+        "text": "Thermal break — Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32491: not printed: quantity, finish, color, profile_role",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "32491",
+    "evidence": [
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.2,
+          0.88,
+          0.24
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.2,
+          0.88,
+          0.24
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.2,
+          0.88,
+          0.24
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.114,
+          0.225,
+          0.152,
+          0.234
+        ],
+        "text": "23.5mm"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.2,
+          0.88,
+          0.24
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.2,
+          0.88,
+          0.24
+        ],
+        "text": "Non Thermal break — Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.2,
+          0.88,
+          0.24
+        ],
+        "text": "Thermal break — Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.2,
+          0.88,
+          0.24
+        ],
+        "text": "Suppliers"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "35447: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "35447",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.227,
+          0.467,
+          0.35,
+          0.495
+        ],
+        "text": "35447 (14.5mm)"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.32,
+          0.88,
+          0.36
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.32,
+          0.88,
+          0.36
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.122,
+          0.35,
+          0.162,
+          0.359
+        ],
+        "text": "14.5mm"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": [
+          0.129,
+          0.769,
+          0.251,
+          0.796
+        ],
+        "text": "35447 (14.5mm)"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.32,
+          0.88,
+          0.36
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.32,
+          0.88,
+          0.36
+        ],
+        "text": "Non Thermal break — Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.32,
+          0.88,
+          0.36
+        ],
+        "text": "Non Thermal break — Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "Transom: not printed: depth, quantity, material, finish, color, article id not printed",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "glass: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "glass (p11): not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "D/G spacer: not printed: depth, quantity, material, finish, color, article id not printed",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "Setting block: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "Butyle tape (optional): not printed: quantity, material, finish, color, article id not printed",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "screw: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "235918: material: PVC (p49) | Polyamide (p49, p51, p62)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "235918: printed_size: 14.5 mm (p49, p62) | 20.5 mm (p49) | 18.5 mm (p62)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "235918: not printed: quantity, finish, color, variant not identified: 235918 14.5 mm, 235918 18.5 mm, 235918 20.5 mm",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "235918",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.168,
+          0.82,
+          0.35,
+          0.862
+        ],
+        "text": "(14.5mm Isolator)"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.435,
+          0.894,
+          0.474
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.106,
+          0.435,
+          0.496,
+          0.474
+        ],
+        "text": null
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.435,
+          0.894,
+          0.474
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.36,
+          0.88,
+          0.401
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.115,
+          0.388,
+          0.156,
+          0.397
+        ],
+        "text": "14.5mm"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.129,
+          0.461,
+          0.166,
+          0.47
+        ],
+        "text": "14.5mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.435,
+          0.894,
+          0.474
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.401,
+          0.88,
+          0.441
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.474,
+          0.894,
+          0.514
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.36,
+          0.88,
+          0.401
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.435,
+          0.894,
+          0.474
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.474,
+          0.894,
+          0.514
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.435,
+          0.894,
+          0.474
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.474,
+          0.894,
+          0.514
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.435,
+          0.894,
+          0.474
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.401,
+          0.88,
+          0.441
+        ],
+        "text": "Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.474,
+          0.894,
+          0.514
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.36,
+          0.88,
+          0.401
+        ],
+        "text": "Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.435,
+          0.894,
+          0.474
+        ],
+        "text": "Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.401,
+          0.88,
+          0.441
+        ],
+        "text": "Thermal break — Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.474,
+          0.894,
+          0.514
+        ],
+        "text": "Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.36,
+          0.88,
+          0.401
+        ],
+        "text": "Thermal break — Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.435,
+          0.894,
+          0.474
+        ],
+        "text": "Suppliers"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.36,
+          0.88,
+          0.401
+        ],
+        "text": "Suppliers"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "Butyle tape (optional): not printed: quantity, material, finish, color, article id not printed",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "Setting block: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "transom profile: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "screw: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "glass: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "glass (t10): not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "235547: material: EPDM (p49, p62) | Rubber (p53)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "235547: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "235547",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.579,
+          0.894,
+          0.612
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.562,
+          0.88,
+          0.602
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.579,
+          0.894,
+          0.612
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.562,
+          0.88,
+          0.602
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.16,
+          0.59,
+          0.189,
+          0.602
+        ],
+        "text": "9-11"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.146,
+          0.578,
+          0.178,
+          0.589
+        ],
+        "text": "9-11"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.579,
+          0.894,
+          0.612
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.562,
+          0.88,
+          0.602
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.579,
+          0.894,
+          0.612
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.562,
+          0.88,
+          0.602
+        ],
+        "text": "Non Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.579,
+          0.894,
+          0.612
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.562,
+          0.88,
+          0.602
+        ],
+        "text": "Non Thermal break — Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.202,
+          0.57,
+          0.296,
+          0.592
+        ],
+        "text": "Inner glazing gasket (10mm)"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "235917: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "235917",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.808,
+          0.894,
+          0.84
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.808,
+          0.894,
+          0.84
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.808,
+          0.894,
+          0.84
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.808,
+          0.894,
+          0.84
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.808,
+          0.894,
+          0.84
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.808,
+          0.894,
+          0.84
+        ],
+        "text": "Thermal break / Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "237351: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "237351",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.612,
+          0.894,
+          0.644
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.602,
+          0.88,
+          0.642
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.612,
+          0.894,
+          0.644
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.602,
+          0.88,
+          0.642
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.159,
+          0.622,
+          0.195,
+          0.634
+        ],
+        "text": "11-13"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.145,
+          0.615,
+          0.181,
+          0.626
+        ],
+        "text": "11-13"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.612,
+          0.894,
+          0.644
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.602,
+          0.88,
+          0.642
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.612,
+          0.894,
+          0.644
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.602,
+          0.88,
+          0.642
+        ],
+        "text": "Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.612,
+          0.894,
+          0.644
+        ],
+        "text": "Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.602,
+          0.88,
+          0.642
+        ],
+        "text": "Thermal break — Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.202,
+          0.608,
+          0.315,
+          0.63
+        ],
+        "text": "Inner glazing gasket (12mm)"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "270152: material: EPDM (p49, p62) | Rubber (p53)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "270152: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "270152",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.71,
+          0.894,
+          0.742
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.723,
+          0.88,
+          0.763
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.71,
+          0.894,
+          0.742
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.723,
+          0.88,
+          0.763
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.71,
+          0.894,
+          0.742
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.723,
+          0.88,
+          0.763
+        ],
+        "text": "Non Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.71,
+          0.894,
+          0.742
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.723,
+          0.88,
+          0.763
+        ],
+        "text": "Non Thermal break — Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.71,
+          0.894,
+          0.742
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.723,
+          0.88,
+          0.763
+        ],
+        "text": "Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.71,
+          0.894,
+          0.742
+        ],
+        "text": "Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.723,
+          0.88,
+          0.763
+        ],
+        "text": "Thermal break — Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "270686: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "270686",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.742,
+          0.894,
+          0.775
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.763,
+          0.88,
+          0.803
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.742,
+          0.894,
+          0.775
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.763,
+          0.88,
+          0.803
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.742,
+          0.894,
+          0.775
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.763,
+          0.88,
+          0.803
+        ],
+        "text": "Non Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.742,
+          0.894,
+          0.775
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.763,
+          0.88,
+          0.803
+        ],
+        "text": "Non Thermal break — Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32388: not printed: quantity, finish, color, profile_role",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "32388",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.298,
+          0.894,
+          0.347
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.298,
+          0.894,
+          0.347
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.298,
+          0.894,
+          0.347
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.113,
+          0.313,
+          0.125,
+          0.336
+        ],
+        "text": "20mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.298,
+          0.894,
+          0.347
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.298,
+          0.894,
+          0.347
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.298,
+          0.894,
+          0.347
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.298,
+          0.894,
+          0.347
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.298,
+          0.894,
+          0.347
+        ],
+        "text": "Thermal break / Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32389: not printed: edge_spacing, spacing, quantity, finish, color, profile_role",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "32389",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.181,
+          0.894,
+          0.22
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.181,
+          0.894,
+          0.22
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.181,
+          0.894,
+          0.22
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.112,
+          0.203,
+          0.144,
+          0.213
+        ],
+        "text": "14mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.181,
+          0.894,
+          0.22
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.181,
+          0.894,
+          0.22
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.181,
+          0.894,
+          0.22
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.181,
+          0.894,
+          0.22
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.181,
+          0.894,
+          0.22
+        ],
+        "text": "Thermal break / Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.181,
+          0.894,
+          0.22
+        ],
+        "text": "Suppliers"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32432: not printed: depth, edge_spacing, spacing, quantity, finish, color, profile_role",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "32432",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.22,
+          0.894,
+          0.259
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.22,
+          0.894,
+          0.259
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.113,
+          0.23,
+          0.125,
+          0.255
+        ],
+        "text": "15.4mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.22,
+          0.894,
+          0.259
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.22,
+          0.894,
+          0.259
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.22,
+          0.894,
+          0.259
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.22,
+          0.894,
+          0.259
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.22,
+          0.894,
+          0.259
+        ],
+        "text": "Thermal break / Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32456: not printed: edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "32456",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.259,
+          0.894,
+          0.298
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.259,
+          0.894,
+          0.298
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.259,
+          0.894,
+          0.298
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.119,
+          0.283,
+          0.148,
+          0.292
+        ],
+        "text": "30mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.259,
+          0.894,
+          0.298
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.259,
+          0.894,
+          0.298
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.259,
+          0.894,
+          0.298
+        ],
+        "text": "Thermal break / Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "35405: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "35405",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.347,
+          0.894,
+          0.396
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.347,
+          0.894,
+          0.396
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.347,
+          0.894,
+          0.396
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.113,
+          0.35,
+          0.2,
+          0.361
+        ],
+        "text": "36"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.347,
+          0.894,
+          0.396
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.347,
+          0.894,
+          0.396
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.347,
+          0.894,
+          0.396
+        ],
+        "text": "Non Thermal break / Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "50SG01: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "50SG01",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.644,
+          0.894,
+          0.677
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.642,
+          0.88,
+          0.682
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.644,
+          0.894,
+          0.677
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.642,
+          0.88,
+          0.682
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.644,
+          0.894,
+          0.677
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.642,
+          0.88,
+          0.682
+        ],
+        "text": "Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.644,
+          0.894,
+          0.677
+        ],
+        "text": "Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.642,
+          0.88,
+          0.682
+        ],
+        "text": "Thermal break — Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "50SG03: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "50SG03",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.873,
+          0.894,
+          0.907
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.843,
+          0.88,
+          0.883
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.158,
+          0.884,
+          0.189,
+          0.895
+        ],
+        "text": "3mm"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.142,
+          0.868,
+          0.175,
+          0.88
+        ],
+        "text": "3mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.873,
+          0.894,
+          0.907
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.843,
+          0.88,
+          0.883
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.873,
+          0.894,
+          0.907
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.843,
+          0.88,
+          0.883
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.158,
+          0.884,
+          0.189,
+          0.895
+        ],
+        "text": "3mm"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.142,
+          0.868,
+          0.175,
+          0.88
+        ],
+        "text": "3mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.873,
+          0.894,
+          0.907
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.843,
+          0.88,
+          0.883
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.873,
+          0.894,
+          0.907
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.843,
+          0.88,
+          0.883
+        ],
+        "text": "Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.873,
+          0.894,
+          0.907
+        ],
+        "text": "Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.843,
+          0.88,
+          0.883
+        ],
+        "text": "Thermal break — Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "50SG05: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "50SG05",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.775,
+          0.894,
+          0.808
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.803,
+          0.88,
+          0.843
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.775,
+          0.894,
+          0.808
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.803,
+          0.88,
+          0.843
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.775,
+          0.894,
+          0.808
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.803,
+          0.88,
+          0.843
+        ],
+        "text": "Thermal break — Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.775,
+          0.894,
+          0.808
+        ],
+        "text": "Thermal break / Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.803,
+          0.88,
+          0.843
+        ],
+        "text": "Thermal break — Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "50SG07: not printed: quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "50SG07",
+    "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.84,
+          0.894,
+          0.873
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.169,
+          0.852,
+          0.207,
+          0.863
+        ],
+        "text": "18mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.84,
+          0.894,
+          0.873
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.84,
+          0.894,
+          0.873
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.169,
+          0.852,
+          0.207,
+          0.863
+        ],
+        "text": "18mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.84,
+          0.894,
+          0.873
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.84,
+          0.894,
+          0.873
+        ],
+        "text": "Non Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.84,
+          0.894,
+          0.873
+        ],
+        "text": "Non Thermal break / Transom acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.84,
+          0.894,
+          0.873
+        ],
+        "text": "Thermal break / Mullion acces."
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.84,
+          0.894,
+          0.873
+        ],
+        "text": "Thermal break / Transom acces."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "35453: not printed: depth, quantity",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "35453",
+    "evidence": [
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.28,
+          0.88,
+          0.32
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": [
+          0.367,
+          0.659,
+          0.532,
+          0.712
+        ],
+        "text": null
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": [
+          0.367,
+          0.659,
+          0.532,
+          0.712
+        ],
+        "text": null
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.28,
+          0.88,
+          0.32
+        ],
+        "text": "Description"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.28,
+          0.88,
+          0.32
+        ],
+        "text": "Non Thermal break — Mullion acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.28,
+          0.88,
+          0.32
+        ],
+        "text": "Non Thermal break — Transom acces."
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.28,
+          0.88,
+          0.32
+        ],
+        "text": "Note"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "17804: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "17804",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "17812: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "17812",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "17814: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "17814",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32402: not printed: depth, quantity, material, finish, color, profile_role",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "32402",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32443: not printed: depth, quantity, material, finish, color, profile_role",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "32443",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32444: not printed: depth, quantity, material, finish, color, profile_role",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "32444",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32445: not printed: depth, quantity, material, profile_role",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "32445",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": [
+          0.394,
+          0.525,
+          0.549,
+          0.545
+        ],
+        "text": null
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": [
+          0.394,
+          0.525,
+          0.549,
+          0.545
+        ],
+        "text": null
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "D/G spacer: not printed: quantity, material, finish, color, article id not printed",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "D/G spacer",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "Structural silicone: not printed: quantity, finish, color, article id not printed",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "Structural silicone",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": [
+          0.395,
+          0.582,
+          0.419,
+          0.632
+        ],
+        "text": null
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "Butyle tape: not printed: quantity, material, finish, color, article id not printed",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "Butyle tape",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "Transom: not printed: depth, quantity, material, finish, color, article id not printed",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "Transom",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": [
+          0.86,
+          0.735,
+          0.879,
+          0.75
+        ],
+        "text": "50"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "Silicone with backing rod: not printed: quantity, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "Silicone with backing rod",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": [
+          0.496,
+          0.633,
+          0.553,
+          0.67
+        ],
+        "text": null
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "Handle: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "Handle",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "glass: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "glass",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "glass (n25): not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "glass (n25)",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "glass (n26): not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "glass (n26)",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "screw: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, article id not printed, profile_role",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "screw",
+    "evidence": [
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": null,
+        "text": "Vent and fixed glazing transom section"
+      }
+    ],
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "fixed: 32374 / Transom (Screw head bears on pressure plate; shank crosses nose adaptor and ends in the transom nose.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.437,
+          0.427,
+          0.61,
+          0.455
+        ],
+        "text": "Screw head bears on pressure plate; shank crosses nose adaptor and ends in the transom nose."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "insertion: 32373 / 32374 (Cover cap return lips engage the pressure plate at both ends.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.405,
+          0.358,
+          0.466,
+          0.524
+        ],
+        "text": "Cover cap return lips engage the pressure plate at both ends."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "insertion: 237583 / 32374 (Upper outer gasket foot is captured in the pressure plate groove.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.449,
+          0.363,
+          0.484,
+          0.401
+        ],
+        "text": "Upper outer gasket foot is captured in the pressure plate groove."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "insertion: 237583 / 32374 (Lower outer gasket foot is captured in the pressure plate groove.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.449,
+          0.479,
+          0.484,
+          0.527
+        ],
+        "text": "Lower outer gasket foot is captured in the pressure plate groove."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "other: 237583 / glass (Upper outer gasket lip bears along the outer glass face.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.471,
+          0.351,
+          0.485,
+          0.405
+        ],
+        "text": "Upper outer gasket lip bears along the outer glass face."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "other: 237583 / glass (p11) (Lower outer gasket lip bears along the outer glass face.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.47,
+          0.477,
+          0.485,
+          0.532
+        ],
+        "text": "Lower outer gasket lip bears along the outer glass face."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "insertion: 235545 / Transom (235545 has a retaining foot inside the upper transom rebate.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.592,
+          0.352,
+          0.637,
+          0.398
+        ],
+        "text": "235545 has a retaining foot inside the upper transom rebate."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "other: 235545 / glass (235545 lip bears against the inner pane face.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.59,
+          0.352,
+          0.61,
+          0.399
+        ],
+        "text": "235545 lip bears against the inner pane face."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "insertion: 235546 / 32375 (235546 retaining foot enters the glazing adaptor groove.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.509,
+          0.483,
+          0.562,
+          0.53
+        ],
+        "text": "235546 retaining foot enters the glazing adaptor groove."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "other: 235546 / glass (p11) (235546 lip bears against the inner face of the lower glass.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.508,
+          0.483,
+          0.524,
+          0.53
+        ],
+        "text": "235546 lip bears against the inner face of the lower glass."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "insertion: 32375 / Transom (Glazing adaptor return ends engage the lower transom rebate.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.546,
+          0.484,
+          0.647,
+          0.523
+        ],
+        "text": "Glazing adaptor return ends engage the lower transom rebate."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "supported: Setting block / glass (Setting block lies directly below the upper glass edge.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.481,
+          0.399,
+          0.597,
+          0.416
+        ],
+        "text": "Setting block lies directly below the upper glass edge."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "supported: 32491 / Setting block (Glass holder horizontal flange is under the setting block.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.481,
+          0.404,
+          0.61,
+          0.438
+        ],
+        "text": "Glass holder horizontal flange is under the setting block."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "supported: 32491 / Transom (Bent end of glass holder rests on the transom nose shoulder.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.578,
+          0.422,
+          0.611,
+          0.439
+        ],
+        "text": "Bent end of glass holder rests on the transom nose shoulder."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "other: D/G spacer / glass (D/G spacer spans the cavity and touches both panes.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.509,
+          0.374,
+          0.566,
+          0.405
+        ],
+        "text": "D/G spacer spans the cavity and touches both panes."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "insertion: 35447 / Transom (Nose adaptor forked end enters the transom nose around the screw.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.535,
+          0.426,
+          0.559,
+          0.455
+        ],
+        "text": "Nose adaptor forked end enters the transom nose around the screw."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "other: Butyle tape (optional) / 32374 (Butyle tape leader ends on the thin strip along the inner face of the pressure plate.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.478,
+          0.409,
+          0.489,
+          0.464
+        ],
+        "text": "Butyle tape leader ends on the thin strip along the inner face of the pressure plate."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "fixed: 32374 / transom profile (Screw head bears on pressure plate and threaded end enters transom nose through the polyamide nose adaptor.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.437,
+          0.78,
+          0.61,
+          0.808
+        ],
+        "text": "Screw head bears on pressure plate and threaded end enters transom nose through the polyamide nose adaptor."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "insertion: 235918 / transom profile (Forked end of polyamide adaptor enters transom nose around screw.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.538,
+          0.777,
+          0.56,
+          0.813
+        ],
+        "text": "Forked end of polyamide adaptor enters transom nose around screw."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "supported: Setting block / glass (Setting block lies immediately below upper glass edge.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.481,
+          0.754,
+          0.598,
+          0.771
+        ],
+        "text": "Setting block lies immediately below upper glass edge."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "supported: 32491 / Setting block (Glass holder flange lies under the setting block.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.481,
+          0.759,
+          0.61,
+          0.792
+        ],
+        "text": "Glass holder flange lies under the setting block."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "supported: 32491 / transom profile (Glass holder bent end rests on transom nose shoulder.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.578,
+          0.775,
+          0.611,
+          0.792
+        ],
+        "text": "Glass holder bent end rests on transom nose shoulder."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "evidence",
+    "message": "other: Butyle tape (optional) / 32374 (Tape leader ends at the thin strip on the pressure plate inner face.)",
+    "evidence": [
+      {
+        "page": 51,
+        "kind": "detail",
+        "bbox": [
+          0.478,
+          0.768,
+          0.489,
+          0.82
+        ],
+        "text": "Tape leader ends at the thin strip on the pressure plate inner face."
+      }
+    ],
+    "provenance": {
+      "pdf_page": 51
+    }
   }
 ]

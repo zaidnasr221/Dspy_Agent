@@ -21,7 +21,7 @@ ARTICLE_FIELDS = (
     'color',
     'other',
 )
-DELIVERABLES = {'article_db.json', 'article_table.json', 'assembly_db.json', 'questions.json'}
+DELIVERABLES = {'article_db.json', 'assembly_db.json', 'questions.json'}
 
 
 def test_database_field_contract():

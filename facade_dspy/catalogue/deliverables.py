@@ -19,7 +19,7 @@ from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.conflicts import claim_conflict, conflict_text, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables
-from facade_dspy.knowledge.rules import classes, knowledge, label_words, head_class
+from facade_dspy.knowledge.rules import classes, knowledge, label_words
 from facade_dspy.catalogue.assembly import most_specific
 from facade_dspy.knowledge.numbers import length_units, parse_length
 from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_count, is_quantity_rule, unnumbered_roles
@@ -476,23 +476,6 @@ def printed_name(article):
         head = re.sub(r'(?<![\w.-])' + re.escape(article['profile_id']) + r'(?![\w.-])', ' ', head)
     head = ' '.join(head.split()).strip(' -:')
     return head or None
-
-
-def name_unclassed_parts(article_db, article_table):
-    """A part with no class keeps 'other' through every rule; only in the published deliverables does
-    it show the name the catalogue prints for it. It stays 'other' when nothing printed names it, and when
-    its name is a known class: such a part was made 'other' by a rule (out of curtain-wall scope, a
-    numbered article read as the infill...), whose reason stays in its record."""
-    names = {}
-    for article in article_db['articles']:
-        name = printed_name(article) if article['profile_role'] == 'other' else None
-        if name and head_class(name) is None:
-            article['profile_role'] = name
-            if article.get('profile_id'):
-                names[article['profile_id']] = name
-    for row in article_table['articles']:
-        if row['profile_role'] == 'other' and row.get('profile_id') in names:
-            row['profile_role'] = names[row['profile_id']]
 
 
 def build(catalogue, outputs):

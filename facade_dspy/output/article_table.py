@@ -387,7 +387,7 @@ def _layout_quantity_rule(row):
     left, right = (_edge_limit(row, end, 1) for end in ('x0', 'x1'))
     if left is not None and right is not None and not row['quantity_rule']:
         left, right = (f'({limit})' if re.search(r'\s[+-]\s', limit) else limit for limit in (left, right))
-        row['quantity_rule'] = f'(L - {left} - {right}) / {spacing} + 1 per rail (L = rail length; round up)'
+        row['quantity_rule'] = f'round((L - {left} - {right}) / {spacing} + 1) per rail, L = rail length'
 
 
 def _shared_fixation_fact(fact, article_ids, fixation_subjects):
@@ -985,56 +985,3 @@ def article_table_value_questions(table_data):
                 evidence=row['evidence'],
                 provenance={'pdf_page': row['pages'][0] if row['pages'] else None},
             )
-
-
-def article_table_summary(table_data):
-    """Render per-page tables from the same article table records delivered as JSON."""
-
-    def cell(value):
-        if value is None:
-            return ''
-        return str(value).replace('|', r'\|').replace('\r', ' ').replace('\n', ' ')
-
-    pages = defaultdict(list)
-    for article in table_data['articles']:
-        for page in article['pages']:
-            pages[page].append(article)
-    lines = ['# Article table summary']
-    for page, articles in sorted(pages.items()):
-        lines.extend(
-            [
-                '',
-                f'## Page {page}',
-                '',
-                '| profile_id | rail | condition | x0 | x1 | spacing/rule | quantity | conflicts |',
-                '| --- | --- | --- | --- | --- | --- | --- | --- |',
-            ]
-        )
-        for article in articles:
-            edges = [
-                ' – '.join(_edge_limit(article, end, i) or '' for i in range(2)).strip(' –') for end in ('x0', 'x1')
-            ]
-            spacing = ' / '.join(cell(article[key]) for key in ('spacing', 'spacing_rule') if article[key] is not None)
-            values = [
-                article['profile_id'],
-                article['rail'],
-                article['condition'],
-                *edges,
-                spacing,
-                article['quantity'],
-                '; '.join(article['conflicts']),
-            ]
-            lines.append('| ' + ' | '.join(map(cell, values)) + ' |')
-    for item in table_data.get('symbol_definitions', []):
-        lines.extend(
-            [
-                '',
-                f"## Symbol {item['symbol']} (used on pages {', '.join(map(str, item['used_on_pages']))};"
-                f" defined on pages {', '.join(map(str, item['defined_on_pages']))})",
-                '',
-            ]
-        )
-        for label in ('definition', 'formulas', 'printed_values', 'related_notes'):
-            if item[label]:
-                lines.append(f"- {label.replace('_', ' ')}: " + ' | '.join(cell(t) for t in item[label]))
-    return '\n'.join(lines) + '\n'

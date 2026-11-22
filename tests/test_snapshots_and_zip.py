@@ -1,5 +1,5 @@
 """Old snapshots are deleted after a successful publish (the current and the previous one stay), and the
-results ZIP holds article_table_summary.md and pipeline.log (#190)."""
+results ZIP holds pipeline.log (#190)."""
 
 import shutil
 import zipfile
@@ -57,11 +57,11 @@ def test_a_snapshot_that_cannot_be_deleted_does_not_fail_the_run(tmp_path, monke
     assert len(snapshots(run)) == 2
 
 
-def test_the_zip_holds_the_markdown_summary_and_the_pipeline_log(tmp_path):
+def test_the_zip_holds_the_pipeline_log(tmp_path):
     [result] = resumed(tmp_path, 1)
     run = Path(result.output_directory)
     assert (run.parent / 'pipeline.log').is_file() and not (run / 'pipeline.log').exists()
     with zipfile.ZipFile(zip_results(run, tmp_path / 'results.zip', result.snapshot_directory)) as archive:
         names = archive.namelist()
-        assert 'article_table_summary.md' in names and 'pipeline.log' in names
+        assert 'pipeline.log' in names
         assert archive.read('pipeline.log') == (run.parent / 'pipeline.log').read_bytes()

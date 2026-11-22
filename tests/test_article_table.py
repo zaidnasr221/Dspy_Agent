@@ -1,10 +1,7 @@
-import json
 from pathlib import Path
 
-import jsonschema
 import pytest
 
-from facade_dspy.contracts.article_table_schema import ArticleTable
 from facade_dspy.output.article_table import build_article_table
 
 
@@ -147,9 +144,6 @@ def test_four_rails_symbols_offsets_and_panel_quantity():
         )
     )
     assert data == dict(catalogue='Fixture', articles=wanted, symbol_definitions=[])
-    schema = Path(__file__).resolve().parents[1] / 'schemas/article_table.schema.json'
-    jsonschema.Draft202012Validator(json.loads(schema.read_text(encoding='utf-8'))).validate(data)
-    assert ArticleTable.model_validate(data).model_dump(mode='json', exclude_unset=True) == data
 
 
 def test_exact_edges_and_max_spacing():
@@ -375,17 +369,6 @@ def test_article_table_review_checks_numbered_glass_and_piece_layout_rails_witho
     assert len(list(article_table_review_questions(outputs, [], set()))) == 2
 
 
-def test_article_table_summary_renders_each_page_and_symbolic_spacing():
-    from facade_dspy.output.article_table import article_table_summary
-
-    data = project(
-        [measurement('spacing', 'd')], [article(occurrences=[dict(occurrence_id='entity:a', detail_id='D1', page=8)])]
-    )
-    summary = article_table_summary(data)
-    assert '## Page 8' in summary and '## Page 23' in summary
-    assert summary.count('| LA026 | top | single glazing |  |  | d |') == 2
-
-
 def test_quantity_count_markers_are_data_driven(monkeypatch):
     from facade_dspy.output import article_table
 
@@ -400,7 +383,7 @@ def test_quantity_count_markers_are_data_driven(monkeypatch):
 @pytest.mark.parametrize('span', ['n.d', 'm.d', '2d', '3 x d', 'n×d'])
 @pytest.mark.parametrize('limit', [150, 'd/2'])
 def test_repeat_span_is_separate_and_produces_unevaluated_quantity_rule(span, limit):
-    from facade_dspy.output.article_table import article_table_summary
+    from facade_dspy.output.published import _edge
 
     data = project(
         [
@@ -412,9 +395,9 @@ def test_repeat_span_is_separate_and_produces_unevaluated_quantity_rule(span, li
     )
     (row,) = data['articles']
     assert (row['spacing_rule'], row['spacing_span_rule'], row['quantity'], row['conflicts']) == ('d', span, None, [])
-    assert row['quantity_rule'] == f'(L - {limit} - {limit}) / d + 1 per rail (L = rail length; round up)'
-    if isinstance(limit, str):
-        assert '100 – d/2' in article_table_summary(data)
+    assert row['quantity_rule'] == f'round((L - {limit} - {limit}) / d + 1) per rail, L = rail length'
+    # Published as printed: a numeric range, or its minimum and its printed maximum rule.
+    assert _edge(row) == ('min 100 mm, max d/2' if isinstance(limit, str) else '100-150 mm')
 
 
 def test_unnamed_fixation_count_is_shared_per_rail_with_evidence():
@@ -438,9 +421,6 @@ def test_unnamed_fixation_count_is_shared_per_rail_with_evidence():
         )
         for r in fixation
     ] == [(rail, 'fixation_point', 2, 'min', 'side', 'explicit', [23], [quote]) for rail in ('left', 'top')]
-    ArticleTable.model_validate(data)
-    with pytest.raises(ValueError, match='profile_id is required'):
-        ArticleTable.model_validate(dict(data, articles=[dict(numbered[0], profile_id=None)]))
 
 
 def test_distinct_symbolic_spacing_conflict_uses_pages_and_values():
@@ -465,7 +445,7 @@ def test_layout_formula_preserves_explicit_quantity():
         'side',
         'explicit',
     )
-    assert row['quantity_rule'].startswith('(L - 100 - 100) / d')
+    assert row['quantity_rule'].startswith('round((L - 100 - 100) / d')
 
 
 @pytest.mark.parametrize('value', ['~ 300', '≈300', 'approx. 300', 'ca. 300', 'nominal 300'])
