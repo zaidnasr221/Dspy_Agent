@@ -164,15 +164,17 @@ Work in this order:
    spacing (centre-to-centre between neighbouring articles on the same rail), edge_spacing
    (rail end to centre of nearest article), and quantity (documented count with its condition).
    Assign the measurement to the relevant article node and quote the evidence. Identify the rail
-   if stated or identifiable. For edge_spacing give edge_reference.rail_end (x0 or x1 if known),
-   measured_from (rail_end or dimension_line), and the printed offset and its unit if applicable.
-   Rail ends: {rail_ends}.
+   if stated or identifiable.
+   edge_spacing: value is the printed distance. edge_reference.rail_end is x0 or x1 ({rail_ends}),
+   or null when printed for both ends or not shown. measured_from is rail_end, or dimension_line when
+   the value runs to a dimension line; then offset is the printed distance between that line and the
+   piece (positive inward from the rail end, negative outward), with offset_unit. The conversion to mm
+   and the sum to the piece centre are done for you: never add them yourself.
    Preserve a printed bound as exact, minimum, maximum, interval or approx. An approximate marker
    ({approximate_markers}) qualifies a numeric value; keep the number and set bound to approx.
    For a count per part, subject is the counted part, per is the printed denominator (e.g. cleat),
    and per_node_id is that part's local ID when identified. Do not put a part count on the detail.
-   Keep value as the printed distance. For a dimension line give a positive offset if the line is
-   inward from that rail end, or negative if outward. Leave uncertain direction, value or units unknown.
+   Leave an uncertain end, direction, value or unit null.
    Copy symbolic values verbatim as strings; never calculate a symbolic expression. For a printed
    repeat span (a count multiplied by a spacing) use property spacing_span instead of spacing. Put a
    cut length or length rule of a bar in property length, never depth.
@@ -228,6 +230,19 @@ Work in this order:
    word for word in the instruction or in unresolved, so they can be followed.
 8. UNRESOLVED: list anything unreadable, ambiguous, or assumed.
 
+EXAMPLE (a section; IDs, numbers and fields not shown are placeholders or as in the schema). A leader
+'<article_no> Gasket' ends on the glass edge, and the gasket sits in a groove of an unlabelled mullion:
+  nodes: {"id": "n1", "article_id": "<article_no>", "kind": "gasket", "label": "Gasket",
+          "profile_role": "Gasket", "evidence_status": "explicit"},
+         {"id": "n2", "article_id": null, "kind": "profile", "label": "mullion profile", "profile_role": null,
+          "evidence_status": "visual", "inference_reason": "vertical frame profile holding the glass"},
+         {"id": "n3", "article_id": null, "kind": "glass", "label": "glass", "evidence_status": "visual",
+          "inference_reason": "pane drawn between the gaskets"}
+  relations: {"source": "n1", "predicate": "inserted_into", "target": "n2", "basis": "drawing_reading",
+              "evidence": "gasket <article_no> drawn seated in the mullion groove"},
+             {"source": "n1", "predicate": "seals_against", "target": "n3", "basis": "drawing_reading",
+              "evidence": "leader of gasket <article_no> ends on the glass edge"}
+
 Rules: descriptions and questions in English; source_text keeps the source language. Local callout
 numbers and drawing numbers are separate namespaces. Do not infer compatibility from co-occurrence,
 matching IDs, another edition or another manufacturer. Do not sum alternative illustrations.
@@ -265,12 +280,15 @@ PIECE LAYOUT (this page prints spacings, edge distances or counts along rails). 
    segment's bound, including approximate values. Never add segments together. Record a segment
    to a datum as a measurement with that datum in datum; never leave a printed value only in notes.
    Record edge_spacing for every rail shown and each applicable end, including symbolic
-   bounds. Use edge_reference.rail_end for the end, and keep end labels out of condition.
-   Put a printed offset between the piece and the dimension line in edge_reference.offset of that
-   edge_spacing, with measured_from and offset_unit. If that edge_spacing is unclear, record it as
-   its own offset measurement with rail and article, never only as a note. Record spacing with its
-   bound and quantity with per and per_node_id when identified. A numbered block or pad against
+   bounds; keep end labels out of condition. If an edge_spacing with a dimension-line offset is
+   unclear, record the offset as its own measurement with rail and article, never only as a note.
+   Record spacing with its bound and quantity with per and per_node_id when identified. A numbered block or pad against
    the glass is a separate part. Do not assign the glass role to a numbered article.
+   EXAMPLE. Along the horizontal edge: 'first toggle 50 from each end, then max. 300 c/c':
+     {"subject": "n4", "property": "edge_spacing", "value": 50, "rail": "horizontal edge", "bound": "exact",
+      "edge_reference": {"rail_end": null, "measured_from": "rail_end"}, "evidence": "first toggle 50 from each end"},
+     {"subject": "n4", "property": "spacing", "value": 300, "rail": "horizontal edge", "bound": "maximum",
+      "evidence": "max. 300 c/c"}
    Printed words that mark each kind of value:
 {spacing_markers}
 '''

@@ -28,7 +28,7 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # region_extraction 4: empty entries in a fastener path or participant list are removed, not fatal.
 STAGE_VERSIONS = {
     'document_identity': 1,
-    'region_extraction': 8,
+    'region_extraction': 9,
     'selected_source_verification': 2,
     'relationship_verification': 3,
 }
