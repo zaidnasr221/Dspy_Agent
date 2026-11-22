@@ -106,6 +106,13 @@ PREDICATES = {
         ('alternative_of', 'replaces_as_alternative'),
     ),
 }
+# The assembly relation each predicate gives (any other predicate gives 'other'): the model names only the predicate.
+RELATION_OF = {
+    **dict.fromkeys(('fixed_to', 'fastened_by'), 'fixed'),
+    **dict.fromkeys(('inserted_into', 'clipped_into'), 'insertion'),
+    **dict.fromkeys(('supports', 'supported_by'), 'supported'),
+    **{'clamped_by': 'clamped', 'bonded_to': 'bonded', 'moves_relative_to': 'movement'},
+}
 OBSERVED_BASES = ('explicit_text', 'drawing_reading')
 SCOPE_TOLERANCE = 0.02
 LEGAL_SUFFIXES = r'(?:llc|l\.l\.c\.|ltd\.?|limited|inc\.?|co\.?|company|corp\.?|gmbh|ag|s\.a\.|w\.l\.l\.?|plc)'
@@ -438,7 +445,7 @@ def assembly_issues(relation, nodes):
     issues = []
     path = [*(relation.get('passes_through') or []), *([relation['engages_in']] if relation.get('engages_in') else [])]
     fastener = relation.get('fastener_id')
-    if relation.get('relation_type') == 'fixed':
+    if RELATION_OF.get(canonical_predicate(relation.get('predicate'))) == 'fixed':
         endpoints = [nodes.get(relation.get('source')), nodes.get(relation.get('target'))]
         if not fastener and not any(n and is_fastener(n) for n in endpoints):
             issues.append('fixed_without_fastener')

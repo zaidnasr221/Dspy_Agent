@@ -37,7 +37,6 @@ ROLE_BY_PREDICATE = {
     'clipped_into': ('inserted_part', 'host'),
     'moves_relative_to': ('moving_part', 'reference_part'),
 }
-RELATION_BY_PREDICATE = {'clipped_into': 'insertion', 'seals_against': 'other', 'isolates': 'other', 'spaces': 'other'}
 
 
 def _ref(provenance, kind='detail', text=None, page=None):
@@ -402,7 +401,7 @@ def _table_role(record):
 
 def _relation(claim, refs, local_nodes, article_rows, system_type, unresolved, shared_fasteners=()):
     predicate = claim['canonical_predicate']
-    relation = claim.get('relation_type') or claim.get('relation') or RELATION_BY_PREDICATE.get(predicate, 'other')
+    relation = claim.get('relation') or rules.RELATION_OF.get(predicate, 'other')
     source, target = claim['source_component'], claim['target_component']
     if source['canonical_id'] not in refs or target['canonical_id'] not in refs:
         unresolved.append(f"{claim['claim_id']}: relationship endpoint is not a component")

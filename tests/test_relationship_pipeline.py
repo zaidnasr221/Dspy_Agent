@@ -113,13 +113,13 @@ def test_assembly_issues():
         's': dict(kind='fastener', label='screw'),
         't': dict(kind='part', label='Toggle'),
     }
-    assert rules.assembly_issues(dict(relation_type='fixed', source='p', target='m'), nodes) == [
+    assert rules.assembly_issues(dict(predicate='fixed_to', source='p', target='m'), nodes) == [
         'fixed_without_fastener'
     ]
     assert 'fastener_id_not_a_fastener' in rules.assembly_issues(
-        dict(relation_type='fixed', source='p', target='m', fastener_id='m'), nodes
+        dict(predicate='fixed_to', source='p', target='m', fastener_id='m'), nodes
     )
-    assert rules.assembly_issues(dict(relation_type='fixed', source='p', target='m', fastener_id='s'), nodes) == []
+    assert rules.assembly_issues(dict(predicate='fixed_to', source='p', target='m', fastener_id='s'), nodes) == []
     assert 'system_part_mismatch' in rules.assembly_issues(dict(source='p', target='m', system_part='SG'), nodes)
 
 
@@ -285,7 +285,7 @@ def test_prompts_carry_the_output_contract():
         'semi-SG',
         'profile_role',
         'article_type',
-        'relation_type',
+        'relation_clarification',
         'passes_through',
         'engages_in',
         'edge_reference',

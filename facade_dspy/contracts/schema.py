@@ -5,6 +5,7 @@ import re
 from typing import Literal
 from facade_dspy.core.tool_protocol import ReplyRejected
 from pydantic import BaseModel, ConfigDict, Field
+from pydantic.json_schema import SkipJsonSchema
 
 
 class Record(BaseModel):
@@ -77,8 +78,10 @@ class Relation(Record):
         description='What on the page shows this relation: quoted text, or the callout/leader/contact seen in the drawing.',
     )
     fastener_id: str | None = None
-    relation_type: RelationType | None = None
-    relation_clarification: str | None = Field(default=None, description="Required when relation_type is 'other'.")
+    relation_type: SkipJsonSchema[RelationType | None] = None  # follows from the predicate; kept for saved replies
+    relation_clarification: str | None = Field(
+        default=None, description='What connects the parts; required when the predicate gives the relation other.'
+    )
     system_part: SystemType | None = Field(
         default=None, description='Which system part this relation belongs to (needed in semi-SG details).'
     )

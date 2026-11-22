@@ -20,17 +20,6 @@ TABLE_FIELDS = {
     'color': 'color',
     'colour': 'color',
 }
-RELATIONS = {
-    'clamped_by': 'clamped',
-    'bonded_to': 'bonded',
-    'fixed_to': 'fixed',
-    'fastened_by': 'fixed',
-    'supports': 'supported',
-    'supported_by': 'supported',
-    'moves_relative_to': 'movement',
-    'inserted_into': 'insertion',
-    'clipped_into': 'insertion',
-}
 FASTENER_KINDS = {
     'fastener',
     'screw',
@@ -196,8 +185,7 @@ def build_databases(components, entities, details, measurements, relations, inst
     assemblies = []
     for claim in relations:
         source, target = (nodes[claim[f'canonical_{side}_id']] for side in ('source', 'target'))
-        # The model's explicit relation_type wins; otherwise it follows from the controlled predicate.
-        relation = claim.get('relation_type') or RELATIONS.get(claim['canonical_predicate'], 'other')
+        relation = rules.RELATION_OF.get(claim['canonical_predicate'], 'other')
         fastener = nodes.get(claim.get('canonical_fastener_id'))
         if relation == 'fixed' and fastener is None:
             endpoints = [target] if claim['canonical_predicate'] == 'fastened_by' else [source, target]

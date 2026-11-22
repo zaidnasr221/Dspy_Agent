@@ -97,20 +97,20 @@ def page(**rel):
 
 
 def test_stage1_relation_fastener_path_must_reference_nodes():
-    assert validate(page(relation_type='fixed', passes_through=['a'], engages_in='m'), 1)
+    assert validate(page(predicate='fixed_to', passes_through=['a'], engages_in='m'), 1)
     with pytest.raises(ValueError, match='fastener path'):
-        validate(page(relation_type='fixed', engages_in='missing'), 1)
+        validate(page(predicate='fixed_to', engages_in='missing'), 1)
     # A missing clarification never fails the region; it keeps the relationship out of the graph.
     from facade_dspy.output.relationship_status import relationship_status
 
-    relation = validate(page(relation_type='other'), 1)['relations'][0]
+    relation = validate(page(predicate='contacts'), 1)['relations'][0]
     node = dict(kind='part', bbox=BOX, detail_id='d')
     assert 'other_relation_without_clarification' in relationship_status(relation, node, node | dict(), False)[1]
 
 
 def test_new_fields_are_optional_for_existing_stage1_output():
-    assert validate(page(), 1)['relations'][0]['relation_type'] is None
-    assert 'relation_type' in PageResult.model_json_schema()['$defs']['Relation']['properties']
+    assert validate(page(relation_type='fixed'), 1)['relations'][0]['relation_type'] == 'fixed'  # saved replies
+    assert 'relation_type' not in PageResult.model_json_schema()['$defs']['Relation']['properties']  # not asked
 
 
 def test_drawing_id_patterns_come_from_rules_not_schema(monkeypatch):

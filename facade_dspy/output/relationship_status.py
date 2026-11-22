@@ -52,7 +52,7 @@ def relationship_status(
         unresolved.append('inferred_not_observed')
     if not (relation.get('evidence') or '').strip():
         unresolved.append('no_relationship_evidence')
-    if relation.get('relation_type') == 'other' and not (relation.get('relation_clarification') or '').strip():
+    if predicate in ('other', 'contacts') and not (relation.get('relation_clarification') or '').strip():
         unresolved.append('other_relation_without_clarification')
     if (
         relation.get('fastener_id')
@@ -265,7 +265,6 @@ def verified_contacts(relations, verdicts, decisions, disputed, scope):
                 condition=relation['condition'],
                 bbox=box,
                 evidence=reason,
-                relation_type='other',
                 relation_clarification='Visible physical contact',
                 evidence_status='visual',
                 recovered_from_claim=ident,
@@ -334,7 +333,6 @@ def verified_insertions(relations, verdicts, decisions, disputed, scope, nodes):
                 condition=relation['condition'],
                 bbox=box,
                 evidence=check['reason'],
-                relation_type='insertion',
                 evidence_status='visual',
                 recovered_from_claim=ident,
             )
