@@ -102,6 +102,13 @@ def test_installation_values_at_different_places_are_not_a_conflict_and_keep_the
     # The same place printed twice with different values is still a conflict.
     _, conflicts = assembly._pick([_limit(100, 'exact'), _limit(120, 'exact', page=4)], {'s1'}, 'edge_spacing')
     assert len(conflicts) == 1
+    # The same value printed in two units at one place is not a conflict, whatever other places print.
+    facts = [_limit(150, 'exact'), _limit(15, 'exact', unit='cm'), _limit(200, 'exact', rail='left')]
+    assert assembly._pick(facts, {'s1'}, 'edge_spacing')[1] == []
+    # A count keeps its basis and bound: '2 per transom' is not '2 per panel', nor 'min 2'.
+    two = [_limit(2, 'exact', unit=None) | dict(per=per) for per in ('transom', 'panel')]
+    two.append(_limit(2, 'minimum', unit=None))
+    assert assembly._pick(two, {'s1'}, 'quantity')[1] == ['2 per panel (p3) | 2 per transom (p3) | min 2 (p3)']
     # The same holds for any other measured value, such as a repeat span printed per rail.
     assert assembly._pick([_limit('m.d', None), _limit('n.d', None, rail='left')], {'s1'}, 'spacing_span')[1] == []
 

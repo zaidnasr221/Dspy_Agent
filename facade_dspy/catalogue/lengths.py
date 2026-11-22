@@ -49,4 +49,4 @@ def comparison_key(field, value, unit=None, bound=None):
             parsed = parse_length(value, unit)
             return numbers, unit_mm, (parsed[1] if parsed else None) or bound or default
         return str(value), unit, bound
-    return str(value), unit
+    return str(value), unit, bound

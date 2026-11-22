@@ -36,7 +36,8 @@ def claim_text(fact):
         value = str(value)
     bound = {'minimum': 'min', 'maximum': 'max', 'min': 'min', 'max': 'max', 'approx': 'approx'}.get(fact.get('bound'))
     value = _numeric_text(' '.join(str(item) for item in (value, fact.get('unit')) if item))
-    return ' '.join(item for item in (bound, value) if item)
+    per = f"per {fact['per']}" if fact.get('per') else None  # '2 per transom' is not '2 per panel'
+    return ' '.join(item for item in (bound, value, per) if item)
 
 
 def claim_page(fact, fallback=None):

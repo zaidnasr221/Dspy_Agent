@@ -130,7 +130,7 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False):
     values = {}
     for fact in usable:
         value, unit = fact.get('value'), fact.get('unit')
-        values.setdefault(comparison_key(field, value, unit, fact.get('bound')), fact)
+        values.setdefault((comparison_key(field, value, unit, fact.get('bound')), fact.get('per')), fact)
     chosen = usable[0]
     if field in LENGTH_FIELDS and len(usable) > 1:
         key = comparison_key(field, chosen.get('value'), chosen.get('unit'), chosen.get('bound'))
@@ -153,7 +153,11 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False):
     for fact in usable:
         here = _installation_place(fact)
         group = [other for other in usable if _same_place(here, _installation_place(other))]
-        conflict = claim_conflict((other, page) for other in group)
+        same = (
+            len({(comparison_key(field, o.get('value'), o.get('unit'), o.get('bound')), o.get('per')) for o in group})
+            < 2
+        )
+        conflict = None if same else claim_conflict((other, page) for other in group)  # 150 mm = 15 cm
         if conflict and conflict not in conflicts:
             conflicts.append(conflict)
     return chosen, conflicts

@@ -1,6 +1,7 @@
 """The two published deliverables, projected from the internal article database, assembly database and
 article table. Conflicts, missing fields and evidence go to questions.json, not into the deliverables."""
 
+import json
 import re
 
 from facade_dspy.catalogue.deliverables import printed_name
@@ -114,8 +115,8 @@ def _assembly(item, ids):
 def _review(article_db, assembly_db):
     """questions.json entries for what the deliverables leave out: conflicts, missing fields and evidence."""
     items = []
-    for article in article_db['articles']:
-        name = article.get('profile_id') or article.get('label')
+    for article in (a for a in article_db['articles'] if a.get('profile_id')):  # the published articles
+        name = article['profile_id']
         page = min((o['page'] for o in article.get('occurrences') or []), default=None)
         where = dict(pdf_page=page)
         items += [dict(category='conflict', message=f'{name}: {c}', provenance=where) for c in article['conflicts']]
@@ -139,7 +140,8 @@ def _review(article_db, assembly_db):
         if item.get('missing_information'):
             message = f"{names}: not printed: {', '.join(item['missing_information'])}"
             items.append(dict(category='missing_information', message=message, provenance=dict(pdf_page=item['page'])))
-    return items
+    unique = {json.dumps(item, sort_keys=True): item for item in items}
+    return list(unique.values())
 
 
 def publish(article_db, assembly_db, table):

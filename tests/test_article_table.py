@@ -117,6 +117,7 @@ def test_four_rails_symbols_offsets_and_panel_quantity():
     for rail in ('bottom', 'left', 'right', 'top'):
         limits = [130.0, None if rail == 'left' else 180.0]
         edge_rule = dict(x0=[None, 'd/2 + 30'], x1=[None, 'd/2 + 30']) if rail == 'left' else None
+        end = '(d/2 + 30)' if rail == 'left' else '180'
         wanted.append(
             dict(
                 common,
@@ -127,7 +128,8 @@ def test_four_rails_symbols_offsets_and_panel_quantity():
                 quantity_source='explicit',
                 edge_spacing_rule=edge_rule,
                 spacing_rule='d',
-                quantity_rule=None,
+                # The count follows from the edge distances and the spacing (the printed minimum stays).
+                quantity_rule=f'round((L - {end} - {end}) / d + 1) per rail, L = rail length',
             )
         )
     wanted.append(
@@ -177,7 +179,7 @@ def test_exact_edges_and_max_spacing():
         edge_spacing_rule=None,
         spacing_rule=None,
         spacing_span_rule=None,
-        quantity_rule=None,
+        quantity_rule='round((L - 50 - 50) / 300 + 1) per rail, L = rail length',  # from edge and spacing
         conflicts=[],
         pages=[23],
         evidence=[],

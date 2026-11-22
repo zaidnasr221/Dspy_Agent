@@ -381,8 +381,9 @@ def _edge_limit(row, end, index):
 
 
 def _layout_quantity_rule(row):
-    spacing = row['spacing_rule']
-    if row['spacing'] is not None or not spacing or not row['spacing_span_rule']:
+    """A piece with an edge distance at both ends and a spacing: the count is a formula of the rail length."""
+    spacing = row['spacing_rule'] if row['spacing'] is None else f"{row['spacing']:g}"
+    if not spacing:
         return
     left, right = (_edge_limit(row, end, 1) for end in ('x0', 'x1'))
     if left is not None and right is not None and not row['quantity_rule']:
