@@ -1476,7 +1476,7 @@
   },
   {
     "category": "missing_information",
-    "message": "411406: not printed: depth, quantity, material, finish, color, profile_role",
+    "message": "411406: not printed: depth, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 23
     }
@@ -1565,7 +1565,7 @@
   },
   {
     "category": "missing_information",
-    "message": "SP0070: not printed: depth, quantity, material, finish, color, profile_role",
+    "message": "SP0070: not printed: depth, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 22
     }
@@ -1614,7 +1614,7 @@
   },
   {
     "category": "missing_information",
-    "message": "JM132: not printed: quantity, material, finish, color, profile_role",
+    "message": "JM132: not printed: quantity, material, finish, color",
     "provenance": {
       "pdf_page": 22
     }
@@ -1953,7 +1953,7 @@
   },
   {
     "category": "missing_information",
-    "message": "LA024: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, profile_role",
+    "message": "LA024: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 22
     }
@@ -2232,7 +2232,7 @@
   },
   {
     "category": "missing_information",
-    "message": "LA026: not printed: depth, quantity, material, finish, profile_role, spacing rail or unit unresolved",
+    "message": "LA026: not printed: depth, quantity, material, finish, spacing rail or unit unresolved",
     "provenance": {
       "pdf_page": 22
     }
@@ -2435,7 +2435,7 @@
   },
   {
     "category": "missing_information",
-    "message": "LA039: not printed: depth, edge_spacing, spacing, material, finish, color, quantity reference occurrence unresolved, profile_role",
+    "message": "LA039: not printed: depth, edge_spacing, spacing, material, finish, color, quantity reference occurrence unresolved",
     "provenance": {
       "pdf_page": 24
     }
@@ -2484,7 +2484,7 @@
   },
   {
     "category": "missing_information",
-    "message": "OM100: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, profile_role",
+    "message": "OM100: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 25
     }
@@ -2511,7 +2511,7 @@
   },
   {
     "category": "missing_information",
-    "message": "OM004: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, profile_role",
+    "message": "OM004: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 25
     }
@@ -2538,7 +2538,7 @@
   },
   {
     "category": "missing_information",
-    "message": "OM006: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, profile_role",
+    "message": "OM006: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 25
     }
@@ -2565,7 +2565,7 @@
   },
   {
     "category": "missing_information",
-    "message": "OM023: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, profile_role",
+    "message": "OM023: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 25
     }
@@ -2592,7 +2592,7 @@
   },
   {
     "category": "missing_information",
-    "message": "OM042: not printed: depth, edge_spacing, spacing, quantity, material, finish, color, profile_role",
+    "message": "OM042: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 25
     }
@@ -2619,7 +2619,7 @@
   },
   {
     "category": "missing_information",
-    "message": "W150: not printed: depth, edge_spacing, spacing, quantity, finish, profile_role",
+    "message": "W150: not printed: depth, edge_spacing, spacing, quantity, finish",
     "provenance": {
       "pdf_page": 25
     }

@@ -2155,7 +2155,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32491: not printed: quantity, finish, color, profile_role",
+    "message": "32491: not printed: quantity, finish, color",
     "provenance": {
       "pdf_page": 51
     }
@@ -3334,7 +3334,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32388: not printed: quantity, finish, color, profile_role",
+    "message": "32388: not printed: quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -3449,7 +3449,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32389: not printed: edge_spacing, spacing, quantity, finish, color, profile_role",
+    "message": "32389: not printed: edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -3575,7 +3575,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32432: not printed: depth, edge_spacing, spacing, quantity, finish, color, profile_role",
+    "message": "32432: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -4557,7 +4557,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32402: not printed: depth, quantity, material, finish, color, profile_role",
+    "message": "32402: not printed: depth, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 53
     }
@@ -4579,7 +4579,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32443: not printed: depth, quantity, material, finish, color, profile_role",
+    "message": "32443: not printed: depth, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 53
     }
@@ -4601,7 +4601,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32444: not printed: depth, quantity, material, finish, color, profile_role",
+    "message": "32444: not printed: depth, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 53
     }
@@ -4623,7 +4623,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32445: not printed: depth, quantity, material, profile_role",
+    "message": "32445: not printed: depth, quantity, material",
     "provenance": {
       "pdf_page": 53
     }

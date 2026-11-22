@@ -365,8 +365,6 @@ def _article(record, nodes, index, used):
         item['inference_reason'] = 'part drawn in the detail without a printed article ID'
     if not printed or not record.get('profile_id'):
         item['missing_information'].append('article id not printed')
-    if item['profile_role'] == 'other' and 'profile_role' not in item['missing_information']:
-        item['missing_information'].append('profile_role')
     return item
 
 

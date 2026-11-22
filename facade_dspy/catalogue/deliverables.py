@@ -394,8 +394,6 @@ def _numbered_role(article, rows):
     if len(parts) <= 1:
         # The infill reading is the only disagreement, and it is kept in model_role instead.
         article['conflicts'] = [c for c in article['conflicts'] if not c.startswith('profile_role:')]
-    if 'profile_role' not in article['missing_information'] and article['profile_role'] == 'other':
-        article['missing_information'].append('profile_role')
 
 
 def numbered_role_questions(article_db):

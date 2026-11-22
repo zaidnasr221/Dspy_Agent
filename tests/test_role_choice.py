@@ -63,7 +63,7 @@ def test_a_part_without_a_printed_id_or_table_gets_no_role_or_type_from_its_shap
     item = _item(dict(profile_id=None, measurements=[], linked=[]), _node(profile_role='mullion', article_type='bar'))
     assert (item['profile_role'], item['article_type'], item['evidence_status']) == ('other', None, 'visual')
     assert item['role_clarification'] == 'role not printed; drawn part read as profile'
-    assert {'profile_role', 'article id not printed'} <= set(item['missing_information'])
+    assert 'article id not printed' in item['missing_information'] and 'profile_role' not in item['missing_information']
 
 
 def test_the_article_table_value_comes_first_and_a_drawing_value_is_a_conflict():
@@ -190,3 +190,22 @@ def test_piece_layout_rules_go_only_to_pages_printing_spacing_words():
     from facade_dspy.knowledge.numbers import names_spacing
 
     assert names_spacing('Toggles 300 c/c') and names_spacing('2 per side') and not names_spacing('Mullion section')
+
+
+def test_a_glass_holder_takes_its_family_from_what_it_does_to_the_glass():
+    def part(i, label, article=None):
+        return dict(canonical_id=i, canonical_component_id=article, label=label, kind='accessory', provenance={})
+
+    def rel(source, predicate, target):
+        return dict(
+            canonical_source_id=source, canonical_predicate=predicate, canonical_target_id=target, graph_eligible=True
+        )
+
+    glass, block = part('g', 'glass'), part('b', 'setting block')
+    carries, holds = part('h1', 'Glass holder', 'A1'), part('h2', 'Glass holder', 'A2')
+    named, other_page = part('h3', 'Glass holder', 'A3'), part('h4', 'IGU Toggle', 'A3')
+    unknown = part('h5', 'Glass holder', 'A5')
+    entities = [glass, block, carries, holds, named, other_page, unknown]
+    questions = rules.function_families(entities, [rel('h1', 'supports', 'b'), rel('g', 'clamped_by', 'h2')])
+    assert [rules.family(e) for e in (carries, holds, named)] == ['glass_support', 'toggle', 'toggle']
+    assert rules.family(unknown) is None and [q['category'] for q in questions] == ['part_function']
