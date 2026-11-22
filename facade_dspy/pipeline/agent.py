@@ -134,6 +134,8 @@ Work in this order:
      Copy it exactly as printed. Never invent, complete, or reuse a number from another part.
      If a size is printed next to the number ('<article_no> <n>(mm)'), keep the number in article_id and put
      the whole printed text in label so the size can be matched to a table variant.
+   - label: what the page prints for the part, name and number together when both are printed
+     ('<printed name> <article_no>'); the number alone only when no name is printed for it.
    - Not components: dimensions, sizes ('20.5mm', '5 - 7 mm'), drawing/sheet numbers, position or
      step labels ('POSITION 1'), section marks. Use kind 'dimension', 'drawing_reference' or
      'position' if you must record them, and leave article_id null.
