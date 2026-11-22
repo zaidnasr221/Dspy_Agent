@@ -150,7 +150,7 @@ def test_side_tools_follow_the_main_run_backend_and_model(tmp_path, monkeypatch)
 
 def test_side_tools_build_the_backend_like_the_pipeline(tmp_path, monkeypatch):
     import argparse
-    from facade_dspy.backends.backend_factory import side_tool_backend
+    from facade_dspy.backends.model import side_tool_backend
     from facade_dspy.backends.model import add_side_backend_arguments
     from facade_dspy.backends.anthropic_api import AnthropicMessages
 

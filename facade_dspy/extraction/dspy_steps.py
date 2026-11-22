@@ -554,7 +554,7 @@ def main():
     from dotenv import load_dotenv
 
     from facade_dspy.backends.budget import Budget
-    from facade_dspy.backends.backend_factory import side_tool_backend
+    from facade_dspy.backends.model import side_tool_backend
     from facade_dspy.backends.model import add_side_backend_arguments
     from facade_dspy.output.publication import published_directory
 

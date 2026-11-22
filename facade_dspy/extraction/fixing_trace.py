@@ -121,7 +121,7 @@ def trace_empty_paths(value, pdf_path, output, backend, heartbeat):
 
 
 def main():
-    from facade_dspy.backends.backend_factory import side_tool_backend
+    from facade_dspy.backends.model import side_tool_backend
     from facade_dspy.backends.model import add_side_backend_arguments
     from facade_dspy.core.storage import result_path
     from facade_dspy.output.export import export_with_context

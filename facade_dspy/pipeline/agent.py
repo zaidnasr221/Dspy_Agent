@@ -49,13 +49,33 @@ from facade_dspy.core.tool_protocol import (
 from pydantic import ValidationError
 from dspy.utils.exceptions import DSPyError
 from facade_dspy.backends.model import resolve_model
-from facade_dspy.backends.backend_factory import make_backend_factory
+from facade_dspy.backends.model import make_backend_factory
 from facade_dspy.core.storage import result_path
 from facade_dspy.core.locking import exclusive_lock
-from facade_dspy.core.timing import StageTimer
 from facade_dspy.output.publication import publish, published_directory
 from facade_dspy.extraction.fixing_trace import trace_empty_paths
 from facade_dspy.extraction.dspy_steps import execute_typed
+
+
+from time import perf_counter
+
+
+class StageTimer:
+    def start(self):
+        self.started = perf_counter()
+
+    def call(self, stage, function, *args, **kwargs):
+        """function(*args, **kwargs), with its duration logged; its result or exception is unchanged."""
+        started = perf_counter()
+        try:
+            return function(*args, **kwargs)
+        finally:
+            print(f'[timing] {stage}: {perf_counter() - started:.2f}s', flush=True)
+
+    def finish(self, outcome, error_type=None):
+        total = perf_counter() - getattr(self, 'started', perf_counter())
+        print(f'[timing] total: {total:.2f}s ({outcome}{", " + error_type if error_type else ""})', flush=True)
+
 
 # What a model call is expected to fail with: a backend failure (ToolFailure and its kinds, a network error
 # of the call included: NetworkGuard), a reply that does not fit the schema (ValidationError, DSPyError) or a
