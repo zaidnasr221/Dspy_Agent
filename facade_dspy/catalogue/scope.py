@@ -39,10 +39,6 @@ def unnumbered_roles():
     return frozenset(_rules().get('unnumbered_roles', ()))
 
 
-def is_tool(text):
-    return _has('tool_markers', text)
-
-
 @lru_cache(maxsize=None)
 def _count_pattern():
     unit = _words('count_unit_words')

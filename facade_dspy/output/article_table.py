@@ -623,9 +623,6 @@ def _resolve_spacing(row, facts, links, definitions):
             row['pages'] = sorted(set(row['pages']) | {page})
 
 
-SYMBOL = re.compile(r'^[A-Za-z]$')
-
-
 def _rule_symbols(row):
     """Single-letter symbols printed in a row's spacing or edge rules ('d', 'd/2 + 30', 'n.d')."""
     texts = [row.get('spacing_rule'), row.get('spacing_span_rule')]

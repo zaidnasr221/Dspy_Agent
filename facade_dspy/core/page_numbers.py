@@ -60,16 +60,6 @@ def infer_printed_pages(index):
     return rows
 
 
-def printed_page_map(index):
-    """Map unambiguous printed numeric labels to physical pages."""
-    targets = defaultdict(set)
-    for record in index:
-        label = str(record.get('printed_page') or '').strip()
-        if label.isdecimal():
-            targets[int(label)].add(record['pdf_page'])
-    return {number: next(iter(pages)) for number, pages in targets.items() if len(pages) == 1}
-
-
 def printed_page_resolver(index):
     """Resolve duplicate labels within the referring page's local offset run."""
     targets = defaultdict(list)

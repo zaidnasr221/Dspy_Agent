@@ -1,4 +1,4 @@
-from facade_dspy.core.page_numbers import infer_printed_pages, margin_page_number, printed_page_map
+from facade_dspy.core.page_numbers import infer_printed_pages, margin_page_number
 from facade_dspy.document.source import enrich_printed_page_index
 from facade_dspy.core.storage import dump
 
@@ -17,7 +17,6 @@ def test_read_standalone_margin_labels_from_native_and_search_ocr(tmp_path):
             {'pdf_page': 22, 'printed_page': '20'},
         ],
     )
-    assert printed_page_map(index) == {17: 19, 18: 20, 19: 21, 20: 22}
     assert [row.get('printed_page_source') for row in index] == ['native', 'ocr', 'inferred', None]
 
 

@@ -10,10 +10,6 @@
   "non_curtain_wall_page_share": 0.5,
   "_unnumbered_roles_comment": "Roles for what fills the opening (supplied by others, never a catalogue article). A part with a printed article number is a part that works WITH it, so it never keeps one of these roles.",
   "unnumbered_roles": ["glass", "infill"],
-  "tool_markers": [
-    "tool", "tools", "gun", "jack", "jig", "drill", "punch", "spanner", "torx", "bit",
-    "scissors", "cutter", "riveter", "crimping", "suction cup"
-  ],
   "count_unit_words": ["pcs", "pc", "pieces", "piece", "no", "no.", "nos", "nos.", "off", "units", "unit"],
   "count_per_words": ["per", "/", "each", "for each", "for every", "every"],
   "count_minimum_words": ["min", "min.", "minimum", "at least"],

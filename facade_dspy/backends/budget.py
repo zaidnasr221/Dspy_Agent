@@ -82,9 +82,6 @@ class Budget:
             )
             dump(self.path, rows)
 
-    def cancel_before_launch(self, ident):
-        self.release_unused(ident, 'No model process was started')
-
     def release_unused(self, ident, reason):
         with exclusive_lock(self.lock):
             rows, _, _ = self.state()

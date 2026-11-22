@@ -3,7 +3,7 @@
 from copy import deepcopy
 from facade_dspy.catalogue import deliverables
 from facade_dspy.catalogue.conflicts import consolidate_conflicts
-from facade_dspy.catalogue.scope import parse_count, is_quantity_rule, non_curtain_wall, is_tool, canonical_material
+from facade_dspy.catalogue.scope import parse_count, is_quantity_rule, non_curtain_wall, canonical_material
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.output.export import tidy_questions
 from helpers.contracts import detail
@@ -65,7 +65,6 @@ def test_door_and_window_details_are_other_unless_seen_in_curtain_wall():
     assert non_curtain_wall('Pxi open out door') and not non_curtain_wall('Mullion arrangement')
     assert non_curtain_wall('Machining for locking wedge on upper transom')
     assert deliverables.out_of_scope_ids([vent]) >= {vent['detail_id']} and not deliverables.out_of_scope_ids([curtain])
-    assert is_tool('Sealant gun') and not is_tool('screw')
     assert canonical_material('Inox') == 'stainless steel'
 
 

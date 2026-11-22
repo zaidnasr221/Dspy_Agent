@@ -13,7 +13,6 @@ from facade_dspy.catalogue.lengths import comparison_key
 
 from facade_dspy.knowledge import rules
 from facade_dspy.knowledge.numbers import NUMBER, alternatives, length_units, parse_length, printed_number
-from facade_dspy.knowledge.rules import article_key
 
 VARIANT = re.compile(r'^(?P<base>.+?)-(?P<size>\d+(?:\.\d+)?)$')
 INSTALLATION_FIELDS = {'edge_spacing', 'spacing', 'quantity'}
@@ -332,14 +331,3 @@ def other_fields(record, index):
             if any(f.get('portable') and f.get('page') in link['pages'] for f in facts)
         )
     return sorted(fields - STANDARD_FIELDS)
-
-
-def build_article_index(results):
-    index = defaultdict(list)
-    for result in results:
-        for part in result['observations']['parts']:
-            if part['article_id']:
-                index[article_key(part['article_id'])].append(
-                    dict(page=result['page'], occurrence=part['id'], label=part['label'], location=part['location'])
-                )
-    return dict(sorted(index.items()))
