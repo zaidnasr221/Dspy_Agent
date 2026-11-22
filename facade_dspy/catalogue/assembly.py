@@ -212,7 +212,7 @@ def _value(fact, **extra):
 
 
 def _edge(fact):
-    """offset_applied comes from the one edge_spacing calculation (catalogue_databases._edge_distance, #179)."""
+    """offset_applied comes from the edge_spacing calculation (catalogue_databases._edge_distance)."""
     return _value(
         fact,
         edge_reference=fact.get('edge_reference'),
@@ -355,9 +355,7 @@ def _article(record, nodes, index, used):
     _piece_only(item)
     item['evidence_status'] = 'explicit' if printed else 'visual'
     if not printed:
-        item['inference_reason'] = (
-            node.get('article_identity_basis') or 'part drawn in the detail without a printed article ID'
-        )
+        item['inference_reason'] = 'part drawn in the detail without a printed article ID'
     if not printed or not record.get('profile_id'):
         item['missing_information'].append('article id not printed')
     if item['profile_role'] == 'other' and 'profile_role' not in item['missing_information']:
@@ -379,9 +377,8 @@ def _printed_spacing_type(item):
 def _printed_identity(record, node):
     """The part is identified in print: its article ID is printed (not inferred), a table lists it, or its name
     is printed beside it (the reader marks that explicit)."""
-    inferred = node.get('article_identity_basis')
-    named = node.get('evidence_status') == 'explicit' and not inferred
-    return (bool(record.get('profile_id')) and not inferred) or bool(record.get('table_observations')) or named
+    named = node.get('evidence_status') == 'explicit'
+    return bool(record.get('profile_id')) or bool(record.get('table_observations')) or named
 
 
 def _table_role(record):

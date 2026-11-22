@@ -214,8 +214,6 @@ fails if they drift.
   split by axis (mullion vertical, transom horizontal).
 - Catalogues are read in English. A stray non-English printed word does not reject a page, but
   controlled values (roles, relation types, page kinds) and units are always the English vocabulary.
-- Reviewed corrections live in `facade_dspy/knowledge/reviewed_corrections.json` and apply
-  only to the document with the matching hash.
 - Checkpoints depend on each stage's **reading contract** (`<run-id>/contracts/<stage>.json`): the
   prompt text and JSON schema sent to the model, the backend and model in use, the knowledge files
   and a stage version. Editing code (comments, refactors, an unused backend) never blocks a resume.

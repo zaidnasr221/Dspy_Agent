@@ -18,11 +18,6 @@ from facade_dspy.output.relationship_status import (
     canonical_id,
     occurrence_keys,
 )
-from facade_dspy.output.corrections import (
-    _reviewed_corrections,
-    reviewed_mirror_article,
-    apply_reviewed_dimensions,
-)
 from collections import defaultdict
 import html
 import json
@@ -222,13 +217,9 @@ def _read_proposal(run, record, units, scope, verdicts, review_errors, found):
         raise ValueError('Proposal belongs to an unknown unit')
     value = validate(record['extraction'], n)
     found.records[uid] = record
-    mirror = reviewed_mirror_article(source['source_sha256'], n, value['nodes'])
-    if mirror:
-        node = next(node for node in value['nodes'] if node['id'] == mirror)
-        node.update(_reviewed_corrections(source['source_sha256'])['mirror']['update'])
     region = _Region(run, record, scope, value)
     _add_details(region, found)
-    node_status = _add_entities(region, mirror, found)
+    node_status = _add_entities(region, found)
     _add_relations(region, node_status, verdicts, review_errors, found)
     _add_measurements(run, region, found)
     _add_tables(region, found)
@@ -250,7 +241,7 @@ def _add_details(region, found):
         )
 
 
-def _add_entities(region, mirror, found):
+def _add_entities(region, found):
     """Entities and their article registry; returns the article status of each node whose article ID is
     not a grounded literal (unparsed, ungrounded, or grounding unavailable)."""
     record, value, index = region.record, region.value, region.index
@@ -339,8 +330,6 @@ def _add_entities(region, mirror, found):
             quantity_scope='observed illustration occurrence, not required installed quantity',
             provenance=provenance(node['bbox']),
         )
-        if node['id'] == mirror:
-            e['article_identity_basis'] = node['inference_reason']
         entities.append(e)
         if valid:
             registry[article_id_key].append(
@@ -683,7 +672,7 @@ def _review_findings(run, questions):
 
 def _apply_catalogue_unit(run, measurements):
     """A length printed without a unit - a length field or an offset printed on its own - takes the catalogue's
-    base unit, read from the first pages' native or OCR text ("all dimensions in mm"), else mm (#179). The
+    base unit, read from the first pages' native or OCR text ("all dimensions in mm"), else mm. The
     measurement is marked unit_source='catalogue' so it never reads as printed; the unit and its page are
     recorded in data/internal/catalogue_unit.json."""
     from facade_dspy.catalogue.lengths import LENGTH_FIELDS
@@ -720,7 +709,7 @@ def _apply_catalogue_unit(run, measurements):
 
 
 def _abs_corrected_edges(article_database):
-    """A negative end-to-centre result took its absolute value (#179): the reading needs review."""
+    """A negative end-to-centre result took its absolute value: the reading needs review."""
     for article in article_database:
         for fact in article.get('edge_spacing') or []:
             if fact.get('calculation_status') == 'end_to_centre_abs':
@@ -750,7 +739,6 @@ def _catalogue_outputs(run, scope, found):
         found.instructions,
     )
     questions, transcription = found.questions, found.transcription
-    apply_reviewed_dimensions(source['source_sha256'], measurements, entities)
     _apply_catalogue_unit(run, measurements)
     # Separately printed offsets are linked once, so article_db and the article table use the same offset.
     found.edge_linked = link_edge_offsets(
