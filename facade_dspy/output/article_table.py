@@ -371,26 +371,6 @@ def _record(article, rail, condition, facts, fallback):
     return row
 
 
-def _edge_limit(row, end, index):
-    numeric = (row['edge_spacing'] or {}).get(end)
-    rules = (row['edge_spacing_rule'] or {}).get(end)
-    value = numeric[index] if numeric else None
-    if value is not None:
-        return f'{value:g}'
-    return rules[index] if rules else None
-
-
-def _layout_quantity_rule(row):
-    """A piece with an edge distance at both ends and a spacing: the count is a formula of the rail length."""
-    spacing = row['spacing_rule'] if row['spacing'] is None else f"{row['spacing']:g}"
-    if not spacing:
-        return
-    left, right = (_edge_limit(row, end, 1) for end in ('x0', 'x1'))
-    if left is not None and right is not None and not row['quantity_rule']:
-        left, right = (f'({limit})' if re.search(r'\s[+-]\s', limit) else limit for limit in (left, right))
-        row['quantity_rule'] = f'round((L - {left} - {right}) / {spacing} + 1) per rail, L = rail length'
-
-
 def _shared_fixation_fact(fact, article_ids, fixation_subjects):
     quote = fact.get('evidence') or ''
     if article_ids.search(quote):
@@ -436,26 +416,6 @@ def _fixation_rows(facts, rails):
         )
         row['evidence'] = list(dict.fromkeys(f['evidence'] for f in items if f.get('evidence')))
         yield row
-
-
-def _panel(article, condition, sides):
-    if set(sides) != set(NOTATION['panel_sides']):
-        return None
-    quantities = [sides[side]['quantity'] for side in NOTATION['panel_sides']]
-    row = _record(article, None, condition, [], False)
-    row.update(
-        quantity=sum(quantities),
-        quantity_source='derived',
-        quantity_per='panel',
-        quantity_bound='min' if any(x['quantity_bound'] == 'min' for x in sides.values()) else 'exact',
-    )
-    row['quantity_rule'] = (
-        f'{quantities[0]} per side × {len(quantities)} sides'
-        if len(set(quantities)) == 1
-        else ' + '.join(map(str, quantities))
-    )
-    row['pages'] = sorted(set(row['pages']).union(*(side['pages'] for side in sides.values())))
-    return row
 
 
 def _condition(text):
@@ -575,20 +535,6 @@ def _linked_edge_offset(fact, offsets):
         )
         return dict(fact, _offset_conflicts=[f'edge_spacing_offset: {text}'])
     return fact
-
-
-def _multiply(row, fact, host):
-    count = _quantity(fact)
-    if count is None:
-        return
-    row.update(
-        quantity=count * host['quantity'],
-        quantity_source='derived',
-        quantity_per=host['quantity_per'],
-        quantity_bound='min' if 'min' in (_bound(fact), host['quantity_bound']) else _bound(fact),
-    )
-    row['quantity_rule'] = f"{count} per {fact['per']} × {host['quantity']}"
-    row['pages'] = sorted(set(row['pages']) | set(host['pages']) | _pages(fact))
 
 
 def _resolve_spacing(row, facts, links, definitions):
@@ -796,46 +742,17 @@ def _grouped_facts(occurrence_ids, by_occurrence, offset_facts):
     return groups, conditions
 
 
-def _article_rows(
-    article, occurrence_ids, groups, conditions, reference_links, definitions, rails, records, hosts, multipliers
-):
-    """The rows of one article (one per rail and condition, plus panel rows), added to records; hosts and
-    multipliers collect what the per-host quantities need afterwards."""
-    panels = defaultdict(dict)
+def _article_rows(article, groups, conditions, reference_links, definitions, rails, records):
+    """The rows of one article, one per rail and condition, added to records. A quantity is only what is
+    printed (a count or a printed rule): no count is computed from spacing, sides or hosts."""
     for (rail_key, condition), facts in (groups or {(None, None): []}).items():
         rail = next((_rail(fact['rail']) for fact in facts if fact.get('rail')), None) if rail_key else None
         row = _record(article, rail, conditions.get(condition), facts, not groups)
         _resolve_spacing(row, facts, reference_links, definitions)
-        _layout_quantity_rule(row)
         if rail is not None:
             for page in {_page(f) for f in facts if _rail(f.get('rail')) == rail and _page(f) is not None}:
                 rails.setdefault((page, condition, rail), row['condition'])
         records.append(row)
-        for fact in facts:
-            subject = fact['canonical_subject_id']
-            if row['quantity'] is not None:
-                hosts[subject, condition].append(row)
-            if _field_name(fact['property']) != 'quantity':
-                continue
-            host = fact.get('per_occurrence_id')
-            if host and fact.get('per') and row['quantity_source'] == 'explicit':
-                multipliers.append((row, fact, host, condition))
-            if (
-                rail in NOTATION['panel_sides']
-                and row['quantity_per'] == 'side'
-                and row['quantity_source'] == 'explicit'
-                and occurrence_ids[subject] is not None
-            ):
-                panels[occurrence_ids[subject], condition][rail] = row
-    for (_, condition), sides in panels.items():
-        row = _panel(article, conditions.get(condition), sides)
-        if row is not None and not any(
-            r['profile_id'] == row['profile_id'] and r['rail'] is None and r['condition'] == row['condition']
-            for r in records
-        ):
-            records.append(row)
-            for subject in occurrence_ids:
-                hosts[subject, condition].append(row)
 
 
 def build_article_table(article_db: dict, measurements: list[dict], reference_links=(), transcription=()) -> dict:
@@ -843,29 +760,12 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
     by_occurrence, offset_facts, definitions, shared_fixations = _measurement_facts(article_db, measurements)
     rails = {}
     records = []
-    hosts = defaultdict(list)
-    multipliers = []
     for article in article_db['articles']:
         if not article['profile_id']:
             continue
         occurrence_ids = {o.get('occurrence_id'): o.get('detail_id') for o in article.get('occurrences', [])}
         groups, conditions = _grouped_facts(occurrence_ids, by_occurrence, offset_facts)
-        _article_rows(
-            article,
-            occurrence_ids,
-            groups,
-            conditions,
-            reference_links,
-            definitions,
-            rails,
-            records,
-            hosts,
-            multipliers,
-        )
-    for row, fact, host, condition in multipliers:
-        candidates = {id(r): r for r in hosts[host, condition] if r is not row}
-        if len(candidates) == 1:
-            _multiply(row, fact, next(iter(candidates.values())))
+        _article_rows(article, groups, conditions, reference_links, definitions, rails, records)
     records.extend(_fixation_rows(shared_fixations, rails))
     records.sort(
         key=lambda r: (

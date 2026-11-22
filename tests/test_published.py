@@ -46,7 +46,7 @@ def _databases():
         spacing_rule='d',
         spacing_span_rule='n.d',
         quantity=None,
-        quantity_rule='round((L - 150 - 150) / d + 1) per rail, L = rail length',
+        quantity_rule='As per toggle distribution',  # a printed rule
         pages=[4],
     )
     return (
@@ -68,7 +68,7 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
             edge_spacing='100-150 mm',
             spacing='d',
             spacing_span='n.d',
-            quantity='round((L - 150 - 150) / d + 1) per rail, L = rail length',
+            quantity='As per toggle distribution',
         )
     ]
     assert second['name'] is None  # a bare size is not a name

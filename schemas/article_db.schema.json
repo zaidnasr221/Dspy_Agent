@@ -214,7 +214,7 @@
               "type": "null"
             }
           ],
-          "description": "Printed count (\"2 per transom\"), else the formula from edge_spacing and spacing, rounded to the nearest whole number; L, the rail length, is entered by the project.",
+          "description": "As printed: a count (\"2 per transom\") or a printed rule; null when not printed. Never computed.",
           "title": "Quantity"
         }
       },

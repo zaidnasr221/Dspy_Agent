@@ -79,7 +79,7 @@ def project(measurements, articles=None):
     return build_article_table(dict(catalogue='Fixture', articles=articles or [article()]), measurements)
 
 
-def test_four_rails_symbols_offsets_and_panel_quantity():
+def test_four_rails_symbols_offsets_and_printed_quantity():
     facts = []
     for rail in ('top', 'bottom', 'left', 'right'):
         for bound, value in [('minimum', 100), ('maximum', 'd/2' if rail == 'left' else 150)]:
@@ -117,7 +117,6 @@ def test_four_rails_symbols_offsets_and_panel_quantity():
     for rail in ('bottom', 'left', 'right', 'top'):
         limits = [130.0, None if rail == 'left' else 180.0]
         edge_rule = dict(x0=[None, 'd/2 + 30'], x1=[None, 'd/2 + 30']) if rail == 'left' else None
-        end = '(d/2 + 30)' if rail == 'left' else '180'
         wanted.append(
             dict(
                 common,
@@ -128,23 +127,9 @@ def test_four_rails_symbols_offsets_and_panel_quantity():
                 quantity_source='explicit',
                 edge_spacing_rule=edge_rule,
                 spacing_rule='d',
-                # The count follows from the edge distances and the spacing (the printed minimum stays).
-                quantity_rule=f'round((L - {end} - {end}) / d + 1) per rail, L = rail length',
+                quantity_rule=None,  # only the printed count; none computed from spacing or sides
             )
         )
-    wanted.append(
-        dict(
-            common,
-            rail=None,
-            edge_spacing=dict(x0=None, x1=None),
-            quantity=8,
-            quantity_per='panel',
-            quantity_source='derived',
-            edge_spacing_rule=None,
-            spacing_rule=None,
-            quantity_rule='2 per side × 4 sides',
-        )
-    )
     assert data == dict(catalogue='Fixture', articles=wanted, symbol_definitions=[])
 
 
@@ -179,7 +164,7 @@ def test_exact_edges_and_max_spacing():
         edge_spacing_rule=None,
         spacing_rule=None,
         spacing_span_rule=None,
-        quantity_rule='round((L - 50 - 50) / 300 + 1) per rail, L = rail length',  # from edge and spacing
+        quantity_rule=None,  # not printed: never computed from the edge distance and spacing
         conflicts=[],
         pages=[23],
         evidence=[],
@@ -384,7 +369,7 @@ def test_quantity_count_markers_are_data_driven(monkeypatch):
 
 @pytest.mark.parametrize('span', ['n.d', 'm.d', '2d', '3 x d', 'n×d'])
 @pytest.mark.parametrize('limit', [150, 'd/2'])
-def test_repeat_span_is_separate_and_produces_unevaluated_quantity_rule(span, limit):
+def test_repeat_span_is_separate_and_no_quantity_is_computed(span, limit):
     from facade_dspy.output.published import _edge
 
     data = project(
@@ -397,7 +382,7 @@ def test_repeat_span_is_separate_and_produces_unevaluated_quantity_rule(span, li
     )
     (row,) = data['articles']
     assert (row['spacing_rule'], row['spacing_span_rule'], row['quantity'], row['conflicts']) == ('d', span, None, [])
-    assert row['quantity_rule'] == f'round((L - {limit} - {limit}) / d + 1) per rail, L = rail length'
+    assert row['quantity_rule'] is None
     # Published as printed: a numeric range, or its minimum and its printed maximum rule.
     assert _edge(row) == ('min 100 mm, max d/2' if isinstance(limit, str) else '100-150 mm')
 
@@ -432,7 +417,7 @@ def test_distinct_symbolic_spacing_conflict_uses_pages_and_values():
     assert row['conflicts'] == ['spacing: d (p23) | s (p24)']
 
 
-def test_layout_formula_preserves_explicit_quantity():
+def test_a_printed_quantity_is_kept_and_none_is_computed():
     (row,) = project(
         [
             measurement('edge_spacing', 100, evidence='at both ends'),
@@ -447,7 +432,7 @@ def test_layout_formula_preserves_explicit_quantity():
         'side',
         'explicit',
     )
-    assert row['quantity_rule'].startswith('round((L - 100 - 100) / d')
+    assert row['quantity_rule'] is None
 
 
 @pytest.mark.parametrize('value', ['~ 300', '≈300', 'approx. 300', 'ca. 300', 'nominal 300'])
