@@ -51,7 +51,7 @@ FATAL = (BudgetStopped, AuthenticationFailure, InsufficientCredits)
 # One version per step: bump a step by hand when the code that accepts its answer (its reward, run_step)
 # changes, so only that step's saved answers are read again (a shared version re-read every step).
 # How an accepted answer is applied runs again on every run and needs no bump.
-# ExtractPieceSpacing 2: one edge_spacing calculation in mm, offset_unit, negative E/C rejected (#179).
+# ExtractPieceSpacing 2: one edge_spacing calculation in mm, offset_unit, negative E/C rejected.
 STEP_VERSIONS = {'ClassifyDrawing': 1, 'ClassifyFWR': 1, 'ExtractPieceSpacing': 2, 'ClassifyRelation': 1}
 
 
@@ -204,7 +204,7 @@ def spacing_reward(args, pred):
     if edge and edge.measured_from == 'dimension_line' and edge.offset is None:
         return 0.0
     if edge and edge_to_centre(edge.printed_value, edge.unit, _edge_reference(edge)) is None:
-        return 0.0  # no or unknown unit: cannot be converted to mm (#179)
+        return 0.0  # no or unknown unit: cannot be converted to mm
     return 1.0
 
 
@@ -488,7 +488,7 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
                 if reading:
                     edge = reading.edge_spacing
                     if edge:
-                        # The one edge_spacing calculation (#179); spacing_reward accepted only resolvable readings.
+                        # The edge_spacing calculation; spacing_reward accepted only resolvable readings.
                         reference = _edge_reference(edge)
                         result = edge_to_centre(edge.printed_value, edge.unit, reference)
                         article['edge_spacing'] = dict(

@@ -1,4 +1,4 @@
-"""The one edge_spacing calculation (#179) and the catalogue's base length unit.
+"""The edge_spacing calculation and the catalogue's base length unit.
 
 Applied after reading, when the outputs are built, so it is kept out of knowledge/ (whose files are part of
 every stage's reading contract): changing it re-exports a run without reading it again."""
@@ -10,13 +10,13 @@ from facade_dspy.knowledge.rules import knowledge
 
 
 def edge_to_centre(value, unit, reference):
-    """The one edge_spacing calculation (#179): end-to-centre (E/C) distance in mm for one printed value.
+    """The edge_spacing calculation: end-to-centre (E/C) distance in mm for one printed value.
 
     edge_spacing is measured from a rail end (x0 or x1) to the centre of the nearest piece. When the
     catalogue measures it to a dimension line, the printed offset of that line is added with its sign
     (positive inward, negative outward). Value and offset are each converted to mm from their own unit;
     an offset without a unit of its own takes the value's unit. The inputs keep their signs; only the
-    result takes its absolute value, since a negative E/C is illogical (engineering decision on #179).
+    result takes its absolute value, since a negative E/C is illogical (an engineering decision).
     Returns dict(value=mm, offset_applied, abs_corrected) - abs_corrected is True when the result was
     negative, an error in the reading to review - or None when it cannot be resolved: no or unknown unit,
     or a dimension line without its offset."""
@@ -59,7 +59,7 @@ def _embedded_unit(value):
 
 
 def edge_ends(reference):
-    """The rail ends an edge_spacing value applies to: the printed one, or both when none is shown (#179)."""
+    """The rail ends an edge_spacing value applies to: the printed one, or both when none is shown."""
     end = (reference or {}).get('rail_end')
     return [end] if end else ['x0', 'x1']
 

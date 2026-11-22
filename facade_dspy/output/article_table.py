@@ -118,7 +118,7 @@ def _edges(row, facts):
             continue
         reference = fact.get('edge_reference') or {}
         value = fact['value']
-        # No rail end shown: the value applies to both ends (#179).
+        # No rail end shown: the value applies to both ends.
         ends = edge_ends(reference)
         bound = _bound(fact)
         limits = (
@@ -136,7 +136,7 @@ def _edges(row, facts):
             if reference.get('measured_from') == 'dimension_line'
             else ''
         )
-        # The one edge_spacing calculation (#179); what it cannot resolve stays a printed rule. An interval's
+        # The edge_spacing calculation; what it cannot resolve stays a printed rule. An interval's
         # two limits are resolved together, as in article_db.
         interval = fact.get('bound') == 'interval' and isinstance(value, list) and len(value) == 2
         together = edge_limits([p for _, p in limits], fact.get('unit'), reference) if interval else None
