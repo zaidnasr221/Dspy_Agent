@@ -264,7 +264,8 @@ ARTICLE_TYPES = """article_type, from what is printed about the part (a table co
      sealant, or a size only ("5 mm").
      The deciding question: does its length change with the facade size (bar), or is its length fixed
      and its count changes (piece)? When nothing printed answers it, leave article_type null: the drawn
-     shape alone decides nothing."""
+     shape alone decides nothing. A printed cut length or length rule makes the part a bar even when a
+     note says how it is clipped, fitted or fixed: those words tell how it is held, not its type."""
 
 
 # Sent only for a region whose page prints a spacing, edge-distance, bound or count word (or has no text).
@@ -337,6 +338,8 @@ Check, in this order:
    cover cap = CC, structural silicone bond = SG, both = semi-SG), not from a single name;
 5. every value (depth, spacing, edge_spacing, quantity, bound, offset) is printed on the page and
    attached to the right part, rail or datum; verify the reference part for a per-part quantity.
+   An edge_reference offset carries a sign the reader adds for its direction (positive inward from
+   the rail end, negative outward); the page prints it unsigned, so judge only the direction.
    Nothing was measured from the image;
 6. each relationship's evidence is really visible; for fixings, the fastener, the parts it passes
    through and the part it engages are as drawn.

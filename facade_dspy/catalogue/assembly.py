@@ -221,6 +221,12 @@ def _edge(fact):
     )
 
 
+def _number_only(node, role):
+    """The label prints no name: only the article number, a size or a note ('A100 9 mm', 'A100 (Black)')."""
+    head = re.split(r'[(,;]', node.get('label') or '', maxsplit=1)[0].replace(node.get('article_id') or '\0', '')
+    return bool(role) and not re.search(r'[^\W\d_]{3}', head)
+
+
 def _label(node, used):
     base = node.get('label') or node.get('kind') or 'part'
     label = base if base not in used else f"{base} ({node['id']})"
@@ -247,6 +253,7 @@ def _piece_only(item):
 def _article(record, nodes, index, used):
     node = nodes[0]
     record = article_index.for_occurrence(record, node, index)
+    role = node.get('profile_role')
     ids = {n['canonical_id'] for n in nodes}
     printed = _printed_identity(record, node)
     # An internal part family for the engineering checks (system type, fastener), never published: the
@@ -262,7 +269,8 @@ def _article(record, nodes, index, used):
         clarification = drawn if printed else f'role not printed; drawn part read as {drawn}'
     item = dict(
         profile_id=record.get('profile_id'),
-        label=_label(node, used),
+        # A label that prints no name takes the name printed for the part (profile_role).
+        label=_label(dict(node, label=f"{role} ({node['label']})") if _number_only(node, role) else node, used),
         occurrence_id=node['canonical_id'],
         profile_role=name or 'other',
         role_clarification=clarification,

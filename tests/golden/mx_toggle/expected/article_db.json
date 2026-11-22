@@ -456,7 +456,7 @@
     },
     {
       "profile_id": "JM001",
-      "name": null,
+      "name": "gasket_internal",
       "article_type": "parameter",
       "depth": null,
       "constraint": "9 mm",
@@ -474,7 +474,7 @@
     },
     {
       "profile_id": "JM010",
-      "name": null,
+      "name": "gasket_internal",
       "article_type": "parameter",
       "depth": null,
       "constraint": null,
