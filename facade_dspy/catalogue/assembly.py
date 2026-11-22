@@ -376,11 +376,6 @@ def _printed_spacing_type(item):
         )
 
 
-def _head_class(text):
-    """The class a printed description names (rules.head_class: the head word decides)."""
-    return rules.head_class(text)
-
-
 def _printed_identity(record, node):
     """The part is identified in print: its article ID is printed (not inferred), a table lists it, or its name
     is printed beside it (the reader marks that explicit)."""
@@ -402,7 +397,7 @@ def _table_role(record):
                 and isinstance(text, str)
                 and not rules.ambiguous_class_label(text)
             ):
-                role = _head_class(text)
+                role = rules.head_class(text)
                 if role:
                     found[role] += 1
     return found.most_common(1)[0][0] if found else None

@@ -111,9 +111,7 @@ def test_a_part_whose_name_is_printed_keeps_its_role_and_type_without_an_id():
     ],
 )
 def test_a_table_description_names_the_class_of_its_head_word(text, expected):
-    from facade_dspy.catalogue.assembly import _head_class
-
-    assert _head_class(text) == expected
+    assert rules.head_class(text) == expected
 
 
 def test_the_reviewer_does_not_report_a_null_role_that_another_page_prints():
