@@ -1,6 +1,5 @@
 from copy import deepcopy
 from pathlib import Path
-
 from facade_dspy.catalogue import articles
 from facade_dspy.knowledge import rules
 from facade_dspy.contracts.contract_files import CONTRACTS
@@ -9,6 +8,7 @@ from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
 from helpers.pipeline import pdf_file
 from helpers.relationships import PipelineBackend, cc_section, gold_detail, node, BOX, record
+from facade_dspy.output.relationship_status import verified_contacts, verified_insertions
 
 
 def test_classification_needs_glass_retention():
@@ -167,3 +167,36 @@ def test_rich_output_verification_and_replay(tmp_path):
         pdf_url=pdf.as_uri()
     )
     assert read(Path(replay.snapshot_directory) / 'data/internal/detail_outputs.json') == outputs
+
+
+# test_relationship_evidence.py
+
+
+EVIDENCE_BOX = [0.2, 0.2, 0.3, 0.3]
+SCOPE = [0, 0, 1, 1]
+
+
+def test_retains_contact_without_confirming_sealing():
+    claim = dict(source='g', target='glass', predicate='seals_against', condition=None, bbox=EVIDENCE_BOX)
+    check = dict(claim, claim_id='r1', reason='The gasket meets the pane, but compression is unclear.')
+    recovered = verified_contacts([claim], [check], {'r1': 'uncertain'}, set(), SCOPE)
+    assert [r['predicate'] for r in recovered] == ['contacts']
+    assert not verified_contacts([claim], [dict(check, observed_contact=False)], {'r1': 'uncertain'}, set(), SCOPE)
+    assert not verified_contacts([claim], [check], {'r1': 'unsupported'}, set(), SCOPE)
+
+
+def test_corrected_chamber_requires_same_detail_and_located_evidence():
+    claim = dict(source='cleat', target='frame', predicate='inserted_into', condition=None, bbox=EVIDENCE_BOX)
+    check = dict(
+        claim,
+        claim_id='r1',
+        reason='The chamber containing cleat 17804 belongs to vent sash 32444, not vent frame 32443.',
+    )
+    nodes = dict(
+        cleat=dict(id='cleat', article_id='17804', detail_id='d', bbox=EVIDENCE_BOX),
+        sash=dict(id='sash', article_id='32444', detail_id='d', bbox=EVIDENCE_BOX),
+    )
+    recovered = verified_insertions([claim], [check], {'r1': 'unsupported'}, set(), SCOPE, nodes)
+    assert [r['target'] for r in recovered] == ['sash']
+    nodes['sash']['detail_id'] = 'another-section'
+    assert not verified_insertions([claim], [check], {'r1': 'unsupported'}, set(), SCOPE, nodes)

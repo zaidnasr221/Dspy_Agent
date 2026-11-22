@@ -5,6 +5,13 @@ import dotenv
 import dotenv.main
 import pytest
 from facade_dspy.pipeline import agent as program
+import re
+from pathlib import Path
+from facade_dspy.pipeline import agent
+from socket import gaierror
+from urllib.error import URLError
+from facade_dspy.cli import page_numbers
+from facade_dspy.backends.openai_api import OpenAIResponses
 
 
 def test_real_dotenv_is_blocked_through_all_loaders(tmp_path, monkeypatch):
@@ -40,3 +47,54 @@ def test_temporary_dotenv_allowed(tmp_path, monkeypatch):
 def test_api_credentials_are_absent_at_test_start():
     assert 'OPENAI_API_KEY' not in os.environ
     assert 'ANTHROPIC_API_KEY' not in os.environ
+
+
+# test_generic_guard.py
+
+
+def test_production_code_and_prompts_exclude_catalogue_examples():
+    package = Path(agent.__file__).resolve().parents[1]
+    catalogue_tokens = re.compile(
+        r'LA02|TECHNAL|ALUPCO|Géode|Geode|32374|50SG|235\s?918|235456|\b14\.5\b',
+        re.IGNORECASE,
+    )
+    for path in package.rglob('*.py'):
+        assert not catalogue_tokens.search(path.read_text(encoding='utf-8')), path
+    for name in ('READING_RULES', 'REVIEW_RULES', 'RELATION_RULES'):
+        prompt = getattr(agent, name)
+        assert not catalogue_tokens.search(prompt), name
+        assert not re.search(r'\b(?:page\s+\d+|(?:100|130|150|180)\s*mm)\b', prompt, re.I), name
+        assert not re.search(r'\b(?:d/2|n\.d)\b', agent._READING_RULES_TEMPLATE), name
+
+
+# test_standalone.py
+
+
+def test_page_ranges_preserve_requested_order_and_remove_duplicates():
+    assert page_numbers('12,10-13,12') == [12, 10, 11, 13]
+
+
+def test_responses_retries_dns_but_does_not_repeat_ambiguous_generation(monkeypatch):
+    backend = OpenAIResponses.__new__(OpenAIResponses)
+    backend.key = 'offline-test'
+    calls = []
+
+    def send_after_dns_failure(request):
+        calls.append(request.full_url)
+        if len(calls) == 1:
+            raise URLError(gaierror('DNS lookup failed'))
+        return {'status': 'completed'}
+
+    monkeypatch.setattr('facade_dspy.backends.openai_api.sleep', lambda delay: None)
+    monkeypatch.setattr(backend, '_send', send_after_dns_failure)
+    assert backend.request('', {}) == {'status': 'completed'}
+    assert len(calls) == 2
+
+    def ambiguous_failure(request):
+        calls.append(request.full_url)
+        raise URLError(TimeoutError('Response timed out'))
+
+    monkeypatch.setattr(backend, '_send', ambiguous_failure)
+    with pytest.raises(URLError):
+        backend.request('', {})
+    assert len(calls) == 3

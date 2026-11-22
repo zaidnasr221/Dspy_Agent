@@ -1,12 +1,19 @@
 """Output contract (ARTICLE / ASSEMBLY databases) and the new Stage 1 relation fields."""
 
 from copy import deepcopy
-
 import pytest
-
 from facade_dspy.knowledge import rules
 from facade_dspy.contracts.schema import PageResult, validate, validate_output
 from helpers.contracts import BOX, SRC, detail
+from pathlib import Path
+from facade_dspy.pipeline.agent import FacadeExtractionAgent
+from facade_dspy.contracts.schema import CatalogueArticle, CatalogueAssembly
+from helpers.pipeline import FakeBackend, pdf_file
+from facade_dspy.catalogue.assembly import _edge
+from facade_dspy.catalogue.catalogue_databases import _edge_distance
+from facade_dspy.output.relationship_status import relationship_status
+from facade_dspy.knowledge.rules import detail_system
+from facade_dspy.contracts.schema import EdgeSpacing, Measurement, Relation
 
 
 def test_valid_detail_output_passes():
@@ -113,3 +120,96 @@ def test_drawing_id_patterns_come_from_rules_not_schema(monkeypatch):
     monkeypatch.setattr(rules, 'DRAWING_REFERENCE_PATTERNS', (r'XYZ-\d+',))
     with pytest.raises(ValueError, match='Drawing ID'):
         validate(value, 1)
+
+
+# Fixed v2 deliverable contract.
+
+
+ARTICLE_FIELDS = (
+    'profile_id',
+    'profile_role',
+    'article_type',
+    'depth',
+    'constraint',
+    'edge_spacing',
+    'spacing',
+    'quantity',
+    'material',
+    'finish',
+    'color',
+    'other',
+)
+DELIVERABLES = {'article_db.json', 'assembly_db.json', 'questions.json'}
+
+
+def test_database_field_contract():
+    fields = list(CatalogueArticle.model_fields)
+    assert tuple(name for name in fields if name in ARTICLE_FIELDS) == ARTICLE_FIELDS
+    assert {'occurrences', 'sources', 'conflicts', 'evidence_status', 'missing_information'} <= set(fields)
+    assert {'relation', 'fastener_assigned', 'participants', 'other'} <= set(CatalogueAssembly.model_fields)
+
+
+def test_end_to_end_deliverable_layout(tmp_path):
+    source = pdf_file(tmp_path / 'fixture.pdf', pages=2)
+    result = FacadeExtractionAgent(
+        out=tmp_path / 'run',
+        budget_usd=1,
+        backend_factory=lambda *_: FakeBackend([]),
+    )(pdf_url=source.as_uri())
+    data = Path(result.snapshot_directory) / 'data'
+    assert {path.name for path in data.iterdir()} == DELIVERABLES | {'internal'}
+
+
+# Independent acceptance cases for the published engineering JSON contracts.
+
+
+def test_edge_distance_carries_rail_datum_bound_and_source():
+    box = [0.1, 0.2, 0.3, 0.4]
+    raw = dict(
+        subject='screw-2',
+        property='edge_spacing',
+        value=40,
+        unit='mm',
+        datum='second screw centre',
+        condition='wide transom',
+        bbox=box,
+        evidence='MAX 40',
+        rail='lower transom rail',
+        bound='maximum',
+        edge_reference=dict(rail_end='x1', measured_from='dimension_line', offset=-5, offset_unit='mm'),
+    )
+    for unit, expected in [('mm', 35), (None, None)]:
+        fact = Measurement.model_validate(dict(raw, unit=unit)).model_dump()
+        fact['provenance'] = dict(pdf_page=42, bbox=box)
+        result = EdgeSpacing.model_validate(_edge(_edge_distance(fact)))
+        assert (result.value, result.printed_value, result.rail, result.datum, result.bound) == (
+            expected,
+            40,
+            raw['rail'],
+            raw['datum'],
+            'maximum',
+        )
+        assert result.evidence[0].page == 42 and result.evidence[0].bbox == box
+
+
+def test_glass_retention_is_generic_and_alignment_cannot_publish():
+    box = [0.1, 0.2, 0.3, 0.4]
+    glass = dict(id='infill', detail_id='section', kind='glass', bbox=box)
+    plate = dict(id='plate', detail_id='section', kind='pressure plate', bbox=box)
+    legacy = Relation(
+        source='infill',
+        target='plate',
+        predicate='clamped_by',
+        basis='drawing_reading',
+        condition=None,
+        bbox=box,
+        evidence='Plate clamps outer face of glass',
+    ).model_dump()
+    assert relationship_status(legacy, glass, plate, False, verification='supported')[0] == 'proposed'
+    for manufacturer in ('Example Curtain Systems', 'Another Profile Supplier'):
+        parts = [dict(node, manufacturer=manufacturer) for node in (glass, plate)]
+        assert detail_system(parts)['type'] is None
+        assert detail_system(parts, [dict(legacy, graph_eligible=True)])['type'] == 'CC'
+    alignment = dict(legacy, predicate='fixed_to', fixing_evidence='alignment')
+    status, reasons = relationship_status(alignment, glass, plate, False, verification='supported')
+    assert status == 'unresolved' and 'fixing_engagement_not_established' in reasons

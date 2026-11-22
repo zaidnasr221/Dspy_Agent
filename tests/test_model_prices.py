@@ -3,14 +3,19 @@
 import json
 import re
 from pathlib import Path
-
 import pytest
-
 from facade_dspy.backends import model as model_module
 from facade_dspy.backends.budget import Budget
 from facade_dspy.backends.model import openai_prices, resolve_model, side_tool_config
 from facade_dspy.backends.openai_api import OpenAIResponses
 from facade_dspy.knowledge import rules
+from facade_dspy.backends.budget import BudgetStopped
+import sys
+from facade_dspy.backends import openai_api
+from facade_dspy.extraction import fixing_trace
+from facade_dspy.pipeline.agent import FacadeExtractionAgent
+from helpers.pipeline import FakeBackend, pdf_file
+
 
 PACKAGE = Path(model_module.__file__).resolve().parents[1]
 
@@ -178,3 +183,62 @@ def test_no_model_name_is_hard_coded_outside_the_model_settings():
         if path.name != 'model.py' and re.search(r"['\"](?:openai/)?gpt-[\w.-]+['\"]", path.read_text(encoding='utf-8'))
     ]
     assert offenders == []
+
+
+# A call that cost more than its reservation is not ignored: the budget keeps room for another overrun of
+# that size per call in flight, or stops before starting the next call (#188).
+
+
+def test_no_overrun_keeps_the_old_behaviour(tmp_path):
+    budget = Budget(tmp_path, 1, 0.25)
+    budget.settle(budget.reserve('a', {}), {'total_cost_usd': 0.25})
+    budget.reserve('b', {})
+    budget.reserve('c', {})
+    budget.reserve('d', {})  # 0.25 spent + 0.5 held + 0.25 = 1.0, exactly the cap
+    with pytest.raises(BudgetStopped, match='Next reservation cannot fit'):
+        budget.reserve('e', {})
+    assert budget.summary()['largest_overrun_usd'] == 0
+
+
+def test_an_overrun_stops_calls_the_money_left_cannot_cover(tmp_path):
+    budget = Budget(tmp_path / 'over', 1, 0.1)
+    budget.settle(budget.reserve('a', {}), {'total_cost_usd': 0.4})  # 0.3 USD over its reservation
+    assert budget.summary()['largest_overrun_usd'] == pytest.approx(0.3)
+    budget.reserve('b', {})  # 0.4 spent + 0.1 + room for one overrun (0.3) = 0.8 <= 1
+    with pytest.raises(BudgetStopped, match=r'cost 0\.3000 USD more than its reservation'):
+        budget.reserve('c', {})  # 0.4 + 0.1 held + 0.1 + 2 x 0.3 = 1.2 > 1
+    # Without the overrun the same calls start.
+    plain = Budget(tmp_path / 'plain', 1, 0.1)
+    plain.settle(plain.reserve('a', {}), {'total_cost_usd': 0.1})
+    plain.reserve('b', {})
+    plain.reserve('c', {})
+
+
+# #204: the fixing-trace command releases what a timed-out call held, even when the run stops on it.
+
+
+def test_a_timed_out_call_does_not_keep_its_reservation(tmp_path, monkeypatch):
+    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
+    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: FakeBackend([]))(
+        pdf_url=pdf.as_uri()
+    )
+
+    class Sender:
+        def __init__(self, budget):
+            self.budget = budget
+
+    def times_out(extraction, source, folder, backend, heartbeat):
+        attempt = backend.budget.reserve('trace', dict(backend='fake'), amount=0.1)
+        backend.budget.mark_sent_without_reply(attempt, 'fake timeout')  # what a real backend does
+        raise TimeoutError('The read operation timed out')
+
+    monkeypatch.setattr(openai_api, 'OpenAIResponses', lambda run, budget, model, **_: Sender(budget))
+    monkeypatch.setattr(fixing_trace, 'trace_empty_paths', times_out)
+    out = tmp_path / 'traces'
+    argv = ['fixing_trace', result.snapshot_directory, '--pages', '1', '--out', str(out), '--budget-usd', '0.5']
+    monkeypatch.setattr(sys, 'argv', argv)
+    with pytest.raises(TimeoutError):
+        fixing_trace.main()
+    summary = Budget(out, 0.5, 0.05).summary()
+    assert summary['outstanding_reservations_usd'] == 0
+    assert summary['unverified_calls'] == 1 and summary['unverified_reserved_usd'] == pytest.approx(0.1)

@@ -1,9 +1,11 @@
 """How an article's internal part family (profile_role) is recognised, for any catalogue."""
 
 import pytest
-
 from facade_dspy.knowledge import rules
 from facade_dspy.pipeline.agent import REVIEW_RULES
+from facade_dspy.pipeline.agent import ARTICLE_TYPES, READING_RULES
+from facade_dspy.contracts.schema import PageResult
+from facade_dspy.pipeline import agent
 
 
 def test_a_gasket_whose_side_is_not_shown_is_gasket_and_a_shown_side_still_wins():
@@ -116,3 +118,69 @@ def test_a_table_description_names_the_class_of_its_head_word(text, expected):
 
 def test_the_reviewer_does_not_report_a_null_role_that_another_page_prints():
     assert 'nor is a\n   role or type left null in this region when only another page prints it' in REVIEW_RULES
+
+
+# The reader and the reviewer judge article_type by one definition, so a reviewer never reports a reading
+# that follows the reading rules as an error (a gasket measured by length is a parameter).
+
+
+def test_reader_and_reviewer_share_the_article_type_definition():
+    assert ARTICLE_TYPES in READING_RULES and ARTICLE_TYPES in REVIEW_RULES
+    assert '{article_types}' not in READING_RULES + REVIEW_RULES
+
+
+def test_the_definition_decides_by_the_printed_description():
+    for phrase in ('length that changes with the facade size', 'fixed printed length placed at intervals', 'gasket'):
+        assert phrase in ARTICLE_TYPES
+
+
+# test_classes.py
+
+
+def test_page_schema_vocabularies_come_from_the_contract():
+    """Structure only: prompt wording may change freely (a change to agent.py is caught by the
+    checkpoint hash tests), but the page schema must offer exactly the roles and bounds of the contract."""
+    page = PageResult.model_json_schema()['$defs']
+    assert 'enum' not in page['Node']['properties']['profile_role']['anyOf'][0]  # the printed name, no classes
+    bounds = page['Measurement']['properties']['bound']['anyOf'][0]['enum']
+    assert bounds == ['exact', 'minimum', 'maximum', 'interval', 'approx']
+    for name in ('READING_RULES', 'REVIEW_RULES', 'RELATION_RULES'):
+        assert getattr(agent, name).strip(), name
+
+
+def test_piece_layout_prompt_reads_notation_and_classes(monkeypatch):
+    notation = rules.knowledge('spacing_notation')
+    for key, markers in notation.items():
+        if key.endswith('_markers') or key == 'symbol_examples':
+            assert all(marker in agent.READING_RULES for marker in markers)
+    original = rules.knowledge
+    changed = dict(notation, edge_markers=[m for m in notation['edge_markers'] if m != 'first fixing'])
+    monkeypatch.setattr(rules, 'knowledge', lambda name: changed if name == 'spacing_notation' else original(name))
+    assert 'first fixing' not in agent.render_reading_rules()
+
+
+def test_longest_synonym_wins_across_kind_and_label():
+    assert rules.family({'kind': 'clip', 'label': 'toggle clip'}) == 'toggle'
+    assert rules.family({'label': 'setting block'}) == 'setting_block'
+
+
+def test_ambiguous_label_blocks_synonyms_and_preserves_explicit_role():
+    node = {'label': 'Upper glass-holder (left)', 'kind': 'glass'}
+    assert rules.family(node) is None
+    assert rules.family(dict(node, profile_role='glass_support')) == 'glass_support'
+    assert rules.family(dict(node, profile_role='toggle')) == 'toggle'
+    assert rules.family({'label': 'glass'}) == 'glass'
+
+
+def test_system_profiles_reference_only_known_classes():
+    profiles = rules.knowledge('system_profiles')
+    assert 'families' not in profiles
+    known = set(rules.classes())
+    for system in profiles['systems'].values():
+        for field in ('signature', 'expected'):
+            assert set(system[field]) <= known
+    assert set(profiles['fastener_families']) <= known
+    for field in ('system_only_families', 'axes'):
+        for name, roles in profiles[field].items():
+            if not name.startswith('_'):
+                assert set(roles) <= known
