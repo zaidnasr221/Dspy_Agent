@@ -366,8 +366,8 @@
     {
       "profile_id": "32456",
       "name": "glass support",
-      "article_type": "piece",
-      "depth": "30 mm",
+      "article_type": null,
+      "depth": null,
       "constraint": null,
       "material": "Aluminium",
       "finish": null,

@@ -4,7 +4,6 @@ explicit references, per-detail ARTICLE/ASSEMBLY outputs, JSON contracts and the
 import json
 from copy import deepcopy
 from pathlib import Path
-from typing import get_args
 
 import pytest
 
@@ -15,7 +14,7 @@ from facade_dspy.contracts.contract_files import CONTRACTS, render
 from facade_dspy.evaluation.metric import score, score_detail
 from facade_dspy.contracts.published_schema import Article
 from facade_dspy.pipeline.agent import FacadeExtractionAgent, READING_RULES
-from facade_dspy.contracts.schema import ProfileRole, validate_output
+from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import read
 from helpers.pipeline import pdf_file
 from helpers.relationships import PipelineBackend, gold_detail, record, semi_section
@@ -24,12 +23,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 # --- knowledge and system type ----------------------------------------------------------------
-
-
-def test_knowledge_roles_match_the_output_contract_and_prompt():
-    families = set(rules.classes())
-    assert families | {'other'} == set(get_args(ProfileRole))
-    assert all(name in READING_RULES for name in families)
 
 
 @pytest.mark.parametrize(
@@ -445,10 +438,7 @@ def test_profile_2d_view_feeds_the_article_db_only(tmp_path):
     assert read(data / 'assembly_db.json')['assemblies'] == []
 
 
-def test_fwr_types_follow_the_process():
-    assert rules.default_article_type('gasket_internal') == 'parameter'
-    assert rules.default_article_type('spacer') == 'piece' and rules.default_article_type('toggle') == 'piece'
-    assert rules.default_article_type('pressure_plate') == 'bar' and rules.default_article_type('mullion') == 'bar'
+def test_views_feed_the_article_or_the_assembly_db():
     assert rules.view_feeds('profile_2d') == 'article' and rules.view_feeds('assembly_isometric') == 'assembly'
 
 

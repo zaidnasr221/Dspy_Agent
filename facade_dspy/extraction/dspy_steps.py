@@ -112,12 +112,12 @@ class ClassifyDrawing(dspy.Signature):
 
 class ClassifyFWR(dspy.Signature):
     """Classify how this curtain-wall article is measured and supplied (FWR type).
-    bar: linear profile cut to length (mullion, transom, pressure plate, cover).
-    piece: item placed at intervals (clip, bracket, setting block, spacer, toggle, screw).
-    parameter: quantified by a length or perimeter, not per piece (gasket, sealant).
-    The printed description decides over how often a layout draws the part: continuous, running along an
-    edge, integrated or inserted into a sealant or joint, or per length/perimeter means bar (parameter for a
-    gasket, sealant or tape); clipped, placed or fixed between parts or at each fixing point means piece.
+    bar: a profile cut to a length that changes with the facade size (a cutting formula such as "d - 115").
+    piece: a fixed-size item whose count changes with the spacing (a printed count, spacing or edge distance,
+    "fixed at points"); a part of fixed printed length placed at intervals is a piece.
+    parameter: material measured by length, perimeter or volume, with no fabrication (gasket, tape, sealant).
+    Deciding question: does its length change with the facade size (bar), or is its length fixed and its
+    count changes (piece)? A table decides first, then printed text.
     Decide only from printed words (name, description, note, table) and quote them; a drawn shape alone
     decides nothing."""
 

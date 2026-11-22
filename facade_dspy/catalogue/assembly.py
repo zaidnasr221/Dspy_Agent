@@ -245,24 +245,14 @@ def _piece_only(item):
     ]
 
 
-def most_specific(roles):
-    """Roles without the broader classes that another role of the set refines ('gasket' when
-    'gasket_internal' is also read): a more specific reading is not a conflict with its parent class."""
-    families = rules.classes()
-    return [role for role in roles if not any(families.get(other, {}).get('parent') == role for other in roles)]
-
-
 def _article(record, nodes, index, used):
     node = nodes[0]
     record = article_index.for_occurrence(record, node, index)
     ids = {n['canonical_id'] for n in nodes}
     printed = _printed_identity(record, node)
+    # An internal part family for the engineering checks (system type, fastener), never published: the
+    # words of its table description first, then of its printed label or kind.
     name = _table_role(record)
-    read = node.get('profile_role') if node.get('profile_role') in rules.classes() else None
-    if name and read and most_specific([name, read]) == [read]:
-        name = read  # the page refines the table's broader class (gasket -> gasket_internal)
-    # The table decides; a different role read on the page stays visible for review.
-    disagreement = [f'profile_role: {name} (table) | {read} (detail)'] if name and read and read != name else []
     if name is None and (printed or rules.family(node) == 'fixation_point'):
         name = rules.family(node)
         if name is None and not rules.ambiguous_class_label(node.get('label')):
@@ -277,11 +267,11 @@ def _article(record, nodes, index, used):
         occurrence_id=node['canonical_id'],
         profile_role=name or 'other',
         role_clarification=clarification,
-        # The type comes from print or from a printed role's class; a drawn shape alone gives none.
-        article_type=(node.get('article_type') if printed else None) or rules.default_article_type(name),
+        # The type comes only from what is printed about the part; a drawn shape alone gives none.
+        article_type=node.get('article_type') if printed else None,
         system=[],
         sources=[],
-        conflicts=disagreement,
+        conflicts=[],
         other={},
         missing_information=[],
     )

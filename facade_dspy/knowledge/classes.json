@@ -1,6 +1,8 @@
 {
-  "_doc": "Single source of profile_role values. Each class has an article type, English whole-word synonyms and a description; 'parent' names the broader class it refines (a more specific reading is not a conflict with it).",
-  "ambiguous_terms": ["glass holder"],
+  "_doc": "Internal part families for the engineering checks (system type, fastener, fixation points), recognised from whole-word synonyms in printed labels and descriptions. Never published: a part's name is what the catalogue prints.",
+  "ambiguous_terms": [
+    "glass holder"
+  ],
   "classes": {
     "mullion": {
       "synonyms": [
@@ -8,18 +10,14 @@
         "mullion profile",
         "half mullion",
         "corner mullion"
-      ],
-      "article_type": "bar",
-      "description": "Vertical framing member carrying the infill."
+      ]
     },
     "transom": {
       "synonyms": [
         "transom",
         "transom profile",
         "half transom"
-      ],
-      "article_type": "bar",
-      "description": "Horizontal framing member between mullions."
+      ]
     },
     "pressure_plate": {
       "synonyms": [
@@ -27,9 +25,7 @@
         "pressure-plate",
         "clamping plate",
         "clamp plate"
-      ],
-      "article_type": "bar",
-      "description": "Plate that clamps the infill to the frame."
+      ]
     },
     "cover_cap": {
       "synonyms": [
@@ -38,18 +34,14 @@
         "capping",
         "snap cap",
         "face cap"
-      ],
-      "article_type": "bar",
-      "description": "Cover fitted over the exposed frame or pressure plate."
+      ]
     },
     "end_cap": {
       "synonyms": [
         "end cap",
         "end-cap",
         "end plug"
-      ],
-      "article_type": "piece",
-      "description": "Closure for the end of a profile."
+      ]
     },
     "isolator": {
       "synonyms": [
@@ -58,9 +50,7 @@
         "thermal isolator",
         "thermal separator",
         "insulator strip"
-      ],
-      "article_type": "bar",
-      "description": "Part that separates members or limits thermal transfer."
+      ]
     },
     "gasket": {
       "synonyms": [
@@ -68,33 +58,25 @@
         "glazing gasket",
         "rubber gasket",
         "epdm gasket"
-      ],
-      "article_type": "parameter",
-      "description": "Gasket whose side is not printed or drawn; gasket_internal or gasket_external when it is."
+      ]
     },
     "gasket_internal": {
-      "parent": "gasket",
       "synonyms": [
         "inner gasket",
         "internal gasket",
         "inner glazing gasket",
         "internal glazing gasket",
         "backing gasket"
-      ],
-      "article_type": "parameter",
-      "description": "Gasket on the inside of the infill assembly."
+      ]
     },
     "gasket_external": {
-      "parent": "gasket",
       "synonyms": [
         "outer gasket",
         "external gasket",
         "outer glazing gasket",
         "external glazing gasket",
         "wedge gasket"
-      ],
-      "article_type": "parameter",
-      "description": "Gasket on the outside of the infill assembly."
+      ]
     },
     "structural_silicone": {
       "synonyms": [
@@ -102,9 +84,7 @@
         "structural sealant",
         "structural adhesive",
         "structural bond"
-      ],
-      "article_type": "parameter",
-      "description": "Silicone used as a structural bond."
+      ]
     },
     "weather_seal": {
       "synonyms": [
@@ -113,9 +93,7 @@
         "weather sealant",
         "silicone sealant",
         "weather silicone"
-      ],
-      "article_type": "parameter",
-      "description": "Seal at an exposed joint against weather."
+      ]
     },
     "toggle": {
       "synonyms": [
@@ -123,9 +101,7 @@
         "toggle clip",
         "glazing toggle",
         "retaining clip"
-      ],
-      "article_type": "piece",
-      "description": "Discrete retainer that holds the infill."
+      ]
     },
     "spacer": {
       "synonyms": [
@@ -135,18 +111,14 @@
         "d/g spacer",
         "spacer tape",
         "spacer profile"
-      ],
-      "article_type": "piece",
-      "description": "Part that maintains a gap between components."
+      ]
     },
     "glass_support": {
       "synonyms": [
         "glass support",
         "glazing support",
         "glass carrier"
-      ],
-      "article_type": "piece",
-      "description": "Part that supports the weight of glazing."
+      ]
     },
     "glazing_adaptor": {
       "synonyms": [
@@ -154,9 +126,7 @@
         "glazing adapter",
         "adaptor",
         "adapter"
-      ],
-      "article_type": "bar",
-      "description": "Profile that adapts the frame to the glazing."
+      ]
     },
     "cleat": {
       "synonyms": [
@@ -166,9 +136,7 @@
         "connector",
         "transom connector",
         "spigot"
-      ],
-      "article_type": "piece",
-      "description": "Connector that joins or locates framing members."
+      ]
     },
     "bracket": {
       "synonyms": [
@@ -176,9 +144,7 @@
         "anchor bracket",
         "floor bracket",
         "fixing bracket"
-      ],
-      "article_type": "piece",
-      "description": "Mounting part that attaches or supports another member."
+      ]
     },
     "sleeve": {
       "synonyms": [
@@ -186,9 +152,7 @@
         "expansion sleeve",
         "splice sleeve",
         "spigot sleeve"
-      ],
-      "article_type": "piece",
-      "description": "Insert used to join or reinforce members."
+      ]
     },
     "screw": {
       "synonyms": [
@@ -197,26 +161,20 @@
         "self-tapping screw",
         "machine screw",
         "fastener"
-      ],
-      "article_type": "piece",
-      "description": "Threaded fastener driven into a member."
+      ]
     },
     "bolt": {
       "synonyms": [
         "bolt",
         "threaded rod",
         "stud"
-      ],
-      "article_type": "piece",
-      "description": "Threaded fastener used with a nut or threaded receiver."
+      ]
     },
     "rivet": {
       "synonyms": [
         "rivet",
         "blind rivet"
-      ],
-      "article_type": "piece",
-      "description": "Permanent fastener formed in the joint."
+      ]
     },
     "anchor": {
       "synonyms": [
@@ -224,24 +182,18 @@
         "anchor bolt",
         "expansion anchor",
         "cast-in channel"
-      ],
-      "article_type": "piece",
-      "description": "Fastener that secures an assembly to its support."
+      ]
     },
     "washer": {
       "synonyms": [
         "washer",
         "serrated washer"
-      ],
-      "article_type": "piece",
-      "description": "Part that distributes load under a fastener."
+      ]
     },
     "nut": {
       "synonyms": [
         "nut"
-      ],
-      "article_type": "piece",
-      "description": "Internally threaded fastener for a mating bolt."
+      ]
     },
     "glass": {
       "synonyms": [
@@ -252,9 +204,7 @@
         "dgu",
         "spandrel glass",
         "insulated glass"
-      ],
-      "article_type": "parameter",
-      "description": "Glass pane used as infill."
+      ]
     },
     "infill": {
       "synonyms": [
@@ -262,9 +212,7 @@
         "panel",
         "spandrel panel",
         "insulated panel"
-      ],
-      "article_type": "parameter",
-      "description": "Panel or other material occupying a frame opening."
+      ]
     },
     "sealing_tape": {
       "synonyms": [
@@ -272,55 +220,45 @@
         "butyle tape",
         "sealing tape",
         "foam tape"
-      ],
-      "article_type": "parameter",
-      "description": "Tape applied to seal a joint or interface."
+      ]
     },
     "clip": {
       "synonyms": [
         "glazing clip",
         "fixing clip",
         "clip"
-      ],
-      "article_type": "piece",
-      "description": "Discrete clip securing glazing or another part."
+      ]
     },
     "glazing_bead": {
       "synonyms": [
         "glazing bead"
-      ],
-      "article_type": "bar",
-      "description": "Linear bead that retains glazing."
+      ]
     },
     "setting_block": {
       "synonyms": [
         "setting block",
         "glazing setting block"
-      ],
-      "article_type": "piece",
-      "description": "Block supporting and positioning the glazing."
+      ]
     },
     "angle": {
       "synonyms": [
         "angle profile",
         "angle section",
         "angle"
-      ],
-      "article_type": "bar",
-      "description": "Linear profile with an angled cross-section."
+      ]
     },
     "back_pan": {
       "synonyms": [
         "back pan",
         "backpan"
-      ],
-      "article_type": "parameter",
-      "description": "Panel lining the back of a facade assembly."
+      ]
     },
     "fixation_point": {
-      "synonyms": ["fixation point", "fixing point", "fixing position"],
-      "article_type": "piece",
-      "description": "A position where a part is fixed."
+      "synonyms": [
+        "fixation point",
+        "fixing point",
+        "fixing position"
+      ]
     }
   }
 }

@@ -10,5 +10,5 @@ def test_reader_and_reviewer_share_the_article_type_definition():
 
 
 def test_the_definition_decides_by_the_printed_description():
-    for phrase in ('continuous gasket measured by length', 'integrated or inserted', 'clipped, placed or fixed'):
+    for phrase in ('length that changes with the facade size', 'fixed printed length placed at intervals', 'gasket'):
         assert phrase in ARTICLE_TYPES

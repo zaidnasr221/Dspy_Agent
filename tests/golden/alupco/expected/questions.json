@@ -3679,7 +3679,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32456: not printed: edge_spacing, spacing, quantity, finish, color",
+    "message": "32456: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -3688,17 +3688,6 @@
     "category": "evidence",
     "message": "32456",
     "evidence": [
-      {
-        "page": 49,
-        "kind": "table",
-        "bbox": [
-          0.106,
-          0.259,
-          0.894,
-          0.298
-        ],
-        "text": "Shape annotation"
-      },
       {
         "page": 49,
         "kind": "table",

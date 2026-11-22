@@ -359,11 +359,6 @@ def family(node):
     return None
 
 
-def default_article_type(name):
-    spec = classes().get(name or '')
-    return spec['article_type'] if spec else None
-
-
 # Step 9 of the classification process: only pieces are placed at intervals along a rail.
 PIECE_ONLY_FIELDS = ('edge_spacing', 'spacing')
 

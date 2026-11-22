@@ -452,15 +452,6 @@
     }
   },
   {
-    "category": "piece_layout_missing_rail",
-    "message": "no rail recorded on piece_layout page",
-    "profile_id": null,
-    "label": "fixation point",
-    "provenance": {
-      "pdf_page": 23
-    }
-  },
-  {
     "category": "source_or_model_question",
     "message": "No unit legend is printed in the target region; dimension units remain null.",
     "provenance": {

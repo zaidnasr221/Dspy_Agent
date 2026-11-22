@@ -19,8 +19,7 @@ from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.conflicts import claim_conflict, conflict_text, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables
-from facade_dspy.knowledge.rules import classes, knowledge, label_words
-from facade_dspy.catalogue.assembly import most_specific
+from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.knowledge.numbers import length_units, parse_length
 from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_count, is_quantity_rule, unnumbered_roles
 
@@ -66,41 +65,16 @@ def _append_conflict(record, field, left, right, left_page, right_page):
         record['conflicts'].append(f'{field}: {text}')
 
 
-def _printed_role(row):
-    """The row's printed label or description names its role (a whole-word synonym of that class)."""
-    spec = classes().get(row['profile_role'])
-    if not spec:
-        return False
-    text = ' ' + ' '.join(label_words(row.get(key)) for key in ('label', 'role_clarification')) + ' '
-    return any(f' {label_words(synonym)} ' in text for synonym in spec['synonyms'])
-
-
-def _supported_role(rows, numbered=False):
-    """The article's role across its occurrences: a role its printed wording names beats one read from a
-    drawing alone, then the role most occurrences agree on. A tie is a conflict, and a conflict never chooses
-    a value: the role is 'other' and the conflict is listed. A numbered article is never the infill itself, so
-    an infill reading takes no part (_numbered_role keeps it for the engineer)."""
-    scores = {}
-    banned = unnumbered_roles() if numbered else ()
-    kept = set(most_specific({row['profile_role'] for row, _ in rows}))
-    for row, _ in rows:
-        role = row['profile_role']
-        if role != 'other' and role in kept and role not in banned:
-            printed, seen = scores.get(role, (0, 0))
-            scores[role] = (printed + _printed_role(row), seen + 1)
-    if not scores:
-        return 'other'
-    best = max(scores.values())
-    leaders = [role for role, score in scores.items() if score == best]
-    return leaders[0] if len(leaders) == 1 else 'other'
-
-
 def _merge(rows):
     rows = sorted(rows, key=lambda pair: _rank(pair[0]))
     first, _ = rows[0]
+    # A numbered article is never the infill itself; 'other' never outranks a read family.
+    banned = ('other', *(unnumbered_roles() if first['profile_id'] else ()))
     record = dict(
         profile_id=first['profile_id'],
-        profile_role=first['profile_role'],
+        profile_role=next(
+            (r['profile_role'] for r, _ in rows if r['profile_role'] not in banned), first['profile_role']
+        ),
         role_clarification=first.get('role_clarification'),
         article_type=first['article_type'],
         label=first['label'],
@@ -112,30 +86,17 @@ def _merge(rows):
         missing_information=[],
         evidence_status=first['evidence_status'],
     )
-    roles = {r['profile_role']: out['page'] for r, out in reversed(rows) if r['profile_role'] != 'other'}
-    roles = {role: roles[role] for role in most_specific(roles)}
     types = {r['article_type']: out['page'] for r, out in reversed(rows) if r['article_type']}
-    for field, claims in [('profile_role', roles), ('article_type', types)]:
-        if claims:
-            first_value, page = next(iter(claims.items()))
-            for value, other_page in list(claims.items())[1:]:
-                _append_conflict(record, field, {'value': first_value}, {'value': value}, page, other_page)
-    if roles:
-        chosen = _supported_role(rows, numbered=bool(record['profile_id']))
-        if chosen != record['profile_role']:
-            record['profile_role'], record['role_clarification'] = chosen, None
-        banned = unnumbered_roles() if record['profile_id'] else ()
-        tied = sorted(role for role in roles if role not in banned)
-        if chosen == 'other' and len(tied) > 1:
-            # A tie is left open, and said so: the engineer picks the class.
-            record['role_clarification'] = f"readings disagree ({', '.join(tied)}) - class to be confirmed"
-            record['missing_information'].append('profile_role')
+    if types:
+        first_value, page = next(iter(types.items()))
+        for value, other_page in list(types.items())[1:]:
+            _append_conflict(record, 'article_type', {'value': first_value}, {'value': value}, page, other_page)
     # Different printed types are a conflict (listed above), and a conflict never chooses a value.
     record['article_type'] = next(iter(types)) if len(types) == 1 else None
     observed = [
         (field, {'value': row[field]}, output['page'])
         for row, output in rows
-        for field, claims in [('profile_role', roles), ('article_type', types)]
+        for field, claims in [('article_type', types)]
         if row[field] in claims
     ]
     for field in FIELDS:
@@ -404,7 +365,7 @@ def _length_rule(article):
 def _numbered_role(article, rows):
     """A part with a printed article number is never the infill itself (glass, panel...).
 
-    Its role comes from the details where it is read as a part (_supported_role); when none exists it is
+    Its role comes from the details where it is read as a part; when none exists it is
     'other'. Any infill reading is kept in other.model_role for the engineer to confirm or classify."""
     banned = unnumbered_roles()
     if not article['profile_id']:

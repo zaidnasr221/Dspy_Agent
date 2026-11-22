@@ -4,7 +4,6 @@ import math
 import re
 from typing import Literal
 from facade_dspy.core.tool_protocol import ReplyRejected
-from facade_dspy.knowledge import rules
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -15,7 +14,7 @@ class Record(BaseModel):
 # Generic vocabularies (manufacturer independent). 'other' is always allowed with a clarification.
 SystemType = Literal['SG', 'CC', 'semi-SG']
 ArticleType = Literal['bar', 'piece', 'parameter']
-ProfileRole = Literal[tuple([*rules.classes(), 'other'])]
+ProfileRole = str  # the part's name as printed; no fixed classes
 RelationType = Literal['clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other']
 EvidenceStatus = Literal['explicit', 'visual', 'unresolved']
 InsertionDirection = Literal['exterior_to_interior', 'interior_to_exterior', 'top_down', 'bottom_up', 'side', 'other']

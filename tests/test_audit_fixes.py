@@ -69,16 +69,6 @@ def test_different_printed_types_are_a_conflict_and_no_type_is_chosen():
     assert [c for c in article['conflicts'] if c.startswith('article_type:')]
 
 
-def test_a_role_tie_without_printed_support_is_a_conflict_and_no_role_is_chosen():
-    read, article = _two_readings(
-        lambda row: row.update(profile_role='toggle' if row['profile_role'] != 'toggle' else 'clip')
-    )
-    assert article['profile_role'] == 'other'
-    assert [c for c in article['conflicts'] if c.startswith('profile_role:')]
-    assert 'profile_role' in article['missing_information']
-    assert article['role_clarification'].startswith('readings disagree (')
-
-
 def _limit(value, bound, unit='mm', rail='top edge', end='x0', page=3):
     return dict(
         value=value,
