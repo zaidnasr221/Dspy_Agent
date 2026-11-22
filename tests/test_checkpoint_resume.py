@@ -29,19 +29,6 @@ def test_extraction_checkpoints_depend_on_the_reading_contract_and_resume_makes_
     assert calls == before
 
 
-def test_mock_requires_explicit_source_and_pages(tmp_path):
-    import subprocess
-    import sys
-    import os
-
-    env = dict(os.environ, FACADE_MOCK_OUT=str(tmp_path / 'mock'))
-    env.pop('FACADE_MOCK_PDF', None)
-    result = subprocess.run(
-        [sys.executable, 'evaluation/mock_alupco_pipeline.py', '--help'], env=env, capture_output=True, text=True
-    )
-    assert result.returncode == 0 and '--pdf' in result.stdout and '--pages' in result.stdout
-
-
 def test_a_run_written_by_the_sqlite_queue_is_refused_and_never_read_again(tmp_path):
     """Its readings are kept: replay them with --replay --reuse, or read again in a new --out (#216)."""
     from facade_dspy.core.queue import WorkQueue

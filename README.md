@@ -246,12 +246,3 @@ $env:PYTHON_DOTENV_DISABLED='1'; $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
 Offline only: synthetic PDFs and a fake backend, no API calls; tests must never read the
 repository `.env`. Passing tests prove the software contract, not extraction accuracy on a real
 catalogue.
-
-`evaluation/mock_alupco_pipeline.py` runs the whole pipeline with a fake model and zero network
-calls on five pages of the real ALUPCO catalogue (`--pages` takes exactly five). Run it from the
-repository root:
-
-```powershell
-.\.venv\Scripts\python.exe evaluation/mock_alupco_pipeline.py --pdf "data/<alupco>.pdf" `
-    --pages 1 12 13 14 15 --out runs/mock
-```

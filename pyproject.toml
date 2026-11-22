@@ -41,7 +41,3 @@ quote-style = "preserve"
 select = ["E4", "E7", "E9", "F"]
 # Lambdas bound to a name and short loop names stay as they are; rewriting them is not part of this cleanup.
 ignore = ["E731", "E741"]
-
-[tool.ruff.lint.per-file-ignores]
-# The mock pipeline blocks the network before importing the package.
-"evaluation/mock_alupco_pipeline.py" = ["E402"]
