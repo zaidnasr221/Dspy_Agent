@@ -151,11 +151,11 @@ def test_side_tools_follow_the_main_run_backend_and_model(tmp_path, monkeypatch)
 def test_side_tools_build_the_backend_like_the_pipeline(tmp_path, monkeypatch):
     import argparse
     from facade_dspy.backends.model import side_tool_backend
-    from facade_dspy.backends.model import add_side_backend_arguments
+    from facade_dspy.backends.model import add_model_arguments
     from facade_dspy.backends.anthropic_api import AnthropicMessages
 
     parser = argparse.ArgumentParser()
-    add_side_backend_arguments(parser)
+    add_model_arguments(parser, side_tool=True)
     monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
     built = side_tool_backend(
         parser.parse_args([]), None, tmp_path, Budget(tmp_path, 1, 0.5), reasoning_effort='medium'

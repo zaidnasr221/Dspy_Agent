@@ -781,15 +781,7 @@ class FacadeExtractionAgent(dspy.Module):
                         check['verdicts'].extend(revised['verdicts'])
                         check['feedback_receipt'] = revised['tool_receipt']
             dump(target, check)
-            outputs = [target] + [
-                safe_path(self.run, receipt['raw_response']) for receipt in receipts if receipt.get('raw_response')
-            ]
-            return {
-                'outputs': outputs,
-                'new_api_cost_usd': sum(
-                    receipt.get('reported_cost_usd') or 0 for receipt in receipts if not receipt.get('cache_hit')
-                ),
-            }
+            return self._job_result([target], receipts)
 
         try:
             self.queue.run(job, verify)
@@ -883,15 +875,7 @@ class FacadeExtractionAgent(dspy.Module):
             dump(path, value['identity'])
             receipt = self.run / 'identity_tool_receipt.json'
             dump(receipt, value['tool_receipt'])
-            outputs = [path, receipt]
-            if value['tool_receipt'].get('raw_response'):
-                outputs.append(safe_path(self.run, value['tool_receipt']['raw_response']))
-            return {
-                'outputs': outputs,
-                'new_api_cost_usd': 0
-                if value['tool_receipt'].get('cache_hit')
-                else value['tool_receipt'].get('reported_cost_usd', 0),
-            }
+            return self._job_result([path, receipt], [value['tool_receipt']])
 
         self.queue.run(jid, inspect)
         return read(path)
@@ -1207,6 +1191,12 @@ class FacadeExtractionAgent(dspy.Module):
                             scheduled.add(unit['unit_id'])
         return order, pilot
 
+    def _job_result(self, outputs, receipts, extra_cost=0, **fields):
+        """A model job's result: its saved files and raw replies, and the cost of the calls not served from cache."""
+        raw = [safe_path(self.run, r['raw_response']) for r in receipts if r.get('raw_response')]
+        cost = sum(r.get('reported_cost_usd') or 0 for r in receipts if not r.get('cache_hit'))
+        return {'outputs': [*outputs, *raw], 'new_api_cost_usd': cost + extra_cost, **fields}
+
     def _extraction_handler(self, u):
         def extract(spec):
             # --fresh-read: a retried region is read again instead of replaying its saved (paid) reply.
@@ -1217,19 +1207,16 @@ class FacadeExtractionAgent(dspy.Module):
                 FRESH_READ.reset(fresh)
             target = result_path(self.run, u)
             dump(target, record)
-            receipt = record['metadata']['tool_receipt']
-            outputs = [target]
-            if receipt.get('raw_response'):
-                outputs.append(safe_path(self.run, receipt['raw_response']))
             traces = record['metadata'].get('fixing_traces', [])
+            result = self._job_result(
+                [target],
+                [record['metadata']['tool_receipt']],
+                extra_cost=sum(t['reported_cost_usd'] for t in traces),
+                review_status='proposed',
+            )
             for trace in traces:
-                outputs.extend(safe_path(self.run, path) for path in [trace['receipt'], *trace['artifacts']])
-            cost = 0 if receipt.get('cache_hit') else receipt.get('reported_cost_usd') or 0
-            return {
-                'outputs': outputs,
-                'new_api_cost_usd': cost + sum(t['reported_cost_usd'] for t in traces),
-                'review_status': 'proposed',
-            }
+                result['outputs'].extend(safe_path(self.run, path) for path in [trace['receipt'], *trace['artifacts']])
+            return result
 
         return extract
 
@@ -1391,16 +1378,7 @@ class FacadeExtractionAgent(dspy.Module):
                                 'source_verification', self.review_source, unit_id=unit['unit_id']
                             )
                             dump(target, review)
-                            receipt = review['tool_receipt']
-                            outputs = [target]
-                            if receipt.get('raw_response'):
-                                outputs.append(safe_path(self.run, receipt['raw_response']))
-                            return {
-                                'outputs': outputs,
-                                'new_api_cost_usd': 0
-                                if receipt.get('cache_hit')
-                                else receipt.get('reported_cost_usd', 0),
-                            }
+                            return self._job_result([target], [review['tool_receipt']])
 
                         self.queue.run(review_job, check_source)
                         review = read(target)

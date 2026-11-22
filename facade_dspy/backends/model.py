@@ -56,17 +56,6 @@ def side_tool_config(run=None, backend=None, model=None):
     return resolve_model(backend, model)
 
 
-def add_side_backend_arguments(parser):
-    parser.add_argument(
-        '--backend', choices=tuple(DEFAULT_MODELS), help="Default: the main run's backend, else " + DEFAULT_BACKEND
-    )
-    parser.add_argument(
-        '--model',
-        help="Default: the main run's model, else the backend default "
-        '(openai models must be listed in knowledge/model_prices.json)',
-    )
-
-
 @dataclass(frozen=True)
 class ModelConfig:
     backend: str
@@ -88,13 +77,16 @@ def resolve_model(backend=None, model=None):
     return ModelConfig(backend, model, API_KEY_ENV[backend])
 
 
-def add_model_arguments(parser):
-    parser.add_argument(
-        '--backend',
-        choices=tuple(DEFAULT_MODELS),
-        help='Backend override; otherwise FACADE_BACKEND or ' + DEFAULT_BACKEND,
-    )
-    parser.add_argument('--model', help='Model override; otherwise FACADE_MODEL or the backend default in model.py')
+def add_model_arguments(parser, side_tool=False):
+    """--backend and --model; a side tool defaults to the main run's backend and model."""
+    if side_tool:
+        backend = "Default: the main run's backend, else " + DEFAULT_BACKEND
+        model = "Default: the main run's model, else the backend default (openai models must be listed in knowledge/model_prices.json)"
+    else:
+        backend = 'Backend override; otherwise FACADE_BACKEND or ' + DEFAULT_BACKEND
+        model = 'Model override; otherwise FACADE_MODEL or the backend default in model.py'
+    parser.add_argument('--backend', choices=tuple(DEFAULT_MODELS), help=backend)
+    parser.add_argument('--model', help=model)
 
 
 def make_backend_factory(config, reasoning_effort=None):

@@ -555,7 +555,7 @@ def main():
 
     from facade_dspy.backends.budget import Budget
     from facade_dspy.backends.model import side_tool_backend
-    from facade_dspy.backends.model import add_side_backend_arguments
+    from facade_dspy.backends.model import add_model_arguments
     from facade_dspy.output.publication import published_directory
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -563,7 +563,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--budget-usd', type=float, required=True)
     parser.add_argument('--max-calls', type=int, default=50)
-    add_side_backend_arguments(parser)
+    add_model_arguments(parser, side_tool=True)
     args = parser.parse_args()
     load_dotenv()
     source = published_directory(args.run)
