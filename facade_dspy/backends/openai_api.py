@@ -118,15 +118,16 @@ class OpenAIResponses:
         return None
 
     def execute(self, task, prompt, schema, folder, heartbeat):
+        from facade_dspy.pipeline.agent import IDENTITY_RULES, READING_RULES, RELATION_RULES, REVIEW_RULES
+
         files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix in {'.png', '.json', '.txt'})
-        content = [
-            {
-                'type': 'input_text',
-                'text': prompt
-                + '\nReturn one JSON object matching this schema: '
-                + json.dumps(schema, ensure_ascii=False),
-            }
-        ]
+        # The fixed rules go in their own block with a cache breakpoint; the text sent is unchanged.
+        rules = (READING_RULES, REVIEW_RULES, RELATION_RULES, IDENTITY_RULES)
+        fixed = next((r for r in rules if prompt.startswith(r)), '')
+        schema = json.dumps(schema, ensure_ascii=False)
+        rest = prompt[len(fixed) :] + '\nReturn one JSON object matching this schema: ' + schema
+        content = [{'type': 'input_text', 'text': fixed, 'prompt_cache_breakpoint': {'mode': 'explicit'}}] * bool(fixed)
+        content.append({'type': 'input_text', 'text': rest})
         for path in files:
             if path.suffix == '.png':
                 content.append({'type': 'input_text', 'text': path.name})
@@ -144,6 +145,7 @@ class OpenAIResponses:
             input=[dict(role='user', content=content)],
             reasoning={'effort': self.reasoning_effort},
             text={'format': {'type': 'json_object'}},
+            prompt_cache_options={'mode': 'explicit'},
         )
         maximum = {
             'identity': 1500,
@@ -161,8 +163,9 @@ class OpenAIResponses:
         price = self.prices
         if count > price['max_standard_input_tokens']:
             raise ToolFailure('OpenAI input exceeds the standard-rate token threshold')
-        # Bound input at the uncached rate and output at the enforced token limit.
-        reserve = (count * price['input_per_million'] + maximum * price['output_per_million']) / 1_000_000
+        # Bound input at the cache-write rate and output at the enforced token limit.
+        write = price.get('cache_write_per_million', price['input_per_million'])
+        reserve = (count * write + maximum * price['output_per_million']) / 1_000_000
         attempt = self.budget.reserve(
             request_hash,
             dict(backend='OpenAI Responses', model=self.model, input_tokens=count, max_output_tokens=maximum),
@@ -206,10 +209,12 @@ class OpenAIResponses:
         usage = response.get('usage')
         cost = None
         if usage:
-            cached = (usage.get('input_tokens_details') or {}).get('cached_tokens', 0)
+            details = usage.get('input_tokens_details') or {}
+            cached, written = details.get('cached_tokens', 0), details.get('cache_write_tokens', 0)
             cost = (
-                (usage['input_tokens'] - cached) * price['input_per_million']
+                (usage['input_tokens'] - cached - written) * price['input_per_million']
                 + cached * price['cached_input_per_million']
+                + written * write
                 + usage['output_tokens'] * price['output_per_million']
             ) / 1_000_000
             self.budget.settle(attempt, dict(total_cost_usd=cost, usage=usage))

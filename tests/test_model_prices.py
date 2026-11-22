@@ -63,19 +63,24 @@ def test_reserve_and_cost_follow_the_table(tmp_path, monkeypatch):
             'vision-test': dict(
                 vision=True,
                 input_per_million=3.0,
+                cache_write_per_million=4.0,
                 cached_input_per_million=0.5,
                 output_per_million=20.0,
                 max_standard_input_tokens=2_000_000,
             )
         },
     )
-    usage = {'input_tokens': 1_000_000, 'output_tokens': 100_000, 'input_tokens_details': {'cached_tokens': 400_000}}
+    usage = {
+        'input_tokens': 1_000_000,
+        'output_tokens': 100_000,
+        'input_tokens_details': {'cached_tokens': 400_000, 'cache_write_tokens': 200_000},
+    }
     api = backend(tmp_path, monkeypatch, 'vision-test', usage)
     result = api.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
     row = json.loads((tmp_path / 'cost_ledger.json').read_text(encoding='utf-8'))[0]
-    assert row['reserved_usd'] == pytest.approx(3.0 + 16000 * 20.0 / 1_000_000)  # input + max output
+    assert row['reserved_usd'] == pytest.approx(4.0 + 16000 * 20.0 / 1_000_000)  # input as written + max output
     assert result['reported_cost_usd'] == pytest.approx(
-        600_000 * 3.0 / 1e6 + 400_000 * 0.5 / 1e6 + 100_000 * 20.0 / 1e6
+        400_000 * 3.0 / 1e6 + 200_000 * 4.0 / 1e6 + 400_000 * 0.5 / 1e6 + 100_000 * 20.0 / 1e6
     )
 
 

@@ -33,7 +33,7 @@ STAGE_VERSIONS = {
     'relationship_verification': 2,
 }
 # anthropic 2: larger max_tokens for default thinking, output_config.effort low.
-BACKEND_REQUEST_VERSIONS = {'openai': 1, 'anthropic': 2}
+BACKEND_REQUEST_VERSIONS = {'openai': 2, 'anthropic': 2}
 # Knowledge files that shape a reading or the checks applied to it (the same set the source-hash
 # checkpoints used); model prices and reviewed corrections do not change a reading.
 KNOWLEDGE_INPUTS = (
