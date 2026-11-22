@@ -37,8 +37,8 @@ def test_replay_preserves_disputed_committed_region_and_review(tmp_path):
         pdf_url=pdf.as_uri()
     )
     snapshot = Path(replay.snapshot_directory)
-    assert replay.coverage['completed_region_proposals'] == 1
-    assert replay.coverage['complete_proposal_pages'] == [1]  # the pilot page is one whole-page region
+    assert replay.coverage['completed_region_proposals'] == 2
+    assert replay.coverage['complete_proposal_pages'] == [1, 2]  # both pilot pages, each one whole-page region
     source_reviews = list((original / 'reviews').glob('*.json'))
     assert source_reviews
     for review in source_reviews:

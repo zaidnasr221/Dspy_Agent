@@ -74,16 +74,27 @@ def test_url_to_dspy_tool_checks_and_formats(tmp_path):
 
 
 def test_pilot_error_blocks_scaling(tmp_path):
-    pdf = pdf_file(tmp_path / 'fixture.pdf')
+    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=3)
     calls = []
     agent = FacadeExtractionAgent(
         out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend(calls, 'review_error')
     )
     result = agent(pdf_url=pdf.as_uri())
     assert result.coverage['status'] == 'pilot_source_check_found_errors'
-    assert calls.count('extraction') == 1
-    # The pilot page was read whole, so its proposal exists; the review error stops all further pages.
-    assert result.coverage['remaining_pages'] == [2]
+    assert calls.count('extraction') == 2
+    # Both pilot pages have open review errors, so the reading is in doubt and no further page is read.
+    assert result.coverage['remaining_pages'] == [3]
+
+
+def test_pilot_error_on_one_page_goes_to_questions(tmp_path):
+    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=3)
+    calls = []
+    agent = FacadeExtractionAgent(
+        out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend(calls, 'review_error_p1')
+    )
+    result = agent(pdf_url=pdf.as_uri())
+    assert result.coverage['status'] != 'pilot_source_check_found_errors' and calls.count('extraction') == 3
+    assert read(Path(result.output_directory) / 'pilot_validation.json')['units_with_errors'] == ['p0001:full']
 
 
 def test_truncated_region_is_split_never_promoted_to_page(tmp_path):

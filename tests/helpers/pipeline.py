@@ -137,7 +137,7 @@ class FakeBackend:
             output = dict(
                 unit_id=unit['unit_id'],
                 findings=[dict(severity='error', message='Synthetic unsupported unit', bbox=unit['bbox'])]
-                if self.mode == 'review_error'
+                if self.mode == 'review_error' or (self.mode == 'review_error_p1' and unit['pdf_page'] == 1)
                 else [],
                 scope='Test simulation, not a real model review',
             )

@@ -280,9 +280,14 @@ PIECE LAYOUT (this page prints spacings, edge distances or counts along rails). 
    in order: edge segment from the end or axis, then the spacings between pieces. Preserve each
    segment's bound, including approximate values. Never add segments together. Record a segment
    to a datum as a measurement with that datum in datum; never leave a printed value only in notes.
-   Record edge_spacing for every rail shown and each applicable end, including symbolic
-   bounds; keep end labels out of condition. If an edge_spacing with a dimension-line offset is
-   unclear, record the offset as its own measurement with rail and article, never only as a note.
+   Record edge_spacing for every rail shown, including symbolic bounds: one measurement with
+   rail_end null when both ends print the same value, one per end when they print different values.
+   Keep end labels out of condition. A printed distance between a datum or dimension line and a piece
+   that is not part of an edge_spacing is its own measurement with property offset, with rail, article
+   and datum, recorded at every piece it is printed for, not only the first; never only as a note.
+   A distance printed between two pieces on the same rail (e.g. staggered fixations) is a spacing.
+   datum names a line the page labels, or describes the drawn line ('dash-dot line through the
+   opposite fixation'); never give a line a name the page does not print, such as a centre line.
    Record spacing with its bound and quantity with per and per_node_id when identified. A numbered block or pad against
    the glass is a separate part. Do not assign the glass role to a numbered article.
    EXAMPLE. Along the horizontal edge: 'first toggle 50 from each end, then max. 300 c/c':
@@ -1336,7 +1341,7 @@ class FacadeExtractionAgent(dspy.Module):
         return self._finish('processing_finished_with_coverage_report')
 
     def _extract_units(self, order, pilot):
-        reviewed = set()
+        reviewed, flagged = set(), set()
         position = 0
         if self.workers > 1:
             # Pilot units keep their sequential source check; everything after them can run in parallel.
@@ -1418,14 +1423,19 @@ class FacadeExtractionAgent(dspy.Module):
                     raise
                 except EXPECTED_FAILURES:
                     return self._finish('pilot_review_failed')
+                # Open errors on one pilot page go to questions.json; only when every pilot page has them is
+                # the reading itself in doubt, and the run stops before paying for the rest.
                 if self._critical_review_errors(unit, jid, review):
-                    return self._finish('pilot_source_check_found_errors')
+                    flagged.add(unit['unit_id'])
+                    if pilot <= flagged:
+                        return self._finish('pilot_source_check_found_errors')
                 reviewed.add(unit['unit_id'])
                 dump(
                     self.run / 'pilot_validation.json',
                     dict(
-                        passed=pilot.issubset(reviewed),
+                        passed=pilot.issubset(reviewed) and not flagged,
                         reviewed_units=sorted(reviewed),
+                        units_with_errors=sorted(flagged),
                         scope='Selected model source checks plus structural validation; not human engineering acceptance',
                     ),
                 )
