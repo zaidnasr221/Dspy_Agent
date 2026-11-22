@@ -33,12 +33,6 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def legacy_spec(spec):
-    """A spec written while checkpoints depended on the bytes of source files (before reading contracts):
-    such a run cannot be verified and is refused (start a new --out)."""
-    return 'worker_code_sha256' in spec or any(ref.startswith('code:') for ref in spec.get('inputs', {}))
-
-
 class WorkQueue:
     def __init__(self, root):
         self.root = Path(root).resolve()
@@ -56,7 +50,6 @@ class WorkQueue:
         if stored.get('version') != STORE_VERSION:
             raise ValueError(f'{self.file} was written by another version of the job store; use a new --out')
         self.jobs = stored['jobs']
-        self.legacy_jobs = []
         self.unsaved = False
 
     def _save(self):
@@ -138,11 +131,6 @@ class WorkQueue:
                 return  # nothing changes, running or not
             if old and old['status'] == 'running':
                 raise RuntimeError(f'Cannot change running job {job_id}')
-            if old and legacy_spec(old['spec']):
-                raise ValueError(
-                    f'Checkpoint {job_id} was written before reading contracts and cannot be verified. '
-                    'Preserve this run and use a new --out to read again.'
-                )
             below = self.descendants(job_id) if old else set()  # a new job has no descendants yet
             for dep in dependencies:
                 if dep == job_id or dep not in self.jobs:
@@ -288,17 +276,13 @@ class WorkQueue:
         return found
 
     def audit(self, *, preserve=False):
-        """Committed jobs whose spec is legacy, or whose inputs, outputs or dependencies changed since their
-        commit (listed in legacy_jobs / returned); with preserve=False they are invalidated."""
-        changed, self.legacy_jobs = [], []
+        """Committed jobs whose inputs, outputs or dependencies changed since their commit (returned); with
+        preserve=False they are invalidated."""
+        changed = []
         with self.lock:
             jobs = list(self.jobs.items())
         for j, job in jobs:
             if job['status'] not in ('completed', 'needs_review'):
-                continue
-            if legacy_spec(job['spec']):
-                self.legacy_jobs.append(j)
-                changed.append(j)
                 continue
             dependencies = job.get('dependency_specs', {})
             if (

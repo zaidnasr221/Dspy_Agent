@@ -164,17 +164,3 @@ def test_the_fixing_trace_prompt_and_schema_are_in_the_region_contract(tmp_path,
         run(True, 'traced')
     assert calls == before
 
-
-def test_a_run_written_before_reading_contracts_is_refused_before_any_model_call(tmp_path):
-    """Checkpoints that hashed source files (before contracts) cannot be verified: start a new --out."""
-    from facade_dspy.core.queue import WorkQueue
-
-    run_path, run, calls = first_run(tmp_path)
-    queue = WorkQueue(run_path / 'work')
-    job = next(job for job in queue.jobs.values() if job['stage'] == 'region_extraction')
-    job['spec']['inputs']['code:program.py'] = 'a' * 64
-    queue._save()
-    before = list(calls)
-    with pytest.raises(ValueError, match='written before reading contracts.*new --out'):
-        run()
-    assert calls == before  # refused before any model call, the run is kept
