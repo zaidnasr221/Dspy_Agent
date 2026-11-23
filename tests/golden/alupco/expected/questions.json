@@ -1,51 +1,5 @@
 [
   {
-    "category": "material_conflict",
-    "message": "235547: epdm, rubber",
-    "provenance": {
-      "manufacturer_brand": "ALUPCO",
-      "system_id": "ALUPCO 50SG",
-      "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "edition": "3rd. EDITION JAN. 2011",
-      "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "pdf_page": 49,
-      "printed_page": null,
-      "region_id": "p0049:full",
-      "bbox": [
-        0.106,
-        0.579,
-        0.496,
-        0.612
-      ],
-      "source_image": "images/p0049.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "material_conflict",
-    "message": "270152: epdm, rubber",
-    "provenance": {
-      "manufacturer_brand": "ALUPCO",
-      "system_id": "ALUPCO 50SG",
-      "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "edition": "3rd. EDITION JAN. 2011",
-      "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "pdf_page": 49,
-      "printed_page": null,
-      "region_id": "p0049:full",
-      "bbox": [
-        0.106,
-        0.71,
-        0.496,
-        0.742
-      ],
-      "source_image": "images/p0049.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
     "category": "source_or_model_question",
     "message": "Table applicability marks are represented as ●; no printed symbol legend is shown.",
     "provenance": {
@@ -181,75 +135,6 @@
         0.259
       ],
       "source_image": "images/p0049.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "material_conflict",
-    "message": "235546: epdm, rubber",
-    "provenance": {
-      "manufacturer_brand": "ALUPCO",
-      "system_id": "ALUPCO 50SG",
-      "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "edition": "3rd. EDITION JAN. 2011",
-      "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "pdf_page": 51,
-      "printed_page": null,
-      "region_id": "p0051:full",
-      "bbox": [
-        0.509,
-        0.483,
-        0.562,
-        0.53
-      ],
-      "source_image": "images/p0051.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "material_conflict",
-    "message": "235918: polyamide, pvc",
-    "provenance": {
-      "manufacturer_brand": "ALUPCO",
-      "system_id": "ALUPCO 50SG",
-      "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "edition": "3rd. EDITION JAN. 2011",
-      "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "pdf_page": 51,
-      "printed_page": null,
-      "region_id": "p0051:full",
-      "bbox": [
-        0.481,
-        0.777,
-        0.559,
-        0.813
-      ],
-      "source_image": "images/p0051.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "material_conflict",
-    "message": "237583: epdm, rubber",
-    "provenance": {
-      "manufacturer_brand": "ALUPCO",
-      "system_id": "ALUPCO 50SG",
-      "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "edition": "3rd. EDITION JAN. 2011",
-      "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "pdf_page": 51,
-      "printed_page": null,
-      "region_id": "p0051:full",
-      "bbox": [
-        0.449,
-        0.351,
-        0.484,
-        0.405
-      ],
-      "source_image": "images/p0051.png",
       "reading_method": "OpenAI Responses visual reading",
       "review_status": "proposed"
     }
@@ -1362,19 +1247,6 @@
   },
   {
     "category": "model_source_check",
-    "unit_id": "p0062:full",
-    "severity": "error",
-    "message": "Table t1 adds a 'Note' column that is not printed. 'Die not ordered' is printed within the Number cell beneath article 35453, not in a separate column.",
-    "bbox": [
-      0.313,
-      0.28,
-      0.396,
-      0.32
-    ],
-    "status": "unresolved; not human approval"
-  },
-  {
-    "category": "model_source_check",
     "unit_id": "p0051:full",
     "severity": "question",
     "message": "Relationship r16: Direct nose-adaptor-to-pressure-plate contact is unclear. The optional Butyle tape is drawn at this interface, so the section does not clearly establish direct contact between these two profiles.",
@@ -1409,6 +1281,19 @@
       0.777,
       0.496,
       0.813
+    ],
+    "status": "unresolved; not human approval"
+  },
+  {
+    "category": "model_source_check",
+    "unit_id": "p0062:full",
+    "severity": "error",
+    "message": "Table t1 adds a 'Note' column that is not printed. 'Die not ordered' is printed within the Number cell beneath article 35453, not in a separate column.",
+    "bbox": [
+      0.313,
+      0.28,
+      0.396,
+      0.32
     ],
     "status": "unresolved; not human approval"
   },
@@ -2421,6 +2306,83 @@
       },
       {
         "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.106,
+          0.474,
+          0.496,
+          0.514
+        ],
+        "text": null
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.435,
+          0.894,
+          0.474
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.401,
+          0.88,
+          0.441
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.435,
+          0.894,
+          0.474
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.474,
+          0.894,
+          0.514
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.36,
+          0.88,
+          0.401
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.401,
+          0.88,
+          0.441
+        ],
+        "text": "Material"
+      },
+      {
+        "page": 49,
         "kind": "table",
         "bbox": [
           0.106,
@@ -2506,6 +2468,17 @@
           0.401
         ],
         "text": "Description"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.435,
+          0.894,
+          0.474
+        ],
+        "text": "Material"
       },
       {
         "page": 49,

@@ -94,9 +94,9 @@ def _canonical(field, value):
             return f"{bound} {count[0]} {count[2] or ''}".strip()
     if field == 'material':
         return canonical_material(value)
-    # One printed range written two ways ('7 – 9 mm', '7-9'): the same claim.
-    match = re.fullmatch(rf'({NUMBER})\s*[-–—]\s*({NUMBER})(?:\s*mm)?', value.strip())
-    return f'{match[1]}-{match[2]}' if match else value
+    # One printed value written two ways ('7 – 9 mm', '7-9'; '16 mm', '16'): mm is the catalogue unit.
+    match = re.fullmatch(rf'({NUMBER})(?:\s*[-–—]\s*({NUMBER}))?(?:\s*mm)?', value.strip())
+    return '-'.join(part for part in match.groups() if part) if match else value
 
 
 def consolidate_conflicts(lines, facts=()):

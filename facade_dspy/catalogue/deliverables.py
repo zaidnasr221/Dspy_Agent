@@ -91,6 +91,19 @@ def _merge(rows):
         evidence_status=first['evidence_status'],
     )
     types = {r['article_type']: out['page'] for r, out in reversed(rows) if r['article_type']}
+    # One type per article, from the strongest source; weaker readings are not a conflict. A part placed at
+    # printed intervals (edge_spacing, spacing) is a piece, even where a profile table lists it as a bar (its
+    # supply form); otherwise the article's table rows decide; otherwise every detail. Only readings of the
+    # deciding source that disagree are a conflict.
+    tables = {
+        r['article_type']: out['page']
+        for r, out in reversed(rows)
+        if r['article_type'] and out.get('view_type') == 'table'
+    }
+    if 'piece' in types and any(r.get('edge_spacing') or r.get('spacing') for r, _ in rows):
+        types = {'piece': types['piece']}
+    elif tables:
+        types = tables
     if types:
         first_value, page = next(iter(types.items()))
         for value, other_page in list(types.items())[1:]:
@@ -135,7 +148,12 @@ def _merge(rows):
             elif not _same(chosen, value, field) and not (
                 field in ('edge_spacing', 'spacing', 'quantity') and _place(chosen) != _place(value)
             ):  # values printed at different places (a null condition is its own place) are not a conflict
-                _append_conflict(record, field, chosen, value, chosen_page, output['page'])
+                if field in ('material', 'finish', 'color'):  # each wording as printed ('EPDM | rubber')
+                    if str(value['value']).casefold() not in str(chosen['value']).casefold().split(' | '):
+                        chosen['value'] = f"{chosen['value']} | {value['value']}"
+                    chosen.setdefault('evidence', []).extend(value.get('evidence', []))
+                else:
+                    _append_conflict(record, field, chosen, value, chosen_page, output['page'])
             else:
                 chosen.setdefault('evidence', []).extend(
                     e for e in value.get('evidence', []) if e not in chosen['evidence']
@@ -480,6 +498,15 @@ def build(catalogue, outputs):
             extra, core = article['other'].get(field), article.get(field)
             if extra and core and extra['value'] == core['value']:
                 del article['other'][field]
+        # Spacing belongs to pieces. One printed for an article whose type is another or undecided (types in
+        # conflict) is kept in 'other' with a conflict, never dropped and never failing the whole catalogue.
+        for field in ('edge_spacing', 'spacing'):
+            if article['article_type'] != 'piece' and article.get(field):
+                fact = article[field]
+                article['other'][field] = {k: fact.get(k) for k in ('value', 'unit', 'bound', 'condition', 'evidence')}
+                article[field] = None
+                kind = article['article_type'] or 'not decided (its pages disagree)'
+                article['conflicts'].append(f'{field}: printed, but the article type is {kind}')
     labels = {a['label'] for a in articles}
     assemblies = []
     for output in outputs:

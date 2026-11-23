@@ -210,7 +210,7 @@
     {
       "profile_id": "LA024",
       "name": "IGU insert",
-      "article_type": null,
+      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,

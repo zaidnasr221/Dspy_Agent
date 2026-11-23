@@ -634,29 +634,6 @@ def _components(registry, scope):
     ]
 
 
-def _material_conflicts(components):
-    conflicts = []
-    for c in components:
-        materials = sorted(
-            {
-                o['material'].casefold().strip()
-                for o in c['observations']
-                if o.get('material') and not is_ditto(o['material'])
-            }
-        )
-        if len(materials) > 1:
-            conflicts.append(
-                dict(
-                    article_id=c['article_id'],
-                    property='material',
-                    claims=materials,
-                    evidence=c['observations'],
-                    status='potential_conflict_or_variant; source review required',
-                )
-            )
-    return conflicts
-
-
 def _review_findings(run, questions):
     for path in (run / 'reviews').glob('*.json'):
         review = read(path)
@@ -791,18 +768,9 @@ def _catalogue_outputs(run, scope, found):
     return article_database, assembly_database, index, reference_links, outputs
 
 
-def _more_questions(found, outputs, conflicts):
-    """Material conflicts, article-table review questions and unresolved ditto marks."""
+def _more_questions(found, outputs):
+    """Article-table review questions and unresolved ditto marks."""
     questions, records, measurements, rows = found.questions, found.records, found.measurements, found.rows
-    # Material conflicts are review questions, not a separate file.
-    questions.extend(
-        dict(
-            category='material_conflict',
-            message=f"{c['article_id']}: {', '.join(c['claims'])}",
-            provenance=c['evidence'][0]['provenance'],
-        )
-        for c in conflicts
-    )
     piece_layout_pages = {
         record['extraction']['pdf_page']
         for record in records.values()
@@ -1052,10 +1020,9 @@ def export(run, units, identity, status, costs):
         _read_proposal(run, read(path), units, scope, verdicts, review_errors, found)
     crops = _render_crops(run, found.crop_plans)
     found.components = _components(found.registry, scope)
-    conflicts = _material_conflicts(found.components)
     _review_findings(run, found.questions)
     catalogue = _catalogue_outputs(run, scope, found)
-    _more_questions(found, catalogue[4], conflicts)
+    _more_questions(found, catalogue[4])
     questions = _write_data(run, scope, found, catalogue)
     coverage, complete, metadata_pages, leaves = _coverage(run, units, found.records, source, status)
     dump(run / 'coverage.json', coverage)

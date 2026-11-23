@@ -1945,13 +1945,6 @@
     }
   },
   {
-    "category": "conflict",
-    "message": "LA024: article_type: bar (p22) | piece (p23, p24, p25)",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
     "category": "missing_information",
     "message": "LA024: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {

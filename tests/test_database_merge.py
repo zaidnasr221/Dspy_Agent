@@ -78,3 +78,37 @@ def test_conflicts_merge_equivalent_values_and_all_source_pages():
             'material: ditto (p3) | PVC (p2)',
         ]
     ) == ['material: PVC (p2) | Polyamide (p2, p4, p6)']
+
+
+def test_one_type_per_article_from_the_strongest_source_and_spacing_on_a_non_piece_never_empties_the_db():
+    table = validate_output(detail())
+    table.update(view_type='table')
+    table['article_database'][0].update(article_type='bar')
+    drawn = deepcopy(table)
+    drawn.update(page=43, detail_id='d2', view_type='assembly_section_2d', assembly_database=[])
+    drawn['article_database'][0].update(article_type='piece')
+    adb, _ = deliverables.build('test', [table, drawn])  # the table decides: no conflict
+    assert adb['articles'][0]['article_type'] == 'bar' and not adb['articles'][0]['conflicts']
+    drawn['article_database'][0].update(spacing=dict(value=300, unit='mm', evidence=[]))
+    adb, _ = deliverables.build('test', [table, drawn])  # placed at intervals: a piece
+    assert adb['articles'][0]['article_type'] == 'piece'
+    table['view_type'] = drawn['view_type']
+    table['article_database'][0].update(article_type='parameter')
+    drawn['article_database'][0].update(article_type='bar')
+    adb, _ = deliverables.build('test', [table, drawn])  # types disagree: the spacing is kept, nothing fails
+    article = adb['articles'][0]
+    assert article['article_type'] is None and article['spacing'] is None and article['other']['spacing']
+    assert any(c.startswith('spacing: printed') for c in article['conflicts'])
+
+
+def test_material_and_finish_keep_every_printed_wording_without_a_conflict():
+    first = validate_output(detail())
+    first['article_database'][0]['material'] = dict(value='EPDM', evidence=[])
+    second = deepcopy(first)
+    second.update(page=43, detail_id='d2', assembly_database=[])
+    second['article_database'][0]['material'] = dict(value='Rubber', evidence=[])
+    third = deepcopy(second)
+    third.update(page=44, detail_id='d3')
+    third['article_database'][0]['material'] = dict(value='rubber', evidence=[])
+    article = deliverables.build('test', [first, second, third])[0]['articles'][0]
+    assert article['material']['value'] == 'EPDM | Rubber' and not article['conflicts']

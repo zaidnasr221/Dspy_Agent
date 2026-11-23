@@ -72,7 +72,7 @@
    "extraction/fixing_trace.py:overlaps": "bc0292467b5b2c3c3e0d607f8acc5f4bb6c37018bae085682a65a63ced73534b",
    "extraction/fixing_trace.py:trace_empty_paths": "cf8a2057aaaa7c78a39be6bb9779085880d186e4b83f5b4c40e38ca71c0041aa",
    "knowledge/rules.py": "f8061a340af6658d57503e035291c9faf6106c5aab1aa220c6a8ced9d8323ab1",
-   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "a8eeb361e85612843422b5ab6ce64cd064d6776792219608ec23e7e230d1841f",
+   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "107e6dd2de640bdae3a74a176d62a60dd32a3d4baaca79dc1a1ff856843f119b",
    "pipeline/agent.py:FacadeExtractionAgent._support_inputs": "fb597acc6032866765129d7777c10f9fb4f5c1e2ecc3c3a7dfbc660953ea4fad"
   },
   "version": 14

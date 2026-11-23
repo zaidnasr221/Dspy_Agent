@@ -185,6 +185,8 @@ def publish(article_db, assembly_db, table):
     articles = [_article(a, rows.pop(a['profile_id'], [])) for a in numbered]
     articles += [_article(dict(profile_id=g[0]['profile_id'], profile_role=name), g) for name, g in rows.items()]
     assemblies = [_assembly(item, ids) for item in assembly_db['assemblies']]
+    # The same printed assembly read twice on one page (two views of one joint) is published once.
+    assemblies = list({json.dumps(item, sort_keys=True): item for item in assemblies}.values())
     published = (
         ArticleDB(catalogue=article_db['catalogue'], articles=articles).model_dump(),
         AssemblyDB(catalogue=assembly_db['catalogue'], assemblies=assemblies).model_dump(),

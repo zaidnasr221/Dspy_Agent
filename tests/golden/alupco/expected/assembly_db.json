@@ -59,25 +59,6 @@
       "note": null
     },
     {
-      "relation": "insertion",
-      "participants": [
-        {
-          "profile_id": "237583",
-          "name": null,
-          "role": "inserted_part"
-        },
-        {
-          "profile_id": "32374",
-          "name": null,
-          "role": "host"
-        }
-      ],
-      "fastener": null,
-      "system": "CC",
-      "page": 51,
-      "note": null
-    },
-    {
       "relation": "other: Glazing gasket contact against glass.",
       "participants": [
         {
@@ -366,44 +347,6 @@
       "relation": "supported",
       "participants": [
         {
-          "profile_id": null,
-          "name": "Setting block",
-          "role": "support"
-        },
-        {
-          "profile_id": null,
-          "name": "glass",
-          "role": "supported_part"
-        }
-      ],
-      "fastener": null,
-      "system": null,
-      "page": 51,
-      "note": null
-    },
-    {
-      "relation": "supported",
-      "participants": [
-        {
-          "profile_id": "32491",
-          "name": null,
-          "role": "support"
-        },
-        {
-          "profile_id": null,
-          "name": "Setting block",
-          "role": "supported_part"
-        }
-      ],
-      "fastener": null,
-      "system": null,
-      "page": 51,
-      "note": null
-    },
-    {
-      "relation": "supported",
-      "participants": [
-        {
           "profile_id": "32491",
           "name": null,
           "role": "supported_part"
@@ -418,25 +361,6 @@
       "system": null,
       "page": 51,
       "note": null
-    },
-    {
-      "relation": "other: Tape-to-plate contact.",
-      "participants": [
-        {
-          "profile_id": null,
-          "name": "Butyle tape (optional)",
-          "role": "source"
-        },
-        {
-          "profile_id": "32374",
-          "name": null,
-          "role": "target"
-        }
-      ],
-      "fastener": null,
-      "system": "CC",
-      "page": 51,
-      "note": "optional"
     }
   ]
 }

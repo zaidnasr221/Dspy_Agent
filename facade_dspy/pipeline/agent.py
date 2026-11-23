@@ -207,6 +207,10 @@ Work in this order:
    could not establish. Contact alone does not establish sealing, support, clipping, or fastening;
    describe the visible feature that distinguishes the predicate. Use contacts (with a
    relation_clarification) when the interface is visible but its mechanical function is unknown.
+   A part made to seal (a gasket, seal or weather strip, by its printed name or drawn shape) drawn pressed
+   against another part seals_against it; structural silicone or a tape joining two parts is bonded_to them.
+   When a predicate names the function, use it: a clarification that says 'sealing' or 'bonding' under
+   contacts is the wrong predicate.
    A part that holds or carries the glass (whatever its printed name: glass holder, glass support, toggle,
    clip): record what the drawing shows it does to the glass. It carries the glass or its setting block:
    part supports glass. It holds the glass edge to the frame: glass clamped_by part. Never decide it from
