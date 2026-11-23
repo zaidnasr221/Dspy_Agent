@@ -128,6 +128,13 @@ def test_four_rails_symbols_offsets_and_printed_quantity():
                 edge_spacing_rule=edge_rule,
                 spacing_rule='d',
                 quantity_rule=None,  # only the printed count; none computed from spacing or sides
+                # The deliverable shows the printed values with the offset beside them (published).
+                edge_offset={'30': 'mm'},
+                edge_printed={
+                    f'edge_spacing_{end}_{b}': v
+                    for end in ('x0', 'x1')
+                    for b, v in (('min', '100 mm'), ('max', 'd/2' if rail == 'left' else '150 mm'))
+                },
             )
         )
     assert data == dict(catalogue='Fixture', articles=wanted, symbol_definitions=[])

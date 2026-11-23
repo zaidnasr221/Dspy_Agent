@@ -144,13 +144,16 @@ def drawing_reference(value):
     return bool(value) and any(re.match(p + r'(?:\b|$)', value.strip(), re.I) for p in DRAWING_REFERENCE_PATTERNS)
 
 
+FOOTNOTE_MARKS = '*†‡'  # a footnote mark printed beside an article number is not part of it
+
+
 def article_key(value):
     """Registry key for a literal article ID; callers keep the literal text separately.
 
     Outer whitespace removed, inner spacing normalised, and spaces between digit groups
     dropped so equivalent printed spellings resolve to one component.
     """
-    text = re.sub(r'[  ]+', ' ', str(value).strip())
+    text = re.sub(r'[  ]+', ' ', str(value).strip().strip(FOOTNOTE_MARKS).strip())
     return re.sub(r'(?<=\d) (?=\d)', '', text)
 
 
@@ -169,7 +172,7 @@ def literal_article(value, kind=''):
     """True when the value is a literal component article ID (not a dimension, drawing ref or word)."""
     if not value or not value.strip():
         return False
-    text = re.sub(r'[  ]+', ' ', value.strip())
+    text = re.sub(r'[  ]+', ' ', value.strip().strip(FOOTNOTE_MARKS).strip())
     if (kind or '').strip().casefold() in NON_COMPONENT_KINDS:
         return False
     if not re.search(r'\d', text) or drawing_reference(text) or measurement(text) or contains_measurement(text):

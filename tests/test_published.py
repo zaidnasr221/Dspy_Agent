@@ -66,6 +66,7 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
             rail='top',
             condition=None,
             edge_spacing='100-150 mm',
+            offset=None,
             spacing='d',
             spacing_span='n.d',
             quantity='As per toggle distribution',

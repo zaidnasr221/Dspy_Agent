@@ -181,6 +181,19 @@
           "description": "Rail end to the centre of the first piece, e.g. \"100-150 mm\".",
           "title": "Edge Spacing"
         },
+        "offset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Printed offset of the dimension line the edge_spacing runs to, e.g. \"30 mm\".",
+          "title": "Offset"
+        },
         "spacing": {
           "anyOf": [
             {

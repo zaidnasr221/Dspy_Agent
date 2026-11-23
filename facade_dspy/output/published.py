@@ -44,6 +44,10 @@ def _edge(row):
     for end in ('x0', 'x1'):
         low, high = numbers.get(end) or (None, None)
         rule_low, rule_high = rules.get(end) or (None, None)
+        if row.get('edge_offset'):  # measured to a dimension line: the printed values, the offset beside them
+            printed = row.get('edge_printed') or {}
+            low, high = (printed.get(f'edge_spacing_{end}_{b}') for b in ('min', 'max'))
+            rule_low = rule_high = None
         text = _limit(low if low is not None else rule_low, high if high is not None else rule_high)
         ends[end] = text and ('approx ' if end in approx else '') + text
     if ends['x0'] == ends['x1']:
@@ -60,7 +64,11 @@ def _placement(row):
         per = f" per {row['quantity_per']}" if row.get('quantity_per') else ''
         quantity = BOUND.get(row.get('quantity_bound'), '') + _number(row['quantity']) + per
     values = dict(
-        edge_spacing=_edge(row), spacing=spacing, spacing_span=row.get('spacing_span_rule'), quantity=quantity
+        edge_spacing=_edge(row),
+        offset=', '.join(f'{n} {u}' if u else n for n, u in (row.get('edge_offset') or {}).items()) or None,
+        spacing=spacing,
+        spacing_span=row.get('spacing_span_rule'),
+        quantity=quantity,
     )
     return dict(rail=row.get('rail'), condition=row.get('condition'), **values) if any(values.values()) else None
 
@@ -83,20 +91,27 @@ def _article(article, rows):
         placements = [
             dict(rail=(article.get('edge_spacing') or {}).get('rail'), condition=None, spacing_span=None, **values)
         ]
+    fields = {field: _text(article.get(field)) for field in FIELDS}
+    other, seen = {}, set(fields.values())
+    for key, value in (article.get('other') or {}).items():
+        text = _text(value)
+        # One printed value read under two names ('mass_per_length', 'weight_per_length') is kept once; a
+        # bare number or a mark ('36', '●') can be different columns' values, so it is never merged.
+        if (
+            text
+            and not (text in seen and re.search(r'[^\W\d_]', text))
+            and key not in ('description', 'model_role')
+            and not (placements and key.startswith(PLACED))
+        ):
+            other[key] = text
+            seen.add(text)
     return dict(
-        profile_id=article.get('profile_id'),
+        profile_id=article.get('profile_id') and article['profile_id'].strip(rules.FOOTNOTE_MARKS).strip(),
         name=_name(article) if article.get('label') else _printed_role(article.get('profile_role')),
         article_type=article.get('article_type') or next((r['article_type'] for r in rows), None),
-        **{field: _text(article.get(field)) for field in FIELDS},
+        **fields,
         placements=placements,
-        # Per-rail values are in placements; 'other' keeps the rest.
-        other={
-            key: _text(value)
-            for key, value in (article.get('other') or {}).items()
-            if _text(value)
-            and key not in ('description', 'model_role')  # model_role is an internal family
-            and not (placements and key.startswith(PLACED))
-        },
+        other=other,  # per-rail values are in placements; model_role is an internal family
         pages=sorted({o['page'] for o in article.get('occurrences') or []} | {p for r in rows for p in r['pages']}),
     )
 

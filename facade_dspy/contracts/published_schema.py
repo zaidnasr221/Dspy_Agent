@@ -15,6 +15,9 @@ class Placement(Record):
     rail: str | None = Field(description='Rail as printed, e.g. top, left; null when the value is for any rail.')
     condition: str | None = Field(description='Printed condition, e.g. the glazing type.')
     edge_spacing: str | None = Field(description='Rail end to the centre of the first piece, e.g. "100-150 mm".')
+    offset: str | None = Field(
+        default=None, description='Printed offset of the dimension line the edge_spacing runs to, e.g. "30 mm".'
+    )
     spacing: str | None = Field(description='Centre-to-centre spacing, e.g. "max 300 mm" or a printed symbol "d".')
     spacing_span: str | None = Field(description='Printed repeat span, e.g. "n.d".')
     quantity: str | None = Field(

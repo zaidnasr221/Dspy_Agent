@@ -47,7 +47,7 @@ def _count_pattern():
     high = _words('count_maximum_words')
     return re.compile(
         rf'^\s*(?:(?P<low>{low})\s*)?(?:(?P<high>{high})\s*)?(?P<n>{count_token()})\s*(?:{unit}\b\.?)?\s*'
-        rf'(?:(?:{per})\s*(?P<per>[^\d].*?))?\s*$',
+        rf'(?:(?:{per})\s*(?P<per>[^\d\s].*?))?\s*$',  # '2 / 2' is two counts, not '2 per 2'
         re.I,
     )
 

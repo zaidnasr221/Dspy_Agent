@@ -78,7 +78,7 @@ def test_reserve_and_cost_follow_the_table(tmp_path, monkeypatch):
     api = backend(tmp_path, monkeypatch, 'vision-test', usage)
     result = api.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
     row = json.loads((tmp_path / 'cost_ledger.json').read_text(encoding='utf-8'))[0]
-    assert row['reserved_usd'] == pytest.approx(4.0 + 24000 * 20.0 / 1_000_000)  # input as written + max output (medium effort)
+    assert row['reserved_usd'] == pytest.approx(4.0 + 24000 * 20.0 / 1_000_000)  # input as written + max output
     assert result['reported_cost_usd'] == pytest.approx(
         400_000 * 3.0 / 1e6 + 200_000 * 4.0 / 1e6 + 400_000 * 0.5 / 1e6 + 100_000 * 20.0 / 1e6
     )

@@ -15,8 +15,7 @@
         "length_between_toggles_vertical_mullion": "d - 115 (Between toggles)",
         "length_between_toggles_second_illustrated_segment_vertical_mullion": "d - 115 (Between toggles; second illustrated segment)",
         "length_edge_as_per_infill_dim": "n.(d - 115) (edge as per infill dim.)",
-        "quantity_rule": "As per toggle distribution",
-        "length_rule": "n.(d - 115) (edge as per infill dim.)"
+        "quantity_rule": "As per toggle distribution"
       },
       "pages": [
         23,
@@ -56,7 +55,6 @@
       "placements": [],
       "other": {
         "quantity_dimensions": "Shadow box perimiter",
-        "nominal_size": "5 mm",
         "length_rule": "Shadow box perimiter (For shadow box infill)"
       },
       "pages": [
@@ -77,8 +75,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "quantity_dimensions": "L / H - 22",
-        "length_rule": "L / H - 22"
+        "quantity_dimensions": "L / H - 22"
       },
       "pages": [
         25,
@@ -99,6 +96,7 @@
           "rail": null,
           "condition": "FACE MOUNTING ASSEMBLY",
           "edge_spacing": null,
+          "offset": null,
           "spacing": null,
           "spacing_span": null,
           "quantity": "2 per transom"
@@ -123,6 +121,7 @@
           "rail": null,
           "condition": "FACE MOUNTING ASSEMBLY",
           "edge_spacing": null,
+          "offset": null,
           "spacing": null,
           "spacing_span": null,
           "quantity": "2 per transom"
@@ -147,6 +146,7 @@
           "rail": null,
           "condition": "FACE MOUNTING ASSEMBLY",
           "edge_spacing": null,
+          "offset": null,
           "spacing": null,
           "spacing_span": null,
           "quantity": "2 per transom"
@@ -171,6 +171,7 @@
           "rail": null,
           "condition": "FACE MOUNTING ASSEMBLY",
           "edge_spacing": null,
+          "offset": null,
           "spacing": null,
           "spacing_span": null,
           "quantity": "4 per transom"
@@ -195,6 +196,7 @@
           "rail": null,
           "condition": "SIDE MOUNTING ASSEMBLY",
           "edge_spacing": null,
+          "offset": null,
           "spacing": null,
           "spacing_span": null,
           "quantity": "2 per transom"
@@ -240,6 +242,7 @@
           "rail": "left",
           "condition": "DOUBLE GLAZING",
           "edge_spacing": "min 100 mm, max d/2",
+          "offset": null,
           "spacing": "d",
           "spacing_span": "m.d",
           "quantity": null
@@ -248,6 +251,7 @@
           "rail": "top",
           "condition": "DOUBLE GLAZING",
           "edge_spacing": "100-150 mm",
+          "offset": null,
           "spacing": "d",
           "spacing_span": "n.d",
           "quantity": null
@@ -278,6 +282,7 @@
           "rail": null,
           "condition": "DOUBLE GLAZING",
           "edge_spacing": null,
+          "offset": null,
           "spacing": null,
           "spacing_span": null,
           "quantity": "2 per panel"
@@ -286,6 +291,7 @@
           "rail": null,
           "condition": "SINGLE GLAZING",
           "edge_spacing": null,
+          "offset": null,
           "spacing": null,
           "spacing_span": null,
           "quantity": "2 per panel"
@@ -312,7 +318,8 @@
         {
           "rail": "left",
           "condition": "SINGLE GLAZING",
-          "edge_spacing": "x0: min 70 mm, max d/2 - 30; x1: min 130 mm, max d/2 + 30",
+          "edge_spacing": "min 100 mm, max d/2",
+          "offset": "30 mm, -30 mm",
           "spacing": "d",
           "spacing_span": "m.d",
           "quantity": null
@@ -320,7 +327,8 @@
         {
           "rail": "top",
           "condition": "SINGLE GLAZING",
-          "edge_spacing": "130-180 mm",
+          "edge_spacing": "min 100 mm, max 150 mm",
+          "offset": "30 mm",
           "spacing": "d",
           "spacing_span": "n.d",
           "quantity": null
@@ -351,6 +359,7 @@
           "rail": null,
           "condition": "SINGLE GLAZING",
           "edge_spacing": null,
+          "offset": null,
           "spacing": null,
           "spacing_span": null,
           "quantity": "4 per shadow box frame"
@@ -464,9 +473,7 @@
       "finish": null,
       "color": null,
       "placements": [],
-      "other": {
-        "nominal_size": "9 mm"
-      },
+      "other": {},
       "pages": [
         22,
         58
@@ -530,9 +537,7 @@
       "finish": null,
       "color": null,
       "placements": [],
-      "other": {
-        "nominal_size": "11 mm"
-      },
+      "other": {},
       "pages": [
         58
       ]
@@ -547,9 +552,7 @@
       "finish": null,
       "color": null,
       "placements": [],
-      "other": {
-        "nominal_size": "15 mm"
-      },
+      "other": {},
       "pages": [
         58
       ]
@@ -564,9 +567,7 @@
       "finish": null,
       "color": null,
       "placements": [],
-      "other": {
-        "nominal_size": "13 mm"
-      },
+      "other": {},
       "pages": [
         58
       ]
@@ -581,9 +582,7 @@
       "finish": null,
       "color": null,
       "placements": [],
-      "other": {
-        "nominal_size": "17 mm"
-      },
+      "other": {},
       "pages": [
         58
       ]
@@ -598,9 +597,7 @@
       "finish": null,
       "color": null,
       "placements": [],
-      "other": {
-        "nominal_size": "14 mm"
-      },
+      "other": {},
       "pages": [
         58
       ]
@@ -647,9 +644,7 @@
       "finish": null,
       "color": null,
       "placements": [],
-      "other": {
-        "nominal_size": "12 mm"
-      },
+      "other": {},
       "pages": [
         58
       ]
@@ -728,6 +723,7 @@
           "rail": "left",
           "condition": "DOUBLE GLAZING",
           "edge_spacing": null,
+          "offset": null,
           "spacing": null,
           "spacing_span": null,
           "quantity": "min 2 per side"
@@ -736,6 +732,7 @@
           "rail": "left",
           "condition": "SINGLE GLAZING",
           "edge_spacing": null,
+          "offset": null,
           "spacing": null,
           "spacing_span": null,
           "quantity": "min 2 per side"
@@ -744,6 +741,7 @@
           "rail": "top",
           "condition": "DOUBLE GLAZING",
           "edge_spacing": null,
+          "offset": null,
           "spacing": null,
           "spacing_span": null,
           "quantity": "min 2 per side"
@@ -752,6 +750,7 @@
           "rail": "top",
           "condition": "SINGLE GLAZING",
           "edge_spacing": null,
+          "offset": null,
           "spacing": null,
           "spacing_span": null,
           "quantity": "min 2 per side"

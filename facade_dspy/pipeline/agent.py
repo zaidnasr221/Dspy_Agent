@@ -105,6 +105,8 @@ Work in this order:
 2. TABLES, before the drawings. Headers (with merged-header meaning), units, every readable row in
    order, footnotes. Empty-looking cells stay null; keep applicability conditions on the exact row. Keep
    the article column exactly as printed, including variant suffixes ('<article_no>-<size>').
+   A cell is one value, copied as printed: a cell holding two values ('L - 92 / H - 92', '2 / 2') stays
+   one value; never split, compute or reword it.
    A table row is the first source for its article: take its article number, name and printed values
    from the row, and from the drawings add only what the row does not give. If a drawing prints a
    different value for the same article and property under the same condition, record both with their
@@ -170,8 +172,8 @@ Work in this order:
    edge_spacing: value is the printed distance. edge_reference.rail_end is x0 or x1 ({rail_ends}),
    or null when printed for both ends or not shown. measured_from is rail_end, or dimension_line when
    the value runs to a dimension line; then offset is the printed distance between that line and the
-   piece (positive inward from the rail end, negative outward), with offset_unit. The conversion to mm
-   and the sum to the piece centre are done for you: never add them yourself.
+   piece (positive inward from the rail end, negative outward), with offset_unit. Value and offset are
+   reported as printed, side by side: never add them.
    Preserve a printed bound as exact, minimum, maximum, interval or approx. An approximate marker
    ({approximate_markers}) qualifies a numeric value; keep the number and set bound to approx.
    For a count per part, subject is the counted part, per is the printed denominator (e.g. cleat),
@@ -180,9 +182,10 @@ Work in this order:
    Copy symbolic values verbatim as strings; never calculate a symbolic expression. For a printed
    repeat span (a count multiplied by a spacing) use property spacing_span instead of spacing. Put a
    cut length or length rule of a bar in property length, never depth.
-   Record shared counts of fixation points as quantity measurements with a fixation_point node as
-   subject, keeping their printed rail scope; give them to a numbered article only if the page
-   explicitly gives that article the count.
+   A printed count of fixation points ('minimum 2 fixation points per side') belongs to the part drawn at
+   those fixation points in the same arrangement: record it as a quantity of that article, with the
+   arrangement's condition and the printed rail scope. Use a fixation_point node only when no numbered part
+   is drawn there.
    For a printed definition of a spacing symbol, record the number as spacing with the exact symbol in
    datum, its printed condition and the evidence quote.
    Copy notes, including cross-references such as "as defined at page N", verbatim into source_text
@@ -1301,11 +1304,8 @@ class FacadeExtractionAgent(dspy.Module):
                 return 'split', self._split(unit)
             except EXPECTED_FAILURES:
                 return 'skip', None
-        if (
-            not unit['imported']
-            and self._resumable_job_state(jid) == 'completed'
-            and (not self.target_pages or unit['pdf_page'] in self.target_pages)
-        ):
+        # Every read unit's relations are checked, support pages too: their assemblies are published.
+        if not unit['imported'] and self._resumable_job_state(jid) == 'completed':
             stopped = self._relation_job(unit, jid)
             if stopped:
                 return 'stop', stopped
@@ -1387,11 +1387,8 @@ class FacadeExtractionAgent(dspy.Module):
                     if unit['unit_id'] in pilot:
                         return self._finish('pilot_failed_requires_review')
                     continue
-            if (
-                not unit['imported']
-                and self._resumable_job_state(jid) == 'completed'
-                and (not self.target_pages or unit['pdf_page'] in self.target_pages)
-            ):
+            # Every read unit's relations are checked, support pages too: their assemblies are published.
+            if not unit['imported'] and self._resumable_job_state(jid) == 'completed':
                 stopped = self._relation_job(unit, jid)
                 if stopped:
                     return self._finish(stopped)

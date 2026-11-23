@@ -77,7 +77,7 @@ def _merge(rows):
         ),
         role_clarification=first.get('role_clarification'),
         article_type=first['article_type'],
-        label=first['label'],
+        label=next((r['label'] for r, _ in rows if printed_name(r)), first['label']),  # a row that prints a name
         other={},
         systems=[],
         occurrences=[],

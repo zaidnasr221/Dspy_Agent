@@ -223,3 +223,12 @@ def test_simple_brand_keeps_previous_component_keys(tmp_path):
     # Same formula and inputs as before: case-folded brand and system for names without spaces or legal suffixes.
     assert components['A100']['canonical_id'] == canonical_id('component', 'system', 'demo', 'demo:facade', 'A100')
     assert components['A100']['component_id'] == 'demo:demo:facade:A100'
+
+
+def test_printed_cells_stay_as_printed():
+    from facade_dspy.catalogue.conflicts import _canonical
+    from facade_dspy.catalogue.scope import parse_count
+
+    assert parse_count('2 / 2') is None and parse_count('3 / m') == (3, None, 'm')  # two counts, not '2 per 2'
+    assert rules.article_key('*35411') == rules.article_key('35411') and rules.literal_article('*35411', 'profile')
+    assert _canonical('printed_size', '7 – 9 mm') == _canonical('printed_size', '7-9')

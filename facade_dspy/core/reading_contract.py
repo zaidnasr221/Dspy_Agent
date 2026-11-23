@@ -26,11 +26,13 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # region_extraction 2: prune drops every reference to a repeated ID instead of relinking it.
 # region_extraction 3: a measurement or fixing offset with a non-English unit is dropped, not the region.
 # region_extraction 4: empty entries in a fastener path or participant list are removed, not fatal.
+# region_extraction 14, relationship_verification 4: footnote marks are not part of an article ID; table
+# cells kept as printed; a fixation-point count goes to the part at those points.
 STAGE_VERSIONS = {
     'document_identity': 1,
-    'region_extraction': 13,
+    'region_extraction': 14,
     'selected_source_verification': 3,
-    'relationship_verification': 3,
+    'relationship_verification': 4,
 }
 # openai 3: reasoning effort medium by default, larger extraction output cap.
 # anthropic 2: larger max_tokens for default thinking, output_config.effort low.
