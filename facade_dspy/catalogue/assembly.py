@@ -261,7 +261,7 @@ def _article(record, nodes, index, used):
     name = _table_role(record)
     if name is None and (printed or rules.family(node) == 'fixation_point'):
         name = rules.family(node)
-        if name is None and not rules.ambiguous_class_label(node.get('label')):
+        if name is None:
             name = rules.family(dict(kind=record.get('profile_role') or ''))
     clarification = None
     if name is None:
@@ -394,11 +394,7 @@ def _table_role(record):
     for table in record.get('table_observations', []):
         for cell in table['fields']:
             text = cell.get('value')
-            if (
-                rules.norm(cell['header']) in headers
-                and isinstance(text, str)
-                and not rules.ambiguous_class_label(text)
-            ):
+            if rules.norm(cell['header']) in headers and isinstance(text, str):
                 role = rules.head_class(text)
                 if role:
                     found[role] += 1

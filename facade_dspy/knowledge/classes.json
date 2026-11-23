@@ -1,8 +1,5 @@
 {
   "_doc": "Internal part families for the engineering checks (system type, fastener, fixation points), recognised from whole-word synonyms in printed labels and descriptions. Never published: a part's name is what the catalogue prints.",
-  "ambiguous_terms": [
-    "glass holder"
-  ],
   "classes": {
     "mullion": {
       "synonyms": [
@@ -116,6 +113,8 @@
     "glass_support": {
       "synonyms": [
         "glass support",
+        "glass holder",
+        "glass-holder",
         "glazing support",
         "glass carrier"
       ]

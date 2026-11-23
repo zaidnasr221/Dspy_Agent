@@ -744,7 +744,6 @@ def _catalogue_outputs(run, scope, found):
     found.edge_linked = link_edge_offsets(
         measurements, {n['canonical_id']: n.get('canonical_component_id') or n['canonical_id'] for n in entities}
     )
-    questions.extend(rules.function_families(entities, relations))
     article_database, assembly_database = build_databases(
         components, entities, details, found.edge_linked, relations, instructions
     )

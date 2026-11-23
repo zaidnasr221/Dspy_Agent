@@ -282,17 +282,6 @@ def _profiles():
     return knowledge('system_profiles')
 
 
-def ambiguous_class_label(label):
-    """The label holds a term that names no single family (classes.json ambiguous_terms)."""
-    words = re.compile(r'[^\W_]+')
-    text = ' ' + ' '.join(words.findall(label_words(label))) + ' '
-    for term in knowledge('classes').get('ambiguous_terms', ()):
-        phrase = ' '.join(words.findall(label_words(term)))
-        if phrase and f' {phrase} ' in text:
-            return True
-    return False
-
-
 def label_words(text):
     """Comparable form of a printed label: lower case, single spaces."""
     return re.sub(r'[_\s]+', ' ', norm(text or ''))
@@ -355,67 +344,14 @@ def family(node):
     """Generic family of a part: the model's profile_role when given, else the class its printed label
     names, else the class its kind names (head-word rule, see head_class). Returns None when nothing
     identifies it (e.g. a bare 'silicone', or a tool such as 'gasket roller')."""
-    if node.get('function_family'):  # decided from what the part does (function_families)
-        return node['function_family']
     role = (node.get('profile_role') or '').strip()
     if role in classes():
         return role
-    if ambiguous_class_label(node.get('label')):
-        return None
     for field in ('label', 'kind'):
         name = head_class(node.get(field))
         if name:
             return name
     return None
-
-
-def function_families(entities, relations):
-    """A part whose printed name does not say what it is ('glass holder': a toggle in one catalogue, a glass
-    support in another) takes its family from what it does to the glass in a verified relation: it carries the
-    glass or its setting block (supports) -> glass_support; the glass is held by it (clamped_by) -> toggle.
-    Every occurrence of one article takes the family its occurrences show, by function or by a name that is not
-    ambiguous ('IGU Toggle' on another page). Sets entity['function_family']; returns one question per article
-    that stays undecided."""
-    by_id = {e['canonical_id']: e for e in entities}
-    shown = {}
-    for r in relations:
-        source, target = by_id.get(r.get('canonical_source_id')), by_id.get(r.get('canonical_target_id'))
-        if not (r.get('graph_eligible') and source and target):
-            continue
-        predicate = r.get('canonical_predicate')
-        if predicate == 'supports' and family(target) in {'glass', 'infill', 'setting_block'}:
-            shown.setdefault(source['canonical_id'], set()).add('glass_support')
-        if predicate == 'supported_by' and family(source) in {'glass', 'infill', 'setting_block'}:
-            shown.setdefault(target['canonical_id'], set()).add('glass_support')
-        if predicate == 'clamped_by' and family(source) in {'glass', 'infill'}:
-            shown.setdefault(target['canonical_id'], set()).add('toggle')
-    articles = {}
-    for e in entities:
-        articles.setdefault(e.get('canonical_component_id') or e['canonical_id'], []).append(e)
-    questions = []
-    for parts in articles.values():
-        unclear = [
-            e for e in parts if family(e) is None and ambiguous_class_label(e.get('profile_role') or e.get('label'))
-        ]
-        if not unclear:
-            continue
-        families = {f for e in parts for f in shown.get(e['canonical_id'], ())}
-        families |= {family(e) for e in parts if e not in unclear} - {None}
-        if len(families) == 1:
-            for e in unclear:
-                e['function_family'] = next(iter(families))
-            continue
-        part = unclear[0]
-        name = part.get('profile_role') or part.get('label')
-        questions.append(
-            dict(
-                category='part_function',
-                message=f"{part.get('article_id') or name}: '{name}' does not say whether it holds the glass edge "
-                '(toggle) or carries its weight (glass support), and no verified relation shows which',
-                provenance=part['provenance'],
-            )
-        )
-    return questions
 
 
 # Step 9 of the classification process: only pieces are placed at intervals along a rail.

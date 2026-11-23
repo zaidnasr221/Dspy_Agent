@@ -164,10 +164,9 @@ def test_longest_synonym_wins_across_kind_and_label():
     assert rules.family({'label': 'setting block'}) == 'setting_block'
 
 
-def test_ambiguous_label_blocks_synonyms_and_preserves_explicit_role():
+def test_glass_holder_and_glass_support_are_one_family_and_an_explicit_role_wins():
     node = {'label': 'Upper glass-holder (left)', 'kind': 'glass'}
-    assert rules.family(node) is None
-    assert rules.family(dict(node, profile_role='glass_support')) == 'glass_support'
+    assert rules.family(node) == rules.family({'label': 'Glass Support'}) == 'glass_support'
     assert rules.family(dict(node, profile_role='toggle')) == 'toggle'
     assert rules.family({'label': 'glass'}) == 'glass'
 
@@ -190,22 +189,3 @@ def test_piece_layout_rules_go_only_to_pages_printing_spacing_words():
     from facade_dspy.knowledge.numbers import names_spacing
 
     assert names_spacing('Toggles 300 c/c') and names_spacing('2 per side') and not names_spacing('Mullion section')
-
-
-def test_a_glass_holder_takes_its_family_from_what_it_does_to_the_glass():
-    def part(i, label, article=None):
-        return dict(canonical_id=i, canonical_component_id=article, label=label, kind='accessory', provenance={})
-
-    def rel(source, predicate, target):
-        return dict(
-            canonical_source_id=source, canonical_predicate=predicate, canonical_target_id=target, graph_eligible=True
-        )
-
-    glass, block = part('g', 'glass'), part('b', 'setting block')
-    carries, holds = part('h1', 'Glass holder', 'A1'), part('h2', 'Glass holder', 'A2')
-    named, other_page = part('h3', 'Glass holder', 'A3'), part('h4', 'IGU Toggle', 'A3')
-    unknown = part('h5', 'Glass holder', 'A5')
-    entities = [glass, block, carries, holds, named, other_page, unknown]
-    questions = rules.function_families(entities, [rel('h1', 'supports', 'b'), rel('g', 'clamped_by', 'h2')])
-    assert [rules.family(e) for e in (carries, holds, named)] == ['glass_support', 'toggle', 'toggle']
-    assert rules.family(unknown) is None and [q['category'] for q in questions] == ['part_function']
