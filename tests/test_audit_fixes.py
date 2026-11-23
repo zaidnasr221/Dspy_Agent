@@ -201,10 +201,10 @@ def test_no_reservation_is_left_reserved_for_good(tmp_path):
     assert next(r for r in rows if r['attempt_id'] == lost)['unverified'] is True
 
 
-def test_a_place_part_that_was_not_read_matches_any_so_the_conflict_stays():
+def test_a_place_part_not_printed_is_null_a_place_of_its_own_not_a_conflict():
     facts = [_limit(100, 'exact'), _limit(120, 'exact', rail=None)]
     chosen, conflicts = assembly._pick(facts, {'s1'}, 'edge_spacing')
-    assert len(conflicts) == 1 and assembly._other_places(facts, chosen, 'edge_spacing') == {}
+    assert conflicts == [] and len(assembly._other_places(facts, chosen, 'edge_spacing')) == 1
 
 
 def test_a_limit_read_twice_in_two_units_is_one_limit_of_the_range_in_mm():

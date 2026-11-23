@@ -86,11 +86,19 @@ def _printed_role(role):
 
 def _article(article, rows):
     placements = [p for p in map(_placement, rows) if p]
-    if not rows and any(article.get(f) for f in ('edge_spacing', 'spacing', 'quantity')):  # no article table
-        values = {f: _text(article.get(f)) for f in ('edge_spacing', 'spacing', 'quantity')}
-        placements = [
-            dict(rail=(article.get('edge_spacing') or {}).get('rail'), condition=None, spacing_span=None, **values)
-        ]
+    # A value printed with no rail or condition is a placement of its own (condition null), beside the others.
+    unplaced = {
+        f: article.get(f) if not rows or not (article.get(f) or {}).get('condition') else None
+        for f in ('edge_spacing', 'spacing', 'quantity')
+    }
+    if (unplaced['quantity'] or {}).get('per'):  # '2 per half-trans.', as printed
+        q = unplaced['quantity']
+        unplaced['quantity'] = dict(q, value=f"{_number(q['value'])} per {q['per']}", unit=None)
+    values = {f: _text(v) for f, v in unplaced.items()}
+    shown = {p[f] for p in placements for f in values}
+    if any(v and v not in shown for v in values.values()):
+        rail = None if rows else (article.get('edge_spacing') or {}).get('rail')
+        placements.append(dict(rail=rail, condition=None, spacing_span=None, **values))
     fields = {field: _text(article.get(field)) for field in FIELDS}
     other, seen = {}, set(fields.values())
     for key, value in (article.get('other') or {}).items():

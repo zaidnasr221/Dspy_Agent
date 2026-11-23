@@ -146,8 +146,7 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False):
         conflict = claim_conflict((fact, page) for fact in usable)
         return chosen, [conflict] if conflict else []
     # An installation or other measured value belongs to a place (rail, rail end, condition, datum): values at
-    # different places are each that place's value, not a conflict. A place part that was not read matches
-    # any, so a value whose place is not known to differ still conflicts.
+    # different places are each that place's value, not a conflict.
     conflicts = []
     for fact in usable:
         here = _installation_place(fact)
@@ -194,8 +193,10 @@ def _installation_place(fact):
 
 
 def _same_place(left, right):
-    """Two places that may be the same: every part read for both is equal (an unread part matches any)."""
-    return all(not a or not b or a == b for a, b in zip(left, right))
+    """The same place as printed: rail, rail end, condition and datum all equal. A part the catalogue does
+    not print is null, a place of its own: '2 per half-trans.' with no condition does not conflict with
+    '2 per trans.' under a printed one."""
+    return left == right
 
 
 def _value(fact, **extra):
@@ -337,6 +338,8 @@ def _article(record, nodes, index, used):
             item['other'][header] = dict(
                 value=_clean(cell['value']),
                 unit=cell.get('unit'),
+                # A count or spacing is printed for the setting its table's title names.
+                condition=table.get('title') if header in article_index.INSTALLATION_FIELDS else None,
                 evidence=[_ref(table['provenance'], 'table', cell['header'])],
             )
     for field in article_index.other_fields(record, index):

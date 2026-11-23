@@ -19,7 +19,7 @@ from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.conflicts import claim_conflict, conflict_text, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables
-from facade_dspy.knowledge.rules import knowledge
+from facade_dspy.knowledge.rules import knowledge, label_words
 from facade_dspy.knowledge.numbers import length_units, parse_length
 from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_count, is_quantity_rule, unnumbered_roles
 
@@ -63,6 +63,10 @@ def nonnumeric_depth(fact):
 def _append_conflict(record, field, left, right, left_page, right_page):
     if text := conflict_text(left, right, left_page, right_page):
         record['conflicts'].append(f'{field}: {text}')
+
+
+def _place(fact):
+    return tuple(label_words(fact.get(k)) for k in ('condition', 'rail', 'datum'))
 
 
 def _merge(rows):
@@ -128,7 +132,9 @@ def _merge(rows):
             if chosen is None:
                 chosen = deepcopy(value)
                 chosen_page = output['page']
-            elif not _same(chosen, value, field):
+            elif not _same(chosen, value, field) and not (
+                field in ('edge_spacing', 'spacing', 'quantity') and _place(chosen) != _place(value)
+            ):  # values printed at different places (a null condition is its own place) are not a conflict
                 _append_conflict(record, field, chosen, value, chosen_page, output['page'])
             else:
                 chosen.setdefault('evidence', []).extend(
@@ -155,7 +161,9 @@ def _merge(rows):
             if name not in record['other']:
                 record['other'][name] = deepcopy(value)
                 other_pages[name] = output['page']
-            elif not _same(record['other'][name], value, name):
+            elif not _same(record['other'][name], value, name) and not (
+                name in ('edge_spacing', 'spacing', 'quantity') and _place(record['other'][name]) != _place(value)
+            ):
                 _append_conflict(record, name, record['other'][name], value, other_pages[name], output['page'])
             else:
                 kept = record['other'][name]

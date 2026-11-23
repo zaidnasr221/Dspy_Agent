@@ -141,6 +141,7 @@ def build_databases(components, entities, details, measurements, relations, inst
         table_observations = [
             dict(
                 literal_article_id=row['literal_article_id'],
+                title=row.get('title'),
                 footnotes=row['footnotes'],
                 provenance=row['provenance'],
                 fields=[dict(header=h, unit=u, value=v) for h, u, v in zip(row['headers'], row['units'], row['cells'])],

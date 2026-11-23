@@ -80,6 +80,7 @@ def _facts(record, field):
             provenance=table['provenance'],
             source_header=cell['header'],
             footnotes=table.get('footnotes', []),
+            condition=table.get('title') if field in INSTALLATION_FIELDS else None,  # the setting its title names
         )
         for table in record.get('table_observations', [])
         for cell in property_cells(table)

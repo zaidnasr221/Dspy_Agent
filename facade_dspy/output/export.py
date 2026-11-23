@@ -542,6 +542,7 @@ def _add_tables(region, found):
                                 label=' | '.join(c or 'Unknown' for c in row['cells']),
                                 material=None,
                                 literal_article_id=ref,
+                                title=t['title'],  # a table's title is the condition of its rows
                                 headers=t['columns'],
                                 units=t['units'],
                                 cells=row['cells'],

@@ -15,7 +15,7 @@
         "length_between_toggles_vertical_mullion": "d - 115 (Between toggles)",
         "length_between_toggles_second_illustrated_segment_vertical_mullion": "d - 115 (Between toggles; second illustrated segment)",
         "length_edge_as_per_infill_dim": "n.(d - 115) (edge as per infill dim.)",
-        "quantity_rule": "As per toggle distribution"
+        "quantity_rule": "As per toggle distribution (PROFILES)"
       },
       "pages": [
         23,
@@ -34,7 +34,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "quantity_rule": "As per SGU infills",
+        "quantity_rule": "As per SGU infills (PROFILES)",
         "length_rule": "h - 22 (l - 22)"
       },
       "pages": [
@@ -219,7 +219,7 @@
       "placements": [],
       "other": {
         "length": "120 mm (d see page 8)",
-        "quantity_rule": "As per toggle distribution"
+        "quantity_rule": "As per toggle distribution (PIECE ARTICLES FOR DOUBLE GLAZING FIXATION)"
       },
       "pages": [
         22,
@@ -259,7 +259,7 @@
       ],
       "other": {
         "length": "50 mm",
-        "quantity_rule": "As per toggle distribution"
+        "quantity_rule": "As per toggle distribution (PIECE ARTICLES FOR DOUBLE GLAZING FIXATION)"
       },
       "pages": [
         22,
@@ -336,7 +336,7 @@
       ],
       "other": {
         "length": "50 mm",
-        "quantity_rule": "As per toggle distribution"
+        "quantity_rule": "As per toggle distribution (PIECE ARTICLES FOR SINGLE GLAZING FIXATION)"
       },
       "pages": [
         22,
