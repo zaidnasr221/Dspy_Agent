@@ -6,6 +6,7 @@ import re
 
 from facade_dspy.catalogue.deliverables import printed_name
 from facade_dspy.contracts.published_schema import ArticleDB, AssemblyDB
+from facade_dspy.knowledge import rules
 
 FIELDS = ('depth', 'constraint', 'material', 'finish', 'color')
 PLACED = ('edge_spacing', 'spacing')
@@ -70,6 +71,11 @@ def _name(article):
     return name if name and re.search(r'[^\W\d_]{3}', name) else None
 
 
+def _printed_role(role):
+    """A role the catalogue prints ('Cover cap'); an internal family name (classes.json) is not printed."""
+    return None if role in (*rules.classes(), 'other') else role
+
+
 def _article(article, rows):
     placements = [p for p in map(_placement, rows) if p]
     if not rows and any(article.get(f) for f in ('edge_spacing', 'spacing', 'quantity')):  # no article table
@@ -79,7 +85,7 @@ def _article(article, rows):
         ]
     return dict(
         profile_id=article.get('profile_id'),
-        name=_name(article) if article.get('label') else article.get('profile_role'),
+        name=_name(article) if article.get('label') else _printed_role(article.get('profile_role')),
         article_type=article.get('article_type') or next((r['article_type'] for r in rows), None),
         **{field: _text(article.get(field)) for field in FIELDS},
         placements=placements,
@@ -87,7 +93,9 @@ def _article(article, rows):
         other={
             key: _text(value)
             for key, value in (article.get('other') or {}).items()
-            if _text(value) and key != 'description' and not (placements and key.startswith(PLACED))
+            if _text(value)
+            and key not in ('description', 'model_role')  # model_role is an internal family
+            and not (placements and key.startswith(PLACED))
         },
         pages=sorted({o['page'] for o in article.get('occurrences') or []} | {p for r in rows for p in r['pages']}),
     )

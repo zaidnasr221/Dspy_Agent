@@ -511,7 +511,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "model_role": "cleat",
         "scope": "non_curtain_wall"
       },
       "pages": [
@@ -529,7 +528,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "model_role": "cleat",
         "scope": "non_curtain_wall"
       },
       "pages": [
@@ -547,7 +545,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "model_role": "cleat",
         "scope": "non_curtain_wall"
       },
       "pages": [

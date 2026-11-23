@@ -631,7 +631,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "model_role": "gasket",
         "scope": "non_curtain_wall"
       },
       "pages": [
@@ -717,7 +716,7 @@
     },
     {
       "profile_id": null,
-      "name": "fixation_point",
+      "name": null,
       "article_type": "piece",
       "depth": null,
       "constraint": null,
