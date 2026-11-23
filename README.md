@@ -81,7 +81,9 @@ backend and model.
 **Cost.** With the default `gpt-6.1-sol` (reasoning `low`), a full 110-page catalogue cost
 **11.83 USD in 172 calls, about 0.11 USD per page** (the full ALUPCO catalogue, run
 `test_results/alupco_full_api_classification`, from its `cost_summary.json`); a few selected
-pages cost well under 1 USD. Set `--budget-usd` to about `0.15 × pages` for a first run. The run stops cleanly
+pages cost well under 1 USD. The default is now `gpt-6.2-astra` (reasoning `medium`): its token prices are 4x those of
+`gpt-6.1-sol` and medium reasoning writes more tokens, so expect roughly 4-6x that cost; `--model gpt-6.1-sol`
+still works. Set `--budget-usd` to about `0.15 × pages` (sol) or `0.8 × pages` (astra) for a first run. The run stops cleanly
 (`budget_stopped`) when the next call would not fit, and a rerun with a higher budget
 continues. `cost_summary.json` shows what was spent.
 
@@ -104,7 +106,7 @@ is saved as it completes; rerunning with the same `--out` only runs the rest.
 
 | `--backend` | Default model | Key | Extra requirement |
 |---|---|---|---|
-| `openai` (default) | `gpt-6.1-sol` | `OPENAI_API_KEY` | none |
+| `openai` (default) | `gpt-6.2-astra` (reasoning medium) | `OPENAI_API_KEY` | none |
 | `anthropic` | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` | none |
 
 `openai` and `anthropic` call the provider's API directly (OpenAI Responses, Anthropic
@@ -133,7 +135,7 @@ Environment variables (in `.env` or the shell):
 | Variable | Use |
 |---|---|
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` | API keys. |
-| `FACADE_BACKEND`, `FACADE_MODEL` | Default backend and model instead of `openai` / `gpt-6.1-sol`. |
+| `FACADE_BACKEND`, `FACADE_MODEL` | Default backend and model instead of `openai` / `gpt-6.2-astra`. |
 | `FACADE_OCR_CACHE` | Folder for the OCR search cache (default `.cache/search_ocr`). |
 | `FACADE_OCR_WORKERS` | OCR processes for the dependency search (default: CPU count − 1, at most 4). |
 

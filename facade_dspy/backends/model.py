@@ -6,7 +6,7 @@ import re
 
 # The direct OpenAI backend: one call per read, exact input-token pre-count and output cap.
 DEFAULT_BACKEND = 'openai'
-DEFAULT_MODELS = {'openai': 'gpt-6.1-sol', 'anthropic': 'claude-sonnet-5-5'}
+DEFAULT_MODELS = {'openai': 'gpt-6.2-astra', 'anthropic': 'claude-sonnet-5-5'}
 API_KEY_ENV = {'openai': 'OPENAI_API_KEY', 'anthropic': 'ANTHROPIC_API_KEY'}
 
 

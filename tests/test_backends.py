@@ -30,7 +30,7 @@ def test_central_selection_and_environment_precedence(monkeypatch):
     from facade_dspy.backends.model import resolve_model
 
     assert resolve_model().backend == 'openai'
-    assert resolve_model().model == 'gpt-6.1-sol'
+    assert resolve_model().model == 'gpt-6.2-astra'
     assert resolve_model().api_key_env == 'OPENAI_API_KEY'
     monkeypatch.setenv('FACADE_BACKEND', 'anthropic')
     config = resolve_model()
@@ -97,7 +97,7 @@ def test_project_dotenv_is_loaded_without_overriding_the_environment_or_starting
     monkeypatch.delenv('PYTHON_DOTENV_DISABLED', raising=False)
     agent = program.FacadeExtractionAgent(index_only=True)
     assert agent.model_config.backend == 'openai'
-    assert agent.model == 'gpt-6.1-sol' and agent.backend is None  # no live backend is built
+    assert agent.model == 'gpt-6.2-astra' and agent.backend is None  # no live backend is built
     assert os.environ.get('OPENAI_API_KEY') == 'offline-openai-fixture-not-a-real-key'
     monkeypatch.setenv('OPENAI_API_KEY', 'existing-offline-fixture')
     program.FacadeExtractionAgent(index_only=True)

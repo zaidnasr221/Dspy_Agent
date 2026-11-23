@@ -1,6 +1,15 @@
 {
-  "_doc": "Prices of the direct API backends in USD per million tokens, one entry per model; 'provider' says which backend may use it (openai or anthropic). The budget reserves and settles with these numbers, and a model that is not listed is refused. cached_input = cache reads/hits; cache_write = cache writes (Anthropic 5-minute, OpenAI explicit 30-minute at 1.25x input). long_prompt holds the prices that apply when a prompt is over above_input_tokens. Update an entry when a provider changes a price; add an entry to use another vision model. Prices change cost accounting only, never what is read. Anthropic prices: platform.claude.com/docs/en/about-claude/pricing (checked 2026-11-17).",
+  "_doc": "Prices of the direct API backends in USD per million tokens, one entry per model; 'provider' says which backend may use it (openai or anthropic). The budget reserves and settles with these numbers, and a model that is not listed is refused. cached_input = cache reads/hits; cache_write = cache writes (Anthropic 5-minute, OpenAI explicit 30-minute at 1.25x input). long_prompt holds the prices that apply when a prompt is over above_input_tokens. Update an entry when a provider changes a price; add an entry to use another vision model. Prices change cost accounting only, never what is read. Anthropic prices: platform.claude.com/docs/en/about-claude/pricing (checked 2026-11-17). OpenAI prices: developers.openai.com/api/docs/pricing, standard tier (checked 2026-11-23).",
   "models": {
+    "gpt-6.2-astra": {
+      "provider": "openai",
+      "vision": true,
+      "input_per_million": 8.0,
+      "cache_write_per_million": 10.0,
+      "cached_input_per_million": 0.40,
+      "output_per_million": 40.0,
+      "max_standard_input_tokens": 272000
+    },
     "gpt-6.1-sol": {
       "provider": "openai",
       "vision": true,

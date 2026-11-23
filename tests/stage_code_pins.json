@@ -9,11 +9,11 @@
  },
  "backend.openai": {
   "code": {
-   "backends/openai_api.py:OpenAIResponses.__init__": "0a28a5cab1e8977f1bd16e5cd8663594ea1f8a8fade0f606aa96ae7f5b95ebcf",
-   "backends/openai_api.py:OpenAIResponses.execute": "3fa27b99d237b139e435909966636c02f119d174ea13a060261e07f3987062d2",
+   "backends/openai_api.py:OpenAIResponses.__init__": "3f7fb7f32493988730df2d075ee8e2e9312efa2718beae468c6ba81a79c2a7fa",
+   "backends/openai_api.py:OpenAIResponses.execute": "22b0abc4999c60248adc0f2fb39bec7bfffb3c9ffb28c426babd0de267b8cf53",
    "backends/openai_api.py:OpenAIResponses.request": "33c21b5e076f8b6cd2ea7e60cfebfca143e69fc5000d12b2313473fe8ff99661"
   },
-  "version": 2
+  "version": 3
  },
  "document_identity": {
   "code": {

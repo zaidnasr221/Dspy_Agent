@@ -24,7 +24,7 @@ from facade_dspy.core.tool_protocol import (
 
 
 class OpenAIResponses:
-    def __init__(self, run, budget, model, *, reasoning_effort='low'):
+    def __init__(self, run, budget, model, *, reasoning_effort='medium'):
         self.run, self.budget, self.model = run, budget, model.removeprefix('openai/')
         self.reasoning_effort = reasoning_effort
         self.prices = openai_prices(self.model)  # refuses a model without prices
@@ -149,7 +149,7 @@ class OpenAIResponses:
         )
         maximum = {
             'identity': 1500,
-            'extraction': 16000,
+            'extraction': 24000 if self.reasoning_effort == 'medium' else 16000,  # reasoning tokens count too
             'relation_check': 8000,
             'review': 12000 if self.reasoning_effort == 'medium' else 5000,
             'coverage_check': 2000,

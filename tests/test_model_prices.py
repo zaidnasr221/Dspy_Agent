@@ -78,7 +78,7 @@ def test_reserve_and_cost_follow_the_table(tmp_path, monkeypatch):
     api = backend(tmp_path, monkeypatch, 'vision-test', usage)
     result = api.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
     row = json.loads((tmp_path / 'cost_ledger.json').read_text(encoding='utf-8'))[0]
-    assert row['reserved_usd'] == pytest.approx(4.0 + 16000 * 20.0 / 1_000_000)  # input as written + max output
+    assert row['reserved_usd'] == pytest.approx(4.0 + 24000 * 20.0 / 1_000_000)  # input as written + max output (medium effort)
     assert result['reported_cost_usd'] == pytest.approx(
         400_000 * 3.0 / 1e6 + 200_000 * 4.0 / 1e6 + 400_000 * 0.5 / 1e6 + 100_000 * 20.0 / 1e6
     )
@@ -129,6 +129,7 @@ def test_side_tools_follow_the_main_run_backend_and_model(tmp_path, monkeypatch)
         monkeypatch,
         {
             'gpt-6.1-sol': openai_prices('gpt-6.1-sol'),
+            'gpt-6.2-astra': openai_prices('gpt-6.2-astra'),
             'claude-sonnet-5-5': model_module.model_prices('anthropic', 'claude-sonnet-5-5'),
             'vision-test': dict(
                 vision=True,
@@ -151,9 +152,9 @@ def test_side_tools_follow_the_main_run_backend_and_model(tmp_path, monkeypatch)
     assert (config.backend, config.model, config.api_key_env) == ('anthropic', 'claude-sonnet-5-5', 'ANTHROPIC_API_KEY')
     # A run read by a removed CLI backend (#216): its side tools use the defaults.
     selection.write_text(json.dumps({'backend': 'claude-code', 'model': 'claude-sonnet-5-5'}), encoding='utf-8')
-    assert (side_tool_config(run).backend, side_tool_config(run).model) == ('openai', 'gpt-6.1-sol')
-    assert side_tool_config(run, backend='openai').model == 'gpt-6.1-sol'  # --backend wins, its own default model
-    assert (side_tool_config(None).backend, side_tool_config(None).model) == ('openai', 'gpt-6.1-sol')
+    assert (side_tool_config(run).backend, side_tool_config(run).model) == ('openai', 'gpt-6.2-astra')
+    assert side_tool_config(run, backend='openai').model == 'gpt-6.2-astra'  # --backend wins, its own default model
+    assert (side_tool_config(None).backend, side_tool_config(None).model) == ('openai', 'gpt-6.2-astra')
     with pytest.raises(ValueError, match='model_prices.json'):
         side_tool_config(None, backend='openai', model='unknown-model')
 
