@@ -59,7 +59,7 @@
    "extraction/dspy_steps.py:run_step": "5ad4cb20b2f803bd86853d5fbfbb92dd6af276613857033c971adba58cb04a79",
    "extraction/dspy_steps.py:spacing_reward": "db8bb1b45e828cc5ab1d5267a4b770654b54b89807123c8aafc9345ffe0db958"
   },
-  "version": 2
+  "version": 3
  },
  "region_extraction": {
   "code": {

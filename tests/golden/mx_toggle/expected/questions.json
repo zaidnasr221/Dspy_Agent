@@ -414,26 +414,6 @@
     }
   },
   {
-    "category": "edge_spacing_offset_direction",
-    "message": "LA026: edge_spacing minimum 100.0 mm on rail left SINGLE GLAZING: the offset is read inward at one end and outward at the other; check its direction",
-    "profile_id": "LA026",
-    "rail": "left",
-    "condition": "SINGLE GLAZING",
-    "provenance": {
-      "pdf_page": 23
-    }
-  },
-  {
-    "category": "edge_spacing_offset_direction",
-    "message": "LA026: edge_spacing maximum d/2 on rail left SINGLE GLAZING: the offset is read inward at one end and outward at the other; check its direction",
-    "profile_id": "LA026",
-    "rail": "left",
-    "condition": "SINGLE GLAZING",
-    "provenance": {
-      "pdf_page": 23
-    }
-  },
-  {
     "category": "piece_layout_missing_rail",
     "message": "no rail recorded on piece_layout page",
     "profile_id": "LA024",

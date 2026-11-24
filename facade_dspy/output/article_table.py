@@ -110,7 +110,6 @@ def _edges(row, facts):
     expressions = defaultdict(list)
     approximate_ends = set()
     corrected_ends = set()
-    printed_text = {}
     for fact in facts:
         if fact.get('_offset_conflicts'):
             for conflict in fact['_offset_conflicts']:
@@ -137,9 +136,6 @@ def _edges(row, facts):
             if reference.get('measured_from') == 'dimension_line'
             else ''
         )
-        if type(offset) in (int, float):  # the deliverable prints it beside the printed value (published)
-            offsets = row.setdefault('edge_offset', {})
-            offsets[f'{offset:g}'] = offsets.get(f'{offset:g}') or reference.get('offset_unit') or fact.get('unit')
         # The edge_spacing calculation; what it cannot resolve stays a printed rule. An interval's
         # two limits are resolved together, as in article_db.
         interval = fact.get('bound') == 'interval' and isinstance(value, list) and len(value) == 2
@@ -148,9 +144,6 @@ def _edges(row, facts):
             prefix = 'edge_spacing_' + end
             for i, (limit, printed) in enumerate(limits):
                 name = prefix + '_' + limit
-                number = type(printed) in (int, float)
-                text = f"{printed:g} {fact.get('unit') or ''}".strip() if number else str(printed)
-                printed_text.setdefault(name, text)
                 result = together[i] if interval and together else None
                 if not interval:
                     result = edge_to_centre(printed, fact.get('unit'), reference)
@@ -160,8 +153,6 @@ def _edges(row, facts):
                 if result['abs_corrected']:
                     corrected_ends.add(end)
                 slots[name].append((result['value'], fact))
-    if row.get('edge_offset'):
-        row['edge_printed'] = printed_text
     rules = {}
     for end in ('x0', 'x1'):
         names = [f'edge_spacing_{end}_{bound}' for bound in ('min', 'max')]
@@ -838,46 +829,6 @@ def article_table_review_questions(outputs, measurements, piece_layout_pages):
                 message='no rail recorded on piece_layout page',
                 profile_id=pieces[0].get('profile_id'),
                 label=pieces[0]['label'],
-                provenance={'pdf_page': page},
-            )
-
-
-def offset_direction_questions(measurements, labels=None):
-    """The two ends of one rail print the same limit with an offset of the same size but opposite direction
-    (inward at one end, outward at the other): one direction was probably misread. A question for review;
-    the values stay as read, since a layout can be asymmetric. labels: occurrence id -> printed article ID."""
-    labels = labels or {}
-    ends = defaultdict(lambda: defaultdict(set))
-    for fact in measurements:
-        reference = fact.get('edge_reference') or {}
-        offset, end = reference.get('offset'), reference.get('rail_end')
-        rail = _condition(_rail(fact.get('rail')))
-        if (
-            _field_name(fact['property']) != 'edge_spacing'
-            or reference.get('measured_from') != 'dimension_line'
-            or type(offset) not in (int, float)
-            or not offset
-            or end not in ('x0', 'x1')
-            or rail is None
-        ):
-            continue
-        size = _mm(abs(offset), reference.get('offset_unit') or fact.get('unit'))
-        if size is None:
-            continue
-        place = (fact.get('canonical_subject_id'), _page(fact), rail, fact.get('condition'))
-        limit = (str(fact['value']), fact.get('unit'), fact.get('bound'))
-        ends[place, limit][end].add(round(size if offset > 0 else -size, 6))
-    for ((subject, page, rail, condition), (value, unit, bound)), found in ends.items():
-        if any(a == -b for a in found['x0'] for b in found['x1']):
-            article = labels.get(subject) or subject
-            parts = (f'{article}: edge_spacing', bound, value, unit, f'on rail {rail}', condition)
-            yield dict(
-                category='edge_spacing_offset_direction',
-                message=' '.join(part for part in parts if part)
-                + ': the offset is read inward at one end and outward at the other; check its direction',
-                profile_id=labels.get(subject),
-                rail=rail,
-                condition=condition,
                 provenance={'pdf_page': page},
             )
 

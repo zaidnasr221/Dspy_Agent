@@ -14,6 +14,11 @@ BOUND = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max ', 'ap
 
 
 def _number(value):
+    """A number of the deliverable: always positive (#179); signed values are used only inside a calculation."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        value = abs(value)
+    elif isinstance(value, str) and re.fullmatch(r'-\s*\d+(?:\.\d+)?', value.strip()):  # a bare printed '-12'
+        value = value.strip().lstrip('-').strip()
     return str(int(value)) if isinstance(value, float) and value.is_integer() else str(value)
 
 
@@ -38,16 +43,13 @@ def _limit(low, high):
 
 
 def _edge(row):
+    """End-to-centre (E/C) per rail end, the printed offset added (#117, #179)."""
     numbers, rules = row.get('edge_spacing') or {}, row.get('edge_spacing_rule') or {}
     approx = row.get('edge_spacing_bound') or {}
     ends = {}
     for end in ('x0', 'x1'):
         low, high = numbers.get(end) or (None, None)
         rule_low, rule_high = rules.get(end) or (None, None)
-        if row.get('edge_offset'):  # measured to a dimension line: the printed values, the offset beside them
-            printed = row.get('edge_printed') or {}
-            low, high = (printed.get(f'edge_spacing_{end}_{b}') for b in ('min', 'max'))
-            rule_low = rule_high = None
         text = _limit(low if low is not None else rule_low, high if high is not None else rule_high)
         ends[end] = text and ('approx ' if end in approx else '') + text
     if ends['x0'] == ends['x1']:
@@ -65,7 +67,6 @@ def _placement(row):
         quantity = BOUND.get(row.get('quantity_bound'), '') + _number(row['quantity']) + per
     values = dict(
         edge_spacing=_edge(row),
-        offset=', '.join(f'{n} {u}' if u else n for n, u in (row.get('edge_offset') or {}).items()) or None,
         spacing=spacing,
         spacing_span=row.get('spacing_span_rule'),
         quantity=quantity,

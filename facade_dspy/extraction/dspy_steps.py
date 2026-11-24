@@ -52,7 +52,7 @@ FATAL = (BudgetStopped, AuthenticationFailure, InsufficientCredits)
 # changes, so only that step's saved answers are read again (a shared version re-read every step).
 # How an accepted answer is applied runs again on every run and needs no bump.
 # ExtractPieceSpacing 2: one edge_spacing calculation in mm, offset_unit, negative E/C rejected.
-STEP_VERSIONS = {'ClassifyDrawing': 1, 'ClassifyFWR': 1, 'ExtractPieceSpacing': 2, 'ClassifyRelation': 1}
+STEP_VERSIONS = {'ClassifyDrawing': 1, 'ClassifyFWR': 1, 'ExtractPieceSpacing': 3, 'ClassifyRelation': 1}
 
 
 # --- typed outputs -------------------------------------------------------------------------------
@@ -509,10 +509,6 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
                     article['missing_information'] = [
                         m for m in article['missing_information'] if m not in ('edge_spacing', 'spacing')
                     ]
-                    if edge and result['abs_corrected']:
-                        article['missing_information'].append(
-                            'edge_spacing: negative end-to-centre result made positive; check the reading'
-                        )
                     _mark(article, 'ExtractPieceSpacing', 'values printed on the page')
         for j, item in enumerate(output['assembly_database']):
             step = item['relation'] == 'other' and run(

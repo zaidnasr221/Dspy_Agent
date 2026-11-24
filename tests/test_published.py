@@ -66,7 +66,6 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
             rail='top',
             condition=None,
             edge_spacing='100-150 mm',
-            offset=None,
             spacing='d',
             spacing_span='n.d',
             quantity='As per toggle distribution',
@@ -92,3 +91,10 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
         ('evidence', 'A1'),
         ('evidence', 'fixed: A1 / glass'),
     }
+
+
+def test_numbers_in_the_deliverables_are_positive():
+    from facade_dspy.output.published import _text
+
+    assert _text(dict(value=-30, unit='mm')) == '30 mm' and _text(dict(value='-12')) == '12'
+    assert _text(dict(value='d/2 - 30')) == 'd/2 - 30'  # a printed rule keeps its sign
