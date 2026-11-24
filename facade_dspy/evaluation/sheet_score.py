@@ -1,0 +1,82 @@
+"""Accuracy of a run's published deliverables against an engineer's reviewed sample (issue #185).
+
+    python -m facade_dspy.evaluation.sheet_score <ground_truth.json> <run folder>
+
+The ground truth lists, for some PDF pages, each article the engineer extracted: its names, article_type and
+the printed values (depth, edge_spacing, spacing, quantity, color), plus any relations. A field the engineer
+left out is not scored. Only the run's articles seen on those pages are scored. A value matches when its
+numbers agree (units, dashes and wording aside), or, for a symbol such as "d", when the text agrees.
+Precision = right / given by the run; recall = right / given by the engineer.
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+FIELDS = ('names', 'article_type', 'depth', 'edge_spacing', 'spacing', 'quantity', 'color')
+
+
+def _key(field, value):
+    text = str(value).casefold().replace('–', '-').replace('×', 'x')
+    numbers = tuple(float(n) for n in re.findall(r'\d+(?:\.\d+)?', text))
+    if field == 'names':
+        return re.sub(r'(ing|er|s)\b', '', re.sub(r'[^a-z0-9 ]', ' ', text)).split()
+    if field == 'quantity' and numbers:
+        return ('min' if 'min' in text else 'max' if 'max' in text else '', numbers[0])
+    return tuple(sorted(numbers)) if numbers else ' '.join(text.split())
+
+
+def _given(article, field):
+    """What the run gives for a field: the article's own value and every placement's."""
+    if field == 'names':
+        return [article.get('name')] if article.get('name') else []
+    if field == 'depth':  # a parameter's printed size is its constraint
+        return [v for v in (article.get('depth'), article.get('constraint')) if v]
+    places = [p.get(field) for p in article.get('placements') or []]
+    return [v for v in [article.get(field), *places] if v]
+
+
+def score(gold, data):
+    pages = set(gold['pages'])
+    run = {a['profile_id']: a for a in data['articles'] if a.get('profile_id') and pages & set(a.get('pages') or [])}
+    want = {a['profile_id']: a for a in gold['articles']}
+    found = set(run) & set(want)
+    report = dict(articles=dict(right=len(found), given=len(run), expected=len(want)), fields={}, misses=[])
+    for field in FIELDS:
+        right = given = expected = 0
+        for pid in set(run) | set(want):
+            gold_value, values = want.get(pid, {}).get(field), _given(run[pid], field) if pid in run else []
+            if field == 'names' and gold_value:
+                ok = any(_key('names', v) in [_key('names', g) for g in gold_value] for v in values)
+            else:
+                ok = gold_value is not None and any(_key(field, v) == _key(field, gold_value) for v in values)
+            expected += gold_value is not None
+            given += bool(values) and pid in want  # an article the engineer did not list is counted above
+            right += ok
+            if (gold_value is not None or values) and not ok and pid in want:
+                report['misses'].append(dict(profile_id=pid, field=field, expected=gold_value, given=values))
+        report['fields'][field] = dict(right=right, given=given, expected=expected)
+    relations = {}
+    for item in gold.get('relations', []):
+        relations.setdefault(item['relation'], dict(right=0, given=0, expected=0))['expected'] += 1
+    report['relations'] = relations or 'the sample lists no relations'
+    for part in [report['articles'], *report['fields'].values(), *(relations.values())]:
+        part['precision'] = round(part['right'] / part['given'], 3) if part['given'] else None
+        part['recall'] = round(part['right'] / part['expected'], 3) if part['expected'] else None
+    return report
+
+
+def main(argv=None):
+    gold_path, run = argv or sys.argv[1:]
+    run = Path(run)
+    [data] = run.glob('**/data/article_db.json') if not (run / 'data').is_dir() else [run / 'data/article_db.json']
+    report = score(json.loads(Path(gold_path).read_text(encoding='utf-8')), json.loads(data.read_text('utf-8')))
+    cost = data.parent.parent / 'cost_summary.json'
+    if cost.exists():
+        report['cost_summary'] = json.loads(cost.read_text(encoding='utf-8'))
+    print(json.dumps(report, indent=1, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

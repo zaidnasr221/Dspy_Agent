@@ -268,16 +268,17 @@ All output is a proposal for engineering review, not approved fact.
 # One definition of article_type for the reader and the reviewer: a reviewer without it judged a gasket
 # measured by length to be "a physical part, not a parameter" and stopped the run on that.
 ARTICLE_TYPES = """article_type, from what is printed about the part (a table column first, then a note or callout):
-     bar: a profile cut to a length that changes with the facade size - a cutting formula or length
-     with frame dimensions (e.g. "d - 115", "H - 22"), or running along a member;
+     bar: a profile cut to a length that changes with the facade size - a cutting formula in the frame,
+     opening or panel dimensions (e.g. "L - 92", "H - 22"), or running along a member;
      piece: a fixed-size item whose count changes with the spacing - a printed count ("2 per
      transom"), a spacing or edge distance along a rail, "fitted/clipped/fixed at points"; a part of
-     fixed printed length placed at intervals is a piece;
+     fixed printed length placed at intervals is a piece, and so is a part whose length is a formula of
+     the spacing between pieces (e.g. "d - 115" between two toggles, d the fixation spacing);
      parameter: material measured by length, perimeter or volume with no fabrication - gasket, tape,
      sealant, or a size only ("5 mm").
      The deciding question: does its length change with the facade size (bar), or is its length fixed
      and its count changes (piece)? When nothing printed answers it, leave article_type null: the drawn
-     shape alone decides nothing. A printed cut length or length rule makes the part a bar even when a
+     shape alone decides nothing. A cut length in the facade dimensions makes the part a bar even when a
      note says how it is clipped, fitted or fixed: those words tell how it is held, not its type."""
 
 
