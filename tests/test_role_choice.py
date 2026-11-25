@@ -3,7 +3,7 @@
 import pytest
 from facade_dspy.knowledge import rules
 from facade_dspy.pipeline.agent import REVIEW_RULES
-from facade_dspy.pipeline.agent import ARTICLE_TYPES, READING_RULES
+from facade_dspy.pipeline.agent import READING_RULES
 from facade_dspy.contracts.schema import PageResult
 from facade_dspy.pipeline import agent
 
@@ -48,8 +48,8 @@ def _item(record, node):
 @pytest.mark.parametrize(
     'description, node, family',
     [
-        ('Glass support', dict(profile_role='toggle', article_type='piece'), 'glass_support'),
-        ('Self-drilling screw for pressure plate', dict(profile_role='pressure_plate', article_type='bar'), 'screw'),
+        ('Glass support', dict(profile_role='toggle'), 'glass_support'),
+        ('Self-drilling screw for pressure plate', dict(profile_role='pressure_plate'), 'screw'),
     ],
 )
 def test_the_internal_family_comes_from_the_table_description_first(description, node, family):
@@ -59,9 +59,9 @@ def test_the_internal_family_comes_from_the_table_description_first(description,
     assert not [c for c in item['conflicts'] if c.startswith('profile_role')]
 
 
-def test_a_part_without_a_printed_id_or_table_gets_no_role_or_type_from_its_shape():
-    item = _item(dict(profile_id=None, measurements=[], linked=[]), _node(profile_role='mullion', article_type='bar'))
-    assert (item['profile_role'], item['article_type'], item['evidence_status']) == ('other', None, 'visual')
+def test_a_part_without_a_printed_id_or_table_gets_no_role_from_its_shape():
+    item = _item(dict(profile_id=None, measurements=[], linked=[]), _node(profile_role='mullion'))
+    assert (item['profile_role'], item['evidence_status']) == ('other', 'visual')
     assert item['role_clarification'] == 'role not printed; drawn part read as profile'
     assert 'article id not printed' in item['missing_information'] and 'profile_role' not in item['missing_information']
 
@@ -69,21 +69,9 @@ def test_a_part_without_a_printed_id_or_table_gets_no_role_or_type_from_its_shap
 def test_the_article_table_value_comes_first_and_a_drawing_value_is_a_conflict():
     drawn = dict(value=50, unit='mm', canonical_subject_id='entity:n1', provenance={'pdf_page': 1}, evidence='50')
     table = dict(value=52, unit='mm', source_header='Depth', provenance={'pdf_page': 2})
-    item = _item(_record(depth=[drawn, table]), _node(profile_role='mullion', article_type='bar'))
+    item = _item(_record(depth=[drawn, table]), _node(profile_role='mullion'))
     assert item['depth']['value'] == 52
     assert any(c.startswith('depth:') for c in item['conflicts'])
-
-
-def test_a_printed_spacing_along_a_rail_makes_an_untyped_part_a_piece():
-    from facade_dspy.catalogue.assembly import _printed_spacing_type
-
-    item = dict(article_type=None, edge_spacing=dict(value=50, evidence=[dict(page=1)]), other={})
-    _printed_spacing_type(item)
-    assert item['article_type'] == 'piece'
-    assert item['other']['article_type_basis']['value'] == 'printed spacing along a rail'
-    typed = dict(article_type='bar', edge_spacing=dict(value=50, evidence=[]), other={})
-    _printed_spacing_type(typed)
-    assert typed['article_type'] == 'bar'  # a printed type is never replaced
 
 
 def test_a_fixation_point_keeps_its_role_without_a_printed_id():
@@ -93,10 +81,10 @@ def test_a_fixation_point_keeps_its_role_without_a_printed_id():
     assert item['profile_role'] == 'fixation_point'
 
 
-def test_a_part_whose_name_is_printed_keeps_its_role_and_type_without_an_id():
-    node = _node(label='Mullion', profile_role='mullion', article_type='bar', evidence_status='explicit')
+def test_a_part_whose_name_is_printed_keeps_its_role_without_an_id():
+    node = _node(label='Mullion', profile_role='mullion', evidence_status='explicit')
     item = _item(dict(profile_id=None, measurements=[], linked=[]), node)
-    assert (item['profile_role'], item['article_type'], item['evidence_status']) == ('mullion', 'bar', 'explicit')
+    assert (item['profile_role'], item['evidence_status']) == ('mullion', 'explicit')
     assert 'article id not printed' in item['missing_information']
 
 
@@ -117,21 +105,13 @@ def test_a_table_description_names_the_class_of_its_head_word(text, expected):
 
 
 def test_the_reviewer_does_not_report_a_null_role_that_another_page_prints():
-    assert 'nor is a\n   role or type left null in this region when only another page prints it' in REVIEW_RULES
+    assert 'nor is a role left null in this region when only\n   another page prints it' in REVIEW_RULES
 
 
-# The reader and the reviewer judge article_type by one definition, so a reviewer never reports a reading
-# that follows the reading rules as an error (a gasket measured by length is a parameter).
-
-
-def test_reader_and_reviewer_share_the_article_type_definition():
-    assert ARTICLE_TYPES in READING_RULES and ARTICLE_TYPES in REVIEW_RULES
-    assert '{article_types}' not in READING_RULES + REVIEW_RULES
-
-
-def test_the_definition_decides_by_the_printed_description():
-    for phrase in ('length that changes with the facade size', 'fixed printed length placed at intervals', 'gasket'):
-        assert phrase in ARTICLE_TYPES
+def test_no_article_type_is_read_or_reviewed():
+    # bar / piece / parameter was removed (engineering decision): neither prompt nor the page schema asks for it.
+    assert 'article_type' not in READING_RULES + REVIEW_RULES
+    assert 'article_type' not in PageResult.model_json_schema()['$defs']['Node']['properties']
 
 
 # test_classes.py

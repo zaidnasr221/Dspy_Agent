@@ -27,23 +27,6 @@
           "description": "Name or description as printed.",
           "title": "Name"
         },
-        "article_type": {
-          "anyOf": [
-            {
-              "enum": [
-                "bar",
-                "piece",
-                "parameter"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "bar, piece or parameter as printed; null when not settled.",
-          "title": "Article Type"
-        },
         "depth": {
           "anyOf": [
             {
@@ -53,6 +36,7 @@
               "type": "null"
             }
           ],
+          "description": "2 x |edge offset|, e.g. \"60 mm\"; null when no offset is printed.",
           "title": "Depth"
         },
         "constraint": {
@@ -64,7 +48,7 @@
               "type": "null"
             }
           ],
-          "description": "Printed size that is not the depth, e.g. a gasket \"6-7 mm\".",
+          "description": "Every size printed for the article, e.g. \"5 mm\", \"6-7 mm\".",
           "title": "Constraint"
         },
         "material": {
@@ -101,7 +85,7 @@
           "title": "Color"
         },
         "placements": {
-          "description": "Pieces only.",
+          "description": "Edge spacing, spacing and quantity by rail and condition.",
           "items": {
             "$ref": "#/$defs/Placement"
           },
@@ -128,7 +112,6 @@
       "required": [
         "profile_id",
         "name",
-        "article_type",
         "depth",
         "constraint",
         "material",
@@ -143,7 +126,7 @@
     },
     "Placement": {
       "additionalProperties": false,
-      "description": "Where and how a piece is placed: one per rail and printed condition.",
+      "description": "Where and how an article is placed: one per rail and printed condition.",
       "properties": {
         "rail": {
           "anyOf": [

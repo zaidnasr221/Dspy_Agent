@@ -2,8 +2,9 @@
 
     python -m facade_dspy.evaluation.sheet_score <ground_truth.json> <run folder>
 
-The ground truth lists, for some PDF pages, each article the engineer extracted: its names, article_type and
-the printed values (depth, edge_spacing, spacing, quantity, color), plus any relations. A field the engineer
+The ground truth lists, for some PDF pages, each article the engineer extracted: its names and the printed
+values (depth, edge_spacing, spacing, quantity, color), plus any relations. The engineer's depth is the size
+printed for the article, which the run publishes as constraint, so it is scored as constraint. A field the engineer
 left out is not scored. Only the run's articles seen on those pages are scored. A value matches when its
 numbers agree (units, dashes and wording aside), or, for a symbol such as "d", when the text agrees; a name
 matches when the engineer's words are all in the printed name.
@@ -15,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-FIELDS = ('names', 'article_type', 'depth', 'edge_spacing', 'spacing', 'quantity', 'color')
+FIELDS = ('names', 'constraint', 'edge_spacing', 'spacing', 'quantity', 'color')
 
 
 def _key(field, value):
@@ -33,8 +34,8 @@ def _given(article, field):
     """What the run gives for a field: the article's own value and every placement's."""
     if field == 'names':
         return [article.get('name')] if article.get('name') else []
-    if field == 'depth':  # a parameter's printed size is its constraint
-        return [v for v in (article.get('depth'), article.get('constraint')) if v]
+    if field == 'constraint':  # every printed size; depth is 2 x |edge offset|, which a sheet does not give
+        return [article['constraint']] if article.get('constraint') else []
     places = [p.get(field) for p in article.get('placements') or []]
     return [v for v in [article.get(field), *places] if v]
 
@@ -48,7 +49,9 @@ def score(gold, data):
     for field in FIELDS:
         right = given = expected = 0
         for pid in set(run) | set(want):
-            gold_value, values = want.get(pid, {}).get(field), _given(run[pid], field) if pid in run else []
+            wanted = want.get(pid, {})
+            gold_value = wanted.get(field, wanted.get('depth')) if field == 'constraint' else wanted.get(field)
+            values = _given(run[pid], field) if pid in run else []
             if field == 'names' and gold_value:
                 # the engineer's name is in the printed one ('Inner gasket' in 'Inner gasket 9 mm')
                 ok = any(set(_key('names', g)) <= set(_key('names', v)) for v in values for g in gold_value)

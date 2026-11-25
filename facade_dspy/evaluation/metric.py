@@ -11,7 +11,6 @@ from facade_dspy.knowledge import rules
 
 ARTICLE_FIELDS = (
     'profile_role',
-    'article_type',
     'depth',
     'edge_spacing',
     'spacing',
@@ -108,11 +107,7 @@ def score_detail(gold, pred):
         if pairs:
             report['fields'][name] = sum(_field(a, name) == _field(b, name) for a, b in pairs) / len(pairs)
         for k in g.keys() & p.keys():
-            if (
-                _field(g[k], name) is None
-                and _field(p[k], name) not in (None, (None, None))
-                and name not in ('profile_role', 'article_type')
-            ):
+            if _field(g[k], name) is None and _field(p[k], name) not in (None, (None, None)) and name != 'profile_role':
                 report['invented'].append(f'{k}.{name}={_field(p[k], name)}')
     gn, pn = _names(gold), _names(pred)
     ga = {_assembly_key(a, gn): a for a in gold['assembly_database']}

@@ -51,7 +51,9 @@ def _edge(row):
     for end in ('x0', 'x1'):
         low, high = numbers.get(end) or (None, None)
         # A limit whose offset is not printed has no E/C (#179): null here, a question in questions.json.
-        rule_low, rule_high = (None if r is None or UNRESOLVED_OFFSET in r else r for r in rules.get(end) or (None, None))
+        rule_low, rule_high = (
+            None if r is None or UNRESOLVED_OFFSET in r else r for r in rules.get(end) or (None, None)
+        )
         text = _limit(low if low is not None else rule_low, high if high is not None else rule_high)
         ends[end] = text and ('approx ' if end in approx else '') + text
     if ends['x0'] == ends['x1']:
@@ -111,8 +113,13 @@ def _article(article, rows):
     for condition, values in extra.items():
         rail = None if rows else (article.get('edge_spacing') or {}).get('rail')
         placements.append(
-            dict(rail=rail, condition=condition, **{f: values.get(f) for f in ('edge_spacing', 'spacing')},
-                 spacing_span=None, quantity=values.get('quantity'))
+            dict(
+                rail=rail,
+                condition=condition,
+                **{f: values.get(f) for f in ('edge_spacing', 'spacing')},
+                spacing_span=None,
+                quantity=values.get('quantity'),
+            )
         )
     fields = {field: _text(article.get(field)) for field in FIELDS}
     other, seen = {}, set(fields.values())
@@ -131,7 +138,6 @@ def _article(article, rows):
     return dict(
         profile_id=article.get('profile_id') and article['profile_id'].strip(rules.FOOTNOTE_MARKS).strip(),
         name=_name(article) if article.get('label') else _printed_role(article.get('profile_role')),
-        article_type=article.get('article_type') or next((r['article_type'] for r in rows), None),
         **fields,
         placements=placements,
         other=other,  # per-rail values are in placements; model_role is an internal family

@@ -52,7 +52,6 @@ def article(profile_id='LA026', **fields):
         dict(
             profile_id=profile_id,
             profile_role='toggle',
-            article_type='piece',
             occurrences=[dict(occurrence_id='entity:a', detail_id='D1')],
         ),
         **fields,
@@ -98,7 +97,6 @@ def test_four_rails_symbols_offsets_and_printed_quantity():
     common = dict(
         profile_id='LA026',
         profile_role='toggle',
-        article_type='piece',
         condition='single glazing',
         depth=60.0,
         constraint=None,
@@ -146,7 +144,6 @@ def test_exact_edges_and_max_spacing():
     assert result == dict(
         profile_id='X100',
         profile_role='cleat',
-        article_type='piece',
         rail='transom',
         condition='single glazing',
         depth=None,
@@ -185,7 +182,7 @@ def test_conflicts_conditions_units_and_edge_without_rail_end():
     assert single['depth'] is None
     # No rail end shown: the value applies to both ends (#179).
     assert single['edge_spacing'] == dict(x0=[50.0, 50.0], x1=[50.0, 50.0])
-    assert single['conflicts'] == ['depth: 62 mm (p8) | 60 mm (p23)']
+    assert single['conflicts'] == []  # a printed depth is the article's constraint, not the table's depth
     assert single['edge_spacing_rule'] is None
     assert single['pages'] == [8, 23]
 
@@ -334,19 +331,19 @@ def test_article_table_review_checks_numbered_glass_and_piece_layout_rails_witho
     from facade_dspy.output.article_table import article_table_review_questions
 
     parts = [
-        dict(profile_id='TEST-GLASS', profile_role='glass', article_type='parameter', label='Pad'),
-        dict(profile_id='TEST-INFILL', profile_role='infill', article_type='parameter', label='Infill'),
-        dict(profile_id='TEST-PIECE', profile_role='toggle', article_type='piece', label='Toggle'),
+        dict(profile_id='TEST-GLASS', profile_role='glass', label='Pad'),
+        dict(profile_id='TEST-INFILL', profile_role='infill', label='Infill'),
+        dict(profile_id='TEST-PIECE', profile_role='toggle', label='Toggle', occurrence_id='entity:b'),
         dict(
             profile_id='TEST-EDGE',
             profile_role='toggle',
-            article_type='piece',
             label='Toggle with rail',
             occurrence_id='entity:a',
         ),
     ]
     outputs = [dict(page=23, article_database=parts)]
-    questions = list(article_table_review_questions(outputs, [measurement('spacing', 120)], {23}))
+    unrailed = measurement('spacing', 120, rail=None, canonical_subject_id='entity:b')
+    questions = list(article_table_review_questions(outputs, [measurement('spacing', 120), unrailed], {23}))
     assert [(q['profile_id'], q['message']) for q in questions] == [
         ('TEST-GLASS', 'numbered article given glass role'),
         ('TEST-INFILL', 'numbered article given glass role'),
@@ -504,25 +501,17 @@ def test_bare_do_is_not_a_ditto_mark():
     assert is_ditto('do.') and is_ditto('- do -')
 
 
-def test_table_size_and_unnumbered_articles(monkeypatch):
-    from facade_dspy.catalogue.deliverables import _printed_depth
-
-    bar = article('B200', article_type='bar', depth=None, missing_information=['depth'])
-    gasket = article('G300', article_type='parameter', depth=None, missing_information=['depth'])
-    for row, size in [(bar, '23.5mm'), (gasket, '5-7')]:
-        _printed_depth(
-            row,
-            [(dict(other=dict(printed_size=dict(value=size, evidence=[dict(kind='table', page=23, text=size)]))), {})],
-        )
-    assert bar['depth']['value'] == 23.5 and gasket['depth'] is None
+def test_table_depth_is_the_offset_depth_and_unnumbered_articles_are_left_out(monkeypatch):
+    toggle = article('T200', depth=dict(value=60.0, unit='mm', evidence=[]))  # 2 x |edge offset| (deliverables)
+    gasket = article('G300', depth=None, constraint=dict(value=[5.0, 7.0], unit='mm', bound='interval'))
 
     def forbidden(*args, **kwargs):
         raise AssertionError('build_article_table must not read files')
 
     monkeypatch.setattr('builtins.open', forbidden)
     monkeypatch.setattr(Path, 'read_text', forbidden)
-    rows = project([], [bar, gasket, article(None)])['articles']
-    assert [(r['profile_id'], r['depth'], r['quantity']) for r in rows] == [('B200', 23.5, None), ('G300', None, None)]
+    rows = project([measurement('depth', 23.5)], [toggle, gasket, article(None)])['articles']
+    assert sorted((r['profile_id'], r['depth']) for r in rows) == [('G300', None), ('T200', 60.0)]
 
 
 @pytest.mark.parametrize('field', ['printed_size', 'depth', 'edge_spacing', 'spacing'])

@@ -11,7 +11,6 @@ def _databases():
         profile_id='A1',
         label='A1 IGU Toggle',
         profile_role='toggle',
-        article_type='piece',
         depth=None,
         material=dict(value='EPDM', unit=None, bound=None, condition=None, evidence=[REF]),
         other=dict(
@@ -37,7 +36,6 @@ def _databases():
     row = dict(
         profile_id='A1',
         profile_role='toggle',
-        article_type='piece',
         rail='top',
         condition=None,
         edge_spacing=dict(x0=[100.0, 150.0], x1=[100.0, 150.0]),
@@ -106,11 +104,21 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
     # a count for 'each side' matches no rail row: its own placement under its printed condition
     article['quantity'] = dict(value=2.0, unit=None, bound='minimum', condition='DOUBLE GLAZING', per='side')
     row = rows['articles'][0]
-    row.update(condition='DOUBLE GLAZING', edge_spacing=dict(x0=None, x1=None), quantity_rule=None,
-               edge_spacing_rule=dict(x0=['100.0 + offset not printed', None], x1=['100.0 + offset not printed', None]))
+    row.update(
+        condition='DOUBLE GLAZING',
+        edge_spacing=dict(x0=None, x1=None),
+        quantity_rule=None,
+        edge_spacing_rule=dict(x0=['100.0 + offset not printed', None], x1=['100.0 + offset not printed', None]),
+    )
     first = publish(articles, assemblies, rows)[0]['articles'][0]
     assert first['placements'] == [
         dict(rail='top', condition='DOUBLE GLAZING', edge_spacing=None, spacing='d', spacing_span='n.d', quantity=None),
-        dict(rail=None, condition='DOUBLE GLAZING', edge_spacing=None, spacing=None, spacing_span=None,
-             quantity='min 2 per side'),
+        dict(
+            rail=None,
+            condition='DOUBLE GLAZING',
+            edge_spacing=None,
+            spacing=None,
+            spacing_span=None,
+            quantity='min 2 per side',
+        ),
     ]

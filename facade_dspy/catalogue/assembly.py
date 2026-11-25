@@ -235,22 +235,6 @@ def _label(node, used):
     return label
 
 
-def _piece_only(item):
-    """Step 9: edge_spacing and spacing belong to pieces. A value read for a bar or parameter is kept
-    under 'other' (all else found) instead of being dropped, and is not reported as missing."""
-    if item.get('article_type') == 'piece':
-        return
-    for field in rules.PIECE_ONLY_FIELDS:
-        value = item.pop(field, None)
-        if value:
-            item['other'][field] = {k: value.get(k) for k in ('value', 'unit', 'bound', 'condition', 'evidence')}
-        if field in item['missing_information']:
-            item['missing_information'].remove(field)
-    item['missing_information'] = [
-        m for m in item['missing_information'] if not m.startswith(('spacing rail', 'edge_spacing reference'))
-    ]
-
-
 def _article(record, nodes, index, used):
     node = nodes[0]
     record = article_index.for_occurrence(record, node, index)
@@ -275,8 +259,6 @@ def _article(record, nodes, index, used):
         occurrence_id=node['canonical_id'],
         profile_role=name or 'other',
         role_clarification=clarification,
-        # The type comes only from what is printed about the part; a drawn shape alone gives none.
-        article_type=node.get('article_type') if printed else None,
         system=[],
         sources=[],
         conflicts=[],
@@ -361,25 +343,12 @@ def _article(record, nodes, index, used):
         ]
     if record.get('link_status') == 'variant_unresolved':
         item['missing_information'].append('variant not identified: ' + ', '.join(record.get('variant_candidates', [])))
-    _printed_spacing_type(item)
-    _piece_only(item)
     item['evidence_status'] = 'explicit' if printed else 'visual'
     if not printed:
         item['inference_reason'] = 'part drawn in the detail without a printed article ID'
     if not printed or not record.get('profile_id'):
         item['missing_information'].append('article id not printed')
     return item
-
-
-def _printed_spacing_type(item):
-    """A part with a printed edge distance or spacing along a rail is a piece: only pieces are placed at
-    intervals. This types a part that print does not otherwise type, from printed values, not its shape."""
-    spaced = [item.get(field) for field in rules.PIECE_ONLY_FIELDS if item.get(field)]
-    if item['article_type'] is None and spaced:
-        item['article_type'] = 'piece'
-        item['other']['article_type_basis'] = dict(
-            value='printed spacing along a rail', evidence=[e for value in spaced for e in value.get('evidence', [])]
-        )
 
 
 def _printed_identity(record, node):
@@ -550,7 +519,6 @@ def _table_outputs(catalogue, records, index):
                 callout=record['profile_id'],
                 provenance=provenance,
                 bbox=provenance.get('bbox'),
-                article_type=None,
                 material=None,
                 finish=None,
                 color=None,

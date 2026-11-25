@@ -21,7 +21,6 @@ def output():
                     profile_id='T1',
                     label='Toggle',
                     profile_role='toggle',
-                    article_type='piece',
                     evidence_status='explicit',
                     sources=src,
                 ),
@@ -30,7 +29,6 @@ def output():
                     label='Unknown insert',
                     profile_role='other',
                     role_clarification='insert',
-                    article_type=None,
                     evidence_status='explicit',
                     sources=src,
                 ),
@@ -38,7 +36,6 @@ def output():
                     profile_id='M1',
                     label='Mullion',
                     profile_role='mullion',
-                    article_type='bar',
                     evidence_status='explicit',
                     sources=src,
                 ),
@@ -84,7 +81,6 @@ GOOD = {
     'DrawingDecision': dict(
         view_type='assembly_orthographic', reason='elevation of a mullion with toggles', evidence='Elevation'
     ),
-    'FWRDecision': dict(article_type='piece', reason='discrete insert placed at intervals', evidence='Insert'),
     'PieceSpacing': dict(
         edge_spacing=dict(printed_value=150, unit='mm', rail_end='x0', measured_from='dimension_line', offset=-10),
         spacing=dict(value=300, unit='mm', bound='maximum'),

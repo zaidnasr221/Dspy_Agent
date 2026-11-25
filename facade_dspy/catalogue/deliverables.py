@@ -8,7 +8,7 @@ ASSEMBLY DB: every verified relation (clamped, bonded, fixed, supported, movemen
 
 Built only from validated per-detail outputs, so nothing here is new extraction: it is the
 merge of what each detail proved. Disagreeing values are never averaged or chosen silently:
-every other value is listed in 'conflicts' with its page; the article's role and type are left unresolved
+every other value is listed in 'conflicts' with its page; the article's role is left unresolved
 on a conflict, and the article table hides any other conflicted value.
 """
 
@@ -20,7 +20,7 @@ from facade_dspy.catalogue.conflicts import claim_conflict, conflict_text, conso
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables
 from facade_dspy.knowledge.rules import knowledge, label_words
-from facade_dspy.knowledge.numbers import length_units, parse_length
+from facade_dspy.knowledge.numbers import parse_length
 from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_count, is_quantity_rule, unnumbered_roles
 
 FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
@@ -50,8 +50,8 @@ def _rank(row):
 
 
 def nonnumeric_depth(fact):
-    """A depth that is not a printed number: a symbol or a rule. A printed range [min, max] is numeric; it is
-    the article's constraint, not its depth (_printed_constraint)."""
+    """A depth that is not a printed number: a symbol or a rule. A printed number or range is the article's
+    constraint (_printed_constraint)."""
     if not fact or fact.get('value') is None:
         return False
     value = fact['value']
@@ -80,7 +80,6 @@ def _merge(rows):
             (r['profile_role'] for r, _ in rows if r['profile_role'] not in banned), first['profile_role']
         ),
         role_clarification=first.get('role_clarification'),
-        article_type=first['article_type'],
         label=next((r['label'] for r, _ in rows if printed_name(r)), first['label']),  # a row that prints a name
         other={},
         systems=[],
@@ -90,32 +89,7 @@ def _merge(rows):
         missing_information=[],
         evidence_status=first['evidence_status'],
     )
-    types = {r['article_type']: out['page'] for r, out in reversed(rows) if r['article_type']}
-    # One type per article, from the strongest source; weaker readings are not a conflict. A part placed at
-    # printed intervals (edge_spacing, spacing) is a piece, even where a profile table lists it as a bar (its
-    # supply form); otherwise the article's table rows decide; otherwise every detail. Only readings of the
-    # deciding source that disagree are a conflict.
-    tables = {
-        r['article_type']: out['page']
-        for r, out in reversed(rows)
-        if r['article_type'] and out.get('view_type') == 'table'
-    }
-    if 'piece' in types and any(r.get('edge_spacing') or r.get('spacing') for r, _ in rows):
-        types = {'piece': types['piece']}
-    elif tables:
-        types = tables
-    if types:
-        first_value, page = next(iter(types.items()))
-        for value, other_page in list(types.items())[1:]:
-            _append_conflict(record, 'article_type', {'value': first_value}, {'value': value}, page, other_page)
-    # Different printed types are a conflict (listed above), and a conflict never chooses a value.
-    record['article_type'] = next(iter(types)) if len(types) == 1 else None
-    observed = [
-        (field, {'value': row[field]}, output['page'])
-        for row, output in rows
-        for field, claims in [('article_type', types)]
-        if row[field] in claims
-    ]
+    observed = []
     for field in FIELDS:
         chosen = None
         chosen_page = None
@@ -161,10 +135,6 @@ def _merge(rows):
         record[field] = chosen
         if chosen is None:
             record['missing_information'].append(field)
-    if record['article_type'] not in (None, 'piece'):
-        record['missing_information'] = [
-            m for m in record['missing_information'] if m not in ('edge_spacing', 'spacing')
-        ]
     other_pages = {}
     for row, output in rows:
         record['conflicts'] += row.get('conflicts', [])
@@ -208,51 +178,46 @@ def _merge(rows):
     return record
 
 
-def _printed_depth(article, rows):
-    if article['depth'] is not None or article['article_type'] not in ('bar', 'piece'):
-        return
-    sizes = {}
-    for row, _ in rows:
-        for name, fact in row.get('other', {}).items():
-            if _field_name(name) != 'printed_size' or length_units().get((fact.get('unit') or 'mm').lower()) != 1:
-                continue
-            evidence = [item for item in fact.get('evidence', []) if item['kind'] == 'table']
-            if not evidence:
-                continue
-            parsed = parse_length(fact['value'], fact.get('unit') or 'mm')
-            if parsed is None or parsed[0] < 0 or parsed[1] not in (None, 'approx'):
-                return
-            sources = sizes.setdefault(parsed, [])
-            sources.extend(item for item in evidence if item not in sources)
-    if len(sizes) == 1:
-        (value, bound), evidence = next(iter(sizes.items()))
+def _offset_depth(article, rows):
+    """depth = 2 x |edge offset| (engineering decision), from the offsets printed with the article's edge
+    values, in mm; the only source of depth, so no printed size is mistaken for it. An offset of 0 (none
+    printed) gives no depth. Different results are a conflict, never a choice."""
+    depths = {}
+    for row, output in rows:
+        edge = row.get('edge_spacing') or {}
+        reference = edge.get('edge_reference') or {}
+        raw = reference.get('offset')
+        if type(raw) not in (int, float) or not raw:
+            continue
+        parsed = parse_length(abs(raw), reference.get('offset_unit') or edge.get('unit') or 'mm')
+        if parsed is None:
+            continue
+        evidence = depths.setdefault(round(2 * parsed[0], 6), (output['page'], []))[1]
+        evidence.extend(e for e in edge.get('evidence', []) if e not in evidence)
+    if len(depths) == 1:
+        value, (_, evidence) = next(iter(depths.items()))
         article['depth'] = dict(value=value, unit='mm', evidence=evidence)
-        if bound:
-            article['depth']['bound'] = bound
-        article['missing_information'].remove('depth')
+        article['missing_information'] = [m for m in article['missing_information'] if m != 'depth']
+    elif len(depths) > 1:
+        claims = [(dict(value=value, unit='mm'), page) for value, (page, _) in depths.items()]
+        if text := claim_conflict(claims):
+            article['conflicts'].append(f'depth: {text}')
 
 
 def _printed_constraint(article):
-    """A size printed beside an article that is not its depth goes to constraint: a parameter's size (gasket,
-    seal, tape: "JM132 5 mm") or a printed range of any article ("6-7 mm"), as a number or [min, max]
-    (engineering decision; depth is the bar's or piece's own depth). Size properties:
-    knowledge/printed_size.json. Different printed sizes are a conflict, never a choice."""
-    if article['article_type'] == 'parameter' and 'depth' in article['missing_information']:
-        article['missing_information'].remove('depth')  # a parameter has no depth of its own
+    """Every size printed for an article goes to constraint, as a number or [min, max]: a gasket's "5 mm", a
+    range "6-7 mm", a size read as its depth (engineering decision: depth is only 2 x |edge offset|,
+    _offset_depth). Size properties: knowledge/printed_size.json. Different printed sizes are a conflict,
+    never a choice; a printed depth's conflict is a constraint conflict."""
     candidates = [article['other'].get(name) for name in knowledge('printed_size')['size_properties']]
-    depth = article.get('depth')
+    depth, article['depth'] = article.get('depth'), None
     depth_conflicts = [c for c in article['conflicts'] if c.startswith('depth:')]
-    parameter = article['article_type'] == 'parameter'
-    if depth and (parameter or (isinstance(depth.get('value'), list) and not depth_conflicts)):
-        # A depth read for a parameter, or a depth printed as a range, is a constraint. A parameter's depth
-        # conflict is a constraint conflict, and it stands: no value is chosen.
-        candidates.append(depth)
-        article['depth'] = None
-        if parameter and depth_conflicts:
-            article['conflicts'] = [
-                'constraint:' + c[len('depth:') :] if c in depth_conflicts else c for c in article['conflicts']
-            ]
-            return
+    if depth_conflicts:
+        article['conflicts'] = [
+            'constraint:' + c[len('depth:') :] if c in depth_conflicts else c for c in article['conflicts']
+        ]
+        return
+    candidates.append(depth)
     sizes = {}
     for fact in candidates:
         if not fact or fact.get('value') is None:
@@ -262,8 +227,6 @@ def _printed_constraint(article):
         if not parsed or len(parsed) > 2 or any(p is None or p[0] < 0 for p in parsed):
             continue  # not a printed length
         key = tuple(p[0] for p in parsed)
-        if article['article_type'] != 'parameter' and len(key) == 1:
-            continue  # a single size of a bar or piece is its depth (_printed_depth), not a constraint
         kept = sizes.setdefault(key, dict(fact=fact, evidence=[]))
         for item in fact.get('evidence', []):
             if item not in kept['evidence']:
@@ -493,20 +456,11 @@ def build(catalogue, outputs):
         _quantity_text(article)
         _length_rule(article)
         _printed_constraint(article)
-        _printed_depth(article, grouped[key])
+        _offset_depth(article, grouped[key])
         for field in FIELDS:
             extra, core = article['other'].get(field), article.get(field)
             if extra and core and extra['value'] == core['value']:
                 del article['other'][field]
-        # Spacing belongs to pieces. One printed for an article whose type is another or undecided (types in
-        # conflict) is kept in 'other' with a conflict, never dropped and never failing the whole catalogue.
-        for field in ('edge_spacing', 'spacing'):
-            if article['article_type'] != 'piece' and article.get(field):
-                fact = article[field]
-                article['other'][field] = {k: fact.get(k) for k in ('value', 'unit', 'bound', 'condition', 'evidence')}
-                article[field] = None
-                kind = article['article_type'] or 'not decided (its pages disagree)'
-                article['conflicts'].append(f'{field}: printed, but the article type is {kind}')
     labels = {a['label'] for a in articles}
     assemblies = []
     for output in outputs:

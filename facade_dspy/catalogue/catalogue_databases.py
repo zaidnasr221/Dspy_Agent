@@ -166,7 +166,6 @@ def build_databases(components, entities, details, measurements, relations, inst
                 profile_id=literal,
                 profile_role=next(iter(roles)) if len(roles) == 1 else None,
                 record_id=key,
-                article_types=sorted({n['article_type'] for n in occurrences if n.get('article_type')}),
                 occurrences=positioned,
                 profile_geometry=[
                     dict(

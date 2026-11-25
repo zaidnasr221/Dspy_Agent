@@ -1,14 +1,10 @@
 """Regression tests for the critical findings of the full code audit (any catalogue)."""
 
-from copy import deepcopy
-
 import pytest
 
-from facade_dspy.catalogue import assembly, deliverables
-from facade_dspy.contracts.schema import validate_output
+from facade_dspy.catalogue import assembly
 from facade_dspy.knowledge import rules
 from facade_dspy.output.export import tidy_questions
-from helpers.contracts import detail
 
 
 def test_questions_naming_different_articles_are_all_kept_and_identical_ones_once():
@@ -49,24 +45,6 @@ def test_the_head_word_of_a_printed_description_decides_its_class():
 def test_family_prefers_a_known_role_and_otherwise_reads_the_head_word():
     assert rules.family(dict(profile_role='mullion', label='Gasket roller')) == 'mullion'
     assert rules.family(dict(kind='tool', label='Tool for EM070 connector')) is None
-
-
-def _two_readings(change):
-    first = validate_output(detail())
-    second = deepcopy(first)
-    second.update(page=2, detail_id='d2', assembly_database=[])
-    change(second['article_database'][1])
-    pid = first['article_database'][1]['profile_id']
-    [article] = [a for a in deliverables.build('test', [first, second])[0]['articles'] if a['profile_id'] == pid]
-    return first['article_database'][1], article
-
-
-def test_different_printed_types_are_a_conflict_and_no_type_is_chosen():
-    read, article = _two_readings(
-        lambda row: row.update(article_type='parameter' if row['article_type'] != 'parameter' else 'piece')
-    )
-    assert read['article_type'] and article['article_type'] is None
-    assert [c for c in article['conflicts'] if c.startswith('article_type:')]
 
 
 def _limit(value, bound, unit='mm', rail='top edge', end='x0', page=3):

@@ -1,20 +1,16 @@
 from copy import deepcopy
-import pytest
 from facade_dspy.catalogue import deliverables, articles
 from facade_dspy.contracts.schema import validate_output, validate_deliverables
 from helpers.contracts import detail
 
 
-def test_unknown_fwr_cannot_have_core_spacing():
+def test_any_article_can_have_spacing():
     value = detail()
-    value['article_database'][0].update(article_type=None, spacing=dict(value=100, unit='mm'))
-    with pytest.raises(ValueError, match='pieces'):
-        validate_output(value)
-    good = validate_output(detail())
+    value['article_database'][0].update(spacing=dict(value=100, unit='mm'))
+    good = validate_output(value)  # no article type: spacing is kept for any article printed with it
     adb, sdb = deliverables.build('test', [good])
-    adb['articles'][0].update(article_type=None, spacing=dict(value=100, unit='mm'))
-    with pytest.raises(ValueError, match='pieces'):
-        validate_deliverables(adb, sdb)
+    assert adb['articles'][0]['spacing']['value'] == 100
+    validate_deliverables(adb, sdb)
 
 
 def test_same_number_different_bound_is_a_conflict_and_equal_facts_keep_sources():
@@ -29,7 +25,7 @@ def test_same_number_different_bound_is_a_conflict_and_equal_facts_keep_sources(
     assert adb['articles'][0]['conflicts']
     second['article_database'][0]['depth']['bound'] = 'maximum'
     adb, _ = deliverables.build('test', [first, second])
-    assert {s['page'] for s in adb['articles'][0]['depth']['evidence']} == {42, 43}
+    assert {s['page'] for s in adb['articles'][0]['constraint']['evidence']} == {42, 43}  # a printed size
 
 
 def test_headers_clean_and_aliases_collapse_without_losing_distinct_dimensions():
@@ -78,27 +74,6 @@ def test_conflicts_merge_equivalent_values_and_all_source_pages():
             'material: ditto (p3) | PVC (p2)',
         ]
     ) == ['material: PVC (p2) | Polyamide (p2, p4, p6)']
-
-
-def test_one_type_per_article_from_the_strongest_source_and_spacing_on_a_non_piece_never_empties_the_db():
-    table = validate_output(detail())
-    table.update(view_type='table')
-    table['article_database'][0].update(article_type='bar')
-    drawn = deepcopy(table)
-    drawn.update(page=43, detail_id='d2', view_type='assembly_section_2d', assembly_database=[])
-    drawn['article_database'][0].update(article_type='piece')
-    adb, _ = deliverables.build('test', [table, drawn])  # the table decides: no conflict
-    assert adb['articles'][0]['article_type'] == 'bar' and not adb['articles'][0]['conflicts']
-    drawn['article_database'][0].update(spacing=dict(value=300, unit='mm', evidence=[]))
-    adb, _ = deliverables.build('test', [table, drawn])  # placed at intervals: a piece
-    assert adb['articles'][0]['article_type'] == 'piece'
-    table['view_type'] = drawn['view_type']
-    table['article_database'][0].update(article_type='parameter')
-    drawn['article_database'][0].update(article_type='bar')
-    adb, _ = deliverables.build('test', [table, drawn])  # types disagree: the spacing is kept, nothing fails
-    article = adb['articles'][0]
-    assert article['article_type'] is None and article['spacing'] is None and article['other']['spacing']
-    assert any(c.startswith('spacing: printed') for c in article['conflicts'])
 
 
 def test_material_and_finish_keep_every_printed_wording_without_a_conflict():

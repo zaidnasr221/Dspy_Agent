@@ -149,6 +149,6 @@ def test_numbered_article_never_keeps_the_infill_role():
     assert numbered['profile_id'] in questions[0]['message'] and questions[0]['provenance']['pdf_page'] == 2
     # Unnumbered glass stays glass.
     pane = deepcopy(first)
-    pane['article_database'][2].update(profile_role='glass', article_type='parameter', label='glass')
+    pane['article_database'][2].update(profile_role='glass', label='glass')
     article = next(a for a in deliverables.build('test', [pane])[0]['articles'] if a['label'] == 'glass')
     assert article['profile_role'] == 'glass' and 'model_role' not in article['other']

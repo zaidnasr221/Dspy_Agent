@@ -67,11 +67,11 @@ def test_finished_steps_are_saved_and_not_paid_again(tmp_path):
     first = Failing(deepcopy(GOOD), {3: BudgetStopped('cap reached')})
     with pytest.raises(BudgetStopped):
         run(first, tmp_path / 'steps')
-    assert first.calls == ['DrawingDecision', 'PieceSpacing', 'FWRDecision']
+    assert first.calls == ['DrawingDecision', 'PieceSpacing', 'PieceSpacing']
     assert len(list((tmp_path / 'steps').glob('*/step.json'))) == 2
     second = Failing(deepcopy(GOOD), {})  # same backend, no failure this time
     done, log = run(second, tmp_path / 'steps')
-    assert second.calls == ['FWRDecision', 'PieceSpacing', 'RelationDecision']
+    assert second.calls == ['PieceSpacing', 'PieceSpacing', 'RelationDecision']
     assert all(item['accepted'] for item in log) and sum(item.get('resumed', False) for item in log) == 2
     assert done[0]['view_type'] == 'assembly_orthographic'
     assert done[0]['assembly_database'][0]['relation'] == 'insertion'
@@ -81,7 +81,7 @@ def test_saved_step_is_redone_when_its_inputs_change(tmp_path):
     run(Backend(deepcopy(GOOD)), tmp_path / 'steps')
     again = Backend(deepcopy(GOOD))
     dspy_steps.complete(
-        [output()], again, tmp_path / 'steps', {}, {7: 'other text'}, page_spans=SPANS, detail_boxes=BOXES
+        [output()], again, tmp_path / 'steps', {}, {7: 'revised: 150 max. 300'}, page_spans=SPANS, detail_boxes=BOXES
     )
     assert again.calls.count('PieceSpacing') >= 1 and 'DrawingDecision' not in again.calls
 
@@ -103,7 +103,7 @@ def test_reused_steps_do_not_count_toward_max_calls(tmp_path):
     assert [item['step'] for item in log if item.get('resumed')] == ['ClassifyDrawing']
     third = Backend(deepcopy(GOOD))
     limited(third)
-    assert third.calls == ['FWRDecision']
+    assert third.calls == ['PieceSpacing']  # the next article
 
 
 def test_saved_step_is_redone_when_its_contract_changes(tmp_path):
@@ -116,7 +116,7 @@ def test_saved_step_is_redone_when_its_contract_changes(tmp_path):
     run(other_model, tmp_path / 'steps')
     assert sorted(other_model.calls) == [
         'DrawingDecision',
-        'FWRDecision',
+        'PieceSpacing',
         'PieceSpacing',
         'PieceSpacing',
         'RelationDecision',

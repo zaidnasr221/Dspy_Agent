@@ -32,7 +32,6 @@ def gold_detail():
                 dict(
                     profile_id='32374',
                     profile_role='pressure_plate',
-                    article_type='bar',
                     evidence_status='explicit',
                     sources=src,
                     depth=dict(value=11, unit='mm'),
@@ -41,7 +40,6 @@ def gold_detail():
                     profile_id=None,
                     label='Transom',
                     profile_role='transom',
-                    article_type='bar',
                     evidence_status='explicit',
                     sources=src,
                 ),
@@ -49,7 +47,6 @@ def gold_detail():
                     profile_id=None,
                     label='screw',
                     profile_role='screw',
-                    article_type='piece',
                     evidence_status='visual',
                     inference_reason='drawn',
                     sources=src,
@@ -94,7 +91,7 @@ def node(i, label, article=None, kind='part', **kw):
 
 def cc_section():
     nodes = [
-        node('pp', 'Pressure plate', 'PP100', article_type='bar'),
+        node('pp', 'Pressure plate', 'PP100'),
         node('cc', 'Cover cap', 'CC200'),
         node('iso', '235918 14.5(mm)', '235918', kind='isolator'),
         node('tr', 'Transom'),

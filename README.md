@@ -4,7 +4,7 @@ Reads curtain-wall catalogue PDFs (drawings, tables and callouts) and produces t
 deliverables per catalogue:
 
 - **ARTICLE DB** (`article_db.json`): one record per `profile_id` with its printed `name`,
-  `article_type` (bar / piece / parameter), `depth`, `constraint`, `material`, `finish`, `color`,
+  `depth`, `constraint`, `material`, `finish`, `color`,
   `placements` (per rail and condition: `edge_spacing`, `spacing`, `spacing_span`, `quantity`) and
   everything else printed (`other`). Values are text as printed, e.g. `"100-150 mm"` or `"d"`.
 - **ASSEMBLY DB** (`assembly_db.json`): one record per relationship between articles.
@@ -98,7 +98,7 @@ A rerun on the same `--out` reuses accepted steps (only while the prompt, schema
 unchanged) and tries rejected or failed steps again. `--max-calls` counts paid calls only, so with more
 gaps than `--max-calls` each rerun moves on to the next ones.
 
-Completes missing drawing classification, FWR type, piece spacing and relation type. A value
+Completes missing drawing classification, spacing (on pages that print spacing words) and relation type. A value
 is accepted only when the number is printed in a quote located on the page. Each finished step
 is saved as it completes; rerunning with the same `--out` only runs the rest.
 
@@ -179,24 +179,21 @@ fails if they drift.
 
 - Every value is evidence-based: printed on the page or explicitly derived. Unknowns stay
   empty and become questions; nothing is guessed.
-- `depth` is the bar's or piece's own depth. A size printed beside an article that is not its depth is its
-  `constraint`: a parameter's size (gasket "5 mm") or a printed range of any article ("6-7 mm" as
-  [min, max]). `knowledge/printed_size.json` lists the size properties; different printed sizes are a
-  conflict. `constraint` is in `article_db.json`, next to `depth`.
+- There is no article type (bar / piece / parameter): it was removed (engineering decision).
+- `depth` = 2 x |edge offset|, in mm, from the offset printed with the article's edge values; null when
+  no offset is printed. Every size printed for an article is its `constraint` (gasket "5 mm", "6-7 mm" as
+  [min, max]), so a printed size is never taken for the depth. `knowledge/printed_size.json` lists the
+  size properties; different printed sizes, or different depths, are a conflict.
 - A minimum and a maximum printed for the same place (rail, rail end, condition) are one interval.
-- An article's own fields (role, type, depth, material, finish, color) come from its article table first,
+- An article's own fields (role, material, finish, color) come from its article table first,
   then from printed text in the drawing; a drawing that prints another value is a conflict. The role
   printed in a table's Description-like column (`knowledge/table_roles.json`) decides over the drawing.
   Nothing is taken from the drawn shape alone: a part with no printed ID or table row keeps role `other`
-  ("role not printed") and no type. A part with a printed edge distance or spacing along a rail is a piece.
+  ("role not printed").
   Installation fields (edge_spacing, spacing, quantity) and relationships come from the drawing.
 - The reader and the reviewer see every class of `knowledge/classes.json` with its description; a gasket
   whose side is not shown is `gasket`.
-- `article_type` follows the printed description over how often a layout draws the part: continuous,
-  integrated into a sealant or joint, or per length means bar (parameter for gaskets, sealants, tapes);
-  clipped or fixed at points means piece. Same rule in the reading prompt and in dspy_steps' ClassifyFWR.
-- `spacing` and `edge_spacing` exist only for pieces. For bars and parameters (gaskets),
-  any printed spacing is kept in `other`.
+- `spacing` and `edge_spacing` are kept for any article they are printed for.
 - `edge_spacing` is end-to-centre (E/C) in mm, computed in one place
   (`catalogue/edge_spacing.py:edge_to_centre`) for `article_db.json`, the
   assembly view and `dspy_steps`. Measured to a dimension line, the printed offset is added with its

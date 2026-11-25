@@ -6,8 +6,8 @@ BOX = [0.1, 0.1, 0.2, 0.2]
 SRC = [dict(page=42, kind='detail', bbox=BOX, text='A1')]
 
 
-def article(pid, role, kind='bar', **kw):
-    return {**dict(profile_id=pid, profile_role=role, article_type=kind, sources=SRC, evidence_status='explicit'), **kw}
+def article(pid, role, **kw):
+    return {**dict(profile_id=pid, profile_role=role, sources=SRC, evidence_status='explicit'), **kw}
 
 
 def detail(**kw):
@@ -20,9 +20,7 @@ def detail(**kw):
         article_database=[
             article('A1', 'pressure_plate'),
             article('A2', 'transom'),
-            article(
-                None, 'screw', 'piece', label='Screw', evidence_status='visual', inference_reason='drawn on centreline'
-            ),
+            article(None, 'screw', label='Screw', evidence_status='visual', inference_reason='drawn on centreline'),
         ],
         assembly_database=[
             dict(

@@ -63,7 +63,6 @@ STAGE_CODE = {
 DSPY_SHARED = [DSPY + name for name in ('run_step', 'BackendAdapter', '_located')]
 DSPY_STEPS = {
     'ClassifyDrawing': [DSPY + 'drawing_reward'],
-    'ClassifyFWR': [DSPY + 'fwr_reward'],
     # spacing_reward accepts a reading only when the one edge_spacing calculation resolves it (#179).
     'ExtractPieceSpacing': [
         DSPY + 'spacing_reward',

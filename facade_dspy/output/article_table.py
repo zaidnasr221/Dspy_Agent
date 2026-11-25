@@ -286,16 +286,14 @@ def _constraint(article):
 
 
 def _record(article, rail, condition, facts, fallback):
-    piece = article['article_type'] == 'piece'
     row = dict(
         profile_id=article['profile_id'],
         profile_role=article['profile_role'],
-        article_type=article['article_type'],
         rail=rail,
         condition=condition,
         depth=None,
         constraint=_constraint(article),
-        edge_spacing=dict(x0=None, x1=None) if piece else None,
+        edge_spacing=dict(x0=None, x1=None),
         spacing=None,
         spacing_bound=None,
         quantity=None,
@@ -321,44 +319,32 @@ def _record(article, rail, condition, facts, fallback):
         for field in FIELDS - {'depth'}:
             if article.get(field):
                 by_field[field].append(article[field])
-    if not by_field['depth'] and article.get('depth'):
-        by_field['depth'].append(article['depth'])
     pages = {item['page'] for item in article.get('occurrences', []) if item.get('page') is not None}
     for field in TEXT_FIELDS:
         fact = article.get(field)
         if fact and fact['value'] is not None and not is_ditto(fact['value']):
             row[field] = str(fact['value'])
             pages.update(_pages(fact))
-    for field, values in by_field.items():
-        if piece or field not in ('edge_spacing', 'spacing'):
-            for fact in values:
-                pages.update(_pages(fact))
-                pages.update(fact.get('_offset_pages', ()))
+    for values in by_field.values():
+        for fact in values:
+            pages.update(_pages(fact))
+            pages.update(fact.get('_offset_pages', ()))
     row['pages'] = sorted(pages)
-    # A parameter has no depth of its own: its printed size is the article's constraint (article_db).
-    depths = [
-        (_mm(f['value'], f.get('unit')), f)
-        for f in by_field['depth']
-        if article['article_type'] != 'parameter'
-        and _bound(f) in ('exact', 'approx')
-        and parse_length(f['value'], f.get('unit')) is not None
-    ]
-    row['depth'] = _pick(row, 'depth', depths)
-    if row['depth'] is not None and any(_bound(f) == 'approx' for _, f in depths):
-        row['depth_bound'] = 'approx'
-    if piece:
-        _edges(row, by_field['edge_spacing'])
-        spans = [f for f in by_field['spacing'] if is_repeat_span(f['value'])]
-        spans.extend(by_field['spacing_span'])
-        row['spacing_span_rule'] = next((str(f['value']) for f in spans if f['value'] is not None), None)
-        spacing = [_numeric_or_rule(f, _mm(f['value'], f.get('unit'))) for f in by_field['spacing'] if f not in spans]
-        selected = _select_fact(row, 'spacing', spacing)
-        if selected is not None:
-            value, fact = selected
-            if isinstance(value, str):
-                row['spacing_rule'] = value
-            else:
-                row['spacing'], row['spacing_bound'] = value, _bound(fact)
+    # depth is 2 x |edge offset| (catalogue deliverables), never a printed size: that is the constraint.
+    depth = (article.get('depth') or {}).get('value')
+    row['depth'] = depth if type(depth) in (int, float) else None
+    _edges(row, by_field['edge_spacing'])
+    spans = [f for f in by_field['spacing'] if is_repeat_span(f['value'])]
+    spans.extend(by_field['spacing_span'])
+    row['spacing_span_rule'] = next((str(f['value']) for f in spans if f['value'] is not None), None)
+    spacing = [_numeric_or_rule(f, _mm(f['value'], f.get('unit'))) for f in by_field['spacing'] if f not in spans]
+    selected = _select_fact(row, 'spacing', spacing)
+    if selected is not None:
+        value, fact = selected
+        if isinstance(value, str):
+            row['spacing_rule'] = value
+        else:
+            row['spacing'], row['spacing_bound'] = value, _bound(fact)
     quantity = _select_fact(row, 'quantity', [_numeric_or_rule(f, _quantity(f)) for f in by_field['quantity']])
     if quantity is not None:
         value, fact = quantity
@@ -414,9 +400,7 @@ def _fixation_rows(facts, rails):
         if not matched:
             groups[page, condition, None, _group_condition(fact)].append(fact)
     for (page, _, rail, label), items in groups.items():
-        row = _record(
-            dict(profile_id=None, profile_role='fixation_point', article_type='piece'), rail, label, items, False
-        )
+        row = _record(dict(profile_id=None, profile_role='fixation_point'), rail, label, items, False)
         row['evidence'] = list(dict.fromkeys(f['evidence'] for f in items if f.get('evidence')))
         yield row
 
@@ -505,7 +489,13 @@ def link_edge_offsets(measurements, article_of):
         if not is_ditto(fact.get('value')) and _is_offset_fact(fact):
             offsets[article_of.get(subject, subject), _page(fact)].append(fact)
         if subject and (fact.get('edge_reference') or {}).get('offset') is not None:
-            with_offset.add((article_of.get(subject, subject), _page(fact), _rail(fact.get('rail') or _member_rail(fact).get('rail'))))
+            with_offset.add(
+                (
+                    article_of.get(subject, subject),
+                    _page(fact),
+                    _rail(fact.get('rail') or _member_rail(fact).get('rail')),
+                )
+            )
     linked = []
     for fact in measurements:
         subject = fact.get('canonical_subject_id')
@@ -809,6 +799,12 @@ def article_table_review_questions(outputs, measurements, piece_layout_pages):
         for fact in measurements
         if _field_name(fact['property']) in FIELDS and _rail(fact.get('rail')) not in (None, 'all_rails')
     }
+    # An article placed along a rail: it has an edge distance or a spacing on that page.
+    placed = {
+        (fact.get('canonical_subject_id'), _page(fact))
+        for fact in measurements
+        if _field_name(fact['property']) in ('edge_spacing', 'spacing')
+    }
     observed = defaultdict(list)
     from facade_dspy.catalogue.deliverables import nonnumeric_depth
 
@@ -836,17 +832,16 @@ def article_table_review_questions(outputs, measurements, piece_layout_pages):
                 profile_id=identity,
                 provenance={'pdf_page': page},
             )
-        pieces = [a for a in articles if a.get('article_type') == 'piece']
         if (
             page in piece_layout_pages
-            and pieces
-            and not any((a.get('occurrence_id'), page) in rail_facts for a in pieces)
+            and any((a.get('occurrence_id'), page) in placed for a in articles)
+            and not any((a.get('occurrence_id'), page) in rail_facts for a in articles)
         ):
             yield dict(
                 category='piece_layout_missing_rail',
                 message='no rail recorded on piece_layout page',
-                profile_id=pieces[0].get('profile_id'),
-                label=pieces[0]['label'],
+                profile_id=articles[0].get('profile_id'),
+                label=articles[0]['label'],
                 provenance={'pdf_page': page},
             )
 

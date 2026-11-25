@@ -6,11 +6,11 @@ fields and evidence are not part of them: they go to questions.json for the revi
 
 from pydantic import Field
 
-from facade_dspy.contracts.schema import ArticleType, Record, SystemType
+from facade_dspy.contracts.schema import Record, SystemType
 
 
 class Placement(Record):
-    """Where and how a piece is placed: one per rail and printed condition."""
+    """Where and how an article is placed: one per rail and printed condition."""
 
     rail: str | None = Field(description='Rail as printed, e.g. top, left; null when the value is for any rail.')
     condition: str | None = Field(description='Printed condition, e.g. the glazing type.')
@@ -28,13 +28,12 @@ class Placement(Record):
 class Article(Record):
     profile_id: str | None = Field(description='Article ID as printed; null only for a part printed without one.')
     name: str | None = Field(description='Name or description as printed.')
-    article_type: ArticleType | None = Field(description='bar, piece or parameter as printed; null when not settled.')
-    depth: str | None
-    constraint: str | None = Field(description='Printed size that is not the depth, e.g. a gasket "6-7 mm".')
+    depth: str | None = Field(description='2 x |edge offset|, e.g. "60 mm"; null when no offset is printed.')
+    constraint: str | None = Field(description='Every size printed for the article, e.g. "5 mm", "6-7 mm".')
     material: str | None
     finish: str | None
     color: str | None
-    placements: list[Placement] = Field(description='Pieces only.')
+    placements: list[Placement] = Field(description='Edge spacing, spacing and quantity by rail and condition.')
     other: dict[str, str] = Field(description='Any other printed value, by name.')
     pages: list[int] = Field(description='Physical PDF pages where the article appears, sorted.')
 

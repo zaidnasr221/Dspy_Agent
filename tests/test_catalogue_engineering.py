@@ -6,7 +6,6 @@ from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
 from helpers.pipeline import pdf_file
 from helpers.relationships import PipelineBackend, semi_section
-from facade_dspy.catalogue.assembly import _piece_only
 from facade_dspy.document.source import catalogue_support
 from facade_dspy.core.storage import dump
 
@@ -43,15 +42,6 @@ def test_explicit_support_references_are_not_dropped_by_two_page_cap(tmp_path):
     assert [item['pdf_page'] for item in support['1']] == [2, 3, 4]
 
 
-def test_unknown_fwr_retains_spacing_as_unclassified_information():
-    spacing = dict(value=120, unit='mm', bound='maximum', condition=None, evidence=[])
-    article = dict(article_type=None, spacing=spacing, other={}, missing_information=['article_type'])
-    _piece_only(article)
-    assert article.get('spacing') is None
-    assert article['other']['spacing'] == spacing
-    assert 'article_type' in article['missing_information']
-
-
 def test_printed_piece_values_reach_catalogue_database(tmp_path):
     class PrintedBackend(PipelineBackend):
         def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
@@ -62,7 +52,6 @@ def test_printed_piece_values_reach_catalogue_database(tmp_path):
                 screw.update(
                     article_id='FASTENER-X',
                     callout='FASTENER-X',
-                    article_type='piece',
                     material='steel',
                     finish='zinc plated',
                     color='silver',
@@ -90,7 +79,8 @@ def test_printed_piece_values_reach_catalogue_database(tmp_path):
     )
     rows = read(Path(run.snapshot_directory) / 'data/internal/catalogue_articles.json')['articles']
     piece = next(a for a in rows if a['profile_id'] == 'FASTENER-X')
-    assert piece['depth']['value'] == 12
+    assert piece['constraint']['value'] == 12  # a printed size is the constraint
+    assert piece['depth']['value'] == 10  # 2 x |edge offset -5|
     assert piece['spacing']['value'] == 120
     assert piece['edge_spacing']['value'] == 45
     assert piece['edge_spacing']['printed_value'] == 50
@@ -98,7 +88,8 @@ def test_printed_piece_values_reach_catalogue_database(tmp_path):
     assert piece['material']['value'] == 'steel'
     assert piece['finish']['value'] == 'zinc plated'
     assert piece['color']['value'] == 'silver'
-    assert next(a for a in rows if a['profile_id'] == 'PP100')['spacing'] is None
+    # no article type: a spacing printed for the pressure plate is kept as printed
+    assert next(a for a in rows if a['profile_id'] == 'PP100')['spacing']['value'] == 300
 
 
 def test_table_rows_and_callouts_share_catalogue_article_and_pages(tmp_path):

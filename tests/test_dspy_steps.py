@@ -21,12 +21,10 @@ def test_steps_fill_gaps_with_the_deliverable_vocabulary(tmp_path):
     out = done[0]
     arts = {a['profile_id']: a for a in out['article_database']}
     assert out['view_type'] == 'assembly_orthographic'
-    assert arts['X9']['article_type'] == 'piece'
     toggle = arts['T1']
     assert toggle['edge_spacing']['printed_value'] == 150 and toggle['edge_spacing']['value'] == 140
     assert toggle['edge_spacing']['offset_applied'] == 'subtracted' and toggle['spacing']['bound'] == 'maximum'
     assert toggle['evidence_status'] == 'visual' and toggle['inference_reason'].startswith('ExtractPieceSpacing')
-    assert 'spacing' not in arts['M1'] or arts['M1']['spacing'] is None  # bars never get spacing
     assert out['assembly_database'][0]['relation'] == 'insertion'
     assert out['assembly_database'][0]['fastener_assigned'] is None
     assert all(item['accepted'] for item in log) and (tmp_path / 'steps').is_dir()
@@ -51,8 +49,8 @@ def test_unprinted_spacing_and_bad_relation_are_rejected(tmp_path):
     assert not arts['T1'].get('spacing') and arts['T1']['evidence_status'] == 'explicit'
     assert done[0]['assembly_database'][0]['relation'] == 'other'
     assert {i['step']: i['accepted'] for i in log}['ExtractPieceSpacing'] is False
-    # BestOfN tried twice per piece (T1, and X9 once typed as a piece) before giving up.
-    assert backend.calls.count('PieceSpacing') == 4
+    # BestOfN tried twice per article on a page that prints spacing words, before giving up.
+    assert backend.calls.count('PieceSpacing') == 6
 
 
 def test_fixed_relation_gets_fastener_type(tmp_path):

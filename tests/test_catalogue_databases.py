@@ -44,7 +44,7 @@ class CatalogueBackend(FakeBackend):
         detail = page['details'][0]
         detail.update(system_type='CC', position='Mullion', view_type='assembly_orthographic')
         article = page['nodes'][0]
-        article.update(kind='pressure_plate', article_type='bar', color='Black', quantity=2)
+        article.update(kind='pressure_plate', color='Black', quantity=2)
         for prop, value, reference in (
             ('depth', 52, None),
             ('edge_spacing', 20, dict(rail_end='x0', measured_from='dimension_line', offset=-3, offset_unit='mm')),
@@ -84,7 +84,6 @@ def test_article_and_assembly_databases_publish_and_replay(tmp_path):
     assert plate['profile_role'] == 'pressure_plate'
     assert plate['finish'] == 'Anodised'
     assert plate['color'] == 'Black'
-    assert plate['occurrences'][0]['article_type'] == 'bar'
     assert plate['occurrences'][0]['context']['system_type'] == 'CC'
     assert plate['depth'][0]['value'] == 52
     assert plate['spacing'][0]['value'] == 100

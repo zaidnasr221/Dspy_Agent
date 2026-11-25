@@ -128,7 +128,6 @@ def test_drawing_id_patterns_come_from_rules_not_schema(monkeypatch):
 ARTICLE_FIELDS = (
     'profile_id',
     'profile_role',
-    'article_type',
     'depth',
     'constraint',
     'edge_spacing',

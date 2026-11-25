@@ -28,10 +28,12 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # region_extraction 4: empty entries in a fastener path or participant list are removed, not fatal.
 # region_extraction 14, relationship_verification 4: footnote marks are not part of an article ID; table
 # cells kept as printed; a fixation-point count goes to the part at those points.
+# region_extraction 15, selected_source_verification 4: no article type (bar / piece / parameter) is read
+# or reviewed (engineering decision).
 STAGE_VERSIONS = {
     'document_identity': 1,
-    'region_extraction': 14,
-    'selected_source_verification': 3,
+    'region_extraction': 15,
+    'selected_source_verification': 4,
     'relationship_verification': 4,
 }
 # openai 3: reasoning effort medium by default, larger extraction output cap.

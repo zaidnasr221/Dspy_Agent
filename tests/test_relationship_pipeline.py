@@ -235,12 +235,8 @@ def test_end_to_end_detail_outputs_without_api(tmp_path):
     assert validate_output(section) and (snap / 'data/internal/details').is_dir()
     assert section['system']['type'] == 'CC' and section['system']['evidence_status'] == 'visual'
     arts = {a['profile_id'] or a['label']: a for a in section['article_database']}
-    assert arts['PP100']['profile_role'] == 'pressure_plate' and arts['PP100']['article_type'] == 'bar'
-    # Step 9: spacing belongs to pieces; a value read for a bar is kept under 'other', not dropped.
-    assert 'spacing' not in arts['PP100'] or arts['PP100']['spacing'] is None
-    assert (
-        arts['PP100']['other']['spacing']['value'] == 300.0 and arts['PP100']['other']['spacing']['bound'] == 'maximum'
-    )
+    assert arts['PP100']['profile_role'] == 'pressure_plate'
+    assert arts['PP100']['spacing']['value'] == 300.0 and arts['PP100']['spacing']['bound'] == 'maximum'
     # Cross-page: the pressure plate's table row on page 2 is attached with its page.
     assert arts['PP100']['other']['depth']['value'] == '11' and 2 in {s['page'] for s in arts['PP100']['sources']}
     # Callout 235918 + printed 14.5 links to variant 235 918-14.5 on page 2, not to 11.4.
@@ -284,7 +280,6 @@ def test_prompts_carry_the_output_contract():
         'system_type',
         'semi-SG',
         'profile_role',
-        'article_type',
         'relation_clarification',
         'passes_through',
         'engages_in',
@@ -402,8 +397,7 @@ def test_catalogue_deliverables_follow_the_process(tmp_path):
     ids = [a['profile_id'] for a in article_db['articles'] if a['profile_id']]
     assert len(ids) == len(set(ids)) and {'PP100', 'CC200', '235918'} <= set(ids)
     by_id = {a['profile_id'] or a['label']: a for a in article_db['articles']}
-    assert by_id['PP100']['article_type'] == 'bar' and by_id['PP100']['spacing'] is None
-    assert by_id['screw']['article_type'] == 'piece' and by_id['screw']['edge_spacing']['value'] == 45
+    assert by_id['screw']['edge_spacing']['value'] == 45 and by_id['screw']['depth']['value'] == 10  # 2 x |-5|
     assert {a['relation'] for a in assembly_db['assemblies']} <= {
         'clamped',
         'bonded',
@@ -442,20 +436,17 @@ def test_views_feed_the_article_or_the_assembly_db():
     assert rules.view_feeds('profile_2d') == 'article' and rules.view_feeds('assembly_isometric') == 'assembly'
 
 
-def test_deliverables_reject_spacing_on_bars_and_fastener_on_non_fixed():
+def test_deliverables_keep_spacing_on_any_article_and_reject_fastener_on_non_fixed():
     from facade_dspy.contracts.schema import validate_deliverables
 
     art = dict(
         profile_id='A',
         profile_role='mullion',
-        article_type='bar',
         evidence_status='explicit',
         occurrences=[dict(page=1, detail_id='d')],
         spacing=dict(value=300, unit='mm'),
     )
-    with pytest.raises(ValueError, match='only belong to pieces'):
-        validate_deliverables(dict(catalogue='c', articles=[art]), dict(catalogue='c', assemblies=[]))
-    art.pop('spacing')
+    validate_deliverables(dict(catalogue='c', articles=[art]), dict(catalogue='c', assemblies=[]))
     asm = dict(
         assembly_id='a',
         detail_id='d',

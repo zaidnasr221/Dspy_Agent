@@ -4,8 +4,8 @@ Each step is a typed dspy.Signature whose output uses the deliverable vocabulary
 dspy.BestOfN with a deterministic reward (no model grades itself):
 
 - ClassifyDrawing      step 6: view type of a detail whose drawing type is unknown;
-- ClassifyFWR          step 8: bar / piece / parameter for an article the knowledge file cannot type;
-- ExtractPieceSpacing  step 9: edge_spacing / spacing of a PIECE, only from printed values;
+- ExtractPieceSpacing  step 9: edge_spacing / spacing of an article on a page that prints spacing words,
+                       only from printed values;
 - ClassifyRelation     Assembly DB: relation of a relation left as 'other', with fastener only for 'fixed'.
 
 A step's answer is accepted only when its reward is 1 (every value printed in the quoted evidence,
@@ -37,7 +37,7 @@ from facade_dspy.catalogue import deliverables
 from facade_dspy.output.published import publish
 from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.edge_spacing import edge_to_centre
-from facade_dspy.knowledge.numbers import NUMBER as PRINTED_NUMBER, printed_number
+from facade_dspy.knowledge.numbers import NUMBER as PRINTED_NUMBER, names_spacing, printed_number
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.core.storage import dump, read, intermediate
@@ -52,7 +52,7 @@ FATAL = (BudgetStopped, AuthenticationFailure, InsufficientCredits)
 # changes, so only that step's saved answers are read again (a shared version re-read every step).
 # How an accepted answer is applied runs again on every run and needs no bump.
 # ExtractPieceSpacing 2: one edge_spacing calculation in mm, offset_unit, negative E/C rejected.
-STEP_VERSIONS = {'ClassifyDrawing': 1, 'ClassifyFWR': 1, 'ExtractPieceSpacing': 3, 'ClassifyRelation': 1}
+STEP_VERSIONS = {'ClassifyDrawing': 1, 'ExtractPieceSpacing': 4, 'ClassifyRelation': 1}
 
 
 # --- typed outputs -------------------------------------------------------------------------------
@@ -60,12 +60,6 @@ STEP_VERSIONS = {'ClassifyDrawing': 1, 'ClassifyFWR': 1, 'ExtractPieceSpacing': 
 
 class DrawingDecision(BaseModel):
     view_type: Literal['profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table']
-    reason: str
-    evidence: str = ""
-
-
-class FWRDecision(BaseModel):
-    article_type: Literal['bar', 'piece', 'parameter']
     reason: str
     evidence: str = ""
 
@@ -110,23 +104,8 @@ class ClassifyDrawing(dspy.Signature):
     decision: DrawingDecision = dspy.OutputField()
 
 
-class ClassifyFWR(dspy.Signature):
-    """Classify how this curtain-wall article is measured and supplied (FWR type).
-    bar: a profile cut to a length that changes with the facade size (a cutting formula such as "d - 115").
-    piece: a fixed-size item whose count changes with the spacing (a printed count, spacing or edge distance,
-    "fixed at points"); a part of fixed printed length placed at intervals is a piece.
-    parameter: material measured by length, perimeter or volume, with no fabrication (gasket, tape, sealant).
-    Deciding question: does its length change with the facade size (bar), or is its length fixed and its
-    count changes (piece)? A table decides first, then printed text.
-    Decide only from printed words (name, description, note, table) and quote them; a drawn shape alone
-    decides nothing."""
-
-    article: dict = dspy.InputField()
-    decision: FWRDecision = dspy.OutputField()
-
-
 class ExtractPieceSpacing(dspy.Signature):
-    """Read how this PIECE is distributed along its rail, only from values printed on the page.
+    """Read how this article is distributed along its rail, only from values printed on the page.
     edge_spacing: from a rail end (x0 or x1) to the centre of the nearest piece; if the printed limit is
     measured to a dimension line, give that line and its printed offset with the offset's own unit. spacing: centre-to-centre between
     neighbouring pieces on the same rail, with max./min. as bound. Quote the printed text in evidence.
@@ -148,7 +127,6 @@ class ClassifyRelation(dspy.Signature):
 
 OUTPUTS = {
     ClassifyDrawing: ('decision', DrawingDecision),
-    ClassifyFWR: ('decision', FWRDecision),
     ExtractPieceSpacing: ('reading', PieceSpacing),
     ClassifyRelation: ('decision', RelationDecision),
 }
@@ -163,10 +141,6 @@ def _located(inputs, quote):
 
 def drawing_reward(args, pred):
     return float(pred.decision.view_type in VIEWS and _located(args['detail'], pred.decision.evidence))
-
-
-def fwr_reward(args, pred):
-    return float(_located(args['article'], pred.decision.evidence))
 
 
 def _printed(value, text):
@@ -425,38 +399,8 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
                 output['view_type'] = decision.view_type
         for i, article in enumerate(output['article_database']):
             name = article['profile_id'] or article['label']
-            step = article['article_type'] is None and run(
-                ClassifyFWR,
-                fwr_reward,
-                f'{tag}_fwr_{i}',
-                page,
-                article=dict(
-                    profile_id=article['profile_id'],
-                    label=article['label'],
-                    role=article['profile_role'],
-                    other=article['other'],
-                    **located,
-                ),
-            )
-            if step:
-                decision, receipts, resumed = step
-                log.append(
-                    dict(
-                        step='ClassifyFWR',
-                        detail_id=did,
-                        article=name,
-                        accepted=decision is not None,
-                        receipts=receipts,
-                        **resumed,
-                    )
-                )
-                if decision:
-                    article['article_type'] = decision.article_type
-                    article.setdefault('other', {})['fwr_reason'] = dict(
-                        value=decision.reason, evidence=_evidence(page, decision.evidence, located)
-                    )
             step = (
-                article['article_type'] == 'piece'
+                names_spacing(page_text.get(page, ''))
                 and not article.get('edge_spacing')
                 and not article.get('spacing')
                 and run(

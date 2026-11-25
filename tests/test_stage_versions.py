@@ -69,7 +69,7 @@ def test_the_output_shaping_code_named_in_203_is_pinned():
         'document/source.py:prepare_images',
         'extraction/fixing_trace.py:trace_empty_paths',
     } <= pinned
-    for step in ('ClassifyDrawing', 'ClassifyFWR', 'ExtractPieceSpacing', 'ClassifyRelation'):
+    for step in ('ClassifyDrawing', 'ExtractPieceSpacing', 'ClassifyRelation'):
         assert any(t.startswith('extraction/dspy_steps.py:') for t in stage_pins.STAGE_CODE['dspy_steps.' + step])
 
 

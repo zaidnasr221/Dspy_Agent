@@ -204,7 +204,6 @@ def output():
                 profile_id='A1',
                 occurrence_id='o1',
                 profile_role='mullion',
-                article_type='bar',
                 evidence_status='explicit',
                 sources=SRC,
             ),
@@ -213,7 +212,6 @@ def output():
                 occurrence_id='o2',
                 profile_role='other',
                 role_clarification='screw',
-                article_type='piece',
                 evidence_status='explicit',
                 sources=SRC,
             ),
@@ -253,7 +251,6 @@ def _participant(index, **fields):
 @pytest.mark.parametrize(
     'change,message',
     [
-        (_set(['article_database', 0, 'spacing'], dict(value=300, unit='mm')), 'only belong to pieces'),
         (_set(['article_database', 1, 'role_clarification'], ' '), "profile_role 'other' needs role_clarification"),
         (_set(['article_database', 0, 'evidence_status'], 'visual'), 'Visual evidence needs inference_reason'),
         (_set(['assembly_database', 0, 'relation'], 'other'), "relation 'other' needs relation_clarification"),
@@ -272,7 +269,6 @@ def _participant(index, **fields):
         (_fastener(engages_in='Z9'), 'Relation references unknown article: Z9'),
     ],
     ids=[
-        'spacing-on-bar',
         'other-role',
         'visual-article',
         'other-relation',
@@ -303,10 +299,8 @@ OCC = [dict(page=7, detail_id='d7')]
 
 
 def databases():
-    article = lambda pid, role, kind: dict(
-        profile_id=pid, profile_role=role, article_type=kind, occurrences=OCC, evidence_status='explicit'
-    )
-    articles = dict(catalogue='demo', articles=[article('A1', 'mullion', 'bar'), article('T1', 'toggle', 'piece')])
+    article = lambda pid, role: dict(profile_id=pid, profile_role=role, occurrences=OCC, evidence_status='explicit')
+    articles = dict(catalogue='demo', articles=[article('A1', 'mullion'), article('T1', 'toggle')])
     assemblies = dict(
         catalogue='demo',
         assemblies=[
@@ -329,7 +323,6 @@ def databases():
     'change,message',
     [
         (lambda a, s: a['articles'].append(copy.deepcopy(a['articles'][0])), 'duplicate profile_id'),
-        (lambda a, s: a['articles'][0].update(spacing=dict(value=300, unit='mm')), 'only belong to pieces: A1'),
         (
             lambda a, s: s['assemblies'][0].update(fastener_assigned=dict(article_id=None, type='screw')),
             "fastener_assigned is only allowed when relation is 'fixed'",
@@ -340,7 +333,7 @@ def databases():
             'Assembly participant not in Article DB: Z9',
         ),
     ],
-    ids=['duplicate-id', 'spacing-on-bar', 'fastener-not-fixed', 'other-relation', 'unknown-participant'],
+    ids=['duplicate-id', 'fastener-not-fixed', 'other-relation', 'unknown-participant'],
 )
 def test_validate_deliverables_rejects(change, message):
     schema.validate_deliverables(*databases())

@@ -14,7 +14,6 @@ class Record(BaseModel):
 
 # Generic vocabularies (manufacturer independent). 'other' is always allowed with a clarification.
 SystemType = Literal['SG', 'CC', 'semi-SG']
-ArticleType = Literal['bar', 'piece', 'parameter']
 ProfileRole = str  # the part's name as printed; no fixed classes
 RelationType = Literal['clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other']
 EvidenceStatus = Literal['explicit', 'visual', 'unresolved']
@@ -42,7 +41,6 @@ class Node(Record):
     quantity: float | None
     callout: str | None
     bbox: list[float] = Field(min_length=4, max_length=4)
-    article_type: Literal['bar', 'piece', 'parameter'] | None = None
     finish: str | None = None
     color: str | None = None
     profile_role: ProfileRole | None = None
@@ -533,7 +531,6 @@ class ArticleRecord(Record):
     occurrence_id: str | None = None
     profile_role: ProfileRole
     role_clarification: str | None = None
-    article_type: ArticleType | None
     system: list[SystemType] = Field(default_factory=list)
     depth: Value | None = None
     edge_spacing: EdgeSpacing | None = None
@@ -631,8 +628,6 @@ def validate_output(value):
     }
     occurrences = {a.occurrence_id: {a.profile_id, a.label} for a in obj.article_database if a.occurrence_id}
     for article in obj.article_database:
-        if article.article_type != 'piece' and (article.edge_spacing or article.spacing):
-            raise ValueError('edge_spacing/spacing only belong to pieces')
         if article.profile_role == 'other' and not (article.role_clarification or '').strip():
             raise ValueError("profile_role 'other' needs role_clarification")
         if article.evidence_status == 'visual' and not (article.inference_reason or '').strip():
@@ -694,15 +689,14 @@ class CatalogueArticle(Record):
         description='A role from knowledge/classes.json; a part with no class has its printed name; other when nothing printed names it.'
     )
     role_clarification: str | None = None
-    article_type: ArticleType | None = Field(description='Fabrication (FWR) type: bar, piece or parameter.')
-    depth: Value | None = Field(default=None, description="The bar's or piece's own depth.")
+    depth: Value | None = Field(default=None, description='2 x |edge offset| in mm; null when no offset is printed.')
     constraint: Value | None = Field(
         default=None,
-        description="Printed size that is not the article's depth: a parameter's size (gasket '5 mm') or a "
-        'printed range of any article; a number, or [min, max] with bound interval.',
+        description="Every size printed for the article (gasket '5 mm', range '6-7 mm'); a number, or [min, max] "
+        'with bound interval.',
     )
-    edge_spacing: EdgeSpacing | None = Field(default=None, description='Pieces only.')
-    spacing: Spacing | None = Field(default=None, description='Pieces only.')
+    edge_spacing: EdgeSpacing | None = None
+    spacing: Spacing | None = None
     quantity: Quantity | None = None
     material: Value | None = None
     finish: Value | None = None
@@ -733,7 +727,7 @@ class AssemblyDB(Record):
 
 
 def validate_deliverables(article_db, assembly_db):
-    """Process rules the JSON schema cannot express: pieces-only spacing, unique article IDs,
+    """Process rules the JSON schema cannot express: unique article IDs,
     fastener only on 'fixed', participants must exist in the Article DB."""
     articles = ArticleDB.model_validate(article_db)
     assemblies = AssemblyDB.model_validate(assembly_db)
@@ -741,9 +735,6 @@ def validate_deliverables(article_db, assembly_db):
     if len(ids) != len(set(ids)):
         raise ValueError('Article DB has duplicate profile_id records')
     known = set(ids) | {a.label for a in articles.articles if a.label}
-    for article in articles.articles:
-        if article.article_type != 'piece' and (article.edge_spacing or article.spacing):
-            raise ValueError(f'edge_spacing/spacing only belong to pieces: {article.profile_id or article.label}')
     for item in assemblies.assemblies:
         if item.fastener_assigned is not None and item.relation != 'fixed':
             raise ValueError("fastener_assigned is only allowed when relation is 'fixed'")
