@@ -184,9 +184,16 @@ def _assembly(item, ids):
     )
 
 
+def _numbered(assemblies, ids):
+    """The data is keyed by profile_id (decided with the technical engineer): a relation with a part that
+    prints no article ID is not published, like that part."""
+    return [item for item in assemblies if all(p['article'] in ids for p in item['participants'])]
+
+
 def _review(article_db, assembly_db):
     """questions.json entries for what the deliverables leave out: conflicts, missing fields and evidence."""
     items = []
+    ids = {a['profile_id'] for a in article_db['articles'] if a.get('profile_id')}
     for article in (a for a in article_db['articles'] if a.get('profile_id')):  # the published articles
         name = article['profile_id']
         page = min((o['page'] for o in article.get('occurrences') or []), default=None)
@@ -199,7 +206,7 @@ def _review(article_db, assembly_db):
         evidence += [ref for value in article.get('other', {}).values() for ref in value.get('evidence') or []]
         if evidence:
             items.append(dict(category='evidence', message=str(name), evidence=evidence, provenance=where))
-    for item in assembly_db['assemblies']:
+    for item in _numbered(assembly_db['assemblies'], ids):
         names = ' / '.join(p['article'] for p in item['participants'])
         message = f"{item['relation']}: {names}" + (
             f" ({item['inference_reason']})" if item.get('inference_reason') else ''
@@ -223,9 +230,10 @@ def publish(article_db, assembly_db, table):
         rows.setdefault(row['profile_id'] or row['profile_role'], []).append(row)
     numbered = [a for a in article_db['articles'] if a.get('profile_id')]
     ids = {a['profile_id'] for a in numbered}
+    # A part with no printed article ID is not published, nor any of its values (decided with the technical
+    # engineer: every value is keyed by profile_id).
     articles = [_article(a, rows.pop(a['profile_id'], [])) for a in numbered]
-    articles += [_article(dict(profile_id=g[0]['profile_id'], profile_role=name), g) for name, g in rows.items()]
-    assemblies = [_assembly(item, ids) for item in assembly_db['assemblies']]
+    assemblies = [_assembly(item, ids) for item in _numbered(assembly_db['assemblies'], ids)]
     # The same printed assembly read twice on one page (two views of one joint) is published once.
     assemblies = list({json.dumps(item, sort_keys=True): item for item in assemblies}.values())
     published = (

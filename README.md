@@ -7,7 +7,8 @@ deliverables per catalogue:
   `depth`, `constraint`, `material`, `finish`, `color`,
   `placements` (per rail and condition: `edge_spacing`, `spacing`, `spacing_span`, `quantity`) and
   everything else printed (`other`). Values are text as printed, e.g. `"100-150 mm"` or `"d"`.
-- **ASSEMBLY DB** (`assembly_db.json`): one record per relationship between articles.
+- **ASSEMBLY DB** (`assembly_db.json`): one record per relationship between articles. A part without a
+  printed `profile_id`, and every relation it is in, is not published: every value is keyed by `profile_id`.
   `relation` is one of `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or
   `other: <clarification>`. `fastener` is given only when `relation = fixed`.
 

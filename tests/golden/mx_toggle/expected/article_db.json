@@ -660,53 +660,6 @@
       "pages": [
         58
       ]
-    },
-    {
-      "profile_id": null,
-      "name": null,
-      "depth": null,
-      "constraint": null,
-      "material": null,
-      "finish": null,
-      "color": null,
-      "placements": [
-        {
-          "rail": "left",
-          "condition": "DOUBLE GLAZING",
-          "edge_spacing": null,
-          "spacing": null,
-          "spacing_span": null,
-          "quantity": "min 2 per side"
-        },
-        {
-          "rail": "left",
-          "condition": "SINGLE GLAZING",
-          "edge_spacing": null,
-          "spacing": null,
-          "spacing_span": null,
-          "quantity": "min 2 per side"
-        },
-        {
-          "rail": "top",
-          "condition": "DOUBLE GLAZING",
-          "edge_spacing": null,
-          "spacing": null,
-          "spacing_span": null,
-          "quantity": "min 2 per side"
-        },
-        {
-          "rail": "top",
-          "condition": "SINGLE GLAZING",
-          "edge_spacing": null,
-          "spacing": null,
-          "spacing_span": null,
-          "quantity": "min 2 per side"
-        }
-      ],
-      "other": {},
-      "pages": [
-        23
-      ]
     }
   ]
 }

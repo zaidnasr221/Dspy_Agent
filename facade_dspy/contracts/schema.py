@@ -272,6 +272,8 @@ def prune(result):
     def relation_problem(r):
         if _bad_box(r):
             return 'box is not on the page'
+        if not r.get('source') or not r.get('target'):  # a relation needs both parts; an empty one names none
+            return 'its source or target part is empty'
         path = [
             r.get('source'),
             r.get('target'),

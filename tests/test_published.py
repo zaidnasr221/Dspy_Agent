@@ -26,7 +26,7 @@ def _databases():
     relation = dict(
         relation='fixed',
         relation_clarification=None,
-        participants=[dict(article='A1', role='fixed_part'), dict(article='glass', role='host')],
+        participants=[dict(article='A1', role='fixed_part'), dict(article='A2', role='host')],
         fastener_assigned=dict(article_id=None, type='screw'),
         page=4,
         conditions=['before curing'],
@@ -75,7 +75,7 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
             relation='fixed',
             participants=[
                 dict(profile_id='A1', name=None, role='fixed_part'),
-                dict(profile_id=None, name='glass', role='host'),
+                dict(profile_id='A2', name=None, role='host'),
             ],
             fastener='screw',
             system=None,
@@ -87,7 +87,7 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
         ('conflict', 'A1: material: EPDM (p3) | Rubber (p5)'),
         ('missing_information', 'A1: not printed: depth'),
         ('evidence', 'A1'),
-        ('evidence', 'fixed: A1 / glass'),
+        ('evidence', 'fixed: A1 / A2'),
     }
 
 
@@ -140,3 +140,17 @@ def test_a_count_not_printed_comes_from_the_edge_spacing_and_spacing():
     articles['articles'][0]['quantity'] = dict(value=2.0, bound='minimum', condition='DOUBLE GLAZING', per='side')
     placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
     assert [p['quantity'] for p in placements] == [None, None, 'min 2 per side']
+
+
+def test_a_part_without_a_printed_article_id_and_its_relations_are_not_published():
+    articles, assemblies, rows = _databases()
+    articles['articles'].append(dict(articles['articles'][0], profile_id=None, label='glass'))
+    glass = dict(
+        assemblies['assemblies'][0], participants=[dict(article='A1', role='x'), dict(article='glass', role='y')]
+    )
+    assemblies['assemblies'].append(glass)
+    rows['articles'].append(dict(rows['articles'][0], profile_id=None, profile_role='fixation_point'))
+    published_articles, published_assemblies, review = publish(articles, assemblies, rows)
+    assert [a['profile_id'] for a in published_articles['articles']] == ['A1', 'A2']
+    assert [[p['profile_id'] for p in a['participants']] for a in published_assemblies['assemblies']] == [['A1', 'A2']]
+    assert not any('glass' in q['message'] for q in review)

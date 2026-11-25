@@ -312,16 +312,34 @@ def test_openai_error_status_releases_the_reservation(tmp_path, monkeypatch, cod
 # ---------- second review of 7457679 ----------
 
 
-def test_empty_entries_in_a_path_or_participants_are_removed_not_fatal():
+# One case per reference field of a relation (#205): an empty reference never fails the whole region.
+@pytest.mark.parametrize(
+    'field, value, kept',
+    [
+        ('passes_through', [''], dict(passes_through=[])),  # the empty entry is removed
+        ('participants', [dict(node_id='', role='source'), dict(node_id='a', role='target')], None),
+        ('engages_in', '', dict(engages_in='')),  # names no part: accepted as it is
+        ('fastener_id', '', dict(fastener_id='')),
+        ('source', '', False),  # a relation without one of its two parts is dropped, not the region
+        ('target', '', False),
+    ],
+    ids=['passes_through', 'participant_node_id', 'engages_in', 'fastener_id', 'source', 'target'],
+)
+def test_an_empty_reference_is_pruned_and_the_region_validates(field, value, kept):
     page = page_result(7)
-    page['relations'][0].update(
-        passes_through=[''], participants=[dict(node_id='', role='source'), dict(node_id='a', role='target')]
-    )
-    value, notes = prune(page)
-    relation = value['relations'][0]
-    assert relation['passes_through'] == [] and [p['node_id'] for p in relation['participants']] == ['a']
-    assert any('empty part references' in note for note in notes)
-    validate(value, 7)  # the region no longer fails
+    page['relations'][0][field] = value
+    pruned, notes = prune(page)
+    validate(pruned, 7)  # the region no longer fails
+    if kept is False:
+        assert pruned['relations'] == [] and any('source or target part is empty' in note for note in notes)
+        return
+    [relation] = pruned['relations']
+    if kept is None:
+        assert [p['node_id'] for p in relation['participants']] == ['a']
+    else:
+        assert {k: relation[k] for k in kept} == kept
+    if field in ('passes_through', 'participants'):
+        assert any('empty part references' in note for note in notes)
 
 
 class OffPageWithUnknownDetail(OffPage):
