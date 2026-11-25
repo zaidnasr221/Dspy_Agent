@@ -25,3 +25,10 @@ def test_values_match_by_their_numbers_and_unlisted_fields_are_not_scored():
     assert (fields['names']['recall'], fields['edge_spacing']['recall'], fields['depth']['recall']) == (0.5, 1.0, 1.0)
     assert fields['article_type'] == dict(right=1, given=2, expected=2, precision=0.5, recall=0.5)
     assert fields['quantity']['expected'] == 0 and report['relations'] == 'the sample lists no relations'
+
+
+def test_a_name_matches_inside_the_printed_name_and_a_page_reference_is_not_a_value():
+    gold = dict(pages=[22], articles=[dict(profile_id='J1', names=['Inner Gasket'], spacing='d')])
+    run = dict(articles=[dict(profile_id='J1', name='Inner gasket 9 mm', pages=[22], placements=[dict(spacing='d (see p10)')])])
+    fields = score(gold, run)['fields']
+    assert (fields['names']['recall'], fields['spacing']['recall']) == (1.0, 1.0)

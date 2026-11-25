@@ -233,7 +233,7 @@ def test_article_table_keeps_occurrence_page_without_measurements():
     ('condition', 'expected'),
     [
         ('single glazing', (150, 'd (p8)')),
-        ('triple glazing', (None, 'd: see p8 (depends on double glazing / single glazing)')),
+        ('triple glazing', (None, 'd (see p8)')),
     ],
 )
 def test_spacing_definition_follows_document_reference(condition, expected):

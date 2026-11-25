@@ -93,6 +93,9 @@ def _bound(fact):
     return BOUNDS.get(fact.get('bound') or (parsed[1] if parsed else None) or 'exact')
 
 
+UNRESOLVED_OFFSET = ' + offset not printed'  # an internal rule; published.py never prints it
+
+
 def _pick(row, name, candidates):
     if not candidates:
         return None
@@ -132,7 +135,7 @@ def _edges(row, facts):
         offset_text = (
             f' {"-" if offset < 0 else "+"} {abs(offset):g}'
             if type(offset) in (int, float)
-            else ' + offset not printed'
+            else UNRESOLVED_OFFSET
             if reference.get('measured_from') == 'dimension_line'
             else ''
         )
@@ -492,12 +495,17 @@ def link_edge_offsets(measurements, article_of):
     page and rail, once, before article_db and the article table are built, so both use the same offset.
     article_of: occurrence id -> article key. Returns new facts; the inputs are not changed.
     An edge value for all rails is linked by the table per rail; article_db gets offset_per_rail and leaves
-    it unresolved, since one value cannot carry several rails' offsets."""
+    it unresolved, since one value cannot carry several rails' offsets. A value measured to a dimension line
+    with no offset printed on its page and rail - on its own or with another edge value - ends at the piece
+    itself: offset 0, the value is E/C."""
     offsets = defaultdict(list)
+    with_offset = set()  # (article, page, rail) whose edge values print an offset
     for fact in measurements:
+        subject = fact.get('canonical_subject_id')
         if not is_ditto(fact.get('value')) and _is_offset_fact(fact):
-            subject = fact['canonical_subject_id']
             offsets[article_of.get(subject, subject), _page(fact)].append(fact)
+        if subject and (fact.get('edge_reference') or {}).get('offset') is not None:
+            with_offset.add((article_of.get(subject, subject), _page(fact), _rail(fact.get('rail') or _member_rail(fact).get('rail'))))
     linked = []
     for fact in measurements:
         subject = fact.get('canonical_subject_id')
@@ -507,8 +515,18 @@ def link_edge_offsets(measurements, article_of):
             if rail == 'all_rails':
                 if found and (fact.get('edge_reference') or {}).get('offset') is None:
                     fact = dict(fact, offset_per_rail=True)
+                found = found and None  # several rails' offsets: left as they are
             elif rail is not None:
-                fact = _linked_edge_offset(fact, [o for o in found if _condition(_rail(o['rail'])) == _condition(rail)])
+                found = [o for o in found if _condition(_rail(o['rail'])) == _condition(rail)]
+                fact = _linked_edge_offset(fact, found)
+            reference = fact.get('edge_reference') or {}
+            if (
+                found == []
+                and reference.get('measured_from') == 'dimension_line'
+                and reference.get('offset') is None
+                and (article_of.get(subject, subject), _page(fact), rail) not in with_offset
+            ):
+                fact = dict(fact, edge_reference=dict(reference, offset=0, offset_unit=reference.get('offset_unit')))
         linked.append(fact)
     return linked
 
@@ -563,9 +581,9 @@ def _resolve_spacing(row, facts, links, definitions):
         row['spacing_rule'] = f'{symbol} (p{page})'
         row['pages'] = sorted(set(row['pages']) | {page})
     elif len(options) > 1:
-        conditions = sorted({condition for _, _, condition in options if condition})
-        if conditions:
-            row['spacing_rule'] = f"{symbol}: see p{page} (depends on {' / '.join(conditions)})"
+        # Its value depends on a condition this row does not print: the symbol as printed, and the page.
+        if any(condition for _, _, condition in options):
+            row['spacing_rule'] = f'{symbol} (see p{page})'
             row['pages'] = sorted(set(row['pages']) | {page})
 
 

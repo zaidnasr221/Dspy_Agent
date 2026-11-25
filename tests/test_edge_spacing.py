@@ -310,3 +310,13 @@ def test_profile_depth_rejects_glazing_cavity_with_matching_contour():
 
     assert list(profile_owners(0, 0.3, 0.55, 0.2, contours, [profile], [front_pane]))[0][0] == 'sash'
     assert not list(profile_owners(0, 0.3, 0.55, 0.2, contours, [profile], [front_pane, rear_pane]))
+
+
+def test_a_dimension_line_with_no_offset_printed_on_its_rail_is_the_end_to_centre():
+    reference = dict(rail_end=None, measured_from='dimension_line', offset=None, offset_unit=None)
+    edge = measurement('edge_spacing', 100, 'top', edge_reference=reference)
+    stagger = measurement('toggle offset', 60, 'right', evidence='60 between staggered toggles')  # another rail
+    db, rows = _db_and_table([edge, stagger])
+    assert db == [100] and rows['top']['edge_spacing']['x0'] == [100, 100]
+    db, _ = _db_and_table([edge, measurement('toggle offset', 30, 'top', evidence='toggle offset 30')])
+    assert db == [130]  # an offset printed on the same rail is still added

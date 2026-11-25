@@ -7,6 +7,7 @@ import re
 from facade_dspy.catalogue.deliverables import printed_name
 from facade_dspy.contracts.published_schema import ArticleDB, AssemblyDB
 from facade_dspy.knowledge import rules
+from facade_dspy.output.article_table import UNRESOLVED_OFFSET
 
 FIELDS = ('depth', 'constraint', 'material', 'finish', 'color')
 PLACED = ('edge_spacing', 'spacing')
@@ -49,7 +50,8 @@ def _edge(row):
     ends = {}
     for end in ('x0', 'x1'):
         low, high = numbers.get(end) or (None, None)
-        rule_low, rule_high = rules.get(end) or (None, None)
+        # A limit whose offset is not printed has no E/C (#179): null here, a question in questions.json.
+        rule_low, rule_high = (None if r is None or UNRESOLVED_OFFSET in r else r for r in rules.get(end) or (None, None))
         text = _limit(low if low is not None else rule_low, high if high is not None else rule_high)
         ends[end] = text and ('approx ' if end in approx else '') + text
     if ends['x0'] == ends['x1']:
@@ -74,6 +76,10 @@ def _placement(row):
     return dict(rail=row.get('rail'), condition=row.get('condition'), **values) if any(values.values()) else None
 
 
+def _same(left, right):
+    return ' '.join((left or '').casefold().split()) == ' '.join((right or '').casefold().split())
+
+
 def _name(article):
     """The printed description, else the printed label; a bare size ('6-7 mm') is not a name."""
     name = _text((article.get('other') or {}).get('description')) or printed_name(article)
@@ -87,19 +93,27 @@ def _printed_role(role):
 
 def _article(article, rows):
     placements = [p for p in map(_placement, rows) if p]
-    # A value printed with no rail or condition is a placement of its own (condition null), beside the others.
-    unplaced = {
-        f: article.get(f) if not rows or not (article.get(f) or {}).get('condition') else None
-        for f in ('edge_spacing', 'spacing', 'quantity')
-    }
-    if (unplaced['quantity'] or {}).get('per'):  # '2 per half-trans.', as printed
-        q = unplaced['quantity']
-        unplaced['quantity'] = dict(q, value=f"{_number(q['value'])} per {q['per']}", unit=None)
-    values = {f: _text(v) for f, v in unplaced.items()}
-    shown = {p[f] for p in placements for f in values}
-    if any(v and v not in shown for v in values.values()):
+    # A value no placement carries - printed with no rail, or with a rail scope no rail row takes ('each side')
+    # - is a placement of its own under its printed condition, beside the others.
+    shown = {p[f] for p in placements for f in ('edge_spacing', 'spacing', 'quantity')}
+    extra = {}
+    for f in ('edge_spacing', 'spacing', 'quantity'):
+        fact = article.get(f) or {}
+        condition = fact.get('condition')
+        if f == 'quantity' and fact.get('per') and fact.get('value') is not None:  # '2 per half-trans.', as printed
+            fact = dict(fact, value=f"{_number(fact['value'])} per {fact['per']}", unit=None)
+        text = _text(dict(fact, condition=None))
+        if not text or text in shown:  # already carried by a placement
+            continue
+        if condition and any(p[f] and _same(p['condition'], condition) for p in placements):
+            continue
+        extra.setdefault(condition, {})[f] = text
+    for condition, values in extra.items():
         rail = None if rows else (article.get('edge_spacing') or {}).get('rail')
-        placements.append(dict(rail=rail, condition=None, spacing_span=None, **values))
+        placements.append(
+            dict(rail=rail, condition=condition, **{f: values.get(f) for f in ('edge_spacing', 'spacing')},
+                 spacing_span=None, quantity=values.get('quantity'))
+        )
     fields = {field: _text(article.get(field)) for field in FIELDS}
     other, seen = {}, set(fields.values())
     for key, value in (article.get('other') or {}).items():

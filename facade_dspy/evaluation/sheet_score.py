@@ -5,7 +5,8 @@
 The ground truth lists, for some PDF pages, each article the engineer extracted: its names, article_type and
 the printed values (depth, edge_spacing, spacing, quantity, color), plus any relations. A field the engineer
 left out is not scored. Only the run's articles seen on those pages are scored. A value matches when its
-numbers agree (units, dashes and wording aside), or, for a symbol such as "d", when the text agrees.
+numbers agree (units, dashes and wording aside), or, for a symbol such as "d", when the text agrees; a name
+matches when the engineer's words are all in the printed name.
 Precision = right / given by the run; recall = right / given by the engineer.
 """
 
@@ -19,6 +20,7 @@ FIELDS = ('names', 'article_type', 'depth', 'edge_spacing', 'spacing', 'quantity
 
 def _key(field, value):
     text = str(value).casefold().replace('–', '-').replace('×', 'x')
+    text = re.sub(r'\((?:see )?p\d+\)', '', text)  # a page reference ('d (see p10)') is not the value
     numbers = tuple(float(n) for n in re.findall(r'\d+(?:\.\d+)?', text))
     if field == 'names':
         return re.sub(r'(ing|er|s)\b', '', re.sub(r'[^a-z0-9 ]', ' ', text)).split()
@@ -48,7 +50,8 @@ def score(gold, data):
         for pid in set(run) | set(want):
             gold_value, values = want.get(pid, {}).get(field), _given(run[pid], field) if pid in run else []
             if field == 'names' and gold_value:
-                ok = any(_key('names', v) in [_key('names', g) for g in gold_value] for v in values)
+                # the engineer's name is in the printed one ('Inner gasket' in 'Inner gasket 9 mm')
+                ok = any(set(_key('names', g)) <= set(_key('names', v)) for v in values for g in gold_value)
             else:
                 ok = gold_value is not None and any(_key(field, v) == _key(field, gold_value) for v in values)
             expected += gold_value is not None
@@ -70,7 +73,10 @@ def score(gold, data):
 def main(argv=None):
     gold_path, run = argv or sys.argv[1:]
     run = Path(run)
-    [data] = run.glob('**/data/article_db.json') if not (run / 'data').is_dir() else [run / 'data/article_db.json']
+    found = sorted(run.glob('**/data/article_db.json'), key=lambda p: p.stat().st_mtime)
+    if not found:
+        sys.exit(f'no data/article_db.json under {run} (wrong folder, or the run stopped before publishing)')
+    data = found[-1]  # the latest run in the folder
     report = score(json.loads(Path(gold_path).read_text(encoding='utf-8')), json.loads(data.read_text('utf-8')))
     cost = data.parent.parent / 'cost_summary.json'
     if cost.exists():
