@@ -1299,7 +1299,7 @@
   },
   {
     "category": "missing_information",
-    "message": "235545: not printed: quantity, finish, color",
+    "message": "235545: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -1465,7 +1465,7 @@
   },
   {
     "category": "missing_information",
-    "message": "235546: not printed: quantity, finish, color",
+    "message": "235546: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -1675,7 +1675,7 @@
   },
   {
     "category": "missing_information",
-    "message": "237583: not printed: quantity, finish, color",
+    "message": "237583: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -1900,21 +1900,21 @@
   },
   {
     "category": "missing_information",
-    "message": "32373: not printed: depth, quantity, material, finish, color",
+    "message": "32373: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 51
     }
   },
   {
     "category": "missing_information",
-    "message": "32374: not printed: depth, quantity, material, finish, color",
+    "message": "32374: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 51
     }
   },
   {
     "category": "missing_information",
-    "message": "32375: not printed: quantity, finish, color",
+    "message": "32375: not printed: edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 51
     }
@@ -1923,6 +1923,39 @@
     "category": "evidence",
     "message": "32375",
     "evidence": [
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.24,
+          0.88,
+          0.28
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.123,
+          0.269,
+          0.153,
+          0.278
+        ],
+        "text": "16mm"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": [
+          0.569,
+          0.837,
+          0.685,
+          0.864
+        ],
+        "text": "32375 (16mm)"
+      },
       {
         "page": 51,
         "kind": "detail",
@@ -2040,7 +2073,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32491: not printed: quantity, finish, color",
+    "message": "32491: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 51
     }
@@ -2059,6 +2092,17 @@
           0.24
         ],
         "text": "Shape / printed size"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.114,
+          0.225,
+          0.152,
+          0.234
+        ],
+        "text": "23.5mm"
       },
       {
         "page": 62,
@@ -2144,7 +2188,7 @@
   },
   {
     "category": "missing_information",
-    "message": "35447: not printed: quantity, finish, color",
+    "message": "35447: not printed: edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 51
     }
@@ -2153,6 +2197,39 @@
     "category": "evidence",
     "message": "35447",
     "evidence": [
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.32,
+          0.88,
+          0.36
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.122,
+          0.35,
+          0.162,
+          0.359
+        ],
+        "text": "14.5mm"
+      },
+      {
+        "page": 53,
+        "kind": "detail",
+        "bbox": [
+          0.129,
+          0.769,
+          0.251,
+          0.796
+        ],
+        "text": "35447 (14.5mm)"
+      },
       {
         "page": 51,
         "kind": "detail",
@@ -2262,7 +2339,7 @@
   },
   {
     "category": "missing_information",
-    "message": "235918: not printed: quantity, finish, color, variant not identified: 235918 14.5 mm, 235918 18.5 mm, 235918 20.5 mm",
+    "message": "235918: not printed: edge_spacing, spacing, quantity, finish, color, variant not identified: 235918 14.5 mm, 235918 18.5 mm, 235918 20.5 mm",
     "provenance": {
       "pdf_page": 49
     }
@@ -2271,6 +2348,50 @@
     "category": "evidence",
     "message": "235918",
     "evidence": [
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.435,
+          0.894,
+          0.474
+        ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 62,
+        "kind": "table",
+        "bbox": [
+          0.091,
+          0.36,
+          0.88,
+          0.401
+        ],
+        "text": "Shape / printed size"
+      },
+      {
+        "page": 62,
+        "kind": "detail",
+        "bbox": [
+          0.115,
+          0.388,
+          0.156,
+          0.397
+        ],
+        "text": "14.5mm"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.129,
+          0.461,
+          0.166,
+          0.47
+        ],
+        "text": "14.5mm"
+      },
       {
         "page": 51,
         "kind": "detail",
@@ -2648,7 +2769,7 @@
   },
   {
     "category": "missing_information",
-    "message": "235547: not printed: quantity, finish, color",
+    "message": "235547: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -2807,7 +2928,7 @@
   },
   {
     "category": "missing_information",
-    "message": "235917: not printed: quantity, finish, color",
+    "message": "235917: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -2889,7 +3010,7 @@
   },
   {
     "category": "missing_information",
-    "message": "237351: not printed: quantity, finish, color",
+    "message": "237351: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -3055,7 +3176,7 @@
   },
   {
     "category": "missing_information",
-    "message": "270152: not printed: quantity, finish, color",
+    "message": "270152: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -3203,7 +3324,7 @@
   },
   {
     "category": "missing_information",
-    "message": "270686: not printed: quantity, finish, color",
+    "message": "270686: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -3307,7 +3428,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32388: not printed: quantity, finish, color",
+    "message": "32388: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -3326,6 +3447,17 @@
           0.347
         ],
         "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.113,
+          0.313,
+          0.125,
+          0.336
+        ],
+        "text": "20mm"
       },
       {
         "page": 49,
@@ -3422,7 +3554,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32389: not printed: edge_spacing, spacing, quantity, finish, color",
+    "message": "32389: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -3441,6 +3573,17 @@
           0.22
         ],
         "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.112,
+          0.203,
+          0.144,
+          0.213
+        ],
+        "text": "14mm"
       },
       {
         "page": 49,
@@ -3566,6 +3709,28 @@
           0.894,
           0.259
         ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.113,
+          0.23,
+          0.125,
+          0.255
+        ],
+        "text": "15.4mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.22,
+          0.894,
+          0.259
+        ],
         "text": "Material"
       },
       {
@@ -3670,6 +3835,28 @@
           0.894,
           0.298
         ],
+        "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.119,
+          0.283,
+          0.148,
+          0.292
+        ],
+        "text": "30mm"
+      },
+      {
+        "page": 49,
+        "kind": "table",
+        "bbox": [
+          0.106,
+          0.259,
+          0.894,
+          0.298
+        ],
         "text": "Material"
       },
       {
@@ -3734,7 +3921,7 @@
   },
   {
     "category": "missing_information",
-    "message": "35405: not printed: quantity, finish, color",
+    "message": "35405: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -3753,6 +3940,17 @@
           0.396
         ],
         "text": "Shape annotation"
+      },
+      {
+        "page": 49,
+        "kind": "detail",
+        "bbox": [
+          0.113,
+          0.35,
+          0.2,
+          0.361
+        ],
+        "text": "36"
       },
       {
         "page": 49,
@@ -3827,7 +4025,7 @@
   },
   {
     "category": "missing_information",
-    "message": "50SG01: not printed: quantity, finish, color",
+    "message": "50SG01: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -3931,7 +4129,7 @@
   },
   {
     "category": "missing_information",
-    "message": "50SG03: not printed: quantity, finish, color",
+    "message": "50SG03: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -4123,7 +4321,7 @@
   },
   {
     "category": "missing_information",
-    "message": "50SG05: not printed: quantity, finish, color",
+    "message": "50SG05: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -4227,7 +4425,7 @@
   },
   {
     "category": "missing_information",
-    "message": "50SG07: not printed: quantity, finish, color",
+    "message": "50SG07: not printed: depth, edge_spacing, spacing, quantity, finish, color",
     "provenance": {
       "pdf_page": 49
     }
@@ -4353,7 +4551,7 @@
   },
   {
     "category": "missing_information",
-    "message": "35453: not printed: depth, quantity",
+    "message": "35453: not printed: depth, edge_spacing, spacing, quantity",
     "provenance": {
       "pdf_page": 53
     }
@@ -4530,7 +4728,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32402: not printed: depth, quantity, material, finish, color",
+    "message": "32402: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 53
     }
@@ -4552,7 +4750,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32443: not printed: depth, quantity, material, finish, color",
+    "message": "32443: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 53
     }
@@ -4574,7 +4772,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32444: not printed: depth, quantity, material, finish, color",
+    "message": "32444: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 53
     }
@@ -4596,7 +4794,7 @@
   },
   {
     "category": "missing_information",
-    "message": "32445: not printed: depth, quantity, material",
+    "message": "32445: not printed: depth, edge_spacing, spacing, quantity, material",
     "provenance": {
       "pdf_page": 53
     }

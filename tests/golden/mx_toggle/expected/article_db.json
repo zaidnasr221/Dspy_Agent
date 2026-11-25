@@ -4,7 +4,6 @@
     {
       "profile_id": "411406",
       "name": "Reducer",
-      "article_type": "bar",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -26,7 +25,6 @@
     {
       "profile_id": "SP0070",
       "name": "Shadow box",
-      "article_type": "bar",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -46,7 +44,6 @@
     {
       "profile_id": "JM132",
       "name": "For shadow box infill",
-      "article_type": "parameter",
       "depth": null,
       "constraint": "5 mm",
       "material": null,
@@ -67,7 +64,6 @@
     {
       "profile_id": "SG011",
       "name": "Central gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -85,7 +81,6 @@
     {
       "profile_id": "EM009",
       "name": "Anti Rotation Spigot as per uasge chart (p.10)",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -109,7 +104,6 @@
     {
       "profile_id": "EM070",
       "name": "Face mounting junction",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -133,7 +127,6 @@
     {
       "profile_id": "VE116",
       "name": "CBLX screw ST 4.8 x 32",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -157,7 +150,6 @@
     {
       "profile_id": "VM034",
       "name": "CFX screw ST 4.8 x 19 C",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -181,7 +173,6 @@
     {
       "profile_id": "CM014",
       "name": "Connector plug for side mounting",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -205,7 +196,6 @@
     {
       "profile_id": "LA024",
       "name": "IGU insert",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -226,7 +216,6 @@
     {
       "profile_id": "LA025",
       "name": "IGU Toggle",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -264,7 +253,6 @@
     {
       "profile_id": "LA027",
       "name": "Glazing block support",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -299,8 +287,7 @@
     {
       "profile_id": "LA026",
       "name": "SGU insert",
-      "article_type": "piece",
-      "depth": null,
+      "depth": "60 mm",
       "constraint": null,
       "material": null,
       "finish": null,
@@ -337,7 +324,6 @@
     {
       "profile_id": "LA039",
       "name": "Corner cleat cut from SP118, L=16.5 mm",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -364,7 +350,6 @@
     {
       "profile_id": "OM100",
       "name": "Tool for EM070 connector",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -379,7 +364,6 @@
     {
       "profile_id": "OM004",
       "name": "Template for side mounting",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -394,7 +378,6 @@
     {
       "profile_id": "OM006",
       "name": "Drill jig for mullion side mounting connector",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -409,7 +392,6 @@
     {
       "profile_id": "OM023",
       "name": "Pair of gasket scissors",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -424,7 +406,6 @@
     {
       "profile_id": "OM042",
       "name": "Gasket roller",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -439,7 +420,6 @@
     {
       "profile_id": "W150",
       "name": "Butyl cartridge, black",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": "Butyl",
@@ -454,7 +434,6 @@
     {
       "profile_id": "JM001",
       "name": "gasket_internal",
-      "article_type": "parameter",
       "depth": null,
       "constraint": "9 mm",
       "material": null,
@@ -470,7 +449,6 @@
     {
       "profile_id": "JM010",
       "name": "gasket_internal",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -488,7 +466,6 @@
     {
       "profile_id": "CM031",
       "name": "Top hung corner gasket — Internal weather gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -503,7 +480,6 @@
     {
       "profile_id": "CM163",
       "name": "4 angles w/ JM161",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -518,7 +494,6 @@
     {
       "profile_id": "JM004",
       "name": "11mm Internal gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": "11 mm",
       "material": null,
@@ -533,7 +508,6 @@
     {
       "profile_id": "JM006",
       "name": "15mm Internal gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": "15 mm",
       "material": null,
@@ -548,7 +522,6 @@
     {
       "profile_id": "JM007",
       "name": "13mm Internal gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": "13 mm",
       "material": null,
@@ -563,7 +536,6 @@
     {
       "profile_id": "JM008",
       "name": "17mm Internal gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": "17 mm",
       "material": null,
@@ -578,7 +550,6 @@
     {
       "profile_id": "JM009",
       "name": "14mm Internal gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": "14 mm",
       "material": null,
@@ -593,7 +564,6 @@
     {
       "profile_id": "JM012",
       "name": "Bead clip gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -608,7 +578,6 @@
     {
       "profile_id": "JM014",
       "name": "Top hung rebate gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -625,7 +594,6 @@
     {
       "profile_id": "JM081",
       "name": "12mm Internal gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": "12 mm",
       "material": null,
@@ -640,7 +608,6 @@
     {
       "profile_id": "JM167",
       "name": "Italian fixed frame gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -655,7 +622,6 @@
     {
       "profile_id": "2409",
       "name": "Finishing italian fixed frame gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -670,7 +636,6 @@
     {
       "profile_id": "69A39",
       "name": "Central gasket for EPDM finishing",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -685,7 +650,6 @@
     {
       "profile_id": "SG012",
       "name": "4 angles w/ JM166",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -700,7 +664,6 @@
     {
       "profile_id": null,
       "name": null,
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,

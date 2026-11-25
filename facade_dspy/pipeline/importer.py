@@ -63,6 +63,18 @@ def copy_receipt(folder, run, receipt):
     ]
 
 
+# Node fields a saved reading may carry that the reading contract no longer has: article_type was removed
+# (bar / piece / parameter, region_extraction 15). They are dropped on replay, so an older run still replays.
+REMOVED_NODE_FIELDS = ('article_type',)
+
+
+def without_removed_fields(extraction):
+    for node in extraction.get('nodes') or []:
+        for name in REMOVED_NODE_FIELDS:
+            node.pop(name, None)
+    return extraction
+
+
 def import_regions(run, folder, source, queue, units, profile=None):
     from facade_dspy.core.storage import result_path
 
@@ -79,7 +91,7 @@ def import_regions(run, folder, source, queue, units, profile=None):
             or record['metadata']['source_sha256'] != source['source_sha256']
         ):
             raise ValueError(f'Replay proposal provenance changed for {uid}')
-        validate(record['extraction'], unit['pdf_page'])
+        validate(without_removed_fields(record['extraction']), unit['pdf_page'])
         archive = copy_evidence(original, run / 'imported_originals' / 'regions' / target.name)
         metadata = record['metadata']
         evidence = copy_receipt(folder, run, metadata.get('tool_receipt', {}))

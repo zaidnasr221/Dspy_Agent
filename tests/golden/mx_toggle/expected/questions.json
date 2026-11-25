@@ -414,24 +414,6 @@
     }
   },
   {
-    "category": "piece_layout_missing_rail",
-    "message": "no rail recorded on piece_layout page",
-    "profile_id": "LA024",
-    "label": "LA024",
-    "provenance": {
-      "pdf_page": 23
-    }
-  },
-  {
-    "category": "piece_layout_missing_rail",
-    "message": "no rail recorded on piece_layout page",
-    "profile_id": "LA027",
-    "label": "Glazing support",
-    "provenance": {
-      "pdf_page": 23
-    }
-  },
-  {
     "category": "source_or_model_question",
     "message": "No unit legend is printed in the target region; dimension units remain null.",
     "provenance": {
@@ -1456,7 +1438,7 @@
   },
   {
     "category": "missing_information",
-    "message": "411406: not printed: depth, quantity, material, finish, color",
+    "message": "411406: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 23
     }
@@ -1545,7 +1527,7 @@
   },
   {
     "category": "missing_information",
-    "message": "SP0070: not printed: depth, quantity, material, finish, color",
+    "message": "SP0070: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 22
     }
@@ -1594,7 +1576,7 @@
   },
   {
     "category": "missing_information",
-    "message": "JM132: not printed: quantity, material, finish, color",
+    "message": "JM132: not printed: edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 22
     }
@@ -1698,7 +1680,7 @@
   },
   {
     "category": "missing_information",
-    "message": "SG011: not printed: quantity, material, finish, color",
+    "message": "SG011: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 25
     }
@@ -2216,7 +2198,7 @@
   },
   {
     "category": "missing_information",
-    "message": "LA026: not printed: depth, quantity, material, finish, spacing rail or unit unresolved",
+    "message": "LA026: not printed: quantity, material, finish, spacing rail or unit unresolved",
     "provenance": {
       "pdf_page": 22
     }
@@ -2225,6 +2207,50 @@
     "category": "evidence",
     "message": "LA026",
     "evidence": [
+      {
+        "page": 23,
+        "kind": "detail",
+        "bbox": [
+          0.205,
+          0.556,
+          0.273,
+          0.575
+        ],
+        "text": "Min 100; 30"
+      },
+      {
+        "page": 23,
+        "kind": "detail",
+        "bbox": [
+          0.205,
+          0.556,
+          0.273,
+          0.575
+        ],
+        "text": "Max 150; 30"
+      },
+      {
+        "page": 23,
+        "kind": "detail",
+        "bbox": [
+          0.586,
+          0.556,
+          0.653,
+          0.575
+        ],
+        "text": "Min 100; 30"
+      },
+      {
+        "page": 23,
+        "kind": "detail",
+        "bbox": [
+          0.586,
+          0.556,
+          0.653,
+          0.575
+        ],
+        "text": "Max 150; 30"
+      },
       {
         "page": 23,
         "kind": "detail",
@@ -2652,7 +2678,7 @@
   },
   {
     "category": "missing_information",
-    "message": "JM001: not printed: quantity, material, finish, color",
+    "message": "JM001: not printed: edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 22
     }
@@ -2708,7 +2734,7 @@
   },
   {
     "category": "missing_information",
-    "message": "JM010: not printed: quantity, material, finish, color",
+    "message": "JM010: not printed: edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 22
     }
@@ -2735,21 +2761,21 @@
   },
   {
     "category": "missing_information",
-    "message": "CM031: not printed: quantity, material, finish, color",
+    "message": "CM031: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
   },
   {
     "category": "missing_information",
-    "message": "CM163: not printed: quantity, material, finish, color",
+    "message": "CM163: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
   },
   {
     "category": "missing_information",
-    "message": "JM004: not printed: quantity, material, finish, color",
+    "message": "JM004: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
@@ -2787,7 +2813,7 @@
   },
   {
     "category": "missing_information",
-    "message": "JM006: not printed: quantity, material, finish, color",
+    "message": "JM006: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
@@ -2825,7 +2851,7 @@
   },
   {
     "category": "missing_information",
-    "message": "JM007: not printed: quantity, material, finish, color",
+    "message": "JM007: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
@@ -2863,7 +2889,7 @@
   },
   {
     "category": "missing_information",
-    "message": "JM008: not printed: quantity, material, finish, color",
+    "message": "JM008: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
@@ -2901,7 +2927,7 @@
   },
   {
     "category": "missing_information",
-    "message": "JM009: not printed: quantity, material, finish, color",
+    "message": "JM009: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
@@ -2939,14 +2965,14 @@
   },
   {
     "category": "missing_information",
-    "message": "JM012: not printed: quantity, material, finish, color",
+    "message": "JM012: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
   },
   {
     "category": "missing_information",
-    "message": "JM014: not printed: quantity, material, finish, color",
+    "message": "JM014: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
@@ -2974,7 +3000,7 @@
   },
   {
     "category": "missing_information",
-    "message": "JM081: not printed: quantity, material, finish, color",
+    "message": "JM081: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
@@ -3012,28 +3038,28 @@
   },
   {
     "category": "missing_information",
-    "message": "JM167: not printed: quantity, material, finish, color",
+    "message": "JM167: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
   },
   {
     "category": "missing_information",
-    "message": "2409: not printed: quantity, material, finish, color",
+    "message": "2409: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
   },
   {
     "category": "missing_information",
-    "message": "69A39: not printed: quantity, material, finish, color",
+    "message": "69A39: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }
   },
   {
     "category": "missing_information",
-    "message": "SG012: not printed: quantity, material, finish, color",
+    "message": "SG012: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 58
     }

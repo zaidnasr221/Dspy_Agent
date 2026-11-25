@@ -4,7 +4,6 @@
     {
       "profile_id": "235545",
       "name": "Inner glazing gasket (6mm)",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": "EPDM",
@@ -26,7 +25,6 @@
     {
       "profile_id": "235546",
       "name": "Inner glazing gasket (8mm)",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": "EPDM",
@@ -51,7 +49,6 @@
     {
       "profile_id": "237583",
       "name": "Outer glazing gasket (4mm)",
-      "article_type": "parameter",
       "depth": null,
       "constraint": "4 mm",
       "material": "EPDM",
@@ -75,7 +72,6 @@
     {
       "profile_id": "32373",
       "name": "Cover cap",
-      "article_type": "bar",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -91,7 +87,6 @@
     {
       "profile_id": "32374",
       "name": "Pressure plate",
-      "article_type": "bar",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -107,9 +102,8 @@
     {
       "profile_id": "32375",
       "name": "Glazing adaptor (spandrel prof.)",
-      "article_type": "bar",
-      "depth": "16 mm",
-      "constraint": null,
+      "depth": null,
+      "constraint": "16 mm",
       "material": "Aluminium",
       "finish": null,
       "color": null,
@@ -130,9 +124,8 @@
     {
       "profile_id": "32491",
       "name": "glass holder",
-      "article_type": "bar",
-      "depth": "23.5 mm",
-      "constraint": null,
+      "depth": null,
+      "constraint": "23.5 mm",
       "material": "Aluminium",
       "finish": null,
       "color": null,
@@ -151,9 +144,8 @@
     {
       "profile_id": "35447",
       "name": "Nose adaptor",
-      "article_type": "bar",
-      "depth": "14.5 mm",
-      "constraint": null,
+      "depth": null,
+      "constraint": "14.5 mm",
       "material": "Aluminium",
       "finish": null,
       "color": null,
@@ -172,9 +164,8 @@
     {
       "profile_id": "235918",
       "name": "Nose adaptor",
-      "article_type": "bar",
-      "depth": "14.5 mm",
-      "constraint": null,
+      "depth": null,
+      "constraint": "14.5 mm",
       "material": "PVC | Polyamide",
       "finish": null,
       "color": null,
@@ -197,7 +188,6 @@
     {
       "profile_id": "235547",
       "name": "Inner glazing gasket (10mm)",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": "EPDM",
@@ -219,7 +209,6 @@
     {
       "profile_id": "235917",
       "name": "Backing gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": "EPDM",
@@ -239,7 +228,6 @@
     {
       "profile_id": "237351",
       "name": "Inner glazing gasket (12mm)",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": "EPDM",
@@ -260,7 +248,6 @@
     {
       "profile_id": "270152",
       "name": "Sealing gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": "EPDM",
@@ -282,7 +269,6 @@
     {
       "profile_id": "270686",
       "name": "Sealing gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": "EPDM",
@@ -302,9 +288,8 @@
     {
       "profile_id": "32388",
       "name": "Spandrel profile",
-      "article_type": "bar",
-      "depth": "20 mm",
-      "constraint": null,
+      "depth": null,
+      "constraint": "20 mm",
       "material": "Aluminium",
       "finish": null,
       "color": null,
@@ -323,9 +308,8 @@
     {
       "profile_id": "32389",
       "name": "Clamp block",
-      "article_type": "piece",
-      "depth": "14 mm",
-      "constraint": null,
+      "depth": null,
+      "constraint": "14 mm",
       "material": "Aluminium",
       "finish": null,
       "color": null,
@@ -345,9 +329,8 @@
     {
       "profile_id": "32432",
       "name": "Double glazing spacer holder",
-      "article_type": null,
       "depth": null,
-      "constraint": null,
+      "constraint": "15.4 mm",
       "material": "Aluminium",
       "finish": null,
       "color": null,
@@ -366,9 +349,8 @@
     {
       "profile_id": "32456",
       "name": "glass support",
-      "article_type": null,
       "depth": null,
-      "constraint": null,
+      "constraint": "30 mm",
       "material": "Aluminium",
       "finish": null,
       "color": null,
@@ -385,9 +367,8 @@
     {
       "profile_id": "35405",
       "name": "Adaptor",
-      "article_type": "bar",
-      "depth": "36 mm",
-      "constraint": null,
+      "depth": null,
+      "constraint": "36 mm",
       "material": "Aluminium",
       "finish": null,
       "color": null,
@@ -404,7 +385,6 @@
     {
       "profile_id": "50SG01",
       "name": "Sealing gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": "EPDM",
@@ -423,7 +403,6 @@
     {
       "profile_id": "50SG03",
       "name": "Spacer gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": "3 mm",
       "material": "EPDM",
@@ -443,7 +422,6 @@
     {
       "profile_id": "50SG05",
       "name": "Sealing gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": null,
       "material": "EPDM",
@@ -462,7 +440,6 @@
     {
       "profile_id": "50SG07",
       "name": "Sealing gasket",
-      "article_type": "parameter",
       "depth": null,
       "constraint": "18 mm",
       "material": "EPDM",
@@ -483,7 +460,6 @@
     {
       "profile_id": "35453",
       "name": "Adaptor",
-      "article_type": "bar",
       "depth": null,
       "constraint": null,
       "material": "Aluminium",
@@ -503,7 +479,6 @@
     {
       "profile_id": "17804",
       "name": "cleat",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -520,7 +495,6 @@
     {
       "profile_id": "17812",
       "name": "cleat",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -537,7 +511,6 @@
     {
       "profile_id": "17814",
       "name": "cleat",
-      "article_type": "piece",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -554,7 +527,6 @@
     {
       "profile_id": "32402",
       "name": null,
-      "article_type": "bar",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -571,7 +543,6 @@
     {
       "profile_id": "32443",
       "name": "Vent frame",
-      "article_type": "bar",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -588,7 +559,6 @@
     {
       "profile_id": "32444",
       "name": "Vent sash",
-      "article_type": "bar",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -605,7 +575,6 @@
     {
       "profile_id": "32445",
       "name": "Vent sash",
-      "article_type": "bar",
       "depth": null,
       "constraint": null,
       "material": null,
