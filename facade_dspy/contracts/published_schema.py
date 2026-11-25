@@ -21,7 +21,9 @@ class Placement(Record):
     spacing: str | None = Field(description='Centre-to-centre spacing, e.g. "max 300 mm" or a printed symbol "d".')
     spacing_span: str | None = Field(description='Printed repeat span, e.g. "n.d".')
     quantity: str | None = Field(
-        description='As printed: a count ("2 per transom") or a printed rule; null when not printed. Never computed.'
+        description='As printed: a count ("2 per transom") or a printed rule. When none is printed for the condition, '
+        'from the edge spacing and spacing along a rail of length L entered by the engineer: '
+        '"ceil((L - 2 × E) / d) + 1, E = 130-180 mm". Null when neither is printed.'
     )
 
 

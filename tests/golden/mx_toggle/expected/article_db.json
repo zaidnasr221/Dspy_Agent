@@ -228,7 +228,7 @@
           "edge_spacing": "min 100 mm, max d/2",
           "spacing": "d",
           "spacing_span": "m.d",
-          "quantity": null
+          "quantity": "ceil((L - 2 × E) / d) + 1, E = min 100 mm, max d/2"
         },
         {
           "rail": "top",
@@ -236,7 +236,7 @@
           "edge_spacing": "100-150 mm",
           "spacing": "d",
           "spacing_span": "n.d",
-          "quantity": null
+          "quantity": "ceil((L - 2 × E) / d) + 1, E = 100-150 mm"
         }
       ],
       "other": {
@@ -299,7 +299,7 @@
           "edge_spacing": "x0: min 70 mm, max d/2 - 30; x1: min 130 mm, max d/2 + 30",
           "spacing": "d",
           "spacing_span": "m.d",
-          "quantity": null
+          "quantity": "ceil((L - E0 - E1) / d) + 1, E0 = min 70 mm, max d/2 - 30, E1 = min 130 mm, max d/2 + 30"
         },
         {
           "rail": "top",
@@ -307,7 +307,7 @@
           "edge_spacing": "130-180 mm",
           "spacing": "d",
           "spacing_span": "n.d",
-          "quantity": null
+          "quantity": "ceil((L - 2 × E) / d) + 1, E = 130-180 mm"
         }
       ],
       "other": {

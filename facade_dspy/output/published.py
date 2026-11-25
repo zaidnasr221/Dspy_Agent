@@ -78,6 +78,19 @@ def _placement(row):
     return dict(rail=row.get('rail'), condition=row.get('condition'), **values) if any(values.values()) else None
 
 
+def _count_formula(edge, spacing):
+    """A count not printed, from the drawing: the pieces along a rail of length L (entered by the engineer),
+    the first at E from each end and the rest at the spacing d: ceil((L - 2 x E) / d) + 1, E as published (E/C)."""
+    d = re.sub(r'^(?:min |max |approx )|\s*mm$|\s*\((?:see )?p\d+\)$', '', spacing).strip()
+    d = d if re.fullmatch(r'[\w.]+', d) else f'({d})'
+    if edge.startswith('x0: ') and '; x1: ' in edge:
+        e0, e1 = edge[4:].split('; x1: ')
+        return f'ceil((L - E0 - E1) / {d}) + 1, E0 = {e0}, E1 = {e1}'
+    if edge.startswith(('x0: ', 'x1: ')):
+        return None  # one end only: the other end is not printed
+    return f'ceil((L - 2 × E) / {d}) + 1, E = {edge}'
+
+
 def _same(left, right):
     return ' '.join((left or '').casefold().split()) == ' '.join((right or '').casefold().split())
 
@@ -121,6 +134,13 @@ def _article(article, rows):
                 quantity=values.get('quantity'),
             )
         )
+    # A count printed for the article (a table, or a note on the drawing) is taken as printed; a rail that prints
+    # none under that condition gets its count from its edge spacing and spacing.
+    printed = [p['condition'] for p in placements if p['quantity']]
+    for placement in placements:
+        counted = any(_same(condition, placement['condition']) for condition in printed)
+        if not counted and placement['edge_spacing'] and placement['spacing']:
+            placement['quantity'] = _count_formula(placement['edge_spacing'], placement['spacing'])
     fields = {field: _text(article.get(field)) for field in FIELDS}
     other, seen = {}, set(fields.values())
     for key, value in (article.get('other') or {}).items():

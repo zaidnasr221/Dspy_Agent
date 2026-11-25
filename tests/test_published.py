@@ -122,3 +122,21 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
             quantity='min 2 per side',
         ),
     ]
+
+
+def test_a_count_not_printed_comes_from_the_edge_spacing_and_spacing():
+    articles, assemblies, rows = _databases()
+    row = rows['articles'][0]
+    row.update(quantity_rule=None, condition='DOUBLE GLAZING')
+    side = dict(row, rail='left', spacing=300.0, spacing_bound='maximum', spacing_rule=None)
+    side['edge_spacing'] = dict(x0=[100.0, 100.0], x1=[150.0, 150.0])
+    rows['articles'].append(side)
+    placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
+    assert [p['quantity'] for p in placements] == [
+        'ceil((L - 2 × E) / d) + 1, E = 100-150 mm',  # L: the rail length the engineer enters
+        'ceil((L - E0 - E1) / 300) + 1, E0 = 100 mm, E1 = 150 mm',
+    ]
+    # a count printed for the condition (a table, or a note on the drawing) is taken as printed
+    articles['articles'][0]['quantity'] = dict(value=2.0, bound='minimum', condition='DOUBLE GLAZING', per='side')
+    placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
+    assert [p['quantity'] for p in placements] == [None, None, 'min 2 per side']
