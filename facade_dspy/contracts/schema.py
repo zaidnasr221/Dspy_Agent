@@ -693,6 +693,9 @@ class CatalogueArticle(Record):
     finish: Value | None = None
     color: Value | None = None
     other: dict[str, Value] = Field(default_factory=dict, description='All else found.')
+    places: dict[Literal['edge_spacing', 'spacing', 'quantity'], list[dict]] = Field(
+        default_factory=dict, description='The same field printed at another rail, rail end or condition.'
+    )
     label: str | None = None
     systems: list[SystemType] = Field(default_factory=list)
     occurrences: list[Occurrence] = Field(min_length=1)

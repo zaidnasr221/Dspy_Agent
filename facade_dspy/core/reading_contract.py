@@ -35,9 +35,10 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # region_extraction 17: the CC and SG parts come from knowledge/system_profiles.json (decided_by, typical_parts).
 # region_extraction 18, selected_source_verification 6: a callout number goes to the part its leader ends on;
 # a number not read in full is left null.
+# region_extraction 19: a mark printed beside an article number ('*', '†') is part of it.
 STAGE_VERSIONS = {
     'document_identity': 1,
-    'region_extraction': 18,
+    'region_extraction': 19,
     'selected_source_verification': 6,
     'relationship_verification': 4,
 }

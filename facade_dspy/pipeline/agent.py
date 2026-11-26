@@ -126,7 +126,8 @@ Work in this order:
 4. COMPONENTS (nodes). One node per physical part shown or listed: profile, gasket, isolator,
    spacer, setting block, bracket, cleat, anchor, fastener, glass, sealant, tool, accessory.
    - article_id: only a number printed for that part (in a callout, leader label or table row).
-     Copy it exactly as printed. Never invent, complete, or reuse a number from another part.
+     Copy it exactly as printed, with a mark printed beside it ('*', '†'): a marked number is another part.
+     Never invent, complete, or reuse a number from another part.
      Follow each leader line to its end (arrow, dot or tick) and give the number to the part at that end,
      not to the nearest part or a part the line crosses. One label with several lines names every part a
      line ends on. Where labels or lines are close together, match each label to its own line. A number too

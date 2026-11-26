@@ -2114,17 +2114,6 @@
       },
       {
         "page": 25,
-        "kind": "detail",
-        "bbox": [
-          0.278,
-          0.88,
-          0.422,
-          0.904
-        ],
-        "text": "2 per panel"
-      },
-      {
-        "page": 25,
         "kind": "table",
         "bbox": [
           0.136,

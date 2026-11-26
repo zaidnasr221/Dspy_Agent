@@ -134,12 +134,47 @@ def test_a_count_not_printed_comes_from_the_edge_spacing_and_spacing():
     placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
     assert [p['quantity'] for p in placements] == [
         'ceil((L - 2 × E) / d) + 1, E = 100-150 mm',  # L: the rail length the engineer enters
-        'ceil((L - E0 - E1) / 300) + 1, E0 = 100 mm, E1 = 150 mm',
+        'ceil((L - E0 - E1) / d) + 1, E0 = 100 mm, E1 = 150 mm, d = max 300 mm',  # a bound is not a divisor
     ]
     # a count printed for the condition (a table, or a note on the drawing) is taken as printed
     articles['articles'][0]['quantity'] = dict(value=2.0, bound='minimum', condition='DOUBLE GLAZING', per='side')
     placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
     assert [p['quantity'] for p in placements] == [None, None, 'min 2 per side']
+    # a count printed with no condition holds for every condition
+    articles['articles'][0]['quantity'] = dict(value=4.0, condition=None)
+    placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
+    assert [p['quantity'] for p in placements] == [None, None, '4']
+
+
+def test_a_spacing_range_is_named_d_in_the_count():
+    from facade_dspy.output.published import _count_formula
+
+    assert _count_formula('20 mm', '250-300 mm') == 'ceil((L - 2 × E) / d) + 1, E = 20 mm, d = 250-300 mm'
+    assert _count_formula('20 mm', '300 mm') == 'ceil((L - 2 × E) / 300) + 1, E = 20 mm'
+
+
+def test_a_value_printed_under_two_conditions_keeps_both():
+    from facade_dspy.catalogue.deliverables import _merge
+
+    def read(condition, value, page):
+        spacing = dict(value=value, unit='mm', bound='maximum', condition=condition, evidence=[])
+        row = dict(profile_id='A1', profile_role='Toggle', label='Toggle A1', evidence_status='explicit', other={})
+        return dict(row, sources=[], conflicts=[], missing_information=[], spacing=spacing), dict(
+            page=page, detail_id='d'
+        )
+
+    merged = _merge([read('SINGLE GLAZING', 300.0, 22), read('DOUBLE GLAZING', 400.0, 23)])
+    assert merged['spacing']['condition'] == 'SINGLE GLAZING' and merged['conflicts'] == []
+    assert [s['condition'] for s in merged['places']['spacing']] == ['DOUBLE GLAZING']
+    articles, assemblies, rows = _databases()
+    article = articles['articles'][0]
+    article['spacing'] = dict(value=300.0, unit='mm', bound='maximum', condition='SINGLE GLAZING')
+    article['places'] = dict(spacing=[dict(value=400.0, unit='mm', bound='maximum', condition='DOUBLE GLAZING')])
+    placements = publish(articles, assemblies, dict(articles=[]))[0]['articles'][0]['placements']
+    assert [(p['condition'], p['spacing']) for p in placements] == [
+        ('SINGLE GLAZING', 'max 300 mm'),
+        ('DOUBLE GLAZING', 'max 400 mm'),
+    ]
 
 
 def test_a_part_without_a_printed_article_id_and_its_relations_are_not_published():

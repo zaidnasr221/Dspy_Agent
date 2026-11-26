@@ -80,14 +80,15 @@ def _placement(row):
 def _count_formula(edge, spacing):
     """A count not printed, from the drawing: the pieces along a rail of length L (entered by the engineer),
     the first at E from each end and the rest at the spacing d: ceil((L - 2 x E) / d) + 1, E as published (E/C)."""
-    d = re.sub(r'^(?:min |max |approx )|\s*mm$|\s*\((?:see )?p\d+\)$', '', spacing).strip()
-    d = d if re.fullmatch(r'[\w.]+', d) else f'({d})'
+    d = re.sub(r'\s*mm$|\s*\((?:see )?p\d+\)$', '', spacing).strip()
+    # A bound, a range or two limits is not a divisor: it is named d and given as printed.
+    d, printed = (d, '') if re.fullmatch(r'[\w.]+', d) else ('d', f', d = {spacing}')
     if edge.startswith('x0: ') and '; x1: ' in edge:
         e0, e1 = edge[4:].split('; x1: ')
-        return f'ceil((L - E0 - E1) / {d}) + 1, E0 = {e0}, E1 = {e1}'
+        return f'ceil((L - E0 - E1) / {d}) + 1, E0 = {e0}, E1 = {e1}{printed}'
     if edge.startswith(('x0: ', 'x1: ')):
         return None  # one end only: the other end is not printed
-    return f'ceil((L - 2 × E) / {d}) + 1, E = {edge}'
+    return f'ceil((L - 2 × E) / {d}) + 1, E = {edge}{printed}'
 
 
 def _same(left, right):
@@ -111,8 +112,13 @@ def _article(article, rows):
     # - is a placement of its own under its printed condition, beside the others.
     shown = {p[f] for p in placements for f in ('edge_spacing', 'spacing', 'quantity')}
     extra = {}
-    for f in ('edge_spacing', 'spacing', 'quantity'):
-        fact = article.get(f) or {}
+    printed_facts = [
+        (f, fact)
+        for f in ('edge_spacing', 'spacing', 'quantity')
+        for fact in [article.get(f), *article.get('places', {}).get(f, [])]
+    ]
+    for f, fact in printed_facts:
+        fact = fact or {}
         condition = fact.get('condition')
         if f == 'quantity' and fact.get('per') and fact.get('value') is not None:  # '2 per half-trans.', as printed
             fact = dict(fact, value=f"{_number(fact['value'])} per {fact['per']}", unit=None)
@@ -121,7 +127,7 @@ def _article(article, rows):
             continue
         if condition and any(p[f] and _same(p['condition'], condition) for p in placements):
             continue
-        extra.setdefault(condition, {})[f] = text
+        extra.setdefault(condition, {}).setdefault(f, text)
     for condition, values in extra.items():
         rail = None if rows else (article.get('edge_spacing') or {}).get('rail')
         placements.append(
@@ -137,7 +143,8 @@ def _article(article, rows):
     # none under that condition gets its count from its edge spacing and spacing.
     printed = [p['condition'] for p in placements if p['quantity']]
     for placement in placements:
-        counted = any(_same(condition, placement['condition']) for condition in printed)
+        # a count printed with no condition holds for every condition
+        counted = any(condition is None or _same(condition, placement['condition']) for condition in printed)
         if not counted and placement['edge_spacing'] and placement['spacing']:
             placement['quantity'] = _count_formula(placement['edge_spacing'], placement['spacing'])
     fields = {field: _text(article.get(field)) for field in FIELDS}

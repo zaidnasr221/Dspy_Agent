@@ -82,6 +82,7 @@ def _merge(rows):
         role_clarification=first.get('role_clarification'),
         label=next((r['label'] for r, _ in rows if printed_name(r)), first['label']),  # a row that prints a name
         other={},
+        places={},
         systems=[],
         occurrences=[],
         sources=[],
@@ -119,9 +120,10 @@ def _merge(rows):
             if chosen is None:
                 chosen = deepcopy(value)
                 chosen_page = output['page']
-            elif not _same(chosen, value, field) and not (
-                field in ('edge_spacing', 'spacing', 'quantity') and _place(chosen) != _place(value)
-            ):  # values printed at different places (a null condition is its own place) are not a conflict
+            elif field in ('edge_spacing', 'spacing', 'quantity') and _place(chosen) != _place(value):
+                # a value printed at another place (a null condition is its own place) is kept there, not a conflict
+                record['places'].setdefault(field, []).append(deepcopy(value))
+            elif not _same(chosen, value, field):
                 if field in ('material', 'finish', 'color'):  # each wording as printed ('EPDM | rubber')
                     if str(value['value']).casefold() not in str(chosen['value']).casefold().split(' | '):
                         chosen['value'] = f"{chosen['value']} | {value['value']}"
