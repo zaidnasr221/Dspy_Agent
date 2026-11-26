@@ -60,7 +60,7 @@
    "extraction/dspy_steps.py:ProductionAdapter": "98bbc3c340f1bffd58c0bba90224da5115605983f53ad2cf5a86c3a8a95469d3",
    "extraction/dspy_steps.py:drop_empty_extra_keys": "4a683b72545d4e4d71285a59752fbf76766bda2fe568b131f76ebf92421b2f60",
    "extraction/dspy_steps.py:execute_typed": "bec4b81acdbea832eb1aa691342efa446968a6b1aad9d09f0c04dbf20b8699ae",
-   "knowledge/rules.py": "8b09c8dd0897068978a5cb408d91de30dc9788ceba6573e6d97471fe8add966f",
+   "knowledge/rules.py": "ae1856757699b7b04545783d0e3168cdbacb8c0ecf35bfc6b025ba4640744f20",
    "pipeline/agent.py:FacadeExtractionAgent._read_visual": "2bcf333de193c8ef27a6f71ce999a7f2938c61f189b8d9dfa69cc33a37ace158",
    "pipeline/agent.py:FacadeExtractionAgent._support_inputs": "fb597acc6032866765129d7777c10f9fb4f5c1e2ecc3c3a7dfbc660953ea4fad"
   },
@@ -68,7 +68,7 @@
  },
  "relationship_verification": {
   "code": {
-   "knowledge/rules.py": "8b09c8dd0897068978a5cb408d91de30dc9788ceba6573e6d97471fe8add966f",
+   "knowledge/rules.py": "ae1856757699b7b04545783d0e3168cdbacb8c0ecf35bfc6b025ba4640744f20",
    "pipeline/agent.py:FacadeExtractionAgent._verify_relations": "4eb88222cbda637b96e33d11c7a16d662952a453d7db6da459a5a9b6e7c76187",
    "pipeline/agent.py:FacadeExtractionAgent.candidate_relations": "b1143c331e7a7753f9f62f932c09c37711e5230a6613f670ceb36e199fb862a6"
   },

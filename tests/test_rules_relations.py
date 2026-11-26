@@ -232,3 +232,14 @@ def test_printed_cells_stay_as_printed():
     assert parse_count('2 / 2') is None and parse_count('3 / m') == (3, None, 'm')  # two counts, not '2 per 2'
     assert rules.article_key('*35411') != rules.article_key('35411') and rules.literal_article('*35411', 'profile')
     assert _canonical('printed_size', '7 – 9 mm') == _canonical('printed_size', '7-9')
+
+
+def test_an_article_column_is_found_by_its_cells_whatever_its_header():
+    from facade_dspy.catalogue.articles import article_columns, property_cells
+
+    rows = [['K 485', 'Ext frame transom', '1', 'W', '45-45'], ['K 40', 'Bottom rail', '2', 'W/2 - 154', '90-90']]
+    table = dict(columns=['SECTIONS', '', 'Pc', 'Measure', 'Cut'], rows=[dict(cells=r) for r in rows])
+    assert article_columns(table) == {'SECTIONS'}  # a cut angle '45-45' is not an article ID
+    assert rules.table_articles('K 485')[0] == ['K 485'] and rules.table_articles('M 10 screw')[0] == []
+    row = dict(literal_article_id='K 485', fields=[dict(header=h, value=v) for h, v in zip(table['columns'], rows[0])])
+    assert [c['header'] for c in property_cells(row)] == ['', 'Pc', 'Measure', 'Cut']

@@ -197,7 +197,10 @@ def table_articles(cell):
     text = (cell or '').strip()
     if not text:
         return [], [], ''
-    if not re.search(r'\s', text) and literal_article(text, 'table_reference'):
+    # one ID filling the cell: 'A100', or letters, a space and digits ('K 485')
+    if (not re.search(r'\s', text) or re.fullmatch(r'[A-Za-z]{1,4}[ \u00a0]\d{2,8}', text)) and literal_article(
+        text, 'table_reference'
+    ):
         return [re.sub(r'[  ]+', ' ', text)], [], ''
     found, drawings, rest = [], [], text
     for pattern in DRAWING_REFERENCE_PATTERNS:

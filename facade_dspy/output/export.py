@@ -254,9 +254,10 @@ def _add_entities(region, found):
     evidence_texts.extend(
         ref
         for t in value['tables']
+        for column in article_index.article_columns(t)
         for row in t['rows']
         for header, cell in zip(t['columns'], row['cells'])
-        if cell and article_index.article_column(header, t['columns'])
+        if cell and header == column
         for ref in rules.table_articles(cell)[0]
     )
     can_ground = any(x.strip() for x in evidence_texts)
@@ -507,6 +508,7 @@ def _add_tables(region, found):
                 provenance=provenance(t['bbox']),
             )
         )
+        id_columns = article_index.article_columns(t)
         for i, row in enumerate(t['rows'], 1):
             rows.append(
                 dict(
@@ -524,7 +526,7 @@ def _add_tables(region, found):
                 )
             )
             for col, cell in zip(t['columns'], row['cells']):
-                if cell and article_index.article_column(col, t['columns']):
+                if cell and col in id_columns:
                     found, drawing_refs, leftover = rules.table_articles(cell)
                     for ref in found:
                         registry[rules.article_key(ref)].append(

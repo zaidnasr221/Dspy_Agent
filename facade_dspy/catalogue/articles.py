@@ -52,18 +52,38 @@ def _field_name(text):
     return name
 
 
-def article_column(header, headers):
-    """A bare Number column identifies articles in an item description/material schedule."""
+def article_column(header, headers, cells=()):
+    """A bare Number column identifies articles in an item description/material schedule. Whatever its
+    header ('SECTIONS', 'ACCESSORIES'), a column whose filled cells are mostly article IDs holds them too."""
+    filled = [str(c) for c in cells if c]
+    # an ID here has a letter or three digits in a row: a cut angle '45-45' is not one
+    ids = sum(any(re.search(r'[A-Za-z]|\d{3}', a) for a in rules.table_articles(c)[0]) for c in filled)
     return (
         rules.article_column(header)
-        or rules.norm(header) == 'number'
-        and {'description', 'material'} <= {rules.norm(h) for h in headers}
+        or (rules.norm(header) == 'number' and {'description', 'material'} <= {rules.norm(h) for h in headers})
+        or (len(filled) >= 2 and 2 * ids > len(filled))
     )
+
+
+def article_columns(table):
+    """The article-ID columns of a table read from the page."""
+    columns = table['columns']
+    return {
+        h
+        for i, h in enumerate(columns)
+        if article_column(h, columns, [r['cells'][i] for r in table['rows'] if i < len(r['cells'])])
+    }
 
 
 def property_cells(table):
     headers = [cell['header'] for cell in table['fields']]
-    return (cell for cell in table['fields'] if not article_column(cell['header'], headers))
+    own = rules.article_key(table.get('literal_article_id') or '')
+    return (
+        cell
+        for cell in table['fields']
+        if not article_column(cell['header'], headers)
+        and own not in {rules.article_key(a) for a in rules.table_articles(str(cell['value'] or ''))[0]}
+    )
 
 
 def _facts(record, field):
