@@ -84,6 +84,16 @@ def test_pilot_error_blocks_scaling(tmp_path):
     assert calls.count('extraction') == 2
     # Both pilot pages have open review errors, so the reading is in doubt and no further page is read.
     assert result.coverage['remaining_pages'] == [3]
+    # A run of chosen target pages is a test: its review errors go to questions.json and every page is read.
+    calls = []
+    agent = FacadeExtractionAgent(
+        out=tmp_path / 'targets',
+        budget_usd=10,
+        target_pages=(1, 2, 3),
+        backend_factory=lambda r, b: FakeBackend(calls, 'review_error'),
+    )
+    result = agent(pdf_url=pdf.as_uri())
+    assert result.coverage['status'] != 'pilot_source_check_found_errors' and calls.count('extraction') == 3
 
 
 def test_pilot_error_on_one_page_goes_to_questions(tmp_path):

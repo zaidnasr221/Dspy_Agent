@@ -71,7 +71,7 @@
     },
     {
       "profile_id": "32373",
-      "name": "Cover cap",
+      "name": "cover_cap",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -86,7 +86,7 @@
     },
     {
       "profile_id": "32374",
-      "name": "Pressure plate",
+      "name": "pressure_plate",
       "depth": null,
       "constraint": null,
       "material": null,

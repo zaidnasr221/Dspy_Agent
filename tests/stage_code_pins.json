@@ -60,25 +60,25 @@
    "extraction/dspy_steps.py:ProductionAdapter": "98bbc3c340f1bffd58c0bba90224da5115605983f53ad2cf5a86c3a8a95469d3",
    "extraction/dspy_steps.py:drop_empty_extra_keys": "4a683b72545d4e4d71285a59752fbf76766bda2fe568b131f76ebf92421b2f60",
    "extraction/dspy_steps.py:execute_typed": "bec4b81acdbea832eb1aa691342efa446968a6b1aad9d09f0c04dbf20b8699ae",
-   "knowledge/rules.py": "ae1856757699b7b04545783d0e3168cdbacb8c0ecf35bfc6b025ba4640744f20",
-   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "2bcf333de193c8ef27a6f71ce999a7f2938c61f189b8d9dfa69cc33a37ace158",
+   "knowledge/rules.py": "e5d473047a85b44ca254c468ad47aaefea17eb463943a86018f3c356fb3cca42",
+   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "0229d926ba44c54a838105aa11b0c9e90ca0550a82c3ec5b342f247ba2521b5b",
    "pipeline/agent.py:FacadeExtractionAgent._support_inputs": "fb597acc6032866765129d7777c10f9fb4f5c1e2ecc3c3a7dfbc660953ea4fad"
   },
-  "version": 19
+  "version": 20
  },
  "relationship_verification": {
   "code": {
-   "knowledge/rules.py": "ae1856757699b7b04545783d0e3168cdbacb8c0ecf35bfc6b025ba4640744f20",
-   "pipeline/agent.py:FacadeExtractionAgent._verify_relations": "4eb88222cbda637b96e33d11c7a16d662952a453d7db6da459a5a9b6e7c76187",
+   "knowledge/rules.py": "e5d473047a85b44ca254c468ad47aaefea17eb463943a86018f3c356fb3cca42",
+   "pipeline/agent.py:FacadeExtractionAgent._verify_relations": "035c45fa2c673505ccf14495fab98f60af84324fa23bcf8ab25f46dbbc962570",
    "pipeline/agent.py:FacadeExtractionAgent.candidate_relations": "b1143c331e7a7753f9f62f932c09c37711e5230a6613f670ceb36e199fb862a6"
   },
-  "version": 4
+  "version": 6
  },
  "selected_source_verification": {
   "code": {
    "pipeline/agent.py:FacadeExtractionAgent._critical_review_errors": "a93058d23b7a278fc4906b02c932e319fe55d6cb2cdb3b7aa7ed45af58dd050a",
-   "pipeline/agent.py:FacadeExtractionAgent._review_visual": "f3ee0aa9d5efee023d3d1d1bd8d9b64e09825a082b1087f346eb077a452057d9"
+   "pipeline/agent.py:FacadeExtractionAgent._review_visual": "4ea40b2bb673811db915fb0ae60f2e43544b8f5b8edfd6330d159672d15fca0f"
   },
-  "version": 6
+  "version": 7
  }
 }

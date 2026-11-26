@@ -47,7 +47,7 @@
     },
     {
       "profile_id": "JM132",
-      "name": "For shadow box infill",
+      "name": "gasket_internal",
       "depth": null,
       "constraint": "5 mm",
       "material": null,
@@ -492,7 +492,7 @@
     },
     {
       "profile_id": "CM031",
-      "name": "Top hung corner gasket — Internal weather gasket",
+      "name": "gasket_internal",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -520,7 +520,7 @@
     },
     {
       "profile_id": "JM004",
-      "name": "11mm Internal gasket",
+      "name": "gasket_internal",
       "depth": null,
       "constraint": "11 mm",
       "material": null,
@@ -534,7 +534,7 @@
     },
     {
       "profile_id": "JM006",
-      "name": "15mm Internal gasket",
+      "name": "gasket_internal",
       "depth": null,
       "constraint": "15 mm",
       "material": null,
@@ -548,7 +548,7 @@
     },
     {
       "profile_id": "JM007",
-      "name": "13mm Internal gasket",
+      "name": "gasket_internal",
       "depth": null,
       "constraint": "13 mm",
       "material": null,
@@ -562,7 +562,7 @@
     },
     {
       "profile_id": "JM008",
-      "name": "17mm Internal gasket",
+      "name": "gasket_internal",
       "depth": null,
       "constraint": "17 mm",
       "material": null,
@@ -576,7 +576,7 @@
     },
     {
       "profile_id": "JM009",
-      "name": "14mm Internal gasket",
+      "name": "gasket_internal",
       "depth": null,
       "constraint": "14 mm",
       "material": null,
@@ -620,7 +620,7 @@
     },
     {
       "profile_id": "JM081",
-      "name": "12mm Internal gasket",
+      "name": "gasket_internal",
       "depth": null,
       "constraint": "12 mm",
       "material": null,

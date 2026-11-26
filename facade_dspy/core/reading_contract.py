@@ -36,11 +36,17 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # region_extraction 18, selected_source_verification 6: a callout number goes to the part its leader ends on;
 # a number not read in full is left null.
 # region_extraction 19: a mark printed beside an article number ('*', '†') is part of it.
+# relationship_verification 5: an article ID has a letter or three digits in a row ('45-45' is not one), so
+# a relation to such a part is no longer a candidate for verification.
+# selected_source_verification 7, relationship_verification 6: the repeat of a labelled part carries its
+# number; a tape, sealant or silicone drawn between two parts is bonded to both.
+# region_extraction 20: each drawn copy of a part is its own node; a repeat or mirror of a labelled part
+# takes its number and name.
 STAGE_VERSIONS = {
     'document_identity': 1,
-    'region_extraction': 19,
-    'selected_source_verification': 6,
-    'relationship_verification': 4,
+    'region_extraction': 20,
+    'selected_source_verification': 7,
+    'relationship_verification': 6,
 }
 # openai 3: reasoning effort medium by default, larger extraction output cap.
 # anthropic 2: larger max_tokens for default thinking, output_config.effort low.

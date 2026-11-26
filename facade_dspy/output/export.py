@@ -20,6 +20,7 @@ from facade_dspy.output.relationship_status import (
 from collections import defaultdict
 import html
 import json
+import re
 
 import pymupdf
 from facade_dspy.catalogue.catalogue_databases import build_databases
@@ -200,6 +201,18 @@ def _review_checks(run):
     return verdicts, review_errors
 
 
+def _footnoted_ids(value, texts):
+    """A mark by an article number ('*35411') that opens a note printed on the page ('* Black anodized ...')
+    is that note's reference, not part of the number: the ID is the number without it. With no such note
+    the mark stays ('A100*' is another profile than 'A100')."""
+    texts = [*texts, *(json.dumps(x, ensure_ascii=False) for x in [value['instructions'], value['unresolved']])]
+    notes = {m[1] for t in texts for m in re.finditer(r'(?:^|\n|")\s*([*†‡]+)\s+[A-Za-z]', t)}
+    for node in value['nodes']:
+        mark = re.match(r'[*†‡]+|.*?([*†‡]+)$', node['article_id'] or '')
+        if mark and (mark[1] or mark[0]) in notes:
+            node['article_id'] = node['article_id'].strip('*†‡ ')
+
+
 def _read_proposal(run, record, units, scope, verdicts, review_errors, found):
     """Add one committed region proposal to the collected records."""
     source = scope.source
@@ -213,6 +226,7 @@ def _read_proposal(run, record, units, scope, verdicts, review_errors, found):
     value = validate(record['extraction'], n)
     found.records[uid] = record
     region = _Region(run, record, scope, value)
+    _footnoted_ids(value, [s['text'] for s in record.get('source_text', [])] + [region.index.get('native_text') or ''])
     _add_details(region, found)
     node_status = _add_entities(region, found)
     _add_relations(region, node_status, verdicts, review_errors, found)

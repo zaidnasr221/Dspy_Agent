@@ -240,6 +240,20 @@ def test_an_article_column_is_found_by_its_cells_whatever_its_header():
     rows = [['K 485', 'Ext frame transom', '1', 'W', '45-45'], ['K 40', 'Bottom rail', '2', 'W/2 - 154', '90-90']]
     table = dict(columns=['SECTIONS', '', 'Pc', 'Measure', 'Cut'], rows=[dict(cells=r) for r in rows])
     assert article_columns(table) == {'SECTIONS'}  # a cut angle '45-45' is not an article ID
+    assert not any(rules.literal_article(v, 'profile') for v in ('45-45', '90-90', '6-7', '2/2'))
+    assert all(rules.literal_article(v, 'profile') for v in ('K 40', 'LA025*', '809928', '700092/790232'))
     assert rules.table_articles('K 485')[0] == ['K 485'] and rules.table_articles('M 10 screw')[0] == []
     row = dict(literal_article_id='K 485', fields=[dict(header=h, value=v) for h, v in zip(table['columns'], rows[0])])
     assert [c['header'] for c in property_cells(row)] == ['', 'Pc', 'Measure', 'Cut']
+
+
+def test_a_mark_that_opens_a_printed_note_is_not_part_of_the_number():
+    from facade_dspy.output.export import _footnoted_ids
+
+    nodes = [dict(article_id='*35411'), dict(article_id='**35405'), dict(article_id='35410')]
+    value = dict(instructions=[], unresolved=['* Black anodized or as specified by the sealant supplier'], nodes=nodes)
+    _footnoted_ids(value, ['Str. Vent frame *35411'])
+    assert [n['article_id'] for n in nodes] == ['35411', '**35405', '35410']  # no note opens with '**'
+    value = dict(instructions=[], unresolved=[], nodes=[dict(article_id='A100*')])
+    _footnoted_ids(value, ['A100* Glass holder'])
+    assert value['nodes'][0]['article_id'] == 'A100*'  # no printed note: another profile

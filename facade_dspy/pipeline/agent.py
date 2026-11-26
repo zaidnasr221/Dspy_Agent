@@ -132,7 +132,9 @@ Work in this order:
      not to the nearest part or a part the line crosses. One label with several lines names every part a
      line ends on. Where labels or lines are close together, match each label to its own line. A number too
      small or blurred to read every character, or a line whose end is not clear: article_id null, say why in
-     unresolved; never complete a partly read number.
+     unresolved; never complete a partly read number. Each drawn copy of a part is its own node: a repeat
+     or mirror of a labelled part in the same section (same outline) takes its number and name, and two
+     copies are never merged into one node.
      If a size is printed next to the number ('<article_no> <n>(mm)'), keep the number in article_id and put
      the whole printed text in label so the size can be matched to a table variant.
    - label: what the page prints for the part, name and number together when both are printed
@@ -330,8 +332,9 @@ Check, in this order:
 2. table rows/columns are aligned, every printed row is present, units are printed;
 3. callout numbers match their leaders: each number belongs to the part its line ends on (not the nearest
    part or one the line crosses), a label with several lines names each part a line ends on, and a number
-   not read in full is not recorded; profile_role is the printed name (a drawn part with nothing
-   printed about it has no role: that is not an error; nor is a role left null in this region when only
+   not read in full is not recorded; the mirror or repeat of a labelled part in the same section (same
+   outline) carries its number and name, which is not an error; profile_role is the printed name (a drawn
+   part with nothing printed about it has no role: that is not an error; nor is a role left null in this region when only
    another page prints it, since the article is completed from its other pages after reading - report
    that as a 'question' at most);
 4. each detail's system_type follows from its parts: a pressure plate or a cover cap = CC; otherwise glass
@@ -342,7 +345,8 @@ Check, in this order:
    the rail end, negative outward); the page prints it unsigned, so judge only the direction.
    Nothing was measured from the image;
 6. each relationship's evidence is really visible; for fixings, the fastener, the parts it passes
-   through and the part it engages are as drawn.
+   through and the part it engages are as drawn. A part printed as a tape, sealant or silicone drawn
+   between two parts is bonded to both: that needs no further sign of adhesion.
 Report each unsupported or wrong statement as severity 'error' with its bbox (full-page coordinates),
 and each unclear reading as 'question'. For a finding about one relationship, start the message
 with "Relationship rN:" using the claim_id in proposal.json. Report any article, table, dimension,
@@ -371,8 +375,10 @@ source.png is the whole page; focus.png is the high-resolution region. For EACH 
 Judge only what is visible; do not use general product knowledge. Two outlines that only touch or sit
 close together, or a leader line pointing at a part, do not by themselves show a connection: that is
 uncertain unless the drawing or text shows the mechanism (fastener, clip engagement, bond, groove).
-For a contacts claim the visible interface is sufficient. When a stronger claim is uncertain,
-set observed_contact=true only if both exact endpoints visibly touch and describe that interface.
+For a contacts claim the visible interface is sufficient. A part printed as a tape, sealant or silicone
+drawn between two parts is bonded to both: bonded_to is supported without a further sign of adhesion.
+When a stronger claim is uncertain, set observed_contact=true only if both exact endpoints visibly touch
+and describe that interface.
 For an unsupported insertion with the correct inserted part but a wrong host, report
 observed_insertion_target only when the drawing identifies the actual chamber. Use its printed
 article ID and place the evidence box over the chamber.
@@ -1380,10 +1386,11 @@ class FacadeExtractionAgent(dspy.Module):
                 except EXPECTED_FAILURES:
                     return self._finish('pilot_review_failed')
                 # Open errors on one pilot page go to questions.json; only when every pilot page has them is
-                # the reading itself in doubt, and the run stops before paying for the rest.
+                # the reading itself in doubt, and the run stops before paying for the rest. A run of chosen
+                # target pages is a test: its errors go to questions.json and it reads every page.
                 if self._critical_review_errors(unit, jid, review):
                     flagged.add(unit['unit_id'])
-                    if pilot <= flagged:
+                    if pilot <= flagged and not self.target_pages:
                         return self._finish('pilot_source_check_found_errors')
                 reviewed.add(unit['unit_id'])
                 dump(

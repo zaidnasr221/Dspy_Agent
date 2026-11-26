@@ -56,8 +56,7 @@ def article_column(header, headers, cells=()):
     """A bare Number column identifies articles in an item description/material schedule. Whatever its
     header ('SECTIONS', 'ACCESSORIES'), a column whose filled cells are mostly article IDs holds them too."""
     filled = [str(c) for c in cells if c]
-    # an ID here has a letter or three digits in a row: a cut angle '45-45' is not one
-    ids = sum(any(re.search(r'[A-Za-z]|\d{3}', a) for a in rules.table_articles(c)[0]) for c in filled)
+    ids = sum(bool(rules.table_articles(c)[0]) for c in filled)
     return (
         rules.article_column(header)
         or (rules.norm(header) == 'number' and {'description', 'material'} <= {rules.norm(h) for h in headers})

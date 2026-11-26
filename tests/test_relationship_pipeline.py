@@ -355,3 +355,14 @@ def test_tools_read_old_and_new_result_layouts(tmp_path):
     dump(new / 'data/internal/detail_outputs.json', [])
     assert intermediate(old, 'detail_outputs') == old / 'data/detail_outputs.json'
     assert intermediate(new, 'detail_outputs') == new / 'data/internal/detail_outputs.json'
+
+
+def test_an_error_on_a_relation_with_an_unnumbered_part_does_not_stop_the_document():
+    from facade_dspy.output.relationship_status import unresolved_errors
+
+    nodes = {'a': dict(article_id='32477', kind='profile'), 'b': dict(article_id=None, kind='tape')}
+    relations = [dict(source='b', predicate='bonded_to', target='a', bbox=[0, 0, 1, 1])]
+    finding = dict(severity='error', message='Relationship r1: a bond is not shown.', bbox=[0, 0, 1, 1])
+    assert unresolved_errors([finding], relations, nodes, {}) == []
+    nodes['b'] = dict(article_id='235917', kind='gasket')
+    assert unresolved_errors([finding], relations, nodes, {}) == [finding]

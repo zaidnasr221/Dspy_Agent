@@ -180,6 +180,8 @@ def literal_article(value, kind=''):
         return False
     if not re.search(r'\d', text) or drawing_reference(text) or measurement(text) or contains_measurement(text):
         return False
+    if not re.search(r'[A-Za-z]|\d{3}', text):  # a letter or three digits in a row: '45-45', '6-7', '2/2' are not IDs
+        return False
     if any(k in (kind or '').casefold() for k in TOOL_KIND_KEYWORDS) and _fullmatch_any(TOOL_ARTICLE_PATTERNS, text):
         return True
     return _fullmatch_any(ARTICLE_PATTERNS, text)

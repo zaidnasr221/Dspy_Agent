@@ -424,7 +424,7 @@ def printed_name(article):
     head = re.split(r'[(,;]', article.get('label') or '', maxsplit=1)[0]
     if article.get('profile_id'):
         head = re.sub(r'(?<![\w.-])' + re.escape(article['profile_id']) + r'(?![\w.-])', ' ', head)
-    head = ' '.join(head.split()).strip(' -:')
+    head = ' '.join(head.split()).strip(' -:*†‡')
     return head or None
 
 

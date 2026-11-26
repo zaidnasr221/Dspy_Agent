@@ -22,7 +22,9 @@ def _databases():
         conflicts=['material: EPDM (p3) | Rubber (p5)'],
         missing_information=['depth'],
     )
-    size_only = dict(article, profile_id='A2', label='6-7 mm', other={}, conflicts=[], missing_information=[])
+    size_only = dict(
+        article, profile_id='A2', label='6-7 mm', profile_role=None, other={}, conflicts=[], missing_information=[]
+    )
     relation = dict(
         relation='fixed',
         relation_clarification=None,
@@ -182,3 +184,11 @@ def test_an_article_number_is_published_with_its_footnote_mark():
     rows['articles'][0]['profile_id'] = 'A1*'
     published = publish(articles, assemblies, rows)[0]['articles']
     assert published[0]['profile_id'] == 'A1*'
+
+
+def test_the_name_is_the_one_read_apart_from_the_number():
+    from facade_dspy.output.published import _name
+
+    assert _name(dict(label='For 32466 (50mm Transom)', profile_id='32466', profile_role='Transom')) == 'Transom'
+    assert _name(dict(label='Tube\n13x13 (black)', profile_id='63051', profile_role=None)) == 'Tube 13x13'
+    assert _name(dict(label='Str. Vent sash *32445', profile_id='*32445', profile_role=None)) == 'Str. Vent sash'
