@@ -5,7 +5,7 @@ from pathlib import Path
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
 from helpers.pipeline import pdf_file
-from helpers.relationships import PipelineBackend, semi_section
+from helpers.relationships import PipelineBackend
 from facade_dspy.document.source import catalogue_support
 from facade_dspy.core.storage import dump
 
@@ -107,30 +107,14 @@ def test_table_rows_and_callouts_share_catalogue_article_and_pages(tmp_path):
     assert any(a['profile_id'] == '235 918-11.4' for a in articles)
 
 
-class MixedRetentionBackend(PipelineBackend):
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-        result = super().execute(task, prompt, schema, folder, heartbeat)
-        if task == 'extraction' and result['output']['extraction']['pdf_page'] == 1:
-            section = semi_section()
-            # Only the silicone/glass retention mechanism is recorded, but the
-            # same detail also has a pressure-plate fixing and cover insertion.
-            section['relations'] = [r for r in section['relations'] if r['predicate'] != 'clamped_by']
-            section['details'][0]['system_type'] = 'SG'
-            result['output']['extraction'] = section
-        return result
-
-
-def test_relation_system_uses_its_parts_not_the_detail_system(tmp_path):
+def test_every_relation_takes_the_system_type_the_reader_gave_its_detail(tmp_path):
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
     run = FacadeExtractionAgent(
         out=tmp_path / 'run',
         budget_usd=1,
-        backend_factory=lambda *_: MixedRetentionBackend([]),
+        backend_factory=lambda *_: PipelineBackend([]),
     )(pdf_url=pdf.as_uri())
     outputs = read(Path(run.snapshot_directory) / 'data/internal/detail_outputs.json')
     section = next(item for item in outputs if item['page'] == 1)
-    relations = section['assembly_database']
-    assert next(r for r in relations if r['relation'] == 'fixed')['system_part'] == 'CC'
-    assert next(r for r in relations if r['relation'] == 'insertion')['system_part'] == 'CC'
-    assert all(r['system_part'] == 'SG' for r in relations if r['relation'] == 'bonded')
-    assert all(r['system_part'] is None for r in relations if r['relation'] == 'supported')
+    assert section['system']['type'] == 'CC'  # as read, never computed from part names
+    assert section['assembly_database'] and all(r['system_part'] == 'CC' for r in section['assembly_database'])

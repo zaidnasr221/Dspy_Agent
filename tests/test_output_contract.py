@@ -1,6 +1,5 @@
 """Output contract (ARTICLE / ASSEMBLY databases) and the new Stage 1 relation fields."""
 
-from copy import deepcopy
 import pytest
 from facade_dspy.knowledge import rules
 from facade_dspy.contracts.schema import PageResult, validate, validate_output
@@ -12,7 +11,6 @@ from helpers.pipeline import FakeBackend, pdf_file
 from facade_dspy.catalogue.assembly import _edge
 from facade_dspy.catalogue.catalogue_databases import _edge_distance
 from facade_dspy.output.relationship_status import relationship_status
-from facade_dspy.knowledge.rules import detail_system
 from facade_dspy.contracts.schema import EdgeSpacing, Measurement, Relation
 
 
@@ -40,13 +38,10 @@ def test_other_needs_clarification_and_visual_needs_reason():
         validate_output(bad)
 
 
-def test_semi_sg_needs_system_part_and_unknown_article_rejected():
+def test_semi_sg_is_not_a_system_type_and_unknown_article_rejected():
     bad = detail(system=dict(type='semi-SG', evidence=['toggle', 'pressure plate'], evidence_status='explicit'))
-    with pytest.raises(ValueError, match='system_part'):
-        validate_output(bad)
-    ok = deepcopy(bad)
-    ok['assembly_database'][0]['system_part'] = 'CC'
-    validate_output(ok)
+    with pytest.raises(ValueError):
+        validate_output(bad)  # the system type is CC or SG
     bad = detail()
     bad['assembly_database'][0]['participants'][1]['article'] = 'NOT_IN_DATABASE'
     with pytest.raises(ValueError, match='unknown article'):
@@ -205,10 +200,6 @@ def test_glass_retention_is_generic_and_alignment_cannot_publish():
         evidence='Plate clamps outer face of glass',
     ).model_dump()
     assert relationship_status(legacy, glass, plate, False, verification='supported')[0] == 'proposed'
-    for manufacturer in ('Example Curtain Systems', 'Another Profile Supplier'):
-        parts = [dict(node, manufacturer=manufacturer) for node in (glass, plate)]
-        assert detail_system(parts)['type'] is None
-        assert detail_system(parts, [dict(legacy, graph_eligible=True)])['type'] == 'CC'
     alignment = dict(legacy, predicate='fixed_to', fixing_evidence='alignment')
     status, reasons = relationship_status(alignment, glass, plate, False, verification='supported')
     assert status == 'unresolved' and 'fixing_engagement_not_established' in reasons

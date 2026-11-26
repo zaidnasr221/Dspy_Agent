@@ -20,8 +20,8 @@ Both are **proposals for a technical reviewer**. The reviewer checks `review.htm
 `assembly_db.json` are meant to be loaded into a central database that is still being built;
 until it exists, the reviewed files themselves are the deliverable.
 
-The code is manufacturer-independent: system knowledge (CC / SG / semi-SG families,
-synonyms, fastener families, axes) lives in `facade_dspy/knowledge/*.json`, not in Python.
+The code is manufacturer-independent: printed wording (markers, units, routing) lives in
+`facade_dspy/knowledge/*.json`, not in Python. Parts are never classified from their names.
 
 ## Setup
 
@@ -192,8 +192,6 @@ fails if they drift.
   Nothing is taken from the drawn shape alone: a part with no printed ID or table row keeps role `other`
   ("role not printed").
   Installation fields (edge_spacing, spacing, quantity) and relationships come from the drawing.
-- The reader and the reviewer see every class of `knowledge/classes.json` with its description; a gasket
-  whose side is not shown is `gasket`.
 - `spacing` and `edge_spacing` are kept for any article they are printed for.
 - `edge_spacing` is end-to-centre (E/C) in mm, computed in one place
   (`catalogue/edge_spacing.py:edge_to_centre`) for `article_db.json`, the
@@ -210,8 +208,10 @@ fails if they drift.
   ("all dimensions in mm", native or search-OCR text, `knowledge/catalogue_unit.json`), else mm; recorded in
   `data/internal/catalogue_unit.json`, and the measurement is marked `unit_source: catalogue`. This is applied when the outputs are built, so it never changes a
   reading contract.
-- System (CC / SG / semi-SG) is decided per detail from the parts present; semi-SG is
-  split by axis (mullion vertical, transom horizontal).
+- System type (CC / SG) is read per detail from its parts: a pressure plate or a cover cap = CC, otherwise
+  glass bonded by silicone = SG; null when neither is shown. It is never computed from part names.
+- A fastener's type is as the reader read it; a part is a fastener when the reader drew it as one.
+- Nothing is measured from the drawing's lines: every value is printed.
 - Catalogues are read in English. A stray non-English printed word does not reject a page, but
   controlled values (roles, relation types, page kinds) and units are always the English vocabulary.
 - Checkpoints depend on each stage's **reading contract** (`<run-id>/contracts/<stage>.json`): the

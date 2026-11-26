@@ -80,8 +80,6 @@ def test_a_unit_is_printed_only_as_a_whole_symbol(unit, quote, printed):
 
 def test_labels_are_compared_in_lower_case_with_single_spaces():
     assert rules.label_words('Corner  Mullion_profile') == 'corner mullion profile'
-    assert rules.family({'label': 'corner mullion'}) == 'mullion'
-    assert rules.family({'label': 'silicone'}) is None
 
 
 @pytest.mark.parametrize('unit', ['45°', '°', 'mm²', 'cm³', 'cm⁴', 'µm', 'kg/m'])

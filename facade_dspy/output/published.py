@@ -102,8 +102,8 @@ def _name(article):
 
 
 def _printed_role(role):
-    """A role the catalogue prints ('Cover cap'); an internal family name (classes.json) is not printed."""
-    return None if role in (*rules.classes(), 'other') else role
+    """The role as the catalogue prints it ('Cover cap'); none when nothing printed names the part."""
+    return None if role in ('other', 'fixation_point') else role
 
 
 def _article(article, rows):

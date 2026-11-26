@@ -3,7 +3,6 @@
 import pytest
 
 from facade_dspy.catalogue import assembly
-from facade_dspy.knowledge import rules
 from facade_dspy.output.export import tidy_questions
 
 
@@ -18,33 +17,6 @@ def test_questions_naming_different_articles_are_all_kept_and_identical_ones_onc
 
     kept, _ = tidy_questions([question('LA024'), question('LA027'), question(None), question('LA024')])
     assert [q['profile_id'] for q in kept] == ['LA024', 'LA027', None]
-
-
-def test_the_head_word_of_a_printed_description_decides_its_class():
-    cases = {
-        'Transom gasket': 'gasket',
-        'Screw for mullion': 'screw',
-        'Mullion 50 x 150': 'mullion',
-        'Connector as per transom': 'cleat',
-        'Gasket roller': None,
-        'Pair of gasket scissors': None,
-        'secondary sealant of the IGU': None,
-        'Glass pane': 'glass',
-        'Mullion profile': 'mullion',
-        'Insulated glass unit': 'glass',
-        'IGU insert': None,
-        'Mullion MT-50': 'mullion',
-        'Gasket EPDM': 'gasket',
-        'Mullion type A': 'mullion',
-        'Cover cap AL.024': 'cover_cap',
-        'TRANSOM GASKET': 'gasket',
-    }
-    assert {text: rules.head_class(text) for text in cases} == cases
-
-
-def test_family_prefers_a_known_role_and_otherwise_reads_the_head_word():
-    assert rules.family(dict(profile_role='mullion', label='Gasket roller')) == 'mullion'
-    assert rules.family(dict(kind='tool', label='Tool for EM070 connector')) is None
 
 
 def _limit(value, bound, unit='mm', rail='top edge', end='x0', page=3):

@@ -1060,29 +1060,6 @@
     }
   },
   {
-    "category": "system_type_check",
-    "message": "{\"detail_id\": \"detail:153a8028b9c9e1efdb598e2132b2a11bebabbbb1a482692e2c983512f00a0be2\", \"issue\": \"system_type_without_retention_evidence\", \"declared\": \"semi-SG\"}",
-    "provenance": {
-      "manufacturer_brand": "ALUPCO",
-      "system_id": "ALUPCO 50SG",
-      "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "edition": "3rd. EDITION JAN. 2011",
-      "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "pdf_page": 53,
-      "printed_page": null,
-      "region_id": "p0053:full",
-      "bbox": [
-        0.273,
-        0.277,
-        0.808,
-        0.899
-      ],
-      "source_image": "images/p0053.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
     "category": "source_or_model_question",
     "message": "The table shows individual shapes and applicability dots, not assembled interfaces; no assembly relationships or glass-retention system are asserted.",
     "provenance": {

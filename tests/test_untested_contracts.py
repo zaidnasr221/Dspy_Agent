@@ -8,7 +8,6 @@ import pytest
 
 from facade_dspy.contracts import schema
 from facade_dspy.core.storage import read
-from facade_dspy.knowledge.rules import detail_system
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from helpers.pipeline import FakeBackend, page_result, pdf_file
 
@@ -68,43 +67,6 @@ def claim(source, predicate, target, basis='explicit_text', evidence='printed no
     return dict(
         source=source, predicate=predicate, target=target, basis=basis, evidence=evidence, graph_eligible=eligible
     )
-
-
-@pytest.mark.parametrize(
-    'relations,kind,status',
-    [
-        ([claim('g', 'clamped_by', 'p')], 'CC', 'explicit'),
-        ([claim('g', 'bonded_to', 's')], 'SG', 'explicit'),
-        ([claim('g', 'clamped_by', 't')], 'SG', 'explicit'),
-        ([claim('g', 'clamped_by', 'p'), claim('g', 'bonded_to', 's')], 'semi-SG', 'explicit'),
-        ([claim('g', 'clamped_by', 'p', basis='drawing_reading')], 'CC', 'visual'),
-        ([claim('g', 'clamped_by', 'p'), claim('g', 'bonded_to', 's', basis='drawing_reading')], 'semi-SG', 'visual'),
-        ([claim('g', 'clamped_by', 'p', evidence='')], None, 'unresolved'),  # no evidence
-        ([claim('g', 'clamped_by', 'p', evidence='   ')], None, 'unresolved'),
-        ([claim('g', 'clamped_by', 'p', eligible=False)], None, 'unresolved'),  # not graph_eligible
-        ([claim('m', 'clamped_by', 'p')], None, 'unresolved'),  # no glass or infill
-        ([claim('g', 'bonded_to', 'p')], None, 'unresolved'),  # wrong mechanism
-        ([], None, 'unresolved'),
-    ],
-    ids=[
-        'CC',
-        'SG-silicone',
-        'SG-toggle',
-        'semi-SG',
-        'visual',
-        'semi-SG-visual',
-        'no-evidence',
-        'blank-evidence',
-        'not-eligible',
-        'no-glass',
-        'wrong-mechanism',
-        'no-claims',
-    ],
-)
-def test_detail_system(relations, kind, status):
-    result = detail_system(NODES, relations)
-    assert (result['type'], result['evidence_status']) == (kind, status)
-    assert len(result['evidence']) == (len(relations) if kind else 0)
 
 
 # --- 3. validators -------------------------------------------------------------------------------
@@ -259,7 +221,6 @@ def _participant(index, **fields):
             "fastener_assigned is only allowed when relation is 'fixed'",
         ),
         (_set(['assembly_database', 0, 'evidence_status'], 'visual'), 'Visual evidence needs inference_reason'),
-        (_set(['system', 'type'], 'semi-SG'), 'semi-SG details need system_part on every relation'),
         (_participant(0, occurrence_id='o1'), 'Participant occurrence does not match its article'),
         (_fastener(occurrence_id='o9'), 'Unknown fastener occurrence'),
         (_fastener(passes_through=['A1'], path_occurrence_ids=['o2']), 'Fastener path occurrence does not match'),
@@ -274,7 +235,6 @@ def _participant(index, **fields):
         'other-relation',
         'fastener-not-fixed',
         'visual-assembly',
-        'semi-SG',
         'participant-occurrence',
         'fastener-occurrence',
         'fastener-path',

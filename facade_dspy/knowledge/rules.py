@@ -276,11 +276,7 @@ def relation_verdicts(relations, verdicts):
 
 
 # ---------------------------------------------------------------------------------------------
-# System types and part classes are stored in separate knowledge files.
-def classes():
-    return knowledge('classes')['classes']
-
-
+# The routing of drawing types is a knowledge file; parts are never classified from their names.
 def _profiles():
     return knowledge('system_profiles')
 
@@ -290,141 +286,20 @@ def label_words(text):
     return re.sub(r'[_\s]+', ' ', norm(text or ''))
 
 
-HEAD_END = re.compile(r'\s(?:for|to|with|on|in|at|of|into|between|under|over|behind|as|per|from|according)\s|[,;(]')
-TRAILING_CODE = re.compile(r'^(?:[^\W\d_]*\d[\w./-]*|x|mm|cm|m|in|inch)$')
-
-
-# Nouns that name the form of a part, not its class: in 'Glass pane' or 'Mullion profile' the class is the
-# word before them.
-GENERIC_HEADS = frozenset(
-    'pane panes profile profiles section sections piece pieces part parts element elements component '
-    'components item items member members extrusion extrusions type unit units'.split()
-)
-
-
-def _class_ending(words):
-    best = None
-    for name, spec in classes().items():
-        for synonym in map(label_words, spec['synonyms']):
-            tail = synonym.split()
-            if tail and words[-len(tail) :] == tail and (best is None or len(tail) > best[1]):
-                best = (name, len(tail))
-    return best[0] if best else None
-
-
-def _is_code(token, mixed_case):
-    """A trailing token that names no class: a code or size ('MT-50', 'PP100', 'T', '50', 'mm'), or an
-    abbreviation in capitals ('EPDM', 'AL') inside a label that is not written in capitals throughout."""
-    bare = token.strip('.,;:-/()[]')
-    return (
-        not bare
-        or any(c.isdigit() for c in bare)
-        or len(bare) == 1
-        or bool(TRAILING_CODE.match(bare.lower()))
-        or (mixed_case and bare.isupper())
-    )
-
-
-def head_class(text):
-    """The class a printed description names: its head word decides ('Transom gasket' is a gasket, 'Screw
-    for mullion' a screw, 'Gasket roller' none). Trailing codes, sizes and abbreviations ('Mullion MT-50',
-    'Gasket EPDM'), and a generic form noun ('Glass pane', 'Mullion type A'), are not the head."""
-    text = str(text or '')
-    head = re.split(HEAD_END.pattern, ' ' + text + ' ', maxsplit=1, flags=re.I)[0]
-    tokens = head.split()
-    mixed_case = any(c.islower() for c in text)
-    while tokens:
-        while tokens and _is_code(tokens[-1], mixed_case):
-            tokens.pop()
-        name = _class_ending(label_words(' '.join(tokens)).split())
-        if name or not tokens or label_words(tokens[-1]) not in GENERIC_HEADS:
-            return name
-        tokens.pop()
-    return None
-
-
-def family(node):
-    """Generic family of a part: the model's profile_role when given, else the class its printed label
-    names, else the class its kind names (head-word rule, see head_class). Returns None when nothing
-    identifies it (e.g. a bare 'silicone', or a tool such as 'gasket roller')."""
-    role = (node.get('profile_role') or '').strip()
-    if role in classes():
-        return role
-    for field in ('label', 'kind'):
-        name = head_class(node.get(field))
-        if name:
-            return name
-    return None
-
-
 def view_feeds(view_type):
     """Step 6 routing: 'article' for a single-article profile drawing or table (Article DB only),
     'assembly' for a view of articles put together (Assembly DB); None when the view is unknown."""
     return _profiles()['view_routing'].get(view_type or '')
 
 
+# The kinds a reader gives a fastener (its 'kind' as read): a part is a fastener only by its kind.
+FASTENER_KINDS = frozenset(
+    'fastener screw bolt rivet anchor stud threaded_rod anchor_bolt blind_rivet self_tapping_screw machine_screw'.split()
+)
+
+
 def is_fastener(node):
-    return family(node) in _profiles()['fastener_families']
-
-
-def retention_system(relation, nodes):
-    """Classify a glazing retention claim from its mechanism and named participants."""
-    ids = {relation['source'], relation['target'], *(p['node_id'] for p in relation.get('participants') or [])}
-    families = {family(nodes[i]) for i in ids if i in nodes}
-    if not families.intersection({'glass', 'infill'}):
-        return None
-    predicate = canonical_predicate(relation['predicate'])
-    if predicate == 'clamped_by' and 'pressure_plate' in families:
-        return 'CC'
-    if (predicate == 'bonded_to' and 'structural_silicone' in families) or (
-        predicate == 'clamped_by' and 'toggle' in families
-    ):
-        return 'SG'
-    return None
-
-
-def detail_system(nodes, relations=()):
-    """Classify glazing from eligible, evidence-backed retention claims in this detail."""
-    by_id = {n['id']: n for n in nodes if 'id' in n}
-    matches = [
-        (retention_system(r, by_id), r)
-        for r in relations
-        if r.get('graph_eligible') and (r.get('evidence') or '').strip()
-    ]
-    matches = [(kind, r) for kind, r in matches if kind]
-    kinds = {kind for kind, _ in matches}
-    kind = _profiles()['semi_type'] if len(kinds) > 1 else next(iter(kinds), None)
-    status = (
-        'unresolved'
-        if not matches
-        else ('explicit' if {k for k, r in matches if r['basis'] == 'explicit_text'} == kinds else 'visual')
-    )
-    return dict(type=kind, evidence=[f"{k}: {r['evidence']}" for k, r in matches], evidence_status=status)
-
-
-def system_issues(declared, nodes, relations=()):
-    """Compare the model's system_type with the type computed from the detail's parts (review only)."""
-    computed = detail_system(nodes, relations)
-    issues = []
-    if declared and computed['type'] and declared != computed['type']:
-        issues.append(
-            dict(
-                issue='system_type_mismatch',
-                declared=declared,
-                computed=computed['type'],
-                evidence=computed['evidence'],
-            )
-        )
-    if declared and not computed['type']:
-        issues.append(dict(issue='system_type_without_retention_evidence', declared=declared))
-    return computed, issues
-
-
-def system_part_of(nodes):
-    """Which system part a set of participants belongs to, from system-only families; None if mixed/unknown."""
-    only = _profiles()['system_only_families']
-    parts = {name for node in nodes for name, families in only.items() if family(node) in families}
-    return next(iter(parts)) if len(parts) == 1 else None
+    return norm(node.get('kind')).replace('-', '_').replace(' ', '_') in FASTENER_KINDS
 
 
 def assembly_issues(relation, nodes):
@@ -442,37 +317,7 @@ def assembly_issues(relation, nodes):
         issues.append('fastener_in_its_own_path')
     if len(path) != len(set(path)):
         issues.append('repeated_part_in_fastener_path')
-    part = relation.get('system_part')
-    members = [nodes[i] for i in (relation.get('source'), relation.get('target'), *path) if i in nodes]
-    implied = system_part_of(members)
-    if part and implied and part != implied:
-        issues.append('system_part_mismatch')
     return issues
-
-
-def axis_of(nodes):
-    """'vertical' / 'horizontal' when the parts touch frame members of exactly one axis, else None."""
-    axes = {
-        axis
-        for node in nodes
-        for axis, families in _profiles()['axes'].items()
-        if not axis.startswith('_') and family(node) in families
-    }
-    return next(iter(axes)) if len(axes) == 1 else None
-
-
-def semi_axes(parts_by_axis):
-    """Per-axis system of a semi-SG detail from {axis: {system parts seen on that axis}}.
-    Returns (per_axis, issues): an axis carrying both CC and SG parts is flagged, never resolved."""
-    per_axis, issues = {}, []
-    for axis, parts in parts_by_axis.items():
-        if len(parts) == 1:
-            per_axis[axis] = next(iter(parts))
-        elif len(parts) > 1:
-            issues.append(f'semi_sg_both_systems_on_{axis}_axis')
-    if len(per_axis) == 2 and len(set(per_axis.values())) == 1:
-        issues.append('semi_sg_same_system_on_both_axes')
-    return per_axis, issues
 
 
 def located_quote(quote, spans, detail_bbox):

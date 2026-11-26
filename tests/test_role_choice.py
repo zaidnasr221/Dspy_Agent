@@ -1,17 +1,10 @@
-"""How an article's internal part family (profile_role) is recognised, for any catalogue."""
+"""An article's profile_role is the name the catalogue prints for it, never a class from its words."""
 
-import pytest
 from facade_dspy.knowledge import rules
 from facade_dspy.pipeline.agent import REVIEW_RULES
 from facade_dspy.pipeline.agent import READING_RULES
 from facade_dspy.contracts.schema import PageResult
 from facade_dspy.pipeline import agent
-
-
-def test_a_gasket_whose_side_is_not_shown_is_gasket_and_a_shown_side_still_wins():
-    assert rules.family(dict(kind='gasket', label='Gasket')) == 'gasket'
-    assert rules.family(dict(kind='gasket', label='Inner gasket')) == 'gasket_internal'
-    assert rules.family(dict(kind='gasket', label='outer glazing gasket')) == 'gasket_external'
 
 
 def _node(**fields):
@@ -45,22 +38,13 @@ def _item(record, node):
     return _article(record, [node], {}, set())
 
 
-@pytest.mark.parametrize(
-    'description, node, family',
-    [
-        ('Glass support', dict(profile_role='toggle'), 'glass_support'),
-        ('Self-drilling screw for pressure plate', dict(profile_role='pressure_plate'), 'screw'),
-    ],
-)
-def test_the_internal_family_comes_from_the_table_description_first(description, node, family):
-    """The family is internal (system type, fastener checks) and never published, so it is no conflict."""
-    item = _item(_record(rows=[[('Description', description, None)]]), _node(**node))
-    assert item['profile_role'] == family and item['evidence_status'] == 'explicit'
-    assert not [c for c in item['conflicts'] if c.startswith('profile_role')]
+def test_the_role_is_the_printed_name_and_a_table_description_does_not_classify_it():
+    item = _item(_record(rows=[[('Description', 'Glass support', None)]]), _node(profile_role='Glass holder'))
+    assert item['profile_role'] == 'Glass holder' and item['evidence_status'] == 'explicit'
 
 
-def test_a_part_without_a_printed_id_or_table_gets_no_role_from_its_shape():
-    item = _item(dict(profile_id=None, measurements=[], linked=[]), _node(profile_role='mullion'))
+def test_a_part_with_nothing_printed_about_it_gets_no_role_from_its_shape():
+    item = _item(dict(profile_id=None, measurements=[], linked=[]), _node(profile_role=None))
     assert (item['profile_role'], item['evidence_status']) == ('other', 'visual')
     assert item['role_clarification'] == 'role not printed; drawn part read as profile'
     assert 'article id not printed' in item['missing_information'] and 'profile_role' not in item['missing_information']
@@ -86,22 +70,6 @@ def test_a_part_whose_name_is_printed_keeps_its_role_without_an_id():
     item = _item(dict(profile_id=None, measurements=[], linked=[]), node)
     assert (item['profile_role'], item['evidence_status']) == ('mullion', 'explicit')
     assert 'article id not printed' in item['missing_information']
-
-
-@pytest.mark.parametrize(
-    'text, expected',
-    [
-        ('Gasket for transom', 'gasket'),
-        ('Self-drilling screw for pressure plate', 'screw'),
-        ('Pressure plate gasket', 'gasket'),
-        ('IGU Toggle', 'toggle'),
-        ('Inner gasket', 'gasket_internal'),
-        ('Spacer (aluminium)', 'spacer'),
-        ('Glazing block support', None),  # the head word names no class: no guess from a modifier
-    ],
-)
-def test_a_table_description_names_the_class_of_its_head_word(text, expected):
-    assert rules.head_class(text) == expected
 
 
 def test_the_reviewer_does_not_report_a_null_role_that_another_page_prints():
@@ -139,30 +107,12 @@ def test_piece_layout_prompt_reads_notation_and_classes(monkeypatch):
     assert 'first fixing' not in ''.join(agent.render_reading_rules())
 
 
-def test_longest_synonym_wins_across_kind_and_label():
-    assert rules.family({'kind': 'clip', 'label': 'toggle clip'}) == 'toggle'
-    assert rules.family({'label': 'setting block'}) == 'setting_block'
-
-
-def test_glass_holder_and_glass_support_are_one_family_and_an_explicit_role_wins():
-    node = {'label': 'Upper glass-holder (left)', 'kind': 'glass'}
-    assert rules.family(node) == rules.family({'label': 'Glass Support'}) == 'glass_support'
-    assert rules.family(dict(node, profile_role='toggle')) == 'toggle'
-    assert rules.family({'label': 'glass'}) == 'glass'
-
-
-def test_system_profiles_reference_only_known_classes():
+def test_no_part_classes_remain_and_the_system_parts_only_guide_the_model():
     profiles = rules.knowledge('system_profiles')
-    assert 'families' not in profiles
-    known = set(rules.classes())
-    for system in profiles['systems'].values():
-        for field in ('signature', 'expected'):
-            assert set(system[field]) <= known
-    assert set(profiles['fastener_families']) <= known
-    for field in ('system_only_families', 'axes'):
-        for name, roles in profiles[field].items():
-            if not name.startswith('_'):
-                assert set(roles) <= known
+    assert set(profiles) == {'_doc', 'rule', 'systems', 'view_routing'} and not hasattr(rules, 'classes')
+    for system in profiles['systems'].values():  # printed wording, never a class key
+        assert all('_' not in part for part in system['decided_by'] + system['typical_parts'])
+        assert ', '.join(system['decided_by']) in READING_RULES and ', '.join(system['typical_parts']) in READING_RULES
 
 
 def test_piece_layout_rules_go_only_to_pages_printing_spacing_words():

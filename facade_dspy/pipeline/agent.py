@@ -117,16 +117,10 @@ Work in this order:
    assembly_isometric (3D view),
    assembly_orthographic (elevation/plan of an assembly) or table. position: Mullion, Transom, Corner,
    Sill, Head ... only when printed or clearly shown.
-   system_type, decided from the whole assembly of THIS detail (how the glass is retained), never by a
-   name alone; give the signs you saw in evidence:
-   - CC: mechanical retention: a pressure plate screwed through an isolator into the profile's screw
-     chute, external gaskets, and usually a cover cap visible outside;
-   - SG: chemical retention: the glass bonded to the frame by structural silicone, no cap outside,
-     a sealant joint between panes, often toggles or retaining clips as back-up and a spacer;
-   - semi-SG: both in the same detail, normally split by axis: CC on one axis (e.g. transoms) and SG on
-     the other (e.g. mullions);
-   - null when the detail does not show how the glass is retained. A cap, a gasket or a sealant alone
-     does not identify the system.
+   system_type, from the parts drawn or printed in THIS detail:
+   - CC when it shows any of: {cc_decided_by};
+   - otherwise SG when it shows any of: {sg_decided_by};
+   - null when neither is shown.
    Typical parts (a guide for recognising parts, never a reason to add one that is not drawn):
      CC: {cc_parts}
      SG: {sg_parts}
@@ -228,8 +222,7 @@ Work in this order:
    distance_offsets item with value, unit, both datums, its exact evidence and its own bbox.
    If a single assembly relationship involves more parts, add participants with node_id and role,
    including both source and target. Include only parts shown or specified in this mechanism.
-   For other and contacts, say in relation_clarification what connects the parts. In a semi-SG detail set system_part (SG or CC)
-   from the parts of that relationship (pressure plate side = CC, structural silicone/toggle side = SG).
+   For other and contacts, say in relation_clarification what connects the parts.
    evidence_status: explicit for printed text, visual for a drawing reading (with inference_reason).
    Installation/sequence pages: the movement between positions is NOT a relationship. Record it as
    instructions (step 7). Add a relationship only for the final assembled position, only between
@@ -304,8 +297,10 @@ def render_reading_rules():
     markers = {name: values for name, values in notation.items() if name.endswith('_markers')}
     reading = (
         _READING_RULES_TEMPLATE.replace('{predicates}', rules.predicate_guide())
-        .replace('{cc_parts}', ', '.join(systems['CC']['expected']))
-        .replace('{sg_parts}', ', '.join(systems['SG']['expected']))
+        .replace('{cc_decided_by}', ', '.join(systems['CC']['decided_by']))
+        .replace('{sg_decided_by}', ', '.join(systems['SG']['decided_by']))
+        .replace('{cc_parts}', ', '.join(systems['CC']['typical_parts']))
+        .replace('{sg_parts}', ', '.join(systems['SG']['typical_parts']))
         .replace(
             '{rail_ends}',
             '; '.join(f'{rail} ' + ', '.join(f'{k} = {v}' for k, v in e.items()) for rail, e in ends.items()),
@@ -332,8 +327,8 @@ Check, in this order:
    printed about it has no role: that is not an error; nor is a role left null in this region when only
    another page prints it, since the article is completed from its other pages after reading - report
    that as a 'question' at most);
-4. each detail's system_type follows from how the whole assembly retains the glass (pressure plate and
-   cover cap = CC, structural silicone bond = SG, both = semi-SG), not from a single name;
+4. each detail's system_type follows from its parts: a pressure plate or a cover cap = CC; otherwise glass
+   bonded by silicone = SG;
 5. every value (depth, spacing, edge_spacing, quantity, bound, offset) is printed on the page and
    attached to the right part, rail or datum; verify the reference part for a per-part quantity.
    An edge_reference offset carries a sign the reader adds for its direction (positive inward from

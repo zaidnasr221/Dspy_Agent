@@ -1,79 +1,58 @@
 {
-  "_doc": "Generic curtain-wall knowledge. It GUIDES the model and FLAGS unexpected parts for review; it never deletes what a drawing shows and never supplies values. Family synonyms are matched as whole words in English labels/kinds. Exclusion is by role, not by name: plain 'silicone' or 'gasket' identifies no system.",
-  "fastener_families": [
-    "screw",
-    "bolt",
-    "rivet",
-    "anchor"
-  ],
+  "_doc": "Guides the model's system_type decision (CC or SG) from the parts printed or drawn in a detail; the reading rules show it to the model. The code never computes a system from it.",
+  "rule": "CC when any CC 'decided_by' part is in the detail; otherwise SG when any SG 'decided_by' part is; otherwise null.",
   "systems": {
     "CC": {
-      "signature": [
-        "pressure_plate",
-        "cover_cap"
+      "decided_by": [
+        "pressure plate",
+        "pressure-plate",
+        "clamping plate",
+        "clamp plate",
+        "cover cap",
+        "cover-cap",
+        "capping",
+        "snap cap",
+        "face cap"
       ],
-      "expected": [
+      "typical_parts": [
         "mullion",
         "transom",
         "isolator",
-        "gasket",
-        "gasket_internal",
-        "gasket_external",
-        "pressure_plate",
-        "cover_cap",
-        "end_cap",
+        "inner gasket",
+        "outer gasket",
+        "pressure plate",
+        "cover cap",
+        "end cap",
         "screw",
         "glass",
         "cleat",
-        "glass_support"
+        "glass support"
       ],
-      "glass_retention": "mechanical: screws through pressure plate and isolator into the profile screw chute"
+      "glass_retention": "mechanical: screws through the pressure plate and isolator into the profile"
     },
     "SG": {
-      "signature": [
-        "structural_silicone",
-        "toggle"
+      "decided_by": [
+        "structural silicone",
+        "structural sealant",
+        "structural bond",
+        "silicone"
       ],
-      "expected": [
+      "typical_parts": [
         "mullion",
         "transom",
         "glass",
-        "gasket",
-        "gasket_internal",
-        "structural_silicone",
+        "inner gasket",
+        "structural silicone",
         "toggle",
         "spacer",
-        "weather_seal",
+        "weather seal",
         "cleat",
-        "glass_support"
+        "glass support"
       ],
-      "glass_retention": "chemical: structural silicone bond; toggles as mechanical retention",
-      "notes": "glass_support carries the glass dead load before and after the structural silicone cures"
+      "glass_retention": "chemical: the glass is bonded to the frame by silicone"
     }
   },
-  "semi_type": "semi-SG",
-  "system_only_families": {
-    "CC": [
-      "pressure_plate",
-      "cover_cap",
-      "gasket_external"
-    ],
-    "SG": [
-      "structural_silicone",
-      "toggle"
-    ]
-  },
-  "axes": {
-    "_doc": "Frame members that define the two axes of a curtain wall. In a semi-SG detail one axis is CC (pressure plate/cover cap) and the other SG (structural silicone/toggle); both systems on the same axis is flagged for review.",
-    "vertical": [
-      "mullion"
-    ],
-    "horizontal": [
-      "transom"
-    ]
-  },
   "view_routing": {
-    "_doc": "Step 6 routing: what each drawing type feeds.",
     "profile_2d": "article",
     "table": "article",
     "assembly_section_2d": "assembly",

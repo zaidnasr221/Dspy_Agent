@@ -13,7 +13,7 @@ class Record(BaseModel):
 
 
 # Generic vocabularies (manufacturer independent). 'other' is always allowed with a clarification.
-SystemType = Literal['SG', 'CC', 'semi-SG']
+SystemType = Literal['SG', 'CC']
 ProfileRole = str  # the part's name as printed; no fixed classes
 RelationType = Literal['clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other']
 EvidenceStatus = Literal['explicit', 'visual', 'unresolved']
@@ -26,7 +26,7 @@ class Detail(Record):
     title: str
     drawing_refs: list[str]
     bbox: list[float] = Field(min_length=4, max_length=4)
-    system_type: Literal['SG', 'CC', 'semi-SG'] | None = None
+    system_type: SystemType | None = None
     position: str | None = None
     view_type: ViewType | None = None
 
@@ -79,9 +79,6 @@ class Relation(Record):
     relation_type: SkipJsonSchema[RelationType | None] = None  # follows from the predicate; kept for saved replies
     relation_clarification: str | None = Field(
         default=None, description='What connects the parts; required when the predicate gives the relation other.'
-    )
-    system_part: SystemType | None = Field(
-        default=None, description='Which system part this relation belongs to (needed in semi-SG details).'
     )
     passes_through: list[str] | None = Field(
         default=None, description='Node IDs the fastener passes through, in order.'
@@ -604,9 +601,6 @@ class DetailSystem(Record):
     evidence: list[str] = Field(default_factory=list)
     evidence_status: EvidenceStatus
     declared_type: SystemType | None = None
-    per_axis: dict[Literal['vertical', 'horizontal'], SystemType] | None = Field(
-        default=None, description='semi-SG only: which system each frame axis uses (e.g. vertical CC, horizontal SG).'
-    )
 
 
 class DetailOutput(Record):
@@ -641,8 +635,6 @@ def validate_output(value):
             raise ValueError("fastener_assigned is only allowed when relation is 'fixed'")
         if item.evidence_status == 'visual' and not (item.inference_reason or '').strip():
             raise ValueError('Visual evidence needs inference_reason')
-        if obj.system.type == 'semi-SG' and item.system_part is None:
-            raise ValueError('semi-SG details need system_part on every relation')
         refs = [p.article for p in item.participants]
         for participant in item.participants:
             if participant.occurrence_id and participant.article not in occurrences.get(
@@ -687,9 +679,7 @@ class Occurrence(Record):
 
 class CatalogueArticle(Record):
     profile_id: str | None = Field(description='Article ID as printed; null only for a part shown without an ID.')
-    profile_role: str = Field(
-        description='A role from knowledge/classes.json; a part with no class has its printed name; other when nothing printed names it.'
-    )
+    profile_role: str = Field(description='The name printed for the part; other when nothing printed names it.')
     role_clarification: str | None = None
     depth: Value | None = Field(default=None, description='2 x |edge offset| in mm; null when no offset is printed.')
     constraint: Value | None = Field(

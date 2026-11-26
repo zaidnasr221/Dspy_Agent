@@ -32,8 +32,7 @@
             {
               "enum": [
                 "SG",
-                "CC",
-                "semi-SG"
+                "CC"
               ],
               "type": "string"
             },

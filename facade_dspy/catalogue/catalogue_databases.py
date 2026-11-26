@@ -20,19 +20,7 @@ TABLE_FIELDS = {
     'color': 'color',
     'colour': 'color',
 }
-FASTENER_KINDS = {
-    'fastener',
-    'screw',
-    'bolt',
-    'rivet',
-    'anchor',
-    'stud',
-    'threaded_rod',
-    'anchor_bolt',
-    'blind_rivet',
-    'self_tapping_screw',
-    'machine_screw',
-}
+FASTENER_KINDS = rules.FASTENER_KINDS
 
 
 def _kind(value):

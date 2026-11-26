@@ -30,10 +30,13 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # cells kept as printed; a fixation-point count goes to the part at those points.
 # region_extraction 15, selected_source_verification 4: no article type (bar / piece / parameter) is read
 # or reviewed (engineering decision).
+# region_extraction 16, selected_source_verification 5: the system type is CC (a pressure plate or a cover
+# cap) or SG (glass bonded by silicone), as read; no semi-SG and no per-relation system_part.
+# region_extraction 17: the CC and SG parts come from knowledge/system_profiles.json (decided_by, typical_parts).
 STAGE_VERSIONS = {
     'document_identity': 1,
-    'region_extraction': 15,
-    'selected_source_verification': 4,
+    'region_extraction': 17,
+    'selected_source_verification': 5,
     'relationship_verification': 4,
 }
 # openai 3: reasoning effort medium by default, larger extraction output cap.
@@ -43,7 +46,6 @@ BACKEND_REQUEST_VERSIONS = {'openai': 3, 'anthropic': 2}
 # checkpoints used); model prices do not change a reading.
 KNOWLEDGE_INPUTS = (
     'system_profiles.json',
-    'classes.json',
     'spacing_notation.json',
     'catalogue_conventions.json',
     'numbers.py',

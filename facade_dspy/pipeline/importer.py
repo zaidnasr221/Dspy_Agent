@@ -63,8 +63,9 @@ def copy_receipt(folder, run, receipt):
     ]
 
 
-# Node fields a saved reading may carry that the reading contract no longer has: article_type was removed
-# (bar / piece / parameter, region_extraction 15). They are dropped on replay, so an older run still replays.
+# What a saved reading may carry that the reading contract no longer has, dropped on replay so an older run
+# still replays: article_type (bar / piece / parameter, region_extraction 15); semi-SG and a relation's
+# system_part (region_extraction 16: the system type is CC or SG).
 REMOVED_NODE_FIELDS = ('article_type',)
 
 
@@ -72,6 +73,11 @@ def without_removed_fields(extraction):
     for node in extraction.get('nodes') or []:
         for name in REMOVED_NODE_FIELDS:
             node.pop(name, None)
+    for relation in extraction.get('relations') or []:
+        relation.pop('system_part', None)
+    for detail in extraction.get('details') or []:
+        if detail.get('system_type') == 'semi-SG':
+            detail['system_type'] = None
     return extraction
 
 

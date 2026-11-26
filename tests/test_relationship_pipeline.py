@@ -17,7 +17,7 @@ from facade_dspy.pipeline.agent import FacadeExtractionAgent, READING_RULES
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import read
 from helpers.pipeline import pdf_file
-from helpers.relationships import PipelineBackend, gold_detail, record, semi_section
+from helpers.relationships import PipelineBackend, gold_detail, record
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,85 +25,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # --- knowledge and system type ----------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    'node, expected',
-    [
-        (dict(kind='component', label='Pressure plate'), 'pressure_plate'),
-        (dict(kind='sealant', label='Structural silicone'), 'structural_silicone'),
-        (dict(kind='sealant', label='silicone'), None),  # role, not name, decides
-        (dict(kind='gasket', label='Gasket'), 'gasket'),  # side not shown: the parent class, not a system part
-        (dict(kind='fastener', label='Fixture screw'), 'screw'),
-        (dict(kind='x', label='anything', profile_role='toggle'), 'toggle'),
-    ],
-)
-def test_family_is_generic_and_by_role(node, expected):
-    assert rules.family(node) == expected
-
-
-def _retention(source, predicate, target):
-    return dict(
-        source=source,
-        predicate=predicate,
-        target=target,
-        basis='explicit_text',
-        evidence='printed note',
-        graph_eligible=True,
-    )
-
-
-@pytest.mark.parametrize(
-    'labels, relations, expected',
-    [
-        # Part names alone, however typical of a system, never decide it.
-        (['Mullion', 'Pressure plate', 'Cover cap', 'screw', 'glass'], [], None),
-        (['Mullion', 'Structural silicone', 'Toggle', 'glass'], [], None),
-        (['Mullion', 'Structural silicone', 'Pressure plate', 'glass'], [], None),
-        (['Mullion', 'glass', 'silicone'], [], None),
-        # The retention relation does: SG-looking parts held by a pressure plate are CC ...
-        (['Mullion', 'Structural silicone', 'Toggle', 'glass', 'Pressure plate'], [('n3', 'clamped_by', 'n4')], 'CC'),
-        # ... and CC-looking parts are SG when the glass is bonded with structural silicone or held by a toggle.
-        (['Mullion', 'Pressure plate', 'Cover cap', 'glass', 'Structural silicone'], [('n3', 'bonded_to', 'n4')], 'SG'),
-        (['Mullion', 'Pressure plate', 'glass', 'Toggle'], [('n2', 'clamped_by', 'n3')], 'SG'),
-        (
-            ['Mullion', 'Pressure plate', 'glass', 'Structural silicone'],
-            [('n2', 'clamped_by', 'n1'), ('n2', 'bonded_to', 'n3')],
-            'semi-SG',
-        ),
-    ],
-    ids=[
-        'cc-names',
-        'sg-names',
-        'mixed-names',
-        'bare-silicone',
-        'sg-names-cc-relation',
-        'cc-names-silicone-relation',
-        'cc-names-toggle-relation',
-        'both-relations',
-    ],
-)
-def test_system_type_comes_from_retention_relations_not_part_names(labels, relations, expected):
-    nodes = [dict(id=f'n{i}', kind='part', label=x) for i, x in enumerate(labels)]
-    assert rules.detail_system(nodes, [_retention(*r) for r in relations])['type'] == expected
-
-
-def test_declared_system_type_is_checked_not_trusted():
-    nodes = [dict(id='p', kind='part', label='Pressure plate'), dict(id='g', kind='glass', label='Glass')]
-    claims = [
-        dict(
-            source='g',
-            target='p',
-            predicate='clamped_by',
-            basis='explicit_text',
-            evidence='Pressure plate holds glass',
-            graph_eligible=True,
-        )
-    ]
-    computed, issues = rules.system_issues('SG', nodes, claims)
-    assert computed['type'] == 'CC' and issues[0]['issue'] == 'system_type_mismatch'
-    assert (
-        rules.system_issues('CC', [dict(kind='part', label='glass')])[1][0]['issue']
-        == 'system_type_without_retention_evidence'
-    )
+def test_the_system_type_is_the_readers_and_never_computed_from_part_names():
+    # CC: a pressure plate or a cover cap in the detail; SG: glass bonded by silicone (reading rules).
+    assert 'CC when it shows any of: pressure plate' in READING_RULES and 'otherwise SG when' in READING_RULES
+    assert not hasattr(rules, 'family') and not hasattr(rules, 'detail_system')
 
 
 def test_assembly_issues():
@@ -120,7 +45,6 @@ def test_assembly_issues():
         dict(predicate='fixed_to', source='p', target='m', fastener_id='m'), nodes
     )
     assert rules.assembly_issues(dict(predicate='fixed_to', source='p', target='m', fastener_id='s'), nodes) == []
-    assert 'system_part_mismatch' in rules.assembly_issues(dict(source='p', target='m', system_part='SG'), nodes)
 
 
 def test_drawing_reference_conventions_are_data():
@@ -235,7 +159,7 @@ def test_end_to_end_detail_outputs_without_api(tmp_path):
     assert validate_output(section) and (snap / 'data/internal/details').is_dir()
     assert section['system']['type'] == 'CC' and section['system']['evidence_status'] == 'visual'
     arts = {a['profile_id'] or a['label']: a for a in section['article_database']}
-    assert arts['PP100']['profile_role'] == 'pressure_plate'
+    assert arts['PP100']['profile_role'] == 'Pressure plate'  # as printed, never a class
     assert arts['PP100']['spacing']['value'] == 300.0 and arts['PP100']['spacing']['bound'] == 'maximum'
     # Cross-page: the pressure plate's table row on page 2 is attached with its page.
     assert arts['PP100']['other']['depth']['value'] == '11' and 2 in {s['page'] for s in arts['PP100']['sources']}
@@ -278,7 +202,7 @@ def test_prompts_carry_the_output_contract():
 
     for word in (
         'system_type',
-        'semi-SG',
+        'cover cap',
         'profile_role',
         'relation_clarification',
         'passes_through',
@@ -310,45 +234,6 @@ def test_fixed_to_with_fastener_is_one_fixing_relationship():
         fastener_id='p',
     )
     assert 'fastener_is_an_endpoint_of_its_own_fixing' in relationship_status(rel, nodes['p'], nodes['t'], False)[1]
-
-
-def test_cleat_and_glass_support_are_typical_for_both_systems():
-    systems = rules.knowledge('system_profiles')['systems']
-    for name in ('CC', 'SG'):
-        assert {'cleat', 'glass_support'} <= set(systems[name]['expected'])
-    assert 'cleat' in READING_RULES and 'never a reason to add one' in READING_RULES
-
-
-def test_semi_sg_is_split_by_axis():
-    nodes = [dict(kind='part', label=x) for x in ('Mullion', 'Transom')]
-    assert rules.axis_of(nodes[:1]) == 'vertical' and rules.axis_of(nodes[1:]) == 'horizontal'
-    assert rules.axis_of(nodes) is None
-    assert rules.semi_axes({'vertical': {'SG'}, 'horizontal': {'CC'}}) == ({'vertical': 'SG', 'horizontal': 'CC'}, [])
-    assert rules.semi_axes({'vertical': {'SG', 'CC'}})[1] == ['semi_sg_both_systems_on_vertical_axis']
-    assert rules.semi_axes({'vertical': {'CC'}, 'horizontal': {'CC'}})[1] == ['semi_sg_same_system_on_both_axes']
-
-
-def test_semi_sg_detail_gets_per_axis_systems_and_parts(tmp_path):
-    class SemiBackend(PipelineBackend):
-        def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-            reply = super().execute(task, prompt, schema, folder, heartbeat)
-            if task == 'extraction' and reply['output']['extraction']['pdf_page'] == 1:
-                reply['output']['extraction'] = semi_section()
-            return reply
-
-    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: SemiBackend([]))(
-        pdf_url=pdf.as_uri()
-    )
-    section = next(
-        o for o in read(Path(result.snapshot_directory) / 'data/internal/detail_outputs.json') if o['page'] == 1
-    )
-    assert section['system']['type'] == 'semi-SG'
-    assert section['system']['per_axis'] == {'horizontal': 'CC', 'vertical': 'SG'}
-    parts = {a['relation']: a['system_part'] for a in section['assembly_database']}
-    assert parts['fixed'] == 'CC' and parts['bonded'] == 'SG'
-    # The glass support relation has no system-only part; it is not guessed (glass touches both axes).
-    assert all(a['system_part'] for a in section['assembly_database'])
 
 
 def test_output_folder_has_only_the_needed_files(tmp_path):

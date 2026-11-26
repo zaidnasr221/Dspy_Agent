@@ -23,7 +23,6 @@ import json
 
 import pymupdf
 from facade_dspy.catalogue.catalogue_databases import build_databases
-from facade_dspy.document.dimension_geometry import recover_depths
 from facade_dspy.catalogue import articles as article_index
 from facade_dspy.catalogue import assembly as detail_assembly
 from facade_dspy.document import references as cross_references
@@ -457,7 +456,7 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
 
 
 def _add_measurements(run, region, found):
-    record, value, n = region.record, region.value, region.n
+    value = region.value
     provenance, key, entity_keys, detail_keys, node_map = (
         region.provenance,
         region.key,
@@ -466,11 +465,7 @@ def _add_measurements(run, region, found):
         region.node_map,
     )
     measurements = found.measurements
-    recovered = []
-    if record.get('source_text') and any(m['subject'] in detail_keys for m in value['measurements']):
-        with pymupdf.open(run / 'source.pdf') as pdf:
-            recovered = recover_depths(value, record['source_text'], pdf[n - 1])
-    all_measurements = value['measurements'] + recovered
+    all_measurements = value['measurements']  # printed values only: nothing is measured from the drawing
     measurement_keys = occurrence_keys(
         all_measurements, lambda m: [m['subject'], m['property'], m['value'], m['unit'], m['datum'], m['condition']]
     )

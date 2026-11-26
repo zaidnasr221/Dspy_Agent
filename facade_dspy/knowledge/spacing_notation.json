@@ -163,6 +163,11 @@
     "side",
     "edge"
   ],
+  "fixation_point_words": [
+    "fixation point",
+    "fixing point",
+    "fixing position"
+  ],
   "both_ends_markers": [
     "both ends",
     "each end",

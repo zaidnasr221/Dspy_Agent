@@ -119,10 +119,10 @@ def test_a_changed_knowledge_file_refuses_the_resume_and_names_it(tmp_path, monk
     run_path, run, calls = first_run(tmp_path)
     knowledge = tmp_path / 'knowledge'
     shutil.copytree(reading_contract.KNOWLEDGE_DIR, knowledge)
-    path = knowledge / 'classes.json'
+    path = knowledge / 'system_profiles.json'
     path.write_text(path.read_text(encoding='utf-8').replace('}', ' }', 1), encoding='utf-8')
     monkeypatch.setattr(reading_contract, 'KNOWLEDGE_DIR', knowledge)
-    with pytest.raises(ValueError, match='knowledge/classes.json'):
+    with pytest.raises(ValueError, match='knowledge/system_profiles.json'):
         run()
 
 
@@ -163,4 +163,3 @@ def test_the_fixing_trace_prompt_and_schema_are_in_the_region_contract(tmp_path,
     with pytest.raises(ValueError, match='region_extraction .*settings'):
         run(True, 'traced')
     assert calls == before
-

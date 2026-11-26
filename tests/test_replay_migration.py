@@ -286,5 +286,9 @@ def test_a_saved_reading_with_a_removed_node_field_still_replays():
     detail = dict(id='d1', title='Section', drawing_refs=[], bbox=[0, 0, 1, 1])
     extraction = dict(pdf_page=3, page_kind='detail', details=[detail], nodes=[node], relations=[], measurements=[])
     extraction.update(tables=[], instructions=[], unresolved=[])
+    detail['system_type'] = 'semi-SG'  # no longer a system type (region_extraction 16)
+    extraction['relations'] = [dict(source='n1', predicate='contacts', target='n1', basis='drawing_reading')]
+    extraction['relations'][0].update(condition=None, bbox=[0.1, 0.1, 0.2, 0.2], evidence='x', system_part='CC')
     validate(without_removed_fields(extraction), 3)
-    assert 'article_type' not in extraction['nodes'][0]
+    assert 'article_type' not in extraction['nodes'][0] and 'system_part' not in extraction['relations'][0]
+    assert detail['system_type'] is None

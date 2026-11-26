@@ -91,7 +91,7 @@ def node(i, label, article=None, kind='part', **kw):
 
 def cc_section():
     nodes = [
-        node('pp', 'Pressure plate', 'PP100'),
+        node('pp', 'Pressure plate', 'PP100', profile_role='Pressure plate'),
         node('cc', 'Cover cap', 'CC200'),
         node('iso', '235918 14.5(mm)', '235918', kind='isolator'),
         node('tr', 'Transom'),
@@ -231,49 +231,3 @@ class PipelineBackend(FakeBackend):
                 unit_id=unit['unit_id'], extraction=page, source_text=[dict(text=t, bbox=BOX) for t in texts]
             )
         return reply
-
-
-def semi_section():
-    page = cc_section()
-    page['nodes'] += [
-        node('mu', 'Mullion'),
-        node('ss', 'Structural silicone', kind='sealant'),
-        node('gs', 'Glass support', kind='setting block'),
-    ]
-    page['details'][0]['system_type'] = 'semi-SG'
-    page['relations'] += [
-        dict(
-            source='gl',
-            predicate='bonded_to',
-            target='mu',
-            basis='drawing_reading',
-            condition=None,
-            bbox=BOX,
-            evidence='structural silicone bead between glass and mullion',
-            relation_type='bonded',
-            participants=[
-                dict(node_id=n, role=r) for n, r in [('gl', 'infill'), ('mu', 'host'), ('ss', 'structural_bond')]
-            ],
-        ),
-        dict(
-            source='ss',
-            predicate='bonded_to',
-            target='mu',
-            basis='drawing_reading',
-            condition=None,
-            bbox=BOX,
-            evidence='silicone bead on mullion face',
-            relation_type='bonded',
-        ),
-        dict(
-            source='gs',
-            predicate='supports',
-            target='gl',
-            basis='drawing_reading',
-            condition=None,
-            bbox=BOX,
-            evidence='glass support under glass at transom',
-            relation_type='supported',
-        ),
-    ]
-    return page

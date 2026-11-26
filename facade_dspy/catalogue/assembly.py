@@ -4,8 +4,7 @@ Built deterministically from the committed, verified extraction (no model call):
 - articles: every part shown in the detail, with depth / edge_spacing / spacing / quantity /
   material / finish / color and all else found, taken from the detail first and then from linked
   records on other pages (tables, profile sheets), always with the source page;
-- system: SG / CC / semi-SG computed from verified glazing retention relationships and
-  compared with the model's reading;
+- system: CC or SG as the model read it from the parts of the detail (never computed here);
 - assemblies: only graph-eligible (verified, undisputed) relationships, typed as
   clamped / bonded / fixed / supported / movement / insertion / other, with fastener_assigned only
   for 'fixed'. Everything that cannot be stated with evidence goes to missing_information/unresolved.
@@ -241,13 +240,9 @@ def _article(record, nodes, index, used):
     role = node.get('profile_role')
     ids = {n['canonical_id'] for n in nodes}
     printed = _printed_identity(record, node)
-    # An internal part family for the engineering checks (system type, fastener), never published: the
-    # words of its table description first, then of its printed label or kind.
-    name = _table_role(record)
-    if name is None and (printed or rules.family(node) == 'fixation_point'):
-        name = rules.family(node)
-        if name is None:
-            name = rules.family(dict(kind=record.get('profile_role') or ''))
+    # The name printed for the part (the reader copies it from its table entry, label or description);
+    # a drawn fixation point keeps that kind for the per-side counts. Never classified from its words.
+    name = role or ('fixation_point' if node.get('kind') == 'fixation_point' else None)
     clarification = None
     if name is None:
         drawn = node.get('kind') or node.get('label')
@@ -358,21 +353,6 @@ def _printed_identity(record, node):
     return bool(record.get('profile_id')) or bool(record.get('table_observations')) or named
 
 
-def _table_role(record):
-    """The role printed for the article in its table row (a Description or similar column, see
-    knowledge/table_roles.json): the most common class those words name, or None."""
-    headers = set(rules.knowledge('table_roles')['description_headers'])
-    found = Counter()
-    for table in record.get('table_observations', []):
-        for cell in table['fields']:
-            text = cell.get('value')
-            if rules.norm(cell['header']) in headers and isinstance(text, str):
-                role = rules.head_class(text)
-                if role:
-                    found[role] += 1
-    return found.most_common(1)[0][0] if found else None
-
-
 def _relation(claim, refs, local_nodes, article_rows, system_type, unresolved, shared_fasteners=()):
     predicate = claim['canonical_predicate']
     relation = claim.get('relation') or rules.RELATION_OF.get(predicate, 'other')
@@ -425,7 +405,7 @@ def _relation(claim, refs, local_nodes, article_rows, system_type, unresolved, s
             engagement_id = engages['canonical_id'] if engages and engages['canonical_id'] in refs else None
             item['fastener_assigned'] = dict(
                 article_id=fastener.get('profile_id'),
-                type=rules.family(node) or fastener.get('type'),
+                type=fastener.get('label') or fastener.get('type'),  # as the reader read it
                 occurrence_id=node['canonical_id'],
                 size=claim.get('fastener_size'),
                 passes_through=[refs[ident] for ident in path_ids],
@@ -452,44 +432,8 @@ def _relation(claim, refs, local_nodes, article_rows, system_type, unresolved, s
                 item['missing_information'].append('fastener engagement part not stated')
         else:
             item['missing_information'].append('fastener not identified')
-    members = [node for node, _ in participants] + path + ([engages] if engages else [])
-    item['system_part'] = rules.retention_system(claim, local_nodes) or rules.system_part_of(members)
-    item['_axis'] = rules.axis_of(members)
+    item['system_part'] = system_type  # the detail's system as the reader read it
     return item
-
-
-def conventional_glazing(detail, nodes, claims, source_text):
-    """Use an explicit catalogue heading when a verified pressure-plate fixing shows the mechanism."""
-    if detail.get('system_type') != 'CC' or not any(rules.family(node) in {'glass', 'infill'} for node in nodes):
-        return None
-    page = detail['provenance']['pdf_page']
-    heading = next(
-        (
-            row['text']
-            for row in source_text
-            if row['provenance']['pdf_page'] == page
-            and rules.norm(row['text']) in {'conventional glazing', 'conventional glazing system'}
-        ),
-        None,
-    )
-    if not heading:
-        return None
-    fixing = next(
-        (
-            claim['evidence']
-            for claim in claims
-            if claim.get('graph_eligible')
-            and claim.get('relation') == 'fixed'
-            and claim.get('fastener_assigned')
-            and (claim.get('evidence') or '').strip()
-            and rules.family(claim['source_component']) == 'pressure_plate'
-            and rules.family(claim['target_component']) in {'mullion', 'transom'}
-        ),
-        None,
-    )
-    if fixing:
-        return dict(type='CC', evidence=[f'PDF page {page}: {heading}', fixing], evidence_status='explicit')
-    return None
 
 
 def _table_outputs(catalogue, records, index):
@@ -566,16 +510,11 @@ def detail_outputs(
         did = detail['canonical_id']
         nodes = [e for e in entities if e['canonical_detail_id'] == did]
         claims = [claim for claim in assembly_database if claim['context']['canonical_id'] == did]
-        computed, system_problems = rules.system_issues(detail.get('system_type'), nodes, claims)
-        if computed['type'] is None:
-            explicit = conventional_glazing(detail, nodes, claims, source_text)
-            if explicit:
-                computed, system_problems = explicit, []
-        system_type = computed['type']
-        unresolved = [
-            f"system: {p['issue']} (declared {p.get('declared')}, computed {p.get('computed')})"
-            for p in system_problems
-        ]
+        # The system type is the model's reading of the detail's parts (CC: pressure plate or cover cap; SG:
+        # structural silicone); it is never computed from part names.
+        system_type = detail.get('system_type')
+        computed = dict(type=system_type, evidence=[], evidence_status='visual' if system_type else 'unresolved')
+        unresolved = []
         used, refs, rows = set(), {}, []
         for record, occurrence in ((r, o) for r, items in by_detail.get(did, {}).values() for o in items):
             try:
@@ -616,29 +555,7 @@ def detail_outputs(
             item = _relation(claim, refs, local_nodes, article_rows, system_type, unresolved, shared_fasteners)
             if item is not None:
                 pending.append(item)
-        per_axis = None
-        if system_type == 'semi-SG':
-            # semi-SG: one axis CC, the other SG. Learn each axis's system from relations whose parts
-            # identify it, then give the same system part to the other relations on that axis.
-            seen = {}
-            for item in pending:
-                if item['system_part'] and item['_axis']:
-                    seen.setdefault(item['_axis'], set()).add(item['system_part'])
-            per_axis, axis_problems = rules.semi_axes(seen)
-            unresolved += [f'system: {p}' for p in axis_problems]
-            issues += [
-                dict(category='system_type_check', detail_id=did, issue=p, provenance=detail['provenance'])
-                for p in axis_problems
-            ]
-            for item in pending:
-                if not item['system_part'] and item['_axis'] in per_axis:
-                    item['system_part'] = per_axis[item['_axis']]
-                    item['missing_information'].append(f"system part taken from the {item['_axis']} axis")
         for item in pending:
-            item.pop('_axis')
-            if system_type == 'semi-SG' and not item['system_part']:
-                unresolved.append(f"{item['assembly_id']}: system part (SG or CC) not identifiable in semi-SG detail")
-                continue
             try:
                 assemblies.append(AssemblyRecord.model_validate(item).model_dump())
             except ValidationError as error:
@@ -655,7 +572,7 @@ def detail_outputs(
             title=detail.get('title'),
             view_type=detail.get('view_type'),
             position=detail.get('position'),
-            system=dict(**computed, declared_type=detail.get('system_type'), per_axis=per_axis or None),
+            system=dict(**computed, declared_type=system_type),
             article_database=rows,
             assembly_database=assemblies,
             unresolved=unresolved,
@@ -671,10 +588,6 @@ def detail_outputs(
                     provenance=detail['provenance'],
                 )
             )
-        issues += [
-            dict(category='system_type_check', detail_id=did, **p, provenance=detail['provenance'])
-            for p in system_problems
-        ]
     outputs.extend(_table_outputs(catalogue, article_database, index))
     return outputs, issues
 

@@ -89,26 +89,6 @@ def test_repeated_base_id_table_rows_keep_the_target_variant_size():
     assert articles.linked_facts(unresolved, index, 'shape_annotation') == []
 
 
-def test_conventional_glazing_heading_needs_verified_fixing_and_visible_glass():
-    from facade_dspy.catalogue.assembly import conventional_glazing
-
-    detail = dict(system_type='CC', provenance={'pdf_page': 51})
-    nodes = [{'id': 'glass', 'kind': 'glass'}]
-    fix = dict(
-        graph_eligible=True,
-        relation='fixed',
-        fastener_assigned={'type': 'screw'},
-        source_component={'kind': 'pressure plate'},
-        target_component={'kind': 'transom'},
-        evidence='Screw through pressure plate into transom',
-    )
-    text = [dict(text='Conventional Glazing', provenance={'pdf_page': 51})]
-    assert conventional_glazing(detail, nodes, [fix], text)['type'] == 'CC'
-    assert conventional_glazing(detail, [], [fix], text) is None
-    assert conventional_glazing(detail, nodes, [dict(fix, graph_eligible=False)], text) is None
-    assert conventional_glazing(detail, nodes, [fix], []) is None
-
-
 def test_number_header_identifies_article_only_in_parts_table():
     from facade_dspy.catalogue.articles import article_column
 

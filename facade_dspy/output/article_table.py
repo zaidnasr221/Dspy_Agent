@@ -8,7 +8,7 @@ import re
 from facade_dspy.catalogue.articles import _field_name
 from facade_dspy.catalogue.conflicts import claim_conflict, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import is_repeat_span
-from facade_dspy.knowledge.rules import classes, knowledge
+from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.catalogue.edge_spacing import edge_ends, edge_limits, edge_to_centre
 from facade_dspy.knowledge.numbers import count_token, cued_lengths, length_units, parse_length, printed_count
 
@@ -372,7 +372,7 @@ def _shared_fixation_fact(fact, article_ids, fixation_subjects):
         return dict(fact, per='side')
     if not PER_SIDE.search(quote):
         return None
-    synonyms = classes()['fixation_point']['synonyms']
+    synonyms = NOTATION['fixation_point_words']
     terms = '|'.join(r'\s+'.join(map(re.escape, term.split())) for term in synonyms)
     for marker_key, bound in (('minimum_markers', 'minimum'), ('maximum_markers', 'maximum')):
         markers = '|'.join(map(re.escape, NOTATION[marker_key]))

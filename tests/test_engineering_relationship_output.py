@@ -1,7 +1,6 @@
 from copy import deepcopy
 from pathlib import Path
 from facade_dspy.catalogue import articles
-from facade_dspy.knowledge import rules
 from facade_dspy.contracts.contract_files import CONTRACTS
 from facade_dspy.evaluation.metric import score_detail
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
@@ -9,22 +8,6 @@ from facade_dspy.core.storage import read
 from helpers.pipeline import pdf_file
 from helpers.relationships import PipelineBackend, cc_section, gold_detail, node, BOX, record
 from facade_dspy.output.relationship_status import occurrence_keys, verified_contacts, verified_insertions
-
-
-def test_classification_needs_glass_retention():
-    nodes = [node('p', 'Pressure plate'), node('c', 'Cover cap'), node('g', 'Glass', kind='glass')]
-    assert rules.detail_system(nodes)['type'] is None
-    claims = [
-        dict(
-            source='g',
-            target='p',
-            predicate='clamped_by',
-            basis='drawing_reading',
-            evidence='Glass clamped against plate',
-            graph_eligible=True,
-        )
-    ]
-    assert rules.detail_system(nodes, claims)['type'] == 'CC'
 
 
 def test_variant_does_not_use_callout_as_a_size_and_preserves_fact_scope():

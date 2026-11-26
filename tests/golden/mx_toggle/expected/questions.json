@@ -1035,52 +1035,6 @@
     }
   },
   {
-    "category": "system_type_check",
-    "message": "{\"detail_id\": \"detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575\", \"issue\": \"system_type_without_retention_evidence\", \"declared\": \"SG\"}",
-    "provenance": {
-      "manufacturer_brand": "TECHNAL",
-      "system_id": "MX Toggle",
-      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
-      "edition": null,
-      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
-      "pdf_page": 24,
-      "printed_page": null,
-      "region_id": "p0024:full",
-      "bbox": [
-        0.091,
-        0.08,
-        0.582,
-        0.486
-      ],
-      "source_image": "images/p0024.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "system_type_check",
-    "message": "{\"detail_id\": \"detail:33b91c83726950a9428fc53c5ec6c4f51e7c897b76b7cd4c35361be98eb7cebe\", \"issue\": \"system_type_without_retention_evidence\", \"declared\": \"SG\"}",
-    "provenance": {
-      "manufacturer_brand": "TECHNAL",
-      "system_id": "MX Toggle",
-      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
-      "edition": null,
-      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
-      "pdf_page": 24,
-      "printed_page": null,
-      "region_id": "p0024:full",
-      "bbox": [
-        0.129,
-        0.541,
-        0.935,
-        0.944
-      ],
-      "source_image": "images/p0024.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
     "category": "unresolved_reference",
     "message": "see page 8",
     "provenance": {
@@ -2981,12 +2935,6 @@
     "category": "evidence",
     "message": "JM014",
     "evidence": [
-      {
-        "page": 58,
-        "kind": "detail",
-        "bbox": null,
-        "text": "Top hung rebate gasket"
-      },
       {
         "page": 58,
         "kind": "detail",
