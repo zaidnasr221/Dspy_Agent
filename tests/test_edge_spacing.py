@@ -29,8 +29,8 @@ def _table(fact):
 ISSUE_TABLE = [
     ((50, 'mm', None, 12, 'mm'), 62, ['x0', 'x1'], 'end_to_centre'),
     ((50, 'mm', 'x0', 1.2, 'cm'), 62, ['x0'], 'end_to_centre'),
-    # Negative E/C is illogical: the result (not the inputs) takes its absolute value and is reviewed.
-    ((5, 'mm', 'x0', -12, 'mm'), 7, ['x0'], 'end_to_centre_abs'),
+    # Negative E/C is illogical: the result (not the inputs) takes its absolute value, with no mark.
+    ((5, 'mm', 'x0', -12, 'mm'), 7, ['x0'], 'end_to_centre'),
 ]
 
 
@@ -46,15 +46,13 @@ def test_article_db_and_article_table_give_the_same_number(printed, expected, en
 
 def test_offset_sign_is_its_direction_and_both_units_are_converted():
     reference = dict(measured_from='dimension_line', offset=-1, offset_unit='cm')
-    assert edge_to_centre(150, 'mm', reference) == dict(value=140, offset_applied='subtracted', abs_corrected=False)
-    assert edge_to_centre(15, 'cm', dict(reference, offset=1)) == dict(
-        value=160, offset_applied='added', abs_corrected=False
-    )
+    assert edge_to_centre(150, 'mm', reference) == dict(value=140, offset_applied='subtracted')
+    assert edge_to_centre(15, 'cm', dict(reference, offset=1)) == dict(value=160, offset_applied='added')
     # An offset without its own unit takes the value's unit.
     assert edge_to_centre(2, 'in', dict(reference, offset=1, offset_unit=None))['value'] == pytest.approx(76.2)
     assert edge_to_centre(50, 'mm', dict(measured_from='rail_end', offset=12))['value'] == 50
-    # Inputs keep their signs; only a negative result is made positive and flagged.
-    assert edge_to_centre(-50, 'mm', {}) == dict(value=50, offset_applied='none', abs_corrected=True)
+    # Inputs keep their signs; only a negative result is made positive, with no mark.
+    assert edge_to_centre(-50, 'mm', {}) == dict(value=50, offset_applied='none')
     assert edge_to_centre(5, 'mm', dict(reference, offset=-12, offset_unit='mm'))['value'] == 7
 
 
@@ -188,7 +186,7 @@ def test_a_scanned_catalogue_unit_is_read_from_its_search_ocr(tmp_path):
 
 def test_a_negative_result_takes_its_absolute_value_with_no_question():
     corrected = _edge_distance(_fact(5, 'mm', 'x0', -12, 'mm'))  # #179: abs on the output, no question
-    assert (corrected['value'], corrected['calculation_status']) == (7, 'end_to_centre_abs')
+    assert (corrected['value'], corrected['calculation_status']) == (7, 'end_to_centre')
 
 
 def test_a_separate_offset_without_a_unit_takes_the_catalogue_unit_and_is_marked(tmp_path):
@@ -230,8 +228,8 @@ def test_a_negative_printed_edge_value_is_treated_the_same_in_dspy_and_article_d
     edge = pred.reading.edge_spacing
     dspy_value = edge_to_centre(edge.printed_value, edge.unit, dspy_steps._edge_reference(edge))
     db = _edge_distance(_fact(-50, 'mm', 'x0', None, None) | dict(edge_reference=dict(measured_from='rail_end')))
-    assert dspy_value['value'] == db['value'] == 50 and dspy_value['abs_corrected']
-    assert db['calculation_status'] == 'end_to_centre_abs'
+    assert dspy_value['value'] == db['value'] == 50 and set(dspy_value) == {'value', 'offset_applied'}
+    assert db['calculation_status'] == 'end_to_centre'
 
 
 def _limit(bound, value, rail='top', end='x0', condition=None, subject='entity:a', page=1):

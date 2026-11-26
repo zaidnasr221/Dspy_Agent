@@ -47,7 +47,6 @@
           0.496,
           0.22
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -71,7 +70,6 @@
           0.496,
           0.259
         ],
-        "article_type": null,
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -95,7 +93,6 @@
           0.496,
           0.298
         ],
-        "article_type": null,
         "finish": null,
         "color": null,
         "profile_role": "glass_support",
@@ -119,7 +116,6 @@
           0.496,
           0.347
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -143,7 +139,6 @@
           0.496,
           0.396
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -167,7 +162,6 @@
           0.496,
           0.474
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -191,7 +185,6 @@
           0.496,
           0.514
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -215,7 +208,6 @@
           0.496,
           0.546
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -239,7 +231,6 @@
           0.496,
           0.579
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -263,7 +254,6 @@
           0.496,
           0.612
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -287,7 +277,6 @@
           0.496,
           0.644
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -311,7 +300,6 @@
           0.496,
           0.677
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -335,7 +323,6 @@
           0.496,
           0.71
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_external",
@@ -359,7 +346,6 @@
           0.496,
           0.742
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -383,7 +369,6 @@
           0.496,
           0.775
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -407,7 +392,6 @@
           0.496,
           0.808
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -431,7 +415,6 @@
           0.496,
           0.84
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -455,7 +438,6 @@
           0.496,
           0.873
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -479,7 +461,6 @@
           0.496,
           0.907
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "spacer",

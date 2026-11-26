@@ -53,7 +53,7 @@ def test_installation_values_at_different_places_are_not_a_conflict_and_keep_the
     assert assembly._pick([_limit('m.d', None), _limit('n.d', None, rail='left')], {'s1'}, 'spacing_span')[1] == []
 
 
-def test_an_absolute_corrected_edge_value_is_flagged_in_the_article_table_row():
+def test_a_negative_edge_value_is_published_positive_with_no_mark():
     from facade_dspy.output import article_table
 
     row = dict(edge_spacing=dict(x0=None, x1=None), conflicts=[])
@@ -65,10 +65,7 @@ def test_an_absolute_corrected_edge_value_is_flagged_in_the_article_table_row():
         provenance=dict(pdf_page=3),
     )
     article_table._edges(row, [fact])
-    assert row['edge_spacing']['x0'] == [20.0, 20.0] and row['edge_spacing_abs_corrected'] == ['x0']
-    plain = dict(edge_spacing=dict(x0=None, x1=None), conflicts=[])
-    article_table._edges(plain, [dict(fact, edge_reference=dict(rail_end='x0'))])
-    assert 'edge_spacing_abs_corrected' not in plain
+    assert row['edge_spacing']['x0'] == [20.0, 20.0] and 'edge_spacing_abs_corrected' not in row
 
 
 def test_a_value_printed_for_another_condition_is_kept_under_its_place():

@@ -33,10 +33,12 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # region_extraction 16, selected_source_verification 5: the system type is CC (a pressure plate or a cover
 # cap) or SG (glass bonded by silicone), as read; no semi-SG and no per-relation system_part.
 # region_extraction 17: the CC and SG parts come from knowledge/system_profiles.json (decided_by, typical_parts).
+# region_extraction 18, selected_source_verification 6: a callout number goes to the part its leader ends on;
+# a number not read in full is left null.
 STAGE_VERSIONS = {
     'document_identity': 1,
-    'region_extraction': 17,
-    'selected_source_verification': 5,
+    'region_extraction': 18,
+    'selected_source_verification': 6,
     'relationship_verification': 4,
 }
 # openai 3: reasoning effort medium by default, larger extraction output cap.

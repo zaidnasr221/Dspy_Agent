@@ -103,7 +103,6 @@
           0.654,
           0.477
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -129,7 +128,6 @@
           0.665,
           0.487
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "toggle",
@@ -153,7 +151,6 @@
           0.631,
           0.49
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "glass_support",
@@ -177,7 +174,6 @@
           0.658,
           0.475
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "glass",
@@ -201,7 +197,6 @@
           0.665,
           0.481
         ],
-        "article_type": null,
         "finish": null,
         "color": null,
         "profile_role": "fixation_point",
@@ -225,7 +220,6 @@
           0.665,
           0.91
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "toggle",
@@ -249,7 +243,6 @@
           0.631,
           0.918
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "glass_support",
@@ -273,7 +266,6 @@
           0.658,
           0.903
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "glass",
@@ -297,7 +289,6 @@
           0.665,
           0.91
         ],
-        "article_type": null,
         "finish": null,
         "color": null,
         "profile_role": "fixation_point",
@@ -321,7 +312,6 @@
           0.934,
           0.537
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -345,7 +335,6 @@
           0.855,
           0.624
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": "mullion",
@@ -369,7 +358,6 @@
           0.848,
           0.609
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "toggle",
@@ -393,7 +381,6 @@
           0.856,
           0.694
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": "mullion",
@@ -417,7 +404,6 @@
           0.837,
           0.699
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "screw",
@@ -441,7 +427,6 @@
           0.856,
           0.786
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": "mullion",
@@ -465,7 +450,6 @@
           0.837,
           0.794
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "screw",
@@ -492,7 +476,6 @@
         "fastener_id": null,
         "relation_type": "insertion",
         "relation_clarification": null,
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,

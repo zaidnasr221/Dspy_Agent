@@ -209,13 +209,6 @@ def test_a_refusal_has_its_own_error_and_is_not_paid_again(tmp_path, monkeypatch
     assert len(sent) > paid
 
 
-def test_fixing_traces_work_with_any_backend():
-    from facade_dspy.pipeline.agent import FacadeExtractionAgent
-
-    agent = FacadeExtractionAgent(out='unused', budget_usd=1, backend='anthropic', trace_fixing_paths=True)
-    assert agent.trace_fixing_paths
-
-
 def test_the_run_releases_what_a_timed_out_call_held(tmp_path):
     """Agent level: a call sent without reply holds its reservation until the end of the run, then it is
     released and reported as unverified in cost_summary.json."""

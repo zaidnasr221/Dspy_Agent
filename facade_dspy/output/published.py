@@ -6,7 +6,6 @@ import re
 
 from facade_dspy.catalogue.deliverables import printed_name
 from facade_dspy.contracts.published_schema import ArticleDB, AssemblyDB
-from facade_dspy.knowledge import rules
 from facade_dspy.output.article_table import UNRESOLVED_OFFSET
 
 FIELDS = ('depth', 'constraint', 'material', 'finish', 'color')
@@ -156,7 +155,7 @@ def _article(article, rows):
             other[key] = text
             seen.add(text)
     return dict(
-        profile_id=article.get('profile_id') and article['profile_id'].strip(rules.FOOTNOTE_MARKS).strip(),
+        profile_id=article.get('profile_id'),  # as printed; 'A100*' is a different profile than 'A100'
         name=_name(article) if article.get('label') else _printed_role(article.get('profile_role')),
         **fields,
         placements=placements,

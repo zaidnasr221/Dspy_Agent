@@ -60,14 +60,12 @@ def test_update_refuses_changed_code_with_the_same_version(tmp_path, monkeypatch
 
 
 def test_the_output_shaping_code_named_in_203_is_pinned():
-    """#203 names dspy_steps.py, normalize.py, rules.py and prepare_images; the fixing trace shapes the
-    region result too when --trace-fixing-paths is on."""
+    """#203 names dspy_steps.py, normalize.py, rules.py and prepare_images."""
     pinned = {target for targets in stage_pins.STAGE_CODE.values() for target in targets}
     assert {
         'contracts/normalize.py',
         'knowledge/rules.py',
         'document/source.py:prepare_images',
-        'extraction/fixing_trace.py:trace_empty_paths',
     } <= pinned
     for step in ('ClassifyDrawing', 'ExtractPieceSpacing', 'ClassifyRelation'):
         assert any(t.startswith('extraction/dspy_steps.py:') for t in stage_pins.STAGE_CODE['dspy_steps.' + step])

@@ -26,7 +26,7 @@
           0.808,
           0.899
         ],
-        "system_type": "semi-SG",
+        "system_type": null,
         "position": "Transom",
         "view_type": "assembly_section_2d"
       },
@@ -61,7 +61,6 @@
           0.54,
           0.528
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -85,7 +84,6 @@
           0.451,
           0.529
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "spacer",
@@ -109,7 +107,6 @@
           0.549,
           0.545
         ],
-        "article_type": "bar",
         "finish": "anodized",
         "color": "black",
         "profile_role": null,
@@ -133,7 +130,6 @@
           0.453,
           0.605
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -157,7 +153,6 @@
           0.419,
           0.632
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "structural_silicone",
@@ -181,7 +176,6 @@
           0.532,
           0.712
         ],
-        "article_type": "bar",
         "finish": "anodized",
         "color": "black",
         "profile_role": null,
@@ -205,7 +199,6 @@
           0.349,
           0.821
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": "pressure_plate",
@@ -229,7 +222,6 @@
           0.374,
           0.781
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "sealing_tape",
@@ -253,7 +245,6 @@
           0.331,
           0.824
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": "cover_cap",
@@ -277,7 +268,6 @@
           0.465,
           0.757
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -301,7 +291,6 @@
           0.369,
           0.833
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_external",
@@ -325,7 +314,6 @@
           0.447,
           0.83
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -349,7 +337,6 @@
           0.521,
           0.824
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": "glazing_adaptor",
@@ -373,7 +360,6 @@
           0.808,
           0.825
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": "transom",
@@ -397,7 +383,6 @@
           0.553,
           0.67
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -421,7 +406,6 @@
           0.749,
           0.654
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -445,7 +429,6 @@
           0.737,
           0.647
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "cleat",
@@ -469,7 +452,6 @@
           0.586,
           0.575
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "cleat",
@@ -493,7 +475,6 @@
           0.74,
           0.577
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -517,7 +498,6 @@
           0.718,
           0.61
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -541,7 +521,6 @@
           0.737,
           0.53
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "cleat",
@@ -565,7 +544,6 @@
           0.747,
           0.547
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -589,7 +567,6 @@
           0.724,
           0.491
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -613,7 +590,6 @@
           0.396,
           0.641
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "glass",
@@ -637,7 +613,6 @@
           0.479,
           0.528
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "glass",
@@ -661,7 +636,6 @@
           0.396,
           0.898
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "glass",
@@ -685,7 +659,6 @@
           0.491,
           0.754
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "screw",
@@ -711,7 +684,6 @@
           0.369,
           0.719
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_external",
@@ -738,7 +710,6 @@
         "fastener_id": null,
         "relation_type": "insertion",
         "relation_clarification": null,
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -767,7 +738,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Gasket-to-pane sealing contact.",
-        "system_part": "SG",
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -796,7 +766,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Visible interface.",
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -825,7 +794,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Visible interface.",
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -854,7 +822,6 @@
         "fastener_id": null,
         "relation_type": "bonded",
         "relation_clarification": null,
-        "system_part": "SG",
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -883,7 +850,6 @@
         "fastener_id": null,
         "relation_type": "bonded",
         "relation_clarification": null,
-        "system_part": "SG",
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -912,7 +878,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Visible gasket/profile interface.",
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -941,7 +906,6 @@
         "fastener_id": null,
         "relation_type": "insertion",
         "relation_clarification": null,
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -970,7 +934,6 @@
         "fastener_id": null,
         "relation_type": "insertion",
         "relation_clarification": null,
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -999,7 +962,6 @@
         "fastener_id": null,
         "relation_type": "insertion",
         "relation_clarification": null,
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1028,7 +990,6 @@
         "fastener_id": null,
         "relation_type": "insertion",
         "relation_clarification": null,
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1057,7 +1018,6 @@
         "fastener_id": null,
         "relation_type": "insertion",
         "relation_clarification": null,
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1086,7 +1046,6 @@
         "fastener_id": null,
         "relation_type": "insertion",
         "relation_clarification": null,
-        "system_part": "CC",
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1115,7 +1074,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Gasket sealing interface.",
-        "system_part": "CC",
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1144,7 +1102,6 @@
         "fastener_id": null,
         "relation_type": "insertion",
         "relation_clarification": null,
-        "system_part": "CC",
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1173,7 +1130,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Gasket sealing interface.",
-        "system_part": "CC",
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1202,7 +1158,6 @@
         "fastener_id": null,
         "relation_type": "insertion",
         "relation_clarification": null,
-        "system_part": "CC",
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1231,7 +1186,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Visible gasket/adaptor interface.",
-        "system_part": "CC",
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1260,7 +1214,6 @@
         "fastener_id": "n27",
         "relation_type": "fixed",
         "relation_clarification": null,
-        "system_part": "CC",
         "passes_through": [
           "n7",
           "n10"
@@ -1292,7 +1245,6 @@
         "fastener_id": null,
         "relation_type": "insertion",
         "relation_clarification": null,
-        "system_part": "CC",
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1321,7 +1273,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Visible profile interface.",
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1350,7 +1301,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Visible tape interface.",
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1379,7 +1329,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Joint contact.",
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -1408,7 +1357,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Joint contact.",
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,

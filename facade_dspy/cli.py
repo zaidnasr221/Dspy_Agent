@@ -72,11 +72,6 @@ def build_parser():
     parser.add_argument(
         '--relation-feedback', action='store_true', help='Recheck uncertain or unanswered relationship claims once'
     )
-    parser.add_argument(
-        '--trace-fixing-paths',
-        action='store_true',
-        help='Trace empty fixing paths in tight crops before relationship verification',
-    )
     parser.add_argument('--target-pages', type=page_numbers, help='Physical page numbers or ranges, e.g. 10-19,51')
     parser.add_argument(
         '--retry-failed',
@@ -123,7 +118,6 @@ def main(argv=None):
         index_only=args.index_only,
         target_pages=args.target_pages,
         relation_feedback=args.relation_feedback,
-        trace_fixing_paths=args.trace_fixing_paths,
         workers=args.workers,
         retry_failed=args.retry_failed,
         retry_pages=args.retry_pages,

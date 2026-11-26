@@ -156,17 +156,10 @@ class WorkQueue:
         for j in affected:
             self.jobs[j].update(status='stale', updated_at=stamp())
 
-    def invalidate(self, job_id, reason=None):
-        with self.lock:
-            if job_id not in self.jobs:
-                raise KeyError(job_id)
-            self._invalidate(job_id)
-            self._save()
-
     def retry(self, job_id):
         with self.lock:
             if self.status(job_id) not in ('failed', 'stale'):
-                raise ValueError('Retry only failed/stale jobs; invalidate completed jobs first')
+                raise ValueError('Retry only failed/stale jobs')
             self.jobs[job_id].update(status='pending', updated_at=stamp())
             self._save()
 

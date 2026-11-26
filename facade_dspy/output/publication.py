@@ -138,11 +138,6 @@ def publish(run, queue, units, identity, status, costs):
                     if response.get(field):
                         raw = safe_path(run, response[field])
                         copy_file(raw, snapshot / raw.relative_to(run))
-            if stage == 'extract':
-                for trace in record.get('metadata', {}).get('fixing_traces', []):
-                    for path in [trace['receipt'], *trace.get('artifacts', [])]:
-                        artifact = safe_path(run, path)
-                        copy_file(artifact, snapshot / artifact.relative_to(run))
     for name in (
         'model_selection.json',
         'cost_ledger.json',
@@ -156,7 +151,7 @@ def publish(run, queue, units, identity, status, costs):
     coverage['missing_regions'] = missing_regions(run, missing)
     dump(snapshot / 'coverage.json', coverage)
     files = [snapshot / name for name in ('document.json', 'units.json') if (snapshot / name).is_file()]
-    for directory in ('proposals', 'reviews', 'verifications', 'imported_originals', 'raw_responses', 'fixing_traces'):
+    for directory in ('proposals', 'reviews', 'verifications', 'imported_originals', 'raw_responses'):
         files.extend(p for p in (snapshot / directory).rglob('*') if p.is_file())
     dump(
         snapshot / 'replay_manifest.json',

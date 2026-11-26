@@ -13,7 +13,7 @@ import dspy
 from dotenv import load_dotenv
 from facade_dspy.core.storage import dump, read, objecthash, safe_path
 from facade_dspy.core.queue import WorkQueue, digest
-from facade_dspy.core.reading_contract import contract, text_hash, write_contract
+from facade_dspy.core.reading_contract import contract, write_contract
 from facade_dspy.document.source import (
     acquire,
     index,
@@ -54,7 +54,6 @@ from facade_dspy.backends.model import make_backend_factory
 from facade_dspy.core.storage import result_path
 from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.output.publication import publish, published_directory
-from facade_dspy.extraction.fixing_trace import trace_empty_paths
 from facade_dspy.extraction.dspy_steps import execute_typed
 
 
@@ -128,6 +127,11 @@ Work in this order:
    spacer, setting block, bracket, cleat, anchor, fastener, glass, sealant, tool, accessory.
    - article_id: only a number printed for that part (in a callout, leader label or table row).
      Copy it exactly as printed. Never invent, complete, or reuse a number from another part.
+     Follow each leader line to its end (arrow, dot or tick) and give the number to the part at that end,
+     not to the nearest part or a part the line crosses. One label with several lines names every part a
+     line ends on. Where labels or lines are close together, match each label to its own line. A number too
+     small or blurred to read every character, or a line whose end is not clear: article_id null, say why in
+     unresolved; never complete a partly read number.
      If a size is printed next to the number ('<article_no> <n>(mm)'), keep the number in article_id and put
      the whole printed text in label so the size can be matched to a table variant.
    - label: what the page prints for the part, name and number together when both are printed
@@ -323,7 +327,9 @@ Check, in this order:
 1. every article_id is printed exactly as written and belongs to that part; dimensions or drawing
    numbers are not recorded as article IDs;
 2. table rows/columns are aligned, every printed row is present, units are printed;
-3. callout numbers match their leaders; profile_role is the printed name (a drawn part with nothing
+3. callout numbers match their leaders: each number belongs to the part its line ends on (not the nearest
+   part or one the line crosses), a label with several lines names each part a line ends on, and a number
+   not read in full is not recorded; profile_role is the printed name (a drawn part with nothing
    printed about it has no role: that is not an error; nor is a role left null in this region when only
    another page prints it, since the article is completed from its other pages after reading - report
    that as a 'question' at most);
@@ -440,7 +446,6 @@ class FacadeExtractionAgent(dspy.Module):
         backend=None,
         target_pages=None,
         relation_feedback=False,
-        trace_fixing_paths=False,
         workers=1,
         retry_failed=False,
         retry_pages=None,
@@ -476,7 +481,6 @@ class FacadeExtractionAgent(dspy.Module):
         self.retried = set()
         if self.fresh_read and not (self.retry_failed or self.retry_pages):
             raise ValueError('--fresh-read applies to retried regions; use it with --retry-failed or --retry-pages')
-        self.trace_fixing_paths = trace_fixing_paths
         self.support_plan = {}
         self.backend = None
         self.queue = None
@@ -591,16 +595,6 @@ class FacadeExtractionAgent(dspy.Module):
                 )
                 next(d for d in value['details'] if d['id'] == node['detail_id'])['drawing_refs'].append(code)
         value = self.profiling.call('structural_validation', validate, value, unit['pdf_page'])
-        fixing_traces = []
-        if self.trace_fixing_paths:
-            fixing_traces = trace_empty_paths(
-                value,
-                self.run / 'source.pdf',
-                self.run / 'fixing_traces' / objecthash(unit_id)[:20],
-                self.backend,
-                self._heartbeat,
-            )
-            value = validate(value, unit['pdf_page'])
         for span in visual.source_text:
             a, b, c, d = span.bbox
             if not 0 <= a <= c <= 1 or not 0 <= b <= d <= 1:
@@ -621,7 +615,6 @@ class FacadeExtractionAgent(dspy.Module):
                 model=self.model,
                 representation_repairs=repairs,
                 tool_receipt=reply,
-                **({'fixing_traces': fixing_traces} if fixing_traces else {}),
                 bbox_precision='approximate full-page evidence locator; not CAD geometry',
             ),
         )
@@ -974,19 +967,8 @@ class FacadeExtractionAgent(dspy.Module):
             'selected_source_verification': (REVIEW_RULES, VisualReview),
             'relationship_verification': (RELATION_RULES, RelationCheck),
         }
-        settings = {stage: {} for stage in stages}
-        if self.trace_fixing_paths:
-            # The region job also sends the fixing-trace prompt and schema: they decide its result too.
-            from facade_dspy.extraction import fixing_trace
-
-            settings['region_extraction'] = dict(
-                fixing_trace_prompt_sha256=text_hash(fixing_trace.PROMPT),
-                fixing_trace_schema_sha256=text_hash(fixing_trace.Trace.model_json_schema()),
-            )
         self.contracts = {
-            stage: write_contract(
-                self.run, contract(stage, prompt, model.model_json_schema(), selection, **settings[stage])
-            )
+            stage: write_contract(self.run, contract(stage, prompt, model.model_json_schema(), selection))
             for stage, (prompt, model) in stages.items()
         }
 
@@ -1033,7 +1015,7 @@ class FacadeExtractionAgent(dspy.Module):
             ]
             + ([self.run / 'model_selection.json'] if (self.run / 'model_selection.json').exists() else []),
             [f'p{unit["pdf_page"]:04}:index'] + [f'p{item["pdf_page"]:04}:index' for item in support],
-            {'scope': unit, **({'trace_fixing_paths': True} if self.trace_fixing_paths else {})},
+            {'scope': unit},
         )
         return jid
 
@@ -1214,11 +1196,11 @@ class FacadeExtractionAgent(dspy.Module):
                             scheduled.add(unit['unit_id'])
         return order, pilot
 
-    def _job_result(self, outputs, receipts, extra_cost=0, **fields):
+    def _job_result(self, outputs, receipts, **fields):
         """A model job's result: its saved files and raw replies, and the cost of the calls not served from cache."""
         raw = [safe_path(self.run, r['raw_response']) for r in receipts if r.get('raw_response')]
         cost = sum(r.get('reported_cost_usd') or 0 for r in receipts if not r.get('cache_hit'))
-        return {'outputs': [*outputs, *raw], 'new_api_cost_usd': cost + extra_cost, **fields}
+        return {'outputs': [*outputs, *raw], 'new_api_cost_usd': cost, **fields}
 
     def _extraction_handler(self, u):
         def extract(spec):
@@ -1230,16 +1212,7 @@ class FacadeExtractionAgent(dspy.Module):
                 FRESH_READ.reset(fresh)
             target = result_path(self.run, u)
             dump(target, record)
-            traces = record['metadata'].get('fixing_traces', [])
-            result = self._job_result(
-                [target],
-                [record['metadata']['tool_receipt']],
-                extra_cost=sum(t['reported_cost_usd'] for t in traces),
-                review_status='proposed',
-            )
-            for trace in traces:
-                result['outputs'].extend(safe_path(self.run, path) for path in [trace['receipt'], *trace['artifacts']])
-            return result
+            return self._job_result([target], [record['metadata']['tool_receipt']], review_status='proposed')
 
         return extract
 

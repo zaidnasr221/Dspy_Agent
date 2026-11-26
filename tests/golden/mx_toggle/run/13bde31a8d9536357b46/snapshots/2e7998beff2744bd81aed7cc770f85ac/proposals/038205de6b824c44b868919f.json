@@ -159,7 +159,6 @@
           0.422,
           0.167
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": "mullion",
@@ -183,7 +182,6 @@
           0.422,
           0.199
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": "transom",
@@ -207,7 +205,6 @@
           0.422,
           0.232
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -231,7 +228,6 @@
           0.422,
           0.265
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -255,7 +251,6 @@
           0.422,
           0.376
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -279,7 +274,6 @@
           0.422,
           0.401
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -303,7 +297,6 @@
           0.422,
           0.425
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -327,7 +320,6 @@
           0.584,
           0.544
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -351,7 +343,6 @@
           0.584,
           0.568
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "screw",
@@ -375,7 +366,6 @@
           0.584,
           0.592
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "screw",
@@ -399,7 +389,6 @@
           0.584,
           0.641
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -423,7 +412,6 @@
           0.584,
           0.688
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -447,7 +435,6 @@
           0.584,
           0.713
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -471,7 +458,6 @@
           0.584,
           0.778
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -495,7 +481,6 @@
           0.584,
           0.803
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "toggle",
@@ -519,7 +504,6 @@
           0.584,
           0.827
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "glass_support",
@@ -543,7 +527,6 @@
           0.584,
           0.88
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -567,7 +550,6 @@
           0.584,
           0.904
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "glass_support",
@@ -591,7 +573,6 @@
           0.584,
           0.929
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "cleat",
@@ -615,7 +596,6 @@
           0.922,
           0.544
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -639,7 +619,6 @@
           0.922,
           0.617
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -663,7 +642,6 @@
           0.922,
           0.641
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -687,7 +665,6 @@
           0.922,
           0.688
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -711,7 +688,6 @@
           0.922,
           0.713
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -735,7 +711,6 @@
           0.922,
           0.737
         ],
-        "article_type": "piece",
         "finish": null,
         "color": "black",
         "profile_role": null,

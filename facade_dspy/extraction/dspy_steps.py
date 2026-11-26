@@ -43,7 +43,6 @@ from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.core.storage import dump, read, intermediate
 from facade_dspy.core.tool_protocol import FRESH_READ, AuthenticationFailure, InsufficientCredits
 
-RELATIONS = ('clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other')
 VIEWS = ('profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table')
 NUMBER = re.compile(r'(?<![\d.,])' + PRINTED_NUMBER)
 # Errors that end the run: BestOfN must not retry or swallow them.
@@ -169,7 +168,7 @@ def spacing_reward(args, pred):
         return 0.0
     if edge and edge.offset_unit and not rules.printed_unit(edge.offset_unit, quote):
         return 0.0
-    # A negative edge reading is resolved by edge_to_centre (absolute result, flagged), as in article_db.
+    # A negative edge reading is resolved by edge_to_centre (absolute result, no mark), as in article_db.
     if reading.spacing and reading.spacing.value < 0:
         return 0.0
     bound = reading.spacing.bound if reading.spacing else None

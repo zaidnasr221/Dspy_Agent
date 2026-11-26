@@ -30,9 +30,6 @@ from facade_dspy.catalogue import deliverables
 from facade_dspy.catalogue.conflicts import is_ditto
 from facade_dspy.core.storage import read, dump, objecthash
 from facade_dspy.contracts.schema import validate
-from facade_dspy.core.storage import result_path
-from facade_dspy.contracts.schema import Identity
-import shutil
 from facade_dspy.knowledge import rules
 
 
@@ -1016,26 +1013,3 @@ def export(run, units, identity, status, costs):
     _write_full_pages(run, scope, found.records, complete, metadata_pages, leaves)
     _write_review(run, status, scope, found, questions, crops, complete)
     return coverage
-
-
-def export_with_context(out, source, units, costs, status):
-    document = read(source / 'document.json')
-    identity = Identity.model_validate({key: document[key] for key in Identity.model_fields}).model_dump()
-    # Preserve the saved catalogue context so cross-page links and dimensions
-    # still resolve when only a few target pages were re-extracted.
-    refined_units = {unit['unit_id'] for unit in units}
-    all_units = read(source / 'units.json')
-    for unit in all_units:
-        original = result_path(source, unit)
-        if unit['unit_id'] in refined_units or not original.is_file():
-            continue
-        shutil.copy2(original, result_path(out, unit))
-        for name in ('reviews', 'verifications'):
-            artifact = source / name / original.name
-            if artifact.is_file():
-                shutil.copy2(artifact, out / name / artifact.name)
-        image = f"p{unit['pdf_page']:04}.png"
-        if not (out / 'images' / image).is_file():
-            shutil.copy2(source / 'images' / image, out / 'images' / image)
-    dump(out / 'units.json', all_units)
-    export(out, all_units, identity, status, costs)

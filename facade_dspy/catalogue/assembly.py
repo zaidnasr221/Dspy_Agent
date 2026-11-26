@@ -572,7 +572,7 @@ def detail_outputs(
             title=detail.get('title'),
             view_type=detail.get('view_type'),
             position=detail.get('position'),
-            system=dict(**computed, declared_type=system_type),
+            system=computed,
             article_database=rows,
             assembly_database=assemblies,
             unresolved=unresolved,

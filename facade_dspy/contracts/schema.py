@@ -600,7 +600,6 @@ class DetailSystem(Record):
     type: SystemType | None
     evidence: list[str] = Field(default_factory=list)
     evidence_status: EvidenceStatus
-    declared_type: SystemType | None = None
 
 
 class DetailOutput(Record):

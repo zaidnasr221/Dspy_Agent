@@ -47,7 +47,6 @@
           0.5,
           0.53
         ],
-        "article_type": null,
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -71,7 +70,6 @@
           0.5,
           0.53
         ],
-        "article_type": null,
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -98,7 +96,6 @@
         "fastener_id": null,
         "relation_type": null,
         "relation_clarification": null,
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,

@@ -144,16 +144,19 @@ def drawing_reference(value):
     return bool(value) and any(re.match(p + r'(?:\b|$)', value.strip(), re.I) for p in DRAWING_REFERENCE_PATTERNS)
 
 
-FOOTNOTE_MARKS = '*†‡'  # a footnote mark printed beside an article number is not part of it
+# A footnote mark is part of the article ID ('A100*' is another profile than 'A100'); it is ignored
+# only when checking that a value looks like an article ID.
+FOOTNOTE_MARKS = '*†‡'
 
 
 def article_key(value):
     """Registry key for a literal article ID; callers keep the literal text separately.
 
     Outer whitespace removed, inner spacing normalised, and spaces between digit groups
-    dropped so equivalent printed spellings resolve to one component.
+    dropped so equivalent printed spellings resolve to one component. A footnote mark stays:
+    a marked ID names a different profile.
     """
-    text = re.sub(r'[  ]+', ' ', str(value).strip().strip(FOOTNOTE_MARKS).strip())
+    text = re.sub(r'[  ]+', ' ', str(value).strip())
     return re.sub(r'(?<=\d) (?=\d)', '', text)
 
 

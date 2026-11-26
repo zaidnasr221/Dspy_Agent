@@ -10,12 +10,6 @@
       "x1": "top"
     }
   },
-  "panel_sides": [
-    "top",
-    "bottom",
-    "left",
-    "right"
-  ],
   "rail_aliases": {
     "top": [
       "top",

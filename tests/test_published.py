@@ -154,3 +154,11 @@ def test_a_part_without_a_printed_article_id_and_its_relations_are_not_published
     assert [a['profile_id'] for a in published_articles['articles']] == ['A1', 'A2']
     assert [[p['profile_id'] for p in a['participants']] for a in published_assemblies['assemblies']] == [['A1', 'A2']]
     assert not any('glass' in q['message'] for q in review)
+
+
+def test_an_article_number_is_published_with_its_footnote_mark():
+    articles, assemblies, rows = _databases()
+    articles['articles'][0]['profile_id'] = 'A1*'
+    rows['articles'][0]['profile_id'] = 'A1*'
+    published = publish(articles, assemblies, rows)[0]['articles']
+    assert published[0]['profile_id'] == 'A1*'

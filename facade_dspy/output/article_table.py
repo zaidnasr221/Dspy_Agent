@@ -112,7 +112,6 @@ def _edges(row, facts):
     slots = defaultdict(list)
     expressions = defaultdict(list)
     approximate_ends = set()
-    corrected_ends = set()
     for fact in facts:
         if fact.get('_offset_conflicts'):
             for conflict in fact['_offset_conflicts']:
@@ -153,8 +152,6 @@ def _edges(row, facts):
                 if result is None:
                     expressions[name].append((str(printed) + offset_text, fact))
                     continue
-                if result['abs_corrected']:
-                    corrected_ends.add(end)
                 slots[name].append((result['value'], fact))
     rules = {}
     for end in ('x0', 'x1'):
@@ -171,9 +168,6 @@ def _edges(row, facts):
         row['edge_spacing_rule'] = rules
     if approximate_ends:
         row['edge_spacing_bound'] = {end: 'approx' for end in ('x0', 'x1') if end in approximate_ends}
-    corrected = [end for end in ('x0', 'x1') if end in corrected_ends and row['edge_spacing'][end]]
-    if corrected:
-        row['edge_spacing_abs_corrected'] = corrected
 
 
 def _quantity(fact):

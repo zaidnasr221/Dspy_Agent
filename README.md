@@ -117,7 +117,7 @@ cost is reserved and the output is capped (`max_output_tokens` / `max_tokens`), 
 provider releases the reservation. A request that was sent but got no reply (a timeout) keeps its
 reservation until the end of the run, then it is released and listed in `cost_summary.json` as
 `unverified_calls` / `unverified_reserved_usd`: its real cost is unknown, so check it on the provider's
-usage page. The side tools (`dspy_steps`, `fixing_trace`) do the same at the end of their run, even one
+usage page. The side tool `dspy_steps` does the same at the end of its run, even one
 that stops on an error; a `dspy_steps` rerun in the same `--out` also releases what a killed run left held.
 
 Each call reserves its exact maximum cost (counted input plus the output cap at the table price).
@@ -127,7 +127,7 @@ and any long-prompt tier) are in `facade_dspy/knowledge/model_prices.json`, one 
 with its provider. Any vision model listed there can be used with `--model` on its own backend;
 an unlisted model is refused, so the budget is never computed with wrong prices.
 
-Side tools (`extraction.dspy_steps`, `extraction.fixing_trace`) use the backend and
+The side tool `extraction.dspy_steps` uses the backend and
 model of the run they read (its `model_selection.json`), or the defaults when they read a PDF
 directly. Override with `--backend` / `--model`.
 
@@ -187,8 +187,7 @@ fails if they drift.
   size properties; different printed sizes, or different depths, are a conflict.
 - A minimum and a maximum printed for the same place (rail, rail end, condition) are one interval.
 - An article's own fields (role, material, finish, color) come from its article table first,
-  then from printed text in the drawing; a drawing that prints another value is a conflict. The role
-  printed in a table's Description-like column (`knowledge/table_roles.json`) decides over the drawing.
+  then from printed text in the drawing; a drawing that prints another value is a conflict.
   Nothing is taken from the drawn shape alone: a part with no printed ID or table row keeps role `other`
   ("role not printed").
   Installation fields (edge_spacing, spacing, quantity) and relationships come from the drawing.
@@ -197,10 +196,8 @@ fails if they drift.
   (`catalogue/edge_spacing.py:edge_to_centre`) for `article_db.json`, the
   assembly view and `dspy_steps`. Measured to a dimension line, the printed offset is added with its
   sign (positive inward); value and offset are each converted to mm. No rail end shown: the value applies
-  to both x0 and x1. Inputs keep their signs; a negative result is illogical, so it
-  takes its absolute value and is raised as `edge_spacing_abs_corrected` for review of the reading.
-  An interval with a negative limit is not made positive (that would collapse the range): it stays a
-  question.
+  to both x0 and x1. Inputs keep their signs; a negative result is illogical, so it is published as
+  its absolute value with no mark (an interval's limits too, re-ordered lowest first).
   An offset printed on its own ("toggle offset 30") is linked to the edge value of the same article, page
   and rail once, before both outputs are built; an edge value for all rails gets each rail's offset in
   the article table and stays unresolved in `article_db.json`.

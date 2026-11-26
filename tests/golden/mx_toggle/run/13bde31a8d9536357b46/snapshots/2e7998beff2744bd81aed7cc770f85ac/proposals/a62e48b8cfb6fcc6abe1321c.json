@@ -75,7 +75,6 @@
           0.533,
           0.366
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "glass",
@@ -99,7 +98,6 @@
           0.21,
           0.155
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "toggle",
@@ -127,7 +125,6 @@
           0.902,
           0.41
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "glass",
@@ -151,7 +148,6 @@
           0.654,
           0.155
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "toggle",

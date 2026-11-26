@@ -61,7 +61,6 @@
           0.646,
           0.256
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -85,7 +84,6 @@
           0.772,
           0.256
         ],
-        "article_type": "piece",
         "finish": null,
         "color": "Black",
         "profile_role": "toggle",
@@ -109,7 +107,6 @@
           0.899,
           0.253
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "glass_support",
@@ -133,7 +130,6 @@
           0.433,
           0.254
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -157,7 +153,6 @@
           0.646,
           0.337
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -181,7 +176,6 @@
           0.768,
           0.334
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "toggle",
@@ -205,7 +199,6 @@
           0.899,
           0.334
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "glass_support",
@@ -229,7 +222,6 @@
           0.651,
           0.419
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -253,7 +245,6 @@
           0.768,
           0.415
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "toggle",
@@ -277,7 +268,6 @@
           0.899,
           0.415
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "glass_support",
@@ -301,7 +291,6 @@
           0.651,
           0.5
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -325,7 +314,6 @@
           0.768,
           0.496
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "toggle",
@@ -349,7 +337,6 @@
           0.899,
           0.496
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "glass_support",
@@ -373,7 +360,6 @@
           0.646,
           0.581
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -397,7 +383,6 @@
           0.768,
           0.577
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "toggle",
@@ -421,7 +406,6 @@
           0.899,
           0.577
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "glass_support",
@@ -445,7 +429,6 @@
           0.646,
           0.67
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -469,7 +452,6 @@
           0.772,
           0.67
         ],
-        "article_type": "piece",
         "finish": null,
         "color": "Black",
         "profile_role": "toggle",
@@ -493,7 +475,6 @@
           0.899,
           0.667
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "glass_support",
@@ -517,7 +498,6 @@
           0.433,
           0.668
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -541,7 +521,6 @@
           0.646,
           0.751
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "gasket_internal",
@@ -565,7 +544,6 @@
           0.768,
           0.748
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "toggle",
@@ -589,7 +567,6 @@
           0.899,
           0.748
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": "glass_support",
@@ -613,7 +590,6 @@
           0.666,
           0.865
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -640,7 +616,6 @@
           0.665,
           0.868
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -664,7 +639,6 @@
           0.665,
           0.815
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "glass",
@@ -688,7 +662,6 @@
           0.665,
           0.887
         ],
-        "article_type": "parameter",
         "finish": null,
         "color": null,
         "profile_role": "glass",
@@ -712,7 +685,6 @@
           0.608,
           0.867
         ],
-        "article_type": "bar",
         "finish": null,
         "color": null,
         "profile_role": "spacer",
@@ -736,7 +708,6 @@
           0.711,
           0.887
         ],
-        "article_type": "piece",
         "finish": null,
         "color": null,
         "profile_role": null,
@@ -763,7 +734,6 @@
         "fastener_id": null,
         "relation_type": "insertion",
         "relation_clarification": null,
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -792,7 +762,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Temporary positioning-tool contact, not a permanent fixing.",
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -821,7 +790,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Visible section interface; bond performance not specified.",
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -850,7 +818,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Visible section interface; bond performance not specified.",
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,
@@ -879,7 +846,6 @@
         "fastener_id": null,
         "relation_type": "other",
         "relation_clarification": "Visible adjoining IGU materials.",
-        "system_part": null,
         "passes_through": null,
         "engages_in": null,
         "insertion_direction": null,

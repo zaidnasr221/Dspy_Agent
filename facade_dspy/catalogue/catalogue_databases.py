@@ -48,7 +48,6 @@ def _edge_distance(measurement):
     distance = None if results is None else sorted(r['value'] for r in results)
     if distance is not None and not isinstance(value, list):
         distance = distance[0]
-    corrected = bool(results) and any(r['abs_corrected'] for r in results)
     return dict(
         measurement,
         value=distance,
@@ -56,10 +55,7 @@ def _edge_distance(measurement):
         source_value=value,
         source_unit=measurement.get('unit'),
         offset_applied=results[0]['offset_applied'] if results else None,
-        # A negative E/C took its absolute value: an error in the reading, raised as a question in export.
-        calculation_status=(
-            'unresolved_reference' if distance is None else 'end_to_centre_abs' if corrected else 'end_to_centre'
-        ),
+        calculation_status='unresolved_reference' if distance is None else 'end_to_centre',
     )
 
 

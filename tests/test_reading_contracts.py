@@ -137,29 +137,3 @@ def test_line_endings_of_a_knowledge_file_do_not_matter(tmp_path, monkeypatch):
     before = list(calls)
     run()
     assert calls == before
-
-
-def test_the_fixing_trace_prompt_and_schema_are_in_the_region_contract(tmp_path, monkeypatch):
-    """With --trace-fixing-paths the region job also sends fixing_trace.PROMPT and the Trace schema."""
-    from facade_dspy.extraction import fixing_trace
-
-    calls, pdf = [], pdf_file(tmp_path / 'fixture.pdf', pages=2)
-
-    def run(trace, out):
-        return FacadeExtractionAgent(
-            out=tmp_path / out, budget_usd=1, trace_fixing_paths=trace, backend_factory=lambda *_: FakeBackend(calls)
-        )(pdf_url=pdf.as_uri())
-
-    traced = Path(run(True, 'traced').output_directory)
-    plain = Path(run(False, 'plain').output_directory)
-    assert set(read(traced / 'contracts' / 'region_extraction.json')['settings']) == {
-        'fixing_trace_prompt_sha256',
-        'fixing_trace_schema_sha256',
-    }
-    assert 'settings' not in read(plain / 'contracts' / 'region_extraction.json')
-    monkeypatch.setattr(fixing_trace, 'PROMPT', fixing_trace.PROMPT + ' Trace twice.')
-    before = list(calls)
-    run(False, 'plain')  # without the flag the trace prompt is not used
-    with pytest.raises(ValueError, match='region_extraction .*settings'):
-        run(True, 'traced')
-    assert calls == before

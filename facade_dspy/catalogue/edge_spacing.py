@@ -16,10 +16,9 @@ def edge_to_centre(value, unit, reference):
     catalogue measures it to a dimension line, the printed offset of that line is added with its sign
     (positive inward, negative outward). Value and offset are each converted to mm from their own unit;
     an offset without a unit of its own takes the value's unit. The inputs keep their signs; only the
-    result takes its absolute value, since a negative E/C is illogical (an engineering decision).
-    Returns dict(value=mm, offset_applied, abs_corrected) - abs_corrected is True when the result was
-    negative, an error in the reading to review - or None when it cannot be resolved: no or unknown unit,
-    or a dimension line without its offset."""
+    result takes its absolute value, since a negative E/C is illogical (an engineering decision); it is
+    published positive with no mark. Returns dict(value=mm, offset_applied), or None when it cannot be
+    resolved: no or unknown unit, or a dimension line without its offset."""
     reference = reference or {}
     if not (unit and unit.strip()) and not _embedded_unit(value):
         return None  # no printed unit: cannot be converted to mm
@@ -39,7 +38,6 @@ def edge_to_centre(value, unit, reference):
     return dict(
         value=abs(total),
         offset_applied='none' if not offset else 'added' if offset > 0 else 'subtracted',
-        abs_corrected=total < 0,
     )
 
 

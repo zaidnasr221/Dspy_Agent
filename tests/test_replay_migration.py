@@ -273,22 +273,3 @@ def test_non_component_kind_uses_normalized_spelling():
         dict(edge, predicate='fastened_with'), dict(kind='profile'), dict(kind='glass'), False
     )
     assert status == 'invalid' and 'fastened_by_target_is_not_fastener' in reasons
-
-
-def test_a_saved_reading_with_a_removed_node_field_still_replays():
-    from facade_dspy.contracts.schema import validate
-    from facade_dspy.pipeline.importer import without_removed_fields
-
-    node = dict(id='n1', detail_id='d1', article_id='A1', kind='profile', label='A1', material=None)
-    node.update(
-        quantity=None, callout='A1', bbox=[0.1, 0.1, 0.2, 0.2], article_type='bar'
-    )  # saved before region_extraction 15
-    detail = dict(id='d1', title='Section', drawing_refs=[], bbox=[0, 0, 1, 1])
-    extraction = dict(pdf_page=3, page_kind='detail', details=[detail], nodes=[node], relations=[], measurements=[])
-    extraction.update(tables=[], instructions=[], unresolved=[])
-    detail['system_type'] = 'semi-SG'  # no longer a system type (region_extraction 16)
-    extraction['relations'] = [dict(source='n1', predicate='contacts', target='n1', basis='drawing_reading')]
-    extraction['relations'][0].update(condition=None, bbox=[0.1, 0.1, 0.2, 0.2], evidence='x', system_part='CC')
-    validate(without_removed_fields(extraction), 3)
-    assert 'article_type' not in extraction['nodes'][0] and 'system_part' not in extraction['relations'][0]
-    assert detail['system_type'] is None
