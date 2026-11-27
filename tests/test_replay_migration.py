@@ -88,20 +88,6 @@ def test_resume_and_replay_keep_results_and_relationship_checks(tmp_path):
     )
 
 
-def test_replay_legacy_proposals_without_reviews_are_ineligible(tmp_path):
-    from facade_dspy.core.storage import filehash
-    from helpers.pipeline import page_result
-
-    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
-    legacy = tmp_path / 'legacy'
-    dump(legacy / 'document.json', {'sha256': filehash(pdf), 'document_id': 'legacy'})
-    dump(legacy / 'full/pages/p0001.json', page_result(1))
-    replay = FacadeExtractionAgent(out=tmp_path / 'replay', reuse=legacy, replay=True)(pdf_url=pdf.as_uri())
-    relations = read(Path(replay.snapshot_directory) / 'data/internal/relationships.json')
-    assert relations and all(not row['graph_eligible'] for row in relations)
-    assert 'legacy_review_unavailable' in relations[0]['status_reasons']
-
-
 def test_alupco_system_and_numeric_first_ids():
     from facade_dspy.knowledge import rules
 

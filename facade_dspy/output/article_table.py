@@ -1,8 +1,6 @@
 """Build the article table from saved facts."""
 
-from ast import literal_eval
 from collections import defaultdict
-import json
 import re
 
 from facade_dspy.catalogue.articles import _field_name
@@ -23,7 +21,6 @@ RAIL_MATCHERS = [
 ]
 MEMBER_MATCHERS = [(pattern, rail) for pattern, rail in RAIL_MATCHERS if rail in NOTATION['member_rails']]
 FIELDS = {'depth', 'edge_spacing', 'spacing', 'quantity'}
-CONFLICT_VALUE = re.compile(r'^(\{.*\}) on page (\d+)$')
 BOUNDS = {'minimum': 'min', 'maximum': 'max', 'exact': 'exact', 'approx': 'approx'}
 
 
@@ -199,7 +196,7 @@ def _select_fact(row, name, candidates):
 
 
 def _article_conflicts(article):
-    """Project the catalogue's formatted and legacy conflict records."""
+    """Project the catalogue's conflict records ('<field>: a (pN) | b (pM)'), grouped by field."""
     by_field = defaultdict(list)
     for conflict in article.get('conflicts', []):
         field, _, detail = conflict.partition(': ')
@@ -207,24 +204,8 @@ def _article_conflicts(article):
             by_field[field].append((conflict, detail))
 
     for field, conflicts in by_field.items():
-        selected = article.get(field) or {}
-        value = selected.get('value')
-        pages = sorted(_pages(selected))
-        formatted = {}
-        legacy = []
-        same_value = []
         for original, detail in conflicts:
-            match = CONFLICT_VALUE.fullmatch(detail)
-            if match:
-                alternative = json.loads(match[1])['value']
-                if field == 'spacing' and is_repeat_span(alternative):
-                    continue
-                page = int(match[2])
-                if alternative != value:
-                    formatted.setdefault(str(alternative), []).append(page)
-                else:
-                    same_value.append((match[1], page))
-            elif ' vs ' in detail or ' | ' in detail:
+            if ' vs ' in detail or ' | ' in detail:
                 claims = [
                     part
                     for part in re.split(r' \| | vs ', detail)
@@ -233,26 +214,7 @@ def _article_conflicts(article):
                 for line in consolidate_conflicts([f"{field}: {' | '.join(claims)}"]):
                     yield field, line
             else:
-                try:
-                    alternative, _ = literal_eval(detail)
-                except (ValueError, SyntaxError, TypeError):
-                    yield field, original
-                else:
-                    if alternative != value and not (field == 'spacing' and is_repeat_span(alternative)):
-                        legacy.append(str(alternative))
-        selected_pages = sorted({page for _, page in same_value})
-        left_page = pages[0] if pages else '?'
-        for alternative, locations in formatted.items():
-            for page in sorted(set(locations)):
-                primary_page = next((p for p in selected_pages if p != page), left_page)
-                yield field, f'{field}: {value} (p{primary_page}) vs {alternative} (p{page})'
-        for alternative in dict.fromkeys(legacy):
-            if alternative not in formatted:
-                yield field, f'{field}: {value} (p{left_page}) vs {alternative} (p?)'
-        if not formatted and not legacy:
-            # Equal values can still conflict on a bound or another qualifier.
-            for alternative, page in same_value:
-                yield field, f'{field}: {value} (p{left_page}) vs {alternative} (p{page})'
+                yield field, original
 
 
 def _hide_conflicted_values(row, article, own_fields=()):

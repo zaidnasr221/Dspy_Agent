@@ -428,22 +428,12 @@ class CatalogueSignature(dspy.Signature):
 
 
 def existing_bundle(folder, source_sha):
-    folder = Path(folder).resolve()
-    if (folder / 'outputs/document.json').exists():
-        folder = folder / 'outputs'
-    folder = published_directory(folder)
+    """(published snapshot, its document.json) of a saved run of the same PDF bytes."""
+    folder = published_directory(Path(folder))
     doc = read(folder / 'document.json')
     if doc.get('sha256', doc.get('source_sha256')) != source_sha:
         raise ValueError('Saved results belong to a different source PDF')
-    result = {}
-    for p in (folder / 'full/pages').glob('p*.json'):
-        if not re.fullmatch(r'p\d+\.json', p.name):
-            continue
-        preferred = folder / 'reviewed_pages' / p.name
-        result[int(re.search(r'\d+', p.stem)[0])] = preferred if preferred.exists() else p
-    summary = read(folder / 'full/summary.json') if (folder / 'full/summary.json').exists() else {}
-    metadata = set(doc.get('metadata_pages', summary.get('metadata_only_pages', [])))
-    return folder, doc, result, metadata
+    return folder, doc
 
 
 def relation_feedback_items(candidates, verdicts):
@@ -877,13 +867,6 @@ class FacadeExtractionAgent(dspy.Module):
                 unresolved=doc.get('unresolved', [])
                 + ['Identity reused from a matching-hash saved manifest; no new visual identity verification.'],
             )
-            if not identity['manufacturer_brand'] or not identity['system_id']:
-                # Old full-worker metadata contains these fields when the early index manifest did not.
-                if bundle[2]:
-                    saved = read(next(iter(bundle[2].values()))).get('_metadata', {})
-                    for k in ['manufacturer_brand', 'system_id', 'edition']:
-                        if not identity[k]:
-                            identity[k] = saved.get(k)
             if path.exists() and read(path) != identity:
                 raise ValueError('Saved identity changed; use a fresh replay directory')
             if not path.exists():
@@ -1096,7 +1079,7 @@ class FacadeExtractionAgent(dspy.Module):
             bundle = existing_bundle(self.reuse, source_sha) if self.reuse else None
             if self.replay and not bundle:
                 raise ValueError('Replay requires a matching saved-results folder')
-            from facade_dspy.pipeline.importer import import_pages, import_regions, snapshot_plan
+            from facade_dspy.pipeline.importer import import_regions, snapshot_plan
 
             replay_units = snapshot_plan(bundle[0]) if bundle else None
             if not self.replay and not self.index_only:
@@ -1106,10 +1089,6 @@ class FacadeExtractionAgent(dspy.Module):
                 if selection.exists() and read(selection) != self.model_config.as_dict():
                     raise ValueError(
                         'Backend/model selection changed; choose a fresh output folder to preserve existing results'
-                    )
-                if not selection.exists() and list((self.run / 'proposals').glob('*.json')):
-                    raise ValueError(
-                        'Historical proposals have no model selection manifest; choose a fresh output folder'
                     )
                 if not selection.exists():
                     dump(selection, self.model_config.as_dict())
@@ -1134,9 +1113,7 @@ class FacadeExtractionAgent(dspy.Module):
                 self.units = self.profiling.call('region_planning', make_units, self.run, pages)
                 return self._finish('budget_stopped_during_identity')
             if replay_units is None:
-                self.units = self.profiling.call(
-                    'region_planning', make_units, self.run, pages, set(bundle[2]) | set(bundle[3]) if bundle else ()
-                )
+                self.units = self.profiling.call('region_planning', make_units, self.run, pages)
             else:
                 plan = self.run / 'units.json'
                 if not plan.exists():
@@ -1156,17 +1133,6 @@ class FacadeExtractionAgent(dspy.Module):
             if replay_units is not None:
                 self.profiling.call(
                     'saved_result_import', import_regions, self.run, bundle[0], self.source, self.queue, self.units
-                )
-            elif bundle:
-                self.profiling.call(
-                    'saved_result_import',
-                    import_pages,
-                    self.run,
-                    bundle,
-                    self.source,
-                    self.identity,
-                    self.queue,
-                    self.units,
                 )
             if self.replay:
                 return self._finish('replayed_saved_results_no_model_calls')

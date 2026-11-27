@@ -1,4 +1,4 @@
-"""Replay published regions and their committed reviews, with a legacy page fallback."""
+"""Replay published regions and their committed reviews."""
 
 from facade_dspy.core.storage import dump, read, objecthash, filehash, safe_path
 from facade_dspy.contracts.schema import validate, VisualReview, RelationCheck
@@ -24,13 +24,7 @@ def snapshot_plan(folder):
             if not path.is_file() or filehash(path) != sha:
                 raise ValueError(f'Snapshot replay integrity check failed: {ref}')
     else:
-        # manufacturer_profile.json marks snapshots from the retired profile era; those always carry a manifest.
-        if (folder / 'manufacturer_profile.json').is_file() or read(folder / 'document.json').get(
-            'replay_manifest_version'
-        ):
-            raise ValueError('Published replay manifest is missing')
-        if folder.parent.name != 'snapshots' or not (folder / 'units.json').is_file():
-            return None
+        raise ValueError('Published replay manifest is missing')
     units = read(folder / 'units.json')
     ids = {u['unit_id'] for u in units}
     if len(ids) != len(units):
@@ -141,80 +135,3 @@ def import_regions(run, folder, source, queue, units, profile=None):
                     }
 
                 queue.run(review_job, save_review)
-
-
-def import_pages(run, bundle, source, identity, queue, units, profile=None):
-    from facade_dspy.core.storage import result_path
-
-    folder, doc, pages, metadata = bundle
-    imported = set()
-    for unit in units:
-        if not unit['imported']:
-            continue
-        n = unit['pdf_page']
-        jid = unit['unit_id'] + ':extract'
-        state = queue.status(jid)
-        if state == 'completed':
-            imported.add(n)
-            continue
-        if n in pages:
-            original = pages[n]
-            value = read(original)
-            if value.get('_metadata', {}).get('source_document_id') not in [
-                None,
-                doc.get('document_id', doc.get('source_document_id')),
-            ]:
-                raise ValueError('Imported page provenance differs from its PDF manifest')
-            value = validate({k: v for k, v in value.items() if k != '_metadata'}, n)
-            archived = copy_evidence(original, run / 'imported_originals' / f'p{n:04}.json')
-            record = dict(
-                unit=unit,
-                extraction=value,
-                source_text=[],
-                metadata=dict(
-                    source_sha256=source['source_sha256'],
-                    identity=identity,
-                    review_status='reused_proposal_not_newly_verified',
-                    original_proposal='imported_originals/' + archived.name,
-                    original_proposal_sha256=filehash(archived),
-                    method='reuse_exact_source_hash; no model call',
-                    legacy_review_unavailable=True,
-                ),
-            )
-        elif n in metadata:
-            value = dict(
-                pdf_page=n,
-                page_kind='metadata_index_only',
-                details=[],
-                nodes=[],
-                relations=[],
-                measurements=[],
-                tables=[],
-                instructions=[],
-                unresolved=[],
-            )
-            record = dict(
-                unit=unit,
-                extraction=value,
-                source_text=[],
-                metadata=dict(
-                    source_sha256=source['source_sha256'],
-                    identity=identity,
-                    review_status='existing_metadata_classification',
-                    method='reuse matching document metadata; no model call',
-                ),
-            )
-        else:
-            raise ValueError('An imported unit has no matching full-page source record')
-        target = result_path(run, unit)
-
-        def save(spec, value=record, path=target):
-            dump(path, value)
-            outputs = [path]
-            if value['metadata'].get('original_proposal'):
-                outputs.append(run / value['metadata']['original_proposal'])
-            return {'outputs': outputs, 'new_api_cost_usd': 0, 'method': 'reuse_saved_page_proposal'}
-
-        queue.run(jid, save)
-        imported.add(n)
-    return imported

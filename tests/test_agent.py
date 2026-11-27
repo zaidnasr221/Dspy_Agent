@@ -120,27 +120,11 @@ def test_truncated_region_is_split_never_promoted_to_page(tmp_path):
     assert result.coverage['complete_proposal_pages'] == [1, 2]
 
 
-def test_existing_page_replay_and_hash_mismatch(tmp_path):
+def test_saved_results_of_another_pdf_are_refused(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     saved = tmp_path / 'saved'
-    saved.mkdir()
-    dump(
-        saved / 'document.json',
-        dict(
-            document_id='fixture',
-            sha256=filehash(pdf),
-            manufacturer_brand='Demo',
-            system_id='demo:facade',
-            edition='2026',
-        ),
-    )
-    dump(saved / 'full/pages/p001.json', page_result(1))
-    # A valid region-shaped parse is deliberately outside full/pages and cannot become a full page.
-    dump(saved / 'region_proposals/p002-half.json', page_result(2))
-    result = FacadeExtractionAgent(out=tmp_path / 'runs', replay=True, reuse=saved)(pdf_url=pdf.as_uri())
-    assert result.coverage['complete_proposal_pages'] == [1]
-    assert result.coverage['remaining_pages'] == [2]
-    assert not (Path(result.output_directory) / 'cost_ledger.json').exists()
+    dump(saved / 'document.json', dict(document_id='fixture', sha256=filehash(pdf)))
+    assert existing_bundle(saved, filehash(pdf))[0] == saved.resolve()
     with pytest.raises(ValueError, match='different source'):
         existing_bundle(saved, 'bad-hash')
 

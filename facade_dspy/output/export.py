@@ -329,7 +329,7 @@ def _add_entities(region, found):
 
 
 def _add_relations(region, node_status, verdicts, review_errors, found):
-    record, value, unit, uid = region.record, region.value, region.unit, region.uid
+    value, unit, uid = region.value, region.unit, region.uid
     scoped, provenance, key, entity_keys, node_map = (
         region.scoped,
         region.provenance,
@@ -380,13 +380,6 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
                 reasons.append(side + '_' + node_status[ref])
                 if rel_status in ('proposed', 'disputed'):
                     rel_status = 'unresolved'
-        if (
-            record['metadata'].get('legacy_review_unavailable')
-            or record['metadata'].get('method') == 'reuse_exact_source_hash; no model call'
-        ):
-            reasons.append('legacy_review_unavailable')
-            if rel_status == 'proposed':
-                rel_status = 'unresolved'
         predicate = rules.canonical_predicate(r['predicate'])
         if rel_status == 'proposed':
             edge = _relationship_evidence_key(r)

@@ -304,12 +304,11 @@ def _ocr_margin_label(found, width, height):
     )
 
 
-def enrich_printed_page_index(run, pages, *, read_legacy_ocr=False):
+def enrich_printed_page_index(run, pages):
     """Read page labels from native margins or cached OCR evidence, then infer missing labels."""
     from facade_dspy.core.page_numbers import infer_printed_pages, margin_page_number
 
     rows = [dict(page) for page in pages]
-    legacy = []
     for page in rows:
         native = margin_page_number(page.get('native_lines', []))
         if native is not None:
@@ -318,32 +317,8 @@ def enrich_printed_page_index(run, pages, *, read_legacy_ocr=False):
         if page.get('printed_page') is not None and page.get('printed_page_source') != 'inferred':
             continue
         path = run / 'search_ocr_v1' / f"p{page['pdf_page']:04}.json"
-        if not path.is_file():
-            continue
-        evidence = read(path)
-        if evidence.get('printed_page') is not None:
-            page.update(printed_page=evidence['printed_page'], printed_page_source='ocr')
-        elif read_legacy_ocr and evidence.get('method') == 'ocr' and 'printed_page' not in evidence:
-            legacy.append(page)
-    if legacy:
-        ocr = ocr_engine()
-        with pymupdf.open(run / 'source.pdf') as pdf:
-            for record in legacy:
-                page = pdf[record['pdf_page'] - 1]
-                box = page.rect
-                zoom = 1700 / max(box.width, box.height)
-                labels = set()
-                for top, bottom in ((0, 0.06), (0.94, 1)):
-                    clip = pymupdf.Rect(0, box.height * top, box.width, box.height * bottom)
-                    image = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip)
-                    found = ocr_rows(ocr, image.tobytes('png'))
-                    labels.update(
-                        text.strip()
-                        for _, text, confidence in found or []
-                        if confidence >= 0.60 and text.strip().isdecimal()
-                    )
-                if len(labels) == 1:
-                    record.update(printed_page=next(iter(labels)), printed_page_source='ocr')
+        if path.is_file() and (printed := read(path).get('printed_page')) is not None:
+            page.update(printed_page=printed, printed_page_source='ocr')
     return infer_printed_pages(rows)
 
 
@@ -456,7 +431,7 @@ def catalogue_support(run, pages, targets):
         for record in pages
     ]
     by_page = {row['pdf_page']: row['text'] for row in rows}
-    pages[:] = enrich_printed_page_index(run, pages, read_legacy_ocr=True)
+    pages[:] = enrich_printed_page_index(run, pages)
     dump(run / 'reference_index.json', pages)
     printed = printed_page_resolver(pages)
     plan = {}
@@ -522,23 +497,18 @@ def content_box(page):
     return [max(0, box.x0 / w - pad), max(0, box.y0 / h - pad), min(1, box.x1 / w + pad), min(1, box.y1 / h + pad)]
 
 
-def make_units(run, pages, imported_pages=()):
+def make_units(run, pages):
     path = run / 'units.json'
     if path.exists():
         existing = read(path)
         prior = {u['pdf_page'] for u in existing if u['imported']}
-        if prior == set(imported_pages):
+        if not prior:
             return existing
         if list((run / 'proposals').glob('*.json')):
             raise ValueError('Reuse selection changes an existing extraction plan; choose a new output directory')
     units = []
     for p in pages:
         n = p['pdf_page']
-        if n in imported_pages:
-            units.append(
-                dict(unit_id=f'p{n:04}:page', pdf_page=n, bbox=[0, 0, 1, 1], depth=0, parent=None, imported=True)
-            )
-            continue
         # Drawing pages are read whole, so callouts, leaders and the parts they point at stay in one scope.
         # Only text-dense table pages are split into two bands (never through a detected table).
         if not band_page(p):
