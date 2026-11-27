@@ -6,6 +6,7 @@ from facade_dspy.output.article_table import (
     build_article_table,
     article_table_review_questions,
     article_table_value_questions,
+    question,
 )
 from facade_dspy.output.relationship_status import (
     literal_article,
@@ -32,6 +33,7 @@ from facade_dspy.contracts.schema import validate
 from facade_dspy.knowledge import rules
 
 
+DITTO = 'Ditto mark needs a source value'
 DELIVERABLE_FILES = ('article_db.json', 'assembly_db.json', 'questions.json')
 
 
@@ -321,16 +323,8 @@ def _add_entities(region, found):
                 )
             )
         elif article:
-            questions.append(
-                dict(
-                    category='ungrounded_article'
-                    if article_status == 'ungrounded_article'
-                    else 'unresolved_article_label',
-                    message=article,
-                    article_status=article_status,
-                    provenance=e['provenance'],
-                )
-            )
+            category = 'ungrounded_article' if article_status == 'ungrounded_article' else 'unresolved_article_label'
+            questions.append(question(category, article, e['provenance'], article_status=article_status))
     return node_status
 
 
@@ -405,13 +399,8 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
             else:
                 seen_edges.add(edge)
         if rel_status != 'proposed':
-            questions.append(
-                dict(
-                    category='relationship_validation',
-                    message=f"{r['source']} -{r['predicate']}-> {r['target']}: {rel_status} ({', '.join(reasons)})",
-                    provenance=provenance(r['bbox']),
-                )
-            )
+            message = f"{r['source']} -{r['predicate']}-> {r['target']}: {rel_status} ({', '.join(reasons)})"
+            questions.append(question('relationship_validation', message, provenance(r['bbox'])))
         relations.append(
             dict(
                 **r,
@@ -526,21 +515,11 @@ def _add_tables(region, found):
                             )
                         )
                     for ref in drawing_refs:
-                        questions.append(
-                            dict(
-                                category='drawing_reference_in_article_column',
-                                message=f'{col}: {ref}',
-                                provenance=provenance(row['bbox']),
-                            )
-                        )
+                        where = provenance(row['bbox'])
+                        questions.append(question('drawing_reference_in_article_column', f'{col}: {ref}', where))
                     if leftover:
-                        questions.append(
-                            dict(
-                                category='unparsed_table_article_cell',
-                                message=f'{col}: {leftover}',
-                                provenance=provenance(row['bbox']),
-                            )
-                        )
+                        where = provenance(row['bbox'])
+                        questions.append(question('unparsed_table_article_cell', f'{col}: {leftover}', where))
 
 
 def _add_instructions(region, found):
@@ -559,10 +538,7 @@ def _add_instructions(region, found):
         )
         for instruction, local in zip(value['instructions'], instruction_keys)
     )
-    questions.extend(
-        dict(category='source_or_model_question', message=q, provenance=provenance(unit['bbox']))
-        for q in value['unresolved']
-    )
+    questions.extend(question('source_or_model_question', q, provenance(unit['bbox'])) for q in value['unresolved'])
     transcription.extend(dict(**s, provenance=provenance(s['bbox'])) for s in record.get('source_text', []))
 
 
@@ -679,7 +655,7 @@ def _catalogue_outputs(run, scope, found):
         for i in link_issues + output_issues
     )
     questions.extend(
-        dict(category='unresolved_reference', message=r['quote'], provenance=r['provenance'])
+        question('unresolved_reference', r['quote'], r['provenance'])
         for r in reference_links
         if r['status'] == 'unresolved'
     )
@@ -709,26 +685,11 @@ def _more_questions(found, outputs):
     for row in rows:
         for field, value in zip(row['headers'], row['cells']):
             if is_ditto(value):
-                questions.append(
-                    dict(
-                        category='unresolved_ditto',
-                        message='Ditto mark needs a source value',
-                        field=field,
-                        mark=value,
-                        provenance=row['provenance'],
-                    )
-                )
+                questions.append(question('unresolved_ditto', DITTO, row['provenance'], field=field, mark=value))
     for fact in measurements:
         if is_ditto(fact.get('value')):
-            questions.append(
-                dict(
-                    category='unresolved_ditto',
-                    message='Ditto mark needs a source value',
-                    field=fact['property'],
-                    mark=fact['value'],
-                    provenance=fact['provenance'],
-                )
-            )
+            where = fact['provenance']
+            questions.append(question('unresolved_ditto', DITTO, where, field=fact['property'], mark=fact['value']))
 
 
 def _write_data(run, scope, found, catalogue):
@@ -768,7 +729,7 @@ def _write_data(run, scope, found, catalogue):
             dict(catalogue=catalogue_name, articles=[]),
             dict(catalogue=catalogue_name, assemblies=[]),
         )
-        questions.append(dict(category='deliverable_invalid', message=str(error)[:500], provenance=dict(pdf_page=None)))
+        questions.append(question('deliverable_invalid', str(error)[:500], dict(pdf_page=None)))
     questions.extend(deliverables.numbered_role_questions(article_db))
     outside = deliverables.out_of_scope_ids(outputs)
     in_scope = [m for m in found.edge_linked if m.get('canonical_subject_id') not in outside]

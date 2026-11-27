@@ -790,40 +790,43 @@ def article_table_review_questions(outputs, measurements, piece_layout_pages):
             observed[detail['page'], identity].append(article)
     for (page, identity), articles in observed.items():
         if any(nonnumeric_depth(a.get('depth')) or (a.get('occurrence_id'), page) in symbolic_depths for a in articles):
-            yield dict(
-                category='symbolic_depth_is_length',
-                message='nonnumeric depth kept as length',
+            yield question(
+                'symbolic_depth_is_length',
+                'nonnumeric depth kept as length',
+                {'pdf_page': page},
                 profile_id=articles[0].get('profile_id'),
-                provenance={'pdf_page': page},
             )
         if any(a.get('profile_id') and a['profile_role'] in ('glass', 'infill') for a in articles):
-            yield dict(
-                category='numbered_glass_role',
-                message='numbered article given glass role',
-                profile_id=identity,
-                provenance={'pdf_page': page},
+            yield question(
+                'numbered_glass_role', 'numbered article given glass role', {'pdf_page': page}, profile_id=identity
             )
         if (
             page in piece_layout_pages
             and any((a.get('occurrence_id'), page) in placed for a in articles)
             and not any((a.get('occurrence_id'), page) in rail_facts for a in articles)
         ):
-            yield dict(
-                category='piece_layout_missing_rail',
-                message='no rail recorded on piece_layout page',
+            yield question(
+                'piece_layout_missing_rail',
+                'no rail recorded on piece_layout page',
+                {'pdf_page': page},
                 profile_id=articles[0].get('profile_id'),
                 label=articles[0]['label'],
-                provenance={'pdf_page': page},
             )
+
+
+def question(category, message, provenance, **fields):
+    """One open question for the reviewer: its category and message, any fields naming what it is about,
+    then where it is printed (the key order of questions.json)."""
+    return dict(category=category, message=message, **fields, provenance=provenance)
 
 
 def article_table_value_questions(table_data):
     for row in table_data['articles']:
         if row['profile_role'] == 'fixation_point' and row['rail'] is None:
-            yield dict(
-                category='fixation_points_missing_rail',
-                message='fixation-point count has no rail',
+            yield question(
+                'fixation_points_missing_rail',
+                'fixation-point count has no rail',
+                {'pdf_page': row['pages'][0] if row['pages'] else None},
                 condition=row['condition'],
                 evidence=row['evidence'],
-                provenance={'pdf_page': row['pages'][0] if row['pages'] else None},
             )

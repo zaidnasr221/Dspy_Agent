@@ -6,7 +6,7 @@ import re
 
 from facade_dspy.catalogue.deliverables import printed_name
 from facade_dspy.contracts.published_schema import ArticleDB, AssemblyDB
-from facade_dspy.output.article_table import UNRESOLVED_OFFSET
+from facade_dspy.output.article_table import UNRESOLVED_OFFSET, question
 
 FIELDS = ('depth', 'constraint', 'material', 'finish', 'color')
 PLACED = ('edge_spacing', 'spacing')
@@ -215,27 +215,23 @@ def _review(article_db, assembly_db):
         name = article['profile_id']
         page = min((o['page'] for o in article.get('occurrences') or []), default=None)
         where = dict(pdf_page=page)
-        items += [dict(category='conflict', message=f'{name}: {c}', provenance=where) for c in article['conflicts']]
+        items += [question('conflict', f'{name}: {c}', where) for c in article['conflicts']]
         if article.get('missing_information'):
             message = f"{name}: not printed: {', '.join(article['missing_information'])}"
-            items.append(dict(category='missing_information', message=message, provenance=where))
+            items.append(question('missing_information', message, where))
         evidence = [ref for value in article.values() if isinstance(value, dict) for ref in value.get('evidence') or []]
         evidence += [ref for value in article.get('other', {}).values() for ref in value.get('evidence') or []]
         if evidence:
-            items.append(dict(category='evidence', message=str(name), evidence=evidence, provenance=where))
+            items.append(question('evidence', str(name), where, evidence=evidence))
     for item in _numbered(assembly_db['assemblies'], ids):
         names = ' / '.join(p['article'] for p in item['participants'])
         message = f"{item['relation']}: {names}" + (
             f" ({item['inference_reason']})" if item.get('inference_reason') else ''
         )
-        items.append(
-            dict(
-                category='evidence', message=message, evidence=item['evidence'], provenance=dict(pdf_page=item['page'])
-            )
-        )
+        items.append(question('evidence', message, dict(pdf_page=item['page']), evidence=item['evidence']))
         if item.get('missing_information'):
             message = f"{names}: not printed: {', '.join(item['missing_information'])}"
-            items.append(dict(category='missing_information', message=message, provenance=dict(pdf_page=item['page'])))
+            items.append(question('missing_information', message, dict(pdf_page=item['page'])))
     unique = {json.dumps(item, sort_keys=True): item for item in items}
     return list(unique.values())
 
