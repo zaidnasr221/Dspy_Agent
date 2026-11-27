@@ -45,7 +45,6 @@ def test_replay_preserves_disputed_committed_region_and_review(tmp_path):
         assert read(snapshot / 'reviews' / review.name) == read(review)
     assert read(snapshot / 'data/internal/relationships.json')[0]['relationship_status'] == 'disputed'
     assert all(not row['graph_eligible'] for row in read(snapshot / 'data/internal/relationships.json'))
-    assert read(snapshot / 'data/internal/graph_relationships.json') == []
     dump(source_reviews[0], dict(read(source_reviews[0]), findings=[]))
     with pytest.raises(ValueError, match='Snapshot replay integrity'):
         FacadeExtractionAgent(out=tmp_path / 'replay_tampered', reuse=result.output_directory, replay=True)(
@@ -81,7 +80,7 @@ def test_resume_and_replay_keep_results_and_relationship_checks(tmp_path):
     assert calls == before
     assert replay.coverage['complete_proposal_pages'] == [1, 2]
     assert not (Path(replay.output_directory) / 'cost_ledger.json').exists()  # a replay spends nothing
-    for name in ('components', 'relationships', 'graph_relationships'):
+    for name in ('components', 'relationships'):
         assert read(replayed / f'data/internal/{name}.json') == read(snapshot / f'data/internal/{name}.json')
     assert all(
         r['graph_eligible'] and r['verification'] == 'supported'
@@ -254,7 +253,7 @@ def test_duplicate_graph_edges_keep_candidate_and_distinct_conditions(tmp_path, 
     data = Path(result.snapshot_directory) / 'data'
     rels = read(data / 'internal' / 'relationships.json')
     assert len(rels) == 6
-    graph = read(data / 'internal' / 'graph_relationships.json')
+    graph = [r for r in rels if r['graph_eligible']]
     if rejected_copy:
         assert len(graph) == 2 and all(r['condition'] == 'Alternate assembly' for r in graph)
         assert sum('conflicting_duplicate_relationship' in r['status_reasons'] for r in rels) == 2

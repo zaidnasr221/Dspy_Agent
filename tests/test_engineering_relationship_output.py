@@ -81,11 +81,12 @@ def test_rich_output_verification_and_replay(tmp_path):
                         evidence='Alternate fixing shown through the same plate',
                     )
                 )
+                clamp['source'] = 'upper'  # a numbered glass: only relations between numbered parts are verified
                 clamp['participants'] = [
                     dict(node_id=key, role=role)
                     for key, role in [
                         ('pp', 'clamping_member'),
-                        ('gl', 'clamped_infill'),
+                        ('cc', 'cover'),
                         ('upper', 'clamped_infill'),
                         ('lower', 'clamped_infill'),
                         ('tr', 'host'),

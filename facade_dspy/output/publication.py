@@ -20,11 +20,9 @@ def mirror_legacy_paths(snapshot, run, previous):
         'coverage.json',
         'cost_summary.json',
         'document.json',
-        'components.json',
-        'review.html',
     ):
         mirror_file(snapshot / name, run / name)
-    for name in ('data', 'full', 'crops'):
+    for name in ('data', 'full'):
         for source in (snapshot / name).rglob('*'):
             if source.is_file():
                 mirror_file(source, run / source.relative_to(snapshot))

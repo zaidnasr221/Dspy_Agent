@@ -127,6 +127,8 @@ Work in this order:
    spacer, setting block, bracket, cleat, anchor, fastener, glass, sealant, tool, accessory.
    - article_id: only a number printed for that part (in a callout, leader label or table row).
      Copy it exactly as printed, with a mark printed beside it ('*', '†'): a marked number is another part.
+     The one exception: a mark that refers to a note printed with the same mark for that part ('* Black
+     anodized ...') is the note's reference, not part of the number: copy the number without it.
      Never invent, complete, or reuse a number from another part.
      Follow each leader line to its end (arrow, dot or tick) and give the number to the part at that end,
      not to the nearest part or a part the line crosses. One label with several lines names every part a
@@ -657,15 +659,18 @@ class FacadeExtractionAgent(dspy.Module):
         return dict(**review.model_dump(), tool_receipt=reply, review_status='model_checked_not_human_verified')
 
     def candidate_relations(self, record):
-        """Relationships that pass every static rule; only these are worth a verification call."""
+        """Relationships that pass every static rule and whose every part has a printed article ID (a relation
+        with an unnumbered part is never published); only these are worth a verification call."""
         from facade_dspy.output.relationship_status import relationship_status
 
         value = record['extraction']
         nodes = {n['id']: n for n in value['nodes']}
+        numbered = {i for i, n in nodes.items() if rules.literal_article(n['article_id'], n['kind'])}
         return [
             (rules.claim_id(i), r)
             for i, r in enumerate(value['relations'])
-            if relationship_status(
+            if ({p['node_id'] for p in r.get('participants') or []} or {r['source'], r['target']}) <= numbered
+            and relationship_status(
                 r, nodes[r['source']], nodes[r['target']], False, scope=record['unit']['bbox'], nodes=nodes
             )[0]
             == 'proposed'

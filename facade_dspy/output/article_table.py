@@ -23,7 +23,6 @@ RAIL_MATCHERS = [
 ]
 MEMBER_MATCHERS = [(pattern, rail) for pattern, rail in RAIL_MATCHERS if rail in NOTATION['member_rails']]
 FIELDS = {'depth', 'edge_spacing', 'spacing', 'quantity'}
-TEXT_FIELDS = ('material', 'finish', 'color')
 CONFLICT_VALUE = re.compile(r'^(\{.*\}) on page (\d+)$')
 BOUNDS = {'minimum': 'min', 'maximum': 'max', 'exact': 'exact', 'approx': 'approx'}
 
@@ -204,7 +203,7 @@ def _article_conflicts(article):
     by_field = defaultdict(list)
     for conflict in article.get('conflicts', []):
         field, _, detail = conflict.partition(': ')
-        if field in FIELDS or field in TEXT_FIELDS or field == 'constraint':
+        if field in FIELDS - {'depth'}:
             by_field[field].append((conflict, detail))
 
     for field, conflicts in by_field.items():
@@ -272,31 +271,18 @@ def _hide_conflicted_values(row, article, own_fields=()):
                 row[key] = None
 
 
-def _constraint(article):
-    value = (article.get('constraint') or {}).get('value')
-    if isinstance(value, list) and len(value) == 2:
-        return tuple(value)
-    return value if isinstance(value, (int, float)) else None
-
-
 def _record(article, rail, condition, facts, fallback):
     row = dict(
         profile_id=article['profile_id'],
         profile_role=article['profile_role'],
         rail=rail,
         condition=condition,
-        depth=None,
-        constraint=_constraint(article),
         edge_spacing=dict(x0=None, x1=None),
         spacing=None,
         spacing_bound=None,
         quantity=None,
         quantity_bound=None,
         quantity_per=None,
-        quantity_source=None,
-        material=None,
-        finish=None,
-        color=None,
         edge_spacing_rule=None,
         spacing_rule=None,
         spacing_span_rule=None,
@@ -314,19 +300,11 @@ def _record(article, rail, condition, facts, fallback):
             if article.get(field):
                 by_field[field].append(article[field])
     pages = {item['page'] for item in article.get('occurrences', []) if item.get('page') is not None}
-    for field in TEXT_FIELDS:
-        fact = article.get(field)
-        if fact and fact['value'] is not None and not is_ditto(fact['value']):
-            row[field] = str(fact['value'])
-            pages.update(_pages(fact))
     for values in by_field.values():
         for fact in values:
             pages.update(_pages(fact))
             pages.update(fact.get('_offset_pages', ()))
     row['pages'] = sorted(pages)
-    # depth is 2 x |edge offset| (catalogue deliverables), never a printed size: that is the constraint.
-    depth = (article.get('depth') or {}).get('value')
-    row['depth'] = depth if type(depth) in (int, float) else None
     _edges(row, by_field['edge_spacing'])
     spans = [f for f in by_field['spacing'] if is_repeat_span(f['value'])]
     spans.extend(by_field['spacing_span'])
@@ -345,7 +323,6 @@ def _record(article, rail, condition, facts, fallback):
         rule = value if isinstance(value, str) else None
         row['quantity'] = None if rule is not None else value
         row['quantity_bound'], row['quantity_per'] = _bound(fact), fact.get('per')
-        row['quantity_source'] = 'explicit' if rule is None else 'rule'
         if rule is not None:
             row['quantity_bound'] = None
             row['quantity_rule'] = rule

@@ -79,7 +79,7 @@ def test_publication_excludes_uncommitted_proposals(tmp_path):
     assert read(snapshot / 'data/internal/entities.json') == []
     assert orphan.exists()
     with zipfile.ZipFile(zip_results(run, tmp_path / 'published.zip')) as archive:
-        assert 'review.html' in archive.namelist()
+        assert 'data/article_db.json' in archive.namelist()
         assert not any(name.startswith('proposals/') for name in archive.namelist())
 
 
@@ -108,7 +108,7 @@ def test_failed_export_preserves_last_snapshot(tmp_path, monkeypatch):
     run = Path(first.output_directory)
     pointer = (run / 'publication.json').read_bytes()
     previous = Path(first.snapshot_directory)
-    before = (previous / 'review.html').read_bytes()
+    before = (previous / 'data/article_db.json').read_bytes()
 
     def fail(*args, **kwargs):
         raise RuntimeError('synthetic export interruption')
@@ -117,7 +117,7 @@ def test_failed_export_preserves_last_snapshot(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match='synthetic export interruption'):
         agent(pdf_url=pdf.as_uri())
     assert (run / 'publication.json').read_bytes() == pointer
-    assert (previous / 'review.html').read_bytes() == before
+    assert (previous / 'data/article_db.json').read_bytes() == before
 
 
 # Old snapshots are deleted after a successful publish (the current and the previous one stay), and the

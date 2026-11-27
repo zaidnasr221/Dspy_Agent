@@ -236,22 +236,25 @@ def support_pages(pages, target, articles, limit=2):
         number = page['pdf_page']
         if number == target or re.search(r'^\s*INDEX\s*$', page['text'], re.I | re.M):
             continue
-        matches = sorted(articles & article_mentions(page['text']))
+        mentions = article_mentions(page['text'])
+        matches = sorted(articles & mentions)
         if matches:
-            ranked.append(dict(pdf_page=number, articles=matches, reason='article_match'))
+            ranked.append(dict(pdf_page=number, articles=matches, reason='article_match', listed=len(mentions)))
     chosen, covered = [], set()
     while ranked and len(chosen) < limit:
+        # Most new articles first; then the page that lists the most article numbers (a parts table, not a
+        # drawing that names one part); then the nearest.
         candidate = min(
             ranked,
             key=lambda p: (
                 -len(set(p['articles']) - covered),
-                -len(p['articles']),
+                -p['listed'],
                 abs(p['pdf_page'] - target),
                 p['pdf_page'],
             ),
         )
         ranked.remove(candidate)
-        chosen.append(candidate)
+        chosen.append({k: v for k, v in candidate.items() if k != 'listed'})
         covered.update(candidate['articles'])
     return chosen
 

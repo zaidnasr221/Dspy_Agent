@@ -206,7 +206,6 @@ def test_unsupported_verdict_removes_relationship_from_graph(tmp_path):
     assert relations and all(
         r['relationship_status'] == 'invalid' and r['verification'] == 'unsupported' for r in relations
     )
-    assert read(run / 'data/internal/graph_relationships.json') == []
     assert calls.count('relation_check') == 2
 
 
@@ -247,13 +246,21 @@ def test_an_article_column_is_found_by_its_cells_whatever_its_header():
     assert [c['header'] for c in property_cells(row)] == ['', 'Pc', 'Measure', 'Cut']
 
 
-def test_a_mark_that_opens_a_printed_note_is_not_part_of_the_number():
-    from facade_dspy.output.export import _footnoted_ids
+def test_a_name_the_page_does_not_print_is_dropped():
+    from facade_dspy.output.export import _printed_roles
 
-    nodes = [dict(article_id='*35411'), dict(article_id='**35405'), dict(article_id='35410')]
-    value = dict(instructions=[], unresolved=['* Black anodized or as specified by the sealant supplier'], nodes=nodes)
-    _footnoted_ids(value, ['Str. Vent frame *35411'])
-    assert [n['article_id'] for n in nodes] == ['35411', '**35405', '35410']  # no note opens with '**'
-    value = dict(instructions=[], unresolved=[], nodes=[dict(article_id='A100*')])
-    _footnoted_ids(value, ['A100* Glass holder'])
-    assert value['nodes'][0]['article_id'] == 'A100*'  # no printed note: another profile
+    roles = ['Transom', 'Glass holder', 'Tube 13x13', 'Cover cap']
+    nodes = [dict(profile_role=r, label=label) for r, label in zip(roles, ['x', '32496', 'x', 'Cover cap 32372'])]
+    table = dict(columns=['No', 'Description'], rows=[dict(cells=['63051', 'Tube\n13x13'])])
+    _printed_roles(dict(nodes=nodes, tables=[table]), ['For 32466 (50mm Transom)'])
+    assert [n['profile_role'] for n in nodes] == ['Transom', None, 'Tube 13x13', 'Cover cap']
+
+
+def test_support_pages_prefer_a_parts_table():
+    from facade_dspy.document.source import support_pages
+
+    pages = [
+        dict(pdf_page=5, text='Section A100'),
+        dict(pdf_page=30, text='A100 A101 A102 A103 A104 A105 parts list'),
+    ]
+    assert [p['pdf_page'] for p in support_pages(pages, 4, {'A100'}, limit=1)] == [30]

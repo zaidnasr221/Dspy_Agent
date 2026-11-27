@@ -42,11 +42,13 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # number; a tape, sealant or silicone drawn between two parts is bonded to both.
 # region_extraction 20: each drawn copy of a part is its own node; a repeat or mirror of a labelled part
 # takes its number and name.
+# region_extraction 21: a mark that refers to a note printed for that part is not part of the number; support
+# pages prefer a parts table. relationship_verification 7: only relations between numbered parts are checked.
 STAGE_VERSIONS = {
     'document_identity': 1,
-    'region_extraction': 20,
+    'region_extraction': 21,
     'selected_source_verification': 7,
-    'relationship_verification': 6,
+    'relationship_verification': 7,
 }
 # openai 3: reasoning effort medium by default, larger extraction output cap.
 # anthropic 2: larger max_tokens for default thinking, output_config.effort low.

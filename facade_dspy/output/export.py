@@ -18,56 +18,17 @@ from facade_dspy.output.relationship_status import (
     occurrence_keys,
 )
 from collections import defaultdict
-import html
 import json
-import re
 
-import pymupdf
 from facade_dspy.catalogue.catalogue_databases import build_databases
 from facade_dspy.catalogue import articles as article_index
 from facade_dspy.catalogue import assembly as detail_assembly
 from facade_dspy.document import references as cross_references
 from facade_dspy.catalogue import deliverables
 from facade_dspy.catalogue.conflicts import is_ditto
-from facade_dspy.core.storage import read, dump, objecthash
+from facade_dspy.core.storage import read, dump
 from facade_dspy.contracts.schema import validate
 from facade_dspy.knowledge import rules
-
-
-STYLE = 'body{font:16px system-ui;line-height:1.5;max-width:1200px;margin:30px auto;padding:18px;color:#24374b}a{color:#006599}table{border-collapse:collapse;width:100%}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}.scroll{overflow:auto}img{max-width:100%;height:auto}input{padding:12px;width:90%}.notice{padding:16px;background:#fff2cc}pre{white-space:pre-wrap;overflow-wrap:anywhere}'
-
-
-def write_report(path, title, body):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
-        + html.escape(title)
-        + '</title><style>'
-        + STYLE
-        + '</style><h1>'
-        + html.escape(title)
-        + '</h1>'
-        + body
-        + '</html>',
-        encoding='utf-8',
-    )
-
-
-def table(rows, columns):
-    return (
-        '<div class="scroll"><table><thead><tr>'
-        + ''.join('<th>' + html.escape(c.replace('_', ' ')) + '</th>' for c in columns)
-        + '</tr></thead><tbody>'
-        + ''.join(
-            '<tr>'
-            + ''.join(
-                '<td>' + html.escape(str(r.get(c) if r.get(c) is not None else 'Unknown')) + '</td>' for c in columns
-            )
-            + '</tr>'
-            for r in rows
-        )
-        + '</tbody></table></div>'
-    )
 
 
 DELIVERABLE_FILES = ('article_db.json', 'assembly_db.json', 'questions.json')
@@ -146,7 +107,6 @@ class _Collected:
         self.questions = []
         self.transcription = []
         self.records = {}
-        self.crop_plans = []
         self.edge_linked = []
 
 
@@ -201,16 +161,16 @@ def _review_checks(run):
     return verdicts, review_errors
 
 
-def _footnoted_ids(value, texts):
-    """A mark by an article number ('*35411') that opens a note printed on the page ('* Black anodized ...')
-    is that note's reference, not part of the number: the ID is the number without it. With no such note
-    the mark stays ('A100*' is another profile than 'A100')."""
-    texts = [*texts, *(json.dumps(x, ensure_ascii=False) for x in [value['instructions'], value['unresolved']])]
-    notes = {m[1] for t in texts for m in re.finditer(r'(?:^|\n|")\s*([*†‡]+)\s+[A-Za-z]', t)}
+def _printed_roles(value, texts):
+    """A part's name (profile_role) is kept only when it is printed: in its own label as read, the
+    transcription, the native PDF text or a table cell. A name the reader gave that nothing prints is dropped."""
+    cells = [str(c) for t in value['tables'] for row in t['rows'] for c in row['cells'] if c]
+    page = ' '.join(' '.join([*texts, *cells]).casefold().split())
     for node in value['nodes']:
-        mark = re.match(r'[*†‡]+|.*?([*†‡]+)$', node['article_id'] or '')
-        if mark and (mark[1] or mark[0]) in notes:
-            node['article_id'] = node['article_id'].strip('*†‡ ')
+        role = ' '.join((node['profile_role'] or '').casefold().split())
+        label = ' '.join(node['label'].casefold().split())
+        if role and role not in ('other', 'fixation_point') and role not in page and role not in label:
+            node['profile_role'] = None
 
 
 def _read_proposal(run, record, units, scope, verdicts, review_errors, found):
@@ -226,13 +186,13 @@ def _read_proposal(run, record, units, scope, verdicts, review_errors, found):
     value = validate(record['extraction'], n)
     found.records[uid] = record
     region = _Region(run, record, scope, value)
-    _footnoted_ids(value, [s['text'] for s in record.get('source_text', [])] + [region.index.get('native_text') or ''])
+    _printed_roles(value, [s['text'] for s in record.get('source_text', [])] + [region.index.get('native_text') or ''])
     _add_details(region, found)
     node_status = _add_entities(region, found)
     _add_relations(region, node_status, verdicts, review_errors, found)
     _add_measurements(run, region, found)
     _add_tables(region, found)
-    _add_instructions_and_crops(run, region, found)
+    _add_instructions(region, found)
 
 
 def _add_details(region, found):
@@ -575,15 +535,10 @@ def _add_tables(region, found):
                         )
 
 
-def _add_instructions_and_crops(run, region, found):
-    record, value, unit, uid, n = region.record, region.value, region.unit, region.uid, region.n
+def _add_instructions(region, found):
+    record, value, unit = region.record, region.value, region.unit
     provenance, key, detail_keys = region.provenance, region.key, region.detail_keys
-    instructions, questions, transcription, crop_plans = (
-        found.instructions,
-        found.questions,
-        found.transcription,
-        found.crop_plans,
-    )
+    instructions, questions, transcription = found.instructions, found.questions, found.transcription
     instruction_keys = occurrence_keys(
         value['instructions'], lambda x: [x['detail_id'], x['sequence'], x['text'], x['condition']]
     )
@@ -601,28 +556,6 @@ def _add_instructions_and_crops(run, region, found):
         for q in value['unresolved']
     )
     transcription.extend(dict(**s, provenance=provenance(s['bbox'])) for s in record.get('source_text', []))
-    for i, item in enumerate(value['tables'] + value['details']):
-        box = item['bbox']
-        target = run / 'crops' / (objecthash(uid + str(i))[:24] + '.png')
-        target.parent.mkdir(exist_ok=True)
-        if box[2] > box[0] and box[3] > box[1]:
-            crop_plans.append(
-                dict(target=target, pdf_page=n, bbox=box, title=item['title'], provenance=provenance(box))
-            )
-
-
-def _render_crops(run, crop_plans):
-    crops = []
-    with pymupdf.open(run / 'source.pdf') as pdf:
-        for plan in crop_plans:
-            page = pdf[plan['pdf_page'] - 1]
-            w, h = page.rect.width, page.rect.height
-            box = plan['bbox']
-            clip = pymupdf.Rect(box[0] * w, box[1] * h, box[2] * w, box[3] * h)
-            scale = 1800 / max(clip.width, clip.height)
-            page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), clip=clip, alpha=False).save(plan['target'])
-            crops.append(dict(title=plan['title'], image='crops/' + plan['target'].name, provenance=plan['provenance']))
-    return crops
 
 
 def _components(registry, scope):
@@ -791,7 +724,7 @@ def _more_questions(found, outputs):
 
 
 def _write_data(run, scope, found, catalogue):
-    """Datasets, the two deliverables and the questions for the reviewer. Returns the questions."""
+    """Datasets, the two deliverables and the questions for the reviewer."""
     identity, source, docid = scope.identity, scope.source, scope.docid
     article_database, assembly_database, index, reference_links, outputs = catalogue
     questions, measurements, relations, transcription = (
@@ -807,7 +740,6 @@ def _write_data(run, scope, found, catalogue):
         entities=found.entities,
         details=found.details,
         relationships=relations,
-        graph_relationships=[r for r in relations if r['graph_eligible']],
         measurements=measurements,
         tables=found.tables,
         table_rows=found.rows,
@@ -847,7 +779,6 @@ def _write_data(run, scope, found, catalogue):
     for output in outputs:
         dump(run / 'data/internal/details' / detail_assembly.file_name(output), output)
     dump(run / 'data/internal/assembly_database.json', assembly_database)
-    return questions
 
 
 def _coverage(run, units, records, source, status):
@@ -961,42 +892,6 @@ def _write_full_pages(run, scope, records, complete, metadata_pages, leaves):
     )
 
 
-def _write_review(run, status, scope, found, questions, crops, complete):
-    source, identity = scope.source, scope.identity
-    components, relations, rows = found.components, found.relations, found.rows
-    links = '<p><a href="source.pdf">Original PDF</a> · <a href="coverage.json">Coverage</a> · <a href="cost_summary.json">Costs</a> · <a href="data/internal/components.json">Components (JSON)</a></p>'
-    body = (
-        '<p class="notice">Proposed knowledge. No human engineering approvals. ' + html.escape(status) + '</p>' + links
-    )
-    body += '<p><a href="data/article_db.json"><b>ARTICLE DB</b></a> · <a href="data/assembly_db.json"><b>ASSEMBLY DB</b></a> · <a href="data/questions.json"><b>Open questions</b></a> · <a href="data/internal/article_database.json">Article records (internal)</a> · <a href="data/internal/assembly_database.json">Assembly Database (JSON)</a> · <a href="data/internal/detail_outputs.json">Per-detail outputs (JSON)</a> · <a href="data/internal/article_index.json">Article index</a> · <a href="data/internal/reference_links.json">Cross-references</a></p>'
-    body += f'<p>{len(complete)}/{source["page_count"]} pages have complete proposal coverage. {len(components)} article records; {len(relations)} relationships; {len(rows)} table rows.</p>'
-    body += '<input id="search" aria-label="Search records" placeholder="Search article, description or source">'
-    body += table(
-        [
-            dict(
-                article_id=c['article_id'],
-                description='; '.join(o['label'] for o in c['observations']),
-                source_pages=sorted({o['provenance']['pdf_page'] for o in c['observations']}),
-            )
-            for c in components
-        ],
-        ['article_id', 'description', 'source_pages'],
-    )
-    body += '<h2>Conflicts and unresolved questions</h2>' + table(questions, ['category', 'message', 'provenance'])
-    body += '<h2>Source drawings and tables</h2>' + ''.join(
-        '<details><summary>'
-        + html.escape(c['title'])
-        + '</summary><img loading="lazy" src="'
-        + c['image']
-        + '" alt="Source crop"><p>'
-        + html.escape(str(c['provenance']))
-        + '</p></details>'
-        for c in crops
-    )
-    body += '<script>document.getElementById("search").oninput=function(){const query=this.value.toLowerCase();document.querySelectorAll("tbody tr").forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(query));};</script>'
-    write_report(run / 'review.html', identity.get('document_name') or 'PDF knowledge review', body)
-
-
 def export(run, units, identity, status, costs):
     source = read(run / 'source.json')
     scope = _Scope(source, identity)
@@ -1004,12 +899,11 @@ def export(run, units, identity, status, costs):
     found = _Collected()
     for path in sorted((run / 'proposals').glob('*.json')):
         _read_proposal(run, read(path), units, scope, verdicts, review_errors, found)
-    crops = _render_crops(run, found.crop_plans)
     found.components = _components(found.registry, scope)
     _review_findings(run, found.questions)
     catalogue = _catalogue_outputs(run, scope, found)
     _more_questions(found, catalogue[4])
-    questions = _write_data(run, scope, found, catalogue)
+    _write_data(run, scope, found, catalogue)
     coverage, complete, metadata_pages, leaves = _coverage(run, units, found.records, source, status)
     dump(run / 'coverage.json', coverage)
     dump(run / 'cost_summary.json', costs)
@@ -1024,8 +918,6 @@ def export(run, units, identity, status, costs):
             replay_manifest_version=1,
         ),
     )
-    dump(run / 'components.json', found.components)
     dataset(run, 'all_proposals', list(found.records.values()))
     _write_full_pages(run, scope, found.records, complete, metadata_pages, leaves)
-    _write_review(run, status, scope, found, questions, crops, complete)
     return coverage

@@ -15,7 +15,7 @@ deliverables per catalogue:
 Conflicts, missing fields and the evidence of each value are not in the deliverables: they are in
 `data/questions.json` for the reviewer.
 
-Both are **proposals for a technical reviewer**. The reviewer checks `review.html` against the PDF, answers
+Both are **proposals for a technical reviewer**. The reviewer checks the deliverables against the PDF, answers
 `data/questions.json`, and only then are the values accepted. The accepted `article_db.json` and
 `assembly_db.json` are meant to be loaded into a central database that is still being built;
 until it exists, the reviewed files themselves are the deliverable.
@@ -152,7 +152,6 @@ Environment variables (in `.env` or the shell):
     internal/                 intermediate files: the full records the deliverables are projected from
                               (catalogue_articles.json, catalogue_assemblies.json, article_table.json),
                               detail outputs, article index, per-detail JSON
-  review.html                 report for the reviewer (open this first)
   coverage.json               status of the run, which pages are complete / remaining, and why each
                               missing region is missing (missing_regions: job status, error type/message)
   cost_summary.json           budget, spent and reserved amounts

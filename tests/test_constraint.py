@@ -68,20 +68,6 @@ def test_a_depth_read_as_a_number_or_a_range_becomes_the_constraint():
     assert profile['depth'] is None and profile['constraint']['value'] == 50  # never a printed depth
 
 
-def test_the_article_table_shows_a_printed_size_as_constraint_not_depth():
-    from test_article_table import measurement, project
-
-    gasket = dict(
-        profile_id='G300',
-        profile_role='gasket',
-        depth=None,
-        constraint=dict(value=5.0, unit='mm', bound='exact', evidence=[]),
-        occurrences=[dict(occurrence_id='entity:a', detail_id='detail:1', page=23)],
-    )
-    [row] = project([measurement('depth', 5, rail=None, condition=None, unit='mm')], [gasket])['articles']
-    assert (row['depth'], row['constraint']) == (None, 5.0)
-
-
 def test_constraint_evidence_has_no_repeats():
     page = dict(page=22, kind='detail', bbox=None, text='G1 5 mm')
     article = _article(size=dict(value=5, unit='mm', bound='exact', evidence=[page, page, page]))
@@ -112,21 +98,6 @@ def test_a_depth_conflict_becomes_a_constraint_conflict_and_no_value_is_chosen()
     _printed_constraint(gasket)
     assert gasket['depth'] is None and 'constraint' not in gasket
     assert gasket['conflicts'] == ['constraint: 5 mm (p42) | 6 mm (p43)', 'color: black (p42) | grey (p43)']
-
-
-def test_the_article_table_shows_a_constraint_conflict():
-    from test_article_table import project
-
-    gasket = dict(
-        profile_id='G300',
-        profile_role='gasket',
-        depth=None,
-        constraint=None,
-        conflicts=['constraint: 6 – 7 mm (p22) | 6 mm (p58)'],
-        occurrences=[dict(occurrence_id='entity:a', detail_id='detail:1', page=22)],
-    )
-    [row] = project([], [gasket])['articles']
-    assert row['constraint'] is None and row['conflicts'] == ['constraint: 6 – 7 mm (p22) | 6 mm (p58)']
 
 
 def test_depth_is_twice_the_edge_offset_and_different_offsets_are_a_conflict():

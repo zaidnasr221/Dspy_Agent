@@ -98,14 +98,9 @@ def test_four_rails_symbols_offsets_and_printed_quantity():
         profile_id='LA026',
         profile_role='toggle',
         condition='single glazing',
-        depth=60.0,
-        constraint=None,
         spacing=None,
         spacing_bound=None,
         quantity_bound='min',
-        material=None,
-        finish=None,
-        color=None,
         conflicts=[],
         pages=[23],
         spacing_span_rule=None,
@@ -122,7 +117,6 @@ def test_four_rails_symbols_offsets_and_printed_quantity():
                 edge_spacing=dict(x0=limits, x1=limits),
                 quantity=2,
                 quantity_per='side',
-                quantity_source='explicit',
                 edge_spacing_rule=edge_rule,
                 spacing_rule='d',
                 quantity_rule=None,  # only the printed count; none computed from spacing or sides
@@ -146,18 +140,12 @@ def test_exact_edges_and_max_spacing():
         profile_role='cleat',
         rail='transom',
         condition='single glazing',
-        depth=None,
-        constraint=None,
         edge_spacing=dict(x0=[50.0, 50.0], x1=[50.0, 50.0]),
         spacing=300.0,
         spacing_bound='max',
         quantity=None,
         quantity_bound=None,
         quantity_per=None,
-        quantity_source=None,
-        material=None,
-        finish=None,
-        color=None,
         edge_spacing_rule=None,
         spacing_rule=None,
         spacing_span_rule=None,
@@ -179,10 +167,9 @@ def test_conflicts_conditions_units_and_edge_without_rail_end():
     )['articles']
     double, single = rows
     assert (double['condition'], double['spacing'], double['quantity']) == ('Double glazing', 15.0, None)
-    assert single['depth'] is None
     # No rail end shown: the value applies to both ends (#179).
     assert single['edge_spacing'] == dict(x0=[50.0, 50.0], x1=[50.0, 50.0])
-    assert single['conflicts'] == []  # a printed depth is the article's constraint, not the table's depth
+    assert single['conflicts'] == []  # a printed depth is the article's constraint, not a table value
     assert single['edge_spacing_rule'] is None
     assert single['pages'] == [8, 23]
 
@@ -198,27 +185,7 @@ def test_measurement_string_evidence_uses_provenance_page():
         ],
     )['articles']
     assert row['spacing'] == 120
-    assert row['pages'] == [8, 23, 51]
-
-
-def test_article_table_nulls_article_material_conflict_and_keeps_occurrence_pages():
-    (row,) = project(
-        [],
-        [
-            article(
-                material=dict(value='EPDM', evidence=[dict(page=49)]),
-                occurrences=[dict(page=51), dict(page=53), dict(page=51)],
-                conflicts=[
-                    'material: {"value": "Rubber"} on page 53',
-                    "material: ('Rubber', None)",
-                    'suppliers: A (p49) vs B (p53)',
-                ],
-            )
-        ],
-    )['articles']
-    assert row['material'] is None
-    assert row['conflicts'] == ['material: EPDM (p49) | Rubber (p53)']
-    assert row['pages'] == [49, 51, 53]
+    assert row['pages'] == [8, 51]
 
 
 def test_article_table_keeps_occurrence_page_without_measurements():
@@ -399,12 +366,11 @@ def test_unnamed_fixation_count_is_shared_per_rail_with_evidence():
             r['quantity'],
             r['quantity_bound'],
             r['quantity_per'],
-            r['quantity_source'],
             r['pages'],
             r['evidence'],
         )
         for r in fixation
-    ] == [(rail, 'fixation_point', 2, 'min', 'side', 'explicit', [23], [quote]) for rail in ('left', 'top')]
+    ] == [(rail, 'fixation_point', 2, 'min', 'side', [23], [quote]) for rail in ('left', 'top')]
 
 
 def test_distinct_symbolic_spacing_conflict_uses_pages_and_values():
@@ -423,11 +389,10 @@ def test_a_printed_quantity_is_kept_and_none_is_computed():
             measurement('quantity', 3, per='side', bound='minimum'),
         ]
     )['articles']
-    assert (row['quantity'], row['quantity_bound'], row['quantity_per'], row['quantity_source']) == (
+    assert (row['quantity'], row['quantity_bound'], row['quantity_per']) == (
         3,
         'min',
         'side',
-        'explicit',
     )
     assert row['quantity_rule'] is None
 
@@ -501,7 +466,7 @@ def test_bare_do_is_not_a_ditto_mark():
     assert is_ditto('do.') and is_ditto('- do -')
 
 
-def test_table_depth_is_the_offset_depth_and_unnumbered_articles_are_left_out(monkeypatch):
+def test_unnumbered_articles_are_left_out_of_the_table(monkeypatch):
     toggle = article('T200', depth=dict(value=60.0, unit='mm', evidence=[]))  # 2 x |edge offset| (deliverables)
     gasket = article('G300', depth=None, constraint=dict(value=[5.0, 7.0], unit='mm', bound='interval'))
 
@@ -511,7 +476,7 @@ def test_table_depth_is_the_offset_depth_and_unnumbered_articles_are_left_out(mo
     monkeypatch.setattr('builtins.open', forbidden)
     monkeypatch.setattr(Path, 'read_text', forbidden)
     rows = project([measurement('depth', 23.5)], [toggle, gasket, article(None)])['articles']
-    assert sorted((r['profile_id'], r['depth']) for r in rows) == [('G300', None), ('T200', 60.0)]
+    assert sorted(r['profile_id'] for r in rows) == ['G300', 'T200']
 
 
 @pytest.mark.parametrize('field', ['printed_size', 'depth', 'edge_spacing', 'spacing'])

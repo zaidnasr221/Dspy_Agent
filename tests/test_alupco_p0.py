@@ -280,8 +280,8 @@ def test_page15_export(tmp_path):
     assert any(q['category'] == 'ungrounded_article' and q['message'] == '99999' for q in read(data / 'questions.json'))
     status = {(x['source'], x['predicate'], x['target']): x for x in read(data / 'internal' / 'relationships.json')}
     expected = {
-        ('iso', 'inserted_into', 'tr'): 'proposed',
-        ('sp', 'fits_into', 'tr'): 'proposed',
+        ('iso', 'inserted_into', 'tr'): 'unresolved',  # the transom prints no number: never sent for verification
+        ('sp', 'fits_into', 'tr'): 'unresolved',  # the transom prints no number: never sent for verification
         ('gk', 'near', 'tr'): 'unresolved',
         ('p1', 'followed_by', 'p2'): 'invalid',
         ('gk', 'seals_against', 'tr'): 'unresolved',

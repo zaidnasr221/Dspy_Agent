@@ -94,7 +94,7 @@ def cc_section():
         node('pp', 'Pressure plate', 'PP100', profile_role='Pressure plate'),
         node('cc', 'Cover cap', 'CC200'),
         node('iso', '235918 14.5(mm)', '235918', kind='isolator'),
-        node('tr', 'Transom'),
+        node('tr', 'Transom', 'TR300'),
         node('sc', 'screw', kind='fastener'),
         node('gl', 'glass', kind='glass'),
     ]
@@ -226,7 +226,7 @@ class PipelineBackend(FakeBackend):
         if task == 'extraction':
             unit = read(folder / 'scope.json')
             page = cc_section() if unit['pdf_page'] == 1 else table_page()
-            texts = ['PP100', 'CC200', '235918', '235 918-14.5', '235 918-11.4']
+            texts = ['PP100', 'CC200', 'TR300', '235918', '235 918-14.5', '235 918-11.4']
             reply['output'] = dict(
                 unit_id=unit['unit_id'], extraction=page, source_text=[dict(text=t, bbox=BOX) for t in texts]
             )

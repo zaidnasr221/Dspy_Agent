@@ -279,14 +279,14 @@ def test_a_conflict_between_rails_does_not_hide_the_value_a_row_computed_for_its
 
     article = dict(
         edge_spacing=dict(value=[100, 150], evidence=[]),
-        depth=dict(value=50, evidence=[]),
-        conflicts=['edge_spacing: 100 – 150 mm (p1) | min 100 mm (p1)', 'depth: 50 mm (p1) | 60 mm (p2)'],
+        spacing=dict(value=50, evidence=[]),
+        conflicts=['edge_spacing: 100 – 150 mm (p1) | min 100 mm (p1)', 'spacing: 50 mm (p1) | 60 mm (p2)'],
     )
-    row = dict(edge_spacing=dict(x0=[100, 150], x1=None), depth=50, conflicts=[])
+    row = dict(edge_spacing=dict(x0=[100, 150], x1=None), spacing=50, conflicts=[])
     _hide_conflicted_values(row, article, own_fields={'edge_spacing'})
     assert row['edge_spacing'] == dict(x0=[100, 150], x1=None)  # computed from the row's own rail facts
-    assert row['depth'] is None and row['conflicts'] == ['depth: 50 mm (p1) | 60 mm (p2)']  # not per rail
-    row = dict(edge_spacing=dict(x0=[100, 150], x1=None), depth=50, conflicts=[])
+    assert row['spacing'] is None and row['conflicts'] == ['spacing: 50 mm (p1) | 60 mm (p2)']  # not own rail
+    row = dict(edge_spacing=dict(x0=[100, 150], x1=None), spacing=50, conflicts=[])
     _hide_conflicted_values(row, article)  # a row without its own edge facts still takes the article's conflict
     assert row['edge_spacing'] is None
 

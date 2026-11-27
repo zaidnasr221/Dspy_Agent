@@ -172,10 +172,11 @@ def test_end_to_end_detail_outputs_without_api(tmp_path):
     fixed = next(a for a in section['assembly_database'] if a['relation'] == 'fixed')
     assert fixed['fastener_assigned']['type'] == 'screw'
     assert fixed['fastener_assigned']['passes_through'] == ['PP100', '235918']
-    assert fixed['fastener_assigned']['engages_in'] == 'Transom'
-    assert {p['article'] for p in fixed['participants']} == {'PP100', 'Transom'}
+    assert fixed['fastener_assigned']['engages_in'] == 'TR300'
+    assert {p['article'] for p in fixed['participants']} == {'PP100', 'TR300'}
     assert all(a['fastener_assigned'] is None for a in section['assembly_database'] if a['relation'] != 'fixed')
-    assert {a['relation'] for a in section['assembly_database']} == {'fixed', 'insertion', 'clamped'}
+    # the glass prints no number: its clamp is never verified or published
+    assert {a['relation'] for a in section['assembly_database']} == {'fixed', 'insertion'}
     links = read(snap / 'data/internal/reference_links.json')
     assert any(l['target_pages'] == [2] and l['status'] == 'resolved' for l in links)
     index = read(snap / 'data/internal/article_index.json')
@@ -366,3 +367,20 @@ def test_an_error_on_a_relation_with_an_unnumbered_part_does_not_stop_the_docume
     assert unresolved_errors([finding], relations, nodes, {}) == []
     nodes['b'] = dict(article_id='235917', kind='gasket')
     assert unresolved_errors([finding], relations, nodes, {}) == [finding]
+
+
+def test_only_relations_between_numbered_parts_are_sent_for_verification():
+    from facade_dspy.pipeline.agent import FacadeExtractionAgent
+
+    box = [0.1, 0.1, 0.2, 0.2]
+    node = dict(detail_id='d', kind='profile', label='x', material=None, quantity=None, callout=None, bbox=box)
+    nodes = [
+        dict(node, id='a', article_id='32477'),
+        dict(node, id='b', article_id='32496'),
+        dict(node, id='g', article_id=None, kind='glass'),
+    ]
+    rel = dict(predicate='inserted_into', basis='drawing_reading', condition=None, bbox=box, evidence='seen')
+    relations = [dict(rel, source='a', target='b'), dict(rel, source='g', target='b')]
+    record = dict(extraction=dict(nodes=nodes, relations=relations), unit=dict(bbox=[0, 0, 1, 1]))
+    sent = FacadeExtractionAgent.candidate_relations(None, record)
+    assert [r['source'] for _, r in sent] == ['a']

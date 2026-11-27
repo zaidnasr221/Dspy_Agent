@@ -63,7 +63,7 @@ def test_url_to_dspy_tool_checks_and_formats(tmp_path):
         assert '?' not in read(run / 'source.json')['source_url']
         assert (run / 'data/internal/components.json').exists() and not (run / 'data/components.parquet').exists()
         assert len(read(run / 'data/internal/components.json')) == 2
-        assert '<html lang="en">' in (run / 'review.html').read_text(encoding='utf-8')
+        assert not (run / 'review.html').exists() and not (run / 'crops').exists()  # deliverables are JSON only
         before = len(calls)
         agent(pdf_url=url)
         assert len(calls) == before
