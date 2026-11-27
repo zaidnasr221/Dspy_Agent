@@ -19,6 +19,7 @@ from facade_dspy.output.relationship_status import (
 )
 from collections import defaultdict
 import json
+import os
 
 from facade_dspy.catalogue.catalogue_databases import build_databases
 from facade_dspy.catalogue import articles as article_index
@@ -32,6 +33,13 @@ from facade_dspy.knowledge import rules
 
 
 DELIVERABLE_FILES = ('article_db.json', 'assembly_db.json', 'questions.json')
+
+
+def intermediate(run, name, rows):
+    """Intermediate datasets the deliverables are built from; all_proposals, detail_outputs and the deliverables
+    already carry their content, so they are written only for tests and debugging (FACADE_INTERMEDIATE_FILES=1)."""
+    if os.environ.get('FACADE_INTERMEDIATE_FILES') == '1':
+        dump(run / 'data/internal' / f'{name}.json', rows)
 
 
 def dataset(run, name, rows):
@@ -746,9 +754,9 @@ def _write_data(run, scope, found, catalogue):
         instructions=found.instructions,
     )
     for name, data in collections.items():
-        dataset(run, name, data)
-    dump(run / 'data/internal/article_database.json', article_database)
-    dump(run / 'data/internal/article_index.json', index)
+        intermediate(run, name, data)
+    intermediate(run, 'article_database', article_database)
+    intermediate(run, 'article_index', index)
     dump(run / 'data/internal/reference_links.json', reference_links)
     dump(run / 'data/internal/detail_outputs.json', outputs)
     # Final deliverables of the classification process (catalogue-wide ARTICLE DB and ASSEMBLY DB).
@@ -775,12 +783,12 @@ def _write_data(run, scope, found, catalogue):
     dump(run / 'data/article_db.json', published)
     dump(run / 'data/assembly_db.json', assemblies)
     # The full internal records the deliverables are projected from, for tracing a value back.
-    dump(run / 'data/internal/catalogue_articles.json', article_db)
-    dump(run / 'data/internal/catalogue_assemblies.json', assembly_db)
-    dump(run / 'data/internal/article_table.json', table_data)
+    intermediate(run, 'catalogue_articles', article_db)
+    intermediate(run, 'catalogue_assemblies', assembly_db)
+    intermediate(run, 'article_table', table_data)
     for output in outputs:
-        dump(run / 'data/internal/details' / detail_assembly.file_name(output), output)
-    dump(run / 'data/internal/assembly_database.json', assembly_database)
+        intermediate(run, 'details/' + detail_assembly.file_name(output).removesuffix('.json'), output)
+    intermediate(run, 'assembly_database', assembly_database)
 
 
 def _coverage(run, units, records, source, status):

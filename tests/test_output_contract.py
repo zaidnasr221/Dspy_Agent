@@ -143,7 +143,8 @@ def test_database_field_contract():
     assert {'relation', 'fastener_assigned', 'participants', 'other'} <= set(CatalogueAssembly.model_fields)
 
 
-def test_end_to_end_deliverable_layout(tmp_path):
+def test_end_to_end_deliverable_layout(tmp_path, monkeypatch):
+    monkeypatch.delenv('FACADE_INTERMEDIATE_FILES')  # a normal run: no intermediate datasets
     source = pdf_file(tmp_path / 'fixture.pdf', pages=2)
     result = FacadeExtractionAgent(
         out=tmp_path / 'run',
@@ -152,6 +153,10 @@ def test_end_to_end_deliverable_layout(tmp_path):
     )(pdf_url=source.as_uri())
     data = Path(result.snapshot_directory) / 'data'
     assert {path.name for path in data.iterdir()} == DELIVERABLES | {'internal'}
+    assert {p.name for p in (data / 'internal').iterdir()} == {
+        f'{name}.json'
+        for name in ('all_proposals', 'detail_outputs', 'evidence', 'model_notes', 'reference_links', 'catalogue_unit')
+    }
 
 
 # Independent acceptance cases for the published engineering JSON contracts.

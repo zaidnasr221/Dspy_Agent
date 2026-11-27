@@ -61,6 +61,8 @@ def pytest_configure(config):
     # Install before collection imports package-level dotenv aliases.
     _install_guard()
     os.environ['PYTHON_DOTENV_DISABLED'] = '1'
+    # The intermediate datasets are what many tests check; a normal run does not write them.
+    os.environ['FACADE_INTERMEDIATE_FILES'] = '1'
     for name in ('OPENAI_API_KEY', 'ANTHROPIC_API_KEY'):
         os.environ.pop(name, None)
 
