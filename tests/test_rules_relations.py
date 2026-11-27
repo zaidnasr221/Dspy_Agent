@@ -264,3 +264,14 @@ def test_support_pages_prefer_a_parts_table():
         dict(pdf_page=30, text='A100 A101 A102 A103 A104 A105 parts list'),
     ]
     assert [p['pdf_page'] for p in support_pages(pages, 4, {'A100'}, limit=1)] == [30]
+
+
+def test_shared_rules_are_the_same_in_every_prompt_that_checks_them():
+    from facade_dspy.pipeline import agent
+
+    for prompt in (agent.READING_RULES, agent.REVIEW_RULES, agent.RELATION_RULES):
+        assert agent.BONDED_RULE in prompt and agent.UNTRUSTED_RULE in prompt
+    for prompt in (agent.READING_RULES, agent.REVIEW_RULES):
+        assert agent.LEADER_RULE in prompt
+        for system in rules.knowledge('system_profiles')['systems'].values():
+            assert ', '.join(system['decided_by']) in prompt

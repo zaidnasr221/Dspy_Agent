@@ -44,11 +44,15 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # takes its number and name.
 # region_extraction 21: a mark that refers to a note printed for that part is not part of the number; support
 # pages prefer a parts table. relationship_verification 7: only relations between numbered parts are checked.
+# region_extraction 22: a general material name in the drawing gives way to the specific one in the table.
+# region_extraction 23, selected_source_verification 8, relationship_verification 8: the leader, bonded and
+# untrusted-input rules are written once and shared by the three prompts; the review takes the CC/SG parts
+# from knowledge/system_profiles.json like the reader; the reading prompt states its fixed rules first.
 STAGE_VERSIONS = {
     'document_identity': 1,
-    'region_extraction': 21,
-    'selected_source_verification': 7,
-    'relationship_verification': 7,
+    'region_extraction': 23,
+    'selected_source_verification': 8,
+    'relationship_verification': 8,
 }
 # openai 3: reasoning effort medium by default, larger extraction output cap.
 # anthropic 2: larger max_tokens for default thinking, output_config.effort low.
