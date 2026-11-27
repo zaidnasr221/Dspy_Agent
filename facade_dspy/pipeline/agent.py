@@ -525,7 +525,6 @@ class FacadeExtractionAgent(dspy.Module):
             name='read_region',
             desc='Read the registered PDF region with the selected visual backend and return schema-validated proposals.',
         )
-        self.claude_code = self.read_region  # Preserve the original public Python attribute.
         self.review_source = dspy.Tool(
             self._review_visual,
             name='verify_region',

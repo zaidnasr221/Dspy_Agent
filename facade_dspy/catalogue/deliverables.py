@@ -16,7 +16,7 @@ import re
 from collections import defaultdict
 from copy import deepcopy
 from facade_dspy.catalogue.articles import _field_name
-from facade_dspy.catalogue.conflicts import claim_conflict, conflict_text, consolidate_conflicts, is_ditto
+from facade_dspy.catalogue.conflicts import _CLAIM, claim_conflict, conflict_text, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables
 from facade_dspy.knowledge.rules import knowledge, label_words
@@ -36,6 +36,8 @@ def _key(row, output):
 def _same(a, b, field):
     def comparable(fact):
         fields = {k: v for k, v in (fact or {}).items() if k != 'evidence' and v is not None}
+        if re.fullmatch(r'\s*-?\d+(?:\.\d+)?\s*', str(fields.get('value', ''))):  # '265' is 265.0
+            fields['value'] = float(fields['value'])
         if field in LENGTH_FIELDS and 'value' in fields:
             fields['value'] = comparison_key(
                 field, fields['value'], fields.pop('unit', None), fields.pop('bound', None)
@@ -168,6 +170,8 @@ def _merge(rows):
                 occurrence_id=row.get('occurrence_id'),
                 label=row['label'],
                 view_type=output.get('view_type'),
+                detail_title=output.get('title'),
+                size=_one_size([row.get('depth'), *(row.get('other', {}).get(n) for n in SIZE_PROPERTIES)]),
             )
         )
         record['sources'] += [s for s in row['sources'] if s not in record['sources']]
@@ -206,12 +210,69 @@ def _offset_depth(article, rows):
             article['conflicts'].append(f'depth: {text}')
 
 
+SIZE_PROPERTIES = knowledge('printed_size')['size_properties']
+
+
+def _size_key(fact):
+    """A printed length as (mm,) or (min, max); None when the value is not a printed length."""
+    if not fact or fact.get('value') is None:
+        return None
+    values = fact['value'] if isinstance(fact['value'], list) else [fact['value']]
+    parsed = [parse_length(v, fact.get('unit')) for v in values]
+    if not parsed or len(parsed) > 2 or any(p is None or p[0] < 0 for p in parsed):
+        return None
+    return tuple(p[0] for p in parsed)
+
+
+def _sizes(facts):
+    sizes = {}
+    for fact in facts:
+        if (key := _size_key(fact)) is not None:
+            kept = sizes.setdefault(key, dict(fact=fact, evidence=[]))
+            for item in fact.get('evidence', []):
+                if item not in kept['evidence']:
+                    kept['evidence'].append(item)
+    return sizes
+
+
+def _one_size(facts):
+    """The size a detail prints for an article, when it prints exactly one."""
+    sizes = _sizes(facts)
+    if len(sizes) != 1:
+        return None
+    key = next(iter(sizes))
+    return dict(value=list(key) if len(key) == 2 else key[0], unit='mm', bound='interval' if len(key) == 2 else None)
+
+
+def _sizes_by_detail(article):
+    """Each detail prints its own size (engineering decision): sizes that differ between details are not a
+    conflict. Any conflict whose values are all sizes of the article's details (under any name: depth,
+    constraint, shape ...) is dropped, and the article keeps no single constraint."""
+
+    def claimed(conflict):
+        claims = [_CLAIM.fullmatch(part) for part in conflict.partition(': ')[2].split(' | ')]
+        keys = [c and _size_key(dict(value=c[1])) for c in claims]
+        return frozenset(keys) if all(keys) else None
+
+    # The same sizes read under several names (constraint, shape, shape_size) are one conflict.
+    seen, kept = set(), []
+    for conflict in sorted(article['conflicts'], key=lambda c: not c.startswith('constraint:')):
+        if (keys := claimed(conflict)) is None or keys not in seen:
+            kept.append(conflict)
+        seen.add(keys)
+    article['conflicts'] = [c for c in article['conflicts'] if c in kept]
+    sizes = {_size_key(o['size']) for o in article['occurrences'] if o.get('size')}
+    if len(sizes) > 1:
+        article['conflicts'] = [c for c in article['conflicts'] if not (claimed(c) and claimed(c) <= sizes)]
+        article['constraint'] = None
+
+
 def _printed_constraint(article):
     """Every size printed for an article goes to constraint, as a number or [min, max]: a gasket's "5 mm", a
     range "6-7 mm", a size read as its depth (engineering decision: depth is only 2 x |edge offset|,
     _offset_depth). Size properties: knowledge/printed_size.json. Different printed sizes are a conflict,
     never a choice; a printed depth's conflict is a constraint conflict."""
-    candidates = [article['other'].get(name) for name in knowledge('printed_size')['size_properties']]
+    candidates = [article['other'].get(name) for name in SIZE_PROPERTIES]
     depth, article['depth'] = article.get('depth'), None
     depth_conflicts = [c for c in article['conflicts'] if c.startswith('depth:')]
     if depth_conflicts:
@@ -220,19 +281,7 @@ def _printed_constraint(article):
         ]
         return
     candidates.append(depth)
-    sizes = {}
-    for fact in candidates:
-        if not fact or fact.get('value') is None:
-            continue
-        values = fact['value'] if isinstance(fact['value'], list) else [fact['value']]
-        parsed = [parse_length(v, fact.get('unit')) for v in values]
-        if not parsed or len(parsed) > 2 or any(p is None or p[0] < 0 for p in parsed):
-            continue  # not a printed length
-        key = tuple(p[0] for p in parsed)
-        kept = sizes.setdefault(key, dict(fact=fact, evidence=[]))
-        for item in fact.get('evidence', []):
-            if item not in kept['evidence']:
-                kept['evidence'].append(item)
+    sizes = _sizes(candidates)
     if len(sizes) == 1:
         key, found = next(iter(sizes.items()))
         article['constraint'] = dict(
@@ -459,6 +508,7 @@ def build(catalogue, outputs):
         _length_rule(article)
         _printed_constraint(article)
         _offset_depth(article, grouped[key])
+        _sizes_by_detail(article)
         for field in FIELDS:
             extra, core = article['other'].get(field), article.get(field)
             if extra and core and extra['value'] == core['value']:

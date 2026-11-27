@@ -53,7 +53,7 @@ def test_url_to_dspy_tool_checks_and_formats(tmp_path):
         agent = FacadeExtractionAgent(
             out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend(calls)
         )
-        assert isinstance(agent, dspy.Module) and isinstance(agent.claude_code, dspy.Tool)
+        assert isinstance(agent, dspy.Module) and isinstance(agent.read_region, dspy.Tool)
         result = agent(pdf_url=url)
         run = Path(result.output_directory)
         assert result.coverage['complete_proposal_pages'] == [1, 2]

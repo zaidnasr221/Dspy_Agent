@@ -117,3 +117,24 @@ def test_depth_is_twice_the_edge_offset_and_different_offsets_are_a_conflict():
     different = _article()
     _offset_depth(different, [row(30, 23), row(25, 24)])
     assert different['depth'] is None and different['conflicts'] == ['depth: 60 mm (p23) | 50 mm (p24)']
+
+
+def test_one_printed_number_in_two_forms_is_not_a_conflict():
+    from facade_dspy.catalogue.conflicts import consolidate_conflicts
+    from facade_dspy.catalogue.deliverables import _same
+
+    assert _same(dict(value='265', unit='g/m'), dict(value=265.0, unit='g/m'), 'weight')
+    assert consolidate_conflicts(['weight: 265 g/m (p84) | 265.0 g/m (p84)']) == []
+
+
+def test_sizes_differing_between_details_or_read_under_several_names_are_not_extra_conflicts():
+    from facade_dspy.catalogue.deliverables import _sizes_by_detail
+
+    sizes = ['shape: 20.5 mm (p25) | 14.5 mm (p49)', 'constraint: 20.5 mm (p8) | 14.5 mm (p51)']
+    one_detail = dict(occurrences=[dict(size=dict(value=20.5, unit='mm'))], conflicts=list(sizes))
+    _sizes_by_detail(one_detail)
+    assert one_detail['conflicts'] == ['constraint: 20.5 mm (p8) | 14.5 mm (p51)']  # one conflict, not two
+    each = [dict(size=dict(value=v, unit='mm')) for v in (20.5, 14.5)]
+    two_details = dict(occurrences=each, conflicts=[*sizes, 'material: PVC (p8) | Polyamide (p49)'], constraint=None)
+    _sizes_by_detail(two_details)
+    assert two_details['conflicts'] == ['material: PVC (p8) | Polyamide (p49)']  # each detail has its own size

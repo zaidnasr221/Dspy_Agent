@@ -60,7 +60,7 @@ def _edge(row):
     return '; '.join(f'{end}: {text}' for end, text in ends.items() if text)
 
 
-def _placement(row):
+def _placement(row, details=None):
     spacing = row.get('spacing_rule')
     if row.get('spacing') is not None:
         spacing = BOUND.get(row.get('spacing_bound'), '') + _number(row['spacing']) + ' mm'
@@ -74,7 +74,27 @@ def _placement(row):
         spacing_span=row.get('spacing_span_rule'),
         quantity=quantity,
     )
-    return dict(rail=row.get('rail'), condition=row.get('condition'), **values) if any(values.values()) else None
+    if not any(values.values()):
+        return None
+    page, detail, size = (details or {}).get(row.get('detail_id') or object(), (None, None, None))
+    return dict(
+        page=page, detail=detail, rail=row.get('rail'), condition=row.get('condition'), constraint=size, **values
+    )
+
+
+def _empty(**values):
+    fields = (
+        'page',
+        'detail',
+        'rail',
+        'condition',
+        'constraint',
+        'edge_spacing',
+        'spacing',
+        'spacing_span',
+        'quantity',
+    )
+    return {f: values.get(f) for f in fields}
 
 
 def _same(left, right):
@@ -100,7 +120,20 @@ def _printed_role(role):
 
 
 def _article(article, rows):
-    placements = [p for p in map(_placement, rows) if p]
+    # Each detail prints its own size (engineering decision): when the sizes differ between details, each
+    # placement carries its detail's size, and a detail with a size but no other value is a placement too.
+    occurrences = article.get('occurrences') or []
+    differ = len({repr(o['size']) for o in occurrences if o.get('size')}) > 1
+    details = {
+        o.get('detail_id'): (o.get('page'), o.get('detail_title'), _text(o.get('size')) if differ else None)
+        for o in occurrences
+        if o.get('detail_id')
+    }
+    placements = [p for p in (_placement(row, details) for row in rows) if p]
+    placed = {(p['page'], p['detail']) for p in placements}
+    for page, title, size in dict.fromkeys(details.values()):
+        if size and (page, title) not in placed:
+            placements.append(_empty(page=page, detail=title, constraint=size))
     # A value no placement carries - printed with no rail, or with a rail scope no rail row takes ('each side')
     # - is a placement of its own under its printed condition, beside the others.
     shown = {p[f] for p in placements for f in ('edge_spacing', 'spacing', 'quantity')}
@@ -123,15 +156,8 @@ def _article(article, rows):
         extra.setdefault(condition, {}).setdefault(f, text)
     for condition, values in extra.items():
         rail = None if rows else (article.get('edge_spacing') or {}).get('rail')
-        placements.append(
-            dict(
-                rail=rail,
-                condition=condition,
-                **{f: values.get(f) for f in ('edge_spacing', 'spacing')},
-                spacing_span=None,
-                quantity=values.get('quantity'),
-            )
-        )
+        placements.append(_empty(rail=rail, condition=condition, **values))
+    placements.sort(key=lambda p: (p['page'] is None, p['page'] or 0))  # by page; otherwise as built
     fields = {field: _text(article.get(field)) for field in FIELDS}
     other, seen = {}, set(fields.values())
     for key, value in (article.get('other') or {}).items():

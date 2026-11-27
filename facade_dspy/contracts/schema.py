@@ -674,6 +674,8 @@ class Occurrence(Record):
     occurrence_id: str | None = None
     label: str | None = None
     view_type: ViewType | None = None
+    detail_title: str | None = None
+    size: dict | None = Field(default=None, description='The one size this detail prints for the article.')
 
 
 class CatalogueArticle(Record):

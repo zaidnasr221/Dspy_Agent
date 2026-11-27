@@ -126,8 +126,32 @@
     },
     "Placement": {
       "additionalProperties": false,
-      "description": "Where and how an article is placed: one per rail and printed condition.",
+      "description": "Where and how an article is placed: one per detail, rail and printed condition.",
       "properties": {
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "PDF page of the detail; null for a value printed for the article as a whole.",
+          "title": "Page"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Title of the detail as printed.",
+          "title": "Detail"
+        },
         "rail": {
           "anyOf": [
             {
@@ -151,6 +175,18 @@
           ],
           "description": "Printed condition, e.g. the glazing type.",
           "title": "Condition"
+        },
+        "constraint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "This detail's printed size, when the details print different sizes; else the article's constraint.",
+          "title": "Constraint"
         },
         "edge_spacing": {
           "anyOf": [
@@ -202,8 +238,11 @@
         }
       },
       "required": [
+        "page",
+        "detail",
         "rail",
         "condition",
+        "constraint",
         "edge_spacing",
         "spacing",
         "spacing_span",

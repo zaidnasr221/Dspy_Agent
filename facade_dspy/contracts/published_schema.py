@@ -10,10 +10,15 @@ from facade_dspy.contracts.schema import Record, SystemType
 
 
 class Placement(Record):
-    """Where and how an article is placed: one per rail and printed condition."""
+    """Where and how an article is placed: one per detail, rail and printed condition."""
 
+    page: int | None = Field(description='PDF page of the detail; null for a value printed for the article as a whole.')
+    detail: str | None = Field(description='Title of the detail as printed.')
     rail: str | None = Field(description='Rail as printed, e.g. top, left; null when the value is for any rail.')
     condition: str | None = Field(description='Printed condition, e.g. the glazing type.')
+    constraint: str | None = Field(
+        description="This detail's printed size, when the details print different sizes; else the article's constraint."
+    )
     edge_spacing: str | None = Field(
         description='End-to-centre (E/C): rail end to the centre of the first piece, the printed offset added, '
         'e.g. "130-180 mm".'

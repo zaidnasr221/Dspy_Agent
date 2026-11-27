@@ -275,6 +275,7 @@ def _record(article, rail, condition, facts, fallback):
     row = dict(
         profile_id=article['profile_id'],
         profile_role=article['profile_role'],
+        detail_id=None,
         rail=rail,
         condition=condition,
         edge_spacing=dict(x0=None, x1=None),
@@ -677,9 +678,9 @@ def _measurement_facts(article_db, measurements):
 
 
 def _grouped_facts(occurrence_ids, by_occurrence, offset_facts):
-    """An article's facts grouped by (rail, condition). A fact for all rails (or a per-side quantity without
-    a rail) joins every rail group of its page and condition, or a group of its own when there is none.
-    Returns (groups, conditions)."""
+    """An article's facts grouped by (detail, rail, condition): each detail has its own values. A fact for all
+    rails (or a per-side quantity without a rail) joins every rail group of its detail and condition, or a
+    group of its own when there is none. Returns (groups, conditions)."""
     groups, conditions = defaultdict(list), {}
     offsets = defaultdict(list)
     shared_facts = []
@@ -694,19 +695,17 @@ def _grouped_facts(occurrence_ids, by_occurrence, offset_facts):
             conditions.setdefault(condition, label)
             field = _field_name(fact['property'])
             if rail == 'all_rails' or (rail is None and field == 'quantity' and fact.get('per') == 'side'):
-                shared_facts.append((condition, fact))
+                shared_facts.append((condition, fact, occurrence_ids.get(subject)))
                 continue
             if rail is not None and field == 'edge_spacing':
                 fact = _linked_edge_offset(fact, offsets[_page(fact), _condition(rail)])
             rail_key = _condition(rail)
-            groups[rail_key, condition].append(fact)
-    for condition, fact in shared_facts:
+            groups[occurrence_ids.get(subject), rail_key, condition].append(fact)
+    for condition, fact, detail in shared_facts:
         matches = [
             (rail_key, items)
-            for (rail_key, key), items in groups.items()
-            if rail_key is not None
-            and (condition is None or condition == key)
-            and any(_page(item) == _page(fact) for item in items)
+            for (group_detail, rail_key, key), items in groups.items()
+            if rail_key is not None and group_detail == detail and (condition is None or condition == key)
         ]
         if matches:
             for rail_key, items in matches:
@@ -717,16 +716,17 @@ def _grouped_facts(occurrence_ids, by_occurrence, offset_facts):
                 )
                 items.append(attached)
         else:
-            groups[None, condition].append(fact)
+            groups[detail, None, condition].append(fact)
     return groups, conditions
 
 
 def _article_rows(article, groups, conditions, reference_links, definitions, rails, records):
     """The rows of one article, one per rail and condition, added to records. A quantity is only what is
     printed (a count or a printed rule): no count is computed from spacing, sides or hosts."""
-    for (rail_key, condition), facts in (groups or {(None, None): []}).items():
+    for (detail, rail_key, condition), facts in (groups or {(None, None, None): []}).items():
         rail = next((_rail(fact['rail']) for fact in facts if fact.get('rail')), None) if rail_key else None
         row = _record(article, rail, conditions.get(condition), facts, not groups)
+        row['detail_id'] = detail
         _resolve_spacing(row, facts, reference_links, definitions)
         if rail is not None:
             for page in {_page(f) for f in facts if _rail(f.get('rail')) == rail and _page(f) is not None}:

@@ -769,7 +769,9 @@ def _write_data(run, scope, found, catalogue):
     questions, model_notes = tidy_questions(questions)
     dump(run / 'data/internal/model_notes.json', model_notes)
     published, assemblies, review = publish(article_db, assembly_db, table_data)
-    dataset(run, 'questions', questions + review)
+    # questions.json holds what the reviewer must answer; the source of each value is in internal/evidence.json.
+    dataset(run, 'questions', questions + [q for q in review if q['category'] != 'evidence'])
+    dataset(run, 'evidence', [q for q in review if q['category'] == 'evidence'])
     dump(run / 'data/article_db.json', published)
     dump(run / 'data/assembly_db.json', assemblies)
     # The full internal records the deliverables are projected from, for tracing a value back.

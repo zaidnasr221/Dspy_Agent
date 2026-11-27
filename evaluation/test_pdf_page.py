@@ -22,7 +22,7 @@ def main():
     parser.add_argument(
         '--out', type=Path, default=project / 'test_results', help='Parent folder for a new, isolated test run'
     )
-    parser.add_argument('--index-only', action='store_true', help='Local stages only; no Claude Code or model calls')
+    parser.add_argument('--index-only', action='store_true', help='Local stages only; no model calls')
     parser.add_argument('--budget-usd', type=float)
     add_model_arguments(parser)
     args = parser.parse_args()

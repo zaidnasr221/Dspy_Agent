@@ -63,8 +63,11 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
     assert first['other'] == {'length': '50 mm'}  # description is the name; the span is in the placement
     assert first['placements'] == [
         dict(
+            page=None,
+            detail=None,
             rail='top',
             condition=None,
+            constraint=None,
             edge_spacing='100-150 mm',
             spacing='d',
             spacing_span='n.d',
@@ -114,10 +117,23 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
     )
     first = publish(articles, assemblies, rows)[0]['articles'][0]
     assert first['placements'] == [
-        dict(rail='top', condition='DOUBLE GLAZING', edge_spacing=None, spacing='d', spacing_span='n.d', quantity=None),
         dict(
+            page=None,
+            detail=None,
+            rail='top',
+            condition='DOUBLE GLAZING',
+            constraint=None,
+            edge_spacing=None,
+            spacing='d',
+            spacing_span='n.d',
+            quantity=None,
+        ),
+        dict(
+            page=None,
+            detail=None,
             rail=None,
             condition='DOUBLE GLAZING',
+            constraint=None,
             edge_spacing=None,
             spacing=None,
             spacing_span=None,
@@ -192,3 +208,18 @@ def test_the_name_is_the_one_read_apart_from_the_number():
     assert _name(dict(label='For 32466 (50mm Transom)', profile_id='32466', profile_role='Transom')) == 'Transom'
     assert _name(dict(label='Tube\n13x13 (black)', profile_id='63051', profile_role=None)) == 'Tube 13x13'
     assert _name(dict(label='Str. Vent sash *32445', profile_id='*32445', profile_role=None)) == 'Str. Vent sash'
+
+
+def test_each_detail_keeps_its_own_size():
+    articles, assemblies, rows = _databases()
+    article = articles['articles'][0]
+    article['occurrences'] = [
+        dict(page=8, detail_id='d8', detail_title='Detail A', size=dict(value=20.5, unit='mm')),
+        dict(page=51, detail_id='d51', detail_title='Transom section', size=dict(value=14.5, unit='mm')),
+    ]
+    rows['articles'][0]['detail_id'] = 'd8'
+    placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
+    assert [(p['page'], p['detail'], p['constraint']) for p in placements] == [
+        (8, 'Detail A', '20.5 mm'),
+        (51, 'Transom section', '14.5 mm'),
+    ]

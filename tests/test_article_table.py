@@ -97,6 +97,7 @@ def test_four_rails_symbols_offsets_and_printed_quantity():
     common = dict(
         profile_id='LA026',
         profile_role='toggle',
+        detail_id='D1',
         condition='single glazing',
         spacing=None,
         spacing_bound=None,
@@ -138,6 +139,7 @@ def test_exact_edges_and_max_spacing():
     assert result == dict(
         profile_id='X100',
         profile_role='cleat',
+        detail_id='D1',
         rail='transom',
         condition='single glazing',
         edge_spacing=dict(x0=[50.0, 50.0], x1=[50.0, 50.0]),

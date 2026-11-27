@@ -165,11 +165,67 @@
       "profile_id": "235918",
       "name": "Nose adaptor",
       "depth": null,
-      "constraint": "14.5 mm",
+      "constraint": null,
       "material": "PVC | Polyamide",
       "finish": null,
       "color": null,
-      "placements": [],
+      "placements": [
+        {
+          "page": 49,
+          "detail": "2 Sided structural glazing system Accessories",
+          "rail": null,
+          "condition": null,
+          "constraint": "20.5 mm",
+          "edge_spacing": null,
+          "spacing": null,
+          "spacing_span": null,
+          "quantity": null
+        },
+        {
+          "page": 49,
+          "detail": "Article table row",
+          "rail": null,
+          "condition": null,
+          "constraint": "14.5 mm",
+          "edge_spacing": null,
+          "spacing": null,
+          "spacing_span": null,
+          "quantity": null
+        },
+        {
+          "page": 51,
+          "detail": "Detail with thermal break",
+          "rail": null,
+          "condition": null,
+          "constraint": "14.5 mm",
+          "edge_spacing": null,
+          "spacing": null,
+          "spacing_span": null,
+          "quantity": null
+        },
+        {
+          "page": 62,
+          "detail": "Conventional glazing system — Aluminium / Accessories",
+          "rail": null,
+          "condition": null,
+          "constraint": "18.5 mm",
+          "edge_spacing": null,
+          "spacing": null,
+          "spacing_span": null,
+          "quantity": null
+        },
+        {
+          "page": 62,
+          "detail": "Article table row",
+          "rail": null,
+          "condition": null,
+          "constraint": "14.5 mm",
+          "edge_spacing": null,
+          "spacing": null,
+          "spacing_span": null,
+          "quantity": null
+        }
+      ],
       "other": {
         "printed_size": "14.5mm",
         "material": "PVC",
