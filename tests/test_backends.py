@@ -105,11 +105,10 @@ def test_project_dotenv_is_loaded_without_overriding_the_environment_or_starting
 
 
 def test_every_entry_point_answers_help():
-    """The pipeline and the single-page runner expose --backend/--model; the evaluation tools start."""
+    """The pipeline exposes --backend/--model; the evaluation tools start."""
     project = Path(__file__).parents[1]
     commands = [
         (['-m', 'facade_dspy', '--help'], '--backend'),
-        ([str(project / 'evaluation' / 'test_pdf_page.py'), '--help'], '--backend'),
         (['-m', 'facade_dspy.evaluation.benchmark', '--help'], 'usage:'),
         (['-m', 'facade_dspy.evaluation.compare_batch', '--help'], 'usage:'),
     ]

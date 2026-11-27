@@ -9,7 +9,6 @@ import threading
 import subprocess
 import os
 import pytest
-import pymupdf
 import dspy
 from facade_dspy.pipeline.agent import FacadeExtractionAgent, existing_bundle
 from facade_dspy.core.storage import dump, read, filehash
@@ -266,53 +265,6 @@ def test_local_failure_has_traceback_and_stage_log(tmp_path, monkeypatch, capsys
     assert 'Third-party diagnostic' in text and 'Traceback' in text
     assert 'Injected local indexing failure' in text and 'local_index' in text
     assert 'Third-party diagnostic' not in capsys.readouterr().err
-
-
-def test_single_page_runner_local_scope_and_error_logs(tmp_path):
-    pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
-    original = filehash(pdf)
-    script = Path(__file__).parents[1] / 'evaluation' / 'test_pdf_page.py'
-    for number, success in [(2, True), (3, False)]:
-        result = subprocess.run(
-            [
-                sys.executable,
-                '-u',
-                '-B',
-                str(script),
-                '--pdf',
-                str(pdf),
-                '--page',
-                str(number),
-                '--out',
-                str(tmp_path / 'isolated'),
-                '--index-only',
-            ],
-            capture_output=True,
-            text=True,
-            encoding='utf-8',
-            timeout=50,
-        )
-        assert result.stderr == ''
-        summary = json.loads(result.stdout)
-        folder = Path(summary['test_folder'])
-        assert (result.returncode == 0) == success
-        if success:
-            run = Path(summary['output_directory'])
-            assert summary['coverage']['indexed_pages'] == 1
-            with pymupdf.open(run / 'source.pdf') as doc:
-                assert len(doc) == 1
-            assert read(run / 'original_page_provenance.json')['original_pdf_page'] == 2
-            assert not (run / 'cost_ledger.json').exists()
-            assert not (run / 'raw_responses').exists()
-            assert 'local_index' in (run / 'pipeline.log').read_text(encoding='utf-8')
-            import zipfile
-
-            with zipfile.ZipFile(summary['results_zip']) as z:
-                assert 'pipeline.log' in z.namelist() and z.testzip() is None
-        else:
-            log = (folder / 'console.log').read_text(encoding='utf-8')
-            assert 'Traceback' in log and 'requested physical PDF page' in log
-        assert filehash(pdf) == original
 
 
 def test_bad_download_and_size_limit(tmp_path):
