@@ -21,7 +21,7 @@ facade-extract = "facade_dspy.cli:main"
 include = ["facade_dspy*"]
 
 [tool.setuptools.package-data]
-facade_dspy = ["knowledge/*.json"]
+facade_dspy = ["knowledge/*.json", "contracts/prompt_texts/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
