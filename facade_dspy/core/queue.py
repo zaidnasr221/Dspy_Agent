@@ -18,6 +18,7 @@ import threading
 import traceback
 
 from facade_dspy.core.storage import dump
+from facade_dspy.core.storage import safe_path
 
 QUEUE_VERSION = '2.0-portable'
 WORKER_VERSION = 'dspy-claude-code-1'  # part of every spec: renaming it would invalidate every saved run
@@ -75,7 +76,6 @@ class WorkQueue:
         kind, relative = ref.split(':', 1)
         if kind != 'run':
             raise ValueError('Historical checkpoint path; import evidence into a new run instead')
-        from facade_dspy.core.storage import safe_path
 
         return safe_path(self.workspace, relative)
 

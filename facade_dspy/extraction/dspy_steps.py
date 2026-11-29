@@ -32,7 +32,7 @@ from typing import Literal
 import dspy
 from pydantic import BaseModel, Field
 
-from facade_dspy.backends.budget import BudgetStopped
+from facade_dspy.backends.budget import Budget, BudgetStopped
 from facade_dspy.catalogue import deliverables
 from facade_dspy.output.published import publish
 from facade_dspy.knowledge import rules
@@ -42,6 +42,9 @@ from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.core.storage import dump, read, intermediate
 from facade_dspy.core.tool_protocol import FRESH_READ, AuthenticationFailure, InsufficientCredits
+from facade_dspy.output.relationship_status import canonical_id
+from facade_dspy.backends.model import add_model_arguments, side_tool_backend
+from facade_dspy.output.publication import published_directory
 
 VIEWS = ('profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table')
 NUMBER = re.compile(r'(?<![\d.,])' + PRINTED_NUMBER)
@@ -280,7 +283,6 @@ def _evidence(page, text, located):
 
 
 def proposal_boxes(record):
-    from facade_dspy.output.relationship_status import canonical_id
 
     docid = 'pdf:' + record['metadata']['source_sha256']
     return {
@@ -491,11 +493,6 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
 
 def main():
     from dotenv import load_dotenv
-
-    from facade_dspy.backends.budget import Budget
-    from facade_dspy.backends.model import side_tool_backend
-    from facade_dspy.backends.model import add_model_arguments
-    from facade_dspy.output.publication import published_directory
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('run', type=Path)

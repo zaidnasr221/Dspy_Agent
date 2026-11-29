@@ -15,8 +15,8 @@ on a conflict, and the article table hides any other conflicted value.
 import re
 from collections import defaultdict
 from copy import deepcopy
-from facade_dspy.catalogue.articles import _field_name
-from facade_dspy.catalogue.conflicts import _CLAIM, claim_conflict, conflict_text, consolidate_conflicts, is_ditto
+from facade_dspy.catalogue.articles import field_name
+from facade_dspy.catalogue.conflicts import CLAIM, claim_conflict, conflict_text, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables
 from facade_dspy.knowledge.rules import knowledge, label_words
@@ -146,7 +146,7 @@ def _merge(rows):
         if nonnumeric_depth(row.get('depth')):
             extras.append(('length', row['depth']))
         for name, value in extras:
-            name = _field_name(name)
+            name = field_name(name)
             if is_ditto(value.get('value')):
                 continue
             observed.append((name, value, output['page']))
@@ -250,7 +250,7 @@ def _sizes_by_detail(article):
     constraint, shape ...) is dropped, and the article keeps no single constraint."""
 
     def claimed(conflict):
-        claims = [_CLAIM.fullmatch(part) for part in conflict.partition(': ')[2].split(' | ')]
+        claims = [CLAIM.fullmatch(part) for part in conflict.partition(': ')[2].split(' | ')]
         keys = [c and _size_key(dict(value=c[1])) for c in claims]
         return frozenset(keys) if all(keys) else None
 

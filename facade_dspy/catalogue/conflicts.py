@@ -81,7 +81,7 @@ def conflict_text(left, right, left_page=None, right_page=None):
     return claim_conflict([(left, left_page), (right, right_page)])
 
 
-_CLAIM = re.compile(r'(.+?) \((p(?:\d+|\?)(?:, p(?:\d+|\?))*)\)$')
+CLAIM = re.compile(r'(.+?) \((p(?:\d+|\?)(?:, p(?:\d+|\?))*)\)$')
 
 
 def _canonical(field, value):
@@ -106,7 +106,7 @@ def consolidate_conflicts(lines, facts=()):
     for line in lines:
         field, _, body = line.partition(': ')
         for fragment in re.split(r' \| | vs ', body):
-            match = _CLAIM.fullmatch(fragment)
+            match = CLAIM.fullmatch(fragment)
             if match and not is_ditto(match[1]):
                 value = _numeric_text(match[1])
                 key = _canonical(field, value)

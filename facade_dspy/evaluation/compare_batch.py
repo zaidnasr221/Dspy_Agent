@@ -8,6 +8,7 @@ from pathlib import Path
 from facade_dspy.output.publication import published_directory
 from facade_dspy.knowledge.rules import article_key, norm
 from facade_dspy.core.storage import dump, read, intermediate
+from facade_dspy.core.page_numbers import page_numbers
 
 MEASUREMENTS = ('depth', 'spacing', 'edge_spacing', 'quantity')
 SCORE_FIELDS = ('articles', 'assemblies', 'relationships', 'fixings', 'fixing_paths', 'measurements')
@@ -128,7 +129,6 @@ def main():
     parser.add_argument('--pages', default='10-19')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
-    from facade_dspy.core.page_numbers import page_numbers
 
     try:
         pages = page_numbers(args.pages)

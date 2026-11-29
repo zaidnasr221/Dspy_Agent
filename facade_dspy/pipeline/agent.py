@@ -11,7 +11,7 @@ from contextlib import redirect_stdout, redirect_stderr
 from datetime import datetime, timezone
 import dspy
 from dotenv import load_dotenv
-from facade_dspy.core.storage import dump, read, objecthash, safe_path
+from facade_dspy.core.storage import dump, objecthash, read, result_path, safe_path
 from facade_dspy.core.queue import WorkQueue, digest
 from facade_dspy.core.reading_contract import contract, write_contract
 from facade_dspy.document.source import (
@@ -44,15 +44,17 @@ from facade_dspy.core.tool_protocol import (
 )
 from pydantic import ValidationError
 from dspy.utils.exceptions import DSPyError
-from facade_dspy.backends.model import resolve_model
-from facade_dspy.backends.model import make_backend_factory
-from facade_dspy.core.storage import result_path
+from facade_dspy.backends.model import make_backend_factory, resolve_model
 from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.output.publication import publish, published_directory
 from facade_dspy.extraction.dspy_steps import execute_typed
 
 
 from time import perf_counter
+from facade_dspy.output.relationship_status import relationship_status
+from facade_dspy.output.relationship_status import box_inside, no_locator, box_overlap
+from facade_dspy.output.relationship_status import unresolved_errors
+from facade_dspy.pipeline.importer import import_regions, snapshot_plan
 
 
 class StageTimer:
@@ -331,7 +333,6 @@ class FacadeExtractionAgent(dspy.Module):
     def candidate_relations(self, record):
         """Relationships that pass every static rule and have at least one part with a printed article ID (a
         relation with no numbered part is never published); only these are worth a verification call."""
-        from facade_dspy.output.relationship_status import relationship_status
 
         value = record['extraction']
         nodes = {n['id']: n for n in value['nodes']}
@@ -348,7 +349,6 @@ class FacadeExtractionAgent(dspy.Module):
 
     def _verify_relations(self, unit_id: str, feedback: dict | None = None) -> dict:
         """Ask the reader to confirm each statically valid relationship against the page images."""
-        from facade_dspy.output.relationship_status import _inside, _no_locator, _overlap
 
         unit = next(u for u in self.units if u['unit_id'] == unit_id)
         record = read(result_path(self.run, unit))
@@ -422,10 +422,10 @@ class FacadeExtractionAgent(dspy.Module):
                 continue
             item = v.model_dump()
             if v.verdict == 'supported' and (
-                _no_locator(v.bbox)
-                or not _inside(v.bbox, unit['bbox'], rules.SCOPE_TOLERANCE)
+                no_locator(v.bbox)
+                or not box_inside(v.bbox, unit['bbox'], rules.SCOPE_TOLERANCE)
                 or not v.reason.strip()
-                or (v.claim_id in enriched and not _overlap(v.bbox, enriched[v.claim_id]))
+                or (v.claim_id in enriched and not box_overlap(v.bbox, enriched[v.claim_id]))
             ):
                 item['verdict'] = 'uncertain'
             verdicts.append(item)
@@ -499,7 +499,6 @@ class FacadeExtractionAgent(dspy.Module):
     def _critical_review_errors(self, unit, jid, review):
         """Review errors still open after relationship verification. An error whose named relationships the
         verifier already rejected is settled (that relationship is excluded) and does not stop the document."""
-        from facade_dspy.output.relationship_status import unresolved_errors
 
         record = self.queue.committed_json(jid, result_path(self.run, unit))
         if record is None:
@@ -740,7 +739,6 @@ class FacadeExtractionAgent(dspy.Module):
             bundle = existing_bundle(self.reuse, source_sha) if self.reuse else None
             if self.replay and not bundle:
                 raise ValueError('Replay requires a matching saved-results folder')
-            from facade_dspy.pipeline.importer import import_regions, snapshot_plan
 
             replay_units = snapshot_plan(bundle[0]) if bundle else None
             if not self.replay and not self.index_only:

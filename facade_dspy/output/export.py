@@ -31,6 +31,11 @@ from facade_dspy.catalogue.conflicts import is_ditto
 from facade_dspy.core.storage import read, dump
 from facade_dspy.contracts.schema import validate
 from facade_dspy.knowledge import rules
+from facade_dspy.catalogue.scope import boilerplate
+from facade_dspy.catalogue.lengths import LENGTH_FIELDS
+from facade_dspy.catalogue.edge_spacing import catalogue_unit
+from facade_dspy.knowledge.numbers import parse_length
+from facade_dspy.output.article_table import is_offset_fact
 
 
 DITTO = 'Ditto mark needs a source value'
@@ -56,7 +61,6 @@ def dataset(run, name, rows):
 def tidy_questions(questions):
     """Open questions only: boilerplate model notes go to data/internal/model_notes.json,
     identical questions (all fields equal) on the same page are listed once, ordered by page then category."""
-    from facade_dspy.catalogue.scope import boilerplate
 
     notes, kept, seen = [], [], set()
     for q in questions:
@@ -576,11 +580,7 @@ def _apply_catalogue_unit(run, measurements):
     base unit, read from the first pages' native or OCR text ("all dimensions in mm"), else mm. The
     measurement is marked unit_source='catalogue' so it never reads as printed; the unit and its page are
     recorded in data/internal/catalogue_unit.json."""
-    from facade_dspy.catalogue.lengths import LENGTH_FIELDS
-    from facade_dspy.catalogue.edge_spacing import catalogue_unit
-    from facade_dspy.knowledge.numbers import parse_length
     from facade_dspy.knowledge.rules import knowledge
-    from facade_dspy.output.article_table import _is_offset_fact
 
     pages = knowledge('catalogue_unit')['pages']
     texts = {}
@@ -602,7 +602,7 @@ def _apply_catalogue_unit(run, measurements):
         value = measurement.get('value')
         # Only printed numbers take the unit; a symbol such as 'd' stays as printed.
         numeric = all(parse_length(v, unit) is not None for v in (value if isinstance(value, list) else [value]))
-        length = article_index._field_name(measurement['property']) in LENGTH_FIELDS or _is_offset_fact(measurement)
+        length = article_index.field_name(measurement['property']) in LENGTH_FIELDS or is_offset_fact(measurement)
         if numeric and length and not (measurement.get('unit') or '').strip():
             measurement.update(unit=unit, unit_source='catalogue')
             filled += 1

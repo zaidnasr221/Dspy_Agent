@@ -3,6 +3,7 @@
 from dataclasses import asdict, dataclass
 import os
 import re
+from facade_dspy.core.storage import read
 
 # The direct OpenAI backend: one call per read, exact input-token pre-count and output cap.
 DEFAULT_BACKEND = 'openai'
@@ -44,7 +45,6 @@ def side_tool_config(run=None, backend=None, model=None):
     So a side tool runs with the same settings as the pipeline that produced its input."""
     if not backend and run is not None:
         from pathlib import Path
-        from facade_dspy.core.storage import read
 
         for folder in [Path(run), *Path(run).resolve().parents[:2]]:
             selection = folder / 'model_selection.json'

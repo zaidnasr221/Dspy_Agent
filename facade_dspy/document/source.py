@@ -13,6 +13,8 @@ import tempfile
 import traceback
 import pymupdf
 from facade_dspy.core.storage import dump, read, filehash
+from facade_dspy.core.page_numbers import infer_printed_pages, margin_page_number, printed_page_resolver
+from facade_dspy.document.references import PAGE, RELATIVE
 
 INDEX_VERSION = 'native-images-regions-1'
 
@@ -285,7 +287,6 @@ def ocr_rows(engine, png):
 
 
 def _ocr_margin_label(found, width, height):
-    from facade_dspy.core.page_numbers import margin_page_number
 
     return margin_page_number(
         [
@@ -306,7 +307,6 @@ def _ocr_margin_label(found, width, height):
 
 def enrich_printed_page_index(run, pages):
     """Read page labels from native margins or cached OCR evidence, then infer missing labels."""
-    from facade_dspy.core.page_numbers import infer_printed_pages, margin_page_number
 
     rows = [dict(page) for page in pages]
     for page in rows:
@@ -418,8 +418,6 @@ def _search_ocr(run, pages):
 
 def catalogue_support(run, pages, targets):
     """Search the whole catalogue. OCR is a retrieval aid; a crop remains the visual evidence."""
-    from facade_dspy.document.references import PAGE, RELATIVE
-    from facade_dspy.core.page_numbers import printed_page_resolver
 
     cache = run / 'search_ocr_v1'
     _search_ocr(run, pages)

@@ -12,13 +12,13 @@ def literal_article(value, kind, profile=None):
 WHOLE_PAGE = [0, 0, 1, 1]
 
 
-def _inside(box, scope, tolerance):
+def box_inside(box, scope, tolerance):
     """Centre of an evidence box lies within the region scope (normalised page coordinates)."""
     x, y = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
     return scope[0] - tolerance <= x <= scope[2] + tolerance and scope[1] - tolerance <= y <= scope[3] + tolerance
 
 
-def _no_locator(box):
+def no_locator(box):
     return not box or box == WHOLE_PAGE or box[0] == box[2] or box[1] == box[3]
 
 
@@ -85,22 +85,22 @@ def relationship_status(
         for offset in relation.get('distance_offsets') or []:
             if (
                 not all((offset.get(field) or '').strip() for field in ('from_datum', 'to_datum', 'evidence'))
-                or _no_locator(offset.get('bbox'))
-                or (scope and not _inside(offset['bbox'], scope, rules.SCOPE_TOLERANCE))
+                or no_locator(offset.get('bbox'))
+                or (scope and not box_inside(offset['bbox'], scope, rules.SCOPE_TOLERANCE))
             ):
                 unresolved.append('fixing_offset_evidence_unresolved')
                 break
     if scope is not None:
         box = relation.get('bbox')
-        if _no_locator(box):
+        if no_locator(box):
             unresolved.append('no_evidence_locator')
-        elif not _inside(box, scope, rules.SCOPE_TOLERANCE):
+        elif not box_inside(box, scope, rules.SCOPE_TOLERANCE):
             unresolved.append('evidence_outside_region')
         for side, node in (('source', source), ('target', target)):
             box = node.get('bbox')
-            if _no_locator(box):
+            if no_locator(box):
                 unresolved.append(side + '_no_evidence_locator')
-            elif not _inside(box, scope, rules.SCOPE_TOLERANCE):
+            elif not box_inside(box, scope, rules.SCOPE_TOLERANCE):
                 unresolved.append(side + '_outside_region')
         if source.get('detail_id') and target.get('detail_id') and source['detail_id'] != target['detail_id']:
             unresolved.append('endpoints_in_different_details')
@@ -129,7 +129,7 @@ def _mentions(text, token):
     )
 
 
-def _overlap(a, b):
+def box_overlap(a, b):
     return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
 
 
@@ -153,7 +153,7 @@ def finding_claims(finding, relations, nodes):
     box = finding.get('bbox')
     matches = []
     for i, r in enumerate(relations):
-        if not _no_locator(box) and not _overlap(r['bbox'], box):
+        if not no_locator(box) and not box_overlap(r['bbox'], box):
             continue
         left, right = (mentions(nodes[r[side]]) for side in ('source', 'target'))
         if r['source'] != r['target'] and any(a != b for a in left for b in right):
@@ -260,9 +260,9 @@ def verified_contacts(relations, verdicts, decisions, disputed, scope):
         if (
             not observed
             or not reason
-            or _no_locator(box)
-            or not _inside(box, scope, rules.SCOPE_TOLERANCE)
-            or not _overlap(box, relation['bbox'])
+            or no_locator(box)
+            or not box_inside(box, scope, rules.SCOPE_TOLERANCE)
+            or not box_overlap(box, relation['bbox'])
         ):
             continue
         contacts.append(
@@ -326,11 +326,11 @@ def verified_insertions(relations, verdicts, decisions, disputed, scope, nodes):
             and rules.article_key(node['article_id']) == rules.article_key(article)
         ]
         box = check['bbox']
-        if len(targets) != 1 or _no_locator(box) or not _inside(box, scope, rules.SCOPE_TOLERANCE):
+        if len(targets) != 1 or no_locator(box) or not box_inside(box, scope, rules.SCOPE_TOLERANCE):
             continue
         target = targets[0]
         key = (source['id'], target, relation['condition'])
-        if key in occupied or not _overlap(box, relation['bbox']) or not _overlap(box, nodes[target]['bbox']):
+        if key in occupied or not box_overlap(box, relation['bbox']) or not box_overlap(box, nodes[target]['bbox']):
             continue
         occupied.add(key)
         insertions.append(

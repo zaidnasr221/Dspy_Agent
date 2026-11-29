@@ -20,7 +20,7 @@ from facade_dspy.catalogue.conflicts import claim_conflict, is_ditto
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.knowledge.numbers import parse_length
 from facade_dspy.knowledge import rules
-from facade_dspy.catalogue.catalogue_databases import _article_fields
+from facade_dspy.catalogue.catalogue_databases import article_fields
 from facade_dspy.core.storage import objecthash
 from facade_dspy.contracts.schema import ArticleRecord, AssemblyRecord, validate_output
 
@@ -309,7 +309,7 @@ def _article(record, nodes, index, used):
             item['conflicts'] += [f'{field}: {c}' for c in conflicts]
     for table in record.get('table_observations', []):
         for cell in article_index.property_cells(table):
-            header = article_index._field_name(cell['header'])
+            header = article_index.field_name(cell['header'])
             if not cell['value'] or is_ditto(cell['value']) or header in item['other']:
                 continue
             item['other'][header] = dict(
@@ -477,7 +477,7 @@ def _table_outputs(catalogue, records, index):
                 occurrences=[node],
                 table_observations=[table],
                 measurements=[],
-                **_article_fields([], [], [table]),
+                **article_fields([], [], [table]),
             )
             row = ArticleRecord.model_validate(_article(scoped, [node], index, set())).model_dump()
             outputs.append(

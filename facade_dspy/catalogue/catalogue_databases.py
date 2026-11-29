@@ -3,6 +3,7 @@
 from collections import defaultdict
 
 from facade_dspy.knowledge import rules
+from facade_dspy.catalogue.edge_spacing import edge_limits
 
 
 ARTICLE_FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
@@ -30,7 +31,6 @@ def _kind(value):
 def _edge_distance(measurement):
     """edge_spacing as end-to-centre mm through knowledge.numbers.edge_to_centre, the one calculation.
     An interval keeps its two limits; a missing rail end applies to both ends."""
-    from facade_dspy.catalogue.edge_spacing import edge_limits
 
     value = measurement['value']
     reference = measurement.get('edge_reference') or {}
@@ -59,7 +59,7 @@ def _edge_distance(measurement):
     )
 
 
-def _article_fields(observations, measurements, tables):
+def article_fields(observations, measurements, tables):
     fields = {name: [] for name in ARTICLE_FIELDS}
     for occurrence in observations:
         for name in ('quantity', 'material', 'finish', 'color'):
@@ -162,7 +162,7 @@ def build_databases(components, entities, details, measurements, relations, inst
                 ],
                 table_observations=table_observations,
                 measurements=article_measurements,
-                **_article_fields(occurrences, article_measurements, table_observations),
+                **article_fields(occurrences, article_measurements, table_observations),
             )
         )
 

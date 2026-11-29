@@ -21,6 +21,7 @@ from facade_dspy.core.tool_protocol import (
     ToolFailure,
     redact,
 )
+from facade_dspy.contracts.prompts import IDENTITY_RULES, READING_RULES, RELATION_RULES, REVIEW_RULES
 
 
 class OpenAIResponses:
@@ -118,7 +119,6 @@ class OpenAIResponses:
         return None
 
     def execute(self, task, prompt, schema, folder, heartbeat):
-        from facade_dspy.contracts.prompts import IDENTITY_RULES, READING_RULES, RELATION_RULES, REVIEW_RULES
 
         files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix in {'.png', '.json', '.txt'})
         # The fixed rules go in their own block with a cache breakpoint; the text sent is unchanged.

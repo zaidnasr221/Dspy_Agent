@@ -3,6 +3,7 @@
 from facade_dspy.core.storage import dump, read, objecthash, filehash, safe_path
 from facade_dspy.contracts.schema import validate, VisualReview, RelationCheck
 from facade_dspy.output.publication import copy_file
+from facade_dspy.core.storage import result_path
 
 
 def snapshot_plan(folder):
@@ -58,7 +59,6 @@ def copy_receipt(folder, run, receipt):
 
 
 def import_regions(run, folder, source, queue, units, profile=None):
-    from facade_dspy.core.storage import result_path
 
     for unit in units:
         if not unit['imported']:

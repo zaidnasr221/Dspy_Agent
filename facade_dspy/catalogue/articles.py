@@ -44,7 +44,7 @@ def size_mm(number, unit):
     return parse_length(number, _UNIT_WORDS.get(unit.lower(), unit))[0]
 
 
-def _field_name(text):
+def field_name(text):
     name = re.sub(r'[\W_]+', '_', rules.norm(text)).strip('_')
     aliases = rules.knowledge('field_aliases')
     while name in aliases and name != aliases[name]:
@@ -86,12 +86,12 @@ def property_cells(table):
 
 
 def _facts(record, field):
-    field = _field_name(field)
+    field = field_name(field)
     if field in {'material', 'finish', 'color'}:
         return [fact for fact in record.get(field + '_observations') or [] if not is_ditto(fact.get('value'))]
     if field in STANDARD_FIELDS:
         return [fact for fact in record.get(field) or [] if not is_ditto(fact.get('value'))]
-    facts = [m for m in record.get('measurements', []) if _field_name(m['property']) == field]
+    facts = [m for m in record.get('measurements', []) if field_name(m['property']) == field]
     facts += [
         dict(
             value=cell['value'],
@@ -103,15 +103,15 @@ def _facts(record, field):
         )
         for table in record.get('table_observations', [])
         for cell in property_cells(table)
-        if _field_name(cell['header']) == field and cell['value'] is not None
+        if field_name(cell['header']) == field and cell['value'] is not None
     ]
     return [fact for fact in facts if not is_ditto(fact.get('value'))]
 
 
 def _own_other_fields(record):
-    fields = {_field_name(m['property']) for m in record.get('measurements', [])}
+    fields = {field_name(m['property']) for m in record.get('measurements', [])}
     fields.update(
-        _field_name(cell['header']) for table in record.get('table_observations', []) for cell in property_cells(table)
+        field_name(cell['header']) for table in record.get('table_observations', []) for cell in property_cells(table)
     )
     return fields - STANDARD_FIELDS - {'c/c_spacing', 'centre-to-centre_spacing', 'qty'}
 
@@ -308,11 +308,11 @@ def for_occurrence(record, occurrence, index):
 def _table_sizes(table):
     dimensions = set()
     size_headers = {
-        _field_name(name)
+        field_name(name)
         for name in ('shape', 'printed_size', 'description', 'size', 'depth', 'profile_depth', 'article_depth')
     }
     for cell in table['fields']:
-        header = _field_name(cell['header'])
+        header = field_name(cell['header'])
         value = str(cell.get('value') or '')
         if header not in size_headers:
             continue
@@ -324,7 +324,7 @@ def _table_sizes(table):
 
 def linked_facts(record, index, field):
     """Facts for one field from the record itself, then from linked records on other pages (with pages)."""
-    field = _field_name(field)
+    field = field_name(field)
     facts = list(_facts(record, field))
     if field in INSTALLATION_FIELDS:
         return facts

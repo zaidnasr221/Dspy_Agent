@@ -7,6 +7,7 @@ import tempfile
 import uuid
 
 from facade_dspy.core.storage import dump, filehash, objecthash, read, safe_path, published_directory
+from facade_dspy.output.export import export
 
 
 def copy_file(source, target):
@@ -88,7 +89,6 @@ def missing_regions(run, missing):
 
 def publish(run, queue, units, identity, status, costs):
     """Stage outputs under the controller's run lock, then advance one pointer."""
-    from facade_dspy.output.export import export
 
     previous = published_directory(run)
     snapshot = run / 'snapshots' / uuid.uuid4().hex

@@ -5,7 +5,7 @@ every stage's reading contract): changing it re-exports a run without reading it
 
 import re
 
-from facade_dspy.knowledge.numbers import _length_pattern, alternatives, length_units, parse_length
+from facade_dspy.knowledge.numbers import length_pattern, alternatives, length_units, parse_length
 from facade_dspy.knowledge.rules import knowledge
 
 
@@ -52,7 +52,7 @@ def edge_limits(values, unit, reference):
 
 
 def _embedded_unit(value):
-    match = _length_pattern()[0].fullmatch(str(value))
+    match = length_pattern()[0].fullmatch(str(value))
     return bool(match and match['unit'])
 
 

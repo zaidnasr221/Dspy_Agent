@@ -36,7 +36,7 @@ def length_units():
 
 
 @lru_cache(maxsize=1)
-def _length_pattern():
+def length_pattern():
     config = notation()
     markers = {
         marker: bound
@@ -58,7 +58,7 @@ def _length_pattern():
 
 def parse_length(value, unit=None):
     """Return (millimetres, printed bound); reject trailing non-length text."""
-    pattern, markers = _length_pattern()
+    pattern, markers = length_pattern()
     match = pattern.fullmatch(str(value))
     if match is None:
         return None

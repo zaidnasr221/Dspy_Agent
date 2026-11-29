@@ -3,12 +3,13 @@
 from collections import defaultdict
 import re
 
-from facade_dspy.catalogue.articles import _field_name
+from facade_dspy.catalogue.articles import field_name
 from facade_dspy.catalogue.conflicts import claim_conflict, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import is_repeat_span
 from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.catalogue.edge_spacing import edge_ends, edge_limits, edge_to_centre
 from facade_dspy.knowledge.numbers import count_token, cued_lengths, length_units, parse_length, printed_count
+from facade_dspy.catalogue.deliverables import nonnumeric_depth
 
 
 NOTATION = knowledge('spacing_notation')
@@ -256,7 +257,7 @@ def _record(article, rail, condition, facts, fallback):
     )
     by_field = defaultdict(list)
     for fact in facts:
-        by_field[_field_name(fact['property'])].append(fact)
+        by_field[field_name(fact['property'])].append(fact)
     own_fields = {field for field in ('edge_spacing', 'spacing', 'quantity') if by_field[field]}
     if fallback:
         for field in FIELDS - {'depth'}:
@@ -300,7 +301,7 @@ def _shared_fixation_fact(fact, article_ids, fixation_subjects):
         return None
     if (
         fact.get('canonical_subject_id') in fixation_subjects
-        and _field_name(fact['property']) == 'quantity'
+        and field_name(fact['property']) == 'quantity'
         and _quantity(fact) is not None
     ):
         return dict(fact, per='side')
@@ -367,7 +368,7 @@ def _group_condition(fact):
             return match[0]
     if _rail(fact.get('rail')) == 'all_rails' and RAIL_SCOPE.search(text):
         return None
-    if _field_name(fact['property']) == 'quantity' and fact.get('per') == 'side' and not fact.get('rail'):
+    if field_name(fact['property']) == 'quantity' and fact.get('per') == 'side' and not fact.get('rail'):
         if PER_SIDE.search(text):
             return None
     parts = [END_CONDITION.sub('', part).strip(' ,:-') for part in text.split(';')]
@@ -399,10 +400,10 @@ def _member_rail(fact):
     return fact
 
 
-def _is_offset_fact(fact):
+def is_offset_fact(fact):
     return bool(
         fact.get('canonical_subject_id')
-        and _field_name(fact['property']) not in FIELDS
+        and field_name(fact['property']) not in FIELDS
         and _rail(fact.get('rail'))
         and (OFFSET_PROPERTY.search(fact['property']) or OFFSET_PROPERTY.search(fact.get('evidence') or ''))
     )
@@ -420,7 +421,7 @@ def link_edge_offsets(measurements, article_of):
     with_offset = set()  # (article, page, rail) whose edge values print an offset
     for fact in measurements:
         subject = fact.get('canonical_subject_id')
-        if not is_ditto(fact.get('value')) and _is_offset_fact(fact):
+        if not is_ditto(fact.get('value')) and is_offset_fact(fact):
             offsets[article_of.get(subject, subject), _page(fact)].append(fact)
         if subject and (fact.get('edge_reference') or {}).get('offset') is not None:
             with_offset.add(
@@ -433,7 +434,7 @@ def link_edge_offsets(measurements, article_of):
     linked = []
     for fact in measurements:
         subject = fact.get('canonical_subject_id')
-        if subject and _field_name(fact['property']) == 'edge_spacing' and not is_ditto(fact.get('value')):
+        if subject and field_name(fact['property']) == 'edge_spacing' and not is_ditto(fact.get('value')):
             found = offsets[article_of.get(subject, subject), _page(fact)]
             rail = _rail(fact.get('rail') or _member_rail(fact).get('rail'))
             if rail == 'all_rails':
@@ -483,7 +484,7 @@ def _resolve_spacing(row, facts, links, definitions):
     symbol = row['spacing_rule']
     if symbol is None:
         return
-    pages = {_page(fact) for fact in facts if _field_name(fact['property']) == 'spacing' and fact['value'] == symbol}
+    pages = {_page(fact) for fact in facts if field_name(fact['property']) == 'spacing' and fact['value'] == symbol}
     pattern = re.compile(r'(?<![\w./])' + re.escape(symbol) + r'(?![\w./])')
     targets = {
         page
@@ -601,7 +602,7 @@ def _measurement_facts(article_db, measurements):
         if is_ditto(fact.get('value')):
             continue
         subject = fact.get('canonical_subject_id')
-        field = _field_name(fact['property'])
+        field = field_name(fact['property'])
         if (
             field in ('spacing', 'edge_spacing', 'depth')
             and fact.get('unit')
@@ -628,7 +629,7 @@ def _measurement_facts(article_db, measurements):
             value = _mm(fact['value'], fact.get('unit'))
             if value is not None:
                 definitions[_page(fact), fact['datum']].append((value, _bound(fact), fact.get('condition')))
-        if _is_offset_fact(fact):
+        if is_offset_fact(fact):
             offset_facts[subject].append(fact)
         if (
             subject
@@ -655,7 +656,7 @@ def _grouped_facts(occurrence_ids, by_occurrence, offset_facts):
             label = _group_condition(fact)
             condition = _condition(label)
             conditions.setdefault(condition, label)
-            field = _field_name(fact['property'])
+            field = field_name(fact['property'])
             if rail == 'all_rails' or (rail is None and field == 'quantity' and fact.get('per') == 'side'):
                 shared_facts.append((condition, fact, occurrence_ids.get(subject)))
                 continue
@@ -673,7 +674,7 @@ def _grouped_facts(occurrence_ids, by_occurrence, offset_facts):
             for rail_key, items in matches:
                 attached = (
                     _linked_edge_offset(fact, offsets[_page(fact), rail_key])
-                    if _field_name(fact['property']) == 'edge_spacing'
+                    if field_name(fact['property']) == 'edge_spacing'
                     else fact
                 )
                 items.append(attached)
@@ -730,21 +731,20 @@ def article_table_review_questions(outputs, measurements, piece_layout_pages):
     rail_facts = {
         (fact.get('canonical_subject_id'), _page(fact))
         for fact in measurements
-        if _field_name(fact['property']) in FIELDS and _rail(fact.get('rail')) not in (None, 'all_rails')
+        if field_name(fact['property']) in FIELDS and _rail(fact.get('rail')) not in (None, 'all_rails')
     }
     # An article placed along a rail: it has an edge distance or a spacing on that page.
     placed = {
         (fact.get('canonical_subject_id'), _page(fact))
         for fact in measurements
-        if _field_name(fact['property']) in ('edge_spacing', 'spacing')
+        if field_name(fact['property']) in ('edge_spacing', 'spacing')
     }
     observed = defaultdict(list)
-    from facade_dspy.catalogue.deliverables import nonnumeric_depth
 
     symbolic_depths = {
         (fact.get('canonical_subject_id'), _page(fact))
         for fact in measurements
-        if _field_name(fact['property']) == 'depth' and nonnumeric_depth(fact)
+        if field_name(fact['property']) == 'depth' and nonnumeric_depth(fact)
     }
     for detail in outputs:
         for article in detail['article_database']:
