@@ -5,6 +5,7 @@ from facade_dspy.pipeline.agent import REVIEW_RULES
 from facade_dspy.pipeline.agent import READING_RULES
 from facade_dspy.contracts.schema import PageResult
 from facade_dspy.pipeline import agent
+from facade_dspy.contracts import prompts
 
 
 def _node(**fields):
@@ -104,7 +105,7 @@ def test_piece_layout_prompt_reads_notation_and_classes(monkeypatch):
     original = rules.knowledge
     changed = dict(notation, edge_markers=[m for m in notation['edge_markers'] if m != 'first fixing'])
     monkeypatch.setattr(rules, 'knowledge', lambda name: changed if name == 'spacing_notation' else original(name))
-    assert 'first fixing' not in ''.join(agent.render_reading_rules())
+    assert 'first fixing' not in ''.join(prompts.render_reading_rules())
 
 
 def test_no_part_classes_remain_and_the_system_parts_only_guide_the_model():

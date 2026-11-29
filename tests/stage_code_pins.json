@@ -10,14 +10,14 @@
  "backend.openai": {
   "code": {
    "backends/openai_api.py:OpenAIResponses.__init__": "3f7fb7f32493988730df2d075ee8e2e9312efa2718beae468c6ba81a79c2a7fa",
-   "backends/openai_api.py:OpenAIResponses.execute": "22b0abc4999c60248adc0f2fb39bec7bfffb3c9ffb28c426babd0de267b8cf53",
+   "backends/openai_api.py:OpenAIResponses.execute": "438db84457f5ee61b927deeff9a79037477e46997e3f65d0b64bbba6df307a7c",
    "backends/openai_api.py:OpenAIResponses.request": "33c21b5e076f8b6cd2ea7e60cfebfca143e69fc5000d12b2313473fe8ff99661"
   },
   "version": 3
  },
  "document_identity": {
   "code": {
-   "pipeline/agent.py:FacadeExtractionAgent._read_identity": "065d992038f60efb91b084eb701f8add1b6283f42b0a146e23f23fa6a431a540"
+   "pipeline/agent.py:FacadeExtractionAgent._read_identity": "320670ab8750fabbc95a4276fb2a34aacec9b5b3877694f5637c1aef745835b0"
   },
   "version": 1
  },
@@ -61,7 +61,7 @@
    "extraction/dspy_steps.py:drop_empty_extra_keys": "4a683b72545d4e4d71285a59752fbf76766bda2fe568b131f76ebf92421b2f60",
    "extraction/dspy_steps.py:execute_typed": "bec4b81acdbea832eb1aa691342efa446968a6b1aad9d09f0c04dbf20b8699ae",
    "knowledge/rules.py": "e5d473047a85b44ca254c468ad47aaefea17eb463943a86018f3c356fb3cca42",
-   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "c9e82ec513cd7c00300983bed0d93c9605becfee4eff33956a948b3de280b2b3",
+   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "feaae6fd055d2a61415b7f39a55664b60d3690cf4196180239c11c3fc6ae8431",
    "pipeline/agent.py:FacadeExtractionAgent._support_inputs": "fb597acc6032866765129d7777c10f9fb4f5c1e2ecc3c3a7dfbc660953ea4fad"
   },
   "version": 23
@@ -69,7 +69,7 @@
  "relationship_verification": {
   "code": {
    "knowledge/rules.py": "e5d473047a85b44ca254c468ad47aaefea17eb463943a86018f3c356fb3cca42",
-   "pipeline/agent.py:FacadeExtractionAgent._verify_relations": "868364f7de6029e2fbfdada385c55b2a6f44276eec75c4baedfca388bdc852cb",
+   "pipeline/agent.py:FacadeExtractionAgent._verify_relations": "69d6bab2ad67cfd48d777decd1aabf59272a3c8b357e7d88e5b4918914633778",
    "pipeline/agent.py:FacadeExtractionAgent.candidate_relations": "f21b37409ab79b594ee02907925714750a3704efa56b8b7b3a96433bb2ffb630"
   },
   "version": 9
@@ -77,7 +77,7 @@
  "selected_source_verification": {
   "code": {
    "pipeline/agent.py:FacadeExtractionAgent._critical_review_errors": "a93058d23b7a278fc4906b02c932e319fe55d6cb2cdb3b7aa7ed45af58dd050a",
-   "pipeline/agent.py:FacadeExtractionAgent._review_visual": "5cc72af5f532e8d5bd861646323982b35a9e705c6c1b13c1dee72aaf3d25d216"
+   "pipeline/agent.py:FacadeExtractionAgent._review_visual": "6a56965a5d7b1afa9c9b7f235497d56a69ed7597bb14f16ecaf005922111b949"
   },
   "version": 8
  }

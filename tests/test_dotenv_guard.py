@@ -8,6 +8,7 @@ from facade_dspy.pipeline import agent as program
 import re
 from pathlib import Path
 from facade_dspy.pipeline import agent
+from facade_dspy.contracts import prompts
 from socket import gaierror
 from urllib.error import URLError
 from facade_dspy.cli import page_numbers
@@ -64,7 +65,7 @@ def test_production_code_and_prompts_exclude_catalogue_examples():
         prompt = getattr(agent, name)
         assert not catalogue_tokens.search(prompt), name
         assert not re.search(r'\b(?:page\s+\d+|(?:100|130|150|180)\s*mm)\b', prompt, re.I), name
-        assert not re.search(r'\b(?:d/2|n\.d)\b', agent._READING_RULES_TEMPLATE), name
+        assert not re.search(r'\b(?:d/2|n\.d)\b', prompts._READING_RULES_TEMPLATE), name
 
 
 # test_standalone.py

@@ -267,11 +267,11 @@ def test_support_pages_prefer_a_parts_table():
 
 
 def test_shared_rules_are_the_same_in_every_prompt_that_checks_them():
-    from facade_dspy.pipeline import agent
+    from facade_dspy.contracts import prompts
 
-    for prompt in (agent.READING_RULES, agent.REVIEW_RULES, agent.RELATION_RULES):
-        assert agent.BONDED_RULE in prompt and agent.UNTRUSTED_RULE in prompt
-    for prompt in (agent.READING_RULES, agent.REVIEW_RULES):
-        assert agent.LEADER_RULE in prompt
+    for prompt in (prompts.READING_RULES, prompts.REVIEW_RULES, prompts.RELATION_RULES):
+        assert prompts.BONDED_RULE in prompt and prompts.UNTRUSTED_RULE in prompt
+    for prompt in (prompts.READING_RULES, prompts.REVIEW_RULES):
+        assert prompts.LEADER_RULE in prompt
         for system in rules.knowledge('system_profiles')['systems'].values():
             assert ', '.join(system['decided_by']) in prompt
