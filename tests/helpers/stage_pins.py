@@ -30,6 +30,7 @@ PACKAGE = ROOT / 'facade_dspy'
 PINS = ROOT / 'tests' / 'stage_code_pins.json'
 
 AGENT = 'pipeline/agent.py:FacadeExtractionAgent.'
+CHECKS = 'pipeline/checks.py:SourceChecks.'
 DSPY = 'extraction/dspy_steps.py:'
 # What turns a reply into the stored result of each stage, besides its prompt and schema.
 STAGE_CODE = {
@@ -45,8 +46,12 @@ STAGE_CODE = {
         DSPY + 'drop_empty_extra_keys',
         DSPY + 'execute_typed',
     ],
-    'selected_source_verification': [AGENT + '_review_visual', AGENT + '_critical_review_errors'],
-    'relationship_verification': [AGENT + '_verify_relations', AGENT + 'candidate_relations', 'knowledge/rules.py'],
+    # The checks live in pipeline/checks.py; the agent methods they call are listed as the agent's own were followed.
+    'selected_source_verification': [CHECKS + m for m in ('_review_visual', '_critical_review_errors')]
+    + [AGENT + m for m in ('_heartbeat', '_support_inputs')],
+    'relationship_verification': [CHECKS + m for m in ('_verify_relations', 'candidate_relations')]
+    + [AGENT + m for m in ('_heartbeat', '_support_inputs')]
+    + ['knowledge/rules.py'],
     # What each backend sends to the model (images, limits, parameters, address): BACKEND_REQUEST_VERSIONS.
     'backend.openai': ['backends/openai_api.py:OpenAIResponses', 'backends/http.py:HttpBackend.request'],
     'backend.anthropic': ['backends/anthropic_api.py:AnthropicMessages', 'backends/http.py:HttpBackend.request'],
