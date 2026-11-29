@@ -47,9 +47,12 @@ def _same(a, b, field):
 def _rank(row):
     return 0 if row['evidence_status'] == 'explicit' else 1
 
-# Where an article's own values are read first: its table, then a profile sheet (the article drawn alone), then
-# the drawings it appears in.
-SOURCE_ORDER = {'table': 0, 'profile_2d': 1}
+def _source(output):
+    """Where an article's own values are read first: its table, then a profile sheet (the article drawn alone, or
+    any drawing on a page of profile drawings), then the drawings it appears in."""
+    if output.get('view_type') == 'table':
+        return 0
+    return 1 if output.get('view_type') == 'profile_2d' or output.get('profile_sheet') else 2
 
 def nonnumeric_depth(fact):
     """A depth that is not a printed number: a symbol or a rule. A printed number or range is the article's
@@ -69,7 +72,7 @@ def _place(fact):
     return tuple(label_words(fact.get(k)) for k in ('condition', 'rail', 'datum'))
 
 def _merge(rows):
-    rows = sorted(rows, key=lambda pair: (_rank(pair[0]), SOURCE_ORDER.get(pair[1].get('view_type'), 2)))
+    rows = sorted(rows, key=lambda pair: (_rank(pair[0]), _source(pair[1])))
     first, _ = rows[0]
     # A numbered article is never the infill itself; 'other' never outranks a read family.
     banned = ('other', *(unnumbered_roles() if first['profile_id'] else ()))

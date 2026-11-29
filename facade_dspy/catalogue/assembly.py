@@ -490,12 +490,29 @@ def _table_outputs(catalogue, records, index, sheets=frozenset()):
     return outputs
 
 def detail_outputs(
-    catalogue, details, entities, article_database, assembly_database, index, references=(), source_text=()
+    catalogue,
+    details,
+    entities,
+    article_database,
+    assembly_database,
+    index,
+    references=(),
+    source_text=(),
+    profile_regions=(),
 ):
-    """One validated DetailOutput per source detail, plus the issues found while building them."""
+    """One validated DetailOutput per source detail, plus the issues found while building them.
+    profile_regions: regions read as profile drawings (page_kind), whatever each drawing on them shows."""
     outputs, issues = [], []
-    # Profile sheets: occurrences drawn alone (profile_2d), second only to an article table as a source.
+    # Profile sheets, second only to an article table as a source: an article drawn alone (profile_2d), or any
+    # drawing on a page of profile drawings (often under a 'Profiles' heading).
+    on_profile_pages = {d['canonical_id'] for d in details if d['provenance'].get('region_id') in set(profile_regions)}
     sheets = {g['occurrence_id'] for record in article_database for g in record.get('profile_geometry', [])}
+    sheets |= {
+        o['canonical_id']
+        for record in article_database
+        for o in record.get('occurrences', [])
+        if o.get('canonical_detail_id') in on_profile_pages
+    }
     by_detail = {}
     for record in article_database:
         for occurrence in record.get('occurrences', []):
@@ -534,7 +551,12 @@ def detail_outputs(
         )
         shared_fasteners = {key for key, count in fixing_fasteners.items() if count > 1}
         assemblies, pending = [], []
-        feeds = rules.view_feeds(detail.get('view_type'))
+        # A profile drawing shows the article with the parts fitted to it (a cleat inside, a gasket on it, a
+        # printed "assembly with ..."): its verified relations are an assembly, like any section. Only a table
+        # feeds the Article DB alone. knowledge/system_profiles.json still routes profile_2d to 'article': it is a
+        # reading-contract input, so it changes only together with a re-read.
+        view = detail.get('view_type')
+        feeds = 'assembly' if view == 'profile_2d' else rules.view_feeds(view)
         for claim in claims:
             if feeds == 'article':
                 # Step 6: a single-article drawing or a table feeds the Article DB only.
@@ -569,6 +591,7 @@ def detail_outputs(
             detail_id=did,
             title=detail.get('title'),
             view_type=detail.get('view_type'),
+            profile_sheet=detail['canonical_id'] in on_profile_pages,
             position=detail.get('position'),
             system=computed,
             article_database=rows,

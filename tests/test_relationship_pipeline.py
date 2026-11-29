@@ -276,7 +276,9 @@ def test_catalogue_deliverables_follow_the_process(tmp_path):
     assert all(a['fastener_assigned'] is None for a in assembly_db['assemblies'] if a['relation'] != 'fixed')
     assert all(p['article'] in by_id for a in assembly_db['assemblies'] for p in a['participants'])
 
-def test_profile_2d_view_feeds_the_article_db_only(tmp_path):
+def test_relations_on_a_profile_drawing_are_an_assembly(tmp_path):
+    """A profile drawing shows the article with the parts fitted to it (a cleat inside, a gasket on it): its
+    verified relations go to the Assembly DB like those of a section; its parts still feed the Article DB."""
     class ProfileBackend(PipelineBackend):
         def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
             reply = super().execute(task, prompt, schema, folder, heartbeat)
@@ -290,9 +292,9 @@ def test_profile_2d_view_feeds_the_article_db_only(tmp_path):
     )
     data = Path(result.snapshot_directory) / 'data'
     section = next(o for o in read(data / 'internal' / 'detail_outputs.json') if o['page'] == 1)
-    assert section['assembly_database'] == [] and section['article_database']
-    assert any('is not an assembly' in u for u in section['unresolved'])
-    assert read(data / 'assembly_db.json')['assemblies'] == []
+    assert section['view_type'] == 'profile_2d' and section['assembly_database'] and section['article_database']
+    assert not any('is not an assembly' in u for u in section['unresolved'])
+    assert any(a['page'] == 1 for a in read(data / 'assembly_db.json')['assemblies'])
 
 def test_views_feed_the_article_or_the_assembly_db():
     assert rules.view_feeds('profile_2d') == 'article' and rules.view_feeds('assembly_isometric') == 'assembly'

@@ -53,3 +53,8 @@ def test_the_name_comes_from_the_table_then_the_profile_sheet_then_the_drawing()
     named_table = (row('Inner gasket X1'), output('table', 1))
     assert _merge([drawing, sheet, named_table])['label'] == 'Inner gasket X1'
     assert _merge([drawing])['label'] == 'Drawn gasket X1'
+
+def test_any_drawing_on_a_page_of_profile_drawings_is_a_profile_sheet():
+    drawing = (row('Drawn gasket X1'), output('assembly_section_2d', 3))
+    on_profiles_page = (row('Inner gasket X1'), dict(output('assembly_section_2d', 2), profile_sheet=True))
+    assert _merge([drawing, on_profiles_page])['label'] == 'Inner gasket X1'

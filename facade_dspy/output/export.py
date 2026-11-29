@@ -614,6 +614,9 @@ def _catalogue_outputs(run, scope, found):
     reference_links = cross_references.find(
         details, instructions, questions, transcription, relations, measurements, read(run / 'reference_index.json')
     )
+    profile_regions = {
+        r['unit']['unit_id'] for r in found.records.values() if r['extraction']['page_kind'] == 'profile_drawings'
+    }
     outputs, output_issues = detail_assembly.detail_outputs(
         identity.get('document_name') or source.get('file_name') or docid,
         details,
@@ -623,6 +626,7 @@ def _catalogue_outputs(run, scope, found):
         index,
         reference_links,
         transcription,
+        profile_regions,
     )
     questions.extend(
         dict(

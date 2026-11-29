@@ -574,6 +574,7 @@ class DetailOutput(Record):
     detail_id: str
     title: str | None = None
     view_type: ViewType | None = None
+    profile_sheet: bool = Field(default=False, description='On a page of profile drawings: a source of article values.')
     position: str | None = None
     system: DetailSystem
     article_database: list[ArticleRecord]
