@@ -160,12 +160,12 @@ class _Region:
 def _review_checks(run):
     """Relation-check verdicts and source-review findings per region."""
     verdicts = {}
-    for path in (run / 'verifications').glob('*.json'):
+    for path in sorted((run / 'verifications').glob('*.json')):
         check = read(path)
         verdicts[check['unit_id']] = check['verdicts']
     # Review errors dispute only the relationships they name, never the whole region.
     review_errors = {}
-    for path in (run / 'reviews').glob('*.json'):
+    for path in sorted((run / 'reviews').glob('*.json')):
         review = read(path)
         review_errors.setdefault(review['unit_id'], []).extend(review['findings'])
     return verdicts, review_errors
@@ -558,7 +558,7 @@ def _components(registry, scope):
 
 
 def _review_findings(run, questions):
-    for path in (run / 'reviews').glob('*.json'):
+    for path in sorted((run / 'reviews').glob('*.json')):
         review = read(path)
         for finding in review['findings']:
             questions.append(

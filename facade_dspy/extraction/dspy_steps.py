@@ -517,7 +517,7 @@ def main():
             images = {int(p.stem[1:]): p for p in (source / 'images').glob('p*.png')}
             # The page's own transcription (Stage 1 source_text), used to check that quoted evidence is printed.
             text, spans, boxes = {}, {}, {}
-            for path in (source / 'proposals').glob('*.json'):
+            for path in sorted((source / 'proposals').glob('*.json')):
                 record = read(path)
                 page = record.get('unit', {}).get('pdf_page')
                 spans.setdefault(page, []).extend(record.get('source_text', []))
