@@ -495,6 +495,8 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
                 if not selection.exists():
                     dump(selection, self.model_config.as_dict())
                 self.budget = Budget(self.run, self.cap, self.reserve)
+                if self.workers > 1:  # workers share the budget: wait for calls in flight to settle
+                    self.budget.patience_s = 1200  # longer than the slowest call
                 self.budget.recover_in_flight()  # under .agent.lock: in-flight calls are from a stopped run
                 self.backend = NetworkGuard(self.backend_factory(self.run, self.budget))
             if not self.index_only:

@@ -1,6 +1,7 @@
 """The run's cumulative budget: each call reserves its maximum cost first and is settled from its usage."""
 
 import math
+import time
 import uuid
 from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.core.storage import dump, read
@@ -16,6 +17,11 @@ class Budget:
         self.lock = run / '.budget.lock'
         self.cap = cap
         self.reserve_amount = reserve
+        # With several workers, a reservation that does not fit while other calls are in flight waits for them to
+        # settle (their real cost is usually far below what they hold) instead of failing. The agent sets this
+        # when it runs more than one worker; 0 refuses at once, as one worker has nothing to wait for.
+        self.patience_s = 0
+        self.sleep = time.sleep
 
     def state(self):
         rows = read(self.path) if self.path.exists() else []
@@ -34,35 +40,52 @@ class Budget:
         amount = self.reserve_amount if amount is None else amount
         if not math.isfinite(amount) or amount <= 0:
             raise ValueError("Invalid reservation")
-        with exclusive_lock(self.lock):
-            rows, spent, held = self.state()
-            if spent + held + amount > self.cap:
-                raise BudgetStopped('Next reservation cannot fit the authorized cumulative budget')
-            # A call that cost more than its reservation can happen again: keep room for one more overrun of
-            # that size per call in flight (this one included), or stop before starting it.
-            overrun = self.largest_overrun(rows)
-            if overrun > 0:
-                in_flight = sum(1 for r in rows if r['status'] != 'settled')
-                if spent + held + amount + overrun * (in_flight + 1) > self.cap:
-                    raise BudgetStopped(
-                        f'A call cost {overrun:.4f} USD more than its reservation; the money left '
-                        f'({self.cap - spent - held:.4f} USD) cannot cover this reservation plus another '
-                        f'overrun of that size for each of the {in_flight + 1} calls in flight'
+        deadline = time.monotonic() + self.patience_s
+        while True:
+            with exclusive_lock(self.lock):
+                rows, spent, held = self.state()
+                refusal = self._refusal(rows, spent, held, amount)
+                if refusal is None:
+                    ident = str(uuid.uuid4())
+                    rows.append(
+                        dict(
+                            attempt_id=ident,
+                            request_hash=request_hash,
+                            status='reserved',
+                            reserved_usd=amount,
+                            preflight=preflight,
+                            cost_mode=preflight.get('backend', 'Claude Code')
+                            + ' client-side estimate; not a guaranteed provider billing ceiling',
+                        )
                     )
-            ident = str(uuid.uuid4())
-            rows.append(
-                dict(
-                    attempt_id=ident,
-                    request_hash=request_hash,
-                    status='reserved',
-                    reserved_usd=amount,
-                    preflight=preflight,
-                    cost_mode=preflight.get('backend', 'Claude Code')
-                    + ' client-side estimate; not a guaranteed provider billing ceiling',
+                    dump(self.path, rows)
+                    return ident
+                # Calls in flight hold their maximum; they settle at their real cost. Wait for them unless the
+                # reservation could not fit even if every one of them settled at no cost.
+                in_flight = [r for r in rows if r['status'] == 'reserved' and not r.get('outcome')]
+                stuck = [r for r in rows if r['status'] != 'settled' and r not in in_flight]  # sent, no reply
+                at_best = self._refusal(rows, spent, sum(r['reserved_usd'] for r in stuck), amount, len(stuck))
+                if not in_flight or at_best or not self.patience_s or time.monotonic() > deadline:
+                    raise BudgetStopped(refusal)
+            self.sleep(1)
+
+    def _refusal(self, rows, spent, held, amount, in_flight=None):
+        """Why this reservation cannot be made now (None when it can)."""
+        if spent + held + amount > self.cap:
+            return 'Next reservation cannot fit the authorized cumulative budget'
+        # A call that cost more than its reservation can happen again: keep room for one more overrun of
+        # that size per call in flight (this one included), or stop before starting it.
+        overrun = self.largest_overrun(rows)
+        if overrun > 0:
+            if in_flight is None:
+                in_flight = sum(1 for r in rows if r['status'] != 'settled')
+            if spent + held + amount + overrun * (in_flight + 1) > self.cap:
+                return (
+                    f'A call cost {overrun:.4f} USD more than its reservation; the money left '
+                    f'({self.cap - spent - held:.4f} USD) cannot cover this reservation plus another '
+                    f'overrun of that size for each of the {in_flight + 1} calls in flight'
                 )
-            )
-            dump(self.path, rows)
-        return ident
+        return None
 
     def settle(self, ident, result):
         cost = result.get('total_cost_usd')
