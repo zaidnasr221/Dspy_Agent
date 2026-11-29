@@ -3,11 +3,8 @@
 import base64
 import json
 import os
-from socket import gaierror
-from time import sleep
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
 
+from facade_dspy.backends.http import HttpBackend
 from facade_dspy.backends.model import openai_prices
 from facade_dspy.core.storage import dump, filehash, objecthash, read
 from facade_dspy.core.tool_protocol import (
@@ -16,15 +13,15 @@ from facade_dspy.core.tool_protocol import (
     IncompleteRead,
     InsufficientCredits,
     MalformedReply,
-    ProviderRejected,
     RateLimitFailure,
     ToolFailure,
-    redact,
 )
 from facade_dspy.contracts.prompts import IDENTITY_RULES, READING_RULES, RELATION_RULES, REVIEW_RULES
 
 
-class OpenAIResponses:
+class OpenAIResponses(HttpBackend):
+    name, url, count_endpoint = 'OpenAI', 'https://api.openai.com/v1/responses', '/input_tokens'
+
     def __init__(self, run, budget, model, *, reasoning_effort='medium'):
         self.run, self.budget, self.model = run, budget, model.removeprefix('openai/')
         self.reasoning_effort = reasoning_effort
@@ -33,40 +30,16 @@ class OpenAIResponses:
         if not self.key:
             raise AuthenticationFailure('Set OPENAI_API_KEY for the OpenAI backend')
 
-    def request(self, endpoint, payload):
-        req = Request(
-            'https://api.openai.com/v1/responses' + endpoint,
-            json.dumps(payload).encode(),
-            {'Authorization': 'Bearer ' + self.key, 'Content-Type': 'application/json'},
-        )
-        for delay in (2, 4, 8, 16, None):
-            try:
-                return self._send(req)
-            except URLError as error:
-                safe_to_retry = isinstance(error.reason, gaierror) or (
-                    endpoint == '/input_tokens' and 'EOF occurred' in str(error.reason)
-                )
-                if delay is None or not safe_to_retry:
-                    raise
-                sleep(delay)
+    def headers(self):
+        return {'Authorization': 'Bearer ' + self.key, 'Content-Type': 'application/json'}
 
-    @staticmethod
-    def _send(req):
-        try:
-            with urlopen(req, timeout=300) as response:
-                return json.load(response)
-        except HTTPError as error:
-            message = redact(error.read().decode(errors='replace')[:2000])
-            if error.code in (401, 403):
-                raise AuthenticationFailure('OpenAI authentication or access rejected: ' + message) from None
-            if 'insufficient_quota' in message:
-                raise InsufficientCredits('OpenAI quota rejected the request: ' + message) from None
-            if error.code == 429:
-                raise RateLimitFailure('OpenAI rate limit: ' + message) from None
-            raise ProviderRejected(f'OpenAI HTTP {error.code}: {message}') from None
-
-    def _cache_path(self, request_hash):
-        return self.run / 'tool_cache' / f'openai-{request_hash}.json'
+    @classmethod
+    def failure(cls, code, message):
+        if 'insufficient_quota' in message:
+            return InsufficientCredits('OpenAI quota rejected the request: ' + message)
+        if code == 429:
+            return RateLimitFailure('OpenAI rate limit: ' + message)
+        return None
 
     def _completed(self, task, raw):
         response = read(raw)
@@ -119,7 +92,6 @@ class OpenAIResponses:
         return None
 
     def execute(self, task, prompt, schema, folder, heartbeat):
-
         files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix in {'.png', '.json', '.txt'})
         # The fixed rules go in their own block with a cache breakpoint; the text sent is unchanged.
         rules = (READING_RULES, REVIEW_RULES, RELATION_RULES, IDENTITY_RULES)
@@ -171,41 +143,10 @@ class OpenAIResponses:
             dict(backend='OpenAI Responses', model=self.model, input_tokens=count, max_output_tokens=maximum),
             amount=reserve,
         )
-        try:
-            response = self.request('', dict(base, max_output_tokens=maximum, store=False))
-        except (AuthenticationFailure, InsufficientCredits, RateLimitFailure, ProviderRejected):
-            # The provider answered with an error status: nothing was generated, so nothing stays reserved.
-            self.budget.release_unused(attempt, 'OpenAI rejected the request before generation')
-            raise
-        except URLError as error:
-            # Not connected: nothing was sent. A timeout or a reset after sending keeps the reservation,
-            # because the model may have run and been billed.
-            if isinstance(error.reason, (gaierror, ConnectionRefusedError)):
-                self.budget.release_unused(attempt, 'Could not connect to OpenAI; nothing was sent')
-            else:
-                self.budget.mark_sent_without_reply(
-                    attempt, 'OpenAI request sent, no reply: ' + str(error.reason)[:200]
-                )
-            raise
-        except OSError as error:  # a read timeout or reset while waiting for the reply
-            self.budget.mark_sent_without_reply(attempt, 'OpenAI request sent, no reply: ' + str(error)[:200])
-            raise
-        except BaseException as error:
-            # Anything else (Ctrl-C, an unexpected error) after the request may have left: the model may have
-            # run, so the reservation is held as sent without reply, never left reserved for good.
-            self.budget.mark_sent_without_reply(attempt, 'OpenAI request interrupted: ' + type(error).__name__)
-            raise
+        response = self.paid(attempt, dict(base, max_output_tokens=maximum, store=False))
         raw = self.run / 'raw_responses' / (attempt + '.json')
         dump(raw, response)
-        dump(
-            self._cache_path(request_hash),
-            dict(
-                request_hash=request_hash,
-                attempt_id=attempt,
-                raw_response=raw.relative_to(self.run).as_posix(),
-                raw_sha256=filehash(raw),
-            ),
-        )
+        self.save_reply(request_hash, attempt, raw)
         usage = response.get('usage')
         cost = None
         if usage:

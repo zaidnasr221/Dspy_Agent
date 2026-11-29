@@ -80,18 +80,18 @@ def test_responses_retries_dns_but_does_not_repeat_ambiguous_generation(monkeypa
     backend.key = 'offline-test'
     calls = []
 
-    def send_after_dns_failure(request):
+    def send_after_dns_failure(request, timeout):
         calls.append(request.full_url)
         if len(calls) == 1:
             raise URLError(gaierror('DNS lookup failed'))
         return {'status': 'completed'}
 
-    monkeypatch.setattr('facade_dspy.backends.openai_api.sleep', lambda delay: None)
+    monkeypatch.setattr('facade_dspy.backends.http.sleep', lambda delay: None)
     monkeypatch.setattr(backend, '_send', send_after_dns_failure)
     assert backend.request('', {}) == {'status': 'completed'}
     assert len(calls) == 2
 
-    def ambiguous_failure(request):
+    def ambiguous_failure(request, timeout):
         calls.append(request.full_url)
         raise URLError(TimeoutError('Response timed out'))
 

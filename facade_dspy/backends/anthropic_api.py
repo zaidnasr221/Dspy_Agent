@@ -9,11 +9,8 @@ exact same request is made again.
 import base64
 import json
 import os
-from socket import gaierror
-from time import sleep
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
 
+from facade_dspy.backends.http import HttpBackend
 from facade_dspy.backends.model import model_prices, prices_for_prompt
 from facade_dspy.core.storage import dump, filehash, objecthash, read
 from facade_dspy.core.tool_protocol import (
@@ -23,10 +20,8 @@ from facade_dspy.core.tool_protocol import (
     InsufficientCredits,
     MalformedReply,
     ModelRefusal,
-    ProviderRejected,
     RateLimitFailure,
     ToolFailure,
-    redact,
 )
 
 API = 'https://api.anthropic.com/v1/messages'
@@ -37,7 +32,9 @@ MAX_OUTPUT = {'identity': 8000, 'extraction': 32000, 'relation_check': 16000, 'r
 EFFORT = 'low'  # output_config.effort: keeps thinking short; the reading is guided by the prompt
 
 
-class AnthropicMessages:
+class AnthropicMessages(HttpBackend):
+    name, url, count_endpoint = 'Anthropic', API, '/count_tokens'
+
     def __init__(self, run, budget, model):
         self.run, self.budget, self.model = run, budget, model
         self.prices = model_prices('anthropic', model)  # refuses a model without prices
@@ -45,45 +42,23 @@ class AnthropicMessages:
         if not self.key:
             raise AuthenticationFailure('Set ANTHROPIC_API_KEY for the Anthropic backend')
 
-    def request(self, endpoint, payload):
+    def headers(self):
+        return {'x-api-key': self.key, 'anthropic-version': VERSION, 'content-type': 'application/json'}
+
+    def timeout(self, endpoint, payload):
         # Replies are not streamed, so the wait grows with the output cap: 32000 tokens at ~40 tokens/s plus
         # time to read the images. Counting tokens is quick.
-        timeout = 60 if endpoint == '/count_tokens' else max(300, 120 + payload.get('max_tokens', 0) // 40)
-        req = Request(
-            API + endpoint,
-            json.dumps(payload).encode(),
-            {'x-api-key': self.key, 'anthropic-version': VERSION, 'content-type': 'application/json'},
-        )
-        for delay in (2, 4, 8, 16, None):
-            try:
-                return self._send(req, timeout)
-            except URLError as error:
-                safe_to_retry = isinstance(error.reason, gaierror) or (
-                    endpoint == '/count_tokens' and 'EOF occurred' in str(error.reason)
-                )
-                if delay is None or not safe_to_retry:
-                    raise
-                sleep(delay)
+        return 60 if endpoint == '/count_tokens' else max(300, 120 + payload.get('max_tokens', 0) // 40)
 
-    @staticmethod
-    def _send(req, timeout=300):
-        try:
-            with urlopen(req, timeout=timeout) as response:
-                return json.load(response)
-        except HTTPError as error:
-            message = redact(error.read().decode(errors='replace')[:2000])
-            if error.code in (401, 403):
-                raise AuthenticationFailure('Anthropic authentication or access rejected: ' + message) from None
-            if 'credit balance' in message.lower() or error.code == 402:
-                raise InsufficientCredits('Anthropic credits rejected the request: ' + message) from None
-            if error.code in (429, 529):
-                raise RateLimitFailure(f'Anthropic rate limit or overload ({error.code}): ' + message) from None
-            raise ProviderRejected(f'Anthropic HTTP {error.code}: {message}') from None
+    @classmethod
+    def failure(cls, code, message):
+        if 'credit balance' in message.lower() or code == 402:
+            return InsufficientCredits('Anthropic credits rejected the request: ' + message)
+        if code in (429, 529):
+            return RateLimitFailure(f'Anthropic rate limit or overload ({code}): ' + message)
+        return None
 
     # --- saved replies -------------------------------------------------------------------------
-
-    def _cache_path(self, request_hash):
-        return self.run / 'tool_cache' / f'anthropic-{request_hash}.json'
 
     def _reply(self, raw, cost, cache_hit):
         response = read(raw)
@@ -167,30 +142,7 @@ class AnthropicMessages:
             dict(backend='Anthropic Messages', model=self.model, input_tokens=count, max_output_tokens=maximum),
             amount=reserve,
         )
-        try:
-            response = self.request('', dict(base, **settings))
-        except (AuthenticationFailure, InsufficientCredits, RateLimitFailure, ProviderRejected):
-            # The provider answered with an error status: nothing was generated, so nothing stays reserved.
-            self.budget.release_unused(attempt, 'Anthropic rejected the request before generation')
-            raise
-        except URLError as error:
-            # Not connected: nothing was sent. A timeout or a reset after sending keeps the reservation,
-            # because the model may have run and been billed.
-            if isinstance(error.reason, (gaierror, ConnectionRefusedError)):
-                self.budget.release_unused(attempt, 'Could not connect to Anthropic; nothing was sent')
-            else:
-                self.budget.mark_sent_without_reply(
-                    attempt, 'Anthropic request sent, no reply: ' + str(error.reason)[:200]
-                )
-            raise
-        except OSError as error:  # a read timeout or reset while waiting for the reply
-            self.budget.mark_sent_without_reply(attempt, 'Anthropic request sent, no reply: ' + str(error)[:200])
-            raise
-        except BaseException as error:
-            # Anything else (Ctrl-C, an unexpected error) after the request may have left: the model may have
-            # run, so the reservation is held as sent without reply, never left reserved for good.
-            self.budget.mark_sent_without_reply(attempt, 'Anthropic request interrupted: ' + type(error).__name__)
-            raise
+        response = self.paid(attempt, dict(base, **settings))
         raw = self.run / 'raw_responses' / (attempt + '.json')
         dump(raw, response)
         usage = response.get('usage')
@@ -200,15 +152,7 @@ class AnthropicMessages:
             self.budget.settle(attempt, dict(total_cost_usd=cost, usage=usage))
         else:
             self.budget.mark_sent_without_reply(attempt, 'Anthropic replied without a usage receipt')
-        dump(
-            self._cache_path(request_hash),
-            dict(
-                request_hash=request_hash,
-                attempt_id=attempt,
-                raw_response=raw.relative_to(self.run).as_posix(),
-                raw_sha256=filehash(raw),
-            ),
-        )
+        self.save_reply(request_hash, attempt, raw)
         return self._reply(raw, cost, False)
 
 

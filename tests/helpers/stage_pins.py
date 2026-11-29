@@ -47,11 +47,9 @@ STAGE_CODE = {
     ],
     'selected_source_verification': [AGENT + '_review_visual', AGENT + '_critical_review_errors'],
     'relationship_verification': [AGENT + '_verify_relations', AGENT + 'candidate_relations', 'knowledge/rules.py'],
-    # What each backend sends to the model (images, limits, parameters): BACKEND_REQUEST_VERSIONS.
-    'backend.openai': [f'backends/openai_api.py:OpenAIResponses.{m}' for m in ('__init__', 'execute', 'request')],
-    'backend.anthropic': [
-        f'backends/anthropic_api.py:AnthropicMessages.{m}' for m in ('__init__', 'execute', 'request')
-    ],
+    # What each backend sends to the model (images, limits, parameters, address): BACKEND_REQUEST_VERSIONS.
+    'backend.openai': ['backends/openai_api.py:OpenAIResponses', 'backends/http.py:HttpBackend.request'],
+    'backend.anthropic': ['backends/anthropic_api.py:AnthropicMessages', 'backends/http.py:HttpBackend.request'],
 }
 # Each dspy step has its own version (dspy_steps.STEP_VERSIONS): the code that decides which answer is
 # accepted and stored in step.json (run_step, BackendAdapter, _located), plus the step's reward.

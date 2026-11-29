@@ -7,7 +7,7 @@ from urllib.error import HTTPError
 
 import pytest
 
-from facade_dspy.backends import anthropic_api
+from facade_dspy.backends import http
 from facade_dspy.backends.anthropic_api import AnthropicMessages, parse_json, usage_cost
 from facade_dspy.backends.budget import Budget
 from facade_dspy.backends.model import model_prices, resolve_model
@@ -103,9 +103,9 @@ def test_errors_are_classified(monkeypatch, code, body, error):
     def fail(req, timeout):
         raise HTTPError(req.full_url, code, 'error', {}, io.BytesIO(body.encode()))
 
-    monkeypatch.setattr(anthropic_api, 'urlopen', fail)
+    monkeypatch.setattr(http, 'urlopen', fail)
     with pytest.raises(error):
-        AnthropicMessages._send(anthropic_api.Request('https://example.invalid'))
+        AnthropicMessages._send(http.Request('https://example.invalid'))
 
 
 def test_models_and_backend_selection(monkeypatch):
@@ -134,7 +134,7 @@ def _send(tmp_path, monkeypatch, answer, waits=None):
             return io.BytesIO(json.dumps({'input_tokens': 1000}).encode())
         return answer(req, timeout)
 
-    monkeypatch.setattr(anthropic_api, 'urlopen', urlopen)
+    monkeypatch.setattr(http, 'urlopen', urlopen)
     folder = tmp_path / 'inputs'
     folder.mkdir()
     (folder / 'scope.json').write_text('{}', encoding='utf-8')

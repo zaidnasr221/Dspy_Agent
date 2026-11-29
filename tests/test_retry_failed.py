@@ -290,7 +290,7 @@ def test_openai_error_status_releases_the_reservation(tmp_path, monkeypatch, cod
     """Same gap as the Anthropic backend (#176): an error status from the provider bills nothing."""
     import io
     from urllib.error import HTTPError
-    from facade_dspy.backends import openai_api
+    from facade_dspy.backends import http
     from facade_dspy.core.tool_protocol import ProviderRejected
 
     monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
@@ -301,7 +301,7 @@ def test_openai_error_status_releases_the_reservation(tmp_path, monkeypatch, cod
             return io.BytesIO(b'{"input_tokens": 100}')
         raise HTTPError(req.full_url, code, 'error', {}, io.BytesIO(b'{"error": {"message": "bad request"}}'))
 
-    monkeypatch.setattr(openai_api, 'urlopen', urlopen)
+    monkeypatch.setattr(http, 'urlopen', urlopen)
     (tmp_path / 'inputs').mkdir()
     (tmp_path / 'inputs' / 'scope.json').write_text('{}', encoding='utf-8')
     with pytest.raises(ProviderRejected):

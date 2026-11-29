@@ -1,17 +1,15 @@
 {
  "backend.anthropic": {
   "code": {
-   "backends/anthropic_api.py:AnthropicMessages.__init__": "76a3250c33f50bf2685a4a40848c82b3998ae15139d1f96200a1c4cccd23618b",
-   "backends/anthropic_api.py:AnthropicMessages.execute": "06e611dfa00356159b7966f4c4d4af1d46adf6567ca8855b66bb0fbc3a72e3a8",
-   "backends/anthropic_api.py:AnthropicMessages.request": "8050427d05b71d9fe855ad4ec86f6407261de6ad70d84107b192a0bfc3e8bc35"
+   "backends/anthropic_api.py:AnthropicMessages": "d7f336adb3f4eb5cbb747d4a15a558ccc6cd4dfc5091dbb72738a175f9c4b86d",
+   "backends/http.py:HttpBackend.request": "91c9b324bc3f8b96f3110c6784f0e6a37bb1dfdfa9e39bbdd19a270b99e090f2"
   },
   "version": 2
  },
  "backend.openai": {
   "code": {
-   "backends/openai_api.py:OpenAIResponses.__init__": "3f7fb7f32493988730df2d075ee8e2e9312efa2718beae468c6ba81a79c2a7fa",
-   "backends/openai_api.py:OpenAIResponses.execute": "51790dec243967e3f34553d650bbb95f6d5a305852e37a8a6092505735620772",
-   "backends/openai_api.py:OpenAIResponses.request": "33c21b5e076f8b6cd2ea7e60cfebfca143e69fc5000d12b2313473fe8ff99661"
+   "backends/http.py:HttpBackend.request": "91c9b324bc3f8b96f3110c6784f0e6a37bb1dfdfa9e39bbdd19a270b99e090f2",
+   "backends/openai_api.py:OpenAIResponses": "7984421365a62098d4571ba23b13ed6a2f89a9675c58337a24f5a8a777dd3e54"
   },
   "version": 3
  },
