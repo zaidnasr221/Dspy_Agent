@@ -11,7 +11,6 @@ from facade_dspy.core.tool_protocol import ReplyRejected, ToolFailure
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from helpers.pipeline import FakeBackend, pdf_file
 
-
 class FailsOnPage(FakeBackend):
     """Raises the given error when extracting the given page, answers normally otherwise."""
 
@@ -28,7 +27,6 @@ class FailsOnPage(FakeBackend):
                 raise self.error
         return super().execute(task, prompt, schema, folder, heartbeat)
 
-
 def separate_pages(path):
     """Three pages; page 3 shares no article with page 1, so it is not read as page 1's support."""
     import pymupdf
@@ -42,7 +40,6 @@ def separate_pages(path):
     doc.close()
     return path
 
-
 def run(tmp_path, error, page=2, pdf=None, **options):
     pdf, calls, backends = pdf or pdf_file(tmp_path / 'fixture.pdf', pages=2), [], []
 
@@ -54,7 +51,6 @@ def run(tmp_path, error, page=2, pdf=None, **options):
         out=tmp_path / 'runs', budget_usd=1, pilot_pages=[1], backend_factory=factory, **options
     )(pdf_url=pdf.as_uri())
     return result, backends[-1]
-
 
 @pytest.mark.parametrize('workers', [1, 2])
 @pytest.mark.parametrize(
@@ -73,7 +69,6 @@ def test_a_bug_stops_the_run_instead_of_skipping_the_page(tmp_path, bug, workers
     with pytest.raises(type(bug)):
         run(tmp_path, bug, workers=workers)
 
-
 def test_a_model_failure_skips_the_region_and_coverage_says_why(tmp_path):
     result, _ = run(tmp_path, ToolFailure('Synthetic provider failure'))
     assert result.coverage['status'] == 'processing_finished_with_coverage_report'
@@ -91,11 +86,9 @@ def test_a_model_failure_skips_the_region_and_coverage_says_why(tmp_path):
         read(Path(result.snapshot_directory) / 'coverage.json')['missing_regions'] == result.coverage['missing_regions']
     )
 
-
 def test_a_complete_run_has_no_missing_regions(tmp_path):
     result, _ = run(tmp_path, ToolFailure('never raised'), page=99)
     assert result.coverage['missing_regions'] == []
-
 
 def test_a_pilot_failure_stops_a_target_pages_run(tmp_path):
     result, backend = run(
@@ -110,7 +103,6 @@ def test_a_pilot_failure_stops_a_target_pages_run(tmp_path):
     missing = {item['pdf_page']: item for item in result.coverage['missing_regions']}
     assert missing[1]['error_type'] == 'ToolFailure'
     assert missing[3] == dict(pdf_page=3, unit_id='p0003:full', job_status='pending')
-
 
 @pytest.mark.parametrize(
     'error,kind',

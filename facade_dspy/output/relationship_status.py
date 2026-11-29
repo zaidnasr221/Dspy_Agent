@@ -3,24 +3,19 @@ from collections import Counter, defaultdict
 from facade_dspy.knowledge import rules
 from facade_dspy.core.storage import objecthash
 
-
 def literal_article(value, kind, profile=None):
     """Literal component article test (generic rules; 'profile' is accepted for old callers and ignored)."""
     return rules.literal_article(value, kind)
 
-
 WHOLE_PAGE = [0, 0, 1, 1]
-
 
 def box_inside(box, scope, tolerance):
     """Centre of an evidence box lies within the region scope (normalised page coordinates)."""
     x, y = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
     return scope[0] - tolerance <= x <= scope[2] + tolerance and scope[1] - tolerance <= y <= scope[3] + tolerance
 
-
 def no_locator(box):
     return not box or box == WHOLE_PAGE or box[0] == box[2] or box[1] == box[3]
-
 
 def relationship_status(
     relation, source, target, disputed, profile=None, scope=None, verification='not_checked', nodes=None
@@ -114,7 +109,6 @@ def relationship_status(
     status = 'invalid' if invalid else 'unresolved' if unresolved else 'disputed' if disputed else 'proposed'
     return status, reasons
 
-
 def _mentions(text, token):
     """Whole-token, case-insensitive mention; digit-group spacing is ignored ('235 547' == '235547')."""
     token = re.sub(r'(?<=\d)[ \u00a0]+(?=\d)', '', str(token or '').strip())
@@ -128,15 +122,12 @@ def _mentions(text, token):
         is not None
     )
 
-
 def box_overlap(a, b):
     return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
-
 
 def _tagged_claim(finding):
     match = re.match(r'^\s*relationship\s+(r[1-9][0-9]*)\s*:', finding.get('message') or '', re.I)
     return match[1].lower() if match else None
-
 
 def finding_claims(finding, relations, nodes):
     """Use explicit claim IDs, with conservative endpoint matching for older findings."""
@@ -163,7 +154,6 @@ def finding_claims(finding, relations, nodes):
     ]
     return set(named or [c for c, _ in matches])
 
-
 def disputed_claims(findings, relations, nodes):
     return set().union(
         *(
@@ -172,7 +162,6 @@ def disputed_claims(findings, relations, nodes):
             if f['severity'] == 'error' or (f['severity'] == 'question' and _tagged_claim(f))
         )
     )
-
 
 def unresolved_errors(findings, relations, nodes, decisions):
     """Only explicit single-claim errors can be cleared: by a committed rejection, or because the relation
@@ -196,7 +185,6 @@ def unresolved_errors(findings, relations, nodes, decisions):
         )
     ]
 
-
 def _relationship_evidence_key(relation):
     return (
         relation['source'],
@@ -217,13 +205,11 @@ def _relationship_evidence_key(relation):
         ),
     )
 
-
 _VISIBLE_CONTACT = re.compile(
     r"^the (?:[\w/-]+ ){0,6}(?:meets|abuts|touches|contacts|lies against|reaches) "
     r"(?:the |profile |glass\b|pane\b)",
     re.I,
 )
-
 
 def verified_contacts(relations, verdicts, decisions, disputed, scope):
     """Retain a positively observed interface when the mechanism was uncertain."""
@@ -282,11 +268,9 @@ def verified_contacts(relations, verdicts, decisions, disputed, scope):
         occupied.add(pair)
     return contacts
 
-
 _INSERTION_HOST = re.compile(
     r'^The chamber containing (?:[a-z-]+ )*([A-Z0-9-]+) belongs to [^,]+? ([A-Z0-9-]+), not\b', re.I
 )
-
 
 def verified_insertions(relations, verdicts, decisions, disputed, scope, nodes):
     """Recover an insertion when the verifier explicitly identifies the corrected chamber."""
@@ -348,11 +332,9 @@ def verified_insertions(relations, verdicts, decisions, disputed, scope, nodes):
         )
     return insertions
 
-
 def canonical_id(kind, *scope):
     """Build deterministic typed keys from separate scope segments."""
     return kind + ':' + objecthash([kind, *scope])
-
 
 def occurrence_keys(items, content):
     """Content-addressed local keys; identical records get a stable occurrence suffix."""

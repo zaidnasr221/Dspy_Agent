@@ -8,7 +8,6 @@ from pydantic import Field
 
 from facade_dspy.contracts.schema import Record, SystemType
 
-
 class Placement(Record):
     """Where and how an article is placed: one per detail, rail and printed condition."""
 
@@ -29,7 +28,6 @@ class Placement(Record):
         description='As printed in the catalogue: a count ("2 per transom") or a printed rule; null when none is printed.'
     )
 
-
 class Article(Record):
     profile_id: str | None = Field(description='Article ID as printed; null only for a part printed without one.')
     name: str | None = Field(description='Name or description as printed.')
@@ -42,12 +40,10 @@ class Article(Record):
     other: dict[str, str] = Field(description='Any other printed value, by name.')
     pages: list[int] = Field(description='Physical PDF pages where the article appears, sorted.')
 
-
 class Participant(Record):
     profile_id: str | None = Field(description='Article ID; null for a part printed without one.')
     name: str | None = Field(description='Printed name when there is no article ID.')
     role: str
-
 
 class Assembly(Record):
     relation: str = Field(description='clamped, bonded, fixed, supported, movement, insertion or "other: ...".')
@@ -57,11 +53,9 @@ class Assembly(Record):
     page: int
     note: str | None = Field(description='Printed condition, position or sequence of the relation.')
 
-
 class ArticleDB(Record):
     catalogue: str
     articles: list[Article]
-
 
 class AssemblyDB(Record):
     catalogue: str

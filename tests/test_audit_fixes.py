@@ -5,7 +5,6 @@ import pytest
 from facade_dspy.catalogue import assembly
 from facade_dspy.output.export import tidy_questions
 
-
 def test_questions_naming_different_articles_are_all_kept_and_identical_ones_once():
     def question(profile_id):
         return dict(
@@ -18,7 +17,6 @@ def test_questions_naming_different_articles_are_all_kept_and_identical_ones_onc
     kept, _ = tidy_questions([question('LA024'), question('LA027'), question(None), question('LA024')])
     assert [q['profile_id'] for q in kept] == ['LA024', 'LA027', None]
 
-
 def _limit(value, bound, unit='mm', rail='top edge', end='x0', page=3):
     return dict(
         value=value,
@@ -30,7 +28,6 @@ def _limit(value, bound, unit='mm', rail='top edge', end='x0', page=3):
         provenance=dict(pdf_page=page, bbox=None),
         evidence=f'{bound} {value} {unit}',
     )
-
 
 def test_installation_values_at_different_places_are_not_a_conflict_and_keep_their_evidence():
     facts = assembly._merge_bounds(
@@ -52,7 +49,6 @@ def test_installation_values_at_different_places_are_not_a_conflict_and_keep_the
     # The same holds for any other measured value, such as a repeat span printed per rail.
     assert assembly._pick([_limit('m.d', None), _limit('n.d', None, rail='left')], {'s1'}, 'spacing_span')[1] == []
 
-
 def test_a_negative_edge_value_is_published_positive_with_no_mark():
     from facade_dspy.output import article_table
 
@@ -66,7 +62,6 @@ def test_a_negative_edge_value_is_published_positive_with_no_mark():
     )
     article_table._edges(row, [fact])
     assert row['edge_spacing']['x0'] == [20.0, 20.0] and 'edge_spacing_abs_corrected' not in row
-
 
 def test_a_value_printed_for_another_condition_is_kept_under_its_place():
     from facade_dspy.contracts.schema import Value
@@ -89,7 +84,6 @@ def test_a_value_printed_for_another_condition_is_kept_under_its_place():
     assert list(others) == ['quantity (SINGLE GLAZING; per panel)']
     Value.model_validate(assembly._value(others['quantity (SINGLE GLAZING; per panel)']))
 
-
 def test_a_bare_in_followed_by_a_word_is_not_an_inch_size():
     import re
 
@@ -102,7 +96,6 @@ def test_a_bare_in_followed_by_a_word_is_not_an_inch_size():
     assert sizes('2 in x 3 in') == [50.8, 76.2]
     assert sizes('4 inches') == [101.6]
     assert sizes('25 mm in frame') == [25.0]
-
 
 def test_toggling_relation_feedback_keeps_a_paid_verification(tmp_path):
     from types import SimpleNamespace
@@ -131,7 +124,6 @@ def test_toggling_relation_feedback_keeps_a_paid_verification(tmp_path):
     source.write_text('{"read": "again"}', encoding='utf-8')
     assert setting(feedback) == feedback  # verified again anyway: it takes the new setting
 
-
 def test_no_reservation_is_left_reserved_for_good(tmp_path):
     from facade_dspy.backends.budget import Budget
 
@@ -147,12 +139,10 @@ def test_no_reservation_is_left_reserved_for_good(tmp_path):
     assert held == 0 and spent == 0.1
     assert next(r for r in rows if r['attempt_id'] == lost)['unverified'] is True
 
-
 def test_a_place_part_not_printed_is_null_a_place_of_its_own_not_a_conflict():
     facts = [_limit(100, 'exact'), _limit(120, 'exact', rail=None)]
     chosen, conflicts = assembly._pick(facts, {'s1'}, 'edge_spacing')
     assert conflicts == [] and len(assembly._other_places(facts, chosen, 'edge_spacing')) == 1
-
 
 def test_a_limit_read_twice_in_two_units_is_one_limit_of_the_range_in_mm():
     facts = assembly._merge_bounds(
@@ -160,7 +150,6 @@ def test_a_limit_read_twice_in_two_units_is_one_limit_of_the_range_in_mm():
     )
     assert len(facts) == 1 and len(facts[0]['equivalent_evidence']) == 3
     assert (facts[0]['value'], facts[0]['unit']) == ([100.0, 150.0], 'mm')
-
 
 def test_a_change_that_cannot_be_saved_is_not_kept_and_the_job_fails_cleanly(tmp_path):
     from pathlib import Path

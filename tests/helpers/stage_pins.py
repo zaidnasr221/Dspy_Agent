@@ -75,7 +75,6 @@ DSPY_STEPS = {
 }
 STAGE_CODE.update({f'dspy_steps.{step}': DSPY_SHARED + own for step, own in DSPY_STEPS.items()})
 
-
 def versions():
     sys.path.insert(0, str(ROOT))
     from facade_dspy.core.reading_contract import BACKEND_REQUEST_VERSIONS, STAGE_VERSIONS
@@ -86,7 +85,6 @@ def versions():
         **{f'dspy_steps.{step}': version for step, version in STEP_VERSIONS.items()},
         **{f'backend.{name}': version for name, version in BACKEND_REQUEST_VERSIONS.items()},
     )
-
 
 def _without_docstrings(node):
     for item in ast.walk(node):
@@ -101,9 +99,7 @@ def _without_docstrings(node):
             item.body = body[1:] or [ast.Pass()]
     return node
 
-
 _MODULES = {}
-
 
 def _module(path):
     """(definitions, constants, imported names, imported modules) of a package file, parsed once."""
@@ -129,7 +125,6 @@ def _module(path):
         _MODULES[path] = (tree, defs, constants, names, modules)
     return _MODULES[path]
 
-
 def _node(path, name):
     """The syntax node of a module ('') or of a dotted function, class or constant name in it."""
     tree, defs, constants, _, _ = _module(path)
@@ -144,7 +139,6 @@ def _node(path, name):
             if isinstance(i, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and i.name == part
         )
     return node
-
 
 def _uses(path, name, node):
     """The package code a node uses: (path, name) of each function, class or constant it names."""
@@ -164,7 +158,6 @@ def _uses(path, name, node):
                 if any(getattr(m, 'name', None) == item.attr for m in defs[owner].body):
                     found.add((path, f'{owner}.{item.attr}'))
     return found
-
 
 def code_hash(target):
     """sha256 of a module ('contracts/schema.py') or of one function or class in it
@@ -188,14 +181,12 @@ def code_hash(target):
         pending.extend(_uses(*key, node))
     return hashlib.sha256('\n'.join(sorted(parts)).encode()).hexdigest()
 
-
 def current():
     known = versions()
     return {
         stage: dict(version=known[stage], code={target: code_hash(target) for target in targets})
         for stage, targets in STAGE_CODE.items()
     }
-
 
 def problems(pinned, now):
     """Messages for stages whose code changed while their version did not, or whose pins are stale."""
@@ -218,7 +209,6 @@ def problems(pinned, now):
             )
     return found
 
-
 def update(output_unchanged=()):
     pinned = json.loads(PINS.read_text(encoding='utf-8')) if PINS.exists() else {}
     now, refused = current(), []
@@ -236,7 +226,6 @@ def update(output_unchanged=()):
     pinned = {stage: state for stage, state in pinned.items() if stage in now}
     PINS.write_text(json.dumps(pinned, indent=1, sort_keys=True) + '\n', encoding='utf-8')
     return refused
-
 
 if __name__ == '__main__':
     args = sys.argv[1:]

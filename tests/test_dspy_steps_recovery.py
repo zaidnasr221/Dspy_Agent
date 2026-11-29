@@ -14,7 +14,6 @@ from helpers.dspy_steps import GOOD, SPANS, Backend, output
 TEXT = {7: 'toggles: 150 mm max. 300 mm offset 10 mm'}
 BOXES = {'d7': [0, 0, 1, 1]}
 
-
 class Failing(Backend):
     """Raises the listed errors on the numbered calls (1-based), answers normally otherwise."""
 
@@ -29,10 +28,8 @@ class Failing(Backend):
             raise self.failures[number]
         return super().execute(task, prompt, schema, folder, heartbeat)
 
-
 def run(backend, workdir):
     return dspy_steps.complete([output()], backend, workdir, {}, TEXT, page_spans=SPANS, detail_boxes=BOXES)
-
 
 def test_failed_first_attempt_is_retried_in_its_own_folder(tmp_path):
     backend = Failing(deepcopy(GOOD), {1: ToolFailure('timeout')})
@@ -44,14 +41,12 @@ def test_failed_first_attempt_is_retried_in_its_own_folder(tmp_path):
     folder = next((tmp_path / 'steps').glob('*_drawing'))
     assert sorted(p.name for p in folder.glob('attempt-*')) == ['attempt-00', 'attempt-01']
 
-
 def test_both_attempts_failing_leaves_the_gap_without_crashing(tmp_path):
     backend = Failing(deepcopy(GOOD), {1: ToolFailure('timeout'), 2: ValueError('bad json')})
     done, log = run(backend, tmp_path / 'steps')
     assert done[0]['view_type'] is None
     assert next(item for item in log if item['step'] == 'ClassifyDrawing')['accepted'] is False
     assert not list((tmp_path / 'steps').glob('*_drawing/step.json'))  # not finished: retried on the next run
-
 
 @pytest.mark.parametrize(
     'error', [BudgetStopped('cap reached'), AuthenticationFailure('bad key'), InsufficientCredits('no credit')]
@@ -61,7 +56,6 @@ def test_budget_and_credential_errors_stop_the_run(tmp_path, error):
     with pytest.raises(type(error)):
         run(backend, tmp_path / 'steps')
     assert len(backend.calls) == 1  # no second attempt, no later step
-
 
 def test_finished_steps_are_saved_and_not_paid_again(tmp_path):
     first = Failing(deepcopy(GOOD), {3: BudgetStopped('cap reached')})
@@ -76,7 +70,6 @@ def test_finished_steps_are_saved_and_not_paid_again(tmp_path):
     assert done[0]['view_type'] == 'assembly_orthographic'
     assert done[0]['assembly_database'][0]['relation'] == 'insertion'
 
-
 def test_saved_step_is_redone_when_its_inputs_change(tmp_path):
     run(Backend(deepcopy(GOOD)), tmp_path / 'steps')
     again = Backend(deepcopy(GOOD))
@@ -84,7 +77,6 @@ def test_saved_step_is_redone_when_its_inputs_change(tmp_path):
         [output()], again, tmp_path / 'steps', {}, {7: 'revised: 150 max. 300'}, page_spans=SPANS, detail_boxes=BOXES
     )
     assert again.calls.count('PieceSpacing') >= 1 and 'DrawingDecision' not in again.calls
-
 
 def test_reused_steps_do_not_count_toward_max_calls(tmp_path):
     """More gaps than max_calls: each rerun reuses what was accepted for free and moves on to the rest."""
@@ -105,7 +97,6 @@ def test_reused_steps_do_not_count_toward_max_calls(tmp_path):
     limited(third)
     assert third.calls == ['PieceSpacing']  # the next article
 
-
 def test_saved_step_is_redone_when_its_contract_changes(tmp_path):
     run(Backend(deepcopy(GOOD)), tmp_path / 'steps')
     same = Backend(deepcopy(GOOD))
@@ -122,7 +113,6 @@ def test_saved_step_is_redone_when_its_contract_changes(tmp_path):
         'RelationDecision',
     ]
     assert read(next((tmp_path / 'steps').glob('*_drawing')) / 'step.json')['contract']['model'] == 'another-model'
-
 
 def test_command_reruns_in_the_same_out_folder(tmp_path, monkeypatch):
     """The command on a snapshot with gaps: the first run pays and saves, the rerun pays nothing and
@@ -164,7 +154,6 @@ def test_command_reruns_in_the_same_out_folder(tmp_path, monkeypatch):
     assert len(again) == 5 and all(item.get('resumed') for item in again)
     assert read(tmp_path / 'steps' / 'data/internal/detail_outputs.json')[0]['view_type'] == 'assembly_orthographic'
 
-
 class Caching(Backend):
     """Like the OpenAI and Anthropic backends: the same request replays its saved reply for free, unless
     FRESH_READ is set. `paid` counts the requests really sent."""
@@ -183,9 +172,7 @@ class Caching(Backend):
         self.saved[key] = super().execute(task, prompt, schema, folder, heartbeat)
         return self.saved[key]
 
-
 REJECTED = dict(view_type='table', reason='guess', evidence='not on the page')
-
 
 def test_a_rejected_answer_is_asked_again_with_a_fresh_request_not_replayed(tmp_path):
     """BestOfN's second attempt sends the same request: replayed, it would be rejected again for free."""
@@ -194,7 +181,6 @@ def test_a_rejected_answer_is_asked_again_with_a_fresh_request_not_replayed(tmp_
     assert next(item for item in log if item['step'] == 'ClassifyDrawing')['accepted'] is True
     assert done[0]['view_type'] == 'assembly_orthographic'
     assert backend.calls.count('DrawingDecision') == 2  # the second attempt was really sent
-
 
 def test_a_rejected_step_is_not_saved_and_a_rerun_asks_only_it_with_a_fresh_request(tmp_path):
     answers = dict(deepcopy(GOOD), DrawingDecision=[REJECTED, REJECTED, GOOD['DrawingDecision']])
@@ -208,7 +194,6 @@ def test_a_rejected_step_is_not_saved_and_a_rerun_asks_only_it_with_a_fresh_requ
     assert backend.calls[calls:] == ['DrawingDecision']  # only the rejected step is asked again
     assert backend.paid == paid + 1  # as a fresh request, not the saved rejected reply
     assert done[0]['view_type'] == 'assembly_orthographic'
-
 
 def test_the_command_releases_what_timed_out_and_killed_calls_held(tmp_path, monkeypatch):
     """#204: --budget-usd is cumulative per --out, so a reservation kept for good would block that money in the

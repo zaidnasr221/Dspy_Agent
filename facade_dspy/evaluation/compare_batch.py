@@ -18,11 +18,9 @@ LABEL_ALIASES = {
     'silicone sealant on backing rod': 'silicone sealant',
 }
 
-
 def part_name(label):
     label = re.sub(r' \([a-z]+[0-9]+\)$', '', norm(label))
     return LABEL_ALIASES.get(label, label)
-
 
 def occurrence_name(article, page):
     """Remove an export-added occurrence suffix when the source label confirms it."""
@@ -34,7 +32,6 @@ def occurrence_name(article, page):
     ):
         return part_name(match[1])
     return part_name(label)
-
 
 def page_records(details, page):
     rows = [detail for detail in details if detail['page'] == page]
@@ -89,7 +86,6 @@ def page_records(details, page):
         measurements=measurements,
     )
 
-
 def difference(before, after):
     return dict(
         before=before.total(),
@@ -98,7 +94,6 @@ def difference(before, after):
         baseline_only=list((before - after).items()),
         rerun_only=list((after - before).items()),
     )
-
 
 def compare_runs(baseline, rerun, pages):
     left, right = (published_directory(path) for path in (baseline, rerun))
@@ -121,7 +116,6 @@ def compare_runs(baseline, rerun, pages):
         )
     return dict(baseline_snapshot=str(left), rerun_snapshot=str(right), pages=results)
 
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('baseline', type=Path)
@@ -137,7 +131,6 @@ def main():
     result = compare_runs(args.baseline, args.rerun, pages)
     dump(args.out, result)
     print(args.out.resolve())
-
 
 if __name__ == '__main__':
     main()

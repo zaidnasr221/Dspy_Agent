@@ -9,7 +9,6 @@ from facade_dspy.pipeline.agent import FacadeExtractionAgent, READING_RULES, REL
 from facade_dspy.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
 
-
 @pytest.mark.parametrize(
     'value,kind',
     [
@@ -26,7 +25,6 @@ from helpers.pipeline import FakeBackend, pdf_file
 )
 def test_article_ids_are_kept(value, kind):
     assert rules.literal_article(value, kind)
-
 
 @pytest.mark.parametrize(
     'value,kind',
@@ -45,19 +43,16 @@ def test_article_ids_are_kept(value, kind):
 def test_non_articles_are_not_components(value, kind):
     assert not rules.literal_article(value, kind)
 
-
 def test_article_key_merges_digit_group_spacing_only():
     assert rules.article_key(' 123 456 ') == rules.article_key('123 456') == rules.article_key('123456') == '123456'
     assert rules.article_key('ALU 1234') == 'ALU 1234'
     assert rules.article_key('A100') != rules.article_key('a100')
-
 
 def test_table_cells_report_everything_not_registered():
     assert rules.table_articles('A100 / 123 456') == (['A100', '123 456'], [], '')
     assert rules.table_articles('K1013900') == ([], ['K1013900'], '')
     assert rules.table_articles('see note 5') == ([], [], 'see note 5')
     assert rules.table_articles(None) == ([], [], '')
-
 
 def test_identity_keys_ignore_case_spacing_and_legal_form():
     assert rules.identity_keys(dict(manufacturer_brand='Alupco LLC', system_id='50 SG')) == ('alupco', '50sg')
@@ -68,12 +63,10 @@ def test_identity_keys_ignore_case_spacing_and_legal_form():
     )
     assert rules.identity_keys({}) == (None, None)
 
-
 def test_grounding_is_spacing_insensitive():
     assert rules.grounded('235918', ['Isolator 235 918 (20.5mm)'])
     assert rules.grounded('235 918', ['235918'])
     assert not rules.grounded('99999', ['Glazing gasket 235456'])
-
 
 def test_prompts_carry_the_controlled_vocabulary_and_evidence_rule():
     for name in rules.PREDICATES:
@@ -81,10 +74,8 @@ def test_prompts_carry_the_controlled_vocabulary_and_evidence_rule():
     assert 'evidence' in READING_RULES and 'TRANSCRIBE' in READING_RULES
     assert 'MANUFACTURER' not in READING_RULES
 
-
 def node(kind='profile'):
     return dict(kind=kind)
-
 
 def relation(**changes):
     return dict(
@@ -97,7 +88,6 @@ def relation(**changes):
         ),
         **changes,
     )
-
 
 @pytest.mark.parametrize(
     'rel,source,target,disputed,expected',
@@ -117,7 +107,6 @@ def test_relationship_status(rel, source, target, disputed, expected):
     status, reasons = relationship_status(rel, source, target, disputed)
     assert status == expected
     assert bool(reasons) == (expected != 'proposed')
-
 
 class Mixed(FakeBackend):
     """Adds an inferred relation, an unresolved subject and hard-to-parse article IDs."""
@@ -164,7 +153,6 @@ class Mixed(FakeBackend):
             result['tables'][0]['rows'].append(dict(cells=['K1013900 / see note 5', '1'], bbox=box))
         return reply
 
-
 def test_export_keeps_ids_and_never_promotes_unresolved_relations(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     run = Path(
@@ -191,7 +179,6 @@ def test_export_keeps_ids_and_never_promotes_unresolved_relations(tmp_path):
     } <= categories
     assert 'manufacturer_profile' not in read(run / 'document.json')
 
-
 def test_unsupported_verdict_removes_relationship_from_graph(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     calls = []
@@ -208,7 +195,6 @@ def test_unsupported_verdict_removes_relationship_from_graph(tmp_path):
     )
     assert calls.count('relation_check') == 2
 
-
 def test_simple_brand_keeps_previous_component_keys(tmp_path):
     from facade_dspy.output.relationship_status import canonical_id
 
@@ -223,7 +209,6 @@ def test_simple_brand_keeps_previous_component_keys(tmp_path):
     assert components['A100']['canonical_id'] == canonical_id('component', 'system', 'demo', 'demo:facade', 'A100')
     assert components['A100']['component_id'] == 'demo:demo:facade:A100'
 
-
 def test_printed_cells_stay_as_printed():
     from facade_dspy.catalogue.conflicts import _canonical
     from facade_dspy.catalogue.scope import parse_count
@@ -231,7 +216,6 @@ def test_printed_cells_stay_as_printed():
     assert parse_count('2 / 2') is None and parse_count('3 / m') == (3, None, 'm')  # two counts, not '2 per 2'
     assert rules.article_key('*35411') != rules.article_key('35411') and rules.literal_article('*35411', 'profile')
     assert _canonical('printed_size', '7 – 9 mm') == _canonical('printed_size', '7-9')
-
 
 def test_an_article_column_is_found_by_its_cells_whatever_its_header():
     from facade_dspy.catalogue.articles import article_columns, property_cells
@@ -245,7 +229,6 @@ def test_an_article_column_is_found_by_its_cells_whatever_its_header():
     row = dict(literal_article_id='K 485', fields=[dict(header=h, value=v) for h, v in zip(table['columns'], rows[0])])
     assert [c['header'] for c in property_cells(row)] == ['', 'Pc', 'Measure', 'Cut']
 
-
 def test_a_name_the_page_does_not_print_is_dropped():
     from facade_dspy.output.export import _printed_roles
 
@@ -255,7 +238,6 @@ def test_a_name_the_page_does_not_print_is_dropped():
     _printed_roles(dict(nodes=nodes, tables=[table]), ['For 32466 (50mm Transom)'])
     assert [n['profile_role'] for n in nodes] == ['Transom', None, 'Tube 13x13', 'Cover cap']
 
-
 def test_support_pages_prefer_a_parts_table():
     from facade_dspy.document.source import support_pages
 
@@ -264,7 +246,6 @@ def test_support_pages_prefer_a_parts_table():
         dict(pdf_page=30, text='A100 A101 A102 A103 A104 A105 parts list'),
     ]
     assert [p['pdf_page'] for p in support_pages(pages, 4, {'A100'}, limit=1)] == [30]
-
 
 def test_shared_rules_are_the_same_in_every_prompt_that_checks_them():
     from facade_dspy.contracts import prompts

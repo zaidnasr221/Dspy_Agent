@@ -10,7 +10,6 @@ DEFAULT_BACKEND = 'openai'
 DEFAULT_MODELS = {'openai': 'gpt-6.2-astra', 'anthropic': 'claude-sonnet-5-5'}
 API_KEY_ENV = {'openai': 'OPENAI_API_KEY', 'anthropic': 'ANTHROPIC_API_KEY'}
 
-
 def model_prices(provider, model):
     """Per-million-token prices of a direct-API vision model from knowledge/model_prices.json."""
     from facade_dspy.knowledge.rules import knowledge
@@ -26,10 +25,8 @@ def model_prices(provider, model):
         )
     return entry
 
-
 def openai_prices(model):
     return model_prices('openai', model)
-
 
 def prices_for_prompt(entry, prompt_tokens):
     """The prices that apply to a prompt of this many tokens (a long_prompt tier when it is over)."""
@@ -37,7 +34,6 @@ def prices_for_prompt(entry, prompt_tokens):
     if tier and prompt_tokens > tier['above_input_tokens']:
         return {**entry, **{k: v for k, v in tier.items() if k != 'above_input_tokens'}}
     return entry
-
 
 def side_tool_config(run=None, backend=None, model=None):
     """Backend and model for a side tool: --backend/--model if given, else the ones of the main run it
@@ -55,7 +51,6 @@ def side_tool_config(run=None, backend=None, model=None):
                 break
     return resolve_model(backend, model)
 
-
 @dataclass(frozen=True)
 class ModelConfig:
     backend: str
@@ -64,7 +59,6 @@ class ModelConfig:
 
     def as_dict(self):
         return asdict(self)
-
 
 def resolve_model(backend=None, model=None):
     backend = (backend or os.environ.get('FACADE_BACKEND') or DEFAULT_BACKEND).strip()
@@ -76,7 +70,6 @@ def resolve_model(backend=None, model=None):
     model_prices(backend, model)
     return ModelConfig(backend, model, API_KEY_ENV[backend])
 
-
 def add_model_arguments(parser, side_tool=False):
     """--backend and --model; a side tool defaults to the main run's backend and model."""
     if side_tool:
@@ -87,7 +80,6 @@ def add_model_arguments(parser, side_tool=False):
         model = 'Model override; otherwise FACADE_MODEL or the backend default in model.py'
     parser.add_argument('--backend', choices=tuple(DEFAULT_MODELS), help=backend)
     parser.add_argument('--model', help=model)
-
 
 def make_backend_factory(config, reasoning_effort=None):
     """Keep the existing (run, budget) factory injection contract."""
@@ -104,7 +96,6 @@ def make_backend_factory(config, reasoning_effort=None):
         return AnthropicMessages(run, budget, config.model)
 
     return factory
-
 
 def side_tool_backend(args, run, out, budget, reasoning_effort=None):
     """The backend a side tool calls, built exactly like the main pipeline's."""

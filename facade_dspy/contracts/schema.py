@@ -7,10 +7,8 @@ from facade_dspy.core.tool_protocol import ReplyRejected
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.json_schema import SkipJsonSchema
 
-
 class Record(BaseModel):
     model_config = ConfigDict(extra='forbid')
-
 
 # Generic vocabularies (manufacturer independent). 'other' is always allowed with a clarification.
 SystemType = Literal['SG', 'CC']
@@ -20,7 +18,6 @@ EvidenceStatus = Literal['explicit', 'visual', 'unresolved']
 InsertionDirection = Literal['exterior_to_interior', 'interior_to_exterior', 'top_down', 'bottom_up', 'side', 'other']
 ViewType = Literal['profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table']
 
-
 class Detail(Record):
     id: str
     title: str
@@ -29,7 +26,6 @@ class Detail(Record):
     system_type: SystemType | None = None
     position: str | None = None
     view_type: ViewType | None = None
-
 
 class Node(Record):
     id: str
@@ -49,11 +45,9 @@ class Node(Record):
     inference_reason: str | None = None
     missing_information: list[str] | None = None
 
-
 class RelationParticipant(Record):
     node_id: str
     role: str = Field(min_length=1)
-
 
 class FixingOffset(Record):
     value: float
@@ -62,7 +56,6 @@ class FixingOffset(Record):
     to_datum: str
     evidence: str
     bbox: list[float] = Field(min_length=4, max_length=4)
-
 
 class Relation(Record):
     source: str
@@ -94,13 +87,11 @@ class Relation(Record):
     fastener_size: str | None = None
     distance_offsets: list[FixingOffset] | None = None
 
-
 class EdgeReference(Record):
     rail_end: Literal['x0', 'x1'] | None
     measured_from: Literal['rail_end', 'dimension_line']
     offset: float | None = None
     offset_unit: str | None = None
-
 
 class Measurement(Record):
     subject: str
@@ -117,11 +108,9 @@ class Measurement(Record):
     per: str | None = None
     per_node_id: str | None = None
 
-
 class TableRow(Record):
     cells: list[str | None]
     bbox: list[float] = Field(min_length=4, max_length=4)
-
 
 class Table(Record):
     id: str
@@ -132,7 +121,6 @@ class Table(Record):
     footnotes: list[str]
     bbox: list[float] = Field(min_length=4, max_length=4)
 
-
 class Instruction(Record):
     detail_id: str
     sequence: int | None
@@ -140,7 +128,6 @@ class Instruction(Record):
     condition: str | None
     article_refs: list[str]
     bbox: list[float] = Field(min_length=4, max_length=4)
-
 
 class PageResult(Record):
     pdf_page: int
@@ -153,12 +140,10 @@ class PageResult(Record):
     instructions: list[Instruction]
     unresolved: list[str]
 
-
 def _drawing_patterns():
     from facade_dspy.knowledge import rules
 
     return rules.DRAWING_REFERENCE_PATTERNS
-
 
 def foreign_letters(value):
     """True when a controlled value or unit holds a letter outside English (Arabic, Cyrillic, accented...).
@@ -166,7 +151,6 @@ def foreign_letters(value):
     import unicodedata
 
     return any(not ch.isascii() and ch not in 'µμ' and unicodedata.category(ch).startswith('L') for ch in value or '')
-
 
 def _bad_box(value):
     """True when this item, or anything inside it, carries a bbox that is not on the page."""
@@ -183,7 +167,6 @@ def _bad_box(value):
     if isinstance(value, list):
         return any(_bad_box(v) for v in value)
     return False
-
 
 def prune(result):
     """Drop only the items validate() would reject (a box off the page, a duplicate ID, a reference to
@@ -343,7 +326,6 @@ def prune(result):
         value['unresolved'] = list(value.get('unresolved') or []) + notes
     return value, notes
 
-
 def validate(result, n, drawing_patterns=None):
     obj = PageResult.model_validate(result)
     if obj.pdf_page != n:
@@ -427,17 +409,14 @@ def validate(result, n, drawing_patterns=None):
             raise ReplyRejected(f'{name} must use the English vocabulary: {value!r}')
     return obj.model_dump()
 
-
 class SourceText(Record):
     text: str
     bbox: list[float] = Field(min_length=4, max_length=4)
-
 
 class VisualResult(Record):
     unit_id: str
     source_text: list[SourceText]
     extraction: PageResult
-
 
 class Identity(Record):
     manufacturer_brand: str | None
@@ -449,18 +428,15 @@ class Identity(Record):
     evidence_pages: list[int]
     unresolved: list[str]
 
-
 class ReviewFinding(Record):
     severity: Literal['question', 'error']
     message: str
     bbox: list[float] = Field(min_length=4, max_length=4)
 
-
 class VisualReview(Record):
     unit_id: str
     findings: list[ReviewFinding]
     scope: str
-
 
 class RelationVerdict(Record):
     claim_id: str | None = None
@@ -473,23 +449,19 @@ class RelationVerdict(Record):
     observed_contact: bool | None = None
     observed_insertion_target: str | None = None
 
-
 class RelationCheck(Record):
     unit_id: str
     verdicts: list[RelationVerdict]
 
-
 # ---------------------------------------------------------------------------------------------
 # Output contract: ARTICLE DATABASE and ASSEMBLY DATABASE (one file per detail or per catalogue).
 # Every value carries its evidence; unknown values stay null and are listed in missing_information.
-
 
 class SourceRef(Record):
     page: int
     kind: Literal['detail', 'table', 'profile_drawing', 'text', 'other']
     bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)
     text: str | None = None
-
 
 class Value(Record):
     value: float | str | list[float] | bool | None
@@ -498,7 +470,6 @@ class Value(Record):
     condition: str | None = None
     datum: str | None = None
     evidence: list[SourceRef] = Field(default_factory=list)
-
 
 class EdgeSpacing(Value):
     """End-to-centre distance from a rail end (x0 or x1) to the centre of the nearest article.
@@ -511,18 +482,15 @@ class EdgeSpacing(Value):
     )
     offset_applied: Literal['added', 'subtracted', 'none'] | None = None
 
-
 class Spacing(Value):
     """Centre-to-centre distance between neighbouring articles on the same rail."""
 
     rail: str | None = None
 
-
 class Quantity(Value):
     per: str | None = None
     per_article: str | None = None
     per_occurrence_id: str | None = None
-
 
 class ArticleRecord(Record):
     profile_id: str | None = Field(description='Article ID as printed; null when no article ID is printed.')
@@ -545,7 +513,6 @@ class ArticleRecord(Record):
     inference_reason: str | None = None
     missing_information: list[str] = Field(default_factory=list)
 
-
 class Participant(Record):
     article: str = Field(description='profile_id, or the label of an article without an ID.')
     role: str
@@ -555,11 +522,9 @@ class Participant(Record):
         description='The part as read (its label, else its kind), without the id added to tell parts apart.',
     )
 
-
 class DistanceOffset(Value):
     from_datum: str | None = None
     to_datum: str | None = None
-
 
 class FastenerAssignment(Record):
     article_id: str | None
@@ -576,7 +541,6 @@ class FastenerAssignment(Record):
     edge_spacing: EdgeSpacing | None = None
     spacing: Spacing | None = None
     quantity: Quantity | None = None
-
 
 class AssemblyRecord(Record):
     assembly_id: str
@@ -599,12 +563,10 @@ class AssemblyRecord(Record):
     inference_reason: str | None = None
     missing_information: list[str] = Field(default_factory=list)
 
-
 class DetailSystem(Record):
     type: SystemType | None
     evidence: list[str] = Field(default_factory=list)
     evidence_status: EvidenceStatus
-
 
 class DetailOutput(Record):
     catalogue: str
@@ -617,7 +579,6 @@ class DetailOutput(Record):
     article_database: list[ArticleRecord]
     assembly_database: list[AssemblyRecord]
     unresolved: list[str] = Field(default_factory=list)
-
 
 def validate_output(value):
     """Structural rules of the output contract that a JSON schema alone cannot express."""
@@ -666,11 +627,9 @@ def validate_output(value):
                 raise ValueError(f'Relation references unknown article: {ref}')
     return obj.model_dump()
 
-
 # ---------------------------------------------------------------------------------------------
 # Catalogue deliverables (classification process): ARTICLE DB = one record per article across the
 # whole catalogue; ASSEMBLY DB = every verified relation. Field order follows the deliverables list.
-
 
 class Occurrence(Record):
     page: int
@@ -680,7 +639,6 @@ class Occurrence(Record):
     view_type: ViewType | None = None
     detail_title: str | None = None
     size: dict | None = Field(default=None, description='The one size this detail prints for the article.')
-
 
 class CatalogueArticle(Record):
     profile_id: str | None = Field(description='Article ID as printed; null only for a part shown without an ID.')
@@ -710,21 +668,17 @@ class CatalogueArticle(Record):
     evidence_status: EvidenceStatus
     missing_information: list[str] = Field(default_factory=list)
 
-
 class CatalogueAssembly(AssemblyRecord):
     catalogue: str
     detail_title: str | None = None
-
 
 class ArticleDB(Record):
     catalogue: str
     articles: list[CatalogueArticle]
 
-
 class AssemblyDB(Record):
     catalogue: str
     assemblies: list[CatalogueAssembly]
-
 
 def validate_deliverables(article_db, assembly_db):
     """Process rules the JSON schema cannot express: unique article IDs,

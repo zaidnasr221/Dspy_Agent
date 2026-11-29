@@ -7,11 +7,9 @@ import pytest
 
 from helpers import stage_pins
 
-
 def test_stage_code_matches_its_pins_and_version():
     pinned = json.loads(stage_pins.PINS.read_text(encoding='utf-8'))
     assert stage_pins.problems(pinned, stage_pins.current()) == []
-
 
 @pytest.mark.parametrize(
     'changed, expected',
@@ -34,7 +32,6 @@ def test_a_pinned_change_names_the_one_stage_it_concerns(monkeypatch, changed, e
     [message] = stage_pins.problems(pinned, stage_pins.current())
     assert message.startswith(expected)
 
-
 def test_comments_docstrings_and_layout_do_not_count(tmp_path, monkeypatch):
     source = 'def f(x):\n    """Doc."""\n    return x + 1\n'
     edited = '# a comment\ndef f(x):\n    """Other doc."""\n\n    return  x+1  # why\n'
@@ -45,7 +42,6 @@ def test_comments_docstrings_and_layout_do_not_count(tmp_path, monkeypatch):
     monkeypatch.setattr(stage_pins, 'PACKAGE', tmp_path)
     hashes = [stage_pins.code_hash(f'm{i}.py:f') for i in range(3)]
     assert hashes[0] == hashes[1] != hashes[2]
-
 
 def test_update_refuses_changed_code_with_the_same_version(tmp_path, monkeypatch):
     monkeypatch.setattr(stage_pins, 'PINS', tmp_path / 'pins.json')
@@ -58,7 +54,6 @@ def test_update_refuses_changed_code_with_the_same_version(tmp_path, monkeypatch
     assert stage_pins.update(['region_extraction', 'relationship_verification']) == []
     assert stage_pins.problems(json.loads((tmp_path / 'pins.json').read_text()), stage_pins.current()) == []
 
-
 def test_the_output_shaping_code_named_in_203_is_pinned():
     """#203 names dspy_steps.py, normalize.py, rules.py and prepare_images."""
     pinned = {target for targets in stage_pins.STAGE_CODE.values() for target in targets}
@@ -70,7 +65,6 @@ def test_the_output_shaping_code_named_in_203_is_pinned():
     for step in ('ClassifyDrawing', 'ExtractPieceSpacing', 'ClassifyRelation'):
         assert any(t.startswith('extraction/dspy_steps.py:') for t in stage_pins.STAGE_CODE['dspy_steps.' + step])
 
-
 def test_step_contracts_carry_their_own_step_version():
     from facade_dspy.extraction import dspy_steps
 
@@ -78,12 +72,10 @@ def test_step_contracts_carry_their_own_step_version():
     versions = {sig.__name__: dspy_steps.step_contract(sig, backend)['version'] for sig in dspy_steps.OUTPUTS}
     assert versions == dspy_steps.STEP_VERSIONS
 
-
 def test_applying_a_saved_dspy_answer_is_not_pinned():
     """complete, _evidence and _mark apply an accepted answer on every run; nothing they produce is saved."""
     pinned = {target for targets in stage_pins.STAGE_CODE.values() for target in targets}
     assert not {f'extraction/dspy_steps.py:{name}' for name in ('complete', '_evidence', '_mark')} & pinned
-
 
 def _edited_package(tmp_path, monkeypatch, path, old, new):
     """A copy of the package with one edit; the pins of the copy against the real pins."""
@@ -99,20 +91,17 @@ def _edited_package(tmp_path, monkeypatch, path, old, new):
     monkeypatch.setattr(stage_pins, '_MODULES', {})
     return {message.split(':')[0] for message in stage_pins.problems(pinned, stage_pins.current())}
 
-
 def test_a_helper_or_constant_a_pinned_function_uses_is_pinned_too(tmp_path, monkeypatch):
     """#203: the image the model reads changes with FOCUS_PIXELS or content_box, which prepare_images uses."""
     assert 'region_extraction' in _edited_package(
         tmp_path, monkeypatch, 'document/source.py', 'FOCUS_PIXELS = 3200', 'FOCUS_PIXELS = 1000'
     )
 
-
 def test_a_helper_function_change_is_caught(tmp_path, monkeypatch):
     stages = _edited_package(
         tmp_path, monkeypatch, 'document/source.py', 'def content_box(page):', 'def content_box(page, extra=None):'
     )
     assert 'region_extraction' in stages
-
 
 def test_what_a_backend_sends_is_pinned_against_its_request_version(tmp_path, monkeypatch):
     """#203: MAX_OUTPUT and the image detail change what the model receives (BACKEND_REQUEST_VERSIONS)."""

@@ -4,7 +4,6 @@ from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import read
 from helpers.pipeline import FakeBackend
 
-
 def record(pid, pages, label='', record_id=None, **fields):
     occ = [
         dict(
@@ -17,7 +16,6 @@ def record(pid, pages, label='', record_id=None, **fields):
         for p in pages
     ]
     return dict(profile_id=pid, record_id=record_id or pid, occurrences=occ, table_observations=[], **fields)
-
 
 def gold_detail():
     src = [dict(page=42, kind='detail')]
@@ -68,9 +66,7 @@ def gold_detail():
         )
     )
 
-
 BOX = [0.1, 0.1, 0.6, 0.6]
-
 
 def node(i, label, article=None, kind='part', **kw):
     return dict(
@@ -87,7 +83,6 @@ def node(i, label, article=None, kind='part', **kw):
         ),
         **kw,
     )
-
 
 def cc_section():
     nodes = [
@@ -188,7 +183,6 @@ def cc_section():
         unresolved=[],
     )
 
-
 def table_page():
     rows = [
         dict(cells=['235 918-14.5', 'Isolator 14.5mm', '10'], bbox=BOX),
@@ -216,7 +210,6 @@ def table_page():
             )
         ],
     )
-
 
 class PipelineBackend(FakeBackend):
     def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):

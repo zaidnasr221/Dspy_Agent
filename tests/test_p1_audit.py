@@ -8,13 +8,11 @@ from facade_dspy.document.source import content_box
 from facade_dspy.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
 
-
 def test_grounding_requires_a_complete_article_token():
     assert rules.grounded('235918', ['Isolator 235 918 (20.5mm)'])
     assert rules.grounded('A100', ['Article A100.'])
     assert not rules.grounded('235918', ['Only 235 918-20.5 is shown'])
     assert not rules.grounded('A100', ['Other parts XA1000 and A1000'])
-
 
 def test_content_bounds_follow_page_rotation():
     with pymupdf.open() as doc:
@@ -25,7 +23,6 @@ def test_content_bounds_follow_page_rotation():
         assert box[0] > 0.79 and box[2] > 0.90
         assert box[1] < 0.09 and box[3] < 0.28
 
-
 def test_page_filling_raster_is_kept_when_there_are_small_overlays():
     with pymupdf.open() as doc:
         page = doc.new_page(width=400, height=600)
@@ -35,7 +32,6 @@ def test_page_filling_raster_is_kept_when_there_are_small_overlays():
         page.insert_text((30, 50), 'Overlay')
         assert content_box(page) == [0, 0, 1, 1]
 
-
 def test_legacy_verdicts_cannot_confirm_an_ambiguous_claim():
     relation = {'source': 'a', 'predicate': 'supports', 'target': 'b'}
     legacy = dict(relation, verdict='supported')
@@ -44,7 +40,6 @@ def test_legacy_verdicts_cannot_confirm_an_ambiguous_claim():
     assert rules.relation_verdicts(
         [relation], [dict(legacy, claim_id='r1'), dict(legacy, claim_id='r1', verdict='unsupported')]
     ) == {'r1': 'unsupported'}
-
 
 def test_distinct_claims_with_the_same_endpoints_keep_separate_verdicts_on_replay(tmp_path):
     class VariantBackend(FakeBackend):

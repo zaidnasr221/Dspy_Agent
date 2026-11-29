@@ -5,7 +5,6 @@ import os
 import time
 from pathlib import Path
 
-
 @contextmanager
 def exclusive_lock(path):
     path = Path(path)

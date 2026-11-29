@@ -37,10 +37,8 @@ from facade_dspy.catalogue.edge_spacing import catalogue_unit
 from facade_dspy.knowledge.numbers import parse_length
 from facade_dspy.output.article_table import is_offset_fact
 
-
 DITTO = 'Ditto mark needs a source value'
 DELIVERABLE_FILES = ('article_db.json', 'assembly_db.json', 'questions.json')
-
 
 def intermediate(run, name, rows):
     """Intermediate datasets the deliverables are built from; all_proposals, detail_outputs and the deliverables
@@ -48,15 +46,12 @@ def intermediate(run, name, rows):
     if os.environ.get('FACADE_INTERMEDIATE_FILES') == '1':
         dump(run / 'data/internal' / f'{name}.json', rows)
 
-
 def dataset(run, name, rows):
     """JSON only. Deliverable files go to data/, intermediate datasets to data/internal/."""
     dump(run / 'data' / (f'{name}.json' if f'{name}.json' in DELIVERABLE_FILES else f'internal/{name}.json'), rows)
 
-
 # What a reader of the results needs: the two deliverables and the open questions. Everything else
 # is intermediate data (kept for replay, audits and the analysis tools) under data/internal/.
-
 
 def tidy_questions(questions):
     """Open questions only: boilerplate model notes go to data/internal/model_notes.json,
@@ -83,7 +78,6 @@ def tidy_questions(questions):
 
     return sorted(kept, key=order), notes
 
-
 class _Scope:
     """Identity scope of the document: IDs and namespaces every record of it uses."""
 
@@ -105,7 +99,6 @@ class _Scope:
             else ('document', self.docid)
         )
 
-
 class _Collected:
     """Records gathered from all committed proposals, in reading order."""
 
@@ -122,7 +115,6 @@ class _Collected:
         self.transcription = []
         self.records = {}
         self.edge_linked = []
-
 
 class _Region:
     """One committed region proposal: its validated value and the IDs and provenance of its records."""
@@ -160,7 +152,6 @@ class _Region:
     def key(self, kind, *local):
         return canonical_id(kind, self.scope.docid, self.uid, *local)
 
-
 def _review_checks(run):
     """Relation-check verdicts and source-review findings per region."""
     verdicts = {}
@@ -174,7 +165,6 @@ def _review_checks(run):
         review_errors.setdefault(review['unit_id'], []).extend(review['findings'])
     return verdicts, review_errors
 
-
 def _printed_roles(value, texts):
     """A part's name (profile_role) is kept only when it is printed: in its own label as read, the
     transcription, the native PDF text or a table cell. A name the reader gave that nothing prints is dropped."""
@@ -185,7 +175,6 @@ def _printed_roles(value, texts):
         label = ' '.join(node['label'].casefold().split())
         if role and role not in ('other', 'fixation_point') and role not in page and role not in label:
             node['profile_role'] = None
-
 
 def _read_proposal(run, record, units, scope, verdicts, review_errors, found):
     """Add one committed region proposal to the collected records."""
@@ -208,7 +197,6 @@ def _read_proposal(run, record, units, scope, verdicts, review_errors, found):
     _add_tables(region, found)
     _add_instructions(region, found)
 
-
 def _add_details(region, found):
     value, details = region.value, found.details
     scoped, provenance, detail_keys = region.scoped, region.provenance, region.detail_keys
@@ -222,7 +210,6 @@ def _add_details(region, found):
                 provenance=provenance(d['bbox']),
             )
         )
-
 
 def _add_entities(region, found):
     """Entities and their article registry; returns the article status of each node whose article ID is
@@ -331,7 +318,6 @@ def _add_entities(region, found):
             questions.append(question(category, article, e['provenance'], article_status=article_status))
     return node_status
 
-
 def _add_relations(region, node_status, verdicts, review_errors, found):
     value, unit, uid = region.value, region.unit, region.uid
     scoped, provenance, key, entity_keys, node_map = (
@@ -426,7 +412,6 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
             )
         )
 
-
 def _add_measurements(run, region, found):
     value = region.value
     provenance, key, entity_keys, detail_keys, node_map = (
@@ -464,7 +449,6 @@ def _add_measurements(run, region, found):
         measurements.append(
             dict(**item, canonical_id=key('measurement', *local), canonical_subject_id=subject_id, provenance=origin)
         )
-
 
 def _add_tables(region, found):
     value, scoped, provenance, key = region.value, region.scoped, region.provenance, region.key
@@ -524,7 +508,6 @@ def _add_tables(region, found):
                         where = provenance(row['bbox'])
                         questions.append(question('unparsed_table_article_cell', f'{col}: {leftover}', where))
 
-
 def _add_instructions(region, found):
     record, value, unit = region.record, region.value, region.unit
     provenance, key, detail_keys = region.provenance, region.key, region.detail_keys
@@ -544,7 +527,6 @@ def _add_instructions(region, found):
     questions.extend(question('source_or_model_question', q, provenance(unit['bbox'])) for q in value['unresolved'])
     transcription.extend(dict(**s, provenance=provenance(s['bbox'])) for s in record.get('source_text', []))
 
-
 def _components(registry, scope):
     namespace, component_scope, brand, system = scope.namespace, scope.component_scope, scope.brand, scope.system
     return [
@@ -560,7 +542,6 @@ def _components(registry, scope):
         for a, obs in sorted(registry.items())
     ]
 
-
 def _review_findings(run, questions):
     for path in sorted((run / 'reviews').glob('*.json')):
         review = read(path)
@@ -573,7 +554,6 @@ def _review_findings(run, questions):
                     status='unresolved; not human approval',
                 )
             )
-
 
 def _apply_catalogue_unit(run, measurements):
     """A length printed without a unit - a length field or an offset printed on its own - takes the catalogue's
@@ -607,7 +587,6 @@ def _apply_catalogue_unit(run, measurements):
             measurement.update(unit=unit, unit_source='catalogue')
             filled += 1
     dump(run / 'data/internal/catalogue_unit.json', dict(unit=unit, pdf_page=page, filled_measurements=filled))
-
 
 def _catalogue_outputs(run, scope, found):
     """Catalogue-wide article index, cross-page links, explicit references and per-detail outputs; their
@@ -671,7 +650,6 @@ def _catalogue_outputs(run, scope, found):
     )
     return article_database, assembly_database, index, reference_links, outputs
 
-
 def _more_questions(found, outputs):
     """Article-table review questions and unresolved ditto marks."""
     questions, records, measurements, rows = found.questions, found.records, found.measurements, found.rows
@@ -689,7 +667,6 @@ def _more_questions(found, outputs):
         if is_ditto(fact.get('value')):
             where = fact['provenance']
             questions.append(question('unresolved_ditto', DITTO, where, field=fact['property'], mark=fact['value']))
-
 
 def _write_data(run, scope, found, catalogue):
     """Datasets, the two deliverables and the questions for the reviewer."""
@@ -750,7 +727,6 @@ def _write_data(run, scope, found, catalogue):
         intermediate(run, 'details/' + detail_assembly.file_name(output).removesuffix('.json'), output)
     intermediate(run, 'assembly_database', assembly_database)
 
-
 def _coverage(run, units, records, source, status):
     """Coverage of the run, the complete and metadata-only pages, and the leaf regions."""
     parents = {u['parent'] for u in units if u['parent']}
@@ -793,7 +769,6 @@ def _coverage(run, units, records, source, status):
         coverage['remaining_target_pages'] = sorted(set(scope['target_pages']) - set(complete))
         coverage['support_pages'] = scope['support']
     return coverage, complete, metadata_pages, leaves
-
 
 def _write_full_pages(run, scope, records, complete, metadata_pages, leaves):
     source, docid = scope.source, scope.docid
@@ -860,7 +835,6 @@ def _write_full_pages(run, scope, records, complete, metadata_pages, leaves):
             review_status='proposed_not_engineer_verified',
         ),
     )
-
 
 def export(run, units, identity, status, costs):
     source = read(run / 'source.json')

@@ -18,7 +18,6 @@ from facade_dspy.backends.budget import Budget, BudgetStopped
 from facade_dspy.cli import zip_results
 from helpers.pipeline import FakeBackend, no_external_network, page_result, pdf_file  # noqa: F401  (autouse fixture)
 
-
 @contextmanager
 def serve_pdf(pdf):
     payload = pdf.read_bytes()
@@ -43,7 +42,6 @@ def serve_pdf(pdf):
         server.shutdown()
         server.server_close()
         thread.join()
-
 
 def test_url_to_dspy_tool_checks_and_formats(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
@@ -71,7 +69,6 @@ def test_url_to_dspy_tool_checks_and_formats(tmp_path):
         archive = zip_results(run, tmp_path / 'data.zip')
         assert archive.exists()
 
-
 def test_pilot_error_blocks_scaling(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=3)
     calls = []
@@ -94,7 +91,6 @@ def test_pilot_error_blocks_scaling(tmp_path):
     result = agent(pdf_url=pdf.as_uri())
     assert result.coverage['status'] != 'pilot_source_check_found_errors' and calls.count('extraction') == 3
 
-
 def test_pilot_error_on_one_page_goes_to_questions(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=3)
     calls = []
@@ -104,7 +100,6 @@ def test_pilot_error_on_one_page_goes_to_questions(tmp_path):
     result = agent(pdf_url=pdf.as_uri())
     assert result.coverage['status'] != 'pilot_source_check_found_errors' and calls.count('extraction') == 3
     assert read(Path(result.output_directory) / 'pilot_validation.json')['units_with_errors'] == ['p0001:full']
-
 
 def test_truncated_region_is_split_never_promoted_to_page(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
@@ -119,7 +114,6 @@ def test_truncated_region_is_split_never_promoted_to_page(tmp_path):
     result = agent(pdf_url=pdf.as_uri())
     assert result.coverage['complete_proposal_pages'] == [1, 2]
 
-
 def test_saved_results_of_another_pdf_are_refused(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     saved = tmp_path / 'saved'
@@ -127,7 +121,6 @@ def test_saved_results_of_another_pdf_are_refused(tmp_path):
     assert existing_bundle(saved, filehash(pdf))[0] == saved.resolve()
     with pytest.raises(ValueError, match='different source'):
         existing_bundle(saved, 'bad-hash')
-
 
 def test_budget_unknown_usage_stays_reserved(tmp_path):
     b = Budget(tmp_path, 1, 0.6)
@@ -138,7 +131,6 @@ def test_budget_unknown_usage_stays_reserved(tmp_path):
     b.settle(ident, {'total_cost_usd': 0.1, 'usage': {'input_tokens': 100}})
     assert b.summary()['reported_cost_usd'] == 0.1
     assert b.summary()['provider_hard_cost_guarantee'] is False
-
 
 def test_structural_guards(tmp_path):
     value = page_result(1)
@@ -154,7 +146,6 @@ def test_structural_guards(tmp_path):
     with pytest.raises(ValueError, match='Non-finite'):
         validate(value, 1)
 
-
 CHILD_NETWORK_GUARD = '''import runpy,socket,sys
 connect=socket.socket.connect
 def guarded(sock,address):
@@ -164,7 +155,6 @@ def guarded(sock,address):
 socket.socket.connect=guarded
 sys.argv=['facade_dspy',*sys.argv[1:]]
 runpy.run_module('facade_dspy',run_name='__main__')'''
-
 
 def test_cli_url_index_only_never_requires_a_model(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
@@ -195,7 +185,6 @@ def test_cli_url_index_only_never_requires_a_model(tmp_path):
     output = json.loads(result.stdout)
     assert output['coverage']['status'] == 'indexed_only'
     assert Path(output['results_zip']).exists()
-
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows PowerShell 5.1 native stderr regression')
 def test_windows_powershell_stop_does_not_abort_on_layout_notice(tmp_path):
@@ -231,7 +220,6 @@ def test_windows_powershell_stop_does_not_abort_on_layout_notice(tmp_path):
     assert (out / 'pipeline.log').exists()
     assert 'local_index' in (out / 'pipeline.log').read_text(encoding='utf-8')
 
-
 def test_local_failure_has_traceback_and_stage_log(tmp_path, monkeypatch, capsys):
     import facade_dspy.pipeline.agent as program
 
@@ -249,7 +237,6 @@ def test_local_failure_has_traceback_and_stage_log(tmp_path, monkeypatch, capsys
     assert 'Third-party diagnostic' in text and 'Traceback' in text
     assert 'Injected local indexing failure' in text and 'local_index' in text
     assert 'Third-party diagnostic' not in capsys.readouterr().err
-
 
 def test_bad_download_and_size_limit(tmp_path):
     nonpdf = tmp_path / 'not.pdf'

@@ -10,11 +10,9 @@ import dotenv.main
 REAL_ENV = (Path(__file__).resolve().parents[1] / '.env').resolve()
 _GUARD = None
 
-
 def _check_path(path):
     if path and Path(path).resolve() == REAL_ENV:
         raise AssertionError('Tests must not load the repository .env')
-
 
 def _install_guard():
     global _GUARD
@@ -56,7 +54,6 @@ def _install_guard():
         _GUARD.setattr(module, 'find_dotenv', guarded_find)
     _GUARD.setattr(dotenv.main.DotEnv, '_get_stream', guarded_stream)
 
-
 def pytest_configure(config):
     # Install before collection imports package-level dotenv aliases.
     _install_guard()
@@ -66,12 +63,10 @@ def pytest_configure(config):
     for name in ('OPENAI_API_KEY', 'ANTHROPIC_API_KEY'):
         os.environ.pop(name, None)
 
-
 @pytest.fixture(scope='session', autouse=True)
 def repository_dotenv_guard():
     _install_guard()
     yield
-
 
 @pytest.fixture(autouse=True)
 def isolated_api_keys(monkeypatch):

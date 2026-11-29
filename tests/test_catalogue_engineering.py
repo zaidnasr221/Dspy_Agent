@@ -9,7 +9,6 @@ from helpers.relationships import PipelineBackend
 from facade_dspy.document.source import catalogue_support
 from facade_dspy.core.storage import dump
 
-
 def test_supported_fixing_keeps_unknown_engagement_path_as_question(tmp_path):
     class PartialPathBackend(PipelineBackend):
         def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
@@ -30,7 +29,6 @@ def test_supported_fixing_keeps_unknown_engagement_path_as_question(tmp_path):
     assert 'fastener engagement part not stated' in fixed[0]['missing_information']
     assert any('fastener engagement part not stated' in q['message'] for q in read(data / 'questions.json'))
 
-
 def test_explicit_support_references_are_not_dropped_by_two_page_cap(tmp_path):
     pdf_file(tmp_path / 'source.pdf', pages=4)
     records = []
@@ -40,7 +38,6 @@ def test_explicit_support_references_are_not_dropped_by_two_page_cap(tmp_path):
         dump(tmp_path / 'search_ocr_v1' / f'p{page:04}.json', dict(text='', method='native'))
     support = catalogue_support(tmp_path, records, [1])
     assert [item['pdf_page'] for item in support['1']] == [2, 3, 4]
-
 
 def test_printed_piece_values_reach_catalogue_database(tmp_path):
     class PrintedBackend(PipelineBackend):
@@ -91,7 +88,6 @@ def test_printed_piece_values_reach_catalogue_database(tmp_path):
     # no article type: a spacing printed for the pressure plate is kept as printed
     assert next(a for a in rows if a['profile_id'] == 'PP100')['spacing']['value'] == 300
 
-
 def test_table_rows_and_callouts_share_catalogue_article_and_pages(tmp_path):
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
     run = FacadeExtractionAgent(
@@ -105,7 +101,6 @@ def test_table_rows_and_callouts_share_catalogue_article_and_pages(tmp_path):
     assert {o['page'] for o in plate['occurrences']} == {1, 2}
     assert plate['other']['description']['value'] == 'Pressure plate'
     assert any(a['profile_id'] == '235 918-11.4' for a in articles)
-
 
 def test_every_relation_takes_the_system_type_the_reader_gave_its_detail(tmp_path):
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)

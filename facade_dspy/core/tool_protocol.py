@@ -3,19 +3,15 @@
 import os
 import re
 
-
 class ToolFailure(RuntimeError):
     pass
-
 
 class ReplyRejected(ValueError):
     """A model reply that a check refuses on purpose (wrong page, undefined part, empty after pruning...):
     the region is left for review. Any other ValueError is a bug and stops the run."""
 
-
 class NetworkFailure(ToolFailure):
     """The backend call did not reach the provider or got no complete reply (see NETWORK_ERRORS)."""
-
 
 def network_errors():
     """What only the network raises during a backend call; a local file or encoding error is a bug."""
@@ -24,7 +20,6 @@ def network_errors():
     from urllib.error import URLError
 
     return (URLError, TimeoutError, ConnectionError, ssl.SSLError, http.client.HTTPException)
-
 
 class NetworkGuard:
     """The backend as the pipeline calls it: a network error of the call becomes NetworkFailure, an
@@ -42,38 +37,29 @@ class NetworkGuard:
         except network_errors() as error:
             raise NetworkFailure(f'{type(error).__name__}: {error}'[:500]) from error
 
-
 # --fresh-read: while set, backends send a new (paid) request instead of replaying a saved reply.
 FRESH_READ = __import__('contextvars').ContextVar('fresh_read', default=False)
-
 
 class IncompleteRead(ToolFailure):
     pass  # the reply was cut short by its size: a smaller region may fit
 
-
 class MalformedReply(ToolFailure):
     pass  # the reply was complete but not valid JSON for the schema: read again, never split
-
 
 class ProviderRejected(ToolFailure):
     pass  # the provider answered with an error status (400, 404, 413, 5xx...): nothing was generated or billed
 
-
 class ModelRefusal(ToolFailure):
     pass  # the model declined to answer; replayed from the saved reply, so a retry does not pay again
-
 
 class AuthenticationFailure(ToolFailure):
     pass
 
-
 class InsufficientCredits(ToolFailure):
     pass
 
-
 class RateLimitFailure(ToolFailure):
     pass
-
 
 def redact(text):
     for name in ('OPENAI_API_KEY', 'ANTHROPIC_API_KEY'):

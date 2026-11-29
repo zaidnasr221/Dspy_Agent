@@ -4,9 +4,7 @@ from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 import re
 
-
 NUMBER = r'[+\-−]?\d+(?:(?:,\d{3})+(?:\.\d+)?|(?:\.\d{3})+,\d+|[.,]\d+)?'
-
 
 def printed_number(value):
     text = str(value).strip().replace('−', '-')
@@ -20,20 +18,16 @@ def printed_number(value):
             text = text.replace(',', '.')
     return Decimal(text)
 
-
 def notation():
     from facade_dspy.knowledge.rules import knowledge
 
     return knowledge('spacing_notation')
 
-
 def alternatives(items):
     return '|'.join(re.escape(item) for item in sorted(items, key=len, reverse=True))
 
-
 def length_units():
     return notation()['units']
-
 
 @lru_cache(maxsize=1)
 def length_pattern():
@@ -55,7 +49,6 @@ def length_pattern():
         re.I,
     ), markers
 
-
 def parse_length(value, unit=None):
     """Return (millimetres, printed bound); reject trailing non-length text."""
     pattern, markers = length_pattern()
@@ -73,17 +66,14 @@ def parse_length(value, unit=None):
     except InvalidOperation:
         return None
 
-
 def count_token():
     return rf"(?:\d+(?:,\d{{3}})*|{alternatives(notation()['number_words'])})"
-
 
 def printed_count(token):
     text = token.strip().casefold()
     if re.fullmatch(r'\d+(?:,\d{3})*', text):
         return int(printed_number(text))
     return notation()['number_words'].get(text)
-
 
 def names_spacing(text):
     """The text prints a spacing, edge-distance, bound or count word of spacing_notation.json."""
@@ -95,7 +85,6 @@ def names_spacing(text):
     ]
     counts = [re.escape(m).replace(re.escape('{n}'), r'\d+') for m in config['count_markers']]
     return bool(re.search(rf'(?<!\w)(?:{alternatives(words)}|{"|".join(counts)})(?!\w)', text, re.I))
-
 
 def cued_lengths(text):
     """Read explicit edge/spacing clauses in a composite printed value."""

@@ -2,13 +2,10 @@
 
 BOX = [0.1, 0.1, 0.2, 0.2]
 
-
 SRC = [dict(page=42, kind='detail', bbox=BOX, text='A1')]
-
 
 def article(pid, role, **kw):
     return {**dict(profile_id=pid, profile_role=role, sources=SRC, evidence_status='explicit'), **kw}
-
 
 def detail(**kw):
     value = dict(

@@ -7,7 +7,6 @@ from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
 
-
 @pytest.mark.parametrize(
     'value, offset, offset_unit, expected',
     [
@@ -31,7 +30,6 @@ def test_edge_spacing_applies_signed_offset_converted_to_mm(value, offset, offse
     result = _edge_distance(record)
     assert result['value'] == expected
     assert result['source_value'] == value
-
 
 class CatalogueBackend(FakeBackend):
     def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
@@ -68,7 +66,6 @@ class CatalogueBackend(FakeBackend):
         table.update(columns=['Article', 'Finish', 'Notes'], units=[None, None, None])
         table['rows'][0]['cells'] = ['A100', 'Anodised', 'Fixture note']
         return reply
-
 
 def test_article_and_assembly_databases_publish_and_replay(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)

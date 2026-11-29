@@ -7,12 +7,10 @@ from facade_dspy.knowledge.numbers import NUMBER, printed_number
 from facade_dspy.knowledge.rules import knowledge, norm
 from facade_dspy.catalogue.scope import canonical_material, parse_count
 
-
 def is_ditto(value):
     return isinstance(value, str) and norm(value) in {
         norm(marker) for marker in knowledge('catalogue_conventions')['ditto_markers']
     }
-
 
 def _numeric_text(value):
     match = re.fullmatch(rf'({NUMBER})\s*([a-zA-Z][a-zA-Z/²³]*|")?', value.strip())  # '265.0 g/m' is '265 g/m'
@@ -24,7 +22,6 @@ def _numeric_text(value):
     if number == '-0':
         number = '0'
     return number + (' ' + match[2].lower() if match[2] else '')
-
 
 def claim_text(fact):
     value = fact.get('value')
@@ -39,7 +36,6 @@ def claim_text(fact):
     per = f"per {fact['per']}" if fact.get('per') else None  # '2 per transom' is not '2 per panel'
     return ' '.join(item for item in (bound, value, per) if item)
 
-
 def claim_page(fact, fallback=None):
     return next(
         (
@@ -49,7 +45,6 @@ def claim_page(fact, fallback=None):
         ),
         (fact.get('provenance') or {}).get('pdf_page') or fact.get('page') or fallback,
     )
-
 
 def claim_pages(fact, fallback=None):
     sources = {
@@ -61,13 +56,11 @@ def claim_pages(fact, fallback=None):
         sources.add(page)
     return sources
 
-
 def _format_claims(values):
     return ' | '.join(
         f"{value} ({', '.join(f'p{page}' for page in sorted(pages)) or 'p?'})"
         for value, pages in sorted(values.items(), key=lambda item: (min(item[1], default=float('inf')), item[0]))
     )
-
 
 def claim_conflict(facts):
     values = defaultdict(set)
@@ -76,13 +69,10 @@ def claim_conflict(facts):
             values[claim_text(fact)].update(claim_pages(fact, page))
     return _format_claims(values) if len(values) > 1 else None
 
-
 def conflict_text(left, right, left_page=None, right_page=None):
     return claim_conflict([(left, left_page), (right, right_page)])
 
-
 CLAIM = re.compile(r'(.+?) \((p(?:\d+|\?)(?:, p(?:\d+|\?))*)\)$')
-
 
 def _canonical(field, value):
     """Same printed meaning, different wording ('2' / '2 pieces', 'stainless' / 'stainless steel')."""
@@ -97,7 +87,6 @@ def _canonical(field, value):
     # One printed value written two ways ('7 – 9 mm', '7-9'; '16 mm', '16'): mm is the catalogue unit.
     match = re.fullmatch(rf'({NUMBER})(?:\s*[-–—]\s*({NUMBER}))?(?:\s*mm)?', value.strip())
     return '-'.join(part for part in match.groups() if part) if match else value
-
 
 def consolidate_conflicts(lines, facts=()):
     """Merge already sourced conflicts by field, supplementing their page evidence."""

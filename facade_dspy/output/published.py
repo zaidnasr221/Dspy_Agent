@@ -12,7 +12,6 @@ FIELDS = ('depth', 'constraint', 'material', 'finish', 'color')
 PLACED = ('edge_spacing', 'spacing')
 BOUND = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max ', 'approx': 'approx '}
 
-
 def _number(value):
     """A number of the deliverable: always positive (#179); signed values are used only inside a calculation."""
     if isinstance(value, (int, float)) and not isinstance(value, bool):
@@ -20,7 +19,6 @@ def _number(value):
     elif isinstance(value, str) and re.fullmatch(r'-\s*\d+(?:\.\d+)?', value.strip()):  # a bare printed '-12'
         value = value.strip().lstrip('-').strip()
     return str(int(value)) if isinstance(value, float) and value.is_integer() else str(value)
-
 
 def _text(fact):
     """A value as printed: number(s) with unit and bound, or a rule; its printed condition in brackets."""
@@ -31,7 +29,6 @@ def _text(fact):
     text = BOUND.get(fact.get('bound'), '') + text + (' ' + fact['unit'] if fact.get('unit') else '')
     return text + (f" ({fact['condition']})" if fact.get('condition') else '')
 
-
 def _limit(low, high):
     part = [x if x is None or isinstance(x, str) else _number(x) + ' mm' for x in (low, high)]
     if part[0] is None or part[1] is None:
@@ -40,7 +37,6 @@ def _limit(low, high):
         return part[0]
     both_mm = all(isinstance(x, (int, float)) for x in (low, high))
     return f'{_number(low)}-{_number(high)} mm' if both_mm else f'min {part[0]}, max {part[1]}'
-
 
 def _edge(row):
     """End-to-centre (E/C) per rail end, the printed offset added (#117, #179)."""
@@ -58,7 +54,6 @@ def _edge(row):
     if ends['x0'] == ends['x1']:
         return ends['x0']
     return '; '.join(f'{end}: {text}' for end, text in ends.items() if text)
-
 
 def _placement(row, details=None):
     spacing = row.get('spacing_rule')
@@ -81,7 +76,6 @@ def _placement(row, details=None):
         page=page, detail=detail, rail=row.get('rail'), condition=row.get('condition'), constraint=size, **values
     )
 
-
 def _empty(**values):
     fields = (
         'page',
@@ -96,10 +90,8 @@ def _empty(**values):
     )
     return {f: values.get(f) for f in fields}
 
-
 def _same(left, right):
     return ' '.join((left or '').casefold().split()) == ' '.join((right or '').casefold().split())
-
 
 def _name(article):
     """The printed description, else the name the reader gave apart from the number, else the printed label
@@ -113,11 +105,9 @@ def _name(article):
     name = ' '.join(str(name or '').split())
     return name if re.search(r'[^\W\d_]{3}', name) else None
 
-
 def _printed_role(role):
     """The role as the catalogue prints it ('Cover cap'); none when nothing printed names the part."""
     return None if role in ('other', 'fixation_point') else role
-
 
 def _article(article, rows):
     # Each detail prints its own size (engineering decision): when the sizes differ between details, each
@@ -181,7 +171,6 @@ def _article(article, rows):
         pages=sorted({o['page'] for o in article.get('occurrences') or []} | {p for r in rows for p in r['pages']}),
     )
 
-
 def _assembly(item, ids):
     relation = item['relation'] + (': ' + item['relation_clarification'] if item['relation'] == 'other' else '')
     fastener = item.get('fastener_assigned') or {}
@@ -200,12 +189,10 @@ def _assembly(item, ids):
         note='; '.join(n for n in note if n) or None,
     )
 
-
 def _numbered(assemblies, ids):
     """The data is keyed by profile_id (decided with the technical engineer): a relation is published when at
     least one of its parts prints an article ID; a part without one appears by its printed name or kind."""
     return [item for item in assemblies if any(p['article'] in ids for p in item['participants'])]
-
 
 def _review(article_db, assembly_db):
     """questions.json entries for what the deliverables leave out: conflicts, missing fields and evidence."""
@@ -234,7 +221,6 @@ def _review(article_db, assembly_db):
             items.append(question('missing_information', message, dict(pdf_page=item['page'])))
     unique = {json.dumps(item, sort_keys=True): item for item in items}
     return list(unique.values())
-
 
 def publish(article_db, assembly_db, table):
     """(article_db, assembly_db, review items) in the published form, validated against its schema."""

@@ -16,7 +16,6 @@ from facade_dspy.core.tool_protocol import (
     redact,
 )
 
-
 class HttpBackend:
     name = ''  # the provider, in every message: OpenAI, Anthropic
     url = ''

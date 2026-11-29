@@ -15,7 +15,6 @@ from helpers.pipeline import FakeBackend, pdf_file
 
 STAGES = ('document_identity', 'region_extraction', 'selected_source_verification', 'relationship_verification')
 
-
 def first_run(tmp_path):
     calls, pdf = [], pdf_file(tmp_path / 'fixture.pdf', pages=2)
 
@@ -26,12 +25,10 @@ def first_run(tmp_path):
 
     return Path(run().output_directory), run, calls
 
-
 def specs(run_path):
     from facade_dspy.core.queue import WorkQueue
 
     return [job['spec'] for job in WorkQueue(run_path / 'work').jobs.values()]
-
 
 def edited_package(tmp_path, monkeypatch, edits):
     """A copy of the package with the given files changed, used for every source-file hash from now on."""
@@ -43,14 +40,12 @@ def edited_package(tmp_path, monkeypatch, edits):
     monkeypatch.setattr(code_refs, 'PACKAGE_ROOT', copy)
     return copy
 
-
 COMMENTS = {
     'pipeline/agent.py': lambda b: b + b'\n# a comment\n',
     'knowledge/rules.py': lambda b: b + b'\n# a comment\n',
     'backends/anthropic_api.py': lambda b: b + b'\n# an unused backend changed\n',
     'core/queue.py': lambda b: b + b'\n# a comment\n',
 }
-
 
 def test_every_stage_has_a_contract_and_no_job_hashes_source_files(tmp_path):
     run_path, _, _ = first_run(tmp_path)
@@ -62,14 +57,12 @@ def test_every_stage_has_a_contract_and_no_job_hashes_source_files(tmp_path):
         if spec['stage'] in STAGES:
             assert f"run:contracts/{spec['stage']}.json" in spec['inputs']
 
-
 def test_comments_and_unused_backend_changes_do_not_block_resume(tmp_path, monkeypatch):
     run_path, run, calls = first_run(tmp_path)
     edited_package(tmp_path, monkeypatch, COMMENTS)
     before = list(calls)
     assert run().coverage['complete_proposal_pages'] == [1, 2]
     assert calls == before
-
 
 @pytest.mark.parametrize(
     'change,reason',
@@ -105,7 +98,6 @@ def test_what_decides_a_reading_refuses_the_resume_with_the_reason(tmp_path, mon
         run()
     assert calls == before
 
-
 def test_a_changed_schema_refuses_the_resume(tmp_path, monkeypatch):
     run_path, run, calls = first_run(tmp_path)
     schema = agent.VisualReview.model_json_schema()
@@ -113,7 +105,6 @@ def test_a_changed_schema_refuses_the_resume(tmp_path, monkeypatch):
     monkeypatch.setattr(agent.VisualReview, 'model_json_schema', classmethod(lambda cls, *a, **k: schema))
     with pytest.raises(ValueError, match='selected_source_verification .*schema_sha256'):
         run()
-
 
 def test_a_changed_knowledge_file_refuses_the_resume_and_names_it(tmp_path, monkeypatch):
     run_path, run, calls = first_run(tmp_path)
@@ -124,7 +115,6 @@ def test_a_changed_knowledge_file_refuses_the_resume_and_names_it(tmp_path, monk
     monkeypatch.setattr(reading_contract, 'KNOWLEDGE_DIR', knowledge)
     with pytest.raises(ValueError, match='knowledge/system_profiles.json'):
         run()
-
 
 def test_line_endings_of_a_knowledge_file_do_not_matter(tmp_path, monkeypatch):
     run_path, run, calls = first_run(tmp_path)

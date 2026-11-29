@@ -18,14 +18,12 @@ from facade_dspy.document.references import PAGE, RELATIVE
 
 INDEX_VERSION = 'native-images-regions-1'
 
-
 INDEX_PATTERN_KEYS = (
     'index_drawing_reference_patterns',
     'article_reference_patterns',
     'drawing_candidate_prefixes',
     'page_label_patterns',
 )
-
 
 def index_conventions():
     """Reference, drawing and page-label patterns of the local index, read from
@@ -47,12 +45,10 @@ def index_conventions():
     sha = hashlib.sha256(json.dumps(patterns, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     return reference, drawing, labels, sha
 
-
 def matches(pattern, text):
     """Whole matches in order. finditer + group(0), so a pattern with a capturing group still yields
     the whole reference (findall would return the group)."""
     return [m.group(0) for m in pattern.finditer(text)]
-
 
 def acquire(pdf_url, out, max_bytes=300_000_000):
     out = Path(out).resolve()
@@ -106,7 +102,6 @@ def acquire(pdf_url, out, max_bytes=300_000_000):
     elif read(path)['source_sha256'] != sha:
         raise ValueError('Existing workspace belongs to a different PDF')
     return run
-
 
 def index(run, queue):
     source = read(run / 'source.json')
@@ -219,17 +214,14 @@ def index(run, queue):
     dump(run / 'reference_index.json', pages)
     return pages
 
-
 ARTICLE_TOKEN = re.compile(
     r'(?<![\w.-])(?:[A-Z]{1,4}\d{3,8}|\d{3}[ \u00a0]\d{3}|\d{5,8})(?:-\d+(?:\.\d+)?)?(?![\w.-])', re.I
 )
-
 
 def article_mentions(text):
     # OCR sometimes fuses a lower-case label with its following numeric callout.
     text = re.sub(r'(?<=[a-z])(?=\d{5,8}(?!\d))', ' ', text)
     return {re.sub(r'\s+', '', match.group()).upper() for match in ARTICLE_TOKEN.finditer(text)}
-
 
 def support_pages(pages, target, articles, limit=2):
     """Return bounded candidates with their match reason, retaining original PDF numbering."""
@@ -260,7 +252,6 @@ def support_pages(pages, target, articles, limit=2):
         covered.update(candidate['articles'])
     return chosen
 
-
 def ocr_engine():
     """The local OCR engine (rapidocr 3 on ONNX Runtime, the optional `ocr` extra), two threads per process."""
     try:
@@ -275,7 +266,6 @@ def ocr_engine():
         }
     )
 
-
 def ocr_rows(engine, png):
     """OCR one PNG image: a list of (box of 4 points, text, confidence), the shape the evidence code reads."""
     result = engine(png)
@@ -284,7 +274,6 @@ def ocr_rows(engine, png):
         return []
     boxes = result.boxes.tolist() if getattr(result, 'boxes', None) is not None else [None] * len(texts)
     return [(box, text, float(score)) for box, text, score in zip(boxes, texts, result.scores)]
-
 
 def _ocr_margin_label(found, width, height):
 
@@ -304,7 +293,6 @@ def _ocr_margin_label(found, width, height):
         ]
     )
 
-
 def enrich_printed_page_index(run, pages):
     """Read page labels from native margins or cached OCR evidence, then infer missing labels."""
 
@@ -321,11 +309,9 @@ def enrich_printed_page_index(run, pages):
             page.update(printed_page=printed, printed_page_source='ocr')
     return infer_printed_pages(rows)
 
-
 OCR_ZOOM_PIXELS = 1700
 OCR_MIN_CONFIDENCE = 0.60
 _OCR_ENGINE = None
-
 
 def _ocr_settings():
     """Everything that changes a search-OCR result; part of the shared cache key."""
@@ -337,14 +323,12 @@ def _ocr_settings():
         engine = 'rapidocr-unknown'
     return f'{engine}_px{OCR_ZOOM_PIXELS}_c{OCR_MIN_CONFIDENCE}_v1'
 
-
 def _shared_ocr_dir(run):
     """Search OCR shared by every run of the same PDF bytes (outside run folders, never committed)."""
     from facade_dspy.core.code_refs import PROJECT_ROOT
 
     base = Path(os.environ.get('FACADE_OCR_CACHE') or PROJECT_ROOT / '.cache' / 'search_ocr')
     return base / read(run / 'source.json')['source_sha256'] / _ocr_settings()
-
 
 def _ocr_page(pdf_path, number):
     """OCR one page (runs in a worker process; one engine per process)."""
@@ -362,13 +346,11 @@ def _ocr_page(pdf_path, number):
         'printed_page': _ocr_margin_label(found, image.width, image.height),
     }
 
-
 def ocr_workers():
     value = os.environ.get('FACADE_OCR_WORKERS')
     if value:
         return max(1, int(value))
     return max(1, min(4, (os.cpu_count() or 2) - 1))
-
 
 def _search_ocr(run, pages):
     """Fill run/search_ocr_v1: native text, then the shared cache, then local OCR in parallel."""
@@ -415,7 +397,6 @@ def _search_ocr(run, pages):
         if workers > 1:
             pool.shutdown()
 
-
 def catalogue_support(run, pages, targets):
     """Search the whole catalogue. OCR is a retrieval aid; a crop remains the visual evidence."""
 
@@ -449,7 +430,6 @@ def catalogue_support(run, pages, targets):
         plan[str(target)] = list(explicit.values())
     return plan
 
-
 def band_split(tables, low=0.3, high=0.7):
     """Midline unless it crosses a detected table; then the nearest table edge inside [low, high]."""
     spans = [(t['bbox'][1], t['bbox'][3]) for t in tables if isinstance(t, dict) and len(t.get('bbox') or []) == 4]
@@ -462,16 +442,13 @@ def band_split(tables, low=0.3, high=0.7):
     )
     return edges[0] if edges else 0.5
 
-
 BAND_MIN_NATIVE_CHARS = 1500
 FOCUS_PIXELS = 3200
-
 
 def band_page(page):
     """Split only pages with detected tables and a dense native text layer (long tables, price lists)."""
     tables = [t for t in page.get('table_candidates') or [] if isinstance(t, dict) and 'bbox' in t]
     return bool(tables) and len(page.get('native_text') or '') >= BAND_MIN_NATIVE_CHARS
-
 
 def content_box(page):
     """Normalised bounds of drawn/printed content, ignoring page-sized backgrounds; whole page if unknown."""
@@ -493,7 +470,6 @@ def content_box(page):
         return [0, 0, 1, 1]
     pad = 0.01
     return [max(0, box.x0 / w - pad), max(0, box.y0 / h - pad), min(1, box.x1 / w + pad), min(1, box.y1 / h + pad)]
-
 
 def make_units(run, pages):
     path = run / 'units.json'
@@ -520,11 +496,9 @@ def make_units(run, pages):
     dump(path, units)
     return units
 
-
 def drawing_unit(unit):
     """A region of a page read whole (a drawing page), or a part cut from one."""
     return unit['unit_id'].split(':')[1] == 'full'
-
 
 def drawing_cut(run, unit, min_gap=0.01, window=(0.25, 0.75), edge=0.05):
     """Height (page fraction) of an empty horizontal band inside the unit, nearest its middle, or None.
@@ -574,7 +548,6 @@ def drawing_cut(run, unit, min_gap=0.01, window=(0.25, 0.75), edge=0.05):
             best = cut
     return best
 
-
 def split_unit(unit, cut=None):
     """Top and bottom parts of a region whose reply was cut short by its size (depth 2 at most).
     cut: height to split at; the middle when not given."""
@@ -593,7 +566,6 @@ def split_unit(unit, cut=None):
         )
         for i, box in enumerate([[x0, y0, x1, mid], [x0, mid, x1, y1]], 1)
     ]
-
 
 def prepare_images(run, unit, folder):
     folder.mkdir(parents=True, exist_ok=True)

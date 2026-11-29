@@ -1,0 +1,1 @@
+A number belongs to the part its leader line ends on (arrow, dot or tick), not to the nearest part or a part the line crosses; one label with several lines names every part a line ends on. A repeat or mirror of a labelled part in the same section (same outline) takes its number and name.

@@ -4,7 +4,6 @@ import argparse
 from bisect import bisect_left
 from collections import defaultdict
 
-
 def margin_page_number(lines):
     """Read a standalone numeric label in the top or bottom margin."""
     labels = {
@@ -13,7 +12,6 @@ def margin_page_number(lines):
         if line['text'].strip().isdecimal() and (line['bbox'][3] <= 0.06 or line['bbox'][1] >= 0.94)
     }
     return next(iter(labels)) if len(labels) == 1 else None
-
 
 def infer_printed_pages(index):
     """Fill gaps between independently read labels with matching offsets."""
@@ -59,7 +57,6 @@ def infer_printed_pages(index):
             row.update(printed_page=str(printed), printed_page_source='inferred')
     return rows
 
-
 def printed_page_resolver(index):
     """Resolve duplicate labels within the referring page's local offset run."""
     targets = defaultdict(list)
@@ -87,7 +84,6 @@ def printed_page_resolver(index):
         return candidates[0] if len(candidates) == 1 else None
 
     return resolve
-
 
 def page_numbers(value):
     """Parse physical page numbers and inclusive ranges in requested order."""

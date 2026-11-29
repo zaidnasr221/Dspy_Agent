@@ -4,7 +4,6 @@ import re
 from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.knowledge.numbers import NUMBER, alternatives, length_units, parse_length
 
-
 LENGTH_FIELDS = {'printed_size', 'depth', 'edge_spacing', 'spacing'}
 LENGTH = re.compile(rf'\s*({NUMBER})\s*[-–]\s*({NUMBER})\s*({alternatives(length_units())})?\s*', re.I)
 _SPAN = knowledge('spacing_notation')['repeat_span_patterns']
@@ -16,10 +15,8 @@ _REPEAT_SPAN = re.compile(
     re.I,
 )
 
-
 def is_repeat_span(value):
     return isinstance(value, str) and _REPEAT_SPAN.fullmatch(value.strip()) is not None
-
 
 def length_key(value, unit=None):
     if isinstance(value, (list, tuple)):
@@ -38,7 +35,6 @@ def length_key(value, unit=None):
     if all(result is not None for result in parsed):
         return tuple(result[0] for result in parsed), 'mm'
     return None
-
 
 def comparison_key(field, value, unit=None, bound=None):
     if field in LENGTH_FIELDS:

@@ -2,9 +2,7 @@
 
 from facade_dspy.contracts.schema import validate_output
 
-
 BOX = [0.1, 0.1, 0.2, 0.2]
-
 
 def output():
     src = [dict(page=7, kind='detail')]
@@ -56,7 +54,6 @@ def output():
         )
     )
 
-
 class Backend:
     def __init__(self, answers):
         self.answers, self.calls = answers, []
@@ -66,7 +63,6 @@ class Backend:
         answer = self.answers[schema['title']]
         return dict(output=answer.pop(0) if isinstance(answer, list) else answer, raw_response=None)
 
-
 SPANS = {
     7: [
         dict(
@@ -75,7 +71,6 @@ SPANS = {
         )
     ]
 }
-
 
 GOOD = {
     'DrawingDecision': dict(

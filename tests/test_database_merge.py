@@ -3,7 +3,6 @@ from facade_dspy.catalogue import deliverables, articles
 from facade_dspy.contracts.schema import validate_output, validate_deliverables
 from helpers.contracts import detail
 
-
 def test_any_article_can_have_spacing():
     value = detail()
     value['article_database'][0].update(spacing=dict(value=100, unit='mm'))
@@ -11,7 +10,6 @@ def test_any_article_can_have_spacing():
     adb, sdb = deliverables.build('test', [good])
     assert adb['articles'][0]['spacing']['value'] == 100
     validate_deliverables(adb, sdb)
-
 
 def test_same_number_different_bound_is_a_conflict_and_equal_facts_keep_sources():
     first = validate_output(detail())
@@ -27,7 +25,6 @@ def test_same_number_different_bound_is_a_conflict_and_equal_facts_keep_sources(
     adb, _ = deliverables.build('test', [first, second])
     assert {s['page'] for s in adb['articles'][0]['constraint']['evidence']} == {42, 43}  # a printed size
 
-
 def test_headers_clean_and_aliases_collapse_without_losing_distinct_dimensions():
     assert articles.field_name('Non thermal break — Mullion acces.') == 'non_thermal_break_mullion_acces'
     assert articles.field_name('Shape: printed size or range') == 'printed_size'
@@ -40,7 +37,6 @@ def test_headers_clean_and_aliases_collapse_without_losing_distinct_dimensions()
     }
     adb, _ = deliverables.build('test', [value])
     assert set(adb['articles'][0]['other']) == {'printed_size', 'width', 'height'}
-
 
 def test_symbolic_depth_kept_as_length_and_reported_for_review():
     from facade_dspy.output.article_table import article_table_review_questions
@@ -55,12 +51,10 @@ def test_symbolic_depth_kept_as_length_and_reported_for_review():
     assert 'length' not in merged['other']
     assert any(q['category'] == 'symbolic_depth_is_length' for q in article_table_review_questions([output], [], ()))
 
-
 def test_unresolved_measurements_do_not_conflict():
     from facade_dspy.catalogue.conflicts import conflict_text
 
     assert conflict_text(dict(value=None, bound='minimum'), dict(value=None, bound='maximum'), 2, 2) is None
-
 
 def test_conflicts_merge_equivalent_values_and_all_source_pages():
     from facade_dspy.catalogue.conflicts import claim_conflict, consolidate_conflicts
@@ -74,7 +68,6 @@ def test_conflicts_merge_equivalent_values_and_all_source_pages():
             'material: ditto (p3) | PVC (p2)',
         ]
     ) == ['material: PVC (p2) | Polyamide (p2, p4, p6)']
-
 
 def test_material_and_finish_keep_every_printed_wording_without_a_conflict():
     first = validate_output(detail())

@@ -24,15 +24,12 @@ QUEUE_VERSION = '2.0-portable'
 WORKER_VERSION = 'dspy-claude-code-1'  # part of every spec: renaming it would invalidate every saved run
 STORE_VERSION = 1
 
-
 def stamp():
     return datetime.now(timezone.utc).isoformat()
-
 
 def digest(path):
     with Path(path).open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
-
 
 class WorkQueue:
     def __init__(self, root):

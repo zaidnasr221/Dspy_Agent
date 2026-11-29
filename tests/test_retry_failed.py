@@ -10,9 +10,7 @@ from facade_dspy.core.storage import read
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from helpers.pipeline import FakeBackend, page_result, pdf_file
 
-
 # ---------- --retry-failed / --retry-pages ----------
-
 
 class FailPages(FakeBackend):
     """A server error (not budget, credits or rate limit) on the first read of the given pages."""
@@ -31,7 +29,6 @@ class FailPages(FakeBackend):
             self.calls.append(('read', page))
         return super().execute(task, prompt, schema, folder, heartbeat)
 
-
 def run(tmp_path, backend, **options):
     pdf = tmp_path / 'fixture.pdf'
     if not pdf.exists():
@@ -40,10 +37,8 @@ def run(tmp_path, backend, **options):
         out=tmp_path / 'run', budget_usd=1, pilot_pages=[1], backend_factory=lambda *_: backend, **options
     )(pdf_url=pdf.as_uri())
 
-
 def reads(calls):
     return sorted(page for kind, page in (c for c in calls if isinstance(c, tuple)) if kind == 'read')
-
 
 def test_failed_pages_are_skipped_until_asked_then_read_in_the_same_folder(tmp_path):
     calls = []
@@ -64,14 +59,11 @@ def test_failed_pages_are_skipped_until_asked_then_read_in_the_same_folder(tmp_p
     assert reads(calls) == [2]  # every remaining failure, nothing else
     assert result.coverage['complete_proposal_pages'] == [1, 2, 3, 4]
 
-
 def test_retry_is_refused_without_a_model_run(tmp_path):
     with pytest.raises(ValueError, match='needs a model run'):
         FacadeExtractionAgent(out=tmp_path / 'run', replay=True, retry_failed=True)
 
-
 # ---------- OpenAI saved replies ----------
-
 
 def openai_backend(tmp_path, monkeypatch, sent):
     monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
@@ -92,7 +84,6 @@ def openai_backend(tmp_path, monkeypatch, sent):
     (tmp_path / 'inputs' / 'scope.json').write_text('{"page": 1}', encoding='utf-8')
     return backend
 
-
 def test_same_request_replays_the_paid_reply_at_no_cost(tmp_path, monkeypatch):
     sent = []
     backend = openai_backend(tmp_path, monkeypatch, sent)
@@ -105,7 +96,6 @@ def test_same_request_replays_the_paid_reply_at_no_cost(tmp_path, monkeypatch):
     other = backend.execute('extraction', 'a different prompt', {}, tmp_path / 'inputs', lambda: None)
     assert other['cache_hit'] is False  # a different request is paid
 
-
 def test_replies_paid_before_the_index_are_found_in_the_ledger(tmp_path, monkeypatch):
     sent = []
     backend = openai_backend(tmp_path, monkeypatch, sent)
@@ -115,7 +105,6 @@ def test_replies_paid_before_the_index_are_found_in_the_ledger(tmp_path, monkeyp
     again = backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
     assert again['cache_hit'] is True and sent == ['/input_tokens', '']
 
-
 def test_a_changed_saved_reply_is_refused(tmp_path, monkeypatch):
     sent = []
     backend = openai_backend(tmp_path, monkeypatch, sent)
@@ -124,9 +113,7 @@ def test_a_changed_saved_reply_is_refused(tmp_path, monkeypatch):
     with pytest.raises(ToolFailure, match='changed'):
         backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
 
-
 # ---------- drop only the bad item ----------
-
 
 def messy_page():
     page = page_result(5)
@@ -139,7 +126,6 @@ def messy_page():
     page['tables'][0]['rows'].append(dict(page['tables'][0]['rows'][0], bbox=[0.9, 0.2, 0.1, 0.3]))
     return page
 
-
 def test_one_bad_item_no_longer_rejects_the_region():
     with pytest.raises(ValueError):
         validate(messy_page(), 5)  # before: the whole region failed
@@ -151,7 +137,6 @@ def test_one_bad_item_no_longer_rejects_the_region():
     assert len(notes) == 6 and all(n.startswith('Dropped ') for n in notes)
     assert set(notes) <= set(result['unresolved'])  # each drop becomes an open question
 
-
 def test_a_clean_region_is_unchanged_and_a_wrong_page_still_fails():
     page = page_result(5)
     value, notes = prune(page)
@@ -159,9 +144,7 @@ def test_a_clean_region_is_unchanged_and_a_wrong_page_still_fails():
     with pytest.raises(ValueError, match='Wrong source page'):
         validate(prune(page_result(5))[0], 6)
 
-
 # ---------- review of 362b430 ----------
-
 
 def test_a_duplicated_part_id_drops_what_uses_it_instead_of_relinking():
     """n1 the mullion and n1 the screw: a relation or measurement meant for one must not land on the other."""
@@ -174,13 +157,11 @@ def test_a_duplicated_part_id_drops_what_uses_it_instead_of_relinking():
     assert any('used twice' in note for note in notes)
     validate(value, 7)
 
-
 def test_empty_fastener_references_are_not_missing_parts():
     page = page_result(7)
     page['relations'][0].update(engages_in='', fastener_id='', passes_through=[])
     value, notes = prune(page)
     assert len(value['relations']) == 1 and notes == []
-
 
 class MessyPage(FakeBackend):
     """Extraction replies with good parts plus: a part off the page, a drawing number as article on a
@@ -198,7 +179,6 @@ class MessyPage(FakeBackend):
             page['relations'].append(dict(page['relations'][0], target='off'))
         return reply
 
-
 def test_a_messy_page_completes_through_the_pipeline_with_its_good_parts(tmp_path):
     """Agent-level: removing the prune step from the pipeline makes this region fail."""
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
@@ -213,7 +193,6 @@ def test_a_messy_page_completes_through_the_pipeline_with_its_good_parts(tmp_pat
     assert set(nodes) == {'a', 's', 'dwg'}  # the part off the page is gone
     assert nodes['dwg']['kind'] == 'drawing_reference' and nodes['dwg']['article_id'] is None
     assert sum('Dropped' in note for note in proposal['extraction']['unresolved']) == 2  # the part and its relation
-
 
 class OffPage(FakeBackend):
     """Every box of page 2 is off the page on the first read."""
@@ -230,13 +209,11 @@ class OffPage(FakeBackend):
                 item['bbox'] = [1.5, 1.5, 1.6, 1.6]
         return reply
 
-
 def test_a_reply_with_every_box_off_the_page_fails_and_stays_retryable(tmp_path):
     first = run(tmp_path, OffPage([]))
     assert first.coverage['complete_proposal_pages'] == [1, 3, 4]
     result = run(tmp_path, OffPage([], bad=False), retry_pages=[2])
     assert result.coverage['complete_proposal_pages'] == [1, 2, 3, 4]
-
 
 class SeesFreshRead(FakeBackend):
     def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
@@ -246,7 +223,6 @@ class SeesFreshRead(FakeBackend):
             self.calls.append((read(folder / 'scope.json')['pdf_page'], FRESH_READ.get()))
         return super().execute(task, prompt, schema, folder, heartbeat)
 
-
 @pytest.mark.parametrize('fresh', [False, True])
 def test_fresh_read_applies_only_to_the_retried_regions(tmp_path, fresh):
     run(tmp_path, FailPages([], [3]))
@@ -254,11 +230,9 @@ def test_fresh_read_applies_only_to_the_retried_regions(tmp_path, fresh):
     run(tmp_path, SeesFreshRead(calls), retry_pages=[3], fresh_read=fresh)
     assert [c for c in calls if isinstance(c, tuple)] == [(3, fresh)]
 
-
 def test_fresh_read_needs_a_retry():
     with pytest.raises(ValueError, match='--fresh-read'):
         FacadeExtractionAgent(out='unused', budget_usd=1, fresh_read=True)
-
 
 def test_fresh_read_pays_again_instead_of_replaying_the_saved_reply(tmp_path, monkeypatch):
     from facade_dspy.core.tool_protocol import FRESH_READ
@@ -274,7 +248,6 @@ def test_fresh_read_pays_again_instead_of_replaying_the_saved_reply(tmp_path, mo
         FRESH_READ.reset(token)
     assert not again['cache_hit'] and sent.count('') == 2
 
-
 def test_retry_pages_uses_physical_page_numbers_past_nine(tmp_path):
     pdf = tmp_path / 'fixture.pdf'
     pdf_file(pdf, pages=12)
@@ -283,7 +256,6 @@ def test_retry_pages_uses_physical_page_numbers_past_nine(tmp_path):
     calls = []
     result = run(tmp_path, FailPages(calls, []), retry_pages=[11])
     assert reads(calls) == [11] and 11 in result.coverage['complete_proposal_pages']
-
 
 @pytest.mark.parametrize('code', [400, 413, 500])
 def test_openai_error_status_releases_the_reservation(tmp_path, monkeypatch, code):
@@ -308,9 +280,7 @@ def test_openai_error_status_releases_the_reservation(tmp_path, monkeypatch, cod
         backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
     assert Budget(tmp_path, 5, 0.5).summary()['outstanding_reservations_usd'] == 0
 
-
 # ---------- second review of 7457679 ----------
-
 
 # One case per reference field of a relation (#205): an empty reference never fails the whole region.
 @pytest.mark.parametrize(
@@ -341,7 +311,6 @@ def test_an_empty_reference_is_pruned_and_the_region_validates(field, value, kep
     if field in ('passes_through', 'participants'):
         assert any('empty part references' in note for note in notes)
 
-
 class OffPageWithUnknownDetail(OffPage):
     """Every box off the page, plus a part naming a detail that does not exist (normalize moves it
     to its review bucket, whose box is the whole page)."""
@@ -353,7 +322,6 @@ class OffPageWithUnknownDetail(OffPage):
             page['nodes'].append(dict(page['nodes'][0], id='lost', detail_id='nowhere'))
         return reply
 
-
 def test_a_reply_left_with_only_the_review_bucket_fails(tmp_path):
     first = run(tmp_path, OffPageWithUnknownDetail([]))
     assert 2 not in first.coverage['complete_proposal_pages']
@@ -362,7 +330,6 @@ def test_a_reply_left_with_only_the_review_bucket_fails(tmp_path):
     attempts = read(Path(first.output_directory) / 'work' / 'attempts.json')
     errors = [a['error']['message'] for a in attempts if isinstance(a.get('error'), dict)]
     assert any('--fresh-read' in error for error in errors)  # the message names the flag that really reads again
-
 
 class DrawingNumberOffPage(FakeBackend):
     """A part off the page whose article field holds a drawing number."""
@@ -373,7 +340,6 @@ class DrawingNumberOffPage(FakeBackend):
             page = reply['output']['extraction']
             page['nodes'].append(dict(page['nodes'][0], id='dwg', article_id='K1234567', bbox=[1.2, 0.1, 1.4, 0.2]))
         return reply
-
 
 def test_prune_runs_before_the_drawing_reference_repair(tmp_path):
     """With the old order the repair copied the drawing number of a part that prune then dropped."""

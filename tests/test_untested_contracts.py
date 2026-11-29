@@ -11,9 +11,7 @@ from facade_dspy.core.storage import read
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from helpers.pipeline import FakeBackend, page_result, pdf_file
 
-
 # --- 1. budget stop in the pipeline ------------------------------------------------------------
-
 
 class PayingBackend(FakeBackend):
     """FakeBackend that reserves and settles a fixed cost through the run's Budget, like a real backend."""
@@ -29,7 +27,6 @@ class PayingBackend(FakeBackend):
         reply = super().execute(task, prompt, schema, folder, heartbeat)
         self.budget.settle(attempt, dict(total_cost_usd=self.COST))
         return reply
-
 
 def test_run_stops_on_its_budget_keeps_finished_pages_and_resumes(tmp_path):
     pdf, calls = pdf_file(tmp_path / 'fixture.pdf'), []
@@ -51,7 +48,6 @@ def test_run_stops_on_its_budget_keeps_finished_pages_and_resumes(tmp_path):
     assert sorted(calls) == ['extraction', 'relation_check', 'review']
     assert read(run / 'cost_summary.json')['reported_cost_usd'] == pytest.approx(0.7)
 
-
 # --- 2. system detection -------------------------------------------------------------------------
 
 NODES = [
@@ -62,15 +58,12 @@ NODES = [
     dict(id='m', label='Mullion', kind='component_instance'),
 ]
 
-
 def claim(source, predicate, target, basis='explicit_text', evidence='printed note', eligible=True):
     return dict(
         source=source, predicate=predicate, target=target, basis=basis, evidence=evidence, graph_eligible=eligible
     )
 
-
 # --- 3. validators -------------------------------------------------------------------------------
-
 
 def _set(path, item):
     def change(value):
@@ -81,7 +74,6 @@ def _set(path, item):
         target[last] = item
 
     return change
-
 
 @pytest.mark.parametrize(
     'change,message',
@@ -144,16 +136,13 @@ def test_validate_rejects(change, message):
     with pytest.raises(ValueError, match=message):
         schema.validate(value, 7)
 
-
 def test_validate_keeps_a_stray_non_english_printed_word():
     value = page_result(7)
     value['nodes'][0]['label'] = 'ماسك زجاج'
     value['tables'][0]['rows'][0]['cells'] = ['A100', '٥٢ مم']
     assert schema.validate(value, 7)['nodes'][0]['label'] == 'ماسك زجاج'
 
-
 SRC = [dict(page=7, kind='detail')]
-
 
 def output():
     return dict(
@@ -195,20 +184,17 @@ def output():
         ],
     )
 
-
 def _fastener(**fields):
     def change(value):
         value['assembly_database'][0]['fastener_assigned'].update(fields)
 
     return change
 
-
 def _participant(index, **fields):
     def change(value):
         value['assembly_database'][0]['participants'][index].update(fields)
 
     return change
-
 
 @pytest.mark.parametrize(
     'change,message',
@@ -254,9 +240,7 @@ def test_validate_output_rejects(change, message):
     with pytest.raises(ValueError, match=message):
         schema.validate_output(value)
 
-
 OCC = [dict(page=7, detail_id='d7')]
-
 
 def databases():
     article = lambda pid, role: dict(profile_id=pid, profile_role=role, occurrences=OCC, evidence_status='explicit')
@@ -277,7 +261,6 @@ def databases():
         ],
     )
     return articles, assemblies
-
 
 @pytest.mark.parametrize(
     'change,message',

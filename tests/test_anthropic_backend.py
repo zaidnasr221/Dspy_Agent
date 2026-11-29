@@ -21,7 +21,6 @@ from facade_dspy.core.tool_protocol import (
 )
 from helpers.anthropic import backend, reply
 
-
 def test_one_call_with_images_counted_first_and_exact_reservation(tmp_path, monkeypatch):
     sent = []
     api, folder = backend(tmp_path, monkeypatch, sent)
@@ -36,7 +35,6 @@ def test_one_call_with_images_counted_first_and_exact_reservation(tmp_path, monk
     assert row['reserved_usd'] == pytest.approx((1000 * 2.0 + 32000 * 10.0) / 1e6)
     assert result['output'] == {'ok': True} and result['backend'] == 'anthropic'
     assert result['reported_cost_usd'] == pytest.approx((1000 * 2.0 + 200 * 10.0) / 1e6)
-
 
 def test_cost_counts_cache_writes_reads_and_the_long_prompt_tier():
     sonnet = model_prices('anthropic', 'claude-sonnet-5-5')
@@ -53,7 +51,6 @@ def test_cost_counts_cache_writes_reads_and_the_long_prompt_tier():
     assert usage_cost(haiku, short) == pytest.approx((50_000 * 0.10 + 1000 * 0.50) / 1e6)
     assert usage_cost(haiku, long) == pytest.approx((150_000 * 0.50 + 1000 * 2.50) / 1e6)
 
-
 def test_long_prompt_tier_is_reserved_too(tmp_path, monkeypatch):
     sent = []
     api, folder = backend(tmp_path, monkeypatch, sent, model='claude-haiku-5-5', count=120_000)
@@ -62,7 +59,6 @@ def test_long_prompt_tier_is_reserved_too(tmp_path, monkeypatch):
         (120_000 * 0.50 + 16000 * 2.50) / 1e6
     )
 
-
 def test_same_request_replays_the_saved_reply_at_no_cost(tmp_path, monkeypatch):
     sent = []
     api, folder = backend(tmp_path, monkeypatch, sent)
@@ -70,7 +66,6 @@ def test_same_request_replays_the_saved_reply_at_no_cost(tmp_path, monkeypatch):
     again = api.execute('extraction', 'read', {}, folder, lambda: None)
     assert len(sent) == 2 and again['cache_hit'] and again['reported_cost_usd'] == 0
     assert again['output'] == first['output']
-
 
 def test_max_tokens_stop_is_an_incomplete_read_and_bad_json_fails(tmp_path, monkeypatch):
     sent = []
@@ -82,12 +77,10 @@ def test_max_tokens_stop_is_an_incomplete_read_and_bad_json_fails(tmp_path, monk
     with pytest.raises(ToolFailure, match='JSON'):
         api.execute('extraction', 'read', {}, folder, lambda: None)
 
-
 def test_json_in_a_code_fence_is_read():
     assert parse_json('```json\n{"a": 1}\n```') == {'a': 1}
     assert parse_json('Here it is: {"a": [1, 2]}') == {'a': [1, 2]}
     assert parse_json('[1, 2]') is None
-
 
 @pytest.mark.parametrize(
     'code,body,error',
@@ -107,7 +100,6 @@ def test_errors_are_classified(monkeypatch, code, body, error):
     with pytest.raises(error):
         AnthropicMessages._send(http.Request('https://example.invalid'))
 
-
 def test_models_and_backend_selection(monkeypatch):
     assert resolve_model('anthropic').model == 'claude-sonnet-5-5'
     assert resolve_model('anthropic').api_key_env == 'ANTHROPIC_API_KEY'
@@ -119,7 +111,6 @@ def test_models_and_backend_selection(monkeypatch):
     monkeypatch.delenv('ANTHROPIC_API_KEY', raising=False)
     with pytest.raises(AuthenticationFailure):
         AnthropicMessages('.', Budget.__new__(Budget), 'claude-sonnet-5-5')
-
 
 def _send(tmp_path, monkeypatch, answer, waits=None):
     """One extraction call; the token count is answered, the message itself by answer(req, timeout).
@@ -140,13 +131,11 @@ def _send(tmp_path, monkeypatch, answer, waits=None):
     (folder / 'scope.json').write_text('{}', encoding='utf-8')
     return api.execute('extraction', 'read', {}, folder, lambda: None)
 
-
 def _raise(error):
     def answer(req, timeout):
         raise error
 
     return answer
-
 
 @pytest.mark.parametrize('code', [400, 404, 413, 500])
 def test_an_error_status_releases_the_reservation(tmp_path, monkeypatch, code):
@@ -157,7 +146,6 @@ def test_an_error_status_releases_the_reservation(tmp_path, monkeypatch, code):
         _send(tmp_path, monkeypatch, _raise(HTTPError('https://api', code, 'error', {}, body)))
     summary = Budget(tmp_path, 5, 0.5).summary()
     assert summary['outstanding_reservations_usd'] == 0 and summary['reported_cost_usd'] == 0
-
 
 def test_a_timeout_after_sending_keeps_the_reservation(tmp_path, monkeypatch):
     from urllib.error import URLError
@@ -173,7 +161,6 @@ def test_a_timeout_after_sending_keeps_the_reservation(tmp_path, monkeypatch):
     assert summary['outstanding_reservations_usd'] == 0
     assert summary['unverified_calls'] == 1 and summary['unverified_reserved_usd'] == pytest.approx(held)
 
-
 @pytest.mark.parametrize(
     'failure', [TimeoutError, KeyboardInterrupt, ValueError], ids=['read-timeout-not-wrapped', 'ctrl-c', 'other']
 )
@@ -182,12 +169,10 @@ def test_any_stop_while_waiting_marks_the_call_sent_without_reply(tmp_path, monk
         _send(tmp_path, monkeypatch, _raise(failure('stopped while waiting')))
     assert read(tmp_path / 'cost_ledger.json')[0]['outcome'] == 'sent_without_reply'
 
-
 def test_the_reply_timeout_grows_with_the_output_cap(tmp_path, monkeypatch):
     waits = {}
     _send(tmp_path, monkeypatch, lambda req, timeout: io.BytesIO(json.dumps(reply()).encode()), waits)
     assert waits == {'count_tokens': 60, 'messages': 120 + 32000 // 40}  # 920 s for the 32000-token cap
-
 
 def test_a_refusal_has_its_own_error_and_is_not_paid_again(tmp_path, monkeypatch):
     from facade_dspy.core.tool_protocol import FRESH_READ, ModelRefusal
@@ -207,7 +192,6 @@ def test_a_refusal_has_its_own_error_and_is_not_paid_again(tmp_path, monkeypatch
     finally:
         FRESH_READ.reset(token)
     assert len(sent) > paid
-
 
 def test_the_run_releases_what_a_timed_out_call_held(tmp_path):
     """Agent level: a call sent without reply holds its reservation until the end of the run, then it is

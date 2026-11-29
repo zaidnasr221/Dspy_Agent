@@ -9,7 +9,6 @@ from helpers.pipeline import pdf_file
 from helpers.relationships import PipelineBackend, cc_section, gold_detail, node, BOX, record
 from facade_dspy.output.relationship_status import occurrence_keys, verified_contacts, verified_insertions
 
-
 def test_variant_does_not_use_callout_as_a_size_and_preserves_fact_scope():
     base = record('235918', [42], label='235918')
     base['occurrences'][0]['callout'] = '14.5'
@@ -28,7 +27,6 @@ def test_variant_does_not_use_callout_as_a_size_and_preserves_fact_scope():
     assert articles.linked_facts(linked, index, 'depth')[0]['bound'] == 'maximum'
     assert articles.linked_facts(linked, index, 'spacing') == []
 
-
 def test_metric_penalizes_wrong_roles_order_and_evidence():
     gold = gold_detail()
     assembly = gold['assembly_database'][0]
@@ -43,11 +41,9 @@ def test_metric_penalizes_wrong_roles_order_and_evidence():
     fields = score_detail(gold, pred)['fields']
     assert fields['fastener_assigned'] == fields['assembly_evidence'] == 0
 
-
 def test_only_the_public_contracts():
     # Published deliverables only: ARTICLE DB, ASSEMBLY DB and the reviewer view.
     assert set(CONTRACTS) == {'article_db', 'assembly_db'}
-
 
 def test_rich_output_verification_and_replay(tmp_path):
     class Backend(PipelineBackend):
@@ -152,13 +148,10 @@ def test_rich_output_verification_and_replay(tmp_path):
     )
     assert read(Path(replay.snapshot_directory) / 'data/internal/detail_outputs.json') == outputs
 
-
 # test_relationship_evidence.py
-
 
 EVIDENCE_BOX = [0.2, 0.2, 0.3, 0.3]
 SCOPE = [0, 0, 1, 1]
-
 
 def test_retains_contact_without_confirming_sealing():
     claim = dict(source='g', target='glass', predicate='seals_against', condition=None, bbox=EVIDENCE_BOX)
@@ -167,7 +160,6 @@ def test_retains_contact_without_confirming_sealing():
     assert [r['predicate'] for r in recovered] == ['contacts']
     assert not verified_contacts([claim], [dict(check, observed_contact=False)], {'r1': 'uncertain'}, set(), SCOPE)
     assert not verified_contacts([claim], [check], {'r1': 'unsupported'}, set(), SCOPE)
-
 
 def test_corrected_chamber_requires_same_detail_and_located_evidence():
     claim = dict(source='cleat', target='frame', predicate='inserted_into', condition=None, bbox=EVIDENCE_BOX)
@@ -184,7 +176,6 @@ def test_corrected_chamber_requires_same_detail_and_located_evidence():
     assert [r['target'] for r in recovered] == ['sash']
     nodes['sash']['detail_id'] = 'another-section'
     assert not verified_insertions([claim], [check], {'r1': 'unsupported'}, set(), SCOPE, nodes)
-
 
 def test_record_keys_do_not_depend_on_list_order():
     a = [{'p': 'fixed_to', 'n': 1}, {'p': 'seals', 'n': 2}, {'p': 'fixed_to', 'n': 1}]

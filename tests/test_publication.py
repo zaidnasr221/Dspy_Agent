@@ -10,7 +10,6 @@ from helpers.pipeline import FakeBackend, page_result, pdf_file
 import shutil
 from facade_dspy.output import publication
 
-
 class GraphFixture(FakeBackend):
     def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
         reply = super().execute(task, prompt, schema, folder, heartbeat)
@@ -27,7 +26,6 @@ class GraphFixture(FakeBackend):
                 )
             )
         return reply
-
 
 def test_graph_keys_connect_across_regions_and_keep_source_ids(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
@@ -56,7 +54,6 @@ def test_graph_keys_connect_across_regions_and_keep_source_ids(tmp_path):
     for row in read(data / 'internal' / 'table_rows.json'):
         assert tables[row['canonical_table_id']]['id'] == row['original_table_id']
 
-
 def test_publication_excludes_uncommitted_proposals(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
     agent = FacadeExtractionAgent(out=tmp_path / 'runs', index_only=True)
@@ -82,7 +79,6 @@ def test_publication_excludes_uncommitted_proposals(tmp_path):
         assert 'data/article_db.json' in archive.namelist()
         assert not any(name.startswith('proposals/') for name in archive.namelist())
 
-
 def test_live_publication_ignores_identity_without_a_commit(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     out = tmp_path / 'runs'
@@ -97,7 +93,6 @@ def test_live_publication_ignores_identity_without_a_commit(tmp_path):
     assert read(Path(result.snapshot_directory) / 'document.json')['manufacturer_brand'] == 'Demo'
     assert read(Path(indexed.snapshot_directory) / 'document.json')['manufacturer_brand'] is None
     assert read(run / 'work' / 'progress.json')['by_stage']['document_identity'] == {'completed': 1}
-
 
 def test_failed_export_preserves_last_snapshot(tmp_path, monkeypatch):
     from facade_dspy.output import export as exports
@@ -119,10 +114,8 @@ def test_failed_export_preserves_last_snapshot(tmp_path, monkeypatch):
     assert (run / 'publication.json').read_bytes() == pointer
     assert (previous / 'data/article_db.json').read_bytes() == before
 
-
 # Old snapshots are deleted after a successful publish (the current and the previous one stay), and the
 # results ZIP holds pipeline.log (#190).
-
 
 def resumed(tmp_path, times):
     """Run the same PDF `times` times on the same --out (the PDF is written once: same bytes, same run)."""
@@ -138,10 +131,8 @@ def resumed(tmp_path, times):
         )
     return results
 
-
 def snapshots(run):
     return sorted(p.name for p in (run / 'snapshots').iterdir())
-
 
 def test_only_the_current_and_the_previous_snapshot_are_kept(tmp_path):
     results = resumed(tmp_path, 4)
@@ -150,7 +141,6 @@ def test_only_the_current_and_the_previous_snapshot_are_kept(tmp_path):
     assert snapshots(run) == sorted([current.name, previous.name])
     assert read(run / 'publication.json')['snapshot'] == 'snapshots/' + current.name
     assert (current / 'source.pdf').is_file() and (previous / 'document.json').is_file()
-
 
 def test_a_snapshot_that_cannot_be_deleted_does_not_fail_the_run(tmp_path, monkeypatch, capsys):
     resumed(tmp_path, 2)
@@ -167,7 +157,6 @@ def test_a_snapshot_that_cannot_be_deleted_does_not_fail_the_run(tmp_path, monke
     monkeypatch.setattr(publication.shutil, 'rmtree', real)
     resumed(tmp_path, 1)
     assert len(snapshots(run)) == 2
-
 
 def test_the_zip_holds_the_pipeline_log(tmp_path):
     [result] = resumed(tmp_path, 1)

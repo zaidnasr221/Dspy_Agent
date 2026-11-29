@@ -68,17 +68,14 @@ KNOWLEDGE_INPUTS = (
     'numbers.py',
 )
 
-
 def text_hash(value):
     """sha256 of text with normalised line endings, so a checkout's line endings never matter."""
     if not isinstance(value, str):
         value = json.dumps(value, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(value.replace('\r\n', '\n').encode('utf-8')).hexdigest()
 
-
 def knowledge_hashes(names=KNOWLEDGE_INPUTS):
     return {name: text_hash((KNOWLEDGE_DIR / name).read_bytes().decode('utf-8')) for name in names}
-
 
 def contract(stage, prompt, schema, model_selection, **settings):
     backend = model_selection['backend']
@@ -93,7 +90,6 @@ def contract(stage, prompt, schema, model_selection, **settings):
         knowledge=knowledge_hashes(),
         **({'settings': settings} if settings else {}),
     )
-
 
 def write_contract(run, value):
     """Store a stage contract once per run. A different contract for an existing run is refused with the

@@ -5,7 +5,6 @@ from facade_dspy.output.published import publish
 
 REF = dict(page=3, kind='table', bbox=None, text='Description')
 
-
 def _databases():
     article = dict(
         profile_id='A1',
@@ -55,7 +54,6 @@ def _databases():
         dict(articles=[row]),
     )
 
-
 def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
     articles, assemblies, review = publish(*_databases())
     first, second = articles['articles']
@@ -95,13 +93,11 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
         ('evidence', 'fixed: A1 / A2'),
     }
 
-
 def test_numbers_in_the_deliverables_are_positive():
     from facade_dspy.output.published import _text
 
     assert _text(dict(value=-30, unit='mm')) == '30 mm' and _text(dict(value='-12')) == '12'
     assert _text(dict(value='d/2 - 30')) == 'd/2 - 30'  # a printed rule keeps its sign
-
 
 def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
     articles, assemblies, rows = _databases()
@@ -141,7 +137,6 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
         ),
     ]
 
-
 def test_a_count_is_published_only_as_printed():
     articles, assemblies, rows = _databases()
     row = rows['articles'][0]
@@ -154,7 +149,6 @@ def test_a_count_is_published_only_as_printed():
     articles['articles'][0]['quantity'] = dict(value=2.0, bound='minimum', condition='DOUBLE GLAZING', per='side')
     placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
     assert [p['quantity'] for p in placements] == [None, None, 'min 2 per side']
-
 
 def test_a_value_printed_under_two_conditions_keeps_both():
     from facade_dspy.catalogue.deliverables import _merge
@@ -179,7 +173,6 @@ def test_a_value_printed_under_two_conditions_keeps_both():
         ('DOUBLE GLAZING', 'max 400 mm'),
     ]
 
-
 def test_a_part_without_an_article_id_appears_by_name_only_beside_a_numbered_part():
     articles, assemblies, rows = _databases()
     articles['articles'].append(dict(articles['articles'][0], profile_id=None, label='glass'))
@@ -199,7 +192,6 @@ def test_a_part_without_an_article_id_appears_by_name_only_beside_a_numbered_par
     ]
     assert not any('tape' in q['message'] for q in review)  # the relation with no numbered part is dropped
 
-
 def test_a_part_without_an_article_id_is_published_by_its_read_name_not_an_internal_id():
     articles, assemblies, rows = _databases()
     # Two drawn glass panes: their labels are told apart internally ('glass (p11)'), never in the output.
@@ -210,7 +202,6 @@ def test_a_part_without_an_article_id_is_published_by_its_read_name_not_an_inter
     published = publish(articles, assemblies, rows)[1]['assemblies']
     assert [p['name'] for a in published for p in a['participants'] if p['profile_id'] is None] == ['glass']
 
-
 def test_an_article_number_is_published_with_its_footnote_mark():
     articles, assemblies, rows = _databases()
     articles['articles'][0]['profile_id'] = 'A1*'
@@ -218,14 +209,12 @@ def test_an_article_number_is_published_with_its_footnote_mark():
     published = publish(articles, assemblies, rows)[0]['articles']
     assert published[0]['profile_id'] == 'A1*'
 
-
 def test_the_name_is_the_one_read_apart_from_the_number():
     from facade_dspy.output.published import _name
 
     assert _name(dict(label='For 32466 (50mm Transom)', profile_id='32466', profile_role='Transom')) == 'Transom'
     assert _name(dict(label='Tube\n13x13 (black)', profile_id='63051', profile_role=None)) == 'Tube 13x13'
     assert _name(dict(label='Str. Vent sash *32445', profile_id='*32445', profile_role=None)) == 'Str. Vent sash'
-
 
 def test_each_detail_keeps_its_own_size():
     articles, assemblies, rows = _databases()

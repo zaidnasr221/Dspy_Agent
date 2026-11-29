@@ -5,7 +5,6 @@ from copy import deepcopy
 from facade_dspy.extraction import dspy_steps
 from helpers.dspy_steps import BOX, Backend, GOOD, SPANS, output
 
-
 def test_steps_fill_gaps_with_the_deliverable_vocabulary(tmp_path):
     backend = Backend(deepcopy(GOOD))
     (tmp_path / 'p7.png').write_bytes(b'png')
@@ -29,7 +28,6 @@ def test_steps_fill_gaps_with_the_deliverable_vocabulary(tmp_path):
     assert out['assembly_database'][0]['fastener_assigned'] is None
     assert all(item['accepted'] for item in log) and (tmp_path / 'steps').is_dir()
 
-
 def test_unprinted_spacing_and_bad_relation_are_rejected(tmp_path):
     answers = deepcopy(GOOD)
     # A value not printed on the page (invented) and a fastener on a non-fixed relation: rewards are 0.
@@ -52,7 +50,6 @@ def test_unprinted_spacing_and_bad_relation_are_rejected(tmp_path):
     # BestOfN tried twice per article on a page that prints spacing words, before giving up.
     assert backend.calls.count('PieceSpacing') == 6
 
-
 def test_fixed_relation_gets_fastener_type(tmp_path):
     answers = deepcopy(GOOD)
     answers['RelationDecision'] = dict(
@@ -69,7 +66,6 @@ def test_fixed_relation_gets_fastener_type(tmp_path):
     )
     item = done[0]['assembly_database'][0]
     assert item['relation'] == 'fixed' and item['fastener_assigned']['type'] == 'screw'
-
 
 def test_rewards_are_deterministic():
     pred = type('P', (), {})()
@@ -94,7 +90,6 @@ def test_rewards_are_deterministic():
         edge_spacing=dspy_steps.EdgeReading(printed_value=50, unit='mm', measured_from='dimension_line'), evidence='50'
     )
     assert dspy_steps.spacing_reward(dict(piece=dict(page_text='50')), pred) == 0.0  # dimension line without its offset
-
 
 def test_command_runs_on_a_saved_run_and_writes_the_deliverables(tmp_path, monkeypatch):
     import sys

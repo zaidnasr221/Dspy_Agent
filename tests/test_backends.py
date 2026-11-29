@@ -12,7 +12,6 @@ from facade_dspy.core.storage import read
 from helpers.pipeline import pdf_file
 from helpers.pipeline import FakeBackend
 
-
 @pytest.fixture(autouse=True)
 def offline(monkeypatch):
     def denied(*args, **kwargs):
@@ -24,7 +23,6 @@ def offline(monkeypatch):
     for name in ('FACADE_BACKEND', 'FACADE_MODEL'):
         monkeypatch.setenv(name, '')
         monkeypatch.delenv(name)
-
 
 def test_central_selection_and_environment_precedence(monkeypatch):
     from facade_dspy.backends.model import resolve_model
@@ -41,7 +39,6 @@ def test_central_selection_and_environment_precedence(monkeypatch):
             resolve_model(removed)
     with pytest.raises(ValueError):
         resolve_model('missing-backend')
-
 
 @pytest.mark.parametrize(
     'task,stage',
@@ -83,7 +80,6 @@ def test_billing_stops_run_and_next_invocation_resumes(tmp_path, task, stage):
             assert sum(a['job_id'] == attempt['job_id'] for a in after) == 1
     assert [a['status'] for a in after if a['job_id'] == failed[0]['job_id']] == ['failed', 'completed']
 
-
 def test_project_dotenv_is_loaded_without_overriding_the_environment_or_starting_a_backend(tmp_path, monkeypatch):
     """One path: the agent loads the project's .env at start (merged from two tests of that same load)."""
     import facade_dspy.pipeline.agent as program
@@ -102,7 +98,6 @@ def test_project_dotenv_is_loaded_without_overriding_the_environment_or_starting
     monkeypatch.setenv('OPENAI_API_KEY', 'existing-offline-fixture')
     program.FacadeExtractionAgent(index_only=True)
     assert os.environ['OPENAI_API_KEY'] == 'existing-offline-fixture'  # the environment wins over .env
-
 
 def test_every_entry_point_answers_help():
     """The pipeline exposes --backend/--model; the evaluation tools start."""

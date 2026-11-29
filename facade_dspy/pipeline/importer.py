@@ -5,7 +5,6 @@ from facade_dspy.contracts.schema import validate, VisualReview, RelationCheck
 from facade_dspy.output.publication import copy_file
 from facade_dspy.core.storage import result_path
 
-
 def snapshot_plan(folder):
     manifest_path = folder / 'replay_manifest.json'
     if manifest_path.is_file():
@@ -40,7 +39,6 @@ def snapshot_plan(folder):
         raise ValueError('Snapshot review or proposal is missing its source region')
     return [dict(u, imported=objecthash(u['unit_id'])[:24] + '.json' in proposals) for u in units]
 
-
 def copy_evidence(source, target):
     if target.exists():
         if filehash(source) != filehash(target):
@@ -49,14 +47,12 @@ def copy_evidence(source, target):
         copy_file(source, target)
     return target
 
-
 def copy_receipt(folder, run, receipt):
     return [
         copy_evidence(safe_path(folder, receipt[key]), safe_path(run, receipt[key]))
         for key in ('raw_response', 'read_validation')
         if receipt.get(key)
     ]
-
 
 def import_regions(run, folder, source, queue, units, profile=None):
 

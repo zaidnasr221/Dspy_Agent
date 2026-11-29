@@ -2,7 +2,6 @@ from facade_dspy.core.page_numbers import infer_printed_pages, margin_page_numbe
 from facade_dspy.document.source import enrich_printed_page_index
 from facade_dspy.core.storage import dump
 
-
 def test_read_standalone_margin_labels_from_native_and_search_ocr(tmp_path):
     lines = [{'text': '17', 'bbox': [0, 0.95, 0.1, 0.97]}, {'text': '999', 'bbox': [0, 0.3, 0.1, 0.4]}]
     assert margin_page_number(lines) == '17'
@@ -19,7 +18,6 @@ def test_read_standalone_margin_labels_from_native_and_search_ocr(tmp_path):
     )
     assert [row.get('printed_page_source') for row in index] == ['native', 'ocr', 'inferred', None]
 
-
 def test_inference_requires_two_agreeing_reads_and_retracts_if_offsets_conflict():
     rows = [{'pdf_page': 10, 'printed_page': '8'}, {'pdf_page': 11, 'printed_page': None}]
     assert infer_printed_pages(rows)[1]['printed_page'] is None
@@ -29,7 +27,6 @@ def test_inference_requires_two_agreeing_reads_and_retracts_if_offsets_conflict(
         rows + [{'pdf_page': 12, 'printed_page': '9'}, {'pdf_page': 14, 'printed_page': '11'}]
     )
     assert conflicting[1]['printed_page'] is None
-
 
 def test_local_offsets_allow_gaps_inside_sections_but_not_across_them():
     labels = {10: '8', 12: '10', 15: '11', 17: '13'}
@@ -47,13 +44,11 @@ def test_local_offsets_allow_gaps_inside_sections_but_not_across_them():
         18: None,
     }
 
-
 def test_margin_year_and_isolated_out_of_order_read_are_rejected():
     labels = {10: '8', 11: '2021', 12: '10', 13: '99', 14: '12'}
     rows = infer_printed_pages([dict(pdf_page=p, printed_page=label) for p, label in labels.items()])
     assert [r['printed_page'] for r in rows] == ['8', '9', '10', '11', '12']
     assert rows[1]['printed_page_source'] == rows[3]['printed_page_source'] == 'inferred'
-
 
 def test_repeated_printed_pages_resolve_only_in_the_referring_section():
     from facade_dspy.document.references import find

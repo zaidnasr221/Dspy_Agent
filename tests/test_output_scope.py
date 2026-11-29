@@ -8,7 +8,6 @@ from facade_dspy.contracts.schema import validate_output
 from facade_dspy.output.export import tidy_questions
 from helpers.contracts import detail
 
-
 def test_count_text_parsing():
     assert parse_count('2 per transom') == (2, None, 'transom')
     assert parse_count('4 per shadow box frame') == (4, None, 'shadow box frame')
@@ -18,7 +17,6 @@ def test_count_text_parsing():
     assert parse_count('3 nos./panel') == (3, None, 'panel')
     assert parse_count('12.5 mm') is None and parse_count('2 x M6') is None
     assert is_quantity_rule('As per toggle distribution') and not is_quantity_rule('2 per panel')
-
 
 def test_count_text_becomes_quantity_and_rule_text_becomes_quantity_rule():
     value = validate_output(detail())
@@ -33,12 +31,10 @@ def test_count_text_becomes_quantity_and_rule_text_becomes_quantity_rule():
     article = deliverables.build('test', [value])[0]['articles'][0]
     assert article['other']['quantity_rule']['value'] == 'As per grids' and 'quantity' not in article['other']
 
-
 def test_wording_variants_are_not_conflicts():
     assert consolidate_conflicts(['quantity: 2 (p25) | 2 pieces (p67)']) == []
     assert consolidate_conflicts(['material: stainless (p57) | stainless steel (p58)']) == []
     assert consolidate_conflicts(['material: EPDM (p49) | rubber (p53)']) == ['material: EPDM (p49) | rubber (p53)']
-
 
 def test_spaced_article_number_joins_the_printed_compact_one():
     first = validate_output(detail())
@@ -50,7 +46,6 @@ def test_spaced_article_number_joins_the_printed_compact_one():
     adb, _ = deliverables.build('test', [first, second])
     ids = [a['profile_id'] for a in adb['articles'] if a['profile_id']]
     assert spaced not in ids and ids.count(compact) == 1
-
 
 def test_door_and_window_details_are_other_unless_seen_in_curtain_wall():
     curtain = validate_output(detail())
@@ -67,7 +62,6 @@ def test_door_and_window_details_are_other_unless_seen_in_curtain_wall():
     assert deliverables.out_of_scope_ids([vent]) >= {vent['detail_id']} and not deliverables.out_of_scope_ids([curtain])
     assert canonical_material('Inox') == 'stainless steel'
 
-
 def test_questions_drop_boilerplate_and_duplicates_and_sort_by_page():
     p = lambda n: dict(pdf_page=n)
     questions = [
@@ -82,7 +76,6 @@ def test_questions_drop_boilerplate_and_duplicates_and_sort_by_page():
     ]
     kept, notes = tidy_questions(questions)
     assert [q['message'] for q in kept] == ['first', 'same'] and len(notes) == 1
-
 
 def test_empty_unknown_reply_keys_are_dropped_but_valued_ones_still_fail():
     import pytest
@@ -101,7 +94,6 @@ def test_empty_unknown_reply_keys_are_dropped_but_valued_ones_still_fail():
     assert Reply.model_validate(cleaned).nodes[1].id == 'n2'
     with pytest.raises(ValidationError):
         Reply.model_validate(drop_empty_extra_keys(Reply, {'nodes': [{'id': 'n1', 'surprise': 'value'}]}))
-
 
 def test_symbol_definitions_come_from_used_and_referenced_pages_verbatim():
     from facade_dspy.output.article_table import symbol_definitions
@@ -123,7 +115,6 @@ def test_symbol_definitions_come_from_used_and_referenced_pages_verbatim():
     assert item['printed_values'] == ['d = 250mm', 'd = 300mm']  # page 11 is neither used nor referenced
     assert item['formulas'] == ['P = F / (d . x / 2)'] and item['related_notes'] == ['F is the maximum load per holder']
     assert 'n' not in [entry['symbol'] for entry in symbol_definitions(rows, links, spans)]
-
 
 def test_numbered_article_never_keeps_the_infill_role():
     first = validate_output(detail())

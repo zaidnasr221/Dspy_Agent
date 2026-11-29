@@ -1,6 +1,5 @@
 from facade_dspy.document.source import article_mentions, support_pages
 
-
 def test_support_search_matches_printed_article_tokens_and_keeps_original_pages():
     text = 'Cleat 32380 and gasket 237 583'
     assert {'32380', '237583'} <= article_mentions(text)
@@ -11,7 +10,6 @@ def test_support_search_matches_printed_article_tokens_and_keeps_original_pages(
         {'pdf_page': 52, 'text': '12323809'},
     ]
     assert [page['pdf_page'] for page in support_pages(pages, 51, article_mentions(text))] == [49, 28]
-
 
 def test_scoped_variant_uses_the_occurrence_that_prints_the_size():
     from facade_dspy.catalogue import articles
@@ -36,7 +34,6 @@ def test_scoped_variant_uses_the_occurrence_that_prints_the_size():
     known, unknown = (articles.for_occurrence(base, occurrence, index) for occurrence in base['occurrences'])
     assert articles.linked_facts(known, index, 'depth')[0]['value'] == 10
     assert articles.linked_facts(unknown, index, 'depth') == []
-
 
 def test_target_page_reads_support_image_and_records_original_scope(tmp_path, monkeypatch):
     from facade_dspy.pipeline.agent import FacadeExtractionAgent
@@ -65,7 +62,6 @@ def test_target_page_reads_support_image_and_records_original_scope(tmp_path, mo
     assert result.coverage['remaining_target_pages'] == []
     assert result.coverage['complete_proposal_pages'] == [1, 2]
 
-
 def test_repeated_base_id_table_rows_keep_the_target_variant_size():
     from facade_dspy.catalogue import articles
 
@@ -87,7 +83,6 @@ def test_repeated_base_id_table_rows_keep_the_target_variant_size():
     assert [fact['value'] for fact in articles.linked_facts(resolved, index, 'shape_annotation')] == ['14.5mm']
     unresolved = articles.for_occurrence(record, dict(occurrence, callout='235918'), index)
     assert articles.linked_facts(unresolved, index, 'shape_annotation') == []
-
 
 def test_number_header_identifies_article_only_in_parts_table():
     from facade_dspy.catalogue.articles import article_column

@@ -38,11 +38,9 @@ assert set(_UNIT_WORDS.values()) <= set(length_units()), 'catalogue_unit.json un
 _SIZE_UNITS = alternatives({unit for unit in length_units() if unit != 'in'} | set(_UNIT_WORDS))
 SIZE_VALUE = rf'({NUMBER})\s*\(?\s*({_SIZE_UNITS}|in(?![^\S\n]*(?!x(?![^\W\d_]))[^\W\d_]))(?!\w)'
 
-
 def size_mm(number, unit):
     """A printed size (SIZE_VALUE match) in mm."""
     return parse_length(number, _UNIT_WORDS.get(unit.lower(), unit))[0]
-
 
 def field_name(text):
     name = re.sub(r'[\W_]+', '_', rules.norm(text)).strip('_')
@@ -50,7 +48,6 @@ def field_name(text):
     while name in aliases and name != aliases[name]:
         name = aliases[name]
     return name
-
 
 def article_column(header, headers, cells=()):
     """A bare Number column identifies articles in an item description/material schedule. Whatever its
@@ -63,7 +60,6 @@ def article_column(header, headers, cells=()):
         or (len(filled) >= 2 and 2 * ids > len(filled))
     )
 
-
 def article_columns(table):
     """The article-ID columns of a table read from the page."""
     columns = table['columns']
@@ -72,7 +68,6 @@ def article_columns(table):
         for i, h in enumerate(columns)
         if article_column(h, columns, [r['cells'][i] for r in table['rows'] if i < len(r['cells'])])
     }
-
 
 def property_cells(table):
     headers = [cell['header'] for cell in table['fields']]
@@ -83,7 +78,6 @@ def property_cells(table):
         if not article_column(cell['header'], headers)
         and own not in {rules.article_key(a) for a in rules.table_articles(str(cell['value'] or ''))[0]}
     )
-
 
 def _facts(record, field):
     field = field_name(field)
@@ -107,14 +101,12 @@ def _facts(record, field):
     ]
     return [fact for fact in facts if not is_ditto(fact.get('value'))]
 
-
 def _own_other_fields(record):
     fields = {field_name(m['property']) for m in record.get('measurements', [])}
     fields.update(
         field_name(cell['header']) for table in record.get('table_observations', []) for cell in property_cells(table)
     )
     return fields - STANDARD_FIELDS - {'c/c_spacing', 'centre-to-centre_spacing', 'qty'}
-
 
 def article_base(value):
     """Return the normalized base ID and its printed variant suffix, if any."""
@@ -124,12 +116,10 @@ def article_base(value):
     match = VARIANT.match(key)
     return (match['base'], match['size']) if match else (key, None)
 
-
 def _pages(record):
     pages = {o['provenance']['pdf_page'] for o in record.get('occurrences', [])}
     pages |= {t['provenance']['pdf_page'] for t in record.get('table_observations', [])}
     return sorted(pages)
-
 
 def build_index(article_database):
     """Index keyed by normalised article ID: names, every field value with its page, pages seen, variants."""
@@ -183,7 +173,6 @@ def build_index(article_database):
                 )
     return index
 
-
 def _printed_sizes(record):
     article = rules.article_key(record['profile_id'])
     pattern = re.compile(r'(?<![\w.-])' + re.escape(article) + r'(?:\s*[:=]?\s*\(\s*|\s*[:=]?\s+)' + SIZE_VALUE, re.I)
@@ -202,7 +191,6 @@ def _printed_sizes(record):
                     for value, unit in re.findall(SIZE_VALUE, occurrence.get(field) or '', re.I)
                 )
     return sizes
-
 
 def link(article_database, index):
     """Attach cross-page facts to every article record. A base ID printed in a detail is linked to one
@@ -257,7 +245,6 @@ def link(article_database, index):
                 )
     return article_database, issues
 
-
 def for_occurrence(record, occurrence, index):
     """Resolve a base article's variant using only this drawing's evidence."""
     if not record.get('profile_id'):
@@ -304,7 +291,6 @@ def for_occurrence(record, occurrence, index):
         ]
     return scoped
 
-
 def _table_sizes(table):
     dimensions = set()
     size_headers = {
@@ -320,7 +306,6 @@ def _table_sizes(table):
             dimensions.add(parsed[0])
         dimensions.update(size_mm(number, unit) for number, unit in re.findall(SIZE_VALUE, value, re.I))
     return dimensions
-
 
 def linked_facts(record, index, field):
     """Facts for one field from the record itself, then from linked records on other pages (with pages)."""
@@ -340,7 +325,6 @@ def linked_facts(record, index, field):
                 not in record.get('_excluded_variant_owners', ())
             ]
     return facts
-
 
 def other_fields(record, index):
     fields = _own_other_fields(record)

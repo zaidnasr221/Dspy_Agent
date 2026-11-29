@@ -18,7 +18,6 @@ from facade_dspy.core.tool_protocol import (
 )
 from facade_dspy.contracts.prompts import IDENTITY_RULES, READING_RULES, RELATION_RULES, REVIEW_RULES
 
-
 class OpenAIResponses(HttpBackend):
     name, url, count_endpoint = 'OpenAI', 'https://api.openai.com/v1/responses', '/input_tokens'
 

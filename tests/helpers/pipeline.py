@@ -6,7 +6,6 @@ import pymupdf
 from facade_dspy.core.storage import read
 from facade_dspy.core.tool_protocol import IncompleteRead
 
-
 @pytest.fixture(autouse=True)
 def no_external_network(monkeypatch):
     connect = socket.socket.connect
@@ -17,7 +16,6 @@ def no_external_network(monkeypatch):
         return connect(sock, address)
 
     monkeypatch.setattr(socket.socket, 'connect', guarded)
-
 
 def pdf_file(path, pages=2):
     doc = pymupdf.open()
@@ -30,7 +28,6 @@ def pdf_file(path, pages=2):
     doc.save(path)
     doc.close()
     return path
-
 
 def page_result(number, unit=None):
     y = 0.12 if not unit else (unit['bbox'][1] + unit['bbox'][3]) / 2
@@ -89,7 +86,6 @@ def page_result(number, unit=None):
         instructions=[],
         unresolved=['Material and engineering applicability remain unknown'],
     )
-
 
 class FakeBackend:
     def __init__(self, calls, mode=None):

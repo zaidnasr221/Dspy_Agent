@@ -7,7 +7,6 @@ from facade_dspy.contracts.schema import PageResult
 from facade_dspy.pipeline import agent
 from facade_dspy.contracts import prompts
 
-
 def _node(**fields):
     return dict(
         dict(
@@ -18,7 +17,6 @@ def _node(**fields):
         ),
         **fields,
     )
-
 
 def _record(profile_id='A1', rows=(), **fields):
     tables = [
@@ -32,24 +30,20 @@ def _record(profile_id='A1', rows=(), **fields):
     ]
     return dict(profile_id=profile_id, table_observations=tables, measurements=[], linked=[], **fields)
 
-
 def _item(record, node):
     from facade_dspy.catalogue.assembly import _article
 
     return _article(record, [node], {}, set())
 
-
 def test_the_role_is_the_printed_name_and_a_table_description_does_not_classify_it():
     item = _item(_record(rows=[[('Description', 'Glass support', None)]]), _node(profile_role='Glass holder'))
     assert item['profile_role'] == 'Glass holder' and item['evidence_status'] == 'explicit'
-
 
 def test_a_part_with_nothing_printed_about_it_gets_no_role_from_its_shape():
     item = _item(dict(profile_id=None, measurements=[], linked=[]), _node(profile_role=None))
     assert (item['profile_role'], item['evidence_status']) == ('other', 'visual')
     assert item['role_clarification'] == 'role not printed; drawn part read as profile'
     assert 'article id not printed' in item['missing_information'] and 'profile_role' not in item['missing_information']
-
 
 def test_the_article_table_value_comes_first_and_a_drawing_value_is_a_conflict():
     drawn = dict(value=50, unit='mm', canonical_subject_id='entity:n1', provenance={'pdf_page': 1}, evidence='50')
@@ -58,13 +52,11 @@ def test_the_article_table_value_comes_first_and_a_drawing_value_is_a_conflict()
     assert item['depth']['value'] == 52
     assert any(c.startswith('depth:') for c in item['conflicts'])
 
-
 def test_a_fixation_point_keeps_its_role_without_a_printed_id():
     item = _item(
         dict(profile_id=None, measurements=[], linked=[]), _node(kind='fixation_point', label='fixation point')
     )
     assert item['profile_role'] == 'fixation_point'
-
 
 def test_a_part_whose_name_is_printed_keeps_its_role_without_an_id():
     node = _node(label='Mullion', profile_role='mullion', evidence_status='explicit')
@@ -72,19 +64,15 @@ def test_a_part_whose_name_is_printed_keeps_its_role_without_an_id():
     assert (item['profile_role'], item['evidence_status']) == ('mullion', 'explicit')
     assert 'article id not printed' in item['missing_information']
 
-
 def test_the_reviewer_does_not_report_a_null_role_that_another_page_prints():
     assert 'nor is a role left null in this region when only\n   another page prints it' in REVIEW_RULES
-
 
 def test_no_article_type_is_read_or_reviewed():
     # bar / piece / parameter was removed (engineering decision): neither prompt nor the page schema asks for it.
     assert 'article_type' not in READING_RULES + REVIEW_RULES
     assert 'article_type' not in PageResult.model_json_schema()['$defs']['Node']['properties']
 
-
 # test_classes.py
-
 
 def test_page_schema_vocabularies_come_from_the_contract():
     """Structure only: prompt wording may change freely (a change to agent.py is caught by the
@@ -96,7 +84,6 @@ def test_page_schema_vocabularies_come_from_the_contract():
     for name in ('READING_RULES', 'REVIEW_RULES', 'RELATION_RULES'):
         assert getattr(agent, name).strip(), name
 
-
 def test_piece_layout_prompt_reads_notation_and_classes(monkeypatch):
     notation = rules.knowledge('spacing_notation')
     for key, markers in notation.items():
@@ -107,14 +94,12 @@ def test_piece_layout_prompt_reads_notation_and_classes(monkeypatch):
     monkeypatch.setattr(rules, 'knowledge', lambda name: changed if name == 'spacing_notation' else original(name))
     assert 'first fixing' not in ''.join(prompts.render_reading_rules())
 
-
 def test_no_part_classes_remain_and_the_system_parts_only_guide_the_model():
     profiles = rules.knowledge('system_profiles')
     assert set(profiles) == {'_doc', 'rule', 'systems', 'view_routing'} and not hasattr(rules, 'classes')
     for system in profiles['systems'].values():  # printed wording, never a class key
         assert all('_' not in part for part in system['decided_by'] + system['typical_parts'])
         assert ', '.join(system['decided_by']) in READING_RULES and ', '.join(system['typical_parts']) in READING_RULES
-
 
 def test_piece_layout_rules_go_only_to_pages_printing_spacing_words():
     from facade_dspy.knowledge.numbers import names_spacing

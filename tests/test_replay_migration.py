@@ -6,7 +6,6 @@ from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import dump, read
 from helpers.pipeline import FakeBackend, pdf_file
 
-
 class NamedReviewError(FakeBackend):
     """The review names one relationship as wrong; the verifier's verdict comes from 'mode'."""
 
@@ -22,7 +21,6 @@ class NamedReviewError(FakeBackend):
                 )
             ]
         return reply
-
 
 def test_replay_preserves_disputed_committed_region_and_review(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
@@ -56,7 +54,6 @@ def test_replay_preserves_disputed_committed_region_and_review(tmp_path):
             pdf_url=pdf.as_uri()
         )
 
-
 def test_resume_and_replay_keep_results_and_relationship_checks(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     calls = []
@@ -87,7 +84,6 @@ def test_resume_and_replay_keep_results_and_relationship_checks(tmp_path):
         for r in read(replayed / 'data/internal/relationships.json')
     )
 
-
 def test_alupco_system_and_numeric_first_ids():
     from facade_dspy.knowledge import rules
 
@@ -101,7 +97,6 @@ def test_alupco_system_and_numeric_first_ids():
     assert not rules.literal_article('Transom', 'profile')
     assert not rules.literal_article('P001', 'position')
 
-
 def test_full_page_placeholder_evidence_is_ineligible():
     from facade_dspy.output.relationship_status import relationship_status
 
@@ -109,7 +104,6 @@ def test_full_page_placeholder_evidence_is_ineligible():
     endpoint = dict(kind='profile', detail_id='detail', bbox=[0.1, 0.1, 0.2, 0.2])
     status, reasons = relationship_status(edge, endpoint, endpoint, False, scope=[0, 0, 1, 1])
     assert status == 'unresolved' and 'no_evidence_locator' in reasons
-
 
 def test_benchmark_rejects_drawing_references_as_articles():
     from facade_dspy.evaluation.benchmark import evaluate
@@ -120,7 +114,6 @@ def test_benchmark_rejects_drawing_references_as_articles():
     prediction['extraction']['nodes'][0]['article_id'] = 'K1013900'
     with pytest.raises(ValueError, match='Drawing ID'):
         evaluate(truth, [prediction])
-
 
 def test_review_dispute_is_scoped_and_settled_errors_do_not_stop(tmp_path):
     """A review error about a relationship the verifier already rejected excludes only that relationship."""
@@ -137,7 +130,6 @@ def test_review_dispute_is_scoped_and_settled_errors_do_not_stop(tmp_path):
     relations = read(Path(result.snapshot_directory) / 'data/internal/relationships.json')
     assert all(r['relationship_status'] == 'invalid' and r['verification'] == 'unsupported' for r in relations)
 
-
 def test_unattributed_review_error_disputes_no_relationship_but_still_stops(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
     result = FacadeExtractionAgent(
@@ -148,7 +140,6 @@ def test_unattributed_review_error_disputes_no_relationship_but_still_stops(tmp_
     assert relations and all(r['relationship_status'] == 'proposed' and r['graph_eligible'] for r in relations)
     questions = read(Path(result.snapshot_directory) / 'data/questions.json')
     assert any(q['category'] == 'model_source_check' for q in questions)
-
 
 def test_finding_claims_need_both_endpoints():
     from facade_dspy.output.relationship_status import finding_claims
@@ -170,7 +161,6 @@ def test_finding_claims_need_both_endpoints():
     assert finding_claims(finding('Spacer gasket 50SG03 does not touch sealing gasket 50SG01.'), rels, nodes) == {'r1'}
     assert finding_claims(finding('Gasket 50SG03 article number looks misread.'), rels, nodes) == set()
 
-
 def test_only_a_relationship_finding_can_clear_a_pilot_error():
     from facade_dspy.output.relationship_status import finding_claims, unresolved_errors
 
@@ -188,7 +178,6 @@ def test_only_a_relationship_finding_can_clear_a_pilot_error():
     exact = dict(mismatch, message='Relationship r1: The two parts do not touch.')
     assert finding_claims(exact, rels, nodes) == {'r1'}
     assert unresolved_errors([exact], rels, nodes, {'r1': 'unsupported'}) == []
-
 
 def test_pilot_uses_only_committed_relationship_verdicts(tmp_path):
     from facade_dspy.core.storage import objecthash
@@ -219,7 +208,6 @@ def test_pilot_uses_only_committed_relationship_verdicts(tmp_path):
     )
     assert result.coverage['status'] == 'pilot_source_check_found_errors'
 
-
 @pytest.mark.parametrize('rejected_copy', [False, True])
 def test_duplicate_graph_edges_keep_candidate_and_distinct_conditions(tmp_path, rejected_copy):
     class Duplicate(FakeBackend):
@@ -246,7 +234,6 @@ def test_duplicate_graph_edges_keep_candidate_and_distinct_conditions(tmp_path, 
     else:
         assert len(graph) == 4
         assert sum('duplicate_relationship' in r['status_reasons'] for r in rels) == 2
-
 
 def test_non_component_kind_uses_normalized_spelling():
     from facade_dspy.output.relationship_status import relationship_status

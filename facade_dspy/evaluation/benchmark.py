@@ -11,7 +11,6 @@ from facade_dspy.knowledge import rules
 from facade_dspy.contracts.schema import validate
 from facade_dspy.core.storage import read, intermediate
 
-
 METRICS = (
     'article_ids',
     'components',
@@ -22,7 +21,6 @@ METRICS = (
     'relationships',
     'relationship_links',
 )
-
 
 def region_key(source_sha, page, unit_id, bbox):
     if not isinstance(source_sha, str) or not re.fullmatch(r'[0-9a-f]{64}', source_sha):
@@ -35,7 +33,6 @@ def region_key(source_sha, page, unit_id, bbox):
     if not (0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1):
         raise ValueError('Invalid ground-truth or prediction region bounding box')
     return source_sha, page, unit_id, tuple(bbox)
-
 
 def observations(result):
     """Use source semantics as match keys because model-local IDs can change.
@@ -115,7 +112,6 @@ def observations(result):
         add('components', article)
     return values
 
-
 def scores(tp, fp, fn):
     return {
         'true_positive': tp,
@@ -125,7 +121,6 @@ def scores(tp, fp, fn):
         'recall': tp / (tp + fn) if tp + fn else None,
         'f1': 2 * tp / (2 * tp + fp + fn) if tp + fp + fn else None,
     }
-
 
 def evaluate(ground_truth, proposals):
     if ground_truth.get('version') != 1 or not ground_truth.get('cases'):
@@ -191,7 +186,6 @@ def evaluate(ground_truth, proposals):
         unlabelled_predictions=len(predictions.keys() - seen_regions),
     )
 
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ground-truth', type=Path, required=True)
@@ -212,7 +206,6 @@ def main():
             parser.error(f'Expected a JSON list of proposal envelopes in {path}')
         proposals.extend(records)
     print(json.dumps(evaluate(read(args.ground_truth), proposals), indent=2))
-
 
 if __name__ == '__main__':
     main()

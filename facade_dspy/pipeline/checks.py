@@ -24,7 +24,6 @@ from facade_dspy.output.relationship_status import relationship_status, unresolv
 # our own code - is a bug: it stops the run with its traceback instead of passing for a skipped page.
 EXPECTED_FAILURES = (ToolFailure, ValidationError, ReplyRejected, DSPyError)
 
-
 def relation_feedback_items(candidates, verdicts):
     """Limit the follow-up to uncertain or unanswered claims."""
     by_id = {verdict['claim_id']: verdict for verdict in verdicts}
@@ -33,7 +32,6 @@ def relation_feedback_items(candidates, verdicts):
         for claim_id, _ in candidates
         if claim_id not in by_id or by_id[claim_id]['verdict'] == 'uncertain'
     }
-
 
 class SourceChecks:
     """Mixed into FacadeExtractionAgent: uses its queue, backend, run folder and contracts."""

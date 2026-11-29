@@ -13,18 +13,15 @@ from facade_dspy.catalogue.catalogue_databases import _edge_distance
 from facade_dspy.output.relationship_status import relationship_status
 from facade_dspy.contracts.schema import EdgeSpacing, Measurement, Relation
 
-
 def test_valid_detail_output_passes():
     out = validate_output(detail())
     assert out['assembly_database'][0]['fastener_assigned']['engages_in'] == 'A2'
-
 
 def test_fastener_only_on_fixed_relation():
     bad = detail()
     bad['assembly_database'][0]['relation'] = 'clamped'
     with pytest.raises(ValueError, match="only allowed when relation is 'fixed'"):
         validate_output(bad)
-
 
 def test_other_needs_clarification_and_visual_needs_reason():
     bad = detail()
@@ -37,7 +34,6 @@ def test_other_needs_clarification_and_visual_needs_reason():
     with pytest.raises(ValueError, match='inference_reason'):
         validate_output(bad)
 
-
 def test_semi_sg_is_not_a_system_type_and_unknown_article_rejected():
     bad = detail(system=dict(type='semi-SG', evidence=['toggle', 'pressure plate'], evidence_status='explicit'))
     with pytest.raises(ValueError):
@@ -46,7 +42,6 @@ def test_semi_sg_is_not_a_system_type_and_unknown_article_rejected():
     bad['assembly_database'][0]['participants'][1]['article'] = 'NOT_IN_DATABASE'
     with pytest.raises(ValueError, match='unknown article'):
         validate_output(bad)
-
 
 def test_edge_spacing_keeps_printed_value_and_offset():
     value = detail()
@@ -60,7 +55,6 @@ def test_edge_spacing_keeps_printed_value_and_offset():
     )
     out = validate_output(value)
     assert out['article_database'][2]['edge_spacing']['printed_value'] == 50
-
 
 def page(**rel):
     relation = dict(source='a', predicate='fastened_by', target='s', basis='drawing_reading', condition=None, bbox=BOX)
@@ -90,7 +84,6 @@ def page(**rel):
         unresolved=[],
     )
 
-
 def test_stage1_relation_fastener_path_must_reference_nodes():
     assert validate(page(predicate='fixed_to', passes_through=['a'], engages_in='m'), 1)
     with pytest.raises(ValueError, match='fastener path'):
@@ -102,11 +95,9 @@ def test_stage1_relation_fastener_path_must_reference_nodes():
     node = dict(kind='part', bbox=BOX, detail_id='d')
     assert 'other_relation_without_clarification' in relationship_status(relation, node, node | dict(), False)[1]
 
-
 def test_new_fields_are_optional_for_existing_stage1_output():
     assert validate(page(relation_type='fixed'), 1)['relations'][0]['relation_type'] == 'fixed'  # saved replies
     assert 'relation_type' not in PageResult.model_json_schema()['$defs']['Relation']['properties']  # not asked
-
 
 def test_drawing_id_patterns_come_from_rules_not_schema(monkeypatch):
     value = page()
@@ -116,9 +107,7 @@ def test_drawing_id_patterns_come_from_rules_not_schema(monkeypatch):
     with pytest.raises(ValueError, match='Drawing ID'):
         validate(value, 1)
 
-
 # Fixed v2 deliverable contract.
-
 
 ARTICLE_FIELDS = (
     'profile_id',
@@ -135,13 +124,11 @@ ARTICLE_FIELDS = (
 )
 DELIVERABLES = {'article_db.json', 'assembly_db.json', 'questions.json'}
 
-
 def test_database_field_contract():
     fields = list(CatalogueArticle.model_fields)
     assert tuple(name for name in fields if name in ARTICLE_FIELDS) == ARTICLE_FIELDS
     assert {'occurrences', 'sources', 'conflicts', 'evidence_status', 'missing_information'} <= set(fields)
     assert {'relation', 'fastener_assigned', 'participants', 'other'} <= set(CatalogueAssembly.model_fields)
-
 
 def test_end_to_end_deliverable_layout(tmp_path, monkeypatch):
     monkeypatch.delenv('FACADE_INTERMEDIATE_FILES')  # a normal run: no intermediate datasets
@@ -158,9 +145,7 @@ def test_end_to_end_deliverable_layout(tmp_path, monkeypatch):
         for name in ('all_proposals', 'detail_outputs', 'evidence', 'model_notes', 'reference_links', 'catalogue_unit')
     }
 
-
 # Independent acceptance cases for the published engineering JSON contracts.
-
 
 def test_edge_distance_carries_rail_datum_bound_and_source():
     box = [0.1, 0.2, 0.3, 0.4]
@@ -189,7 +174,6 @@ def test_edge_distance_carries_rail_datum_bound_and_source():
             'maximum',
         )
         assert result.evidence[0].page == 42 and result.evidence[0].bbox == box
-
 
 def test_glass_retention_is_generic_and_alignment_cannot_publish():
     box = [0.1, 0.2, 0.3, 0.4]

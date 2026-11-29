@@ -5,7 +5,6 @@ from collections import defaultdict
 from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.edge_spacing import edge_limits
 
-
 ARTICLE_FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
 TABLE_FIELDS = {
     'depth': 'depth',
@@ -23,10 +22,8 @@ TABLE_FIELDS = {
 }
 FASTENER_KINDS = rules.FASTENER_KINDS
 
-
 def _kind(value):
     return rules.norm(value).replace('-', '_').replace(' ', '_')
-
 
 def _edge_distance(measurement):
     """edge_spacing as end-to-centre mm through knowledge.numbers.edge_to_centre, the one calculation.
@@ -57,7 +54,6 @@ def _edge_distance(measurement):
         offset_applied=results[0]['offset_applied'] if results else None,
         calculation_status='unresolved_reference' if distance is None else 'end_to_centre',
     )
-
 
 def article_fields(observations, measurements, tables):
     fields = {name: [] for name in ARTICLE_FIELDS}
@@ -98,7 +94,6 @@ def article_fields(observations, measurements, tables):
         fields[name + '_observations'] = fields[name]
         fields[name] = next(iter(values.values())) if len(values) == 1 else None
     return fields
-
 
 def build_databases(components, entities, details, measurements, relations, instructions):
     detail_by_id = {detail['canonical_id']: detail for detail in details}

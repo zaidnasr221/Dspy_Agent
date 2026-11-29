@@ -17,7 +17,6 @@ FILES = [
     'data/internal/components.json',
 ]
 
-
 def _run(tmp_path, name, workers, calls):
     pdf = (
         pdf_file(tmp_path / 'fixture.pdf', pages=8)
@@ -28,7 +27,6 @@ def _run(tmp_path, name, workers, calls):
         out=tmp_path / name, budget_usd=10, workers=workers, backend_factory=lambda r, b: FakeBackend(calls)
     )
     return agent, agent(pdf_url=pdf.as_uri())
-
 
 def test_parallel_workers_match_one_worker_and_resume_makes_no_calls(tmp_path):
     one, four = [], []
@@ -43,7 +41,6 @@ def test_parallel_workers_match_one_worker_and_resume_makes_no_calls(tmp_path):
     before = len(four)
     agent(pdf_url=(tmp_path / 'fixture.pdf').as_uri())
     assert len(four) == before
-
 
 def test_budget_reservations_are_exact_across_threads(tmp_path):
     budget = Budget(tmp_path, 2.0, 0.5)
@@ -62,7 +59,6 @@ def test_budget_reservations_are_exact_across_threads(tmp_path):
         thread.join()
     assert len(granted) == 4 and len(stopped) == 4
     assert budget.summary()['committed_estimate_usd'] == 2.0
-
 
 def test_shared_search_ocr_cache_reused_by_a_new_run_folder(tmp_path, monkeypatch):
     from facade_dspy.document import source

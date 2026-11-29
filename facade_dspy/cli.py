@@ -13,7 +13,6 @@ from facade_dspy.backends.model import add_model_arguments
 from facade_dspy.core.page_numbers import page_numbers
 from facade_dspy.output.publication import published_directory
 
-
 def zip_results(run, destination, snapshot=None):
     destination = Path(destination).resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -44,7 +43,6 @@ def zip_results(run, destination, snapshot=None):
         if z.testzip():
             raise ValueError('Results ZIP integrity failure')
     return destination
-
 
 def build_parser():
     parser = argparse.ArgumentParser(
@@ -92,7 +90,6 @@ def build_parser():
     parser.add_argument('--export-zip', help='Create a data-only results ZIP at this new path')
     return parser
 
-
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, 'reconfigure'):
@@ -135,7 +132,6 @@ def main(argv=None):
         print(json.dumps(output, ensure_ascii=False, indent=2))
     except Exception as exc:
         parser.exit(2, type(exc).__name__ + ': ' + str(exc) + '\n')
-
 
 if __name__ == '__main__':
     main()

@@ -4,10 +4,8 @@ import json
 import re
 from facade_dspy.contracts.schema import Detail, Measurement, Node, Relation
 
-
 # Review bucket normalize() adds for references to a detail that is not on the region; not page content.
 UNASSIGNED_DETAIL = 'unassigned_references'
-
 
 def normalize(parsed):
     data = json.loads(json.dumps(parsed))

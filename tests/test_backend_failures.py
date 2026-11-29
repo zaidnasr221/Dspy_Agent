@@ -26,14 +26,12 @@ BACKENDS = {
     'anthropic': (AnthropicMessages, 'ANTHROPIC_API_KEY', 'claude-sonnet-5-5', '/count_tokens'),
 }
 
-
 def patch_urlopen(monkeypatch, urlopen):
     """Wherever the backends look up urlopen and sleep."""
     for name, module in list(sys.modules.items()):
         if name.startswith('facade_dspy.backends.') and hasattr(module, 'urlopen'):
             monkeypatch.setattr(module, 'urlopen', urlopen)
             monkeypatch.setattr(module, 'sleep', lambda delay: None)
-
 
 def call(tmp_path, monkeypatch, provider, answer, usage=True):
     cls, key, model, count = BACKENDS[provider]
@@ -51,27 +49,22 @@ def call(tmp_path, monkeypatch, provider, answer, usage=True):
     (folder / 'scope.json').write_text('{}', encoding='utf-8')
     return api.execute('extraction', 'read', {}, folder, lambda: None)
 
-
 def raising(error):
     def answer(req):
         raise error
 
     return answer
 
-
 def ledger(tmp_path):
     return [(row.get('status'), row.get('outcome'), row.get('reason')) for row in read(tmp_path / 'cost_ledger.json')]
 
-
 def http(code, body):
     return HTTPError('https://api', code, 'error', {}, io.BytesIO(body.encode()))
-
 
 REJECTED = {
     'openai': 'OpenAI rejected the request before generation',
     'anthropic': 'Anthropic rejected the request before generation',
 }
-
 
 @pytest.mark.parametrize(
     'provider, code, body, error',
@@ -92,7 +85,6 @@ def test_an_error_status_is_classified_and_releases_the_reservation(tmp_path, mo
     assert str(raised.value).startswith(('OpenAI', 'Anthropic'))
     assert ledger(tmp_path) == [('settled', None, REJECTED[provider])]
 
-
 @pytest.mark.parametrize('provider', BACKENDS)
 @pytest.mark.parametrize('reason', [gaierror('no dns'), ConnectionRefusedError('refused')], ids=['dns', 'refused'])
 def test_not_connected_releases_the_reservation(tmp_path, monkeypatch, provider, reason):
@@ -101,7 +93,6 @@ def test_not_connected_releases_the_reservation(tmp_path, monkeypatch, provider,
     name = 'OpenAI' if provider == 'openai' else 'Anthropic'
     assert ledger(tmp_path) == [('settled', None, f'Could not connect to {name}; nothing was sent')]
 
-
 @pytest.mark.parametrize('provider', BACKENDS)
 def test_a_wrapped_timeout_keeps_the_reservation(tmp_path, monkeypatch, provider):
     with pytest.raises(URLError):
@@ -109,14 +100,12 @@ def test_a_wrapped_timeout_keeps_the_reservation(tmp_path, monkeypatch, provider
     name = 'OpenAI' if provider == 'openai' else 'Anthropic'
     assert ledger(tmp_path) == [('reserved', 'sent_without_reply', f'{name} request sent, no reply: timed out')]
 
-
 @pytest.mark.parametrize('provider', BACKENDS)
 def test_a_read_timeout_keeps_the_reservation(tmp_path, monkeypatch, provider):
     with pytest.raises(TimeoutError):
         call(tmp_path, monkeypatch, provider, raising(TimeoutError('read timed out')))
     name = 'OpenAI' if provider == 'openai' else 'Anthropic'
     assert ledger(tmp_path) == [('reserved', 'sent_without_reply', f'{name} request sent, no reply: read timed out')]
-
 
 @pytest.mark.parametrize('provider', BACKENDS)
 @pytest.mark.parametrize('failure', [KeyboardInterrupt, ValueError], ids=['ctrl-c', 'other'])
@@ -127,7 +116,6 @@ def test_any_other_stop_keeps_the_reservation(tmp_path, monkeypatch, provider, f
     reason = f'{name} request interrupted: {failure.__name__}'
     assert ledger(tmp_path) == [('reserved', 'sent_without_reply', reason)]
 
-
 REPLIES = {
     'openai': {
         'status': 'completed',
@@ -135,7 +123,6 @@ REPLIES = {
     },
     'anthropic': {'stop_reason': 'end_turn', 'content': [{'type': 'text', 'text': '{}'}]},
 }
-
 
 @pytest.mark.parametrize('provider', BACKENDS)
 def test_a_reply_without_usage_keeps_the_reservation_and_is_saved(tmp_path, monkeypatch, provider):
@@ -146,7 +133,6 @@ def test_a_reply_without_usage_keeps_the_reservation_and_is_saved(tmp_path, monk
     assert ledger(tmp_path) == [('reserved', 'sent_without_reply', f'{name} replied without a usage receipt')]
     [index] = (tmp_path / 'tool_cache').glob(f'{provider}-*.json')
     assert read(tmp_path / read(index)['raw_response']) == REPLIES[provider]
-
 
 @pytest.mark.parametrize('provider', BACKENDS)
 def test_a_dns_failure_is_retried_and_other_failures_are_not(tmp_path, monkeypatch, provider):

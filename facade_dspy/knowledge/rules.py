@@ -13,12 +13,10 @@ from facade_dspy.core.code_refs import PACKAGE_ROOT
 
 KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 
-
 @lru_cache(maxsize=None)
 def knowledge(name):
     """Generic domain knowledge kept as data (facade_dspy/knowledge/<name>.json), never as code."""
     return json.loads((KNOWLEDGE_DIR / f'{name}.json').read_text(encoding='utf-8'))
-
 
 # Drawing/sheet numbers are not article IDs. Conventions live in knowledge/catalogue_conventions.json.
 DRAWING_REFERENCE_PATTERNS = tuple(knowledge('catalogue_conventions')['drawing_reference_patterns'])
@@ -117,19 +115,15 @@ OBSERVED_BASES = ('explicit_text', 'drawing_reading')
 SCOPE_TOLERANCE = 0.02
 LEGAL_SUFFIXES = r'(?:llc|l\.l\.c\.|ltd\.?|limited|inc\.?|co\.?|company|corp\.?|gmbh|ag|s\.a\.|w\.l\.l\.?|plc)'
 
-
 def _bounded(pattern):
     """Not inside a longer token, and not the start of a decimal or variant continuation."""
     return r'(?<![A-Za-z0-9.\-])(?:' + pattern + r')(?![A-Za-z0-9]|[.\-/]\d)'
 
-
 def _fullmatch_any(patterns, value, flags=0):
     return any(re.fullmatch(p, value, flags) for p in patterns)
 
-
 def norm(text):
     return re.sub(r'\s+', ' ', str(text).replace(' ', ' ')).strip().casefold()
-
 
 def identity_keys(identity):
     """Brand/system keys for component scope: case, spacing and legal-form suffixes do not split a scope."""
@@ -139,15 +133,12 @@ def identity_keys(identity):
     system_key = re.sub(r'\s+', '', norm(system)) if system else None
     return brand_key or None, system_key or None
 
-
 def drawing_reference(value):
     return bool(value) and any(re.match(p + r'(?:\b|$)', value.strip(), re.I) for p in DRAWING_REFERENCE_PATTERNS)
-
 
 # A footnote mark is part of the article ID ('A100*' is another profile than 'A100'); it is ignored
 # only when checking that a value looks like an article ID.
 FOOTNOTE_MARKS = '*†‡'
-
 
 def article_key(value):
     """Registry key for a literal article ID; callers keep the literal text separately.
@@ -159,17 +150,14 @@ def article_key(value):
     text = re.sub(r'[  ]+', ' ', str(value).strip())
     return re.sub(r'(?<=\d) (?=\d)', '', text)
 
-
 def measurement(value):
     return bool(value) and _fullmatch_any(MEASUREMENT_PATTERNS, value.strip(), re.I)
-
 
 def contains_measurement(value):
     """A free-standing dimension inside the text ('Isolator 11.4mm'); a variant suffix ('-11.5') is not one."""
     return any(
         re.search(r'(?<![A-Za-z0-9.\-])(?:' + p + r')(?![A-Za-z0-9])', value, re.I) for p in MEASUREMENT_PATTERNS
     )
-
 
 def literal_article(value, kind=''):
     """True when the value is a literal component article ID (not a dimension, drawing ref or word)."""
@@ -186,13 +174,11 @@ def literal_article(value, kind=''):
         return True
     return _fullmatch_any(ARTICLE_PATTERNS, text)
 
-
 def article_column(header):
     header = header or ''
     return any(re.search(p, header, re.I) for p in ARTICLE_COLUMN_PATTERNS) and not any(
         re.search(p, header, re.I) for p in ARTICLE_COLUMN_EXCLUDE_PATTERNS
     )
-
 
 def table_articles(cell):
     """Literal IDs in an article-column cell, drawing references found there, and unmatched text with digits."""
@@ -227,7 +213,6 @@ def table_articles(cell):
     leftover = re.sub(r'[\s,;/|+&()-]+', ' ', rest).strip()
     return found, drawings, leftover if re.search(r'\d', leftover) else ''
 
-
 def canonical_predicate(predicate):
     text = re.sub(r'[\s-]+', '_', str(predicate or '').strip().casefold())
     for canonical, (_, synonyms) in PREDICATES.items():
@@ -235,16 +220,13 @@ def canonical_predicate(predicate):
             return canonical
     return None
 
-
 def predicate_guide():
     """Prompt text: allowed predicates with direction and meaning."""
     return '\n'.join(f'- {name}: {definition}' for name, (definition, _) in PREDICATES.items())
 
-
 def grounding_text(value):
     """Comparable form for checking that an ID appears in transcribed text (spacing/case-insensitive)."""
     return re.sub(r'[\s ]+', '', str(value or '')).casefold()
-
 
 def grounded(article, texts):
     """Match a complete printed token while allowing spaces within an article ID."""
@@ -255,14 +237,11 @@ def grounded(article, texts):
     pattern = re.compile(r'(?<![A-Za-z0-9])(?<![A-Za-z0-9][./-])' + token + r'(?![A-Za-z0-9]|[./-][A-Za-z0-9])', re.I)
     return any(pattern.search(t) for t in texts)
 
-
 def relation_key(relation):
     return relation['source'], relation['predicate'], relation['target']
 
-
 def claim_id(index):
     return f'r{index + 1}'
-
 
 def relation_verdicts(relations, verdicts):
     """Bind decisions to claim IDs. An ambiguous legacy triple cannot confer support."""
@@ -282,33 +261,27 @@ def relation_verdicts(relations, verdicts):
         for ident, values in decisions.items()
     }
 
-
 # ---------------------------------------------------------------------------------------------
 # The routing of drawing types is a knowledge file; parts are never classified from their names.
 def _profiles():
     return knowledge('system_profiles')
 
-
 def label_words(text):
     """Comparable form of a printed label: lower case, single spaces."""
     return re.sub(r'[_\s]+', ' ', norm(text or ''))
-
 
 def view_feeds(view_type):
     """Step 6 routing: 'article' for a single-article profile drawing or table (Article DB only),
     'assembly' for a view of articles put together (Assembly DB); None when the view is unknown."""
     return _profiles()['view_routing'].get(view_type or '')
 
-
 # The kinds a reader gives a fastener (its 'kind' as read): a part is a fastener only by its kind.
 FASTENER_KINDS = frozenset(
     'fastener screw bolt rivet anchor stud threaded_rod anchor_bolt blind_rivet self_tapping_screw machine_screw'.split()
 )
 
-
 def is_fastener(node):
     return norm(node.get('kind')).replace('-', '_').replace(' ', '_') in FASTENER_KINDS
-
 
 def assembly_issues(relation, nodes):
     """Structural checks on one fixing/assembly relation; returns issue names (review, never deletion)."""
@@ -327,7 +300,6 @@ def assembly_issues(relation, nodes):
         issues.append('repeated_part_in_fastener_path')
     return issues
 
-
 def located_quote(quote, spans, detail_bbox):
     """A literal quote with a nonempty transcription box wholly inside this detail."""
     if not quote or not detail_bbox or len(detail_bbox) != 4:
@@ -341,7 +313,6 @@ def located_quote(quote, spans, detail_bbox):
         if 0 <= a <= x0 < x1 <= c <= 1 and 0 <= b <= y0 < y1 <= d <= 1 and norm(quote) in norm(span.get('text') or ''):
             return True
     return False
-
 
 def printed_unit(unit, quote):
     """Match a complete unit symbol; m is not evidence for cm or mm (or vice versa): any letter next

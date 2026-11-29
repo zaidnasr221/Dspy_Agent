@@ -25,13 +25,11 @@ from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_coun
 
 FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
 
-
 def _key(row, output):
     if row['profile_id']:
         return 'id:' + row['profile_id']
     # A part without a printed ID cannot be matched across details: it stays its own record.
     return f"local:{output['detail_id']}:{row['occurrence_id'] or row['label']}"
-
 
 def _same(a, b, field):
     def comparable(fact):
@@ -46,10 +44,8 @@ def _same(a, b, field):
 
     return comparable(a) == comparable(b)
 
-
 def _rank(row):
     return 0 if row['evidence_status'] == 'explicit' else 1
-
 
 def nonnumeric_depth(fact):
     """A depth that is not a printed number: a symbol or a rule. A printed number or range is the article's
@@ -61,15 +57,12 @@ def nonnumeric_depth(fact):
         return any(parse_length(v, fact.get('unit')) is None for v in value)
     return type(value) not in (int, float) and parse_length(value, fact.get('unit')) is None
 
-
 def _append_conflict(record, field, left, right, left_page, right_page):
     if text := conflict_text(left, right, left_page, right_page):
         record['conflicts'].append(f'{field}: {text}')
 
-
 def _place(fact):
     return tuple(label_words(fact.get(k)) for k in ('condition', 'rail', 'datum'))
-
 
 def _merge(rows):
     rows = sorted(rows, key=lambda pair: _rank(pair[0]))
@@ -183,7 +176,6 @@ def _merge(rows):
     record['conflicts'] = consolidate_conflicts(record['conflicts'], observed)
     return record
 
-
 def _offset_depth(article, rows):
     """depth = 2 x |edge offset| (engineering decision), from the offsets printed with the article's edge
     values, in mm; the only source of depth, so no printed size is mistaken for it. An offset of 0 (none
@@ -209,9 +201,7 @@ def _offset_depth(article, rows):
         if text := claim_conflict(claims):
             article['conflicts'].append(f'depth: {text}')
 
-
 SIZE_PROPERTIES = knowledge('printed_size')['size_properties']
-
 
 def _size_key(fact):
     """A printed length as (mm,) or (min, max); None when the value is not a printed length."""
@@ -223,7 +213,6 @@ def _size_key(fact):
         return None
     return tuple(p[0] for p in parsed)
 
-
 def _sizes(facts):
     sizes = {}
     for fact in facts:
@@ -234,19 +223,16 @@ def _sizes(facts):
                     kept['evidence'].append(item)
     return sizes
 
-
 def _size_fact(key, bound=None, **extra):
     """A size key ((value,) or (min, max) in mm) as a fact; a range is an interval."""
     return dict(
         value=list(key) if len(key) == 2 else key[0], unit='mm', bound='interval' if len(key) == 2 else bound, **extra
     )
 
-
 def _one_size(facts):
     """The size a detail prints for an article, when it prints exactly one."""
     sizes = _sizes(facts)
     return _size_fact(next(iter(sizes))) if len(sizes) == 1 else None
-
 
 def _sizes_by_detail(article):
     """Each detail prints its own size (engineering decision): sizes that differ between details are not a
@@ -269,7 +255,6 @@ def _sizes_by_detail(article):
     if len(sizes) > 1:
         article['conflicts'] = [c for c in article['conflicts'] if not (claimed(c) and claimed(c) <= sizes)]
         article['constraint'] = None
-
 
 def _printed_constraint(article):
     """Every size printed for an article goes to constraint, as a number or [min, max]: a gasket's "5 mm", a
@@ -294,7 +279,6 @@ def _printed_constraint(article):
         if text := claim_conflict(claims):
             article['conflicts'].append(f'constraint: {text}')
 
-
 def _out_of_scope_outputs(outputs):
     """Details that show doors, windows, vents or their hardware (not curtain wall)."""
     by_page = defaultdict(list)
@@ -306,7 +290,6 @@ def _out_of_scope_outputs(outputs):
         found.update(id(o) for o in (items if len(hits) >= page_share() * len(items) and hits else hits))
     return found
 
-
 def out_of_scope_ids(outputs):
     """Detail IDs and occurrence IDs of door/window/vent details: their facts stay out of the table."""
     outside = _out_of_scope_outputs(outputs)
@@ -317,10 +300,8 @@ def out_of_scope_ids(outputs):
             ids.update(row['occurrence_id'] for row in output['article_database'] if row.get('occurrence_id'))
     return ids
 
-
 def _detail_ref(output):
     return dict(page=output['page'], kind='detail', bbox=None, text=output.get('title'))
-
 
 def _out_of_scope_row(row, output):
     row = deepcopy(row)
@@ -332,13 +313,11 @@ def _out_of_scope_row(row, output):
     row['profile_role'] = 'other'
     return row
 
-
 def _compact_ids(outputs):
     """'VE 116' is the article 'VE116' when the joined form is printed elsewhere in the document."""
     ids = {row['profile_id'] for output in outputs for row in output['article_database'] if row['profile_id']}
     joined = {re.sub(r'\s+', '', i): i for i in ids if not re.search(r'\s', i)}
     return {i: joined[re.sub(r'\s+', '', i)] for i in ids if re.search(r'\s', i) and re.sub(r'\s+', '', i) in joined}
-
 
 def _quantity_text(article):
     """A count printed as text ('2 per transom') is the quantity; a rule ('As per grids') is a rule."""
@@ -370,7 +349,6 @@ def _quantity_text(article):
         article['other'].setdefault('quantity_rule', extra)
         del article['other']['quantity']
 
-
 def _length_rule(article):
     """Cutting formulas and printed length rules become one verbatim, unevaluated length_rule."""
     other = article['other']
@@ -395,7 +373,6 @@ def _length_rule(article):
     article['conflicts'] = [
         ('length_rule: ' + c.split(': ', 1)[1]) if c.startswith(moved) else c for c in article['conflicts']
     ]
-
 
 def _numbered_role(article, rows):
     """A part with a printed article number is never the infill itself (glass, panel...).
@@ -426,7 +403,6 @@ def _numbered_role(article, rows):
         # The infill reading is the only disagreement, and it is kept in model_role instead.
         article['conflicts'] = [c for c in article['conflicts'] if not c.startswith('profile_role:')]
 
-
 def numbered_role_questions(article_db):
     """One open question per numbered article whose model role was the infill itself."""
     questions = []
@@ -454,7 +430,6 @@ def numbered_role_questions(article_db):
         )
     return questions
 
-
 def printed_name(article):
     """The name the catalogue prints for a part: its label without its article ID, sizes or notes
     ('Insert (A100), L=120mm' -> 'Insert'). None when the label is only its ID, or when the name
@@ -466,7 +441,6 @@ def printed_name(article):
         head = re.sub(r'(?<![\w.-])' + re.escape(article['profile_id']) + r'(?![\w.-])', ' ', head)
     head = ' '.join(head.split()).strip(' -:*†‡')
     return head or None
-
 
 def build(catalogue, outputs):
     """(article_db, assembly_db) for one catalogue, validated against the deliverable contract."""

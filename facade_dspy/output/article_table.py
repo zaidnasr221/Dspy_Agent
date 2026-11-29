@@ -11,7 +11,6 @@ from facade_dspy.catalogue.edge_spacing import edge_ends, edge_limits, edge_to_c
 from facade_dspy.knowledge.numbers import count_token, cued_lengths, length_units, parse_length, printed_count
 from facade_dspy.catalogue.deliverables import nonnumeric_depth
 
-
 NOTATION = knowledge('spacing_notation')
 ALIASES = {
     alias: rail for rail, aliases in (NOTATION['rail_aliases'] | NOTATION['member_rails']).items() for alias in aliases
@@ -24,7 +23,6 @@ MEMBER_MATCHERS = [(pattern, rail) for pattern, rail in RAIL_MATCHERS if rail in
 FIELDS = {'depth', 'edge_spacing', 'spacing', 'quantity'}
 BOUNDS = {'minimum': 'min', 'maximum': 'max', 'exact': 'exact', 'approx': 'approx'}
 
-
 def _cue(key):
     patterns = []
     for phrase in sorted(NOTATION[key], key=len, reverse=True):
@@ -35,7 +33,6 @@ def _cue(key):
             patterns.append(r'(?<!\w)' + r'[^\w]+'.join(map(re.escape, words)) + r'(?!\w)')
     return re.compile('|'.join(patterns), re.I)
 
-
 END_CONDITION = _cue('end_words')
 RAIL_CONDITION = _cue('rail_condition_markers')
 OFFSET_PROPERTY = _cue('offset_markers')
@@ -43,7 +40,6 @@ DIMENSION_NOTE = _cue('dimension_note_markers')
 PER_SIDE = _cue('per_side_markers')
 BOTH_ENDS = _cue('both_ends_markers')
 RAIL_SCOPE = _cue('rail_scope_markers')
-
 
 def _count_pattern(markers):
     patterns = []
@@ -54,15 +50,12 @@ def _count_pattern(markers):
         patterns.append(pattern.replace(re.escape('{n}'), f'({count_token()})'))
     return re.compile(r'\s*(?:' + '|'.join(patterns or ['(?!)']) + r')\s*', re.I)
 
-
 COUNT = _count_pattern(NOTATION['count_markers'])
 PANEL_COUNT = _count_pattern(NOTATION['panel_count_markers'])
 APPROX_COUNT = _count_pattern([marker + ' {n}' for marker in NOTATION['approximate_markers']])
 
-
 def _page(fact):
     return fact.get('provenance', {}).get('pdf_page')
-
 
 def _pages(fact):
     pages = {_page(fact)}
@@ -72,11 +65,9 @@ def _pages(fact):
     pages.discard(None)
     return pages
 
-
 def _mm(value, unit):
     parsed = parse_length(value, unit)
     return parsed[0] if parsed is not None else None
-
 
 def _bound(fact):
     parsed = parse_length(fact.get('value'), fact.get('unit'))
@@ -89,9 +80,7 @@ def _bound(fact):
         return 'approx'
     return BOUNDS.get(fact.get('bound') or (parsed[1] if parsed else None) or 'exact')
 
-
 UNRESOLVED_OFFSET = ' + offset not printed'  # an internal rule; published.py never prints it
-
 
 def _pick(row, name, candidates, key=lambda value, fact: value):
     """The first (value, fact); None, with the conflict on the row, when another candidate differs by key."""
@@ -103,7 +92,6 @@ def _pick(row, name, candidates, key=lambda value, fact: value):
             row['conflicts'].append(f'{name}: {text}')
             return None
     return candidates[0]
-
 
 def _edges(row, facts):
     slots = defaultdict(list)
@@ -166,7 +154,6 @@ def _edges(row, facts):
     if approximate_ends:
         row['edge_spacing_bound'] = {end: 'approx' for end in ('x0', 'x1') if end in approximate_ends}
 
-
 def _quantity(fact):
     value = fact['value']
     if isinstance(value, (float, int)) and int(value) == value:
@@ -176,14 +163,11 @@ def _quantity(fact):
         return printed_count(next(group for group in match.groups() if group is not None))
     return printed_count(str(value))
 
-
 def _numeric_or_rule(fact, value):
     return (str(fact['value']) if value is None else value), fact
 
-
 def _same_fact(value, fact):
     return value, _bound(fact), fact.get('per')
-
 
 def _article_conflicts(article):
     """Project the catalogue's conflict records ('<field>: a (pN) | b (pM)'), grouped by field."""
@@ -206,7 +190,6 @@ def _article_conflicts(article):
             else:
                 yield field, original
 
-
 def _hide_conflicted_values(row, article, own_fields=()):
     """Article-level conflicts hide a row's value, except for a per-rail field the row computed from its own
     rail facts: one article value cannot hold several rails, so a conflict between rails is not a conflict in
@@ -221,7 +204,6 @@ def _hide_conflicted_values(row, article, own_fields=()):
             key = f'{field}_{sibling}'
             if key in row:
                 row[key] = None
-
 
 def _record(article, rail, condition, facts, fallback):
     row = dict(
@@ -283,7 +265,6 @@ def _record(article, rail, condition, facts, fallback):
     row['conflicts'] = consolidate_conflicts(row['conflicts'])
     return row
 
-
 def _shared_fixation_fact(fact, article_ids, fixation_subjects):
     quote = fact.get('evidence') or ''
     if article_ids.search(quote):
@@ -304,7 +285,6 @@ def _shared_fixation_fact(fact, article_ids, fixation_subjects):
         if match:
             return dict(fact, property='quantity', value=printed_count(match[1]), bound=bound, per='side', rail=None)
     return None
-
 
 def _fixation_rows(facts, rails):
     groups = defaultdict(list)
@@ -328,13 +308,10 @@ def _fixation_rows(facts, rails):
         row['evidence'] = list(dict.fromkeys(f['evidence'] for f in items if f.get('evidence')))
         yield row
 
-
 def _condition(text):
     return ' '.join(text.lower().split()) if text else None
 
-
 ALL_SIDES = re.compile('|'.join(knowledge('scope_rules')['all_sides_patterns']), re.I)
-
 
 def _rail(text):
     if not text or not text.strip():
@@ -345,7 +322,6 @@ def _rail(text):
     if ALL_SIDES.search(normalized):
         return 'all_rails'
     return next((rail for pattern, rail in RAIL_MATCHERS if pattern.search(normalized)), text)
-
 
 def _group_condition(fact):
     text = fact.get('condition')
@@ -368,7 +344,6 @@ def _group_condition(fact):
         or None
     )
 
-
 def _side_quantity(fact, field):
     return field == 'quantity' and (
         _condition(fact.get('per')) in NOTATION['per_side_units']
@@ -379,7 +354,6 @@ def _side_quantity(fact, field):
         )
     )
 
-
 def _member_rail(fact):
     """An edge value without a rail whose quote names one member and both its ends belongs to that member."""
     quote = _condition(fact.get('evidence') or str(fact['value'])) or ''
@@ -388,7 +362,6 @@ def _member_rail(fact):
         return dict(fact, rail=next(iter(members)), evidence=fact.get('evidence') or str(fact['value']))
     return fact
 
-
 def is_offset_fact(fact):
     return bool(
         fact.get('canonical_subject_id')
@@ -396,7 +369,6 @@ def is_offset_fact(fact):
         and _rail(fact.get('rail'))
         and (OFFSET_PROPERTY.search(fact['property']) or OFFSET_PROPERTY.search(fact.get('evidence') or ''))
     )
-
 
 def link_edge_offsets(measurements, article_of):
     """Link an offset printed on its own ("toggle offset 30") to the edge_spacing values of the same article,
@@ -444,7 +416,6 @@ def link_edge_offsets(measurements, article_of):
         linked.append(fact)
     return linked
 
-
 def _linked_edge_offset(fact, offsets):
     reference = fact.get('edge_reference') or {}
     if reference.get('offset') is not None or not offsets:
@@ -467,7 +438,6 @@ def _linked_edge_offset(fact, offsets):
         )
         return dict(fact, _offset_conflicts=[f'edge_spacing_offset: {text}'])
     return fact
-
 
 def _resolve_spacing(row, facts, links, definitions):
     symbol = row['spacing_rule']
@@ -500,7 +470,6 @@ def _resolve_spacing(row, facts, links, definitions):
             row['spacing_rule'] = f'{symbol} (see p{page})'
             row['pages'] = sorted(set(row['pages']) | {page})
 
-
 def _rule_symbols(row):
     """Single-letter symbols printed in a row's spacing or edge rules ('d', 'd/2 + 30', 'n.d')."""
     texts = [row.get('spacing_rule'), row.get('spacing_span_rule')]
@@ -511,7 +480,6 @@ def _rule_symbols(row):
     for text in filter(None, texts):
         found.update(token for token in re.findall(r'(?<![A-Za-z])[A-Za-z](?![A-Za-z])', str(text)))
     return found
-
 
 def symbol_definitions(rows, reference_links, transcription):
     """For each symbol used in the table, the printed definition, formula and printed values found on the
@@ -570,7 +538,6 @@ def symbol_definitions(rows, reference_links, transcription):
             result.append(entry)
     return result
 
-
 def _measurement_facts(article_db, measurements):
     """Measurement facts indexed for the article rows: per occurrence, offsets per subject, spacing
     definitions per page and datum, and facts shared by several fixations."""
@@ -628,7 +595,6 @@ def _measurement_facts(article_db, measurements):
             by_occurrence[subject].append(fact)
     return by_occurrence, offset_facts, definitions, shared_fixations
 
-
 def _grouped_facts(occurrence_ids, by_occurrence, offset_facts):
     """An article's facts grouped by (detail, rail, condition): each detail has its own values. A fact for all
     rails (or a per-side quantity without a rail) joins every rail group of its detail and condition, or a
@@ -671,7 +637,6 @@ def _grouped_facts(occurrence_ids, by_occurrence, offset_facts):
             groups[detail, None, condition].append(fact)
     return groups, conditions
 
-
 def _article_rows(article, groups, conditions, reference_links, definitions, rails, records):
     """The rows of one article, one per rail and condition, added to records. A quantity is only what is
     printed (a count or a printed rule): no count is computed from spacing, sides or hosts."""
@@ -684,7 +649,6 @@ def _article_rows(article, groups, conditions, reference_links, definitions, rai
             for page in {_page(f) for f in facts if _rail(f.get('rail')) == rail and _page(f) is not None}:
                 rails.setdefault((page, condition, rail), row['condition'])
         records.append(row)
-
 
 def build_article_table(article_db: dict, measurements: list[dict], reference_links=(), transcription=()) -> dict:
     """Project numbered articles by rail and condition without file I/O."""
@@ -713,7 +677,6 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
         articles=records,
         symbol_definitions=symbol_definitions(records, reference_links, transcription),
     )
-
 
 def article_table_review_questions(outputs, measurements, piece_layout_pages):
     """Validate saved observations without changing their classifications."""
@@ -764,12 +727,10 @@ def article_table_review_questions(outputs, measurements, piece_layout_pages):
                 label=articles[0]['label'],
             )
 
-
 def question(category, message, provenance, **fields):
     """One open question for the reviewer: its category and message, any fields naming what it is about,
     then where it is printed (the key order of questions.json)."""
     return dict(category=category, message=message, **fields, provenance=provenance)
-
 
 def article_table_value_questions(table_data):
     for row in table_data['articles']:

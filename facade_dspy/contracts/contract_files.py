@@ -13,10 +13,8 @@ from facade_dspy.contracts.published_schema import ArticleDB, AssemblyDB
 # Only the published deliverables. Internal models (PageResult, DetailOutput, ...) stay in schema.py.
 CONTRACTS = {'article_db': ArticleDB, 'assembly_db': AssemblyDB}
 
-
 def render(model):
     return json.dumps(model.model_json_schema(), indent=2, ensure_ascii=False) + '\n'
-
 
 def write(directory):
     directory = Path(directory)
@@ -24,7 +22,6 @@ def write(directory):
     for name, model in CONTRACTS.items():
         (directory / f'{name}.schema.json').write_text(render(model), encoding='utf-8', newline='\n')
     return sorted(CONTRACTS)
-
 
 if __name__ == '__main__':
     print(write(sys.argv[1] if len(sys.argv) > 1 else PROJECT_ROOT / 'schemas'))

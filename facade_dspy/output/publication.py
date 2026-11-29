@@ -9,11 +9,9 @@ import uuid
 from facade_dspy.core.storage import dump, filehash, objecthash, read, safe_path, published_directory
 from facade_dspy.output.export import export
 
-
 def copy_file(source, target):
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, target)
-
 
 def mirror_legacy_paths(snapshot, run, previous):
     """Keep legacy root paths available for callers that predate snapshots."""
@@ -33,16 +31,13 @@ def mirror_legacy_paths(snapshot, run, previous):
             if not (snapshot / relative).exists():
                 (run / relative).unlink(missing_ok=True)
 
-
 # Snapshots kept after a successful publish: the current one and the one before it, so a tool still
 # reading the previous generation (dspy_steps, --reuse) is not cut off mid-read. Older ones are deleted.
 KEEP_SNAPSHOTS = 2
 
-
 def snapshot_time(folder):
     manifest = folder / 'replay_manifest.json'
     return (manifest if manifest.is_file() else folder).stat().st_mtime_ns
-
 
 def prune_snapshots(run, current, previous, keep=KEEP_SNAPSHOTS):
     """Delete all but the newest `keep` snapshots after a successful publish; the current and the
@@ -63,7 +58,6 @@ def prune_snapshots(run, current, previous, keep=KEEP_SNAPSHOTS):
             print(f'[publication] Old snapshot {folder.name} not deleted: {exc}', flush=True)
     return deleted
 
-
 def mirror_file(source, target):
     target.parent.mkdir(parents=True, exist_ok=True)
     with source.open('rb') as stream, tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as temp:
@@ -72,7 +66,6 @@ def mirror_file(source, target):
         os.replace(temp.name, target)
     finally:
         Path(temp.name).unlink(missing_ok=True)
-
 
 def missing_regions(run, missing):
     """Leaf regions without a reading and why: job_status 'failed' or 'stale' with the error type and
@@ -85,7 +78,6 @@ def missing_regions(run, missing):
         }
         missing = [item for item in missing if item['pdf_page'] in pages]
     return sorted(missing, key=lambda item: (item['pdf_page'], item['unit_id']))
-
 
 def publish(run, queue, units, identity, status, costs):
     """Stage outputs under the controller's run lock, then advance one pointer."""

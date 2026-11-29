@@ -31,7 +31,6 @@ VERSION = '2023-06-01'
 MAX_OUTPUT = {'identity': 8000, 'extraction': 32000, 'relation_check': 16000, 'review': 16000, 'coverage_check': 8000}
 EFFORT = 'low'  # output_config.effort: keeps thinking short; the reading is guided by the prompt
 
-
 class AnthropicMessages(HttpBackend):
     name, url, count_endpoint = 'Anthropic', API, '/count_tokens'
 
@@ -155,7 +154,6 @@ class AnthropicMessages(HttpBackend):
         self.save_reply(request_hash, attempt, raw)
         return self._reply(raw, cost, False)
 
-
 def usage_cost(entry, usage):
     """Settled cost from the reply's usage: uncached input, cache writes, cache reads and output.
     The prompt length that picks a long-prompt tier counts all three input kinds."""
@@ -168,7 +166,6 @@ def usage_cost(entry, usage):
         + hits * price['cached_input_per_million']
         + usage['output_tokens'] * price['output_per_million']
     ) / 1_000_000
-
 
 def parse_json(text):
     """The one JSON object in a reply, also when wrapped in a code fence."""

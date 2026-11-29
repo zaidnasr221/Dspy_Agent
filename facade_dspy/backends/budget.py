@@ -5,10 +5,8 @@ import uuid
 from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.core.storage import dump, read
 
-
 class BudgetStopped(RuntimeError):
     pass
-
 
 class Budget:
     def __init__(self, run, cap, reserve):

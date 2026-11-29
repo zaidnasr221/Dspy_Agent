@@ -57,15 +57,12 @@ FATAL = (BudgetStopped, AuthenticationFailure, InsufficientCredits)
 # ExtractPieceSpacing 2: one edge_spacing calculation in mm, offset_unit, negative E/C rejected.
 STEP_VERSIONS = {'ClassifyDrawing': 1, 'ExtractPieceSpacing': 4, 'ClassifyRelation': 1}
 
-
 # --- typed outputs -------------------------------------------------------------------------------
-
 
 class DrawingDecision(BaseModel):
     view_type: Literal['profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table']
     reason: str
     evidence: str = ""
-
 
 class EdgeReading(BaseModel):
     printed_value: float
@@ -75,18 +72,15 @@ class EdgeReading(BaseModel):
     offset: float | None = Field(default=None, description='Printed dimension-line offset; positive inward.')
     offset_unit: str | None = Field(default=None, description='Unit printed with the offset; null when it has none.')
 
-
 class SpacingReading(BaseModel):
     value: float
     unit: str
     bound: Literal['exact', 'minimum', 'maximum', 'interval', 'approx'] | None = None
 
-
 class PieceSpacing(BaseModel):
     edge_spacing: EdgeReading | None = None
     spacing: SpacingReading | None = None
     evidence: str = Field(description='Printed text or dimension labels quoted exactly; empty if nothing is printed.')
-
 
 class RelationDecision(BaseModel):
     relation: Literal['clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other']
@@ -94,9 +88,7 @@ class RelationDecision(BaseModel):
     fastener_type: str | None = Field(default=None, description="Only for 'fixed': the fastener shown, e.g. screw.")
     evidence: str
 
-
 # --- signatures -------------------------------------------------------------------------------------
-
 
 class ClassifyDrawing(dspy.Signature):
     """Decide what the catalogue drawing in source.png shows: profile_2d (cross-section of ONE article),
@@ -105,7 +97,6 @@ class ClassifyDrawing(dspy.Signature):
 
     detail: dict = dspy.InputField()
     decision: DrawingDecision = dspy.OutputField()
-
 
 class ExtractPieceSpacing(dspy.Signature):
     """Read how this article is distributed along its rail, only from values printed on the page.
@@ -117,7 +108,6 @@ class ExtractPieceSpacing(dspy.Signature):
     piece: dict = dspy.InputField()
     reading: PieceSpacing = dspy.OutputField()
 
-
 class ClassifyRelation(dspy.Signature):
     """Classify how SOURCE is assembled with TARGET in the drawing: clamped (held by compression),
     bonded (adhesive or structural silicone), fixed (mechanical fastener; name the fastener type),
@@ -127,29 +117,23 @@ class ClassifyRelation(dspy.Signature):
     claim: dict = dspy.InputField()
     decision: RelationDecision = dspy.OutputField()
 
-
 OUTPUTS = {
     ClassifyDrawing: ('decision', DrawingDecision),
     ExtractPieceSpacing: ('reading', PieceSpacing),
     ClassifyRelation: ('decision', RelationDecision),
 }
 
-
 # --- rewards (deterministic) ----------------------------------------------------------------------
-
 
 def _located(inputs, quote):
     return rules.located_quote(quote, inputs.get('source_text'), inputs.get('bbox'))
 
-
 def drawing_reward(args, pred):
     return float(pred.decision.view_type in VIEWS and _located(args['detail'], pred.decision.evidence))
-
 
 def _printed(value, text):
     # Signs are directions (inward/outward), not printed characters: compare magnitudes.
     return any(abs(abs(float(printed_number(n))) - abs(float(value))) < 1e-6 for n in NUMBER.findall(text or ''))
-
 
 def spacing_reward(args, pred):
     """1 only when every number is printed in the quoted evidence and that quote is on the page."""
@@ -184,7 +168,6 @@ def spacing_reward(args, pred):
         return 0.0  # no or unknown unit: cannot be converted to mm
     return 1.0
 
-
 def _edge_reference(edge):
     return dict(
         rail_end=edge.rail_end,
@@ -192,7 +175,6 @@ def _edge_reference(edge):
         offset=edge.offset,
         offset_unit=(edge.offset_unit or edge.unit) if edge.offset is not None else None,
     )
-
 
 def relation_reward(args, pred):
     decision = pred.decision
@@ -202,9 +184,7 @@ def relation_reward(args, pred):
         return 0.0
     return float(_located(args['claim'], decision.evidence))
 
-
 # --- adapter: route every call through the budgeted backend -----------------------------------------
-
 
 class BackendAdapter(dspy.JSONAdapter):
     """Sends the signature's instructions, typed inputs and output schema to the project's budgeted
@@ -250,11 +230,9 @@ class BackendAdapter(dspy.JSONAdapter):
         self.receipts.append(dict(folder=str(attempt), raw_response=reply.get('raw_response')))
         return [{name: model.model_validate(reply['output'])}]
 
-
 def backend_context(adapter):
     """DSPy runs with every call routed through the adapter: the placeholder LM is never called."""
     return dspy.context(lm=dspy.LM('openai/catalogue-backend', cache=False), adapter=adapter)
-
 
 def run_step(signature, reward, backend, folder, n=2, **inputs):
     """BestOfN over the backend; returns (output or None, receipts). None unless the reward is 1.
@@ -276,9 +254,7 @@ def run_step(signature, reward, backend, folder, n=2, **inputs):
     accepted = reward(inputs, prediction) == 1.0
     return (getattr(prediction, field) if accepted else None), adapter.receipts
 
-
 # --- applying the steps to detail outputs -------------------------------------------------------------
-
 
 def _evidence(page, text, located):
     return [
@@ -287,7 +263,6 @@ def _evidence(page, text, located):
         if rules.located_quote(text, [span], located['bbox'])
     ]
 
-
 def proposal_boxes(record):
     docid = 'pdf:' + record['metadata']['source_sha256']
     return {
@@ -295,11 +270,9 @@ def proposal_boxes(record):
         for detail in record['extraction']['details']
     }
 
-
 def _mark(target, step, reason):
     target['evidence_status'] = 'visual'
     target['inference_reason'] = f'{step}: {reason}'.strip()
-
 
 def step_contract(signature, backend):
     """What decides a step's answer besides its inputs: the prompt and schema sent, the backend and model,
@@ -322,7 +295,6 @@ def step_contract(signature, backend):
         version=STEP_VERSIONS[signature.__name__],
     )
 
-
 def _saved_step(signature, folder, inputs, contract):
     """(output, receipts) of a step accepted earlier with the same inputs and contract, else None."""
     path = folder / 'step.json'
@@ -336,7 +308,6 @@ def _saved_step(signature, folder, inputs, contract):
     ):
         return None
     return OUTPUTS[signature][1].model_validate(record['output']), record['receipts']
-
 
 def _step(signature, reward, backend, folder, **inputs):
     """run_step, saved as soon as it finishes. Only an accepted step is stored in step.json and reused on
@@ -355,7 +326,6 @@ def _step(signature, reward, backend, folder, **inputs):
             ),
         )
     return value, receipts
-
 
 def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, page_spans=None, detail_boxes=None):
     """Fill gaps in validated detail outputs. images: {page: Path to page PNG}. Returns (outputs, log).
@@ -470,7 +440,6 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
                 _mark(item, 'ClassifyRelation', decision.evidence)
     return [validate_output(o) for o in outputs], log
 
-
 def main():
     from dotenv import load_dotenv
 
@@ -524,7 +493,6 @@ def main():
         finally:
             budget.release_unverified()  # sent without a reply: released, kept as unverified
 
-
 class ProductionAdapter(dspy.JSONAdapter):
     """Typed DSPy boundary; budget, raw receipts and retries stay with the backend/queue."""
 
@@ -538,7 +506,6 @@ class ProductionAdapter(dspy.JSONAdapter):
             self.task, inputs['prompt'], self.model.model_json_schema(), self.folder, self.heartbeat
         )
         return [dict(result=self.model.model_validate(drop_empty_extra_keys(self.model, self.reply['output'])))]
-
 
 def drop_empty_extra_keys(model, output):
     """A reply key the schema does not know, holding no value (null/empty), carries no reading:
@@ -561,7 +528,6 @@ def drop_empty_extra_keys(model, output):
         holder.pop(key, None)
     return output
 
-
 def execute_typed(backend, task, prompt, model, folder, heartbeat):
     """One DSPy prediction through the existing accountable backend, without a second network client."""
     signature = dspy.Signature(
@@ -572,7 +538,6 @@ def execute_typed(backend, task, prompt, model, folder, heartbeat):
     with backend_context(adapter):
         dspy.Predict(signature)(prompt=prompt)
     return adapter.reply
-
 
 if __name__ == '__main__':
     main()

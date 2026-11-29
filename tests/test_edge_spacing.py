@@ -8,7 +8,6 @@ from facade_dspy.extraction import dspy_steps
 from facade_dspy.output.article_table import _edges, link_edge_offsets
 from test_article_table import measurement, project
 
-
 def _fact(value, unit, rail_end, offset, offset_unit):
     return dict(
         property='edge_spacing',
@@ -18,12 +17,10 @@ def _fact(value, unit, rail_end, offset, offset_unit):
         provenance={'pdf_page': 1},
     )
 
-
 def _table(fact):
     row = dict(conflicts=[], edge_spacing=dict(x0=None, x1=None), edge_spacing_rule=None)
     _edges(row, [fact])
     return row
-
 
 # The three rows of the issue: printed value, offset, rail end -> E/C in mm, calculation status.
 ISSUE_TABLE = [
@@ -33,7 +30,6 @@ ISSUE_TABLE = [
     ((5, 'mm', 'x0', -12, 'mm'), 7, ['x0'], 'end_to_centre'),
 ]
 
-
 @pytest.mark.parametrize('printed, expected, ends, status', ISSUE_TABLE)
 def test_article_db_and_article_table_give_the_same_number(printed, expected, ends, status):
     fact = _fact(*printed)
@@ -42,7 +38,6 @@ def test_article_db_and_article_table_give_the_same_number(printed, expected, en
     assert (db['value'], db['calculation_status']) == (expected, status)
     for end in ('x0', 'x1'):
         assert row['edge_spacing'][end] == ([expected, expected] if end in ends else None)
-
 
 def test_offset_sign_is_its_direction_and_both_units_are_converted():
     reference = dict(measured_from='dimension_line', offset=-1, offset_unit='cm')
@@ -55,7 +50,6 @@ def test_offset_sign_is_its_direction_and_both_units_are_converted():
     assert edge_to_centre(-50, 'mm', {}) == dict(value=50, offset_applied='none')
     assert edge_to_centre(5, 'mm', dict(reference, offset=-12, offset_unit='mm'))['value'] == 7
 
-
 @pytest.mark.parametrize(
     'value, unit, reference',
     [
@@ -67,10 +61,8 @@ def test_offset_sign_is_its_direction_and_both_units_are_converted():
 def test_unresolvable_readings_are_none(value, unit, reference):
     assert edge_to_centre(value, unit, reference) is None
 
-
 def test_missing_rail_end_applies_to_both_ends():
     assert edge_ends({}) == ['x0', 'x1'] and edge_ends(dict(rail_end='x1')) == ['x1']
-
 
 def test_assembly_reports_the_offset_the_calculation_applied():
     resolved = _edge(dict(_edge_distance(_fact(50, 'mm', 'x0', 1.2, 'cm')), provenance={'pdf_page': 1}))
@@ -83,7 +75,6 @@ def test_assembly_reports_the_offset_the_calculation_applied():
     negative = _edge(dict(_edge_distance(_fact(5, 'mm', 'x0', -12, 'mm')), provenance={'pdf_page': 1}))
     assert (negative['value'], negative['offset_applied']) == (7, 'subtracted')
 
-
 def test_catalogue_unit_is_read_from_the_first_pages_else_mm():
     assert catalogue_unit({1: 'Cover', 2: 'Note: All dimensions are in  MM unless stated'}) == ('mm', 2)
     assert catalogue_unit({1: 'all dimensions in inch'}) == ('inch', 1)
@@ -94,16 +85,13 @@ def test_catalogue_unit_is_read_from_the_first_pages_else_mm():
     assert catalogue_unit({1: 'dimensions in mmx'}) == ('mm', None)  # not a unit
     assert catalogue_unit({}) == ('mm', None)
 
-
 def _reading(evidence='E/C 50 mm to axis, axis +1.2 cm', **edge):
     return dspy_steps.PieceSpacing(
         edge_spacing=dspy_steps.EdgeReading(measured_from='dimension_line', **edge), evidence=evidence
     )
 
-
 def _piece(text):
     return dict(piece=dict(page_text=text, bbox=[0, 0, 1, 1], source_text=[dict(text=text, bbox=[0.1, 0.1, 0.9, 0.9])]))
-
 
 def test_dspy_reader_keeps_the_offset_unit_and_accepts_a_negative_result_made_positive():
     pred = type('Pred', (), {})()
@@ -118,7 +106,6 @@ def test_dspy_reader_keeps_the_offset_unit_and_accepts_a_negative_result_made_po
     assert dspy_steps.spacing_reward(_piece('50 mm -120 mm'), pred) == 1.0
     edge = pred.reading.edge_spacing
     assert edge_to_centre(edge.printed_value, edge.unit, dspy_steps._edge_reference(edge))['value'] == 70
-
 
 def test_export_fills_a_missing_length_unit_from_the_catalogue_note(tmp_path):
     from facade_dspy.core.storage import dump, read
@@ -136,16 +123,13 @@ def test_export_fills_a_missing_length_unit_from_the_catalogue_note(tmp_path):
     assert read(tmp_path / 'data/internal/catalogue_unit.json') == dict(unit='cm', pdf_page=2, filled_measurements=1)
     assert _edge_distance(dict(measurements[0], edge_reference=dict(measured_from='rail_end')))['value'] == 50
 
-
 def _db_and_table(measurements):
     """article_db value and article table rows for the same facts, as export builds them."""
     linked = link_edge_offsets(measurements, {})
     db = [_edge_distance(m)['value'] for m in linked if m['property'] == 'edge_spacing']
     return db, {r['rail']: r for r in project(linked)['articles']}
 
-
 EDGE_FROM_RAIL_END = dict(rail_end='x0', measured_from='rail_end', offset=None)
-
 
 @pytest.mark.parametrize(
     'rail, offsets, others, db_value, table_x0',
@@ -165,12 +149,10 @@ def test_an_offset_printed_on_its_own_is_linked_to_its_edge_value(rail, offsets,
     if len(offsets) == 2:
         assert rows['top']['conflicts'] == ['edge_spacing_offset: 30 (p23) | 40 (p23)']
 
-
 def test_linking_does_not_change_its_inputs():
     edge = measurement('edge_spacing', 50, 'top', edge_reference=dict(EDGE_FROM_RAIL_END))
     link_edge_offsets([edge, measurement('toggle offset', 30, 'top', evidence='toggle offset 30')], {})
     assert edge['edge_reference'] == EDGE_FROM_RAIL_END
-
 
 def test_a_scanned_catalogue_unit_is_read_from_its_search_ocr(tmp_path):
     from facade_dspy.core.storage import dump, read
@@ -183,11 +165,9 @@ def test_a_scanned_catalogue_unit_is_read_from_its_search_ocr(tmp_path):
     assert measurements[0]['unit'] == 'inch'
     assert read(tmp_path / 'data/internal/catalogue_unit.json')['pdf_page'] == 1
 
-
 def test_a_negative_result_takes_its_absolute_value_with_no_question():
     corrected = _edge_distance(_fact(5, 'mm', 'x0', -12, 'mm'))  # #179: abs on the output, no question
     assert (corrected['value'], corrected['calculation_status']) == (7, 'end_to_centre')
-
 
 def test_a_separate_offset_without_a_unit_takes_the_catalogue_unit_and_is_marked(tmp_path):
     from facade_dspy.core.storage import dump
@@ -208,7 +188,6 @@ def test_a_separate_offset_without_a_unit_takes_the_catalogue_unit_and_is_marked
     db, rows = _db_and_table([edge, offset])
     assert db == [pytest.approx(76.2)] and rows['top']['edge_spacing']['x0'] == [pytest.approx(76.2)] * 2
 
-
 def test_an_interval_with_a_negative_limit_takes_absolute_values_in_both_outputs():
     reference = dict(rail_end='x0', measured_from='dimension_line', offset=-25, offset_unit='mm')
     crossing = measurement('edge_spacing', [20, 40], 'top', bound='interval', edge_reference=reference)
@@ -217,7 +196,6 @@ def test_an_interval_with_a_negative_limit_takes_absolute_values_in_both_outputs
     positive = measurement('edge_spacing', [30, 40], 'top', bound='interval', edge_reference=reference)
     db, rows = _db_and_table([positive])
     assert db == [[5, 15]] and rows['top']['edge_spacing']['x0'] == [5, 15]
-
 
 def test_a_negative_printed_edge_value_is_treated_the_same_in_dspy_and_article_db():
     pred = type('Pred', (), {})()
@@ -230,7 +208,6 @@ def test_a_negative_printed_edge_value_is_treated_the_same_in_dspy_and_article_d
     db = _edge_distance(_fact(-50, 'mm', 'x0', None, None) | dict(edge_reference=dict(measured_from='rail_end')))
     assert dspy_value['value'] == db['value'] == 50 and set(dspy_value) == {'value', 'offset_applied'}
     assert db['calculation_status'] == 'end_to_centre'
-
 
 def _limit(bound, value, rail='top', end='x0', condition=None, subject='entity:a', page=1):
     return dict(
@@ -247,14 +224,12 @@ def _limit(bound, value, rail='top', end='x0', condition=None, subject='entity:a
         evidence=f'{bound} {value}',
     )
 
-
 def test_a_minimum_and_a_maximum_for_the_same_place_are_one_range():
     from facade_dspy.catalogue.assembly import _merge_bounds
 
     [merged] = _merge_bounds([_limit('minimum', 100), _limit('maximum', 150)])
     assert (merged['value'], merged['bound']) == ([100, 150], 'interval')
     assert [ref['text'] for ref in merged['equivalent_evidence']] == ['minimum 100', 'maximum 150']
-
 
 @pytest.mark.parametrize(
     'facts',
@@ -273,7 +248,6 @@ def test_limits_of_different_places_or_unclear_pairs_are_not_merged(facts):
 
     assert sorted(map(id, _merge_bounds(facts))) == sorted(map(id, facts))
 
-
 def test_a_conflict_between_rails_does_not_hide_the_value_a_row_computed_for_its_own_rail():
     from facade_dspy.output.article_table import _hide_conflicted_values
 
@@ -289,7 +263,6 @@ def test_a_conflict_between_rails_does_not_hide_the_value_a_row_computed_for_its
     row = dict(edge_spacing=dict(x0=[100, 150], x1=None), spacing=50, conflicts=[])
     _hide_conflicted_values(row, article)  # a row without its own edge facts still takes the article's conflict
     assert row['edge_spacing'] is None
-
 
 def test_a_dimension_line_with_no_offset_printed_on_its_rail_is_the_end_to_centre():
     reference = dict(rail_end=None, measured_from='dimension_line', offset=None, offset_unit=None)

@@ -37,11 +37,9 @@ ROLE_BY_PREDICATE = {
     'moves_relative_to': ('moving_part', 'reference_part'),
 }
 
-
 def _ref(provenance, kind='detail', text=None, page=None):
     box = (provenance or {}).get('bbox')
     return dict(page=page or provenance['pdf_page'], kind=kind, bbox=box if box and len(box) == 4 else None, text=text)
-
 
 def _fact_ref(fact):
     if fact.get('provenance'):
@@ -49,14 +47,12 @@ def _fact_ref(fact):
         return _ref(fact['provenance'], kind, fact.get('evidence') or fact.get('source_header'))
     return dict(page=fact['page'], kind='other', bbox=None, text=f"linked article {fact.get('linked_from')}")
 
-
 def _clean(value):
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         return float(value)
     if isinstance(value, list) and all(isinstance(v, (int, float)) for v in value):
         return [float(v) for v in value]
     return value if isinstance(value, (str, bool)) or value is None else str(value)
-
 
 def _merge_bounds(facts):
     """A minimum and a maximum printed for the same place - same occurrence, page, rail, rail end, condition
@@ -104,7 +100,6 @@ def _merge_bounds(facts):
                 )
             )
     return merged + [fact for fact in facts if id(fact) not in used]
-
 
 def _pick(facts, occurrence_ids, field=None, page=None, table_first=False):
     """Facts printed for this occurrence first, then the rest; returns (chosen, conflicting values).
@@ -159,7 +154,6 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False):
             conflicts.append(conflict)
     return chosen, conflicts
 
-
 def _other_places(facts, chosen, field):
     """{name: fact} for each other place (condition, rail, rail end) where this article's value differs from
     the chosen one: an article record holds one value per field, so these are kept in 'other' under their
@@ -184,19 +178,16 @@ def _other_places(facts, chosen, field):
         found.setdefault(f'{field} ({where})', fact)
     return found
 
-
 def _installation_place(fact):
     rail = frozenset(rules.label_words(fact.get('rail')).split())
     end = (fact.get('edge_reference') or {}).get('rail_end')
     return rail, end, rules.label_words(fact.get('condition')), rules.label_words(fact.get('datum'))
-
 
 def _same_place(left, right):
     """The same place as printed: rail, rail end, condition and datum all equal. A part the catalogue does
     not print is null, a place of its own: '2 per half-trans.' with no condition does not conflict with
     '2 per trans.' under a printed one."""
     return left == right
-
 
 def _value(fact, **extra):
     return dict(
@@ -209,7 +200,6 @@ def _value(fact, **extra):
         **extra,
     )
 
-
 def _edge(fact):
     """offset_applied comes from the edge_spacing calculation (catalogue_databases._edge_distance)."""
     return _value(
@@ -220,19 +210,16 @@ def _edge(fact):
         offset_applied=fact.get('offset_applied'),
     )
 
-
 def _number_only(node, role):
     """The label prints no name: only the article number, a size or a note ('A100 9 mm', 'A100 (Black)')."""
     head = re.split(r'[(,;]', node.get('label') or '', maxsplit=1)[0].replace(node.get('article_id') or '\0', '')
     return bool(role) and not re.search(r'[^\W\d_]{3}', head)
-
 
 def _label(node, used):
     base = node.get('label') or node.get('kind') or 'part'
     label = base if base not in used else f"{base} ({node['id']})"
     used.add(label)
     return label
-
 
 def _article(record, nodes, index, used):
     node = nodes[0]
@@ -345,13 +332,11 @@ def _article(record, nodes, index, used):
         item['missing_information'].append('article id not printed')
     return item
 
-
 def _printed_identity(record, node):
     """The part is identified in print: its article ID is printed (not inferred), a table lists it, or its name
     is printed beside it (the reader marks that explicit)."""
     named = node.get('evidence_status') == 'explicit'
     return bool(record.get('profile_id')) or bool(record.get('table_observations')) or named
-
 
 def _relation(claim, refs, local_nodes, article_rows, system_type, unresolved, shared_fasteners=()):
     predicate = claim['canonical_predicate']
@@ -440,7 +425,6 @@ def _relation(claim, refs, local_nodes, article_rows, system_type, unresolved, s
     item['system_part'] = system_type  # the detail's system as the reader read it
     return item
 
-
 def _table_outputs(catalogue, records, index):
     """Retain explicit table rows as article observations, including table-only parts."""
     outputs = []
@@ -496,7 +480,6 @@ def _table_outputs(catalogue, records, index):
                 )
             )
     return outputs
-
 
 def detail_outputs(
     catalogue, details, entities, article_database, assembly_database, index, references=(), source_text=()
@@ -595,7 +578,6 @@ def detail_outputs(
             )
     outputs.extend(_table_outputs(catalogue, article_database, index))
     return outputs, issues
-
 
 def file_name(output):
     local = re.sub(r'[^A-Za-z0-9]+', '_', output['detail_id'].split(':')[-1])[:40]

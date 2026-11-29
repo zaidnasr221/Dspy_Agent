@@ -21,15 +21,12 @@ from helpers.relationships import PipelineBackend, gold_detail, record
 
 ROOT = Path(__file__).resolve().parents[1]
 
-
 # --- knowledge and system type ----------------------------------------------------------------
-
 
 def test_the_system_type_is_the_readers_and_never_computed_from_part_names():
     # CC: a pressure plate or a cover cap in the detail; SG: glass bonded by silicone (reading rules).
     assert 'CC when it shows any of: pressure plate' in READING_RULES and 'otherwise SG when' in READING_RULES
     assert not hasattr(rules, 'family') and not hasattr(rules, 'detail_system')
-
 
 def test_assembly_issues():
     nodes = {
@@ -46,21 +43,17 @@ def test_assembly_issues():
     )
     assert rules.assembly_issues(dict(predicate='fixed_to', source='p', target='m', fastener_id='s'), nodes) == []
 
-
 def test_drawing_reference_conventions_are_data():
     conventions = json.loads((ROOT / 'facade_dspy/knowledge/catalogue_conventions.json').read_text(encoding='utf-8'))
     assert rules.DRAWING_REFERENCE_PATTERNS == tuple(conventions['drawing_reference_patterns'])
     assert 'K\\d{7}' not in (ROOT / 'facade_dspy/knowledge/rules.py').read_text(encoding='utf-8')
     assert 'geff' not in (ROOT / 'facade_dspy/contracts/schema.py').read_text(encoding='utf-8')
 
-
 # --- article index and cross-page links ---------------------------------------------------------
-
 
 def test_article_base_and_variant():
     assert articles.article_base('235 918-14.5') == ('235918', '14.5')
     assert articles.article_base('32374') == ('32374', None)
-
 
 def test_base_id_links_to_variant_only_with_printed_size():
     db = [
@@ -84,15 +77,12 @@ def test_base_id_links_to_variant_only_with_printed_size():
         unresolved[0]['link_status'] == 'variant_unresolved' and issues[0]['category'] == 'article_variant_unresolved'
     )
 
-
 def test_same_article_on_two_pages_is_linked_with_pages():
     db = [record('32374', [42, 71])]
     index = articles.build_index(db)
     assert index['32374']['seen_on'] == [42, 71]
 
-
 # --- explicit references ------------------------------------------------------------------------
-
 
 def ref_inputs(text, page=49, printed=None):
     prov = dict(pdf_page=page, bbox=[0, 0, 1, 1])
@@ -109,7 +99,6 @@ def ref_inputs(text, page=49, printed=None):
     index = [dict(pdf_page=n, printed_page=(printed or {}).get(n)) for n in range(1, 76)]
     return details, instructions, [], [], [], [], index
 
-
 def test_references_resolve_relative_and_printed_pages():
     links = references.find(*ref_inputs('Refer next page for section-1'))
     assert links[0]['target_pages'] == [50] and links[0]['status'] == 'resolved'
@@ -117,19 +106,15 @@ def test_references_resolve_relative_and_printed_pages():
     assert links[0]['target_pages'] == [60]
     assert references.find(*ref_inputs('See page 300'))[0]['status'] == 'unresolved'
 
-
 def test_page_headers_are_not_references():
     assert references.find(*ref_inputs('Page 1 of the catalogue')) == []
 
-
 # --- contracts and metric -----------------------------------------------------------------------
-
 
 def test_schema_files_are_in_sync_with_models():
     for name, model in CONTRACTS.items():
         path = ROOT / 'schemas' / f'{name}.schema.json'
         assert json.loads(path.read_text(encoding='utf-8')) == json.loads(render(model)), name
-
 
 def test_metric_rewards_exact_and_zeroes_invented_values():
     gold = gold_detail()
@@ -143,9 +128,7 @@ def test_metric_rewards_exact_and_zeroes_invented_values():
     assert report['score'] == 0.0 and report['invented']
     assert score([gold], [])['score'] == 0.0
 
-
 # --- end to end: mock backend, no API -----------------------------------------------------------
-
 
 def test_end_to_end_detail_outputs_without_api(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
@@ -192,12 +175,10 @@ def test_end_to_end_detail_outputs_without_api(tmp_path):
     )
     assert read(Path(replay.snapshot_directory) / 'data/internal/detail_outputs.json') == outputs
 
-
 def test_schemas_folder_has_only_the_published_contracts():
     assert sorted(p.name for p in (ROOT / 'schemas').glob('*.schema.json')) == sorted(
         f'{n}.schema.json' for n in CONTRACTS
     )
-
 
 def test_prompts_carry_the_output_contract():
     from facade_dspy.pipeline.agent import RELATION_RULES, REVIEW_RULES
@@ -221,7 +202,6 @@ def test_prompts_carry_the_output_contract():
     for prompt in (READING_RULES, REVIEW_RULES, RELATION_RULES):
         assert 'ALUPCO' not in prompt and 'Technal' not in prompt and 'K\\d{7}' not in prompt
 
-
 def test_fixed_to_with_fastener_is_one_fixing_relationship():
     from facade_dspy.output.relationship_status import relationship_status
 
@@ -236,7 +216,6 @@ def test_fixed_to_with_fastener_is_one_fixing_relationship():
         fastener_id='p',
     )
     assert 'fastener_is_an_endpoint_of_its_own_fixing' in relationship_status(rel, nodes['p'], nodes['t'], False)[1]
-
 
 def test_output_folder_has_only_the_needed_files(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
@@ -265,9 +244,7 @@ def test_output_folder_has_only_the_needed_files(tmp_path):
         assert f'{dropped}.json' not in internal
     assert (data / 'internal' / 'details').is_dir()
 
-
 # --- classification-process deliverables ---------------------------------------------------------
-
 
 def test_catalogue_deliverables_follow_the_process(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
@@ -299,7 +276,6 @@ def test_catalogue_deliverables_follow_the_process(tmp_path):
     assert all(a['fastener_assigned'] is None for a in assembly_db['assemblies'] if a['relation'] != 'fixed')
     assert all(p['article'] in by_id for a in assembly_db['assemblies'] for p in a['participants'])
 
-
 def test_profile_2d_view_feeds_the_article_db_only(tmp_path):
     class ProfileBackend(PipelineBackend):
         def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
@@ -318,10 +294,8 @@ def test_profile_2d_view_feeds_the_article_db_only(tmp_path):
     assert any('is not an assembly' in u for u in section['unresolved'])
     assert read(data / 'assembly_db.json')['assemblies'] == []
 
-
 def test_views_feed_the_article_or_the_assembly_db():
     assert rules.view_feeds('profile_2d') == 'article' and rules.view_feeds('assembly_isometric') == 'assembly'
-
 
 def test_deliverables_keep_spacing_on_any_article_and_reject_fastener_on_non_fixed():
     from facade_dspy.contracts.schema import validate_deliverables
@@ -348,7 +322,6 @@ def test_deliverables_keep_spacing_on_any_article_and_reject_fastener_on_non_fix
     with pytest.raises(ValueError, match="only allowed when relation is 'fixed'"):
         validate_deliverables(dict(catalogue='c', articles=[art]), dict(catalogue='c', assemblies=[asm]))
 
-
 def test_tools_read_old_and_new_result_layouts(tmp_path):
     from facade_dspy.core.storage import dump, intermediate
 
@@ -357,7 +330,6 @@ def test_tools_read_old_and_new_result_layouts(tmp_path):
     dump(new / 'data/internal/detail_outputs.json', [])
     assert intermediate(old, 'detail_outputs') == old / 'data/detail_outputs.json'
     assert intermediate(new, 'detail_outputs') == new / 'data/internal/detail_outputs.json'
-
 
 def test_an_error_on_a_relation_with_no_numbered_part_does_not_stop_the_document():
     from facade_dspy.output.relationship_status import unresolved_errors
@@ -368,7 +340,6 @@ def test_an_error_on_a_relation_with_no_numbered_part_does_not_stop_the_document
     assert unresolved_errors([finding], relations, nodes, {}) == []
     nodes['a'] = dict(article_id='32477', kind='profile')  # one numbered part: the relation can be published
     assert unresolved_errors([finding], relations, nodes, {}) == [finding]
-
 
 def test_only_relations_with_a_numbered_part_are_sent_for_verification():
     from facade_dspy.pipeline.agent import FacadeExtractionAgent

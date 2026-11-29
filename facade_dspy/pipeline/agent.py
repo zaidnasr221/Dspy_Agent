@@ -33,7 +33,6 @@ from time import perf_counter
 from facade_dspy.pipeline.importer import import_regions, snapshot_plan
 from facade_dspy.pipeline.checks import EXPECTED_FAILURES, SourceChecks
 
-
 class StageTimer:
     def start(self):
         self.started = perf_counter()
@@ -50,14 +49,12 @@ class StageTimer:
         total = perf_counter() - getattr(self, 'started', perf_counter())
         print(f'[timing] total: {total:.2f}s ({outcome}{", " + error_type if error_type else ""})', flush=True)
 
-
 class CatalogueSignature(dspy.Signature):
     """Turn a PDF URL into evidence-backed proposed knowledge and review artifacts."""
 
     pdf_url: str = dspy.InputField()
     output_directory: str = dspy.OutputField()
     coverage: dict = dspy.OutputField()
-
 
 def existing_bundle(folder, source_sha):
     """(published snapshot, its document.json) of a saved run of the same PDF bytes."""
@@ -66,7 +63,6 @@ def existing_bundle(folder, source_sha):
     if doc.get('sha256', doc.get('source_sha256')) != source_sha:
         raise ValueError('Saved results belong to a different source PDF')
     return folder, doc
-
 
 class FacadeExtractionAgent(SourceChecks, dspy.Module):
     """Fixed-stage tool agent: evidence jobs, not an unbounded model-controlled loop."""

@@ -25,14 +25,11 @@ ALUPCO = dict(
     unresolved=[],
 )
 
-
 @pytest.fixture
 def alupco():
     return None  # one generic rule set; kept as a fixture so test signatures stay readable
 
-
 # --- 1. Table article ID tokenization -------------------------------------------------
-
 
 @pytest.mark.parametrize(
     'cell,expected',
@@ -57,7 +54,6 @@ def test_page15_article_cells_keep_complete_ids(cell, expected, alupco):
     found, drawings, leftover = rules.table_articles(cell)
     assert (found, drawings, leftover) == (expected, [], '')
 
-
 @pytest.mark.parametrize(
     'cell',
     [
@@ -77,18 +73,15 @@ def test_page15_dimensions_never_become_components_or_questions(cell, alupco):
     assert rules.table_articles(cell) == ([], [], '')
     assert not rules.literal_article(cell.strip('()'), 'isolator')
 
-
 @pytest.mark.parametrize('cell', ['34', '22', '6'])
 def test_short_numbers_in_article_column_are_questions_not_components(cell, alupco):
     # Dimension-chain values (page 15: 34, 22, 6) are not IDs, but nothing in an article column is dropped silently.
     assert rules.table_articles(cell) == ([], [], cell)
 
-
 def test_variant_suffix_is_never_split_into_a_second_component(alupco):
     found, _, _ = rules.table_articles('235 918-11.5 / 235 918-20.5')
     assert found == ['235 918-11.5', '235 918-20.5']
     assert '11.5' not in found and '20.5' not in found
-
 
 def test_alupco_spellings_share_a_key_but_variants_stay_distinct(alupco):
     key = rules.article_key
@@ -97,15 +90,12 @@ def test_alupco_spellings_share_a_key_but_variants_stay_distinct(alupco):
     # One generic rule: spacing between digit groups never splits a component.
     assert rules.article_key('123 456') == rules.article_key('123456')
 
-
 # --- 2. Strict relationship eligibility -----------------------------------------------
 
 TOP = [0, 0, 1, 0.5]
 
-
 def n(kind, box=(0.3, 0.2, 0.4, 0.3), detail='transom'):
     return dict(kind=kind, bbox=list(box), detail_id=detail)
-
 
 def r(
     predicate='inserted_into',
@@ -124,7 +114,6 @@ def r(
         bbox=list(box),
         evidence=evidence,
     )
-
 
 @pytest.mark.parametrize(
     'rel,source,target,status,reason',
@@ -151,10 +140,8 @@ def test_relationship_eligibility(rel, source, target, status, reason, alupco):
     assert actual == status
     assert (reason in reasons) if reason else reasons == []
 
-
 def test_model_error_disputes_an_otherwise_valid_relation(alupco):
     assert relationship_status(r(), n('isolator'), n('transom'), True, scope=TOP)[0] == 'disputed'
-
 
 @pytest.mark.parametrize(
     'verdict,status,reason',
@@ -169,9 +156,7 @@ def test_relationship_verification_gates_eligibility(verdict, status, reason):
     actual, reasons = relationship_status(r(), n('isolator'), n('transom'), False, scope=TOP, verification=verdict)
     assert actual == status and ((reason in reasons) if reason else reasons == [])
 
-
 # --- End to end through the real export -----------------------------------------------
-
 
 class Page15(FakeBackend):
     def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
@@ -260,7 +245,6 @@ class Page15(FakeBackend):
                 ],
             )
         return reply
-
 
 def test_page15_export(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')

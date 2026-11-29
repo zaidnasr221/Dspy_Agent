@@ -11,14 +11,12 @@ from facade_dspy.knowledge.numbers import parse_length
 from facade_dspy.pipeline import agent
 from helpers.pipeline import page_result
 
-
 def test_a_stray_non_english_printed_word_does_not_reject_the_page():
     page = page_result(3)
     page['nodes'][0]['label'] = 'Pfostenprofil für Glas'
     page['tables'][0]['rows'][0]['cells'] = ['A100', 'Größe 52']
     result = validate(page, 3)
     assert result['nodes'][0]['label'] == 'Pfostenprofil für Glas'
-
 
 @pytest.mark.parametrize(
     'change,message',
@@ -43,14 +41,12 @@ def test_controlled_values_and_units_are_english(change, message):
     with pytest.raises(ValueError, match=message):
         validate(page, 3)
 
-
 def test_lengths_are_read_from_english_units_only():
     assert parse_length('150 mm')[0] == 150
     assert parse_length('15', 'cm')[0] == 150
     assert parse_length('2 m')[0] == 2000
     units = rules.knowledge('spacing_notation')['units']
     assert all(unit.isascii() for unit in units)
-
 
 def test_shipped_knowledge_and_prompts_have_no_arabic():
     arabic = re.compile('[؀-ۿ]')
@@ -59,7 +55,6 @@ def test_shipped_knowledge_and_prompts_have_no_arabic():
     for name in ('READING_RULES', 'REVIEW_RULES', 'RELATION_RULES', 'IDENTITY_RULES'):
         assert not arabic.search(getattr(agent, name)), name
         assert 'Arabic' not in getattr(agent, name), name
-
 
 @pytest.mark.parametrize(
     'unit, quote, printed',
@@ -77,17 +72,14 @@ def test_shipped_knowledge_and_prompts_have_no_arabic():
 def test_a_unit_is_printed_only_as_a_whole_symbol(unit, quote, printed):
     assert rules.printed_unit(unit, quote) is printed
 
-
 def test_labels_are_compared_in_lower_case_with_single_spaces():
     assert rules.label_words('Corner  Mullion_profile') == 'corner mullion profile'
-
 
 @pytest.mark.parametrize('unit', ['45°', '°', 'mm²', 'cm³', 'cm⁴', 'µm', 'kg/m'])
 def test_unit_symbols_are_english(unit):
     page = page_result(3)
     page['measurements'][0].update(unit=unit)
     assert validate(page, 3)['measurements'][0]['unit'] == unit
-
 
 def test_a_non_english_unit_drops_only_its_measurement():
     page = page_result(3)
@@ -96,7 +88,6 @@ def test_a_non_english_unit_drops_only_its_measurement():
     assert [m['property'] for m in value['measurements']] == ['width']
     assert any("unit 'мм' is not English" in note for note in notes)
     validate(value, 3)
-
 
 def test_a_region_with_symbol_units_completes(tmp_path):
     """#201: a measurement printed as 45° (or cm³) no longer fails its region; the run completes and the

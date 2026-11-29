@@ -7,7 +7,6 @@ import pytest
 from helpers.benchmark import inputs
 from facade_dspy.evaluation.compare_batch import page_records
 
-
 def test_benchmark_scores_each_metric_independently_of_model_local_ids():
     from facade_dspy.evaluation.benchmark import evaluate
 
@@ -31,7 +30,6 @@ def test_benchmark_scores_each_metric_independently_of_model_local_ids():
     assert metrics['table_structure']['f1'] == 1
     assert metrics['table_cells']['f1'] == 0.5
 
-
 def test_benchmark_reports_missing_regions_and_rejects_ambiguous_predictions():
     from facade_dspy.evaluation.benchmark import evaluate
 
@@ -43,7 +41,6 @@ def test_benchmark_reports_missing_regions_and_rejects_ambiguous_predictions():
     assert report['unlabelled_predictions'] == 1
     with pytest.raises(ValueError, match='Duplicate prediction'):
         evaluate(truth, [prediction, prediction])
-
 
 def test_benchmark_distinguishes_matching_articles_in_different_details():
     from facade_dspy.evaluation.benchmark import evaluate
@@ -58,7 +55,6 @@ def test_benchmark_distinguishes_matching_articles_in_different_details():
     metrics = evaluate(truth, [prediction])['metrics']
     assert metrics['article_ids']['f1'] == 1
     assert metrics['relationships']['false_positive'] == metrics['relationships']['false_negative'] == 1
-
 
 def test_benchmark_cli_reads_saved_json_without_extraction(tmp_path):
     truth, prediction = inputs()
@@ -85,9 +81,7 @@ def test_benchmark_cli_reads_saved_json_without_extraction(tmp_path):
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout)['metrics']['article_ids']['f1'] == 1
 
-
 # test_fixing_comparison.py
-
 
 def records(sheet, path):
     participants = [
@@ -116,7 +110,6 @@ def records(sheet, path):
         13,
     )
 
-
 def test_fixing_match_is_independent_of_ordered_path():
     reference = records('Silicone sealant', ['Clamp', 'Aluminium bent sheet'])
     equivalent = records('Silicone sealant on backing rod', ['Clamp', 'Aluminum bent sheet'])
@@ -128,7 +121,6 @@ def test_fixing_match_is_independent_of_ordered_path():
     assert reference['fixing_paths'] == equivalent['fixing_paths']
     assert not missing['fixing_paths']
     assert reference['fixing_paths'] != reversed_path['fixing_paths']
-
 
 def test_occurrence_suffix_needs_matching_source_label():
     from facade_dspy.evaluation.compare_batch import occurrence_name

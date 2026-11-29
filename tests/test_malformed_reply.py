@@ -13,7 +13,6 @@ from facade_dspy.document.source import band_split, drawing_cut, split_unit
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from helpers.pipeline import FakeBackend, pdf_file
 
-
 class Malformed(FakeBackend):
     """Raises MalformedReply on the listed extraction calls (1-based), answers normally otherwise."""
 
@@ -27,7 +26,6 @@ class Malformed(FakeBackend):
             raise MalformedReply('Synthetic invalid JSON')
         return super().execute(task, prompt, schema, folder, heartbeat)
 
-
 class Truncating(FakeBackend):
     """The whole drawing page (page 1) is cut short by the output limit; every other region fits."""
 
@@ -37,10 +35,8 @@ class Truncating(FakeBackend):
             raise IncompleteRead('Synthetic output-token limit')
         return super().execute(task, prompt, schema, folder, heartbeat)
 
-
 def unit_ids(result):
     return [u['unit_id'] for u in read(Path(result.output_directory) / 'units.json')]
-
 
 @pytest.mark.parametrize(
     'bad, reads, coverage',
@@ -56,7 +52,6 @@ def test_invalid_json_rereads_the_same_region_once_and_never_splits(tmp_path, ba
     assert unit_ids(result) == ['p0001:full', 'p0002:full']  # no :1 / :2 children
     assert calls.count('extraction') == reads
     assert result.coverage[coverage[0]] == coverage[1]
-
 
 def drawing_pdf(path, boxes, frame=False, pages=1):
     doc = pymupdf.open()
@@ -79,14 +74,11 @@ def drawing_pdf(path, boxes, frame=False, pages=1):
     doc.close()
     return path
 
-
 UNIT = dict(unit_id='p0001:full', pdf_page=1, bbox=[0, 0, 1, 1], depth=0, parent=None, imported=False)
-
 
 def run_with(tmp_path, *args, **kwargs):
     drawing_pdf(tmp_path / 'source.pdf', *args, **kwargs)
     return tmp_path
-
 
 def test_drawing_is_cut_through_the_empty_band_between_details(tmp_path):
     cut = drawing_cut(run_with(tmp_path, [(0.1, 0.4), (0.6, 0.9)], frame=True), UNIT)
@@ -94,15 +86,12 @@ def test_drawing_is_cut_through_the_empty_band_between_details(tmp_path):
     top, bottom = split_unit(UNIT, cut)
     assert top['bbox'] == [0, 0, 1, cut] and bottom['bbox'] == [0, cut, 1, 1]
 
-
 def test_band_nearest_the_middle_is_used(tmp_path):
     cut = drawing_cut(run_with(tmp_path, [(0.05, 0.3), (0.35, 0.62), (0.66, 0.95)]), UNIT)
     assert 0.62 < cut < 0.66
 
-
 def test_one_drawing_over_the_whole_middle_is_not_cut(tmp_path):
     assert drawing_cut(run_with(tmp_path, [(0.1, 0.9)], frame=True), UNIT) is None
-
 
 def test_truncated_drawing_is_split_between_its_details(tmp_path):
     pdf = drawing_pdf(tmp_path / 'fixture.pdf', [(0.1, 0.4), (0.6, 0.9)], pages=2)
@@ -113,10 +102,8 @@ def test_truncated_drawing_is_split_between_its_details(tmp_path):
     assert sorted(units) == ['p0001:full', 'p0001:full:1', 'p0001:full:2', 'p0002:full']
     assert 0.4 < units['p0001:full:1']['bbox'][3] == units['p0001:full:2']['bbox'][1] < 0.6
 
-
 def test_malformed_reply_is_not_an_incomplete_read():
     assert issubclass(MalformedReply, ToolFailure) and not issubclass(MalformedReply, IncompleteRead)
-
 
 def test_anthropic_reply_without_json_is_malformed(tmp_path, monkeypatch):
     from helpers.anthropic import backend, reply
@@ -124,7 +111,6 @@ def test_anthropic_reply_without_json_is_malformed(tmp_path, monkeypatch):
     api, folder = backend(tmp_path, monkeypatch, [], answer=reply(text='no json here'))
     with pytest.raises(MalformedReply):
         api.execute('extraction', 'read', {}, folder, lambda: None)
-
 
 def openai_backend(tmp_path, monkeypatch, response):
     from facade_dspy.backends.openai_api import OpenAIResponses
@@ -137,9 +123,7 @@ def openai_backend(tmp_path, monkeypatch, response):
     (folder / 'scope.json').write_text('{}', encoding='utf-8')
     return api, folder
 
-
 USAGE = {'input_tokens': 100, 'output_tokens': 10}
-
 
 @pytest.mark.parametrize(
     'response,error',
@@ -168,7 +152,6 @@ def test_openai_only_the_output_limit_is_cut_short(tmp_path, monkeypatch, respon
         api.execute('extraction', 'read', {}, folder, lambda: None)
     assert type(raised.value) is error
 
-
 def scanned_pdf(path, pages=2):
     """Page 1 is one full-page image with two details drawn in it (a scan); page 2 is plain text."""
     doc = pymupdf.open()
@@ -185,11 +168,9 @@ def scanned_pdf(path, pages=2):
     doc.close()
     return path
 
-
 def test_scanned_page_is_never_cut(tmp_path):
     scanned_pdf(tmp_path / 'source.pdf', pages=1)
     assert drawing_cut(tmp_path, UNIT) is None
-
 
 def test_region_without_content_is_never_cut(tmp_path):
     doc = pymupdf.open()
@@ -197,7 +178,6 @@ def test_region_without_content_is_never_cut(tmp_path):
     doc.save(tmp_path / 'source.pdf')
     doc.close()
     assert drawing_cut(tmp_path, UNIT) is None
-
 
 @pytest.mark.parametrize(
     'make',
@@ -209,7 +189,6 @@ def test_a_truncated_drawing_that_cannot_be_cut_is_not_split(tmp_path, make):
     agent = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Truncating(calls))
     result = agent(pdf_url=make(tmp_path / 'fixture.pdf').as_uri())
     assert unit_ids(result) == ['p0001:full', 'p0002:full'] and calls.count('truncated') == 1
-
 
 def test_band_split_avoids_cutting_tables():
     assert band_split([]) == 0.5

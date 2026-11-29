@@ -4,7 +4,6 @@ import pytest
 
 from facade_dspy.output.article_table import build_article_table
 
-
 @pytest.mark.parametrize(
     ('left', 'right', 'equivalent'),
     [
@@ -26,7 +25,6 @@ def test_length_conflicts_keep_distinct_values_and_merge_equivalent_evidence(lef
     assert bool(conflicts) is not equivalent
     assert [e['page'] for e in chosen['equivalent_evidence']] == ([1, 2] if equivalent else [1])
 
-
 def test_aliased_size_headers_keep_variant_candidates():
     from facade_dspy.catalogue.articles import for_occurrence
 
@@ -46,7 +44,6 @@ def test_aliased_size_headers_keep_variant_candidates():
 
     assert candidates('Shape annotation') == candidates('Printed size') == ['TEST1 12 mm', 'TEST1 14 mm']
 
-
 def article(profile_id='LA026', **fields):
     return dict(
         dict(
@@ -56,7 +53,6 @@ def article(profile_id='LA026', **fields):
         ),
         **fields,
     )
-
 
 def measurement(property, value, rail='top', condition='single glazing', page=23, **fields):
     return dict(
@@ -73,10 +69,8 @@ def measurement(property, value, rail='top', condition='single glazing', page=23
         **fields,
     )
 
-
 def project(measurements, articles=None):
     return build_article_table(dict(catalogue='Fixture', articles=articles or [article()]), measurements)
-
 
 def test_four_rails_symbols_offsets_and_printed_quantity():
     facts = []
@@ -125,7 +119,6 @@ def test_four_rails_symbols_offsets_and_printed_quantity():
         )
     assert data == dict(catalogue='Fixture', articles=wanted, symbol_definitions=[])
 
-
 def test_exact_edges_and_max_spacing():
     (result,) = project(
         [
@@ -157,7 +150,6 @@ def test_exact_edges_and_max_spacing():
         evidence=[],
     )
 
-
 def test_conflicts_conditions_units_and_edge_without_rail_end():
     rows = project(
         [
@@ -175,7 +167,6 @@ def test_conflicts_conditions_units_and_edge_without_rail_end():
     assert single['edge_spacing_rule'] is None
     assert single['pages'] == [8, 23]
 
-
 def test_measurement_string_evidence_uses_provenance_page():
     (row,) = project(
         [measurement('spacing', 120, page=8, evidence='120 mm; see page 99')],
@@ -189,11 +180,9 @@ def test_measurement_string_evidence_uses_provenance_page():
     assert row['spacing'] == 120
     assert row['pages'] == [8, 51]
 
-
 def test_article_table_keeps_occurrence_page_without_measurements():
     (row,) = project([], [article('32374', occurrences=[dict(page=51)])])['articles']
     assert row['pages'] == [51]
-
 
 @pytest.mark.parametrize(
     ('condition', 'expected'),
@@ -220,14 +209,12 @@ def test_spacing_definition_follows_document_reference(condition, expected):
     assert (result['spacing'], result['spacing_rule']) == expected
     assert result['pages'] == [8, 23]
 
-
 def test_printed_reference_resolves_to_different_physical_page():
     from facade_dspy.document.references import find
 
     facts = [measurement('spacing', 'd', evidence='d as defined at page 8; see page 8')]
     links = find([], [], [], [], [], facts, [{'pdf_page': 8}, {'pdf_page': 10, 'printed_page': '8'}, {'pdf_page': 23}])
     assert [(link['status'], link['target_pages']) for link in links] == [('resolved', [10])] * 2
-
 
 def test_fragmented_rail_measurements_merge_with_shared_quantity_and_offset():
     facts = [
@@ -256,11 +243,9 @@ def test_fragmented_rail_measurements_merge_with_shared_quantity_and_offset():
     assert ambiguous['edge_spacing'] == {'x0': None, 'x1': None}
     assert ambiguous['conflicts'] == ['edge_spacing_offset: 30 (p23) | 40 (p23)']
 
-
 def test_unmatched_rail_keeps_printed_text():
     (row,) = project([measurement('spacing', 150, 'Custom Rail')])['articles']
     assert row['rail'] == 'Custom Rail'
-
 
 def test_all_rail_spacing_applies_to_matching_rail_without_separate_row():
     facts = [
@@ -282,7 +267,6 @@ def test_all_rail_spacing_applies_to_matching_rail_without_separate_row():
     (right,) = project([measurement('spacing', 120, 'Fixing at right jamb')])['articles']
     assert right['rail'] == 'right'
 
-
 def test_notation_matches_alternative_offset_end_and_count_wording():
     facts = [
         measurement(
@@ -294,7 +278,6 @@ def test_notation_matches_alternative_offset_end_and_count_wording():
     (row,) = project(facts)['articles']
     assert row['edge_spacing'] == {'x0': [150, 150], 'x1': [150, 150]}
     assert (row['quantity'], row['quantity_per']) == (4, 'side')
-
 
 def test_article_table_review_checks_numbered_glass_and_piece_layout_rails_without_edits():
     from facade_dspy.output.article_table import article_table_review_questions
@@ -321,7 +304,6 @@ def test_article_table_review_checks_numbered_glass_and_piece_layout_rails_witho
     assert [p['profile_role'] for p in parts] == ['glass', 'infill', 'toggle', 'toggle']
     assert len(list(article_table_review_questions(outputs, [], set()))) == 2
 
-
 def test_quantity_count_markers_are_data_driven(monkeypatch):
     from facade_dspy.output import article_table
 
@@ -331,7 +313,6 @@ def test_quantity_count_markers_are_data_driven(monkeypatch):
     monkeypatch.setattr(article_table, 'COUNT', article_table._count_pattern(['{n} units']))
     assert article_table._quantity({'value': '6 units'}) == 6
     assert article_table._quantity({'value': '4pcs'}) is None
-
 
 @pytest.mark.parametrize('span', ['n.d', 'm.d', '2d', '3 x d', 'n×d'])
 @pytest.mark.parametrize('limit', [150, 'd/2'])
@@ -351,7 +332,6 @@ def test_repeat_span_is_separate_and_no_quantity_is_computed(span, limit):
     assert row['quantity_rule'] is None
     # Published as printed: a numeric range, or its minimum and its printed maximum rule.
     assert _edge(row) == ('min 100 mm, max d/2' if isinstance(limit, str) else '100-150 mm')
-
 
 def test_unnamed_fixation_count_is_shared_per_rail_with_evidence():
     quote = 'For each side minimum 2 fixation points'
@@ -374,13 +354,11 @@ def test_unnamed_fixation_count_is_shared_per_rail_with_evidence():
         for r in fixation
     ] == [(rail, 'fixation_point', 2, 'min', 'side', [23], [quote]) for rail in ('left', 'top')]
 
-
 def test_distinct_symbolic_spacing_conflict_uses_pages_and_values():
     (row,) = project([measurement('spacing', 'd', unit=None), measurement('spacing', 's', page=24, unit=None)])[
         'articles'
     ]
     assert row['conflicts'] == ['spacing: d (p23) | s (p24)']
-
 
 def test_a_printed_quantity_is_kept_and_none_is_computed():
     (row,) = project(
@@ -398,12 +376,10 @@ def test_a_printed_quantity_is_kept_and_none_is_computed():
     )
     assert row['quantity_rule'] is None
 
-
 @pytest.mark.parametrize('value', ['~ 300', '≈300', 'approx. 300', 'ca. 300', 'nominal 300'])
 def test_approximate_spacing_is_numeric_with_bound(value):
     (row,) = project([measurement('spacing', value)])['articles']
     assert (row['spacing'], row['spacing_bound'], row['spacing_rule']) == (300, 'approx', None)
-
 
 def test_member_rail_offset_and_ends_from_printed_measurement():
     (row,) = project(
@@ -414,12 +390,10 @@ def test_member_rail_offset_and_ends_from_printed_measurement():
     assert row['rail'] == 'pressure plate'
     assert row['edge_spacing'] == {'x0': [30, 30], 'x1': [30, 30]}
 
-
 @pytest.mark.parametrize(('value', 'per'), [('2 Nos./panel', 'panel'), ('two per side', 'side')])
 def test_printed_count_forms_and_scope(value, per):
     (row,) = project([measurement('quantity', value)])['articles']
     assert (row['quantity'], row['quantity_per']) == (2, per)
-
 
 def test_missing_rail_does_not_drop_shared_count_or_values_without_rail_end():
     from facade_dspy.output.article_table import article_table_value_questions
@@ -432,7 +406,6 @@ def test_missing_rail_does_not_drop_shared_count_or_values_without_rail_end():
     data = project([measurement('edge_spacing', n) for n in (40, 50)])
     assert data['articles'][0]['edge_spacing'] == dict(x0=None, x1=None)
     assert any(c.startswith('edge_spacing_x0_min') for c in data['articles'][0]['conflicts'])
-
 
 def test_shared_numeric_parser_distinguishes_grouping_decimals_and_units():
     from facade_dspy.catalogue.conflicts import claim_text
@@ -460,13 +433,11 @@ def test_shared_numeric_parser_distinguishes_grouping_decimals_and_units():
     ]
     assert cued_lengths('screws every 300mm') == [('spacing', 300, None)]
 
-
 def test_bare_do_is_not_a_ditto_mark():
     from facade_dspy.catalogue.conflicts import is_ditto
 
     assert not is_ditto('DO')
     assert is_ditto('do.') and is_ditto('- do -')
-
 
 def test_unnumbered_articles_are_left_out_of_the_table(monkeypatch):
     toggle = article('T200', depth=dict(value=60.0, unit='mm', evidence=[]))  # 2 x |edge offset| (deliverables)
@@ -479,7 +450,6 @@ def test_unnumbered_articles_are_left_out_of_the_table(monkeypatch):
     monkeypatch.setattr(Path, 'read_text', forbidden)
     rows = project([measurement('depth', 23.5)], [toggle, gasket, article(None)])['articles']
     assert sorted(r['profile_id'] for r in rows) == ['G300', 'T200']
-
 
 @pytest.mark.parametrize('field', ['printed_size', 'depth', 'edge_spacing', 'spacing'])
 @pytest.mark.parametrize(

@@ -8,7 +8,6 @@ import re
 from facade_dspy.knowledge.numbers import length_pattern, alternatives, length_units, parse_length
 from facade_dspy.knowledge.rules import knowledge
 
-
 def edge_to_centre(value, unit, reference):
     """The edge_spacing calculation: end-to-centre (E/C) distance in mm for one printed value.
 
@@ -40,7 +39,6 @@ def edge_to_centre(value, unit, reference):
         offset_applied='none' if not offset else 'added' if offset > 0 else 'subtracted',
     )
 
-
 def edge_limits(values, unit, reference):
     """edge_to_centre for every limit of one printed value (a number, or an interval's two limits), lowest
     first. None when a limit cannot be resolved. A negative limit takes its absolute value like any result
@@ -50,17 +48,14 @@ def edge_limits(values, unit, reference):
         return None
     return sorted(results, key=lambda r: r['value'])
 
-
 def _embedded_unit(value):
     match = length_pattern()[0].fullmatch(str(value))
     return bool(match and match['unit'])
-
 
 def edge_ends(reference):
     """The rail ends an edge_spacing value applies to: the printed one, or both when none is shown."""
     end = (reference or {}).get('rail_end')
     return [end] if end else ['x0', 'x1']
-
 
 def catalogue_unit(page_texts):
     """The catalogue's base length unit, read from a printed note such as "all dimensions in mm" on its first

@@ -29,7 +29,6 @@ DETAIL = re.compile(
     re.I,
 )
 
-
 def _texts(details, instructions, questions, source_text, relations, measurements):
     for d in details:
         yield d['provenance'], d['canonical_id'], d['title']
@@ -46,7 +45,6 @@ def _texts(details, instructions, questions, source_text, relations, measurement
             yield q['provenance'], None, q['message']
     for s in source_text:
         yield s['provenance'], None, s['text']
-
 
 def find(details, instructions, questions, source_text, relations, measurements, reference_index):
     """All explicit references with their resolution. reference_index maps pdf pages to printed pages."""

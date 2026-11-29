@@ -8,13 +8,11 @@ import pytest
 
 from facade_dspy.document import source
 
-
 class Output:
     """The shape rapidocr 3 returns: parallel boxes (n x 4 x 2), texts and scores."""
 
     def __init__(self, boxes, txts, scores):
         self.boxes, self.txts, self.scores = boxes, txts, scores
-
 
 def test_ocr_rows_turn_rapidocr_output_into_box_text_confidence_rows():
     box = [[10, 20], [90, 20], [90, 40], [10, 40]]
@@ -22,10 +20,8 @@ def test_ocr_rows_turn_rapidocr_output_into_box_text_confidence_rows():
     assert rows == [(box, 'A100 connector', 0.97)]
     assert source.ocr_rows(lambda png: Output(None, None, None), b'png') == []
 
-
 def test_ocr_cache_key_names_the_engine():
     assert source._ocr_settings().startswith('rapidocr-')
-
 
 @pytest.mark.skipif(importlib.util.find_spec('rapidocr') is None, reason='needs the ocr extra')
 def test_the_ocr_extra_reads_a_scanned_page(tmp_path):

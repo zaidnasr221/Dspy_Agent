@@ -18,7 +18,6 @@ from pathlib import Path
 
 FIELDS = ('names', 'constraint', 'edge_spacing', 'spacing', 'quantity', 'color')
 
-
 def _key(field, value):
     text = str(value).casefold().replace('–', '-').replace('×', 'x')
     text = re.sub(r'\((?:see )?p\d+\)', '', text)  # a page reference ('d (see p10)') is not the value
@@ -29,7 +28,6 @@ def _key(field, value):
         return ('min' if 'min' in text else 'max' if 'max' in text else '', numbers[0])
     return tuple(sorted(numbers)) if numbers else ' '.join(text.split())
 
-
 def _given(article, field):
     """What the run gives for a field: the article's own value and every placement's."""
     if field == 'names':
@@ -38,7 +36,6 @@ def _given(article, field):
         return [article['constraint']] if article.get('constraint') else []
     places = [p.get(field) for p in article.get('placements') or []]
     return [v for v in [article.get(field), *places] if v]
-
 
 def score(gold, data):
     pages = set(gold['pages'])
@@ -72,7 +69,6 @@ def score(gold, data):
         part['recall'] = round(part['right'] / part['expected'], 3) if part['expected'] else None
     return report
 
-
 def main(argv=None):
     gold_path, run = argv or sys.argv[1:]
     run = Path(run)
@@ -85,7 +81,6 @@ def main(argv=None):
     if cost.exists():
         report['cost_summary'] = json.loads(cost.read_text(encoding='utf-8'))
     print(json.dumps(report, indent=1, ensure_ascii=False))
-
 
 if __name__ == '__main__':
     main()

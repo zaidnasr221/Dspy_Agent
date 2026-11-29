@@ -14,7 +14,6 @@ from urllib.error import URLError
 from facade_dspy.cli import page_numbers
 from facade_dspy.backends.openai_api import OpenAIResponses
 
-
 def test_real_dotenv_is_blocked_through_all_loaders(tmp_path, monkeypatch):
     # Point the guard at a .env that exists, so find_dotenv returns it on every machine.
     import conftest
@@ -36,7 +35,6 @@ def test_real_dotenv_is_blocked_through_all_loaders(tmp_path, monkeypatch):
         dotenv.find_dotenv('.env', usecwd=True)
     assert 'OPENAI_API_KEY' not in os.environ
 
-
 def test_temporary_dotenv_allowed(tmp_path, monkeypatch):
     monkeypatch.delenv('PYTHON_DOTENV_DISABLED', raising=False)
     path = tmp_path / '.env'
@@ -44,14 +42,11 @@ def test_temporary_dotenv_allowed(tmp_path, monkeypatch):
     assert dotenv.load_dotenv(path)
     assert os.environ['OPENAI_API_KEY'] == 'offline-guard-fixture'
 
-
 def test_api_credentials_are_absent_at_test_start():
     assert 'OPENAI_API_KEY' not in os.environ
     assert 'ANTHROPIC_API_KEY' not in os.environ
 
-
 # test_generic_guard.py
-
 
 def test_production_code_and_prompts_exclude_catalogue_examples():
     package = Path(agent.__file__).resolve().parents[1]
@@ -67,13 +62,10 @@ def test_production_code_and_prompts_exclude_catalogue_examples():
         assert not re.search(r'\b(?:page\s+\d+|(?:100|130|150|180)\s*mm)\b', prompt, re.I), name
         assert not re.search(r'\b(?:d/2|n\.d)\b', prompts._READING_RULES_TEMPLATE), name
 
-
 # test_standalone.py
-
 
 def test_page_ranges_preserve_requested_order_and_remove_duplicates():
     assert page_numbers('12,10-13,12') == [12, 10, 11, 13]
-
 
 def test_responses_retries_dns_but_does_not_repeat_ambiguous_generation(monkeypatch):
     backend = OpenAIResponses.__new__(OpenAIResponses)

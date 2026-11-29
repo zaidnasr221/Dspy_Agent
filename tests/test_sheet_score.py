@@ -1,6 +1,5 @@
 from facade_dspy.evaluation.sheet_score import score
 
-
 def test_values_match_by_their_numbers_and_unlisted_fields_are_not_scored():
     gold = dict(
         pages=[23],
@@ -26,7 +25,6 @@ def test_values_match_by_their_numbers_and_unlisted_fields_are_not_scored():
         1.0,
     )
     assert fields['quantity']['expected'] == 0 and report['relations'] == 'the sample lists no relations'
-
 
 def test_a_name_matches_inside_the_printed_name_and_a_page_reference_is_not_a_value():
     gold = dict(pages=[22], articles=[dict(profile_id='J1', names=['Inner Gasket'], spacing='d')])

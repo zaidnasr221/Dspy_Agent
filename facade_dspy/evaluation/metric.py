@@ -20,7 +20,6 @@ ARTICLE_FIELDS = (
     'color',
 )
 
-
 def _num(value):
     if isinstance(value, list):
         return tuple(round(float(v), 3) for v in value)
@@ -29,19 +28,16 @@ def _num(value):
     except (TypeError, ValueError):
         return rules.norm(str(value)) if value is not None else None
 
-
 def _field(article, name):
     value = article.get(name)
     if isinstance(value, dict):
         return (_num(value.get('value')), rules.norm(value.get('unit') or '') or None)
     return value
 
-
 def _article_key(article):
     if article.get('profile_id'):
         return 'id:' + rules.article_key(article['profile_id'])
     return 'role:' + str(article.get('profile_role')) + ':' + rules.norm(article.get('label') or '')
-
 
 def _assembly_key(assembly, names):
     parts = tuple(
@@ -51,7 +47,6 @@ def _assembly_key(assembly, names):
         )
     )
     return (assembly['relation'], parts)
-
 
 def _names(output):
     """Map participant references (profile_id or label) to the article key used for matching."""
@@ -64,7 +59,6 @@ def _names(output):
         if a.get('occurrence_id'):
             names[a['occurrence_id']] = key if keys[key] == 1 else key + ':' + rules.norm(a.get('label') or '')
     return names
-
 
 def _fastener(assembly, names):
     f = assembly.get('fastener_assigned') or {}
@@ -83,7 +77,6 @@ def _fastener(assembly, names):
         offsets,
     )
 
-
 def _same_location(a, b):
     if a['page'] != b['page'] or not b.get('bbox'):
         return False
@@ -91,7 +84,6 @@ def _same_location(a, b):
     intersection = max(0, min(x[2], y[2]) - max(x[0], y[0])) * max(0, min(x[3], y[3]) - max(x[1], y[1]))
     union = (x[2] - x[0]) * (x[3] - x[1]) + (y[2] - y[0]) * (y[3] - y[1]) - intersection
     return union > 0 and intersection / union >= 0.5
-
 
 def score_detail(gold, pred):
     report = dict(detail_id=gold['detail_id'], fields={}, invented=[], missing=[])
@@ -126,7 +118,6 @@ def score_detail(gold, pred):
     values = list(report['fields'].values())
     report['score'] = 0.0 if report['invented'] else (sum(values) / len(values) if values else 0.0)
     return report
-
 
 def score(gold_outputs, pred_outputs):
     """Match details by (page, detail title or id) and average; unmatched gold details score 0."""

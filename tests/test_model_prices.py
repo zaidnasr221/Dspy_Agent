@@ -11,16 +11,13 @@ from facade_dspy.backends.openai_api import OpenAIResponses
 from facade_dspy.knowledge import rules
 from facade_dspy.backends.budget import BudgetStopped
 
-
 PACKAGE = Path(model_module.__file__).resolve().parents[1]
-
 
 def with_models(monkeypatch, models):
     original = rules.knowledge
     monkeypatch.setattr(
         rules, 'knowledge', lambda name: {'models': models} if name == 'model_prices' else original(name)
     )
-
 
 def backend(tmp_path, monkeypatch, model, usage):
     monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
@@ -40,7 +37,6 @@ def backend(tmp_path, monkeypatch, model, usage):
     (tmp_path / 'inputs' / 'scope.json').write_text('{}', encoding='utf-8')
     return api
 
-
 def test_table_lists_the_current_model_with_its_prices():
     price = openai_prices('gpt-6.1-sol')
     assert (price['input_per_million'], price['cached_input_per_million'], price['output_per_million']) == (
@@ -49,7 +45,6 @@ def test_table_lists_the_current_model_with_its_prices():
         10.0,
     )
     assert openai_prices('openai/gpt-6.1-sol') == price
-
 
 def test_reserve_and_cost_follow_the_table(tmp_path, monkeypatch):
     with_models(
@@ -78,7 +73,6 @@ def test_reserve_and_cost_follow_the_table(tmp_path, monkeypatch):
         400_000 * 3.0 / 1e6 + 200_000 * 4.0 / 1e6 + 400_000 * 0.5 / 1e6 + 100_000 * 20.0 / 1e6
     )
 
-
 def test_input_limit_comes_from_the_table(tmp_path, monkeypatch):
     with_models(
         monkeypatch,
@@ -95,7 +89,6 @@ def test_input_limit_comes_from_the_table(tmp_path, monkeypatch):
     api = backend(tmp_path, monkeypatch, 'small', {})
     with pytest.raises(Exception, match='threshold'):
         api.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
-
 
 def test_unlisted_or_non_vision_models_are_refused(tmp_path, monkeypatch):
     monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
@@ -117,7 +110,6 @@ def test_unlisted_or_non_vision_models_are_refused(tmp_path, monkeypatch):
     )
     with pytest.raises(ValueError, match='model_prices.json'):
         openai_prices('text-only')
-
 
 def test_side_tools_follow_the_main_run_backend_and_model(tmp_path, monkeypatch):
     with_models(
@@ -153,7 +145,6 @@ def test_side_tools_follow_the_main_run_backend_and_model(tmp_path, monkeypatch)
     with pytest.raises(ValueError, match='model_prices.json'):
         side_tool_config(None, backend='openai', model='unknown-model')
 
-
 def test_side_tools_build_the_backend_like_the_pipeline(tmp_path, monkeypatch):
     import argparse
     from facade_dspy.backends.model import side_tool_backend
@@ -176,7 +167,6 @@ def test_side_tools_build_the_backend_like_the_pipeline(tmp_path, monkeypatch):
     built = side_tool_backend(parser.parse_args([]), run, tmp_path, Budget(tmp_path, 1, 0.5))
     assert isinstance(built, AnthropicMessages) and built.model == 'claude-sonnet-5-5'
 
-
 def test_no_model_name_is_hard_coded_outside_the_model_settings():
     offenders = [
         str(path.relative_to(PACKAGE))
@@ -185,10 +175,8 @@ def test_no_model_name_is_hard_coded_outside_the_model_settings():
     ]
     assert offenders == []
 
-
 # A call that cost more than its reservation is not ignored: the budget keeps room for another overrun of
 # that size per call in flight, or stops before starting the next call (#188).
-
 
 def test_no_overrun_keeps_the_old_behaviour(tmp_path):
     budget = Budget(tmp_path, 1, 0.25)
@@ -199,7 +187,6 @@ def test_no_overrun_keeps_the_old_behaviour(tmp_path):
     with pytest.raises(BudgetStopped, match='Next reservation cannot fit'):
         budget.reserve('e', {})
     assert budget.summary()['largest_overrun_usd'] == 0
-
 
 def test_an_overrun_stops_calls_the_money_left_cannot_cover(tmp_path):
     budget = Budget(tmp_path / 'over', 1, 0.1)
@@ -213,6 +200,5 @@ def test_an_overrun_stops_calls_the_money_left_cannot_cover(tmp_path):
     plain.settle(plain.reserve('a', {}), {'total_cost_usd': 0.1})
     plain.reserve('b', {})
     plain.reserve('c', {})
-
 
 # #204: the fixing-trace command releases what a timed-out call held, even when the run stops on it.

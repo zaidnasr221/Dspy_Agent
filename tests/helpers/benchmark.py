@@ -3,7 +3,6 @@
 from copy import deepcopy
 from helpers.pipeline import page_result
 
-
 def inputs():
     expected = page_result(1)
     expected['measurements'][0]['unit'] = 'mm'
