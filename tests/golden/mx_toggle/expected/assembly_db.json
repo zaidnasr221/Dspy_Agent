@@ -1,4 +1,62 @@
 {
   "catalogue": "Curtain wall MX Toggle",
-  "assemblies": []
+  "assemblies": [
+    {
+      "relation": "insertion",
+      "participants": [
+        {
+          "profile_id": "LA024",
+          "name": null,
+          "role": "inserted_part"
+        },
+        {
+          "profile_id": null,
+          "name": "secondary sealant of the IGU",
+          "role": "host"
+        }
+      ],
+      "fastener": null,
+      "system": null,
+      "page": 22,
+      "note": "before the silicone curing"
+    },
+    {
+      "relation": "other: Temporary positioning-tool contact, not a permanent fixing.",
+      "participants": [
+        {
+          "profile_id": "LA024",
+          "name": null,
+          "role": "source"
+        },
+        {
+          "profile_id": null,
+          "name": "JIG for positioning insert chanel",
+          "role": "target"
+        }
+      ],
+      "fastener": null,
+      "system": null,
+      "page": 22,
+      "note": null
+    },
+    {
+      "relation": "insertion",
+      "participants": [
+        {
+          "profile_id": "411406",
+          "name": null,
+          "role": "inserted_part"
+        },
+        {
+          "profile_id": null,
+          "name": "mullion profile",
+          "role": "host"
+        }
+      ],
+      "fastener": null,
+      "system": null,
+      "page": 23,
+      "note": "Between toggles"
+    }
+  ]
 }

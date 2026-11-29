@@ -668,8 +668,8 @@ class FacadeExtractionAgent(dspy.Module):
         return dict(**review.model_dump(), tool_receipt=reply, review_status='model_checked_not_human_verified')
 
     def candidate_relations(self, record):
-        """Relationships that pass every static rule and whose every part has a printed article ID (a relation
-        with an unnumbered part is never published); only these are worth a verification call."""
+        """Relationships that pass every static rule and have at least one part with a printed article ID (a
+        relation with no numbered part is never published); only these are worth a verification call."""
         from facade_dspy.output.relationship_status import relationship_status
 
         value = record['extraction']
@@ -678,7 +678,7 @@ class FacadeExtractionAgent(dspy.Module):
         return [
             (rules.claim_id(i), r)
             for i, r in enumerate(value['relations'])
-            if ({p['node_id'] for p in r.get('participants') or []} or {r['source'], r['target']}) <= numbered
+            if ({p['node_id'] for p in r.get('participants') or []} or {r['source'], r['target']}) & numbered
             and relationship_status(
                 r, nodes[r['source']], nodes[r['target']], False, scope=record['unit']['bbox'], nodes=nodes
             )[0]

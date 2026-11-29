@@ -176,14 +176,13 @@ def disputed_claims(findings, relations, nodes):
 
 def unresolved_errors(findings, relations, nodes, decisions):
     """Only explicit single-claim errors can be cleared: by a committed rejection, or because the relation
-    has a part with no printed article ID and so is never published (the error stays a question)."""
+    has no part with a printed article ID and so is never published."""
 
     def unpublished(claim):
         r = relations[int(claim[1:]) - 1]
         ends = [r['source'], r['target'], *(p['node_id'] for p in r.get('participants') or [])]
-        return any(
-            not rules.literal_article(nodes.get(i, {}).get('article_id'), nodes.get(i, {}).get('kind', ''))
-            for i in ends
+        return not any(
+            rules.literal_article(nodes.get(i, {}).get('article_id'), nodes.get(i, {}).get('kind', '')) for i in ends
         )
 
     return [

@@ -550,6 +550,10 @@ class Participant(Record):
     article: str = Field(description='profile_id, or the label of an article without an ID.')
     role: str
     occurrence_id: str | None = None
+    name: str | None = Field(
+        default=None,
+        description='The part as read (its label, else its kind), without the id added to tell parts apart.',
+    )
 
 
 class DistanceOffset(Value):

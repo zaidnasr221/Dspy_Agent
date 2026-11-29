@@ -176,7 +176,8 @@ def test_end_to_end_detail_outputs_without_api(tmp_path):
     assert {p['article'] for p in fixed['participants']} == {'PP100', 'TR300'}
     assert all(a['fastener_assigned'] is None for a in section['assembly_database'] if a['relation'] != 'fixed')
     # the glass prints no number: its clamp is never verified or published
-    assert {a['relation'] for a in section['assembly_database']} == {'fixed', 'insertion'}
+    # 'clamped' has an unnumbered part beside a numbered one: it is verified and kept.
+    assert {a['relation'] for a in section['assembly_database']} == {'fixed', 'insertion', 'clamped'}
     links = read(snap / 'data/internal/reference_links.json')
     assert any(l['target_pages'] == [2] and l['status'] == 'resolved' for l in links)
     index = read(snap / 'data/internal/article_index.json')
@@ -358,18 +359,18 @@ def test_tools_read_old_and_new_result_layouts(tmp_path):
     assert intermediate(new, 'detail_outputs') == new / 'data/internal/detail_outputs.json'
 
 
-def test_an_error_on_a_relation_with_an_unnumbered_part_does_not_stop_the_document():
+def test_an_error_on_a_relation_with_no_numbered_part_does_not_stop_the_document():
     from facade_dspy.output.relationship_status import unresolved_errors
 
-    nodes = {'a': dict(article_id='32477', kind='profile'), 'b': dict(article_id=None, kind='tape')}
+    nodes = {'a': dict(article_id=None, kind='glass'), 'b': dict(article_id=None, kind='tape')}
     relations = [dict(source='b', predicate='bonded_to', target='a', bbox=[0, 0, 1, 1])]
     finding = dict(severity='error', message='Relationship r1: a bond is not shown.', bbox=[0, 0, 1, 1])
     assert unresolved_errors([finding], relations, nodes, {}) == []
-    nodes['b'] = dict(article_id='235917', kind='gasket')
+    nodes['a'] = dict(article_id='32477', kind='profile')  # one numbered part: the relation can be published
     assert unresolved_errors([finding], relations, nodes, {}) == [finding]
 
 
-def test_only_relations_between_numbered_parts_are_sent_for_verification():
+def test_only_relations_with_a_numbered_part_are_sent_for_verification():
     from facade_dspy.pipeline.agent import FacadeExtractionAgent
 
     box = [0.1, 0.1, 0.2, 0.2]
@@ -378,9 +379,14 @@ def test_only_relations_between_numbered_parts_are_sent_for_verification():
         dict(node, id='a', article_id='32477'),
         dict(node, id='b', article_id='32496'),
         dict(node, id='g', article_id=None, kind='glass'),
+        dict(node, id='h', article_id=None, kind='glass'),
     ]
     rel = dict(predicate='inserted_into', basis='drawing_reading', condition=None, bbox=box, evidence='seen')
-    relations = [dict(rel, source='a', target='b'), dict(rel, source='g', target='b')]
+    relations = [
+        dict(rel, source='a', target='b'),
+        dict(rel, source='g', target='b'),
+        dict(rel, source='g', target='h'),
+    ]
     record = dict(extraction=dict(nodes=nodes, relations=relations), unit=dict(bbox=[0, 0, 1, 1]))
     sent = FacadeExtractionAgent.candidate_relations(None, record)
-    assert [r['source'] for _, r in sent] == ['a']
+    assert [(r['source'], r['target']) for _, r in sent] == [('a', 'b'), ('g', 'b')]

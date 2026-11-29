@@ -373,7 +373,12 @@ def _relation(claim, refs, local_nodes, article_rows, system_type, unresolved, s
         view_type=claim['context'].get('view_type'),
         relation=relation,
         participants=[
-            dict(article=refs[node['canonical_id']], role=role, occurrence_id=node['canonical_id'])
+            dict(
+                article=refs[node['canonical_id']],
+                role=role,
+                occurrence_id=node['canonical_id'],
+                name=node.get('label') or node.get('kind') or 'part',
+            )
             for node, role in participants
         ],
         evidence=[_ref(claim['provenance'], 'detail', claim.get('evidence'))],

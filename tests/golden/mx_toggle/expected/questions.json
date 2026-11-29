@@ -691,75 +691,6 @@
   },
   {
     "category": "relationship_validation",
-    "message": "a9 -inserted_into-> a8: unresolved (relationship_not_verified)",
-    "provenance": {
-      "manufacturer_brand": "TECHNAL",
-      "system_id": "MX Toggle",
-      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
-      "edition": null,
-      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
-      "pdf_page": 24,
-      "printed_page": null,
-      "region_id": "p0024:full",
-      "bbox": [
-        0.35,
-        0.308,
-        0.385,
-        0.328
-      ],
-      "source_image": "images/p0024.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "relationship_validation",
-    "message": "a9 -seals_against-> a11: unresolved (relationship_not_verified)",
-    "provenance": {
-      "manufacturer_brand": "TECHNAL",
-      "system_id": "MX Toggle",
-      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
-      "edition": null,
-      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
-      "pdf_page": 24,
-      "printed_page": null,
-      "region_id": "p0024:full",
-      "bbox": [
-        0.345,
-        0.308,
-        0.372,
-        0.328
-      ],
-      "source_image": "images/p0024.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "relationship_validation",
-    "message": "a10 -bonded_to-> a11: unresolved (relationship_not_verified)",
-    "provenance": {
-      "manufacturer_brand": "TECHNAL",
-      "system_id": "MX Toggle",
-      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
-      "edition": null,
-      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
-      "pdf_page": 24,
-      "printed_page": null,
-      "region_id": "p0024:full",
-      "bbox": [
-        0.295,
-        0.314,
-        0.336,
-        0.336
-      ],
-      "source_image": "images/p0024.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "relationship_validation",
     "message": "a6 -fixed_to-> a8: unresolved (relationship_not_verified)",
     "provenance": {
       "manufacturer_brand": "TECHNAL",
@@ -798,29 +729,6 @@
         0.708,
         0.726,
         0.735
-      ],
-      "source_image": "images/p0024.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "relationship_validation",
-    "message": "b10 -bonded_to-> b11: unresolved (relationship_not_verified)",
-    "provenance": {
-      "manufacturer_brand": "TECHNAL",
-      "system_id": "MX Toggle",
-      "document_id": "pdf:13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
-      "edition": null,
-      "source_sha256": "13bde31a8d9536357b46c8f310ebb4ae86fac769cbb55e2cacd9153b5ce03d91",
-      "pdf_page": 24,
-      "printed_page": null,
-      "region_id": "p0024:full",
-      "bbox": [
-        0.684,
-        0.761,
-        0.732,
-        0.778
       ],
       "source_image": "images/p0024.png",
       "reading_method": "OpenAI Responses visual reading",

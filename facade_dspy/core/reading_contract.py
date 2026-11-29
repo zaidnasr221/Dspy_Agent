@@ -48,11 +48,13 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # region_extraction 23, selected_source_verification 8, relationship_verification 8: the leader, bonded and
 # untrusted-input rules are written once and shared by the three prompts; the review takes the CC/SG parts
 # from knowledge/system_profiles.json like the reader; the reading prompt states its fixed rules first.
+# relationship_verification 9: a relation is verified (and published) when at least one of its parts prints an
+# article ID; a relation with no numbered part is neither verified, published nor asked about.
 STAGE_VERSIONS = {
     'document_identity': 1,
     'region_extraction': 23,
     'selected_source_verification': 8,
-    'relationship_verification': 8,
+    'relationship_verification': 9,
 }
 # openai 3: reasoning effort medium by default, larger extraction output cap.
 # anthropic 2: larger max_tokens for default thinking, output_config.effort low.

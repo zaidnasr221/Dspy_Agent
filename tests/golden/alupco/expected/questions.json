@@ -394,75 +394,6 @@
   },
   {
     "category": "relationship_validation",
-    "message": "n2 -contacts-> n24: unresolved (relationship_not_verified)",
-    "provenance": {
-      "manufacturer_brand": "ALUPCO",
-      "system_id": "ALUPCO 50SG",
-      "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "edition": "3rd. EDITION JAN. 2011",
-      "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "pdf_page": 53,
-      "printed_page": null,
-      "region_id": "p0053:full",
-      "bbox": [
-        0.394,
-        0.498,
-        0.401,
-        0.528
-      ],
-      "source_image": "images/p0053.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "relationship_validation",
-    "message": "n2 -contacts-> n25: unresolved (relationship_not_verified)",
-    "provenance": {
-      "manufacturer_brand": "ALUPCO",
-      "system_id": "ALUPCO 50SG",
-      "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "edition": "3rd. EDITION JAN. 2011",
-      "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "pdf_page": 53,
-      "printed_page": null,
-      "region_id": "p0053:full",
-      "bbox": [
-        0.446,
-        0.498,
-        0.454,
-        0.528
-      ],
-      "source_image": "images/p0053.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "relationship_validation",
-    "message": "n5 -bonded_to-> n24: unresolved (relationship_not_verified)",
-    "provenance": {
-      "manufacturer_brand": "ALUPCO",
-      "system_id": "ALUPCO 50SG",
-      "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "edition": "3rd. EDITION JAN. 2011",
-      "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "pdf_page": 53,
-      "printed_page": null,
-      "region_id": "p0053:full",
-      "bbox": [
-        0.392,
-        0.582,
-        0.401,
-        0.632
-      ],
-      "source_image": "images/p0053.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "relationship_validation",
     "message": "n5 -bonded_to-> n3: unresolved (relationship_not_verified)",
     "provenance": {
       "manufacturer_brand": "ALUPCO",
@@ -869,29 +800,6 @@
         0.633,
         0.554,
         0.655
-      ],
-      "source_image": "images/p0053.png",
-      "reading_method": "OpenAI Responses visual reading",
-      "review_status": "proposed"
-    }
-  },
-  {
-    "category": "relationship_validation",
-    "message": "n15 -contacts-> n14: unresolved (relationship_not_verified)",
-    "provenance": {
-      "manufacturer_brand": "ALUPCO",
-      "system_id": "ALUPCO 50SG",
-      "document_id": "pdf:4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "edition": "3rd. EDITION JAN. 2011",
-      "source_sha256": "4339d99523962ffc7613c1f99f5e0f415824858ba4469af349a6d1e238f745ff",
-      "pdf_page": 53,
-      "printed_page": null,
-      "region_id": "p0053:full",
-      "bbox": [
-        0.495,
-        0.653,
-        0.554,
-        0.67
       ],
       "source_image": "images/p0053.png",
       "reading_method": "OpenAI Responses visual reading",

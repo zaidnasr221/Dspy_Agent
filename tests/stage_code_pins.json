@@ -55,7 +55,7 @@
  "region_extraction": {
   "code": {
    "contracts/normalize.py": "77a3b5f212fb49bad3caea571acde7a0fb1f0a2b30feb417000cb7cb442a5e01",
-   "contracts/schema.py": "8feb3b97bbcb2697cb70b28589bcca7535f9242fef4122435ac26908c38cf8ef",
+   "contracts/schema.py": "20d29d50249ddaf4c644243519f7593538f1d49e0bf090adeb6b7aa0d7f479fe",
    "document/source.py:prepare_images": "e2708e187d1fa8566d10633f253e6f31233ed36b665fffeee8380bcfb7674453",
    "extraction/dspy_steps.py:ProductionAdapter": "98bbc3c340f1bffd58c0bba90224da5115605983f53ad2cf5a86c3a8a95469d3",
    "extraction/dspy_steps.py:drop_empty_extra_keys": "4a683b72545d4e4d71285a59752fbf76766bda2fe568b131f76ebf92421b2f60",
@@ -69,10 +69,10 @@
  "relationship_verification": {
   "code": {
    "knowledge/rules.py": "e5d473047a85b44ca254c468ad47aaefea17eb463943a86018f3c356fb3cca42",
-   "pipeline/agent.py:FacadeExtractionAgent._verify_relations": "2d898ead5b5f307b7d0cedbd0a74bd21ba13eb717ff54e5764b0372a359f88f6",
-   "pipeline/agent.py:FacadeExtractionAgent.candidate_relations": "98a6c2e17c8712202de5b674153bb9fd3832f78bdd233a3a6c460489b98547c6"
+   "pipeline/agent.py:FacadeExtractionAgent._verify_relations": "868364f7de6029e2fbfdada385c55b2a6f44276eec75c4baedfca388bdc852cb",
+   "pipeline/agent.py:FacadeExtractionAgent.candidate_relations": "f21b37409ab79b594ee02907925714750a3704efa56b8b7b3a96433bb2ffb630"
   },
-  "version": 8
+  "version": 9
  },
  "selected_source_verification": {
   "code": {

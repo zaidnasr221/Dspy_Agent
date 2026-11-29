@@ -180,18 +180,35 @@ def test_a_value_printed_under_two_conditions_keeps_both():
     ]
 
 
-def test_a_part_without_a_printed_article_id_and_its_relations_are_not_published():
+def test_a_part_without_an_article_id_appears_by_name_only_beside_a_numbered_part():
     articles, assemblies, rows = _databases()
     articles['articles'].append(dict(articles['articles'][0], profile_id=None, label='glass'))
     glass = dict(
         assemblies['assemblies'][0], participants=[dict(article='A1', role='x'), dict(article='glass', role='y')]
     )
-    assemblies['assemblies'].append(glass)
+    unnumbered = dict(
+        assemblies['assemblies'][0], participants=[dict(article='glass', role='x'), dict(article='tape', role='y')]
+    )
+    assemblies['assemblies'] += [glass, unnumbered]
     rows['articles'].append(dict(rows['articles'][0], profile_id=None, profile_role='fixation_point'))
     published_articles, published_assemblies, review = publish(articles, assemblies, rows)
-    assert [a['profile_id'] for a in published_articles['articles']] == ['A1', 'A2']
-    assert [[p['profile_id'] for p in a['participants']] for a in published_assemblies['assemblies']] == [['A1', 'A2']]
-    assert not any('glass' in q['message'] for q in review)
+    assert [a['profile_id'] for a in published_articles['articles']] == ['A1', 'A2']  # no record for the glass
+    assert [[(p['profile_id'], p['name']) for p in a['participants']] for a in published_assemblies['assemblies']] == [
+        [('A1', None), ('A2', None)],
+        [('A1', None), (None, 'glass')],
+    ]
+    assert not any('tape' in q['message'] for q in review)  # the relation with no numbered part is dropped
+
+
+def test_a_part_without_an_article_id_is_published_by_its_read_name_not_an_internal_id():
+    articles, assemblies, rows = _databases()
+    # Two drawn glass panes: their labels are told apart internally ('glass (p11)'), never in the output.
+    second = dict(article='glass (p11)', role='y', name='glass')
+    assemblies['assemblies'].append(
+        dict(assemblies['assemblies'][0], participants=[dict(article='A1', role='x'), second])
+    )
+    published = publish(articles, assemblies, rows)[1]['assemblies']
+    assert [p['name'] for a in published for p in a['participants'] if p['profile_id'] is None] == ['glass']
 
 
 def test_an_article_number_is_published_with_its_footnote_mark():

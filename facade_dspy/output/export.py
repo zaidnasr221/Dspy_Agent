@@ -391,7 +391,13 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
                 reasons.append('duplicate_relationship')
             else:
                 seen_edges.add(edge)
-        if rel_status != 'proposed':
+        parts = [p['node_id'] for p in r.get('participants') or []] or [r['source'], r['target']]
+        numbered = any(
+            rules.literal_article(node_map.get(i, {}).get('article_id'), node_map.get(i, {}).get('kind', ''))
+            for i in parts
+        )
+        # A relation with no numbered part is never published, so it is no question for the reviewer either.
+        if rel_status != 'proposed' and numbered:
             message = f"{r['source']} -{r['predicate']}-> {r['target']}: {rel_status} ({', '.join(reasons)})"
             questions.append(question('relationship_validation', message, provenance(r['bbox'])))
         relations.append(

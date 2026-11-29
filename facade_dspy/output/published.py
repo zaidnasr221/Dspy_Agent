@@ -191,7 +191,7 @@ def _assembly(item, ids):
         participants=[
             dict(profile_id=p['article'], name=None, role=p['role'])
             if p['article'] in ids
-            else dict(profile_id=None, name=p['article'], role=p['role'])
+            else dict(profile_id=None, name=p.get('name') or p['article'], role=p['role'])
             for p in item['participants']
         ],
         fastener=(fastener.get('article_id') or fastener.get('type')) if item['relation'] == 'fixed' else None,
@@ -202,9 +202,9 @@ def _assembly(item, ids):
 
 
 def _numbered(assemblies, ids):
-    """The data is keyed by profile_id (decided with the technical engineer): a relation with a part that
-    prints no article ID is not published, like that part."""
-    return [item for item in assemblies if all(p['article'] in ids for p in item['participants'])]
+    """The data is keyed by profile_id (decided with the technical engineer): a relation is published when at
+    least one of its parts prints an article ID; a part without one appears by its printed name or kind."""
+    return [item for item in assemblies if any(p['article'] in ids for p in item['participants'])]
 
 
 def _review(article_db, assembly_db):
