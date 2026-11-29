@@ -47,6 +47,10 @@ def _same(a, b, field):
 def _rank(row):
     return 0 if row['evidence_status'] == 'explicit' else 1
 
+# Where an article's own values are read first: its table, then a profile sheet (the article drawn alone), then
+# the drawings it appears in.
+SOURCE_ORDER = {'table': 0, 'profile_2d': 1}
+
 def nonnumeric_depth(fact):
     """A depth that is not a printed number: a symbol or a rule. A printed number or range is the article's
     constraint (_printed_constraint)."""
@@ -65,7 +69,7 @@ def _place(fact):
     return tuple(label_words(fact.get(k)) for k in ('condition', 'rail', 'datum'))
 
 def _merge(rows):
-    rows = sorted(rows, key=lambda pair: _rank(pair[0]))
+    rows = sorted(rows, key=lambda pair: (_rank(pair[0]), SOURCE_ORDER.get(pair[1].get('view_type'), 2)))
     first, _ = rows[0]
     # A numbered article is never the infill itself; 'other' never outranks a read family.
     banned = ('other', *(unnumbered_roles() if first['profile_id'] else ()))
@@ -440,7 +444,7 @@ def printed_name(article):
     if article.get('profile_id'):
         head = re.sub(r'(?<![\w.-])' + re.escape(article['profile_id']) + r'(?![\w.-])', ' ', head)
     head = ' '.join(head.split()).strip(' -:*†‡')
-    return head or None
+    return head if re.search(r'[^\W\d_]{3}', head) else None  # a size alone ('9 mm') is not a name
 
 def build(catalogue, outputs):
     """(article_db, assembly_db) for one catalogue, validated against the deliverable contract."""

@@ -101,18 +101,25 @@ def _merge_bounds(facts):
             )
     return merged + [fact for fact in facts if id(fact) not in used]
 
-def _pick(facts, occurrence_ids, field=None, page=None, table_first=False):
+def _pick(facts, occurrence_ids, field=None, page=None, table_first=False, sheets=frozenset()):
     """Facts printed for this occurrence first, then the rest; returns (chosen, conflicting values).
-    table_first: an article's own fields (depth, material, finish, color...) come from its article table first;
-    a drawing that prints another value is a conflict, not the answer."""
+    table_first: an article's own fields (depth, material, finish, color...) come from its article table first,
+    then from a profile sheet (sheets: occurrences drawn alone, profile_2d); a drawing that prints another value
+    is a conflict, not the answer."""
+
+    def subject(fact):
+        return fact.get('canonical_subject_id') or fact.get('occurrence_id')
+
     table = [f for f in facts if f.get('source_header')] if table_first else []
+    sheet = [f for f in facts if f not in table and subject(f) in sheets] if table_first else []
+    first = table + sheet
     local = [
         f
         for f in facts
-        if f not in table
+        if f not in first
         and (f.get('canonical_subject_id') in occurrence_ids or f.get('occurrence_id') in occurrence_ids)
     ]
-    ordered = table + local + [f for f in facts if f not in table and f not in local]
+    ordered = first + local + [f for f in facts if f not in first and f not in local]
     usable = [
         f
         for f in ordered
@@ -221,7 +228,7 @@ def _label(node, used):
     used.add(label)
     return label
 
-def _article(record, nodes, index, used):
+def _article(record, nodes, index, used, sheets=frozenset()):
     node = nodes[0]
     record = article_index.for_occurrence(record, node, index)
     role = node.get('profile_role')
@@ -258,7 +265,8 @@ def _article(record, nodes, index, used):
             facts = [f for f in facts if 'canonical_subject_id' in f]
         if field in ('edge_spacing', 'spacing'):
             facts = _merge_bounds(facts)
-        fact, conflicts = _pick(facts, ids, field, table_first=field not in article_index.INSTALLATION_FIELDS)
+        own = field not in article_index.INSTALLATION_FIELDS
+        fact, conflicts = _pick(facts, ids, field, table_first=own, sheets=sheets)
         if fact is None:
             item['missing_information'].append(field)
             continue
@@ -288,7 +296,7 @@ def _article(record, nodes, index, used):
             for n in nodes
             if n.get(field)
         ] + list(record.get(field + '_observations') or [])
-        fact, conflicts = _pick(facts, ids, table_first=True)
+        fact, conflicts = _pick(facts, ids, table_first=True, sheets=sheets)
         if fact is None:
             item['missing_information'].append(field)
         else:
@@ -308,7 +316,7 @@ def _article(record, nodes, index, used):
             )
     for field in article_index.other_fields(record, index):
         facts = article_index.linked_facts(record, index, field)
-        fact, conflicts = _pick(facts, ids, field, table_first=True)
+        fact, conflicts = _pick(facts, ids, field, table_first=True, sheets=sheets)
         if fact is not None:
             item['other'][field] = _value(fact)
             item['conflicts'] += [f'{field}: {c}' for c in conflicts]
@@ -425,7 +433,7 @@ def _relation(claim, refs, local_nodes, article_rows, system_type, unresolved, s
     item['system_part'] = system_type  # the detail's system as the reader read it
     return item
 
-def _table_outputs(catalogue, records, index):
+def _table_outputs(catalogue, records, index, sheets=frozenset()):
     """Retain explicit table rows as article observations, including table-only parts."""
     outputs = []
     for record in records:
@@ -463,7 +471,7 @@ def _table_outputs(catalogue, records, index):
                 measurements=[],
                 **article_fields([], [], [table]),
             )
-            row = ArticleRecord.model_validate(_article(scoped, [node], index, set())).model_dump()
+            row = ArticleRecord.model_validate(_article(scoped, [node], index, set(), sheets)).model_dump()
             outputs.append(
                 validate_output(
                     dict(
@@ -486,6 +494,8 @@ def detail_outputs(
 ):
     """One validated DetailOutput per source detail, plus the issues found while building them."""
     outputs, issues = [], []
+    # Profile sheets: occurrences drawn alone (profile_2d), second only to an article table as a source.
+    sheets = {g['occurrence_id'] for record in article_database for g in record.get('profile_geometry', [])}
     by_detail = {}
     for record in article_database:
         for occurrence in record.get('occurrences', []):
@@ -506,7 +516,7 @@ def detail_outputs(
         used, refs, rows = set(), {}, []
         for record, occurrence in ((r, o) for r, items in by_detail.get(did, {}).values() for o in items):
             try:
-                row = ArticleRecord.model_validate(_article(record, [occurrence], index, used)).model_dump()
+                row = ArticleRecord.model_validate(_article(record, [occurrence], index, used, sheets)).model_dump()
             except ValidationError as error:
                 unresolved.append(
                     f"article {record.get('profile_id') or occurrence['label']}: {error.errors()[0]['msg']}"
@@ -576,7 +586,7 @@ def detail_outputs(
                     provenance=detail['provenance'],
                 )
             )
-    outputs.extend(_table_outputs(catalogue, article_database, index))
+    outputs.extend(_table_outputs(catalogue, article_database, index, sheets))
     return outputs, issues
 
 def file_name(output):

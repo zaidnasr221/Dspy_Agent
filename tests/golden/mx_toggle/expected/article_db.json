@@ -489,7 +489,7 @@
     },
     {
       "profile_id": "JM001",
-      "name": null,
+      "name": "9mm Internal gasket",
       "depth": null,
       "constraint": "9 mm",
       "material": null,
@@ -508,7 +508,7 @@
     },
     {
       "profile_id": "JM010",
-      "name": null,
+      "name": "6mm Internal gasket",
       "depth": null,
       "constraint": null,
       "material": null,
