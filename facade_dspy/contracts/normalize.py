@@ -14,60 +14,25 @@ def normalize(parsed):
     notes = []
     extras = []
     # Optional schema fields are kept as returned; derived from schema.py so the two never drift.
-
     optional = {
         kind: {name for name, field in model.model_fields.items() if not field.is_required()}
         for kind, model in (('detail', Detail), ('node', Node), ('relation', Relation), ('measurement', Measurement))
     }
+    box = [0, 0, 1, 1]
     shapes = {
-        'detail': {'id': None, 'title': 'Unclassified detail', 'drawing_refs': [], 'bbox': [0, 0, 1, 1]},
-        'node': {
-            'id': None,
-            'detail_id': None,
-            'article_id': None,
-            'kind': 'unclassified',
-            'label': 'Unlabelled item',
-            'material': None,
-            'quantity': None,
-            'callout': None,
-            'bbox': [0, 0, 1, 1],
-        },
-        'relation': {
-            'source': None,
-            'predicate': 'unresolved_relation',
-            'target': None,
-            'basis': 'inference',
-            'condition': None,
-            'bbox': [0, 0, 1, 1],
-            'evidence': None,
-        },
-        'measurement': {
-            'subject': None,
-            'property': 'unclassified',
-            'value': None,
-            'unit': None,
-            'datum': None,
-            'condition': None,
-            'bbox': [0, 0, 1, 1],
-        },
-        'table': {
-            'id': None,
-            'title': 'Unclassified table',
-            'columns': [],
-            'units': [],
-            'rows': [],
-            'footnotes': [],
-            'bbox': [0, 0, 1, 1],
-        },
-        'instruction': {
-            'detail_id': None,
-            'sequence': None,
-            'text': 'Unclassified instruction',
-            'condition': None,
-            'article_refs': [],
-            'bbox': [0, 0, 1, 1],
-        },
-        'row': {'cells': [], 'bbox': [0, 0, 1, 1]},
+        'detail': dict(id=None, title='Unclassified detail', drawing_refs=[], bbox=box),
+        'node': dict.fromkeys(('id', 'detail_id', 'article_id', 'kind', 'label', 'material', 'quantity', 'callout'))
+        | dict(kind='unclassified', label='Unlabelled item', bbox=box),
+        'relation': dict(source=None, predicate='unresolved_relation', target=None, basis='inference', condition=None)
+        | dict(bbox=box, evidence=None),
+        'measurement': dict(
+            subject=None, property='unclassified', value=None, unit=None, datum=None, condition=None, bbox=box
+        ),
+        'table': dict(id=None, title='Unclassified table', columns=[], units=[], rows=[], footnotes=[], bbox=box),
+        'instruction': dict(
+            detail_id=None, sequence=None, text='Unclassified instruction', condition=None, article_refs=[], bbox=box
+        ),
+        'row': dict(cells=[], bbox=box),
     }
 
     def shape(obj, kind, path):
@@ -142,14 +107,8 @@ def normalize(parsed):
         if len(matches) == 1:
             return matches[0]
         if unassigned not in dids:
-            data['details'].append(
-                {
-                    'id': unassigned,
-                    'title': 'Unassigned source references — review bucket, not a separate drawing',
-                    'drawing_refs': [],
-                    'bbox': [0, 0, 1, 1],
-                }
-            )
+            title = 'Unassigned source references — review bucket, not a separate drawing'
+            data['details'].append(dict(id=unassigned, title=title, drawing_refs=[], bbox=[0, 0, 1, 1]))
             dids.add(unassigned)
         return unassigned
 
@@ -179,17 +138,7 @@ def normalize(parsed):
         explicit = [d for d in named_dids if re.search(r'(?<!\w)' + re.escape(d) + r'(?!\w)', text, re.I)]
         target = explicit[0] if len(explicit) == 1 else named_dids[0] if len(named_dids) == 1 else detail(None, box)
         data['nodes'].append(
-            {
-                'id': ident,
-                'detail_id': target,
-                'article_id': None,
-                'kind': 'unresolved_reference',
-                'label': text,
-                'material': None,
-                'quantity': None,
-                'callout': None,
-                'bbox': box,
-            }
+            dict(shapes['node'], id=ident, detail_id=target, kind='unresolved_reference', label=text, bbox=box)
         )
         descriptions[text] = ident
         notes.append(

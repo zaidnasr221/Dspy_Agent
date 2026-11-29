@@ -52,14 +52,14 @@
  },
  "region_extraction": {
   "code": {
-   "contracts/normalize.py": "7b92822db3441af6f16efbc2df35bab39009a88984f5bb1534ce39bb1a00e923",
+   "contracts/normalize.py": "30f86cfafa2a1845e044d68bc4f6f26338b5e8993a85c41afa333b635b9ee612",
    "contracts/schema.py": "20d29d50249ddaf4c644243519f7593538f1d49e0bf090adeb6b7aa0d7f479fe",
    "document/source.py:prepare_images": "e2708e187d1fa8566d10633f253e6f31233ed36b665fffeee8380bcfb7674453",
    "extraction/dspy_steps.py:ProductionAdapter": "98bbc3c340f1bffd58c0bba90224da5115605983f53ad2cf5a86c3a8a95469d3",
    "extraction/dspy_steps.py:drop_empty_extra_keys": "4a683b72545d4e4d71285a59752fbf76766bda2fe568b131f76ebf92421b2f60",
    "extraction/dspy_steps.py:execute_typed": "bec4b81acdbea832eb1aa691342efa446968a6b1aad9d09f0c04dbf20b8699ae",
    "knowledge/rules.py": "e5d473047a85b44ca254c468ad47aaefea17eb463943a86018f3c356fb3cca42",
-   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "a72c54462c0cddd46c6e2b7d844c45394913ce155bb46b4dc3390001e117232b",
+   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "043ba3465731772590e65f576a58342bb26cf051ecbb111137528c23d4ac0238",
    "pipeline/agent.py:FacadeExtractionAgent._support_inputs": "fb597acc6032866765129d7777c10f9fb4f5c1e2ecc3c3a7dfbc660953ea4fad"
   },
   "version": 23
