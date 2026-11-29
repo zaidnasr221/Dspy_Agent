@@ -15,15 +15,16 @@ def dump(path, obj):
         f.write(data)
         temp = Path(f.name)
     try:
-        for attempt in range(8):
+        for attempt in range(25):
             try:
                 os.replace(temp, path)
                 return
             except PermissionError:
-                if os.name != 'nt' or attempt == 7:
+                if os.name != 'nt' or attempt == 24:
                     raise
-                # A concurrent Windows reader can briefly prevent replacement.
-                sleep(0.02 * (attempt + 1))
+                # A concurrent Windows reader (a worker, an antivirus or search indexer scanning the file just
+                # written) can hold the file for a while: wait up to about 10 s in all before giving up.
+                sleep(min(0.05 * (attempt + 1), 0.5))
     finally:
         temp.unlink(missing_ok=True)
 
