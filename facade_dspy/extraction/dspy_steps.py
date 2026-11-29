@@ -22,6 +22,7 @@ stops the run at once instead of being retried.
 """
 
 import argparse
+import copy
 import hashlib
 import json
 import re
@@ -30,7 +31,7 @@ from pathlib import Path
 from typing import Literal
 
 import dspy
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from facade_dspy.backends.budget import Budget, BudgetStopped
 from facade_dspy.catalogue import deliverables
@@ -250,12 +251,17 @@ class BackendAdapter(dspy.JSONAdapter):
         return [{name: model.model_validate(reply['output'])}]
 
 
+def backend_context(adapter):
+    """DSPy runs with every call routed through the adapter: the placeholder LM is never called."""
+    return dspy.context(lm=dspy.LM('openai/catalogue-backend', cache=False), adapter=adapter)
+
+
 def run_step(signature, reward, backend, folder, n=2, **inputs):
     """BestOfN over the backend; returns (output or None, receipts). None unless the reward is 1.
     A budget or credential error raised by any attempt is raised again here and stops the run."""
     adapter = BackendAdapter(backend, folder)
     field = OUTPUTS[signature][0]
-    with dspy.context(lm=dspy.LM('openai/catalogue-backend', cache=False), adapter=adapter):
+    with backend_context(adapter):
         module = dspy.BestOfN(module=dspy.Predict(signature), N=n, reward_fn=reward, threshold=1.0)
         try:
             prediction = module(**inputs)
@@ -283,7 +289,6 @@ def _evidence(page, text, located):
 
 
 def proposal_boxes(record):
-
     docid = 'pdf:' + record['metadata']['source_sha256']
     return {
         canonical_id('detail', docid, record['unit']['unit_id'], detail['id']): detail['bbox']
@@ -361,21 +366,23 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
     detail_boxes = detail_boxes or {}
     log, calls = [], 0
 
-    def run(signature, reward, name, page, **inputs):
-        """(output or None, receipts, log extras), or None when the step needs a paid call and
-        max_calls paid calls were already made."""
+    def run(signature, reward, name, page, about, **inputs):
+        """The accepted output or None, logged with `about` (the detail and its article or assembly);
+        None unlogged when the step needs a paid call and max_calls paid calls were already made."""
         nonlocal calls
         folder = workdir / name
         saved = _saved_step(signature, folder, inputs, step_contract(signature, backend))
-        if saved is not None:
-            return saved + (dict(resumed=True),)
-        if calls >= max_calls:
-            return None
-        calls += 1
-        folder.mkdir(parents=True, exist_ok=True)
-        if page in images and not (folder / 'source.png').exists():
-            shutil.copy2(images[page], folder / 'source.png')
-        return _step(signature, reward, backend, folder, **inputs) + ({},)
+        if saved is None:
+            if calls >= max_calls:
+                return None
+            calls += 1
+            folder.mkdir(parents=True, exist_ok=True)
+            if page in images and not (folder / 'source.png').exists():
+                shutil.copy2(images[page], folder / 'source.png')
+        value, receipts = saved or _step(signature, reward, backend, folder, **inputs)
+        resumed = dict(resumed=True) if saved else {}
+        log.append(dict(step=signature.__name__, **about, accepted=value is not None, receipts=receipts, **resumed))
+        return value
 
     for output in outputs:
         page, did = output['page'], output['detail_id']
@@ -384,23 +391,19 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
             re.sub(r'[^A-Za-z0-9]+', '_', did.split(':')[-1])[:24] + '_' + hashlib.sha256(did.encode()).hexdigest()[:8]
         )
         located = dict(source_text=page_spans.get(page, []), bbox=detail_boxes.get(did))
-        step = output.get('view_type') is None and run(
+        decision = output.get('view_type') is None and run(
             ClassifyDrawing,
             drawing_reward,
             f'{tag}_drawing',
             page,
+            dict(detail_id=did),
             detail=dict(title=output.get('title'), page=page, **located),
         )
-        if step:
-            decision, receipts, resumed = step
-            log.append(
-                dict(step='ClassifyDrawing', detail_id=did, accepted=decision is not None, receipts=receipts, **resumed)
-            )
-            if decision:
-                output['view_type'] = decision.view_type
+        if decision:
+            output['view_type'] = decision.view_type
         for i, article in enumerate(output['article_database']):
             name = article['profile_id'] or article['label']
-            step = (
+            reading = (
                 names_spacing(page_text.get(page, ''))
                 and not article.get('edge_spacing')
                 and not article.get('spacing')
@@ -409,6 +412,7 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
                     spacing_reward,
                     f'{tag}_spacing_{i}',
                     page,
+                    dict(detail_id=did, article=name),
                     piece=dict(
                         profile_id=article['profile_id'],
                         label=article['label'],
@@ -418,68 +422,44 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
                     ),
                 )
             )
-            if step:
-                reading, receipts, resumed = step
-                log.append(
-                    dict(
-                        step='ExtractPieceSpacing',
-                        detail_id=did,
-                        article=name,
-                        accepted=reading is not None,
-                        receipts=receipts,
-                        **resumed,
+            if reading:
+                edge = reading.edge_spacing
+                if edge:
+                    # The edge_spacing calculation; spacing_reward accepted only resolvable readings.
+                    reference = _edge_reference(edge)
+                    result = edge_to_centre(edge.printed_value, edge.unit, reference)
+                    article['edge_spacing'] = dict(
+                        value=result['value'],
+                        unit='mm',
+                        printed_value=edge.printed_value,
+                        offset_applied=result['offset_applied'],
+                        edge_reference=reference,
+                        evidence=_evidence(page, reading.evidence, located),
                     )
-                )
-                if reading:
-                    edge = reading.edge_spacing
-                    if edge:
-                        # The edge_spacing calculation; spacing_reward accepted only resolvable readings.
-                        reference = _edge_reference(edge)
-                        result = edge_to_centre(edge.printed_value, edge.unit, reference)
-                        article['edge_spacing'] = dict(
-                            value=result['value'],
-                            unit='mm',
-                            printed_value=edge.printed_value,
-                            offset_applied=result['offset_applied'],
-                            edge_reference=reference,
-                            evidence=_evidence(page, reading.evidence, located),
-                        )
-                    if reading.spacing:
-                        article['spacing'] = dict(
-                            value=reading.spacing.value,
-                            unit=reading.spacing.unit,
-                            bound=reading.spacing.bound,
-                            evidence=_evidence(page, reading.evidence, located),
-                        )
-                    article['missing_information'] = [
-                        m for m in article['missing_information'] if m not in ('edge_spacing', 'spacing')
-                    ]
-                    _mark(article, 'ExtractPieceSpacing', 'values printed on the page')
+                if reading.spacing:
+                    article['spacing'] = dict(
+                        value=reading.spacing.value,
+                        unit=reading.spacing.unit,
+                        bound=reading.spacing.bound,
+                        evidence=_evidence(page, reading.evidence, located),
+                    )
+                article['missing_information'] = [
+                    m for m in article['missing_information'] if m not in ('edge_spacing', 'spacing')
+                ]
+                _mark(article, 'ExtractPieceSpacing', 'values printed on the page')
         for j, item in enumerate(output['assembly_database']):
-            step = item['relation'] == 'other' and run(
+            decision = item['relation'] == 'other' and run(
                 ClassifyRelation,
                 relation_reward,
                 f'{tag}_relation_{j}',
                 page,
+                dict(detail_id=did, assembly_id=item['assembly_id']),
                 claim=dict(
                     participants=item['participants'],
                     clarification=item.get('relation_clarification'),
                     evidence=[e.get('text') for e in item['evidence']],
                     **located,
                 ),
-            )
-            if not step:
-                continue
-            decision, receipts, resumed = step
-            log.append(
-                dict(
-                    step='ClassifyRelation',
-                    detail_id=did,
-                    assembly_id=item['assembly_id'],
-                    accepted=decision is not None,
-                    receipts=receipts,
-                    **resumed,
-                )
             )
             if decision and decision.relation != 'other':
                 item['relation'], item['relation_clarification'] = decision.relation, None
@@ -563,8 +543,6 @@ class ProductionAdapter(dspy.JSONAdapter):
 def drop_empty_extra_keys(model, output):
     """A reply key the schema does not know, holding no value (null/empty), carries no reading:
     drop it instead of rejecting the whole page. Unknown keys WITH a value still fail validation."""
-    from pydantic import ValidationError
-
     try:
         model.model_validate(output)
         return output
@@ -574,8 +552,6 @@ def drop_empty_extra_keys(model, output):
         p['type'] != 'extra_forbidden' or p.get('input') not in (None, '', [], {}) for p in problems
     ):
         return output
-    import copy
-
     output = copy.deepcopy(output)
     for problem in problems:
         *path, key = problem['loc']
@@ -593,7 +569,7 @@ def execute_typed(backend, task, prompt, model, folder, heartbeat):
         instructions='Read the source using the supplied instructions.',
     )
     adapter = ProductionAdapter(backend, task, model, folder, heartbeat)
-    with dspy.context(lm=dspy.LM('openai/catalogue-backend', cache=False), adapter=adapter):
+    with backend_context(adapter):
         dspy.Predict(signature)(prompt=prompt)
     return adapter.reply
 
