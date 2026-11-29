@@ -45,6 +45,10 @@ def render_reading_rules():
             '; '.join(f'{rail} ' + ', '.join(f'{k} = {v}' for k, v in e.items()) for rail, e in ends.items()),
         )
         .replace('{approximate_markers}', ', '.join(notation['approximate_markers']))
+        .replace(
+            '{profile_headings}',
+            ', '.join(f"'{h}'" for h in rules.knowledge('catalogue_conventions')['profile_section_headings']),
+        )
     )
     words = [
         f"     {name.removesuffix('_markers').replace('_', ' ')}: {', '.join(values)}"

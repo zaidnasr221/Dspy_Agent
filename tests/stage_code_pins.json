@@ -9,7 +9,7 @@
  "backend.openai": {
   "code": {
    "backends/http.py:HttpBackend.request": "91c9b324bc3f8b96f3110c6784f0e6a37bb1dfdfa9e39bbdd19a270b99e090f2",
-   "backends/openai_api.py:OpenAIResponses": "f9c019baee3e48ea2ce3e69fe322d94f03fabd4e88bd6727798ea39353592f26"
+   "backends/openai_api.py:OpenAIResponses": "72e6f788170d0553689bd17e0895f6b0936bbbc0ef54ab98d237b453881ba506"
   },
   "version": 3
  },
@@ -59,7 +59,7 @@
    "extraction/dspy_steps.py:drop_empty_extra_keys": "a2898435ec00f38b6618009976b79b8bd15a07b62a2701307d79974c26c28ba5",
    "extraction/dspy_steps.py:execute_typed": "e1fc1e889cf635794adf38b7a4b604a448de6af8026d55c974ae415fe71d5582",
    "knowledge/rules.py": "e5d473047a85b44ca254c468ad47aaefea17eb463943a86018f3c356fb3cca42",
-   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "ad4693aafe5b22bf3a2efc617ae76e10a2e6c4c7e63e235266b9bf96747302cf",
+   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "1aa5a2aaabd941ffbbdd76bb9620d30141d63448605193310a3be24f806ed049",
    "pipeline/agent.py:FacadeExtractionAgent._support_inputs": "fb597acc6032866765129d7777c10f9fb4f5c1e2ecc3c3a7dfbc660953ea4fad"
   },
   "version": 23

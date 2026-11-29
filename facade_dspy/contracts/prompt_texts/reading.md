@@ -18,6 +18,11 @@ Work in this order:
    (profile shapes with article numbers), accessory_table, fabrication (machining, cutting, drilling),
    instructions, piece_layout (an elevation or panel drawing showing repeated pieces positioned
    along rails, with edge distances, spacings or counts), or metadata_index_only (cover, contents, legal text only).
+   A page whose header or title opens a section of profiles ({profile_headings}, or the same meaning in other
+   words) is profile_drawings. There each drawing is about one article: the name, article number and values
+   printed under or beside a drawing belong to that main article, never to a part drawn with it. A part drawn
+   with it (inside it, on it, or dashed beside it) is its own node with its own number, related to the main
+   article as drawn; a printed note such as 'assembly with <article_no>' is a relationship (basis explicit_text).
 1. TRANSCRIBE. Put every readable label in source_text with its bbox: article numbers, callout texts,
    leader labels, table headers and cells, notes. Copy characters exactly (keep spaces: '<article no with spaces>').
    Do not add anything you cannot read. This transcription is used to check your article IDs.
