@@ -235,13 +235,17 @@ def _sizes(facts):
     return sizes
 
 
+def _size_fact(key, bound=None, **extra):
+    """A size key ((value,) or (min, max) in mm) as a fact; a range is an interval."""
+    return dict(
+        value=list(key) if len(key) == 2 else key[0], unit='mm', bound='interval' if len(key) == 2 else bound, **extra
+    )
+
+
 def _one_size(facts):
     """The size a detail prints for an article, when it prints exactly one."""
     sizes = _sizes(facts)
-    if len(sizes) != 1:
-        return None
-    key = next(iter(sizes))
-    return dict(value=list(key) if len(key) == 2 else key[0], unit='mm', bound='interval' if len(key) == 2 else None)
+    return _size_fact(next(iter(sizes))) if len(sizes) == 1 else None
 
 
 def _sizes_by_detail(article):
@@ -284,22 +288,9 @@ def _printed_constraint(article):
     sizes = _sizes(candidates)
     if len(sizes) == 1:
         key, found = next(iter(sizes.items()))
-        article['constraint'] = dict(
-            value=list(key) if len(key) == 2 else key[0],
-            unit='mm',
-            bound='interval' if len(key) == 2 else found['fact'].get('bound') or 'exact',
-            evidence=found['evidence'],
-        )
+        article['constraint'] = _size_fact(key, found['fact'].get('bound') or 'exact', evidence=found['evidence'])
     elif len(sizes) > 1:
-        claims = [
-            (
-                dict(
-                    value=list(key) if len(key) == 2 else key[0], unit='mm', bound='interval' if len(key) == 2 else None
-                ),
-                (found['evidence'] or [{}])[0].get('page'),
-            )
-            for key, found in sizes.items()
-        ]
+        claims = [(_size_fact(key), (found['evidence'] or [{}])[0].get('page')) for key, found in sizes.items()]
         if text := claim_conflict(claims):
             article['conflicts'].append(f'constraint: {text}')
 
@@ -327,9 +318,13 @@ def out_of_scope_ids(outputs):
     return ids
 
 
+def _detail_ref(output):
+    return dict(page=output['page'], kind='detail', bbox=None, text=output.get('title'))
+
+
 def _out_of_scope_row(row, output):
     row = deepcopy(row)
-    evidence = [dict(page=output['page'], kind='detail', bbox=None, text=output.get('title'))]
+    evidence = [_detail_ref(output)]
     row['other'] = dict(row.get('other') or {})
     if row['profile_role'] != 'other':
         row['other']['model_role'] = dict(value=row['profile_role'], evidence=evidence)
@@ -415,11 +410,7 @@ def _numbered_role(article, rows):
     if not read:
         return
     read_as = read[0]
-    evidence = [
-        dict(page=output['page'], kind='detail', bbox=None, text=output.get('title'))
-        for row, output in ordered
-        if row['profile_role'] == read_as
-    ]
+    evidence = [_detail_ref(output) for row, output in ordered if row['profile_role'] == read_as]
     parts = {row['profile_role'] for row, _ in rows} - set(banned) - {'other'}
     if article['profile_role'] in banned:
         article['profile_role'] = 'other'

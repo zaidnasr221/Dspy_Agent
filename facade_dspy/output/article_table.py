@@ -93,16 +93,16 @@ def _bound(fact):
 UNRESOLVED_OFFSET = ' + offset not printed'  # an internal rule; published.py never prints it
 
 
-def _pick(row, name, candidates):
+def _pick(row, name, candidates, key=lambda value, fact: value):
+    """The first (value, fact); None, with the conflict on the row, when another candidate differs by key."""
     if not candidates:
         return None
-    first, fact = candidates[0]
-    if any(value != first for value, _ in candidates[1:]):
+    if any(key(*other) != key(*candidates[0]) for other in candidates[1:]):
         text = claim_conflict((dict(source, value=value), _page(source)) for value, source in candidates)
         if text:
             row['conflicts'].append(f'{name}: {text}')
             return None
-    return first
+    return candidates[0]
 
 
 def _edges(row, facts):
@@ -156,7 +156,7 @@ def _edges(row, facts):
         limits = []
         end_rules = []
         for name in names:
-            value = _pick(row, name, slots[name] + expressions[name])
+            value = (_pick(row, name, slots[name] + expressions[name]) or (None,))[0]
             limits.append(value if isinstance(value, (float, int)) else None)
             end_rules.append(value if isinstance(value, str) else None)
         row['edge_spacing'][end] = limits if any(value is not None for value in limits) else None
@@ -181,19 +181,8 @@ def _numeric_or_rule(fact, value):
     return (str(fact['value']) if value is None else value), fact
 
 
-def _select_fact(row, name, candidates):
-    if not candidates:
-        return None
-    first, fact = candidates[0]
-    if any(
-        (first, _bound(fact), fact.get('per')) != (other, _bound(source), source.get('per'))
-        for other, source in candidates[1:]
-    ):
-        text = claim_conflict((dict(source, value=value), _page(source)) for value, source in candidates)
-        if text:
-            row['conflicts'].append(f'{name}: {text}')
-            return None
-    return first, fact
+def _same_fact(value, fact):
+    return value, _bound(fact), fact.get('per')
 
 
 def _article_conflicts(article):
@@ -274,14 +263,14 @@ def _record(article, rail, condition, facts, fallback):
     spans.extend(by_field['spacing_span'])
     row['spacing_span_rule'] = next((str(f['value']) for f in spans if f['value'] is not None), None)
     spacing = [_numeric_or_rule(f, _mm(f['value'], f.get('unit'))) for f in by_field['spacing'] if f not in spans]
-    selected = _select_fact(row, 'spacing', spacing)
+    selected = _pick(row, 'spacing', spacing, _same_fact)
     if selected is not None:
         value, fact = selected
         if isinstance(value, str):
             row['spacing_rule'] = value
         else:
             row['spacing'], row['spacing_bound'] = value, _bound(fact)
-    quantity = _select_fact(row, 'quantity', [_numeric_or_rule(f, _quantity(f)) for f in by_field['quantity']])
+    quantity = _pick(row, 'quantity', [_numeric_or_rule(f, _quantity(f)) for f in by_field['quantity']], _same_fact)
     if quantity is not None:
         value, fact = quantity
         rule = value if isinstance(value, str) else None
