@@ -16,7 +16,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / 'tests' / 'golden'
 CATALOGUES = {k: v for k, v in json.loads((GOLDEN / 'catalogues.json').read_text('utf-8')).items() if k != '_'}
-DELIVERABLES = ('article_db', 'assembly_db', 'questions')
+DELIVERABLES = ('article_db', 'assembly_db', 'questions', 'references')
 
 @pytest.mark.parametrize('name', sorted(CATALOGUES))
 def test_replay_gives_the_same_deliverables(name, tmp_path):

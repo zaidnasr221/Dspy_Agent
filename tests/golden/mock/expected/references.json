@@ -1,0 +1,102 @@
+[
+  {
+    "profile_id": "A100",
+    "references": [
+      {
+        "page": 1,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "A100"
+      },
+      {
+        "page": 1,
+        "detail": "Synthetic fixture detail",
+        "view": null,
+        "label": "Fixture connector"
+      },
+      {
+        "page": 2,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "A100"
+      },
+      {
+        "page": 2,
+        "detail": "Synthetic fixture detail",
+        "view": null,
+        "label": "Fixture connector"
+      },
+      {
+        "page": 3,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "A100"
+      },
+      {
+        "page": 3,
+        "detail": "Synthetic fixture detail",
+        "view": null,
+        "label": "Fixture connector"
+      },
+      {
+        "page": 4,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "A100"
+      },
+      {
+        "page": 4,
+        "detail": "Synthetic fixture detail",
+        "view": null,
+        "label": "Fixture connector"
+      },
+      {
+        "page": 5,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "A100"
+      },
+      {
+        "page": 5,
+        "detail": "Synthetic fixture detail",
+        "view": null,
+        "label": "Fixture connector"
+      }
+    ]
+  },
+  {
+    "profile_id": "V100",
+    "references": [
+      {
+        "page": 1,
+        "detail": "Synthetic fixture detail",
+        "view": null,
+        "label": "Fixture screw"
+      },
+      {
+        "page": 2,
+        "detail": "Synthetic fixture detail",
+        "view": null,
+        "label": "Fixture screw"
+      },
+      {
+        "page": 3,
+        "detail": "Synthetic fixture detail",
+        "view": null,
+        "label": "Fixture screw"
+      },
+      {
+        "page": 4,
+        "detail": "Synthetic fixture detail",
+        "view": null,
+        "label": "Fixture screw"
+      },
+      {
+        "page": 5,
+        "detail": "Synthetic fixture detail",
+        "view": null,
+        "label": "Fixture screw"
+      }
+    ]
+  }
+]

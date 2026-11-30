@@ -1,6 +1,6 @@
 """Source-scoped analytical exports and an offline searchable HTML review."""
 
-from facade_dspy.output.published import publish
+from facade_dspy.output.published import publish, references
 from facade_dspy.output.article_table import (
     link_edge_offsets,
     build_article_table,
@@ -38,7 +38,7 @@ from facade_dspy.knowledge.numbers import parse_length
 from facade_dspy.output.article_table import is_offset_fact
 
 DITTO = 'Ditto mark needs a source value'
-DELIVERABLE_FILES = ('article_db.json', 'assembly_db.json', 'questions.json')
+DELIVERABLE_FILES = ('article_db.json', 'assembly_db.json', 'questions.json', 'references.json')
 
 def intermediate(run, name, rows):
     """Intermediate datasets the deliverables are built from; all_proposals, detail_outputs and the deliverables
@@ -724,6 +724,7 @@ def _write_data(run, scope, found, catalogue):
     dataset(run, 'questions', questions + [q for q in review if q['category'] != 'evidence'])
     dataset(run, 'evidence', [q for q in review if q['category'] == 'evidence'])
     dump(run / 'data/article_db.json', published)
+    dataset(run, 'references', references(article_db))
     dump(run / 'data/assembly_db.json', assemblies)
     # The full internal records the deliverables are projected from, for tracing a value back.
     intermediate(run, 'catalogue_articles', article_db)

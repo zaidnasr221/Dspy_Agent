@@ -122,7 +122,7 @@ ARTICLE_FIELDS = (
     'color',
     'other',
 )
-DELIVERABLES = {'article_db.json', 'assembly_db.json', 'questions.json'}
+DELIVERABLES = {'article_db.json', 'assembly_db.json', 'questions.json', 'references.json'}
 
 def test_database_field_contract():
     fields = list(CatalogueArticle.model_fields)

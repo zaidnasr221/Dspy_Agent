@@ -1,0 +1,806 @@
+[
+  {
+    "profile_id": "411406",
+    "references": [
+      {
+        "page": 23,
+        "detail": "Reducer between toggles on mullion nose",
+        "view": "assembly_orthographic",
+        "label": "411406"
+      },
+      {
+        "page": 24,
+        "detail": "Fixed frame — transom wet sealing",
+        "view": "assembly_section_2d",
+        "label": "Reducer (411406)"
+      },
+      {
+        "page": 25,
+        "detail": "PROFILES",
+        "view": "table",
+        "label": "Reducer 411406"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "411406"
+      }
+    ]
+  },
+  {
+    "profile_id": "SP0070",
+    "references": [
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "SHADOWBOX (SP0070)"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "SHADOWBOX (SP0070) (r6f)"
+      },
+      {
+        "page": 22,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "SP0070"
+      },
+      {
+        "page": 24,
+        "detail": "Mullion glazing and shadow box section",
+        "view": "assembly_section_2d",
+        "label": "Shadow box frame (SP0070)"
+      },
+      {
+        "page": 25,
+        "detail": "PROFILES",
+        "view": "table",
+        "label": "Shadow box SP0070"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "SP0070"
+      }
+    ]
+  },
+  {
+    "profile_id": "JM132",
+    "references": [
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "JM132 5 mm"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "JM132 5 mm (r5g)"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "JM132 5 mm (r6g)"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "JM132 5 mm (r7g)"
+      },
+      {
+        "page": 22,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "JM132"
+      },
+      {
+        "page": 24,
+        "detail": "Mullion glazing and shadow box section",
+        "view": "assembly_section_2d",
+        "label": "JM132"
+      },
+      {
+        "page": 25,
+        "detail": "WEATHERING PROFILES",
+        "view": "table",
+        "label": "For shadow box infill"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "JM132"
+      },
+      {
+        "page": 58,
+        "detail": "5mm Internal gasket",
+        "view": "profile_2d",
+        "label": "5mm Internal gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "SG011",
+    "references": [
+      {
+        "page": 25,
+        "detail": "WEATHERING PROFILES",
+        "view": "table",
+        "label": "Central gasket"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "SG011"
+      },
+      {
+        "page": 58,
+        "detail": "Central gasket for wet finishing",
+        "view": "profile_2d",
+        "label": "Central gasket for wet finishing"
+      }
+    ]
+  },
+  {
+    "profile_id": "EM009",
+    "references": [
+      {
+        "page": 25,
+        "detail": "FACE MOUNTING ASSEMBLY",
+        "view": "table",
+        "label": "Anti Rotation Spigot as per uasge chart (p.10)"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Anti Rotation Spigot as per uasge chart (p.10)"
+      }
+    ]
+  },
+  {
+    "profile_id": "EM070",
+    "references": [
+      {
+        "page": 25,
+        "detail": "FACE MOUNTING ASSEMBLY",
+        "view": "table",
+        "label": "Face mounting junction"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Face mounting junction"
+      }
+    ]
+  },
+  {
+    "profile_id": "VE116",
+    "references": [
+      {
+        "page": 25,
+        "detail": "FACE MOUNTING ASSEMBLY",
+        "view": "table",
+        "label": "CBLX screw ST 4.8 x 32"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "CBLX screw ST 4.8 x 32"
+      }
+    ]
+  },
+  {
+    "profile_id": "VM034",
+    "references": [
+      {
+        "page": 25,
+        "detail": "FACE MOUNTING ASSEMBLY",
+        "view": "table",
+        "label": "CFX screw ST 4.8 x 19 C"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "CFX screw ST 4.8 x 19 C"
+      }
+    ]
+  },
+  {
+    "profile_id": "CM014",
+    "references": [
+      {
+        "page": 25,
+        "detail": "SIDE MOUNTING ASSEMBLY",
+        "view": "table",
+        "label": "Connector plug for side mounting"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Connector plug for side mounting"
+      }
+    ]
+  },
+  {
+    "profile_id": "LA024",
+    "references": [
+      {
+        "page": 22,
+        "detail": "Insert channel integration and positioning jig",
+        "view": "assembly_section_2d",
+        "label": "insert channel"
+      },
+      {
+        "page": 23,
+        "detail": "DOUBLE GLAZING",
+        "view": "assembly_orthographic",
+        "label": "LA024"
+      },
+      {
+        "page": 24,
+        "detail": "Fixed frame — transom wet sealing",
+        "view": "assembly_section_2d",
+        "label": "IGU Insert (LA024), L=120mm (d see page 8)"
+      },
+      {
+        "page": 25,
+        "detail": "PIECE ARTICLES FOR DOUBLE GLAZING FIXATION",
+        "view": "table",
+        "label": "IGU insert"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "IGU insert"
+      }
+    ]
+  },
+  {
+    "profile_id": "LA025",
+    "references": [
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass holder"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass holder (r3h)"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass holder (r4h)"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass holder (r5h)"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass holder (r7h)"
+      },
+      {
+        "page": 22,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "LA025"
+      },
+      {
+        "page": 23,
+        "detail": "DOUBLE GLAZING",
+        "view": "assembly_orthographic",
+        "label": "toggle (LA025)"
+      },
+      {
+        "page": 24,
+        "detail": "Fixed frame — transom wet sealing",
+        "view": "assembly_section_2d",
+        "label": "IGU Toggle (LA025), L=50mm +Screw 5.5x16mm"
+      },
+      {
+        "page": 25,
+        "detail": "PIECE ARTICLES FOR DOUBLE GLAZING FIXATION",
+        "view": "table",
+        "label": "IGU Toggle"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "IGU Toggle"
+      }
+    ]
+  },
+  {
+    "profile_id": "LA027",
+    "references": [
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass Support"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass Support (r2s)"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass Support (r3s)"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass Support (r4s)"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass Support (r5s)"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass Support (r6s)"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass Support (r7s)"
+      },
+      {
+        "page": 22,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "LA027"
+      },
+      {
+        "page": 23,
+        "detail": "DOUBLE GLAZING",
+        "view": "assembly_orthographic",
+        "label": "Glazing support"
+      },
+      {
+        "page": 23,
+        "detail": "SINGLE GLAZING",
+        "view": "assembly_orthographic",
+        "label": "Glazing support"
+      },
+      {
+        "page": 24,
+        "detail": "Fixed frame — transom wet sealing",
+        "view": "assembly_section_2d",
+        "label": "Glass support (LA027)"
+      },
+      {
+        "page": 25,
+        "detail": "PIECE ARTICLES FOR DOUBLE GLAZING FIXATION",
+        "view": "table",
+        "label": "Glazing block support"
+      },
+      {
+        "page": 25,
+        "detail": "PIECE ARTICLES FOR SINGLE GLAZING FIXATION",
+        "view": "table",
+        "label": "Glazing block support"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Glazing block support"
+      }
+    ]
+  },
+  {
+    "profile_id": "LA026",
+    "references": [
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass holder (r1h)"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "Glass holder (r6h)"
+      },
+      {
+        "page": 22,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "LA026"
+      },
+      {
+        "page": 23,
+        "detail": "SINGLE GLAZING",
+        "view": "assembly_orthographic",
+        "label": "toggle (LA026)"
+      },
+      {
+        "page": 24,
+        "detail": "Mullion glazing and shadow box section",
+        "view": "assembly_section_2d",
+        "label": "SGU Toggle (LA026) L=50mm +Screw 5.5x16mm"
+      },
+      {
+        "page": 25,
+        "detail": "PIECE ARTICLES FOR SINGLE GLAZING FIXATION",
+        "view": "table",
+        "label": "SGU insert"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "SGU insert"
+      }
+    ]
+  },
+  {
+    "profile_id": "LA039",
+    "references": [
+      {
+        "page": 24,
+        "detail": "Mullion glazing and shadow box section",
+        "view": "assembly_section_2d",
+        "label": "LA039"
+      },
+      {
+        "page": 25,
+        "detail": "PIECE ARTICLES FOR SINGLE GLAZING FIXATION",
+        "view": "table",
+        "label": "Corner cleat cut from SP118, L=16.5 mm"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Corner cleat cut from SP118, L=16.5 mm"
+      }
+    ]
+  },
+  {
+    "profile_id": "OM100",
+    "references": [
+      {
+        "page": 25,
+        "detail": "MACHINING FOR FACE MOUNTING",
+        "view": "table",
+        "label": "Tool for EM070 connector"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Tool for EM070 connector"
+      }
+    ]
+  },
+  {
+    "profile_id": "OM004",
+    "references": [
+      {
+        "page": 25,
+        "detail": "MACHINING FOR SIDE MOUNTING",
+        "view": "table",
+        "label": "Template for side mounting"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Template for side mounting"
+      }
+    ]
+  },
+  {
+    "profile_id": "OM006",
+    "references": [
+      {
+        "page": 25,
+        "detail": "MACHINING FOR SIDE MOUNTING",
+        "view": "table",
+        "label": "Drill jig for mullion side mounting connector"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Drill jig for mullion side mounting connector"
+      }
+    ]
+  },
+  {
+    "profile_id": "OM023",
+    "references": [
+      {
+        "page": 25,
+        "detail": "Tools and butyl cartridge",
+        "view": "table",
+        "label": "Pair of gasket scissors"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Pair of gasket scissors"
+      }
+    ]
+  },
+  {
+    "profile_id": "OM042",
+    "references": [
+      {
+        "page": 25,
+        "detail": "Tools and butyl cartridge",
+        "view": "table",
+        "label": "Gasket roller"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Gasket roller"
+      }
+    ]
+  },
+  {
+    "profile_id": "W150",
+    "references": [
+      {
+        "page": 25,
+        "detail": "Tools and butyl cartridge",
+        "view": "table",
+        "label": "Butyl cartridge, black"
+      },
+      {
+        "page": 25,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Butyl cartridge, black"
+      }
+    ]
+  },
+  {
+    "profile_id": "JM001",
+    "references": [
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "JM001 9 mm"
+      },
+      {
+        "page": 22,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "JM001"
+      },
+      {
+        "page": 58,
+        "detail": "9mm Internal gasket",
+        "view": "profile_2d",
+        "label": "9mm Internal gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "JM010",
+    "references": [
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "JM010 6-7 mm"
+      },
+      {
+        "page": 22,
+        "detail": "Glass variation",
+        "view": "table",
+        "label": "JM010 6-7 mm (r4g)"
+      },
+      {
+        "page": 22,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "JM010"
+      },
+      {
+        "page": 58,
+        "detail": "6mm Internal gasket",
+        "view": "profile_2d",
+        "label": "6mm Internal gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "CM031",
+    "references": [
+      {
+        "page": 58,
+        "detail": "Internal weather gasket",
+        "view": "profile_2d",
+        "label": "Top hung corner gasket — Internal weather gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "CM163",
+    "references": [
+      {
+        "page": 58,
+        "detail": "4 angles w/ JM161",
+        "view": "profile_2d",
+        "label": "4 angles w/ JM161"
+      }
+    ]
+  },
+  {
+    "profile_id": "JM004",
+    "references": [
+      {
+        "page": 58,
+        "detail": "11mm Internal gasket",
+        "view": "profile_2d",
+        "label": "11mm Internal gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "JM006",
+    "references": [
+      {
+        "page": 58,
+        "detail": "15mm Internal gasket",
+        "view": "profile_2d",
+        "label": "15mm Internal gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "JM007",
+    "references": [
+      {
+        "page": 58,
+        "detail": "13mm Internal gasket",
+        "view": "profile_2d",
+        "label": "13mm Internal gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "JM008",
+    "references": [
+      {
+        "page": 58,
+        "detail": "17mm Internal gasket",
+        "view": "profile_2d",
+        "label": "17mm Internal gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "JM009",
+    "references": [
+      {
+        "page": 58,
+        "detail": "14mm Internal gasket",
+        "view": "profile_2d",
+        "label": "14mm Internal gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "JM012",
+    "references": [
+      {
+        "page": 58,
+        "detail": "Bead clip gasket",
+        "view": "profile_2d",
+        "label": "Bead clip gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "JM014",
+    "references": [
+      {
+        "page": 58,
+        "detail": "Top hung rebate gasket",
+        "view": "profile_2d",
+        "label": "Top hung rebate gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "JM081",
+    "references": [
+      {
+        "page": 58,
+        "detail": "12mm Internal gasket",
+        "view": "profile_2d",
+        "label": "12mm Internal gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "JM167",
+    "references": [
+      {
+        "page": 58,
+        "detail": "Italian fixed frame gasket",
+        "view": "profile_2d",
+        "label": "Italian fixed frame  gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "2409",
+    "references": [
+      {
+        "page": 58,
+        "detail": "Finishing italian fixed frame gasket",
+        "view": "profile_2d",
+        "label": "Finishing italian fixed frame  gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "69A39",
+    "references": [
+      {
+        "page": 58,
+        "detail": "Central gasket for EPDM finishing",
+        "view": "profile_2d",
+        "label": "Central gasket for EPDM finishing"
+      }
+    ]
+  },
+  {
+    "profile_id": "SG012",
+    "references": [
+      {
+        "page": 58,
+        "detail": "4 angles w/ JM166",
+        "view": "profile_2d",
+        "label": "4 angles w/ JM166"
+      }
+    ]
+  }
+]

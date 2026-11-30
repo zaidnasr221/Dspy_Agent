@@ -250,3 +250,15 @@ def test_a_calculated_zero_is_kept_and_asked_about():
     first = published['articles'][0]
     assert (first['depth'], first['placements'][0]['edge_spacing']) == ('0 mm', '0 mm')
     assert {q['field'] for q in review if q['category'] == 'zero_value'} == {'depth', 'edge_spacing'}
+
+def test_every_place_a_profile_id_was_read_is_a_reference():
+    from facade_dspy.output.published import references
+
+    articles, _, _ = _databases()
+    articles['articles'][0]['occurrences'] = [
+        dict(page=4, detail_title='Detail 1', view_type='section', label='A1'),
+        dict(page=3, detail_title=None, view_type='table', label='A1'),
+        dict(page=4, detail_title='Detail 1', view_type='section', label='A1'),  # read twice: one place
+    ]
+    found = references(articles)[0]
+    assert found['profile_id'] == 'A1' and [r['page'] for r in found['references']] == [3, 4]

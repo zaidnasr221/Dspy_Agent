@@ -1,0 +1,751 @@
+[
+  {
+    "profile_id": "235545",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Inner glazing gasket (6mm)"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Inner glazing gasket (6mm)"
+      },
+      {
+        "page": 51,
+        "detail": "Conventional glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Rubber gasket"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Inner glazing gasket (6mm)"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Inner glazing gasket (6mm)"
+      }
+    ]
+  },
+  {
+    "profile_id": "235546",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Inner glazing gasket (8mm)"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Inner glazing gasket (8mm)"
+      },
+      {
+        "page": 51,
+        "detail": "Conventional glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Rubber gasket (p7)"
+      },
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Rubber gasket"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Inner glazing gasket (8mm)"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Inner glazing gasket (8mm)"
+      }
+    ]
+  },
+  {
+    "profile_id": "237583",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Outer glazing gasket (4mm)"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Outer glazing gasket (4mm)"
+      },
+      {
+        "page": 51,
+        "detail": "Conventional glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Rubber gasket (p8)"
+      },
+      {
+        "page": 51,
+        "detail": "Conventional glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Rubber gasket (p9)"
+      },
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Rubber gasket (n11)"
+      },
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Rubber gasket (n28)"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Outer glazing gasket (4mm)"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Outer glazing gasket (4mm)"
+      }
+    ]
+  },
+  {
+    "profile_id": "32373",
+    "references": [
+      {
+        "page": 51,
+        "detail": "Conventional glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Cover cap"
+      },
+      {
+        "page": 51,
+        "detail": "Detail with thermal break",
+        "view": "assembly_section_2d",
+        "label": "Cover cap"
+      },
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Cover cap"
+      }
+    ]
+  },
+  {
+    "profile_id": "32374",
+    "references": [
+      {
+        "page": 51,
+        "detail": "Conventional glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Pressure plate"
+      },
+      {
+        "page": 51,
+        "detail": "Detail with thermal break",
+        "view": "assembly_section_2d",
+        "label": "Pressure plate"
+      },
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Pressure plate"
+      }
+    ]
+  },
+  {
+    "profile_id": "32375",
+    "references": [
+      {
+        "page": 51,
+        "detail": "Conventional glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Glazing adaptor 32375 (16mm)"
+      },
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Glazing adaptor 32375 (16mm)"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Glazing adaptor (spandrel prof.)"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Glazing adaptor (spandrel prof.)"
+      }
+    ]
+  },
+  {
+    "profile_id": "32491",
+    "references": [
+      {
+        "page": 51,
+        "detail": "Conventional glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Glass holder"
+      },
+      {
+        "page": 51,
+        "detail": "Detail with thermal break",
+        "view": "assembly_section_2d",
+        "label": "Glass holder"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "glass holder"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "glass holder"
+      }
+    ]
+  },
+  {
+    "profile_id": "35447",
+    "references": [
+      {
+        "page": 51,
+        "detail": "Conventional glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Nose adaptor 35447 (14.5mm)"
+      },
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Nose adaptor 35447 (14.5mm)"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Nose adaptor"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Nose adaptor"
+      }
+    ]
+  },
+  {
+    "profile_id": "235918",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Nose adaptor"
+      },
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Nose adaptor (n7)"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Nose adaptor"
+      },
+      {
+        "page": 51,
+        "detail": "Detail with thermal break",
+        "view": "assembly_section_2d",
+        "label": "Polyamide Nose adaptor 235918 (14.5mm Isolator)"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Nose adaptor 14.5mm"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Nose adaptor 18.5mm"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Nose adaptor"
+      }
+    ]
+  },
+  {
+    "profile_id": "235547",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Inner glazing gasket (10mm)"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Inner glazing gasket (10mm)"
+      },
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Rubber gasket (n1)"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Inner glazing gasket (10mm)"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Inner glazing gasket (10mm)"
+      }
+    ]
+  },
+  {
+    "profile_id": "235917",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Backing gasket"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Backing gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "237351",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Inner glazing gasket (12mm)"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Inner glazing gasket (12mm)"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Inner glazing gasket (12mm)"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Inner glazing gasket (12mm)"
+      }
+    ]
+  },
+  {
+    "profile_id": "270152",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Sealing gasket"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Sealing gasket"
+      },
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Sealing Rubber gasket"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Sealing gasket"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Sealing gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "270686",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Sealing gasket (n15)"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Sealing gasket"
+      },
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Rub. gasket"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Sealing gasket (n14)"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Sealing gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "32388",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Spandrel profile"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Spandrel profile"
+      }
+    ]
+  },
+  {
+    "profile_id": "32389",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Clamp block"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Clamp block"
+      }
+    ]
+  },
+  {
+    "profile_id": "32432",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Double glazing spacer holder"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Double glazing spacer holder"
+      }
+    ]
+  },
+  {
+    "profile_id": "32456",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "glass support"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "glass support"
+      }
+    ]
+  },
+  {
+    "profile_id": "35405",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Adaptor"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Adaptor"
+      }
+    ]
+  },
+  {
+    "profile_id": "50SG01",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Sealing gasket (n12)"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Sealing gasket"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Sealing gasket (n11)"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Sealing gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "50SG03",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Spacer gasket"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Spacer gasket"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Spacer gasket"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Spacer gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "50SG05",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Sealing gasket (n16)"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Sealing gasket"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Sealing gasket (n15)"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Sealing gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "50SG07",
+    "references": [
+      {
+        "page": 49,
+        "detail": "2 Sided structural glazing system Accessories",
+        "view": "table",
+        "label": "Sealing gasket (n18)"
+      },
+      {
+        "page": 49,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Sealing gasket"
+      }
+    ]
+  },
+  {
+    "profile_id": "35453",
+    "references": [
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Adaptor 35453 (black anodized)"
+      },
+      {
+        "page": 62,
+        "detail": "Conventional glazing system — Aluminium / Accessories",
+        "view": "table",
+        "label": "Adaptor"
+      },
+      {
+        "page": 62,
+        "detail": "Article table row",
+        "view": "table",
+        "label": "Adaptor"
+      }
+    ]
+  },
+  {
+    "profile_id": "17804",
+    "references": [
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "cleat 17804"
+      }
+    ]
+  },
+  {
+    "profile_id": "17812",
+    "references": [
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "cleat 17812"
+      }
+    ]
+  },
+  {
+    "profile_id": "17814",
+    "references": [
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "cleat 17814"
+      }
+    ]
+  },
+  {
+    "profile_id": "32402",
+    "references": [
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "32402"
+      }
+    ]
+  },
+  {
+    "profile_id": "32443",
+    "references": [
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Vent frame"
+      }
+    ]
+  },
+  {
+    "profile_id": "32444",
+    "references": [
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Vent sash"
+      }
+    ]
+  },
+  {
+    "profile_id": "32445",
+    "references": [
+      {
+        "page": 53,
+        "detail": "Vent and fixed glazing transom section",
+        "view": "assembly_section_2d",
+        "label": "Vent sash 32445 (black anodized)"
+      }
+    ]
+  }
+]

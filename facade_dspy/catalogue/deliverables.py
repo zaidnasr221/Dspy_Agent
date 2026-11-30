@@ -72,7 +72,7 @@ def _place(fact):
     return tuple(label_words(fact.get(k)) for k in ('condition', 'rail', 'datum'))
 
 def _merge(rows):
-    rows = sorted(rows, key=lambda pair: (_rank(pair[0]), _source(pair[1])))
+    rows = sorted(rows, key=lambda pair: (_source(pair[1]), _rank(pair[0])))  # source order first (engineer)
     first, _ = rows[0]
     # A numbered article is never the infill itself; 'other' never outranks a read family.
     banned = ('other', *(unnumbered_roles() if first['profile_id'] else ()))
@@ -186,10 +186,10 @@ def _merge(rows):
 def _offset_depth(article, rows):
     """depth = 2 x |edge offset| (engineering decision), from the offsets printed with the article's edge
     values, in mm; the only source of depth, so no printed size is mistaken for it. A printed offset of 0 gives
-    a depth of 0 (published with a question); no printed offset gives no depth. Different results are a
-    conflict, never a choice."""
+    a depth of 0 (published with a question); no printed offset gives no depth. Different results keep the
+    depth of the first source (table, profile sheet, detail, rest) and are a conflict."""
     depths = {}
-    for row, output in rows:
+    for row, output in sorted(rows, key=lambda pair: _source(pair[1])):
         edge = row.get('edge_spacing') or {}
         reference = edge.get('edge_reference') or {}
         raw = reference.get('offset')
@@ -200,11 +200,11 @@ def _offset_depth(article, rows):
             continue
         evidence = depths.setdefault(round(2 * parsed[0], 6), (output['page'], []))[1]
         evidence.extend(e for e in edge.get('evidence', []) if e not in evidence)
-    if len(depths) == 1:
+    if depths:
         value, (_, evidence) = next(iter(depths.items()))
         article['depth'] = dict(value=value, unit='mm', evidence=evidence)
         article['missing_information'] = [m for m in article['missing_information'] if m != 'depth']
-    elif len(depths) > 1:
+    if len(depths) > 1:
         claims = [(dict(value=value, unit='mm'), page) for value, (page, _) in depths.items()]
         if text := claim_conflict(claims):
             article['conflicts'].append(f'depth: {text}')
@@ -267,22 +267,22 @@ def _sizes_by_detail(article):
 def _printed_constraint(article):
     """Every size printed for an article goes to constraint, as a number or [min, max]: a gasket's "5 mm", a
     range "6-7 mm", a size read as its depth (engineering decision: depth is only 2 x |edge offset|,
-    _offset_depth). Size properties: knowledge/printed_size.json. Different printed sizes are a conflict,
-    never a choice; a printed depth's conflict is a constraint conflict."""
+    _offset_depth). Size properties: knowledge/printed_size.json. Different printed sizes keep the size of the
+    first source (a table before a drawing) and are a conflict; a printed depth's conflict is a constraint
+    conflict."""
     candidates = [article['other'].get(name) for name in SIZE_PROPERTIES]
     depth, article['depth'] = article.get('depth'), None
-    depth_conflicts = [c for c in article['conflicts'] if c.startswith('depth:')]
-    if depth_conflicts:
-        article['conflicts'] = [
-            'constraint:' + c[len('depth:') :] if c in depth_conflicts else c for c in article['conflicts']
-        ]
-        return
+    article['conflicts'] = [
+        'constraint:' + c[len('depth:') :] if c.startswith('depth:') else c for c in article['conflicts']
+    ]
     candidates.append(depth)
     sizes = _sizes(candidates)
-    if len(sizes) == 1:
-        key, found = next(iter(sizes.items()))
+    if sizes:
+        table = [k for k, found in sizes.items() if any(e.get('kind') == 'table' for e in found['evidence'])]
+        key = (table or list(sizes))[0]
+        found = sizes[key]
         article['constraint'] = _size_fact(key, found['fact'].get('bound') or 'exact', evidence=found['evidence'])
-    elif len(sizes) > 1:
+    if len(sizes) > 1:
         claims = [(_size_fact(key), (found['evidence'] or [{}])[0].get('page')) for key, found in sizes.items()]
         if text := claim_conflict(claims):
             article['conflicts'].append(f'constraint: {text}')

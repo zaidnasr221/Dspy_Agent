@@ -252,6 +252,17 @@ def _zeros(articles):
             if text and ZERO.search(text):
                 yield question('zero_value', f"{article['profile_id']}: {field} is 0 ({text})", where, field=field)
 
+def references(article_db):
+    """Every place each published profile_id was read (page, detail or table, view, printed label), by page."""
+    found = {}
+    for article in (a for a in article_db['articles'] if a.get('profile_id')):
+        places = found.setdefault(article['profile_id'], [])
+        for o in article.get('occurrences') or []:
+            place = dict(page=o['page'], detail=o.get('detail_title'), view=o.get('view_type'), label=o.get('label'))
+            if place not in places:
+                places.append(place)
+    return [dict(profile_id=k, references=sorted(v, key=lambda p: p['page'] or 0)) for k, v in found.items()]
+
 def publish(article_db, assembly_db, table, unit='mm'):
     """(article_db, assembly_db, review items) in the published form, validated against its schema."""
     rows = {}

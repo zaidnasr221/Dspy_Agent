@@ -36,7 +36,7 @@ def test_sizes_are_compared_in_mm_and_different_sizes_are_a_conflict():
     assert same['constraint']['value'] == 5
     different = _article(size=_size([6, 7], 22, bound='interval'), nominal_size=_size(6, 58))
     _printed_constraint(different)
-    assert 'constraint' not in different
+    assert different['constraint']['value'] == [6, 7]  # the first source's size, with the conflict
     assert different['conflicts'] == ['constraint: 6 – 7 mm (p22) | 6 mm (p58)']
 
 def test_words_are_not_a_constraint():
@@ -76,15 +76,21 @@ def test_a_range_read_as_depth_and_another_printed_size_are_a_conflict():
     gasket = _article(nominal_size=_size(6, 58))
     gasket['depth'] = _size([6, 7], 22, bound='interval')
     _printed_constraint(gasket)
-    assert 'constraint' not in gasket and gasket['depth'] is None
+    assert gasket['constraint']['value'] == 6 and gasket['depth'] is None
     assert gasket['conflicts'] == ['constraint: 6 – 7 mm (p22) | 6 mm (p58)']
 
-def test_a_depth_conflict_becomes_a_constraint_conflict_and_no_value_is_chosen():
+def test_a_table_size_is_kept_over_a_drawing_size_with_a_conflict():
+    article = _article(size=_size(5, 22), nominal_size=_size(6, 30))
+    article['other']['nominal_size']['evidence'][0]['kind'] = 'table'
+    _printed_constraint(article)
+    assert article['constraint']['value'] == 6 and article['conflicts'] == ['constraint: 5 mm (p22) | 6 mm (p30)']
+
+def test_a_depth_conflict_becomes_a_constraint_conflict_and_the_first_source_is_kept():
     gasket = _article()
     gasket['depth'] = _size(5, 42)
     gasket['conflicts'] = ['depth: 5 mm (p42) | 6 mm (p43)', 'color: black (p42) | grey (p43)']
     _printed_constraint(gasket)
-    assert gasket['depth'] is None and 'constraint' not in gasket
+    assert gasket['depth'] is None and gasket['constraint']['value'] == 5
     assert gasket['conflicts'] == ['constraint: 5 mm (p42) | 6 mm (p43)', 'color: black (p42) | grey (p43)']
 
 def test_depth_is_twice_the_edge_offset_and_different_offsets_are_a_conflict():
@@ -105,8 +111,8 @@ def test_depth_is_twice_the_edge_offset_and_different_offsets_are_a_conflict():
     _offset_depth(zero, [row(0, 23)])  # a printed offset of 0 is a depth of 0
     assert zero['depth']['value'] == 0 and zero['missing_information'] == []
     different = _article()
-    _offset_depth(different, [row(30, 23), row(25, 24)])
-    assert different['depth'] is None and different['conflicts'] == ['depth: 60 mm (p23) | 50 mm (p24)']
+    _offset_depth(different, [row(30, 23), row(25, 24)])  # the first source's depth, with the conflict
+    assert different['depth']['value'] == 60 and different['conflicts'] == ['depth: 60 mm (p23) | 50 mm (p24)']
 
 def test_one_printed_number_in_two_forms_is_not_a_conflict():
     from facade_dspy.catalogue.conflicts import consolidate_conflicts
