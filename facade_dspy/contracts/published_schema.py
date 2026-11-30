@@ -41,7 +41,7 @@ class Article(Record):
         description='The name as printed in the article table, else on a profile sheet; null when neither prints one.'
     )
     depth: Size | None = Field(
-        description="The piece's size along the rail in mm: 2 x |edge offset|; null when no offset is printed."
+        description="The piece's size along the rail in mm: as printed, else 2 x |edge offset|; null when neither."
     )
     constraint: Size | None = Field(description='A size printed on the part that limits its use: 5, [6, 13], 8 (Ø8).')
     material: str | None

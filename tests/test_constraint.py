@@ -151,3 +151,13 @@ def test_values_differing_on_one_page_are_all_kept_and_only_two_pages_are_a_conf
     conflicts = ['infill_mm: 28 mm (p22) | 30 mm (p22)', 'constraint: 6 mm (p22) | 7 mm (p58)']
     kept, one_page = _one_page(conflicts)
     assert kept == ['constraint: 6 mm (p22) | 7 mm (p58)'] and one_page == {'infill_mm': ['28 mm', '30 mm']}
+
+def test_a_depth_printed_as_a_depth_is_kept_and_a_bare_size_is_a_constraint():
+    stated = _article()
+    stated['depth'] = dict(_size(50, 22), evidence=[dict(page=22, kind='detail', bbox=None, text='Depth 50 mm')])
+    _printed_constraint(stated)
+    assert stated['depth']['value'] == 50 and 'constraint' not in stated
+    bare = _article()
+    bare['depth'] = _size(9, 22)  # 'JM001 9 mm': a size by the label
+    _printed_constraint(bare)
+    assert bare['depth'] is None and bare['constraint']['value'] == 9

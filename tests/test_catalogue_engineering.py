@@ -76,8 +76,7 @@ def test_printed_piece_values_reach_catalogue_database(tmp_path):
     )
     rows = read(Path(run.snapshot_directory) / 'data/internal/catalogue_articles.json')['articles']
     piece = next(a for a in rows if a['profile_id'] == 'FASTENER-X')
-    assert piece['constraint']['value'] == 12  # a printed size is the constraint
-    assert piece['depth']['value'] == 10  # 2 x |edge offset -5|
+    assert piece['depth']['value'] == 12 and piece['constraint'] is None  # printed as 'depth 12': as it is
     assert piece['spacing']['value'] == 120
     assert piece['edge_spacing']['value'] == 45
     assert piece['edge_spacing']['printed_value'] == 50

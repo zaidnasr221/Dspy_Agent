@@ -220,7 +220,12 @@ def _merge(rows):
                 label=row['label'],
                 view_type=output.get('view_type'),
                 detail_title=output.get('title'),
-                size=_one_size([row.get('depth'), *(row.get('other', {}).get(n) for n in SIZE_PROPERTIES)]),
+                size=_one_size(
+                    [
+                        None if _names_depth(row.get('depth') or {}) else row.get('depth'),
+                        *(row.get('other', {}).get(n) for n in SIZE_PROPERTIES),
+                    ]
+                ),
             )
         )
         record['sources'] += [s for s in row['sources'] if s not in record['sources']]
@@ -255,11 +260,13 @@ def _merge(rows):
     return record
 
 def _offset_depth(article, rows):
-    """depth = 2 x |edge offset| (engineer): a depth exists only where an offset is printed; any other size
-    printed beside the piece is its constraint. From the offsets printed with the article's edge values, in mm. A printed offset of 0 gives
+    """depth, when none is stated in print: 2 x |edge offset| (engineer), from the offsets printed with the
+    article's edge values, in mm. A printed offset of 0 gives
     a depth of 0 (published with a question); no printed offset gives no depth. Different results keep the
     depth of the first source (table, profile sheet, detail, rest) and are a conflict; two from the same source
     level give no depth."""
+    if article.get('depth'):  # a depth stated in print is used as it is (engineer)
+        return
     depths = {}
     for row, output in sorted(rows, key=lambda pair: _source(pair[1])):
         edge = row.get('edge_spacing') or {}
@@ -341,18 +348,26 @@ def _sizes_by_detail(article):
         article['conflicts'] = [c for c in article['conflicts'] if not (claimed(c) and claimed(c) <= sizes)]
         article['constraint'] = None
 
+def _names_depth(fact):
+    """The printed text of the value names it a depth ('Depth 50 mm'), so it is a stated depth (engineer)."""
+    words = '|'.join(map(re.escape, knowledge('printed_size')['depth_markers']))
+    texts = [e.get('text') or '' for e in fact.get('evidence') or []] + [fact.get('source_header') or '']
+    return any(re.search(rf'(?<![^\W\d_])(?:{words})(?![^\W\d_])', t, re.I) for t in texts)
+
 def _printed_constraint(article):
     """Every size printed on the part that limits its use goes to constraint, as a number or [min, max]: a
-    gasket's "5 mm", a range "6-7 mm", "Ø8", a size read as depth (depth is only 2 x |edge offset|,
-    _offset_depth). Size properties: knowledge/printed_size.json. Different
+    gasket's "5 mm", a range "6-7 mm", "Ø8", a bare size read as depth. A depth whose printed text names it a
+    depth stays the depth (engineer); 2 x |edge offset| is used only when none is (_offset_depth). Size properties: knowledge/printed_size.json. Different
     printed sizes keep the size of the first source (a table before a drawing) and are a conflict; two from the
     same source level give none."""
     candidates = [article['other'].get(name) for name in SIZE_PROPERTIES]
-    candidates.append(article.get('depth'))  # a size read as depth is a constraint: depth is only 2 x |offset|
-    article['depth'] = None
-    article['conflicts'] = [
-        'constraint:' + c[len('depth:') :] if c.startswith('depth:') else c for c in article['conflicts']
-    ]
+    depth = article.get('depth')
+    if _size_key(depth) is None or not _names_depth(depth):  # a bare size read as depth is a constraint
+        candidates.append(depth)
+        article['depth'] = None
+        article['conflicts'] = [
+            'constraint:' + c[len('depth:') :] if c.startswith('depth:') else c for c in article['conflicts']
+        ]
     sizes = _sizes(candidates)
     if sizes:
         table = [k for k, found in sizes.items() if any(e.get('kind') == 'table' for e in found['evidence'])]

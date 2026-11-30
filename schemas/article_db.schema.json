@@ -58,7 +58,7 @@
               "type": "null"
             }
           ],
-          "description": "The piece's size along the rail in mm: 2 x |edge offset|; null when no offset is printed.",
+          "description": "The piece's size along the rail in mm: as printed, else 2 x |edge offset|; null when neither.",
           "title": "Depth"
         },
         "constraint": {

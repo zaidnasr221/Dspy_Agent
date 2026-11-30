@@ -6,5 +6,7 @@
     "printed_size",
     "gasket_size",
     "seal_size"
-  ]
+  ],
+  "_depth_markers": "A depth read by the reader is a stated depth (kept as the depth) only when its printed text names it so; a bare size by the label ('JM001 9 mm', '32375 (16mm)') is the article's constraint.",
+  "depth_markers": ["depth", "deep"]
 }
