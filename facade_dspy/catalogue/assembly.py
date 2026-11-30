@@ -242,7 +242,7 @@ def _article(record, nodes, index, used, sheets=frozenset()):
         drawn = node.get('kind') or node.get('label')
         clarification = drawn if printed else f'role not printed; drawn part read as {drawn}'
     item = dict(
-        profile_id=record.get('profile_id'),
+        profile_id=article_index.linked_id(record, index),
         # A label that prints no name takes the name printed for the part (profile_role).
         label=_label(dict(node, label=f"{role} ({node['label']})") if _number_only(node, role) else node, used),
         occurrence_id=node['canonical_id'],

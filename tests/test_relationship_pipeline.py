@@ -71,6 +71,7 @@ def test_base_id_links_to_variant_only_with_printed_size():
     linked, issues = articles.link(deepcopy(db), index)
     assert linked[0]['link_status'] == 'linked_variant' and linked[0]['linked'][0]['article_key'] == '235918-14.5'
     assert articles.linked_facts(linked[0], index, 'depth')[0]['value'] == 10 and not issues
+    assert articles.linked_id(linked[0], index) == '235 918-14.5'  # published under the variant it matches
     db[0]['occurrences'][0]['label'] = '235918'
     unresolved, issues = articles.link(deepcopy(db), index)
     assert (
@@ -146,15 +147,15 @@ def test_end_to_end_detail_outputs_without_api(tmp_path):
     assert arts['PP100']['spacing']['value'] == 300.0 and arts['PP100']['spacing']['bound'] == 'maximum'
     # Cross-page: the pressure plate's table row on page 2 is attached with its page.
     assert arts['PP100']['other']['depth']['value'] == '11' and 2 in {s['page'] for s in arts['PP100']['sources']}
-    # Callout 235918 + printed 14.5 links to variant 235 918-14.5 on page 2, not to 11.4.
-    iso = arts['235918']
+    # Callout 235918 + printed 14.5 is the variant 235 918-14.5 of page 2 (its ID), not 11.4.
+    iso = arts['235 918-14.5']
     assert any('235918-14.5' in (s['text'] or '') for s in iso['sources'])
     screw = arts['screw']
     assert screw['edge_spacing']['printed_value'] == 50 and screw['edge_spacing']['value'] == 45
     assert screw['edge_spacing']['offset_applied'] == 'subtracted' and screw['evidence_status'] == 'visual'
     fixed = next(a for a in section['assembly_database'] if a['relation'] == 'fixed')
     assert fixed['fastener_assigned']['type'] == 'screw'
-    assert fixed['fastener_assigned']['passes_through'] == ['PP100', '235918']
+    assert fixed['fastener_assigned']['passes_through'] == ['PP100', '235 918-14.5']
     assert fixed['fastener_assigned']['engages_in'] == 'TR300'
     assert {p['article'] for p in fixed['participants']} == {'PP100', 'TR300'}
     assert all(a['fastener_assigned'] is None for a in section['assembly_database'] if a['relation'] != 'fixed')
@@ -254,12 +255,12 @@ def test_catalogue_deliverables_follow_the_process(tmp_path):
     data = Path(result.snapshot_directory) / 'data'
     published = read(data / 'article_db.json')['articles']
     assert list(published[0]) == list(Article.model_fields)
-    assert {a['profile_id'] for a in published} >= {'PP100', 'CC200', '235918'}
+    assert {a['profile_id'] for a in published} >= {'PP100', 'CC200', '235 918-14.5'}
     # The process rules, on the full records the deliverables are projected from.
     article_db = read(data / 'internal/catalogue_articles.json')
     assembly_db = read(data / 'internal/catalogue_assemblies.json')
     ids = [a['profile_id'] for a in article_db['articles'] if a['profile_id']]
-    assert len(ids) == len(set(ids)) and {'PP100', 'CC200', '235918'} <= set(ids)
+    assert len(ids) == len(set(ids)) and {'PP100', 'CC200', '235 918-14.5'} <= set(ids)
     by_id = {a['profile_id'] or a['label']: a for a in article_db['articles']}
     assert by_id['screw']['edge_spacing']['value'] == 45 and by_id['screw']['depth']['value'] == 10  # 2 x |-5|
     assert {a['relation'] for a in assembly_db['assemblies']} <= {
@@ -279,6 +280,7 @@ def test_catalogue_deliverables_follow_the_process(tmp_path):
 def test_relations_on_a_profile_drawing_are_an_assembly(tmp_path):
     """A profile drawing shows the article with the parts fitted to it (a cleat inside, a gasket on it): its
     verified relations go to the Assembly DB like those of a section; its parts still feed the Article DB."""
+
     class ProfileBackend(PipelineBackend):
         def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
             reply = super().execute(task, prompt, schema, folder, heartbeat)

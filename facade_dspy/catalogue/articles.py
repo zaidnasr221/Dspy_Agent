@@ -245,6 +245,13 @@ def link(article_database, index):
                 )
     return article_database, issues
 
+def linked_id(record, index):
+    """The profile_id the part is published under: the one variant its printed size matches ('A100' drawn with
+    11.5 is 'A100-11.5'); otherwise its own ID, the base when no variant or several match (a question)."""
+    if record.get('link_status') == 'linked_variant':
+        return next(index[k['article_key']]['profile_id'] for k in record['linked'] if k.get('basis') == 'printed_size')
+    return record.get('profile_id')
+
 def for_occurrence(record, occurrence, index):
     """Resolve a base article's variant using only this drawing's evidence."""
     if not record.get('profile_id'):
