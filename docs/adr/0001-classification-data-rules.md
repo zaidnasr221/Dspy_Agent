@@ -1,0 +1,93 @@
+# ADR 0001: Rules for the Classification-data service
+
+- **Status:** accepted
+- **Date:** 2026-11-30 (rules stated 2026-11-25, "Stated rules for cls-data dated 11.25.26")
+- **Branch:** `New_relationships`
+
+## Context
+
+The service reads curtain-wall catalogues (tables, single-component profile pages, assembly details) and
+publishes two deliverables keyed by `profile_id`: `article_db.json` and `assembly_db.json`. The same value is
+often printed several times, in different units, on different kinds of page, and sometimes differently. These
+rules fix how values are read, chosen and published, so the output is predictable and every choice can be
+reviewed.
+
+## Decision
+
+### 1. Units
+
+| Rule | Implementation |
+|---|---|
+| 1.1 The catalogue's base unit is read from its intro pages ("all dimensions in mm"); every value follows it unless stated otherwise; mm when none is printed. | The first pages' native or OCR text is matched against `knowledge/catalogue_unit.json`; the unit is recorded in `data/internal/catalogue_unit.json`. |
+| 1.2 Every value is converted to mm in the output. | Lengths with a unit are converted; a number without a unit takes the catalogue unit. Other units (g/m, cm⁴, degrees), counts and codes stay as printed. |
+| 1.3 Every number in the output is positive; signs are used only inside calculations (offset direction). | abs() on every published number. |
+| 1.4 A calculation that gives 0 is kept, with a question. | `zero_value` question for depth, E/C after its offset, and converted values. |
+
+### 2. Sources
+
+| Rule | Implementation |
+|---|---|
+| 2.1 Order veto: tables → single component → assembly component → else. On a conflict, the higher source wins, with a question. | Applied inside a detail (`assembly._pick`) and across the catalogue (`deliverables._merge`). Two different values from the **same** level: `null`, with a question (no source wins). |
+| 2.2 IDs match exactly ("A100" is not "A1001"). | IDs are keys; only spacing inside a printed number ("32 466" = "32466") is normalised. A footnote mark is part of the ID. |
+| 2.3 Every match of an ID is a reference, in a dedicated JSON. | `data/references.json`: per `profile_id`, every place the model read it (page, detail or table, view, label). |
+
+### 3. Identity
+
+| Rule | Implementation |
+|---|---|
+| 3.1 `profile_id` is a string. | Schema type `str`; a number returned by the model is converted. |
+| 3.2 A part with no printed ID has no article record; it may appear in a relation by its printed name. | Relations with at least one numbered part are published; the unnumbered part shows its printed name, else the drawn kind ("glass"). |
+| 3.3 A base ID drawn with a size links to the one variant printed for that size ("A100" + 11.5 → "A100-11.5"). | `articles.link` / `linked_id`: the part is published under the matched variant's ID. |
+| 3.4 No variant or several match: linked to the base ID, with a question; never dropped. | `article_variant_unresolved` / `variant not identified` question. |
+
+### 4. Role and system type
+
+| Rule | Implementation |
+|---|---|
+| 4.1 `printed_role`: the name exactly as printed in a table or single component; `null` otherwise; a conflict follows 2.1. | One field per article (replaces `name`). Source: table Description, printed role or label without the number; then the profile page. A drawing label is never used. Case and spacing differences are the same name. |
+| 4.1 `profile_role`: the class mapped from CWC-MASTER-CLS.xlsx (postprocessing). | **Postponed** (see below). |
+| 4.2 `system_type` per detail: CC if a pressure plate or cover cap is present, else SG. | The model reads CC from the parts (`knowledge/system_profiles.json`); an assembly detail without CC parts is SG; views that are not an assembly (table, single component) are `null`. |
+| 4.3 bar / piece / parameter is cancelled (cancels step 8 of #117); spacing is not limited to pieces. | Removed from the schema, code and prompts. |
+
+### 5. Values
+
+| Rule | Implementation |
+|---|---|
+| 5.1 Values are stored as found: a number or a range (min, max). | Numbers in mm or `[min, max]`; a single limit is `[null, max]` / `[min, null]`. Approximate values, printed rules (`d`, `L - 92`) and values printed with a condition stay as printed text. |
+| 5.2 `edge_spacing` is end-to-centre: the printed value plus the signed offset of the dimension line; no offset on that side: the printed value is the E/C. Stored per end; one end printed holds for both; no end printed holds for both. | `{"x0": …, "x1": …}`; one calculation (`edge_spacing.edge_to_centre`); `as_printed` treats a missing offset as 0 when building the outputs (the paid DSPy step is unchanged). |
+| 5.3 `depth` is the piece's size along the rail: as printed when stated, else 2 × \|offset\|, else `null`. | Stated = its printed text names it a depth (`knowledge/printed_size.json` `depth_markers`: "depth", "deep"). A bare size beside the part ("JM001 9 mm") is its constraint (5.4). |
+| 5.4 `constraint`: one field for any size printed on the part that limits its use: 5, [6, 13], Ø8 → 8. | Size properties in `knowledge/printed_size.json`; per-detail sizes go to each placement when the details differ. |
+| 5.5 `spacing` and `quantity` are stored as printed, together or alone. | No value is computed from the other. |
+| 5.6 A quantity is stored with its basis. | `quantity` + `quantity_basis` (`2` per `transom`); a printed rule stays text. |
+
+### 6. Material, finish, color
+
+| Rule | Implementation |
+|---|---|
+| 6.1 Stored as printed. | Several printed names are joined `EPDM \| rubber`; `knowledge/scope_rules.json` material aliases are used only to compare values, never to change them. |
+| 6.2 Equivalent names mapped to MaterialDB (postprocessing). | **Postponed** (see below). |
+
+### 7. Conflicts and questions
+
+| Rule | Implementation |
+|---|---|
+| 7.1 Values are compared after unit conversion, role normalisation and splitting into placements; a different condition, side or wording is not a conflict. | Lengths compared in mm; values at another rail, end or condition go to their own placement. |
+| 7.2 A real conflict is the same field of the same article or placement with two values on two pages; it follows 2.1. | Values differing on one page (rows of one table, e.g. infill per glass variation) are all kept, `a \| b`, with no question. |
+| 7.3 The reviewer's answers go to `answers.json`; on the next run an answered value fills its field and its question is closed. | `answers.json` in the results folder: `profile_id`, `field`, `value`, plus `page` / `rail` for one placement. Applied when the outputs are built, so a replay is enough; carried along with `--reuse`. |
+
+## Postponed
+
+- **4.1 `profile_role`** (CWC-MASTER-CLS.xlsx mapping): the class list is not complete yet; it may be filled by
+  the classification-geo service.
+- **6.2 MaterialDB mapping**: MaterialDB is not available yet.
+
+## Consequences
+
+- The published values changed type: numbers and `[min, max]` instead of text such as `"100-150 mm"`;
+  `edge_spacing` is an object per end; `name` became `printed_role`; `quantity_basis` was added. Consumers of
+  `article_db.json` must read the new schema (`schemas/article_db.schema.json`).
+- `data/references.json` is a new published file.
+- Fewer questions on tables: values printed per row (one page) are no longer conflicts.
+- All rules are applied when the outputs are built, not while reading, so they change no reading contract:
+  saved runs are rebuilt with `--replay` at no model cost.
+- Golden master results were refreshed with each rule, and the diffs were reviewed.
