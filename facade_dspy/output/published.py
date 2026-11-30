@@ -284,6 +284,41 @@ def _zeros(articles):
                     'zero_value', f"{article['profile_id']}: {field} is 0 ({json.dumps(value)})", where, field=field
                 )
 
+def _closes(question, answer):
+    """The question asks about the answered field of the answered article."""
+    pid, field = answer['profile_id'], answer['field']
+    message = question['message']
+    return message.startswith(f'{pid}: {field}') or (question.get('field') == field and message.startswith(f'{pid}:'))
+
+def apply_answers(published, questions, answers):
+    """The reviewer's answers (answers.json: profile_id, field, value, and page/rail for one placement) fill
+    their fields, and the questions they answer are closed (engineer)."""
+    articles = {a['profile_id']: a for a in published['articles']}
+    for answer in answers:
+        article = articles.get(answer['profile_id'])
+        if article is None:
+            continue
+        where = [
+            p
+            for p in article['placements']
+            if all(p[k] == answer[k] for k in ('page', 'rail') if answer.get(k) is not None)
+        ]
+        if answer.get('page') is not None or answer.get('rail') is not None:
+            for placement in where:
+                placement[answer['field']] = answer['value']
+        elif answer['field'] in article and answer['field'] not in ('profile_id', 'placements', 'other', 'pages'):
+            article[answer['field']] = answer['value']
+        else:
+            article['other'][answer['field']] = answer['value']
+        questions = [q for q in questions if not _closes(q, answer)]
+        prefix = f"{answer['profile_id']}: not printed: "
+        for q in questions:  # an answered field leaves the list of fields not printed
+            if q['category'] == 'missing_information' and q['message'].startswith(prefix):
+                left = [f for f in q['message'][len(prefix) :].split(', ') if f != answer['field']]
+                q['message'] = prefix + ', '.join(left)
+        questions = [q for q in questions if q['message'] != prefix]
+    return ArticleDB.model_validate(published).model_dump(), questions
+
 def references(article_db):
     """Every place each published profile_id was read (page, detail or table, view, printed label), by page."""
     found = {}

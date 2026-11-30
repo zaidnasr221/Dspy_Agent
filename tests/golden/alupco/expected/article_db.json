@@ -228,6 +228,7 @@
         }
       ],
       "other": {
+        "printed_size": "14.5 mm | 20.5 mm",
         "non_thermal_break_mullion_acces": "●",
         "non_thermal_break_transom_acces": "●",
         "thermal_break_mullion_acces": "●",

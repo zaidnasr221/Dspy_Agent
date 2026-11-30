@@ -134,6 +134,7 @@ def publish(run, queue, units, identity, status, costs):
         'units.json',
         'pilot_validation.json',
         'catalogue_scope.json',
+        'answers.json',  # the reviewer's answers, applied when the deliverables are built
     ):
         if (run / name).is_file():
             copy_file(run / name, snapshot / name)

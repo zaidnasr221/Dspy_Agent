@@ -12,6 +12,7 @@ every other value is listed in 'conflicts' with its page; the article's role is 
 on a conflict, and the article table hides any other conflicted value.
 """
 
+import json
 import re
 from collections import defaultdict
 from copy import deepcopy
@@ -88,12 +89,29 @@ def _printed_role(record, rows):
     if not named:
         return None
     rank, chosen, page = named[0]
-    tied = False
+    names, tied = [chosen], False
     for other_rank, text, other_page in named[1:]:
-        if ''.join(text.casefold().split()) != ''.join(chosen.casefold().split()):  # case and spaces only: same
-            printed = _append_conflict(record, 'printed_role', dict(value=chosen), dict(value=text), page, other_page)
-            tied = tied or printed and other_rank == rank
-    return None if tied else chosen
+        if any(''.join(text.casefold().split()) == ''.join(n.casefold().split()) for n in names):  # case, spaces
+            continue
+        if other_page == page:  # names on one page are each printed, not a conflict (engineer: two pages)
+            names.append(text)
+            continue
+        printed = _append_conflict(record, 'printed_role', dict(value=chosen), dict(value=text), page, other_page)
+        tied = tied or printed and other_rank == rank
+    return None if tied else ' | '.join(names)
+
+def _one_page(conflicts):
+    """(conflicts between pages, {field: [values]} of conflicts whose values are all printed on one page)."""
+    kept, one_page = [], {}
+    for line in conflicts:
+        field, _, body = line.partition(': ')
+        claims = [CLAIM.fullmatch(part) for part in body.split(' | ')]
+        if all(claims) and len({c[2] for c in claims}) == 1 and ',' not in claims[0][2]:
+            texts = one_page.setdefault(field, [])
+            texts += [c[1] for c in claims if c[1] not in texts]
+        else:
+            kept.append(line)
+    return kept, one_page
 
 def _merge(rows):
     rows = sorted(rows, key=lambda pair: (_source(pair[1]), _rank(pair[0])))  # source order first (engineer)
@@ -162,7 +180,7 @@ def _merge(rows):
                 chosen.setdefault('evidence', []).extend(
                     e for e in value.get('evidence', []) if e not in chosen['evidence']
                 )
-        record[field] = None if field in tied else chosen
+        record[field] = chosen
         if chosen is None:
             record['missing_information'].append(field)
     other_pages = {}
@@ -209,6 +227,25 @@ def _merge(rows):
         record['missing_information'] += [
             m for m in row['missing_information'] if m not in FIELDS and m not in record['missing_information']
         ]
+    # A real conflict is one field with two values on two pages (engineer): values differing on one page (rows of
+    # one table, a glass variation each) are all kept, 'a | b', with no question.
+    record['conflicts'], one_page = _one_page(record['conflicts'])
+    for name, texts in one_page.items():
+        evidence = [e for field, fact, _ in observed if field == name for e in fact.get('evidence', [])]
+        joined = dict(
+            value=' | '.join(texts),
+            unit=None,
+            evidence=list({json.dumps(e, sort_keys=True): e for e in evidence}.values()),
+        )
+        if name in FIELDS:
+            tied.discard(name)
+            record[name] = joined
+            record['missing_information'] = [m for m in record['missing_information'] if m != name]
+        elif name in record['other']:
+            tied_other.discard(name)
+            record['other'][name] = joined
+    for name in tied:
+        record[name] = None
     for name in tied_other:
         del record['other'][name]
     record['printed_role'] = _printed_role(record, rows)

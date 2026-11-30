@@ -144,3 +144,10 @@ def test_a_depth_from_a_table_is_kept_over_a_drawing_with_the_conflict():
     article = _article()
     _offset_depth(article, [row(25, 24, 'assembly_section_2d'), row(30, 23, 'table')])
     assert article['depth']['value'] == 60 and article['conflicts'] == ['depth: 60 mm (p23) | 50 mm (p24)']
+
+def test_values_differing_on_one_page_are_all_kept_and_only_two_pages_are_a_conflict():
+    from facade_dspy.catalogue.deliverables import _one_page
+
+    conflicts = ['infill_mm: 28 mm (p22) | 30 mm (p22)', 'constraint: 6 mm (p22) | 7 mm (p58)']
+    kept, one_page = _one_page(conflicts)
+    assert kept == ['constraint: 6 mm (p22) | 7 mm (p58)'] and one_page == {'infill_mm': ['28 mm', '30 mm']}

@@ -234,7 +234,11 @@ def test_the_printed_role_is_the_table_then_the_profile_sheet_name_never_a_drawi
     assert _printed_role(record, [(row('Transom 50'), table), (row(None, 'Rail'), sheet)]) == 'Transom 50'
     assert record['conflicts'] == ['printed_role: Transom 50 (p3) | Rail (p8)']
     tied = dict(conflicts=[])
-    assert _printed_role(tied, [(row('Transom 50'), table), (row('Rail'), table)]) is None  # same source level
+    other_table = dict(page=5, view_type='table')
+    assert _printed_role(tied, [(row('Transom 50'), table), (row('Rail'), other_table)]) is None  # same level
+    one_page = dict(conflicts=[])  # two names on one page are both printed, not a conflict
+    assert _printed_role(one_page, [(row('Transom 50'), table), (row('Rail'), table)]) == 'Transom 50 | Rail'
+    assert one_page['conflicts'] == []
 
 def test_each_detail_keeps_its_own_size():
     articles, assemblies, rows = _databases()
@@ -294,3 +298,22 @@ def test_values_are_numbers_or_ranges_and_rules_approximations_and_conditions_st
     assert _value(dict(value='L - 92', unit=None)) == 'L - 92'
     one_end = dict(edge_spacing=dict(x0=[130.0, 180.0], x1=None))  # printed for one end: both ends
     assert _edge(one_end) == dict(x0=[130, 180], x1=[130, 180])
+
+def test_an_answer_fills_its_field_and_closes_its_question():
+    from facade_dspy.output.published import apply_answers
+
+    published = publish(*_databases())[0]
+    questions = [
+        dict(category='conflict', message='A1: constraint: 5 mm (p3) | 6 mm (p8)', provenance={}),
+        dict(category='missing_information', message='A1: not printed: depth, color', provenance={}),
+        dict(category='conflict', message='A2: material: EPDM (p3) | PVC (p8)', provenance={}),
+    ]
+    answers = [
+        dict(profile_id='A1', field='constraint', value=5),
+        dict(profile_id='A1', field='depth', value=60),
+        dict(profile_id='A1', field='spacing', value=[None, 300], page=None, rail='top'),
+    ]
+    published, left = apply_answers(published, questions, answers)
+    first = published['articles'][0]
+    assert (first['constraint'], first['depth'], first['placements'][0]['spacing']) == (5, 60, [None, 300])
+    assert [q['message'] for q in left] == ['A1: not printed: color', 'A2: material: EPDM (p3) | PVC (p8)']

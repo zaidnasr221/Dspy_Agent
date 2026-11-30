@@ -1,6 +1,6 @@
 """Source-scoped analytical exports and an offline searchable HTML review."""
 
-from facade_dspy.output.published import publish, references
+from facade_dspy.output.published import apply_answers, publish, references
 from facade_dspy.output.article_table import (
     link_edge_offsets,
     build_article_table,
@@ -720,8 +720,12 @@ def _write_data(run, scope, found, catalogue):
     published, assemblies, review = publish(
         article_db, assembly_db, table_data, read(run / 'data/internal/catalogue_unit.json')['unit']
     )
+    questions += [q for q in review if q['category'] != 'evidence']
+    # The reviewer's answers (answers.json in the results folder) fill their fields and close their questions.
+    if (run / 'answers.json').exists():
+        published, questions = apply_answers(published, questions, read(run / 'answers.json'))
     # questions.json holds what the reviewer must answer; the source of each value is in internal/evidence.json.
-    dataset(run, 'questions', questions + [q for q in review if q['category'] != 'evidence'])
+    dataset(run, 'questions', questions)
     dataset(run, 'evidence', [q for q in review if q['category'] == 'evidence'])
     dump(run / 'data/article_db.json', published)
     dataset(run, 'references', references(article_db))

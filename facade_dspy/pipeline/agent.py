@@ -480,6 +480,9 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
             pages = self.profiling.call('local_index', index, self.run, self.queue)
             print('[local_index] completed:', len(pages), 'pages', flush=True)
             bundle = existing_bundle(self.reuse, source_sha) if self.reuse else None
+            answers = Path(self.reuse or self.run) / 'answers.json'
+            if answers.exists() and not (self.run / 'answers.json').exists():  # the reviewer's answers go along
+                shutil.copyfile(answers, self.run / 'answers.json')
             if self.replay and not bundle:
                 raise ValueError('Replay requires a matching saved-results folder')
 

@@ -32,9 +32,11 @@
       "color": null,
       "placements": [],
       "other": {
+        "infill_mm": "6mm glass or composite sh. mm | 8 mm",
         "inner_gasket": "JM132\n5 mm",
         "glass_holder": "LA026\n(Black)",
         "glass_support": "LA027",
+        "length": "h - 22 | l - 22",
         "quantity_rule": "As per SGU infills (PROFILES)",
         "length_rule": "h - 22 (l - 22)"
       },
@@ -55,6 +57,7 @@
       "placements": [],
       "other": {
         "quantity_dimensions": "Shadow box perimiter",
+        "infill_mm": "32 mm | 34.76 mm | 6mm glass or composite sh. mm | 8 mm",
         "glass_configuration": "SHADOWBOX (SP0070)",
         "glass_support": "LA027",
         "length_rule": "Shadow box perimiter (For shadow box infill)"
@@ -300,6 +303,7 @@
         }
       ],
       "other": {
+        "infill_mm": "28 mm | 30 mm | 31 mm | 32 mm | 34.76 mm",
         "glass_support": "LA027",
         "length": "50 mm",
         "quantity_rule": "As per toggle distribution (PIECE ARTICLES FOR DOUBLE GLAZING FIXATION)"
@@ -346,6 +350,7 @@
         }
       ],
       "other": {
+        "infill_mm": "28 mm | 30 mm | 31 mm | 32 mm | 34.76 mm | 6mm glass or composite sh. mm | 8 mm",
         "glass_configuration": "SHADOWBOX (SP0070)"
       },
       "pages": [
@@ -417,6 +422,7 @@
         }
       ],
       "other": {
+        "infill_mm": "6mm glass or composite sh. mm | 8 mm",
         "glass_configuration": "SHADOWBOX (SP0070)",
         "inner_gasket": "JM132\n5 mm",
         "glass_support": "LA027",
@@ -601,6 +607,7 @@
         }
       ],
       "other": {
+        "infill_mm": "30 mm | 31 mm",
         "glass_holder": "LA025",
         "glass_support": "LA027",
         "nominal_size": "6 mm"

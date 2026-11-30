@@ -1306,29 +1306,8 @@
     }
   },
   {
-    "category": "conflict",
-    "message": "SP0070: infill_mm: 6mm glass or composite sh. mm (p22) | 8 mm (p22)",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "SP0070: length_rule: h - 22 (p25) | l - 22 (p25)",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
     "category": "missing_information",
     "message": "SP0070: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "JM132: infill_mm: 32 mm (p22) | 34.76 mm (p22) | 6mm glass or composite sh. mm (p22) | 8 mm (p22)",
     "provenance": {
       "pdf_page": 22
     }
@@ -1404,13 +1383,6 @@
     }
   },
   {
-    "category": "conflict",
-    "message": "LA025: infill_mm: 28 mm (p22) | 30 mm (p22) | 31 mm (p22) | 32 mm (p22) | 34.76 mm (p22)",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
     "category": "missing_information",
     "message": "LA025: not printed: depth, material, finish, color, spacing rail or unit unresolved, quantity reference occurrence unresolved",
     "provenance": {
@@ -1418,22 +1390,8 @@
     }
   },
   {
-    "category": "conflict",
-    "message": "LA027: infill_mm: 28 mm (p22) | 30 mm (p22) | 31 mm (p22) | 32 mm (p22) | 34.76 mm (p22) | 6mm glass or composite sh. mm (p22) | 8 mm (p22)",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
     "category": "missing_information",
     "message": "LA027: not printed: depth, edge_spacing, spacing, material, finish, color, quantity reference occurrence unresolved",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "LA026: infill_mm: 6mm glass or composite sh. mm (p22) | 8 mm (p22)",
     "provenance": {
       "pdf_page": 22
     }
@@ -1497,13 +1455,6 @@
   {
     "category": "missing_information",
     "message": "JM001: not printed: edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "JM010: infill_mm: 30 mm (p22) | 31 mm (p22)",
     "provenance": {
       "pdf_page": 22
     }
