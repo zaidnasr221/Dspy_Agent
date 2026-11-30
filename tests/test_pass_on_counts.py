@@ -1,0 +1,46 @@
+"""A count printed for unnumbered points ('for each side minimum 2 fixation points') belongs to the numbered
+pieces set out at those points in the same detail. Any catalogue."""
+
+from collections import defaultdict
+
+from facade_dspy.catalogue.catalogue_databases import _pass_on_counts
+
+def node(ident, detail, article=None):
+    return dict(canonical_id=ident, canonical_detail_id=detail, article_id=article)
+
+def fact(subject, prop, value, **extra):
+    return dict(canonical_subject_id=subject, property=prop, value=value, **extra)
+
+def test_a_count_for_unnumbered_points_goes_to_the_pieces_set_out_at_them():
+    nodes = {
+        n['canonical_id']: n
+        for n in (
+            node('point', 'd1'),
+            node('piece', 'd1', 'X1'),  # set out by a spacing: placed at the points
+            node('channel', 'd1', 'X2'),  # laid along the rail: no spacing
+            node('other_detail_piece', 'd2', 'X3'),
+        )
+    }
+    by_subject = defaultdict(list)
+    for f in (
+        fact('point', 'quantity', 2.0, bound='minimum', per='side'),
+        fact('piece', 'spacing', 'd'),
+        fact('other_detail_piece', 'edge_spacing', 100.0),
+    ):
+        by_subject[f['canonical_subject_id']].append(f)
+    _pass_on_counts(by_subject, nodes)
+    [count] = [f for f in by_subject['piece'] if f['property'] == 'quantity']
+    assert (count['value'], count['bound'], count['per'], count['passed_on_from']) == (2.0, 'minimum', 'side', 'point')
+    assert not by_subject['channel'] and len(by_subject['other_detail_piece']) == 1
+
+def test_a_plain_count_or_a_count_on_a_numbered_part_stays_where_it_is():
+    nodes = {n['canonical_id']: n for n in (node('point', 'd1'), node('piece', 'd1', 'X1'), node('part', 'd1', 'X2'))}
+    by_subject = defaultdict(list)
+    for f in (
+        fact('point', 'quantity', 4.0),  # no 'per': a count of the points themselves
+        fact('part', 'quantity', 2.0, per='side'),  # already on a numbered part
+        fact('piece', 'spacing', 'd'),
+    ):
+        by_subject[f['canonical_subject_id']].append(f)
+    _pass_on_counts(by_subject, nodes)
+    assert [f['property'] for f in by_subject['piece']] == ['spacing']
