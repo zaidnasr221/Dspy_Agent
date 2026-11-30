@@ -525,9 +525,10 @@ def detail_outputs(
         did = detail['canonical_id']
         nodes = [e for e in entities if e['canonical_detail_id'] == did]
         claims = [claim for claim in assembly_database if claim['context']['canonical_id'] == did]
-        # The system type is the model's reading of the detail's parts (CC: pressure plate or cover cap; SG:
-        # structural silicone); it is never computed from part names.
-        system_type = detail.get('system_type')
+        # The system type is the model's reading of the detail's parts (CC: pressure plate or cover cap); it is never
+        # computed from part names. An assembly detail without them is SG (engineer); other views keep null.
+        assembly_view = rules.view_feeds(detail.get('view_type')) == 'assembly'
+        system_type = detail.get('system_type') or ('SG' if assembly_view else None)
         computed = dict(type=system_type, evidence=[], evidence_status='visual' if system_type else 'unresolved')
         unresolved = []
         used, refs, rows = set(), {}, []

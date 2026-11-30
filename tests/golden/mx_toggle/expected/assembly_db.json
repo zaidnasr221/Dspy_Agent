@@ -16,7 +16,7 @@
         }
       ],
       "fastener": null,
-      "system": null,
+      "system": "SG",
       "page": 22,
       "note": "before the silicone curing"
     },
@@ -35,7 +35,7 @@
         }
       ],
       "fastener": null,
-      "system": null,
+      "system": "SG",
       "page": 22,
       "note": null
     },
@@ -54,7 +54,7 @@
         }
       ],
       "fastener": null,
-      "system": null,
+      "system": "SG",
       "page": 23,
       "note": "Between toggles"
     }
