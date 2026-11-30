@@ -10,6 +10,7 @@ def _databases():
         profile_id='A1',
         label='A1 IGU Toggle',
         profile_role='toggle',
+        printed_role='IGU Toggle',
         depth=None,
         material=dict(value='EPDM', unit=None, bound=None, condition=None, evidence=[REF]),
         other=dict(
@@ -22,7 +23,14 @@ def _databases():
         missing_information=['depth'],
     )
     size_only = dict(
-        article, profile_id='A2', label='6-7 mm', profile_role=None, other={}, conflicts=[], missing_information=[]
+        article,
+        profile_id='A2',
+        label='6-7 mm',
+        profile_role=None,
+        printed_role=None,
+        other={},
+        conflicts=[],
+        missing_information=[],
     )
     relation = dict(
         relation='fixed',
@@ -57,7 +65,7 @@ def _databases():
 def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
     articles, assemblies, review = publish(*_databases())
     first, second = articles['articles']
-    assert (first['name'], first['material'], first['pages']) == ('IGU Toggle', 'EPDM', [3, 4])
+    assert (first['printed_role'], first['material'], first['pages']) == ('IGU Toggle', 'EPDM', [3, 4])
     assert first['other'] == {'length': '50 mm'}  # description is the name; the span is in the placement
     assert first['placements'] == [
         dict(
@@ -72,7 +80,7 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
             quantity='As per toggle distribution',
         )
     ]
-    assert second['name'] is None  # a bare size is not a name
+    assert second['printed_role'] is None  # no table or profile sheet prints a name
     assert assemblies['assemblies'] == [
         dict(
             relation='fixed',
@@ -209,12 +217,21 @@ def test_an_article_number_is_published_with_its_footnote_mark():
     published = publish(articles, assemblies, rows)[0]['articles']
     assert published[0]['profile_id'] == 'A1*'
 
-def test_the_name_is_the_one_read_apart_from_the_number():
-    from facade_dspy.output.published import _name
+def test_the_printed_role_is_the_table_then_the_profile_sheet_name_never_a_drawing_label():
+    from facade_dspy.catalogue.deliverables import _printed_role
 
-    assert _name(dict(label='For 32466 (50mm Transom)', profile_id='32466', profile_role='Transom')) == 'Transom'
-    assert _name(dict(label='Tube\n13x13 (black)', profile_id='63051', profile_role=None)) == 'Tube 13x13'
-    assert _name(dict(label='Str. Vent sash *32445', profile_id='*32445', profile_role=None)) == 'Str. Vent sash'
+    def row(description, role='Transom'):
+        return dict(other=dict(description=dict(value=description)) if description else {}, profile_role=role)
+
+    table, sheet, drawing = (dict(page=p, view_type=v) for p, v in ((3, 'table'), (8, 'profile_2d'), (9, 'x')))
+    record = dict(conflicts=[])
+    assert _printed_role(record, [(row(None, 'Mullion cap'), drawing)]) is None
+    assert _printed_role(record, [(row('Transom 50'), table), (row('TRANSOM50'), sheet)]) == 'Transom 50'
+    assert record['conflicts'] == []  # case and spacing are the same name
+    assert _printed_role(record, [(row('Transom 50'), table), (row(None, 'Rail'), sheet)]) == 'Transom 50'
+    assert record['conflicts'] == ['printed_role: Transom 50 (p3) | Rail (p8)']
+    tied = dict(conflicts=[])
+    assert _printed_role(tied, [(row('Transom 50'), table), (row('Rail'), table)]) is None  # same source level
 
 def test_each_detail_keeps_its_own_size():
     articles, assemblies, rows = _databases()

@@ -67,9 +67,33 @@ def nonnumeric_depth(fact):
 def _append_conflict(record, field, left, right, left_page, right_page):
     if text := conflict_text(left, right, left_page, right_page):
         record['conflicts'].append(f'{field}: {text}')
+    return bool(text)
 
 def _place(fact):
     return tuple(label_words(fact.get(k)) for k in ('condition', 'rail', 'datum'))
+
+def _role_text(row):
+    """The name a table or profile sheet prints for the part: its description, else its printed role, else its
+    label apart from the number ('Reducer 411406' is 'Reducer')."""
+    description = ((row.get('other') or {}).get('description') or {}).get('value')
+    role = row['profile_role'] if row['profile_role'] not in ('other', 'fixation_point') else None
+    text = ' '.join(str(description or role or printed_name(row) or '').split())
+    return text if re.search(r'[^\W\d_]{3}', text) else None
+
+def _printed_role(record, rows):
+    """printed_role: from the table, then the profile sheet; a drawing's label is never one. A different name
+    from a lower source is a conflict; from the same source, the name is null with the conflict."""
+    named = [(_source(output), _role_text(row), output['page']) for row, output in rows if _source(output) < 2]
+    named = [n for n in named if n[1]]
+    if not named:
+        return None
+    rank, chosen, page = named[0]
+    tied = False
+    for other_rank, text, other_page in named[1:]:
+        if ''.join(text.casefold().split()) != ''.join(chosen.casefold().split()):  # case and spaces only: same
+            printed = _append_conflict(record, 'printed_role', dict(value=chosen), dict(value=text), page, other_page)
+            tied = tied or printed and other_rank == rank
+    return None if tied else chosen
 
 def _merge(rows):
     rows = sorted(rows, key=lambda pair: (_source(pair[1]), _rank(pair[0])))  # source order first (engineer)
@@ -92,7 +116,7 @@ def _merge(rows):
         missing_information=[],
         evidence_status=first['evidence_status'],
     )
-    observed = []
+    observed, tied, tied_other = [], set(), set()
     for field in FIELDS:
         chosen = None
         chosen_page = None
@@ -121,7 +145,7 @@ def _merge(rows):
             observed.append((field, value, output['page']))
             if chosen is None:
                 chosen = deepcopy(value)
-                chosen_page = output['page']
+                chosen_page, chosen_rank = output['page'], _source(output)
             elif field in ('edge_spacing', 'spacing', 'quantity') and _place(chosen) != _place(value):
                 # a value printed at another place (a null condition is its own place) is kept there, not a conflict
                 record['places'].setdefault(field, []).append(deepcopy(value))
@@ -131,12 +155,14 @@ def _merge(rows):
                         chosen['value'] = f"{chosen['value']} | {value['value']}"
                     chosen.setdefault('evidence', []).extend(value.get('evidence', []))
                 else:
-                    _append_conflict(record, field, chosen, value, chosen_page, output['page'])
+                    printed = _append_conflict(record, field, chosen, value, chosen_page, output['page'])
+                    if printed and _source(output) == chosen_rank:  # same source level: no value (engineer)
+                        tied.add(field)
             else:
                 chosen.setdefault('evidence', []).extend(
                     e for e in value.get('evidence', []) if e not in chosen['evidence']
                 )
-        record[field] = chosen
+        record[field] = None if field in tied else chosen
         if chosen is None:
             record['missing_information'].append(field)
     other_pages = {}
@@ -152,11 +178,16 @@ def _merge(rows):
             observed.append((name, value, output['page']))
             if name not in record['other']:
                 record['other'][name] = deepcopy(value)
-                other_pages[name] = output['page']
+                other_pages[name] = output['page'], _source(output)
             elif not _same(record['other'][name], value, name) and not (
                 name in ('edge_spacing', 'spacing', 'quantity') and _place(record['other'][name]) != _place(value)
             ):
-                _append_conflict(record, name, record['other'][name], value, other_pages[name], output['page'])
+                kept, page = record['other'][name], other_pages[name][0]
+                if (
+                    _append_conflict(record, name, kept, value, page, output['page'])
+                    and _source(output) == other_pages[name][1]
+                ):
+                    tied_other.add(name)
             else:
                 kept = record['other'][name]
                 kept.setdefault('evidence', []).extend(
@@ -178,6 +209,9 @@ def _merge(rows):
         record['missing_information'] += [
             m for m in row['missing_information'] if m not in FIELDS and m not in record['missing_information']
         ]
+    for name in tied_other:
+        del record['other'][name]
+    record['printed_role'] = _printed_role(record, rows)
     if any(r['evidence_status'] == 'explicit' for r, _ in rows):
         record['evidence_status'] = 'explicit'
     record['conflicts'] = consolidate_conflicts(record['conflicts'], observed)
@@ -187,7 +221,8 @@ def _offset_depth(article, rows):
     """depth = 2 x |edge offset| (engineering decision), from the offsets printed with the article's edge
     values, in mm; the only source of depth, so no printed size is mistaken for it. A printed offset of 0 gives
     a depth of 0 (published with a question); no printed offset gives no depth. Different results keep the
-    depth of the first source (table, profile sheet, detail, rest) and are a conflict."""
+    depth of the first source (table, profile sheet, detail, rest) and are a conflict; two from the same source
+    level give no depth."""
     depths = {}
     for row, output in sorted(rows, key=lambda pair: _source(pair[1])):
         edge = row.get('edge_spacing') or {}
@@ -198,14 +233,15 @@ def _offset_depth(article, rows):
         parsed = parse_length(abs(raw), reference.get('offset_unit') or edge.get('unit') or 'mm')
         if parsed is None:
             continue
-        evidence = depths.setdefault(round(2 * parsed[0], 6), (output['page'], []))[1]
+        evidence = depths.setdefault(round(2 * parsed[0], 6), (output['page'], [], _source(output)))[1]
         evidence.extend(e for e in edge.get('evidence', []) if e not in evidence)
-    if depths:
-        value, (_, evidence) = next(iter(depths.items()))
+    ranks = [rank for _, _, rank in depths.values()]
+    if depths and ranks.count(ranks[0]) == 1:  # two depths from the same source level: none (engineer)
+        value, (_, evidence, _) = next(iter(depths.items()))
         article['depth'] = dict(value=value, unit='mm', evidence=evidence)
         article['missing_information'] = [m for m in article['missing_information'] if m != 'depth']
     if len(depths) > 1:
-        claims = [(dict(value=value, unit='mm'), page) for value, (page, _) in depths.items()]
+        claims = [(dict(value=value, unit='mm'), page) for value, (page, _, _) in depths.items()]
         if text := claim_conflict(claims):
             article['conflicts'].append(f'depth: {text}')
 
@@ -268,8 +304,8 @@ def _printed_constraint(article):
     """Every size printed for an article goes to constraint, as a number or [min, max]: a gasket's "5 mm", a
     range "6-7 mm", a size read as its depth (engineering decision: depth is only 2 x |edge offset|,
     _offset_depth). Size properties: knowledge/printed_size.json. Different printed sizes keep the size of the
-    first source (a table before a drawing) and are a conflict; a printed depth's conflict is a constraint
-    conflict."""
+    first source (a table before a drawing) and are a conflict; two from the same source level give none. A
+    printed depth's conflict is a constraint conflict."""
     candidates = [article['other'].get(name) for name in SIZE_PROPERTIES]
     depth, article['depth'] = article.get('depth'), None
     article['conflicts'] = [
@@ -279,9 +315,12 @@ def _printed_constraint(article):
     sizes = _sizes(candidates)
     if sizes:
         table = [k for k, found in sizes.items() if any(e.get('kind') == 'table' for e in found['evidence'])]
-        key = (table or list(sizes))[0]
-        found = sizes[key]
-        article['constraint'] = _size_fact(key, found['fact'].get('bound') or 'exact', evidence=found['evidence'])
+        first = table or list(sizes)  # two sizes from the same source level: none (engineer)
+        if len(first) == 1:
+            found = sizes[first[0]]
+            article['constraint'] = _size_fact(
+                first[0], found['fact'].get('bound') or 'exact', evidence=found['evidence']
+            )
     if len(sizes) > 1:
         claims = [(_size_fact(key), (found['evidence'] or [{}])[0].get('page')) for key, found in sizes.items()]
         if text := claim_conflict(claims):

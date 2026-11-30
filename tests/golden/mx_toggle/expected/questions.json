@@ -1334,10 +1334,24 @@
     }
   },
   {
+    "category": "conflict",
+    "message": "JM132: printed_role: For shadow box infill (p25) | 5mm Internal gasket (p58)",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
     "category": "missing_information",
     "message": "JM132: not printed: edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {
       "pdf_page": 22
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "SG011: printed_role: Central gasket (p25) | Central gasket for wet finishing (p58)",
+    "provenance": {
+      "pdf_page": 25
     }
   },
   {

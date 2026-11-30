@@ -3,7 +3,7 @@
   "articles": [
     {
       "profile_id": "A100",
-      "name": "Fixture connector",
+      "printed_role": null,
       "depth": null,
       "constraint": null,
       "material": null,
@@ -24,7 +24,7 @@
     },
     {
       "profile_id": "V100",
-      "name": "Fixture screw",
+      "printed_role": null,
       "depth": null,
       "constraint": null,
       "material": null,

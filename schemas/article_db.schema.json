@@ -15,7 +15,7 @@
           "description": "Article ID as printed; null only for a part printed without one.",
           "title": "Profile Id"
         },
-        "name": {
+        "printed_role": {
           "anyOf": [
             {
               "type": "string"
@@ -24,8 +24,8 @@
               "type": "null"
             }
           ],
-          "description": "Name or description as printed.",
-          "title": "Name"
+          "description": "The name as printed in the article table, else on a profile sheet; null when neither prints one.",
+          "title": "Printed Role"
         },
         "depth": {
           "anyOf": [
@@ -111,7 +111,7 @@
       },
       "required": [
         "profile_id",
-        "name",
+        "printed_role",
         "depth",
         "constraint",
         "material",

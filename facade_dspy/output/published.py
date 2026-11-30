@@ -5,7 +5,6 @@ import json
 import re
 
 from facade_dspy.catalogue.articles import field_name
-from facade_dspy.catalogue.deliverables import printed_name
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS
 from facade_dspy.knowledge.numbers import length_units, parse_length
 from facade_dspy.contracts.published_schema import ArticleDB, AssemblyDB
@@ -112,22 +111,6 @@ def _empty(**values):
 def _same(left, right):
     return ' '.join((left or '').casefold().split()) == ' '.join((right or '').casefold().split())
 
-def _name(article):
-    """The printed description, else the name the reader gave apart from the number, else the printed label
-    without its number ('For 32466 (50mm Transom)' is named 'Transom', not 'For'); a bare size is not a name."""
-    named = None if (article.get('role_clarification') or '').startswith('role not printed') else article
-    name = (
-        _text((article.get('other') or {}).get('description'))
-        or _printed_role((named or {}).get('profile_role'))
-        or printed_name(article)
-    )
-    name = ' '.join(str(name or '').split())
-    return name if re.search(r'[^\W\d_]{3}', name) else None
-
-def _printed_role(role):
-    """The role as the catalogue prints it ('Cover cap'); none when nothing printed names the part."""
-    return None if role in ('other', 'fixation_point') else role
-
 def _article(article, rows, unit='mm'):
     # Each detail prints its own size (engineering decision): when the sizes differ between details, each
     # placement carries its detail's size, and a detail with a size but no other value is a placement too.
@@ -183,7 +166,7 @@ def _article(article, rows, unit='mm'):
             seen.add(text)
     return dict(
         profile_id=article.get('profile_id'),  # as printed; 'A100*' is a different profile than 'A100'
-        name=_name(article) if article.get('label') else _printed_role(article.get('profile_role')),
+        printed_role=article.get('printed_role'),  # as a table, then a profile sheet, prints it
         **fields,
         placements=placements,
         other=other,  # per-rail values are in placements; model_role is an internal family

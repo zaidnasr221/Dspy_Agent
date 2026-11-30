@@ -3,7 +3,7 @@
   "articles": [
     {
       "profile_id": "411406",
-      "name": "Reducer",
+      "printed_role": "Reducer",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -24,7 +24,7 @@
     },
     {
       "profile_id": "SP0070",
-      "name": "Shadow box",
+      "printed_role": "Shadow box",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -32,7 +32,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "infill_mm": "6mm glass or composite sh. mm",
         "inner_gasket": "JM132\n5 mm",
         "glass_holder": "LA026\n(Black)",
         "glass_support": "LA027",
@@ -47,7 +46,7 @@
     },
     {
       "profile_id": "JM132",
-      "name": "For shadow box infill",
+      "printed_role": "For shadow box infill",
       "depth": null,
       "constraint": "5 mm",
       "material": null,
@@ -56,9 +55,7 @@
       "placements": [],
       "other": {
         "quantity_dimensions": "Shadow box perimiter",
-        "infill_mm": "6mm glass or composite sh. mm",
         "glass_configuration": "SHADOWBOX (SP0070)",
-        "glass_holder": "LA026\n(Black)",
         "glass_support": "LA027",
         "length_rule": "Shadow box perimiter (For shadow box infill)"
       },
@@ -71,7 +68,7 @@
     },
     {
       "profile_id": "SG011",
-      "name": "Central gasket",
+      "printed_role": "Central gasket",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -88,7 +85,7 @@
     },
     {
       "profile_id": "EM009",
-      "name": "Anti Rotation Spigot as per uasge chart (p.10)",
+      "printed_role": "Anti Rotation Spigot as per uasge chart (p.10)",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -114,7 +111,7 @@
     },
     {
       "profile_id": "EM070",
-      "name": "Face mounting junction",
+      "printed_role": "Face mounting junction",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -140,7 +137,7 @@
     },
     {
       "profile_id": "VE116",
-      "name": "CBLX screw ST 4.8 x 32",
+      "printed_role": "CBLX screw ST 4.8 x 32",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -166,7 +163,7 @@
     },
     {
       "profile_id": "VM034",
-      "name": "CFX screw ST 4.8 x 19 C",
+      "printed_role": "CFX screw ST 4.8 x 19 C",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -192,7 +189,7 @@
     },
     {
       "profile_id": "CM014",
-      "name": "Connector plug for side mounting",
+      "printed_role": "Connector plug for side mounting",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -218,7 +215,7 @@
     },
     {
       "profile_id": "LA024",
-      "name": "IGU insert",
+      "printed_role": "IGU insert",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -238,7 +235,7 @@
     },
     {
       "profile_id": "LA025",
-      "name": "IGU Toggle",
+      "printed_role": "IGU Toggle",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -280,8 +277,6 @@
         }
       ],
       "other": {
-        "infill_mm": "28 mm",
-        "inner_gasket": "JM001\n9 mm",
         "glass_support": "LA027",
         "length": "50 mm",
         "quantity_rule": "As per toggle distribution (PIECE ARTICLES FOR DOUBLE GLAZING FIXATION)"
@@ -295,7 +290,7 @@
     },
     {
       "profile_id": "LA027",
-      "name": "Glazing block support",
+      "printed_role": "Glazing block support",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -326,10 +321,7 @@
         }
       ],
       "other": {
-        "infill_mm": "6mm glass or composite sh. mm",
-        "glass_configuration": "SHADOWBOX (SP0070)",
-        "inner_gasket": "JM132\n5 mm",
-        "glass_holder": "LA026\n(Black)"
+        "glass_configuration": "SHADOWBOX (SP0070)"
       },
       "pages": [
         22,
@@ -340,7 +332,7 @@
     },
     {
       "profile_id": "LA026",
-      "name": "SGU insert",
+      "printed_role": "SGU insert",
       "depth": "60 mm",
       "constraint": null,
       "material": null,
@@ -382,7 +374,6 @@
         }
       ],
       "other": {
-        "infill_mm": "6mm glass or composite sh. mm",
         "glass_configuration": "SHADOWBOX (SP0070)",
         "inner_gasket": "JM132\n5 mm",
         "glass_support": "LA027",
@@ -398,7 +389,7 @@
     },
     {
       "profile_id": "LA039",
-      "name": "Corner cleat cut from SP118, L=16.5 mm",
+      "printed_role": "Corner cleat cut from SP118, L=16.5 mm",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -427,7 +418,7 @@
     },
     {
       "profile_id": "OM100",
-      "name": "Tool for EM070 connector",
+      "printed_role": "Tool for EM070 connector",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -441,7 +432,7 @@
     },
     {
       "profile_id": "OM004",
-      "name": "Template for side mounting",
+      "printed_role": "Template for side mounting",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -455,7 +446,7 @@
     },
     {
       "profile_id": "OM006",
-      "name": "Drill jig for mullion side mounting connector",
+      "printed_role": "Drill jig for mullion side mounting connector",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -469,7 +460,7 @@
     },
     {
       "profile_id": "OM023",
-      "name": "Pair of gasket scissors",
+      "printed_role": "Pair of gasket scissors",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -483,7 +474,7 @@
     },
     {
       "profile_id": "OM042",
-      "name": "Gasket roller",
+      "printed_role": "Gasket roller",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -497,7 +488,7 @@
     },
     {
       "profile_id": "W150",
-      "name": "Butyl cartridge, black",
+      "printed_role": "Butyl cartridge, black",
       "depth": null,
       "constraint": null,
       "material": "Butyl",
@@ -511,7 +502,7 @@
     },
     {
       "profile_id": "JM001",
-      "name": "9mm Internal gasket",
+      "printed_role": "9mm Internal gasket",
       "depth": null,
       "constraint": "9 mm",
       "material": null,
@@ -530,7 +521,7 @@
     },
     {
       "profile_id": "JM010",
-      "name": "6mm Internal gasket",
+      "printed_role": "6mm Internal gasket",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -561,7 +552,6 @@
         }
       ],
       "other": {
-        "infill_mm": "30 mm",
         "glass_holder": "LA025",
         "glass_support": "LA027",
         "nominal_size": "6 mm"
@@ -573,7 +563,7 @@
     },
     {
       "profile_id": "CM031",
-      "name": "Top hung corner gasket — Internal weather gasket",
+      "printed_role": "Top hung corner gasket — Internal weather gasket",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -587,7 +577,7 @@
     },
     {
       "profile_id": "CM163",
-      "name": "4 angles w/ JM161",
+      "printed_role": "4 angles w/ JM161",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -601,7 +591,7 @@
     },
     {
       "profile_id": "JM004",
-      "name": "11mm Internal gasket",
+      "printed_role": "11mm Internal gasket",
       "depth": null,
       "constraint": "11 mm",
       "material": null,
@@ -615,7 +605,7 @@
     },
     {
       "profile_id": "JM006",
-      "name": "15mm Internal gasket",
+      "printed_role": "15mm Internal gasket",
       "depth": null,
       "constraint": "15 mm",
       "material": null,
@@ -629,7 +619,7 @@
     },
     {
       "profile_id": "JM007",
-      "name": "13mm Internal gasket",
+      "printed_role": "13mm Internal gasket",
       "depth": null,
       "constraint": "13 mm",
       "material": null,
@@ -643,7 +633,7 @@
     },
     {
       "profile_id": "JM008",
-      "name": "17mm Internal gasket",
+      "printed_role": "17mm Internal gasket",
       "depth": null,
       "constraint": "17 mm",
       "material": null,
@@ -657,7 +647,7 @@
     },
     {
       "profile_id": "JM009",
-      "name": "14mm Internal gasket",
+      "printed_role": "14mm Internal gasket",
       "depth": null,
       "constraint": "14 mm",
       "material": null,
@@ -671,7 +661,7 @@
     },
     {
       "profile_id": "JM012",
-      "name": "Bead clip gasket",
+      "printed_role": "Bead clip gasket",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -685,7 +675,7 @@
     },
     {
       "profile_id": "JM014",
-      "name": "Top hung rebate gasket",
+      "printed_role": "Top hung rebate gasket",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -701,7 +691,7 @@
     },
     {
       "profile_id": "JM081",
-      "name": "12mm Internal gasket",
+      "printed_role": "12mm Internal gasket",
       "depth": null,
       "constraint": "12 mm",
       "material": null,
@@ -715,7 +705,7 @@
     },
     {
       "profile_id": "JM167",
-      "name": "Italian fixed frame gasket",
+      "printed_role": "Italian fixed frame gasket",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -729,7 +719,7 @@
     },
     {
       "profile_id": "2409",
-      "name": "Finishing italian fixed frame gasket",
+      "printed_role": "Finishing italian fixed frame gasket",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -743,7 +733,7 @@
     },
     {
       "profile_id": "69A39",
-      "name": "Central gasket for EPDM finishing",
+      "printed_role": "Central gasket for EPDM finishing",
       "depth": null,
       "constraint": null,
       "material": null,
@@ -757,7 +747,7 @@
     },
     {
       "profile_id": "SG012",
-      "name": "4 angles w/ JM166",
+      "printed_role": "4 angles w/ JM166",
       "depth": null,
       "constraint": null,
       "material": null,

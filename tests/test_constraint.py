@@ -36,7 +36,7 @@ def test_sizes_are_compared_in_mm_and_different_sizes_are_a_conflict():
     assert same['constraint']['value'] == 5
     different = _article(size=_size([6, 7], 22, bound='interval'), nominal_size=_size(6, 58))
     _printed_constraint(different)
-    assert different['constraint']['value'] == [6, 7]  # the first source's size, with the conflict
+    assert 'constraint' not in different  # two sizes from the same source level: none, with the conflict
     assert different['conflicts'] == ['constraint: 6 – 7 mm (p22) | 6 mm (p58)']
 
 def test_words_are_not_a_constraint():
@@ -76,7 +76,7 @@ def test_a_range_read_as_depth_and_another_printed_size_are_a_conflict():
     gasket = _article(nominal_size=_size(6, 58))
     gasket['depth'] = _size([6, 7], 22, bound='interval')
     _printed_constraint(gasket)
-    assert gasket['constraint']['value'] == 6 and gasket['depth'] is None
+    assert 'constraint' not in gasket and gasket['depth'] is None
     assert gasket['conflicts'] == ['constraint: 6 – 7 mm (p22) | 6 mm (p58)']
 
 def test_a_table_size_is_kept_over_a_drawing_size_with_a_conflict():
@@ -111,8 +111,8 @@ def test_depth_is_twice_the_edge_offset_and_different_offsets_are_a_conflict():
     _offset_depth(zero, [row(0, 23)])  # a printed offset of 0 is a depth of 0
     assert zero['depth']['value'] == 0 and zero['missing_information'] == []
     different = _article()
-    _offset_depth(different, [row(30, 23), row(25, 24)])  # the first source's depth, with the conflict
-    assert different['depth']['value'] == 60 and different['conflicts'] == ['depth: 60 mm (p23) | 50 mm (p24)']
+    _offset_depth(different, [row(30, 23), row(25, 24)])  # same source level: no depth, the conflict
+    assert different['depth'] is None and different['conflicts'] == ['depth: 60 mm (p23) | 50 mm (p24)']
 
 def test_one_printed_number_in_two_forms_is_not_a_conflict():
     from facade_dspy.catalogue.conflicts import consolidate_conflicts
@@ -132,3 +132,15 @@ def test_sizes_differing_between_details_or_read_under_several_names_are_not_ext
     two_details = dict(occurrences=each, conflicts=[*sizes, 'material: PVC (p8) | Polyamide (p49)'], constraint=None)
     _sizes_by_detail(two_details)
     assert two_details['conflicts'] == ['material: PVC (p8) | Polyamide (p49)']  # each detail has its own size
+
+def test_a_depth_from_a_table_is_kept_over_a_drawing_with_the_conflict():
+    from facade_dspy.catalogue.deliverables import _offset_depth
+
+    def row(offset, page, view):
+        reference = dict(rail_end='x0', measured_from='dimension_line', offset=offset, offset_unit='mm')
+        edge = dict(value=100, unit='mm', edge_reference=reference, evidence=[dict(page=page, kind='detail')])
+        return dict(edge_spacing=edge), dict(page=page, view_type=view)
+
+    article = _article()
+    _offset_depth(article, [row(25, 24, 'assembly_section_2d'), row(30, 23, 'table')])
+    assert article['depth']['value'] == 60 and article['conflicts'] == ['depth: 60 mm (p23) | 50 mm (p24)']

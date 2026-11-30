@@ -644,6 +644,7 @@ class Occurrence(Record):
 class CatalogueArticle(Record):
     profile_id: str | None = Field(description='Article ID as printed; null only for a part shown without an ID.')
     profile_role: str = Field(description='The name printed for the part; other when nothing printed names it.')
+    printed_role: str | None = Field(default=None, description='The name a table, then a profile sheet, prints.')
     role_clarification: str | None = None
     depth: Value | None = Field(default=None, description='2 x |edge offset| in mm; null when no offset is printed.')
     constraint: Value | None = Field(

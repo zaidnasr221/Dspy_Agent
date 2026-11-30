@@ -53,7 +53,7 @@
  "region_extraction": {
   "code": {
    "contracts/normalize.py": "30f86cfafa2a1845e044d68bc4f6f26338b5e8993a85c41afa333b635b9ee612",
-   "contracts/schema.py": "6426ff392c8a6bbb419b3dbc2a24294f7035107fd8ff4b5aad49f425846498ea",
+   "contracts/schema.py": "39f83509c20a4140a8b9f2f3b4c4b0b80d817213cddca027b1fccb1974837cdc",
    "document/source.py:prepare_images": "3401330b1c00714ce519f9cd82036a27d4499fdedee03681a75981f8100d881a",
    "extraction/dspy_steps.py:ProductionAdapter": "0c2a25f499474fce290763ae517d07b21511a3f1dc05f7ff1d71572c0cd37ee6",
    "extraction/dspy_steps.py:drop_empty_extra_keys": "a2898435ec00f38b6618009976b79b8bd15a07b62a2701307d79974c26c28ba5",

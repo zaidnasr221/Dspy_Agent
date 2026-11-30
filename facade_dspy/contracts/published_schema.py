@@ -30,7 +30,9 @@ class Placement(Record):
 
 class Article(Record):
     profile_id: str | None = Field(description='Article ID as printed; null only for a part printed without one.')
-    name: str | None = Field(description='Name or description as printed.')
+    printed_role: str | None = Field(
+        description='The name as printed in the article table, else on a profile sheet; null when neither prints one.'
+    )
     depth: str | None = Field(description='2 x |edge offset|, e.g. "60 mm"; null when no offset is printed.')
     constraint: str | None = Field(description='Every size printed for the article, e.g. "5 mm", "6-7 mm".')
     material: str | None
