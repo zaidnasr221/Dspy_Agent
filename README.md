@@ -3,20 +3,25 @@
 Reads curtain-wall catalogue PDFs (drawings, tables and callouts) and produces two
 deliverables per catalogue:
 
-- **ARTICLE DB** (`article_db.json`): one record per `profile_id` with its printed `name`,
+- **ARTICLE DB** (`article_db.json`): one record per `profile_id` with its `printed_role`,
   `depth`, `constraint`, `material`, `finish`, `color`,
-  `placements` (per rail and condition: `edge_spacing`, `spacing`, `spacing_span`, `quantity`) and
-  everything else printed (`other`). Values are text as printed, e.g. `"100-150 mm"` or `"d"`.
+  `placements` (per detail, rail and condition: `edge_spacing` per end, `spacing`, `spacing_span`, `quantity`
+  with its `quantity_basis`) and everything else printed (`other`). Values are numbers in mm or `[min, max]`,
+  e.g. `{"x0": [100, 150], "x1": [100, 150]}`; a printed rule such as `"d"` stays text.
 - **ASSEMBLY DB** (`assembly_db.json`): one record per relationship between articles. A part without a
-  printed `profile_id`, and every relation it is in, is not published: every value is keyed by `profile_id`.
+  printed `profile_id` has no article record; it appears only inside a relation that has a numbered part.
   `relation` is one of `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or
   `other: <clarification>`. `fastener` is given only when `relation = fixed`.
 
 Conflicts, missing fields and the evidence of each value are not in the deliverables: they are in
-`data/questions.json` for the reviewer.
+`data/questions.json` for the reviewer. `data/references.json` lists every place each `profile_id` was read.
+
+How it works and why: [docs/](docs/README.md) (architecture, pipeline, output format, and the decision
+record [docs/adr/0001-classification-data-rules.md](docs/adr/0001-classification-data-rules.md)).
 
 Both are **proposals for a technical reviewer**. The reviewer checks the deliverables against the PDF, answers
-`data/questions.json`, and only then are the values accepted. The accepted `article_db.json` and
+`data/questions.json` in `answers.json` (in the results folder; the next run or replay applies it), and only
+then are the values accepted. The accepted `article_db.json` and
 `assembly_db.json` are meant to be loaded into a central database that is still being built;
 until it exists, the reviewed files themselves are the deliverable.
 
@@ -148,7 +153,8 @@ Environment variables (in `.env` or the shell):
   data/
     article_db.json           ARTICLE DB
     assembly_db.json          ASSEMBLY DB
-    questions.json            for the reviewer: conflicts, missing fields, evidence and open questions
+    questions.json            for the reviewer: conflicts, missing fields, zero values and open questions
+    references.json           every place each profile_id was read
     internal/                 intermediate files: the full records the deliverables are projected from
                               (catalogue_articles.json, catalogue_assemblies.json, article_table.json),
                               detail outputs, article index, per-detail JSON
@@ -157,6 +163,7 @@ Environment variables (in `.env` or the shell):
   cost_summary.json           budget, spent and reserved amounts
   cost_ledger.json            one row per paid call
   publication.json            which snapshot is the current published result
+  answers.json                written by the reviewer: answers applied by the next run (docs/output-format.md)
   snapshots/                  the current published result and the one before it, kept unchanged
                               (older ones are deleted after each successful publish)
   model_selection.json        backend and model the folder is bound to
@@ -180,22 +187,24 @@ fails if they drift.
 - Every value is evidence-based: printed on the page or explicitly derived. Unknowns stay
   empty and become questions; nothing is guessed.
 - There is no article type (bar / piece / parameter): it was removed (engineering decision).
-- `depth` = 2 x |edge offset|, in mm, from the offset printed with the article's edge values; null when
-  no offset is printed. Every size printed for an article is its `constraint` (gasket "5 mm", "6-7 mm" as
-  [min, max]), so a printed size is never taken for the depth. `knowledge/printed_size.json` lists the
-  size properties; different printed sizes, or different depths, are a conflict.
+- `depth`: a depth printed as a depth ("Depth 50 mm"), else 2 x |edge offset| in mm, else null. Any other
+  size printed for an article is its `constraint` (gasket "5 mm", "6-7 mm" as [min, max], "Ø8" as 8).
+  `knowledge/printed_size.json` lists the size properties and the depth words.
+- Values are chosen in source order: article table, single-component (profile) page, the detail, the rest. A
+  conflict (two values on two pages) keeps the higher source's value with a question; two values from the
+  same level give null with a question. Values differing on one page are all kept (`a | b`).
+  See [docs/adr/0001-classification-data-rules.md](docs/adr/0001-classification-data-rules.md).
 - A minimum and a maximum printed for the same place (rail, rail end, condition) are one interval.
-- An article's own fields (role, material, finish, color) come from its article table first,
-  then from printed text in the drawing; a drawing that prints another value is a conflict.
-  Nothing is taken from the drawn shape alone: a part with no printed ID or table row keeps role `other`
-  ("role not printed").
+- An article's own fields (material, finish, color) come from its article table first,
+  then from printed text in the drawing. `printed_role` comes only from a table or a single-component page.
+  Nothing is taken from the drawn shape alone.
   Installation fields (edge_spacing, spacing, quantity) and relationships come from the drawing.
 - `spacing` and `edge_spacing` are kept for any article they are printed for.
 - `edge_spacing` is end-to-centre (E/C) in mm, computed in one place
   (`catalogue/edge_spacing.py:edge_to_centre`) for `article_db.json`, the
   assembly view and `dspy_steps`. Measured to a dimension line, the printed offset is added with its
-  sign (positive inward); value and offset are each converted to mm. No rail end shown: the value applies
-  to both x0 and x1. Inputs keep their signs; a negative result is illogical, so it is published as
+  sign (positive inward); value and offset are each converted to mm. With no offset printed on that side,
+  the printed value is the E/C. No rail end shown, or one end printed alone: the value applies to both x0 and x1. Inputs keep their signs; a negative result is illogical, so it is published as
   its absolute value with no mark (an interval's limits too, re-ordered lowest first).
   An offset printed on its own ("toggle offset 30") is linked to the edge value of the same article, page
   and rail once, before both outputs are built; an edge value for all rails gets each rail's offset in
@@ -204,8 +213,8 @@ fails if they drift.
   ("all dimensions in mm", native or search-OCR text, `knowledge/catalogue_unit.json`), else mm; recorded in
   `data/internal/catalogue_unit.json`, and the measurement is marked `unit_source: catalogue`. This is applied when the outputs are built, so it never changes a
   reading contract.
-- System type (CC / SG) is read per detail from its parts: a pressure plate or a cover cap = CC, otherwise
-  glass bonded by silicone = SG; null when neither is shown. It is never computed from part names.
+- System type (CC / SG) is set per detail: a pressure plate or a cover cap (read by the model) = CC, any other
+  assembly detail = SG; null for views that are not an assembly. It is never computed from part names.
 - A fastener's type is as the reader read it; a part is a fastener when the reader drew it as one.
 - Nothing is measured from the drawing's lines: every value is printed.
 - Catalogues are read in English. A stray non-English printed word does not reject a page, but
