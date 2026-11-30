@@ -39,8 +39,9 @@ def _given(article, field):
     """What the run gives for a field: the article's own value and every placement's."""
     if field == 'names':
         return [article.get('printed_role')] if article.get('printed_role') else []
-    if field == 'constraint':  # every printed size; depth is 2 x |edge offset|, which a sheet does not give
-        return [_text(article['constraint'])] if article.get('constraint') is not None else []
+    if field == 'constraint':  # the article's size, or each detail's size when the details print different ones
+        sizes = [article.get('constraint'), *(p.get('constraint') for p in article.get('placements') or [])]
+        return list(dict.fromkeys(_text(v) for v in sizes if v is not None))
     places = [p.get(field) for p in article.get('placements') or []]
     values = [
         v for value in [article.get(field), *places] for v in (value.values() if isinstance(value, dict) else [value])

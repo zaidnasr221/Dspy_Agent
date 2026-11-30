@@ -182,7 +182,14 @@ def _article(article, rows, unit='mm'):
             values[f] = {'x0': value, 'x1': value} if f == 'edge_spacing' else value  # no end printed: both
         if json.dumps(values[f]) in shown:  # already carried by a placement
             continue
-        if condition and any(p[f] is not None and _same(p['condition'], condition) for p in placements):
+        # A placement under this condition already carries the field; a printed count beside a printed rule
+        # ('min 2 per side' and 'As per toggle distribution') is a value of its own.
+        if condition and any(
+            p[f] is not None
+            and isinstance(p[f], str) == isinstance(values[f], str)
+            and _same(p['condition'], condition)
+            for p in placements
+        ):
             continue
         for name, value in values.items():
             extra.setdefault(condition, {}).setdefault(name, value)
