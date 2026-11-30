@@ -99,8 +99,11 @@ def test_depth_is_twice_the_edge_offset_and_different_offsets_are_a_conflict():
     _offset_depth(article, [row(30, 23), row(-30, 23)])  # signed in the calculation, absolute in the result
     assert article['depth']['value'] == 60 and article['missing_information'] == []
     none = _article()
-    _offset_depth(none, [row(0, 23), (dict(edge_spacing=None), dict(page=22))])  # no offset printed
+    _offset_depth(none, [row(None, 23), (dict(edge_spacing=None), dict(page=22))])  # no offset printed
     assert none['depth'] is None and none['missing_information'] == ['depth']
+    zero = _article()
+    _offset_depth(zero, [row(0, 23)])  # a printed offset of 0 is a depth of 0
+    assert zero['depth']['value'] == 0 and zero['missing_information'] == []
     different = _article()
     _offset_depth(different, [row(30, 23), row(25, 24)])
     assert different['depth'] is None and different['conflicts'] == ['depth: 60 mm (p23) | 50 mm (p24)']

@@ -717,7 +717,9 @@ def _write_data(run, scope, found, catalogue):
     questions.extend(article_table_value_questions(table_data))
     questions, model_notes = tidy_questions(questions)
     dump(run / 'data/internal/model_notes.json', model_notes)
-    published, assemblies, review = publish(article_db, assembly_db, table_data)
+    published, assemblies, review = publish(
+        article_db, assembly_db, table_data, read(run / 'data/internal/catalogue_unit.json')['unit']
+    )
     # questions.json holds what the reviewer must answer; the source of each value is in internal/evidence.json.
     dataset(run, 'questions', questions + [q for q in review if q['category'] != 'evidence'])
     dataset(run, 'evidence', [q for q in review if q['category'] == 'evidence'])

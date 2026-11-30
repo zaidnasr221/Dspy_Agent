@@ -229,3 +229,24 @@ def test_each_detail_keeps_its_own_size():
         (8, 'Detail A', '20.5 mm'),
         (51, 'Transom section', '14.5 mm'),
     ]
+
+def test_other_lengths_are_in_mm_and_other_units_counts_and_codes_stay_as_printed():
+    articles, assemblies, rows = _databases()
+    articles['articles'][0]['other'] = dict(
+        length=dict(value=2.5, unit='cm'),  # converted
+        printed_size=dict(value=-12, unit=None),  # no unit: the catalogue's, positive
+        weight=dict(value=1.2, unit='kg/m'),
+        pieces=dict(value=36, unit=None),
+        die_no=dict(value=32466, unit=None),
+    )
+    other = publish(articles, assemblies, rows, 'cm')[0]['articles'][0]['other']
+    assert other == dict(length='25 mm', printed_size='120 mm', weight='1.2 kg/m', pieces='36', die_no='32466')
+
+def test_a_calculated_zero_is_kept_and_asked_about():
+    articles, assemblies, rows = _databases()
+    articles['articles'][0]['depth'] = dict(value=0.0, unit='mm')
+    rows['articles'][0]['edge_spacing'] = dict(x0=[0.0, 0.0], x1=[0.0, 0.0])
+    published, _, review = publish(articles, assemblies, rows)
+    first = published['articles'][0]
+    assert (first['depth'], first['placements'][0]['edge_spacing']) == ('0 mm', '0 mm')
+    assert {q['field'] for q in review if q['category'] == 'zero_value'} == {'depth', 'edge_spacing'}

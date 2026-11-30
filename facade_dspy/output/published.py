@@ -4,13 +4,17 @@ article table. Conflicts, missing fields and evidence go to questions.json, not 
 import json
 import re
 
+from facade_dspy.catalogue.articles import field_name
 from facade_dspy.catalogue.deliverables import printed_name
+from facade_dspy.catalogue.lengths import LENGTH_FIELDS
+from facade_dspy.knowledge.numbers import length_units, parse_length
 from facade_dspy.contracts.published_schema import ArticleDB, AssemblyDB
 from facade_dspy.output.article_table import UNRESOLVED_OFFSET, question
 
 FIELDS = ('depth', 'constraint', 'material', 'finish', 'color')
 PLACED = ('edge_spacing', 'spacing')
 BOUND = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max ', 'approx': 'approx '}
+ZERO = re.compile(r'(?<![\w.])0(?:\.0+)?(?![\w.])')
 
 def _number(value):
     """A number of the deliverable: always positive (#179); signed values are used only inside a calculation."""
@@ -28,6 +32,21 @@ def _text(fact):
     text = '-'.join(map(_number, value)) if isinstance(value, list) else _number(value)
     text = BOUND.get(fact.get('bound'), '') + text + (' ' + fact['unit'] if fact.get('unit') else '')
     return text + (f" ({fact['condition']})" if fact.get('condition') else '')
+
+def _in_mm(key, fact, unit):
+    """A length in mm: a printed length unit is converted; a number printed without a unit takes the
+    catalogue's unit when its field is a length. Other units (g/m, cm4, degrees), counts and codes stay as printed."""
+    if not fact or fact.get('value') is None:
+        return fact
+    printed = (fact.get('unit') or '').strip().lower()
+    if printed and printed not in length_units() or not printed and field_name(key) not in LENGTH_FIELDS:
+        return fact
+    values = fact['value'] if isinstance(fact['value'], list) else [fact['value']]
+    parsed = [parse_length(_number(v), printed or unit) for v in values]
+    if any(p is None for p in parsed):
+        return fact
+    mm = [round(p[0], 3) for p in parsed]
+    return dict(fact, value=mm if isinstance(fact['value'], list) else mm[0], unit='mm')
 
 def _limit(low, high):
     part = [x if x is None or isinstance(x, str) else _number(x) + ' mm' for x in (low, high)]
@@ -109,7 +128,7 @@ def _printed_role(role):
     """The role as the catalogue prints it ('Cover cap'); none when nothing printed names the part."""
     return None if role in ('other', 'fixation_point') else role
 
-def _article(article, rows):
+def _article(article, rows, unit='mm'):
     # Each detail prints its own size (engineering decision): when the sizes differ between details, each
     # placement carries its detail's size, and a detail with a size but no other value is a placement too.
     occurrences = article.get('occurrences') or []
@@ -151,7 +170,7 @@ def _article(article, rows):
     fields = {field: _text(article.get(field)) for field in FIELDS}
     other, seen = {}, set(fields.values())
     for key, value in (article.get('other') or {}).items():
-        text = _text(value)
+        text = _text(_in_mm(key, value, unit))
         # One printed value read under two names ('mass_per_length', 'weight_per_length') is kept once; a
         # bare number or a mark ('36', '●') can be different columns' values, so it is never merged.
         if (
@@ -222,7 +241,18 @@ def _review(article_db, assembly_db):
     unique = {json.dumps(item, sort_keys=True): item for item in items}
     return list(unique.values())
 
-def publish(article_db, assembly_db, table):
+def _zeros(articles):
+    """A calculated value of 0 is kept and asked about: the depth, an E/C after its offset, a value in mm."""
+    for article in articles:
+        where = dict(pdf_page=min(article['pages'], default=None))
+        values = [('depth', article['depth'])]
+        values += [('edge_spacing', p['edge_spacing']) for p in article['placements']]
+        values += [(key, text) for key, text in article['other'].items() if text.endswith(' mm')]
+        for field, text in values:
+            if text and ZERO.search(text):
+                yield question('zero_value', f"{article['profile_id']}: {field} is 0 ({text})", where, field=field)
+
+def publish(article_db, assembly_db, table, unit='mm'):
     """(article_db, assembly_db, review items) in the published form, validated against its schema."""
     rows = {}
     for row in table['articles']:
@@ -231,7 +261,7 @@ def publish(article_db, assembly_db, table):
     ids = {a['profile_id'] for a in numbered}
     # A part with no printed article ID is not published, nor any of its values (decided with the technical
     # engineer: every value is keyed by profile_id).
-    articles = [_article(a, rows.pop(a['profile_id'], [])) for a in numbered]
+    articles = [_article(a, rows.pop(a['profile_id'], []), unit) for a in numbered]
     assemblies = [_assembly(item, ids) for item in _numbered(assembly_db['assemblies'], ids)]
     # The same printed assembly read twice on one page (two views of one joint) is published once.
     assemblies = list({json.dumps(item, sort_keys=True): item for item in assemblies}.values())
@@ -239,4 +269,4 @@ def publish(article_db, assembly_db, table):
         ArticleDB(catalogue=article_db['catalogue'], articles=articles).model_dump(),
         AssemblyDB(catalogue=assembly_db['catalogue'], assemblies=assemblies).model_dump(),
     )
-    return (*published, _review(article_db, assembly_db))
+    return (*published, _review(article_db, assembly_db) + list(_zeros(published[0]['articles'])))

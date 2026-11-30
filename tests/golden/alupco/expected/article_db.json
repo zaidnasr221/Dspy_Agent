@@ -56,7 +56,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "printed_size": "4mm",
         "non_thermal_break_mullion_acces": "●",
         "non_thermal_break_transom_acces": "●",
         "thermal_break_mullion_acces": "●",
@@ -109,7 +108,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "printed_size": "16mm",
         "non_thermal_break_mullion_acces": "●",
         "non_thermal_break_transom_acces": "●",
         "thermal_break_mullion_acces": "●",
@@ -131,7 +129,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "printed_size": "23.5mm",
         "non_thermal_break_transom_acces": "●",
         "thermal_break_transom_acces": "●",
         "suppliers": "Available with ALUPCO"
@@ -151,7 +148,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "printed_size": "14.5mm",
         "non_thermal_break_mullion_acces": "●",
         "non_thermal_break_transom_acces": "●"
       },
@@ -351,7 +347,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "printed_size": "20mm",
         "non_thermal_break_mullion_acces": "●",
         "non_thermal_break_transom_acces": "●",
         "thermal_break_mullion_acces": "●",
@@ -371,7 +366,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "printed_size": "14mm",
         "non_thermal_break_mullion_acces": "●",
         "non_thermal_break_transom_acces": "●",
         "thermal_break_mullion_acces": "●",
@@ -392,7 +386,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "printed_size": "15.4mm",
         "non_thermal_break_mullion_acces": "●",
         "non_thermal_break_transom_acces": "●",
         "thermal_break_mullion_acces": "●",
@@ -412,7 +405,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "printed_size": "30mm",
         "non_thermal_break_transom_acces": "●",
         "thermal_break_transom_acces": "●"
       },
@@ -430,7 +422,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "printed_size": "36",
         "non_thermal_break_mullion_acces": "●",
         "non_thermal_break_transom_acces": "●"
       },
@@ -466,7 +457,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "printed_size": "3mm",
         "thermal_break_mullion_acces": "●",
         "thermal_break_transom_acces": "●"
       },
@@ -503,7 +493,6 @@
       "color": null,
       "placements": [],
       "other": {
-        "printed_size": "18mm",
         "non_thermal_break_mullion_acces": "●",
         "non_thermal_break_transom_acces": "●",
         "thermal_break_mullion_acces": "●",

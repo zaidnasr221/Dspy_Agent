@@ -1398,7 +1398,7 @@
   },
   {
     "category": "missing_information",
-    "message": "LA025: not printed: depth, quantity, material, finish, color, spacing rail or unit unresolved",
+    "message": "LA025: not printed: depth, material, finish, color, spacing rail or unit unresolved, quantity reference occurrence unresolved",
     "provenance": {
       "pdf_page": 22
     }
@@ -1426,7 +1426,7 @@
   },
   {
     "category": "missing_information",
-    "message": "LA026: not printed: quantity, material, finish, spacing rail or unit unresolved",
+    "message": "LA026: not printed: material, finish, spacing rail or unit unresolved, quantity reference occurrence unresolved",
     "provenance": {
       "pdf_page": 22
     }

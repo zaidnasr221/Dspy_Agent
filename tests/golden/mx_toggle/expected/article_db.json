@@ -266,6 +266,17 @@
           "spacing": "d",
           "spacing_span": "n.d",
           "quantity": null
+        },
+        {
+          "page": null,
+          "detail": null,
+          "rail": null,
+          "condition": "DOUBLE GLAZING; for each side",
+          "constraint": null,
+          "edge_spacing": null,
+          "spacing": null,
+          "spacing_span": null,
+          "quantity": "min 2 per side"
         }
       ],
       "other": {
@@ -357,6 +368,17 @@
           "spacing": "d",
           "spacing_span": "n.d",
           "quantity": null
+        },
+        {
+          "page": null,
+          "detail": null,
+          "rail": null,
+          "condition": "SINGLE GLAZING; for each side",
+          "constraint": null,
+          "edge_spacing": null,
+          "spacing": null,
+          "spacing_span": null,
+          "quantity": "min 2 per side"
         }
       ],
       "other": {

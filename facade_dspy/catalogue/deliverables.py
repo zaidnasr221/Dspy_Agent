@@ -185,14 +185,15 @@ def _merge(rows):
 
 def _offset_depth(article, rows):
     """depth = 2 x |edge offset| (engineering decision), from the offsets printed with the article's edge
-    values, in mm; the only source of depth, so no printed size is mistaken for it. An offset of 0 (none
-    printed) gives no depth. Different results are a conflict, never a choice."""
+    values, in mm; the only source of depth, so no printed size is mistaken for it. A printed offset of 0 gives
+    a depth of 0 (published with a question); no printed offset gives no depth. Different results are a
+    conflict, never a choice."""
     depths = {}
     for row, output in rows:
         edge = row.get('edge_spacing') or {}
         reference = edge.get('edge_reference') or {}
         raw = reference.get('offset')
-        if type(raw) not in (int, float) or not raw:
+        if type(raw) not in (int, float):
             continue
         parsed = parse_length(abs(raw), reference.get('offset_unit') or edge.get('unit') or 'mm')
         if parsed is None:
