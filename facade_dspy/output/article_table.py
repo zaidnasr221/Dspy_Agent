@@ -7,7 +7,7 @@ from facade_dspy.catalogue.articles import field_name
 from facade_dspy.catalogue.conflicts import claim_conflict, consolidate_conflicts, is_ditto
 from facade_dspy.catalogue.lengths import is_repeat_span
 from facade_dspy.knowledge.rules import knowledge
-from facade_dspy.catalogue.edge_spacing import edge_ends, edge_limits, edge_to_centre
+from facade_dspy.catalogue.edge_spacing import as_printed, edge_ends, edge_limits, edge_to_centre
 from facade_dspy.knowledge.numbers import count_token, cued_lengths, length_units, parse_length, printed_count
 from facade_dspy.catalogue.deliverables import nonnumeric_depth
 
@@ -103,7 +103,7 @@ def _edges(row, facts):
                 if conflict not in row['conflicts']:
                     row['conflicts'].append(conflict)
             continue
-        reference = fact.get('edge_reference') or {}
+        reference = as_printed(fact.get('edge_reference'))
         value = fact['value']
         # No rail end shown: the value applies to both ends.
         ends = edge_ends(reference)

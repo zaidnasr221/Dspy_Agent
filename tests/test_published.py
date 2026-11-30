@@ -74,10 +74,11 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
             rail='top',
             condition=None,
             constraint=None,
-            edge_spacing='100-150 mm',
+            edge_spacing=dict(x0=[100, 150], x1=[100, 150]),  # a number or [min, max] in mm, per end
             spacing='d',
             spacing_span='n.d',
             quantity='As per toggle distribution',
+            quantity_basis=None,
         )
     ]
     assert second['printed_role'] is None  # no table or profile sheet prints a name
@@ -131,6 +132,7 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
             spacing='d',
             spacing_span='n.d',
             quantity=None,
+            quantity_basis=None,
         ),
         dict(
             page=None,
@@ -141,7 +143,8 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
             edge_spacing=None,
             spacing=None,
             spacing_span=None,
-            quantity='min 2 per side',
+            quantity=[2, None],  # min 2
+            quantity_basis='side',
         ),
     ]
 
@@ -156,7 +159,7 @@ def test_a_count_is_published_only_as_printed():
     assert [p['quantity'] for p in placements] == [None, None]  # never computed from edge spacing and spacing
     articles['articles'][0]['quantity'] = dict(value=2.0, bound='minimum', condition='DOUBLE GLAZING', per='side')
     placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
-    assert [p['quantity'] for p in placements] == [None, None, 'min 2 per side']
+    assert [p['quantity'] for p in placements] == [None, None, [2, None]]
 
 def test_a_value_printed_under_two_conditions_keeps_both():
     from facade_dspy.catalogue.deliverables import _merge
@@ -177,8 +180,8 @@ def test_a_value_printed_under_two_conditions_keeps_both():
     article['places'] = dict(spacing=[dict(value=400.0, unit='mm', bound='maximum', condition='DOUBLE GLAZING')])
     placements = publish(articles, assemblies, dict(articles=[]))[0]['articles'][0]['placements']
     assert [(p['condition'], p['spacing']) for p in placements] == [
-        ('SINGLE GLAZING', 'max 300 mm'),
-        ('DOUBLE GLAZING', 'max 400 mm'),
+        ('SINGLE GLAZING', [None, 300]),  # max 300
+        ('DOUBLE GLAZING', [None, 400]),
     ]
 
 def test_a_part_without_an_article_id_appears_by_name_only_beside_a_numbered_part():
@@ -243,8 +246,8 @@ def test_each_detail_keeps_its_own_size():
     rows['articles'][0]['detail_id'] = 'd8'
     placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
     assert [(p['page'], p['detail'], p['constraint']) for p in placements] == [
-        (8, 'Detail A', '20.5 mm'),
-        (51, 'Transom section', '14.5 mm'),
+        (8, 'Detail A', 20.5),
+        (51, 'Transom section', 14.5),
     ]
 
 def test_other_lengths_are_in_mm_and_other_units_counts_and_codes_stay_as_printed():
@@ -265,7 +268,7 @@ def test_a_calculated_zero_is_kept_and_asked_about():
     rows['articles'][0]['edge_spacing'] = dict(x0=[0.0, 0.0], x1=[0.0, 0.0])
     published, _, review = publish(articles, assemblies, rows)
     first = published['articles'][0]
-    assert (first['depth'], first['placements'][0]['edge_spacing']) == ('0 mm', '0 mm')
+    assert (first['depth'], first['placements'][0]['edge_spacing']) == (0, dict(x0=0, x1=0))
     assert {q['field'] for q in review if q['category'] == 'zero_value'} == {'depth', 'edge_spacing'}
 
 def test_every_place_a_profile_id_was_read_is_a_reference():
@@ -279,3 +282,15 @@ def test_every_place_a_profile_id_was_read_is_a_reference():
     ]
     found = references(articles)[0]
     assert found['profile_id'] == 'A1' and [r['page'] for r in found['references']] == [3, 4]
+
+def test_values_are_numbers_or_ranges_and_rules_approximations_and_conditions_stay_text():
+    from facade_dspy.output.published import _edge, _value
+
+    assert _value(dict(value=[6, 13], unit='mm', bound='interval')) == [6, 13]
+    assert _value(dict(value='Ø8', unit='mm')) == 8
+    assert _value(dict(value=130, unit='mm', bound='minimum')) == [130, None]
+    assert _value(dict(value=150, unit='mm', bound='approx')) == 'approx 150 mm'
+    assert _value(dict(value=5, unit='mm', condition='for 6mm glass')) == '5 mm (for 6mm glass)'
+    assert _value(dict(value='L - 92', unit=None)) == 'L - 92'
+    one_end = dict(edge_spacing=dict(x0=[130.0, 180.0], x1=None))  # printed for one end: both ends
+    assert _edge(one_end) == dict(x0=[130, 180], x1=[130, 180])

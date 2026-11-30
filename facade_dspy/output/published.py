@@ -11,6 +11,7 @@ from facade_dspy.contracts.published_schema import ArticleDB, AssemblyDB
 from facade_dspy.output.article_table import UNRESOLVED_OFFSET, question
 
 FIELDS = ('depth', 'constraint', 'material', 'finish', 'color')
+SIZES = ('depth', 'constraint')
 PLACED = ('edge_spacing', 'spacing')
 BOUND = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max ', 'approx': 'approx '}
 ZERO = re.compile(r'(?<![\w.])0(?:\.0+)?(?![\w.])')
@@ -47,47 +48,79 @@ def _in_mm(key, fact, unit):
     mm = [round(p[0], 3) for p in parsed]
     return dict(fact, value=mm if isinstance(fact['value'], list) else mm[0], unit='mm')
 
-def _limit(low, high):
-    part = [x if x is None or isinstance(x, str) else _number(x) + ' mm' for x in (low, high)]
-    if part[0] is None or part[1] is None:
-        return part[0] and 'min ' + part[0] or part[1] and 'max ' + part[1]
-    if part[0] == part[1]:
-        return part[0]
-    both_mm = all(isinstance(x, (int, float)) for x in (low, high))
-    return f'{_number(low)}-{_number(high)} mm' if both_mm else f'min {part[0]}, max {part[1]}'
+def _mm(value):
+    """A number of the deliverable in mm: positive, whole numbers without '.0'."""
+    value = abs(value)
+    return int(value) if float(value).is_integer() else round(value, 3)
+
+def _range(low, high):
+    """One printed value: a number, or [min, max] with a missing limit null ('max 300' is [null, 300])."""
+    low, high = (None if x is None else _mm(x) for x in (low, high))
+    return low if low == high else [low, high]
+
+def _value(fact):
+    """A size or spacing as found (engineer): a number in mm or [min, max]. A rule ('d', 'L - 92'), an
+    approximate value or a value printed with its condition stays text as printed."""
+    if not fact or fact.get('value') is None:
+        return None
+    bound = BOUND.get(fact.get('bound'), '').strip()
+    values = fact['value'] if isinstance(fact['value'], list) else [fact['value']]
+    unit = (fact.get('unit') or '').strip().lower()
+    parsed = [
+        parse_length(str(v).strip().lstrip('Øø⌀').strip(), unit or None)
+        for v in (abs(v) if isinstance(v, (int, float)) else v for v in values)
+    ]
+    if fact.get('condition') or bound == 'approx' or len(values) > 2 or any(p is None for p in parsed):
+        return _text(fact)
+    if len(parsed) == 2:
+        return _range(parsed[0][0], parsed[1][0])
+    return _range(*{'min': (parsed[0][0], None), 'max': (None, parsed[0][0])}.get(bound, (parsed[0][0],) * 2))
 
 def _edge(row):
-    """End-to-centre (E/C) per rail end, the printed offset added (#117, #179)."""
+    """End-to-centre (E/C) per rail end, the printed offset added (#117, #179): {"x0": ..., "x1": ...}. An end
+    printed alone holds for the other end too (engineer)."""
     numbers, rules = row.get('edge_spacing') or {}, row.get('edge_spacing_rule') or {}
     approx = row.get('edge_spacing_bound') or {}
     ends = {}
     for end in ('x0', 'x1'):
         low, high = numbers.get(end) or (None, None)
-        # A limit whose offset is not printed has no E/C (#179): null here, a question in questions.json.
         rule_low, rule_high = (
             None if r is None or UNRESOLVED_OFFSET in r else r for r in rules.get(end) or (None, None)
         )
-        text = _limit(low if low is not None else rule_low, high if high is not None else rule_high)
-        ends[end] = text and ('approx ' if end in approx else '') + text
-    if ends['x0'] == ends['x1']:
-        return ends['x0']
-    return '; '.join(f'{end}: {text}' for end, text in ends.items() if text)
+        low, high = (low if low is not None else rule_low), (high if high is not None else rule_high)
+        if low is None and high is None:
+            ends[end] = None
+        elif isinstance(low, str) or isinstance(high, str) or end in approx:  # a rule or approx: as printed
+            part = [x if x is None or isinstance(x, str) else _number(x) + ' mm' for x in (low, high)]
+            text = part[0] if part[0] == part[1] else ', '.join(f'{b}{x}' for b, x in zip(('min ', 'max '), part) if x)
+            ends[end] = ('approx ' if end in approx else '') + text
+        else:
+            ends[end] = _range(low, high)
+    if ends['x0'] is None and ends['x1'] is None:
+        return None
+    return {end: ends[end] if ends[end] is not None else ends['x1' if end == 'x0' else 'x0'] for end in ends}
+
+def _quantity(value, bound, per):
+    """A printed count and its basis ('2' per 'transom'); a rule or an approximate count stays text."""
+    if value is None or isinstance(value, str) or bound == 'approx':
+        return (None if value is None else BOUND.get(bound, '') + _number(value)), per
+    return _range(*{'min': (value, None), 'max': (None, value)}.get(BOUND.get(bound, '').strip(), (value,) * 2)), per
 
 def _placement(row, details=None):
     spacing = row.get('spacing_rule')
     if row.get('spacing') is not None:
-        spacing = BOUND.get(row.get('spacing_bound'), '') + _number(row['spacing']) + ' mm'
-    quantity = row.get('quantity_rule')
+        spacing = _value(dict(value=row['spacing'], unit='mm', bound=row.get('spacing_bound')))
+    quantity, basis = row.get('quantity_rule'), None
     if row.get('quantity') is not None:
-        per = f" per {row['quantity_per']}" if row.get('quantity_per') else ''
-        quantity = BOUND.get(row.get('quantity_bound'), '') + _number(row['quantity']) + per
+        quantity, basis = _quantity(row['quantity'], row.get('quantity_bound'), row.get('quantity_per'))
     values = dict(
         edge_spacing=_edge(row),
         spacing=spacing,
         spacing_span=row.get('spacing_span_rule'),
         quantity=quantity,
+        quantity_basis=basis,
     )
-    if not any(values.values()):
+    if not any(v is not None for v in values.values()):
         return None
     page, detail, size = (details or {}).get(row.get('detail_id') or object(), (None, None, None))
     return dict(
@@ -105,6 +138,7 @@ def _empty(**values):
         'spacing',
         'spacing_span',
         'quantity',
+        'quantity_basis',
     )
     return {f: values.get(f) for f in fields}
 
@@ -117,18 +151,18 @@ def _article(article, rows, unit='mm'):
     occurrences = article.get('occurrences') or []
     differ = len({repr(o['size']) for o in occurrences if o.get('size')}) > 1
     details = {
-        o.get('detail_id'): (o.get('page'), o.get('detail_title'), _text(o.get('size')) if differ else None)
+        o.get('detail_id'): (o.get('page'), o.get('detail_title'), _value(o.get('size')) if differ else None)
         for o in occurrences
         if o.get('detail_id')
     }
     placements = [p for p in (_placement(row, details) for row in rows) if p]
     placed = {(p['page'], p['detail']) for p in placements}
-    for page, title, size in dict.fromkeys(details.values()):
-        if size and (page, title) not in placed:
+    for page, title, size in {json.dumps(d): d for d in details.values()}.values():
+        if size is not None and (page, title) not in placed:
             placements.append(_empty(page=page, detail=title, constraint=size))
     # A value no placement carries - printed with no rail, or with a rail scope no rail row takes ('each side')
     # - is a placement of its own under its printed condition, beside the others.
-    shown = {p[f] for p in placements for f in ('edge_spacing', 'spacing', 'quantity')}
+    shown = {json.dumps(p[f]) for p in placements for f in ('edge_spacing', 'spacing', 'quantity')}
     extra = {}
     printed_facts = [
         (f, fact)
@@ -138,20 +172,26 @@ def _article(article, rows, unit='mm'):
     for f, fact in printed_facts:
         fact = fact or {}
         condition = fact.get('condition')
-        if f == 'quantity' and fact.get('per') and fact.get('value') is not None:  # '2 per half-trans.', as printed
-            fact = dict(fact, value=f"{_number(fact['value'])} per {fact['per']}", unit=None)
-        text = _text(dict(fact, condition=None))
-        if not text or text in shown:  # already carried by a placement
+        if fact.get('value') is None:
             continue
-        if condition and any(p[f] and _same(p['condition'], condition) for p in placements):
+        values = {}
+        if f == 'quantity':
+            values['quantity'], values['quantity_basis'] = _quantity(fact['value'], fact.get('bound'), fact.get('per'))
+        else:
+            value = _value(dict(fact, condition=None))
+            values[f] = {'x0': value, 'x1': value} if f == 'edge_spacing' else value  # no end printed: both
+        if json.dumps(values[f]) in shown:  # already carried by a placement
             continue
-        extra.setdefault(condition, {}).setdefault(f, text)
+        if condition and any(p[f] is not None and _same(p['condition'], condition) for p in placements):
+            continue
+        for name, value in values.items():
+            extra.setdefault(condition, {}).setdefault(name, value)
     for condition, values in extra.items():
         rail = None if rows else (article.get('edge_spacing') or {}).get('rail')
         placements.append(_empty(rail=rail, condition=condition, **values))
     placements.sort(key=lambda p: (p['page'] is None, p['page'] or 0))  # by page; otherwise as built
-    fields = {field: _text(article.get(field)) for field in FIELDS}
-    other, seen = {}, set(fields.values())
+    fields = {field: _value(article.get(field)) if field in SIZES else _text(article.get(field)) for field in FIELDS}
+    other, seen = {}, {_text(article.get(field)) for field in FIELDS}
     for key, value in (article.get('other') or {}).items():
         text = _text(_in_mm(key, value, unit))
         # One printed value read under two names ('mass_per_length', 'weight_per_length') is kept once; a
@@ -224,6 +264,13 @@ def _review(article_db, assembly_db):
     unique = {json.dumps(item, sort_keys=True): item for item in items}
     return list(unique.values())
 
+def _zero(value):
+    if isinstance(value, dict):
+        return any(_zero(v) for v in value.values())
+    if isinstance(value, list):
+        return any(_zero(v) for v in value)
+    return value == 0 if isinstance(value, (int, float)) else bool(value and ZERO.search(value))
+
 def _zeros(articles):
     """A calculated value of 0 is kept and asked about: the depth, an E/C after its offset, a value in mm."""
     for article in articles:
@@ -231,9 +278,11 @@ def _zeros(articles):
         values = [('depth', article['depth'])]
         values += [('edge_spacing', p['edge_spacing']) for p in article['placements']]
         values += [(key, text) for key, text in article['other'].items() if text.endswith(' mm')]
-        for field, text in values:
-            if text and ZERO.search(text):
-                yield question('zero_value', f"{article['profile_id']}: {field} is 0 ({text})", where, field=field)
+        for field, value in values:
+            if value is not None and _zero(value):
+                yield question(
+                    'zero_value', f"{article['profile_id']}: {field} is 0 ({json.dumps(value)})", where, field=field
+                )
 
 def references(article_db):
     """Every place each published profile_id was read (page, detail or table, view, printed label), by page."""

@@ -28,14 +28,24 @@ def _key(field, value):
         return ('min' if 'min' in text else 'max' if 'max' in text else '', numbers[0])
     return tuple(sorted(numbers)) if numbers else ' '.join(text.split())
 
+def _text(value):
+    """A published value as text: [min, max] as 'min-max', [null, 300] as 'max 300', [130, null] as 'min 130'."""
+    if isinstance(value, list):
+        low, high = value
+        return f'max {high}' if low is None else f'min {low}' if high is None else f'{low}-{high}'
+    return value
+
 def _given(article, field):
     """What the run gives for a field: the article's own value and every placement's."""
     if field == 'names':
         return [article.get('printed_role')] if article.get('printed_role') else []
     if field == 'constraint':  # every printed size; depth is 2 x |edge offset|, which a sheet does not give
-        return [article['constraint']] if article.get('constraint') else []
+        return [_text(article['constraint'])] if article.get('constraint') is not None else []
     places = [p.get(field) for p in article.get('placements') or []]
-    return [v for v in [article.get(field), *places] if v]
+    values = [
+        v for value in [article.get(field), *places] for v in (value.values() if isinstance(value, dict) else [value])
+    ]
+    return list(dict.fromkeys(_text(v) for v in values if v is not None))  # an E/C per end: each end's value
 
 def score(gold, data):
     pages = set(gold['pages'])

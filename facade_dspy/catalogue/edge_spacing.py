@@ -39,6 +39,14 @@ def edge_to_centre(value, unit, reference):
         offset_applied='none' if not offset else 'added' if offset > 0 else 'subtracted',
     )
 
+def as_printed(reference):
+    """A dimension line with no offset printed on its side is measured as printed: its offset is 0 and the
+    printed value is the E/C (engineer)."""
+    reference = reference or {}
+    if reference.get('measured_from') == 'dimension_line' and type(reference.get('offset')) not in (int, float):
+        return dict(reference, offset=0)
+    return reference
+
 def edge_limits(values, unit, reference):
     """edge_to_centre for every limit of one printed value (a number, or an interval's two limits), lowest
     first. None when a limit cannot be resolved. A negative limit takes its absolute value like any result

@@ -218,8 +218,8 @@ def _merge(rows):
     return record
 
 def _offset_depth(article, rows):
-    """depth = 2 x |edge offset| (engineering decision), from the offsets printed with the article's edge
-    values, in mm; the only source of depth, so no printed size is mistaken for it. A printed offset of 0 gives
+    """depth = 2 x |edge offset| (engineer): a depth exists only where an offset is printed; any other size
+    printed beside the piece is its constraint. From the offsets printed with the article's edge values, in mm. A printed offset of 0 gives
     a depth of 0 (published with a question); no printed offset gives no depth. Different results keep the
     depth of the first source (table, profile sheet, detail, rest) and are a conflict; two from the same source
     level give no depth."""
@@ -252,7 +252,11 @@ def _size_key(fact):
     if not fact or fact.get('value') is None:
         return None
     values = fact['value'] if isinstance(fact['value'], list) else [fact['value']]
-    parsed = [parse_length(v, fact.get('unit')) for v in values]
+    # A diameter is its size: 'Ø8' is 8 (engineer).
+    parsed = [
+        parse_length(str(v).strip().lstrip('Øø⌀').strip() if isinstance(v, str) else v, fact.get('unit'))
+        for v in values
+    ]
     if not parsed or len(parsed) > 2 or any(p is None or p[0] < 0 for p in parsed):
         return None
     return tuple(p[0] for p in parsed)
@@ -301,17 +305,17 @@ def _sizes_by_detail(article):
         article['constraint'] = None
 
 def _printed_constraint(article):
-    """Every size printed for an article goes to constraint, as a number or [min, max]: a gasket's "5 mm", a
-    range "6-7 mm", a size read as its depth (engineering decision: depth is only 2 x |edge offset|,
-    _offset_depth). Size properties: knowledge/printed_size.json. Different printed sizes keep the size of the
-    first source (a table before a drawing) and are a conflict; two from the same source level give none. A
-    printed depth's conflict is a constraint conflict."""
+    """Every size printed on the part that limits its use goes to constraint, as a number or [min, max]: a
+    gasket's "5 mm", a range "6-7 mm", "Ø8", a size read as depth (depth is only 2 x |edge offset|,
+    _offset_depth). Size properties: knowledge/printed_size.json. Different
+    printed sizes keep the size of the first source (a table before a drawing) and are a conflict; two from the
+    same source level give none."""
     candidates = [article['other'].get(name) for name in SIZE_PROPERTIES]
-    depth, article['depth'] = article.get('depth'), None
+    candidates.append(article.get('depth'))  # a size read as depth is a constraint: depth is only 2 x |offset|
+    article['depth'] = None
     article['conflicts'] = [
         'constraint:' + c[len('depth:') :] if c.startswith('depth:') else c for c in article['conflicts']
     ]
-    candidates.append(depth)
     sizes = _sizes(candidates)
     if sizes:
         table = [k for k, found in sizes.items() if any(e.get('kind') == 'table' for e in found['evidence'])]

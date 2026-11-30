@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 from facade_dspy.knowledge import rules
-from facade_dspy.catalogue.edge_spacing import edge_limits
+from facade_dspy.catalogue.edge_spacing import as_printed, edge_limits
 
 ARTICLE_FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
 TABLE_FIELDS = {
@@ -41,7 +41,7 @@ def _edge_distance(measurement):
         and all(type(v) in (int, float) for v in values)
         and values == sorted(values)
     ):
-        results = edge_limits(values, measurement.get('unit'), reference)
+        results = edge_limits(values, measurement.get('unit'), as_printed(reference))
     distance = None if results is None else sorted(r['value'] for r in results)
     if distance is not None and not isinstance(value, list):
         distance = distance[0]
@@ -95,12 +95,40 @@ def article_fields(observations, measurements, tables):
         fields[name] = next(iter(values.values())) if len(values) == 1 else None
     return fields
 
+def _pass_on_counts(by_subject, nodes):
+    """A count printed for unnumbered points ('for each side minimum 2 fixation points') is the count of the
+    numbered pieces placed at those points: the ones of the same detail set out by a spacing or an edge
+    distance. A piece laid along the rail (no spacing) is not counted; the count keeps its bound and its per."""
+    placed = {
+        subject
+        for subject, found in by_subject.items()
+        if any(rules.norm(m['property']).replace(' ', '_') in ('spacing', 'edge_spacing') for m in found)
+    }
+    for subject, found in list(by_subject.items()):
+        point = nodes.get(subject)
+        if not point or point.get('article_id'):
+            continue
+        counts = [m for m in found if rules.norm(m['property']) == 'quantity' and m.get('per')]
+        pieces = [
+            n
+            for n in nodes.values()
+            if n['canonical_id'] in placed
+            and n.get('article_id')
+            and n['canonical_detail_id'] == point['canonical_detail_id']
+        ]
+        for count in counts:
+            for piece in pieces:
+                by_subject[piece['canonical_id']].append(
+                    dict(count, canonical_subject_id=piece['canonical_id'], passed_on_from=subject)
+                )
+
 def build_databases(components, entities, details, measurements, relations, instructions):
     detail_by_id = {detail['canonical_id']: detail for detail in details}
     nodes = {node['canonical_id']: node for node in entities}
     by_subject = defaultdict(list)
     for measurement in measurements:
         by_subject[measurement['canonical_subject_id']].append(measurement)
+    _pass_on_counts(by_subject, nodes)
     by_detail = defaultdict(list)
     for instruction in instructions:
         by_detail[instruction['canonical_detail_id']].append(instruction)

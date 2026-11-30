@@ -86,7 +86,7 @@ def test_article_and_assembly_databases_publish_and_replay(tmp_path):
     assert plate['spacing'][0]['value'] == 100
     assert [(row['value'], row['edge_reference']['rail_end']) for row in plate['edge_spacing']] == [
         (17, 'x0'),
-        (None, 'x1'),
+        (20, 'x1'),  # no offset printed on its side: the printed value is the E/C (engineer)
     ]
     assert plate['table_observations'][0]['fields'][-1]['value'] == 'Fixture note'
     assert plate['quantity'][0]['value'] == 2

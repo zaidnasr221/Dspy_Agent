@@ -48,7 +48,7 @@
       "profile_id": "JM132",
       "printed_role": "For shadow box infill",
       "depth": null,
-      "constraint": "5 mm",
+      "constraint": 5,
       "material": null,
       "finish": null,
       "color": null,
@@ -101,7 +101,8 @@
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
-          "quantity": "2 per transom"
+          "quantity": 2,
+          "quantity_basis": "transom"
         }
       ],
       "other": {},
@@ -127,7 +128,8 @@
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
-          "quantity": "2 per transom"
+          "quantity": 2,
+          "quantity_basis": "transom"
         }
       ],
       "other": {},
@@ -153,7 +155,8 @@
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
-          "quantity": "2 per transom"
+          "quantity": 2,
+          "quantity_basis": "transom"
         }
       ],
       "other": {},
@@ -179,7 +182,8 @@
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
-          "quantity": "4 per transom"
+          "quantity": 4,
+          "quantity_basis": "transom"
         }
       ],
       "other": {},
@@ -205,7 +209,8 @@
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
-          "quantity": "2 per transom"
+          "quantity": 2,
+          "quantity_basis": "transom"
         }
       ],
       "other": {},
@@ -248,10 +253,14 @@
           "rail": "left",
           "condition": "DOUBLE GLAZING",
           "constraint": null,
-          "edge_spacing": "min 100 mm, max d/2",
+          "edge_spacing": {
+            "x0": "min 100 mm, max d/2",
+            "x1": "min 100 mm, max d/2"
+          },
           "spacing": "d",
           "spacing_span": "m.d",
-          "quantity": null
+          "quantity": null,
+          "quantity_basis": null
         },
         {
           "page": 23,
@@ -259,10 +268,20 @@
           "rail": "top",
           "condition": "DOUBLE GLAZING",
           "constraint": null,
-          "edge_spacing": "100-150 mm",
+          "edge_spacing": {
+            "x0": [
+              100,
+              150
+            ],
+            "x1": [
+              100,
+              150
+            ]
+          },
           "spacing": "d",
           "spacing_span": "n.d",
-          "quantity": null
+          "quantity": null,
+          "quantity_basis": null
         },
         {
           "page": null,
@@ -273,7 +292,11 @@
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
-          "quantity": "min 2 per side"
+          "quantity": [
+            2,
+            null
+          ],
+          "quantity_basis": "side"
         }
       ],
       "other": {
@@ -306,7 +329,8 @@
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
-          "quantity": "2 per panel"
+          "quantity": 2,
+          "quantity_basis": "panel"
         },
         {
           "page": 25,
@@ -317,7 +341,8 @@
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
-          "quantity": "2 per panel"
+          "quantity": 2,
+          "quantity_basis": "panel"
         }
       ],
       "other": {
@@ -333,7 +358,7 @@
     {
       "profile_id": "LA026",
       "printed_role": "SGU insert",
-      "depth": "60 mm",
+      "depth": 60,
       "constraint": null,
       "material": null,
       "finish": null,
@@ -345,10 +370,14 @@
           "rail": "left",
           "condition": "SINGLE GLAZING",
           "constraint": null,
-          "edge_spacing": "x0: min 70 mm, max d/2 - 30; x1: min 130 mm, max d/2 + 30",
+          "edge_spacing": {
+            "x0": "min 70 mm, max d/2 - 30",
+            "x1": "min 130 mm, max d/2 + 30"
+          },
           "spacing": "d",
           "spacing_span": "m.d",
-          "quantity": null
+          "quantity": null,
+          "quantity_basis": null
         },
         {
           "page": 23,
@@ -356,10 +385,20 @@
           "rail": "top",
           "condition": "SINGLE GLAZING",
           "constraint": null,
-          "edge_spacing": "130-180 mm",
+          "edge_spacing": {
+            "x0": [
+              130,
+              180
+            ],
+            "x1": [
+              130,
+              180
+            ]
+          },
           "spacing": "d",
           "spacing_span": "n.d",
-          "quantity": null
+          "quantity": null,
+          "quantity_basis": null
         },
         {
           "page": null,
@@ -370,7 +409,11 @@
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
-          "quantity": "min 2 per side"
+          "quantity": [
+            2,
+            null
+          ],
+          "quantity_basis": "side"
         }
       ],
       "other": {
@@ -405,7 +448,8 @@
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
-          "quantity": "4 per shadow box frame"
+          "quantity": 4,
+          "quantity_basis": "shadow box frame"
         }
       ],
       "other": {
@@ -504,7 +548,7 @@
       "profile_id": "JM001",
       "printed_role": "9mm Internal gasket",
       "depth": null,
-      "constraint": "9 mm",
+      "constraint": 9,
       "material": null,
       "finish": null,
       "color": null,
@@ -533,22 +577,27 @@
           "detail": "Glass variation",
           "rail": null,
           "condition": null,
-          "constraint": "6-7 mm",
+          "constraint": [
+            6,
+            7
+          ],
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
-          "quantity": null
+          "quantity": null,
+          "quantity_basis": null
         },
         {
           "page": 58,
           "detail": "6mm Internal gasket",
           "rail": null,
           "condition": null,
-          "constraint": "6 mm",
+          "constraint": 6,
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
-          "quantity": null
+          "quantity": null,
+          "quantity_basis": null
         }
       ],
       "other": {
@@ -593,7 +642,7 @@
       "profile_id": "JM004",
       "printed_role": "11mm Internal gasket",
       "depth": null,
-      "constraint": "11 mm",
+      "constraint": 11,
       "material": null,
       "finish": null,
       "color": null,
@@ -607,7 +656,7 @@
       "profile_id": "JM006",
       "printed_role": "15mm Internal gasket",
       "depth": null,
-      "constraint": "15 mm",
+      "constraint": 15,
       "material": null,
       "finish": null,
       "color": null,
@@ -621,7 +670,7 @@
       "profile_id": "JM007",
       "printed_role": "13mm Internal gasket",
       "depth": null,
-      "constraint": "13 mm",
+      "constraint": 13,
       "material": null,
       "finish": null,
       "color": null,
@@ -635,7 +684,7 @@
       "profile_id": "JM008",
       "printed_role": "17mm Internal gasket",
       "depth": null,
-      "constraint": "17 mm",
+      "constraint": 17,
       "material": null,
       "finish": null,
       "color": null,
@@ -649,7 +698,7 @@
       "profile_id": "JM009",
       "printed_role": "14mm Internal gasket",
       "depth": null,
-      "constraint": "14 mm",
+      "constraint": 14,
       "material": null,
       "finish": null,
       "color": null,
@@ -693,7 +742,7 @@
       "profile_id": "JM081",
       "printed_role": "12mm Internal gasket",
       "depth": null,
-      "constraint": "12 mm",
+      "constraint": 12,
       "material": null,
       "finish": null,
       "color": null,

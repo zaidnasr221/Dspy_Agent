@@ -6,7 +6,13 @@ fields and evidence are not part of them: they go to questions.json for the revi
 
 from pydantic import Field
 
+from typing import Literal
+
 from facade_dspy.contracts.schema import Record, SystemType
+
+# A value as found (engineer): a number in mm, [min, max] with a missing limit null, or text as printed (a rule
+# such as 'd', an approximate value, a value with its printed condition).
+Size = int | float | list[int | float | None] | str
 
 class Placement(Record):
     """Where and how an article is placed: one per detail, rail and printed condition."""
@@ -15,26 +21,29 @@ class Placement(Record):
     detail: str | None = Field(description='Title of the detail as printed.')
     rail: str | None = Field(description='Rail as printed, e.g. top, left; null when the value is for any rail.')
     condition: str | None = Field(description='Printed condition, e.g. the glazing type.')
-    constraint: str | None = Field(
+    constraint: Size | None = Field(
         description="This detail's printed size, when the details print different sizes; else the article's constraint."
     )
-    edge_spacing: str | None = Field(
-        description='End-to-centre (E/C): rail end to the centre of the first piece, the printed offset added, '
-        'e.g. "130-180 mm".'
+    edge_spacing: dict[Literal['x0', 'x1'], Size | None] | None = Field(
+        description='End-to-centre (E/C) per rail end: rail end to the centre of the first piece, the printed offset '
+        'added, e.g. {"x0": [130, 180], "x1": [130, 180]}; an end printed alone holds for both.'
     )
-    spacing: str | None = Field(description='Centre-to-centre spacing, e.g. "max 300 mm" or a printed symbol "d".')
+    spacing: Size | None = Field(description='Centre-to-centre spacing, e.g. [null, 300] (max 300) or a printed "d".')
     spacing_span: str | None = Field(description='Printed repeat span, e.g. "n.d".')
-    quantity: str | None = Field(
-        description='As printed in the catalogue: a count ("2 per transom") or a printed rule; null when none is printed.'
+    quantity: int | float | list[int | float | None] | str | None = Field(
+        description='As printed in the catalogue: a count (2) or a printed rule; null when none is printed.'
     )
+    quantity_basis: str | None = Field(description='What the count is per, as printed: side, transom, panel ...')
 
 class Article(Record):
     profile_id: str | None = Field(description='Article ID as printed; null only for a part printed without one.')
     printed_role: str | None = Field(
         description='The name as printed in the article table, else on a profile sheet; null when neither prints one.'
     )
-    depth: str | None = Field(description='2 x |edge offset|, e.g. "60 mm"; null when no offset is printed.')
-    constraint: str | None = Field(description='Every size printed for the article, e.g. "5 mm", "6-7 mm".')
+    depth: Size | None = Field(
+        description="The piece's size along the rail in mm: 2 x |edge offset|; null when no offset is printed."
+    )
+    constraint: Size | None = Field(description='A size printed on the part that limits its use: 5, [6, 13], 8 (Ø8).')
     material: str | None
     finish: str | None
     color: str | None
