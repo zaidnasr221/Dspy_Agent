@@ -321,3 +321,33 @@ def test_an_answer_fills_its_field_and_closes_its_question():
     first = published['articles'][0]
     assert (first['constraint'], first['depth'], first['placements'][0]['spacing']) == (5, 60, [None, 300])
     assert [q['message'] for q in left] == ['A1: not printed: color', 'A2: material: EPDM (p3) | PVC (p8)']
+
+def test_the_article_gives_every_main_field_first_one_value_or_the_different_ones():
+    from facade_dspy.output.published import _empty, _summary
+
+    top = _empty(rail='top', edge_spacing=dict(x0=[100, 150], x1=[100, 150]), spacing=[None, 300])
+    left = _empty(rail='left', edge_spacing=dict(x0=[100, 150], x1=[100, 150]), spacing=[None, 400])
+    counts = _empty(quantity=[2, None], quantity_basis='side')
+    summary = _summary([top, left, counts])
+    assert summary == dict(
+        edge_spacing=dict(x0=[100, 150], x1=[100, 150]),  # one value
+        spacing='max 300 mm | max 400 mm',  # different values: text
+        quantity=[2, None],
+        quantity_basis='side',
+    )
+    assert _summary([]) == dict(edge_spacing=None, spacing=None, quantity=None, quantity_basis=None)
+    article = publish(*_databases())[0]['articles'][0]
+    assert list(article)[:12] == [
+        'profile_id',
+        'printed_role',
+        'profile_role',
+        'depth',
+        'constraint',
+        'edge_spacing',
+        'spacing',
+        'quantity',
+        'quantity_basis',
+        'material',
+        'finish',
+        'color',
+    ]

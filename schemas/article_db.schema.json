@@ -27,6 +27,18 @@
           "description": "The name as printed in the article table, else on a profile sheet; null when neither prints one.",
           "title": "Printed Role"
         },
+        "profile_role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The class of the part; set by the classification service, else null.",
+          "title": "Profile Role"
+        },
         "depth": {
           "anyOf": [
             {
@@ -95,6 +107,213 @@
           "description": "A size printed on the part that limits its use: 5, [6, 13], 8 (Ø8).",
           "title": "Constraint"
         },
+        "edge_spacing": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "propertyNames": {
+                "enum": [
+                  "x0",
+                  "x1"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "items": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "propertyNames": {
+                  "enum": [
+                    "x0",
+                    "x1"
+                  ]
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "End-to-centre (E/C) from a rail end (x0, x1) to the centre of the nearest piece, the offset of a dimension line added: one value, or the different values of the placements; rail and condition are there.",
+          "title": "Edge Spacing"
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Centre-to-centre spacing between neighbouring pieces on a rail: one value, or the different values of the placements as text joined \"a | b\".",
+          "title": "Spacing"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The printed count or rule: one value, or the different values of the placements.",
+          "title": "Quantity"
+        },
+        "quantity_basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the count is per (side, transom, ...), in the order of quantity when it is a list.",
+          "title": "Quantity Basis"
+        },
         "material": {
           "anyOf": [
             {
@@ -129,7 +348,7 @@
           "title": "Color"
         },
         "placements": {
-          "description": "Edge spacing, spacing and quantity by rail and condition.",
+          "description": "The same values by page, detail, rail and condition.",
           "items": {
             "$ref": "#/$defs/Placement"
           },
@@ -156,8 +375,13 @@
       "required": [
         "profile_id",
         "printed_role",
+        "profile_role",
         "depth",
         "constraint",
+        "edge_spacing",
+        "spacing",
+        "quantity",
+        "quantity_basis",
         "material",
         "finish",
         "color",

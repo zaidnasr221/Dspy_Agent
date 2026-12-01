@@ -13,6 +13,9 @@ from facade_dspy.contracts.schema import Record, SystemType
 # A value as found (engineer): a number in mm, [min, max] with a missing limit null, or text as printed (a rule
 # such as 'd', an approximate value, a value with its printed condition).
 Size = int | float | list[int | float | None] | str
+# End-to-centre per rail end, always a range [min, max]; a limit is a number in mm or a printed rule.
+Edge = dict[Literal['x0', 'x1'], list[int | float | str | None] | None]
+Count = int | float | list[int | float | None] | str
 
 class Placement(Record):
     """Where and how an article is placed: one per detail, rail and printed condition."""
@@ -24,7 +27,7 @@ class Placement(Record):
     constraint: Size | None = Field(
         description="This detail's printed size, when the details print different sizes; else the article's constraint."
     )
-    edge_spacing: dict[Literal['x0', 'x1'], list[int | float | str | None] | None] | None = Field(
+    edge_spacing: Edge | None = Field(
         description='End-to-centre (E/C) per rail end, always a range [min, max]: rail end to the centre of the first '
         'piece, the printed offset added, e.g. {"x0": [130, 180], "x1": [100, "d/2"]}; a limit is a number in mm or '
         'a printed rule, a missing limit null; an end printed alone holds for both.'
@@ -41,14 +44,29 @@ class Article(Record):
     printed_role: str | None = Field(
         description='The name as printed in the article table, else on a profile sheet; null when neither prints one.'
     )
+    profile_role: str | None = Field(description='The class of the part; set by the classification service, else null.')
     depth: Size | None = Field(
         description="The piece's size along the rail in mm: as printed, else 2 x |edge offset|; null when neither."
     )
     constraint: Size | None = Field(description='A size printed on the part that limits its use: 5, [6, 13], 8 (Ø8).')
+    edge_spacing: Edge | list[Edge] | None = Field(
+        description='End-to-centre (E/C) from a rail end (x0, x1) to the centre of the nearest piece, the offset of a '
+        'dimension line added: one value, or the different values of the placements; rail and condition are there.'
+    )
+    spacing: Size | None = Field(
+        description='Centre-to-centre spacing between neighbouring pieces on a rail: one value, or the different '
+        'values of the placements as text joined "a | b".'
+    )
+    quantity: Count | list[Count] | None = Field(
+        description='The printed count or rule: one value, or the different values of the placements.'
+    )
+    quantity_basis: str | list[str | None] | None = Field(
+        description='What the count is per (side, transom, ...), in the order of quantity when it is a list.'
+    )
     material: str | None
     finish: str | None
     color: str | None
-    placements: list[Placement] = Field(description='Edge spacing, spacing and quantity by rail and condition.')
+    placements: list[Placement] = Field(description='The same values by page, detail, rail and condition.')
     other: dict[str, str] = Field(description='Any other printed value, by name.')
     pages: list[int] = Field(description='Physical PDF pages where the article appears, sorted.')
 

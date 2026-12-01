@@ -132,6 +132,44 @@ def _placement(row, details=None):
         page=page, detail=detail, rail=row.get('rail'), condition=row.get('condition'), constraint=size, **values
     )
 
+def _spacing_text(value):
+    if isinstance(value, list):
+        low, high = value
+        return (
+            f'max {_number(high)} mm'
+            if low is None
+            else f'min {_number(low)} mm'
+            if high is None
+            else f'{_number(low)}-{_number(high)} mm'
+        )
+    return value if isinstance(value, str) else f'{_number(value)} mm'
+
+def _summary(placements):
+    """edge_spacing, spacing, quantity and quantity_basis of the article: the one value of its placements, or
+    their different values (spacing as text 'a | b'); null when none is printed."""
+
+    def distinct(*fields):
+        found = {}
+        for p in placements:
+            value = tuple(p[f] for f in fields)
+            if value[0] is not None:
+                found.setdefault(json.dumps(value), value)
+        return list(found.values())
+
+    edges = [v[0] for v in distinct('edge_spacing')]
+    spacings = [v[0] for v in distinct('spacing')]
+    counts = distinct('quantity', 'quantity_basis')
+    return dict(
+        edge_spacing=None if not edges else edges[0] if len(edges) == 1 else edges,
+        spacing=None
+        if not spacings
+        else spacings[0]
+        if len(spacings) == 1
+        else ' | '.join(map(_spacing_text, spacings)),
+        quantity=None if not counts else counts[0][0] if len(counts) == 1 else [c[0] for c in counts],
+        quantity_basis=None if not counts else counts[0][1] if len(counts) == 1 else [c[1] for c in counts],
+    )
+
 def _empty(**values):
     fields = (
         'page',
@@ -223,12 +261,20 @@ def _article(article, rows, unit='mm'):
         ):
             other[key] = text
             seen.add(text)
+    # The values that matter come first, every one present (null when not printed); the rail and condition of
+    # each value stay in placements below, for tools that draw conclusions from them.
     return dict(
         profile_id=article.get('profile_id'),  # as printed; 'A100*' is a different profile than 'A100'
         printed_role=article.get('printed_role'),  # as a table, then a profile sheet, prints it
-        **fields,
+        profile_role=None,  # the class, set by the classification service
+        depth=fields['depth'],
+        constraint=fields['constraint'],
+        **_summary(placements),
+        material=fields['material'],
+        finish=fields['finish'],
+        color=fields['color'],
         placements=placements,
-        other=other,  # per-rail values are in placements; model_role is an internal family
+        other=other,
         pages=sorted({o['page'] for o in article.get('occurrences') or []} | {p for r in rows for p in r['pages']}),
     )
 
