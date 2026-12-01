@@ -331,7 +331,7 @@ def test_repeat_span_is_separate_and_no_quantity_is_computed(span, limit):
     assert (row['spacing_rule'], row['spacing_span_rule'], row['quantity'], row['conflicts']) == ('d', span, None, [])
     assert row['quantity_rule'] is None
     # Published per end: a numeric range, or its minimum and its printed maximum rule as text.
-    end = 'min 100 mm, max d/2' if isinstance(limit, str) else [100, 150]
+    end = [100, 'd/2'] if isinstance(limit, str) else [100, 150]  # always a range; a rule limit as printed
     assert _edge(row) == dict(x0=end, x1=end)
 
 def test_unnamed_fixation_count_is_shared_per_rail_with_evidence():

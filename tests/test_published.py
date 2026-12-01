@@ -272,7 +272,7 @@ def test_a_calculated_zero_is_kept_and_asked_about():
     rows['articles'][0]['edge_spacing'] = dict(x0=[0.0, 0.0], x1=[0.0, 0.0])
     published, _, review = publish(articles, assemblies, rows)
     first = published['articles'][0]
-    assert (first['depth'], first['placements'][0]['edge_spacing']) == (0, dict(x0=0, x1=0))
+    assert (first['depth'], first['placements'][0]['edge_spacing']) == (0, dict(x0=[0, 0], x1=[0, 0]))
     assert {q['field'] for q in review if q['category'] == 'zero_value'} == {'depth', 'edge_spacing'}
 
 def test_every_place_a_profile_id_was_read_is_a_reference():
@@ -298,6 +298,10 @@ def test_values_are_numbers_or_ranges_and_rules_approximations_and_conditions_st
     assert _value(dict(value='L - 92', unit=None)) == 'L - 92'
     one_end = dict(edge_spacing=dict(x0=[130.0, 180.0], x1=None))  # printed for one end: both ends
     assert _edge(one_end) == dict(x0=[130, 180], x1=[130, 180])
+    single_and_rule = dict(
+        edge_spacing=dict(x0=[130.0, 130.0], x1=[100.0, None]), edge_spacing_rule=dict(x1=[None, 'd/2 + 0'])
+    )
+    assert _edge(single_and_rule) == dict(x0=[130, 130], x1=[100, 'd/2'])  # a zero offset leaves the rule
 
 def test_an_answer_fills_its_field_and_closes_its_question():
     from facade_dspy.output.published import apply_answers

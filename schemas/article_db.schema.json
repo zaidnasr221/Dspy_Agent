@@ -260,12 +260,6 @@
               "additionalProperties": {
                 "anyOf": [
                   {
-                    "type": "integer"
-                  },
-                  {
-                    "type": "number"
-                  },
-                  {
                     "items": {
                       "anyOf": [
                         {
@@ -275,14 +269,14 @@
                           "type": "number"
                         },
                         {
+                          "type": "string"
+                        },
+                        {
                           "type": "null"
                         }
                       ]
                     },
                     "type": "array"
-                  },
-                  {
-                    "type": "string"
                   },
                   {
                     "type": "null"
@@ -301,7 +295,7 @@
               "type": "null"
             }
           ],
-          "description": "End-to-centre (E/C) per rail end: rail end to the centre of the first piece, the printed offset added, e.g. {\"x0\": [130, 180], \"x1\": [130, 180]}; an end printed alone holds for both.",
+          "description": "End-to-centre (E/C) per rail end, always a range [min, max]: rail end to the centre of the first piece, the printed offset added, e.g. {\"x0\": [130, 180], \"x1\": [100, \"d/2\"]}; a limit is a number in mm or a printed rule, a missing limit null; an end printed alone holds for both.",
           "title": "Edge Spacing"
         },
         "spacing": {

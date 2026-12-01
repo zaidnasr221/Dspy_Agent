@@ -76,11 +76,23 @@ def _value(fact):
         return _range(parsed[0][0], parsed[1][0])
     return _range(*{'min': (parsed[0][0], None), 'max': (None, parsed[0][0])}.get(bound, (parsed[0][0],) * 2))
 
+def _limit(value):
+    """One limit of an E/C range: a number in mm, or a printed rule without a zero offset ('d/2 + 0' is 'd/2')."""
+    if value is None or not isinstance(value, str):
+        return None if value is None else _mm(value)
+    return re.sub(r'\s*[+-]\s*0(?:\.0+)?(?:\s*mm)?$', '', value).strip()
+
+def _pair(value):
+    """A published value as an E/C range [min, max]: 130 is [130, 130], a rule 'd/2' is ['d/2', 'd/2']."""
+    if value is None or isinstance(value, list):
+        return value
+    return [value, value]
+
 def _edge(row):
-    """End-to-centre (E/C) per rail end, the printed offset added (#117, #179): {"x0": ..., "x1": ...}. An end
-    printed alone holds for the other end too (engineer)."""
+    """End-to-centre (E/C) per rail end, the printed offset added (#117, #179), always a range [min, max]:
+    {"x0": [100, 150], "x1": [100, "d/2"]}. A limit is a number in mm or a printed rule; a missing limit is
+    null; an approximate value is its number. An end printed alone holds for the other end too (engineer)."""
     numbers, rules = row.get('edge_spacing') or {}, row.get('edge_spacing_rule') or {}
-    approx = row.get('edge_spacing_bound') or {}
     ends = {}
     for end in ('x0', 'x1'):
         low, high = numbers.get(end) or (None, None)
@@ -88,14 +100,7 @@ def _edge(row):
             None if r is None or UNRESOLVED_OFFSET in r else r for r in rules.get(end) or (None, None)
         )
         low, high = (low if low is not None else rule_low), (high if high is not None else rule_high)
-        if low is None and high is None:
-            ends[end] = None
-        elif isinstance(low, str) or isinstance(high, str) or end in approx:  # a rule or approx: as printed
-            part = [x if x is None or isinstance(x, str) else _number(x) + ' mm' for x in (low, high)]
-            text = part[0] if part[0] == part[1] else ', '.join(f'{b}{x}' for b, x in zip(('min ', 'max '), part) if x)
-            ends[end] = ('approx ' if end in approx else '') + text
-        else:
-            ends[end] = _range(low, high)
+        ends[end] = None if low is None and high is None else [_limit(low), _limit(high)]
     if ends['x0'] is None and ends['x1'] is None:
         return None
     return {end: ends[end] if ends[end] is not None else ends['x1' if end == 'x0' else 'x0'] for end in ends}
@@ -178,8 +183,15 @@ def _article(article, rows, unit='mm'):
         if f == 'quantity':
             values['quantity'], values['quantity_basis'] = _quantity(fact['value'], fact.get('bound'), fact.get('per'))
         else:
-            value = _value(dict(fact, condition=None))
-            values[f] = {'x0': value, 'x1': value} if f == 'edge_spacing' else value  # no end printed: both
+            if f == 'edge_spacing':  # no end printed: both ends; always a range, an approximate value its number
+                value = _pair(
+                    _value(
+                        dict(fact, condition=None, bound=None if fact.get('bound') == 'approx' else fact.get('bound'))
+                    )
+                )
+                values[f] = {'x0': value, 'x1': value}
+            else:
+                values[f] = _value(dict(fact, condition=None))
         if json.dumps(values[f]) in shown:  # already carried by a placement
             continue
         # A placement under this condition already carries the field; a printed count beside a printed rule

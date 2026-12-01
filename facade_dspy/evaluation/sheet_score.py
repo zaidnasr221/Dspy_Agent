@@ -32,6 +32,8 @@ def _text(value):
     """A published value as text: [min, max] as 'min-max', [null, 300] as 'max 300', [130, null] as 'min 130'."""
     if isinstance(value, list):
         low, high = value
+        if low == high:  # an E/C range of one value
+            return low
         return f'max {high}' if low is None else f'min {low}' if high is None else f'{low}-{high}'
     return value
 

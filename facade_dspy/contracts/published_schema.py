@@ -24,9 +24,10 @@ class Placement(Record):
     constraint: Size | None = Field(
         description="This detail's printed size, when the details print different sizes; else the article's constraint."
     )
-    edge_spacing: dict[Literal['x0', 'x1'], Size | None] | None = Field(
-        description='End-to-centre (E/C) per rail end: rail end to the centre of the first piece, the printed offset '
-        'added, e.g. {"x0": [130, 180], "x1": [130, 180]}; an end printed alone holds for both.'
+    edge_spacing: dict[Literal['x0', 'x1'], list[int | float | str | None] | None] | None = Field(
+        description='End-to-centre (E/C) per rail end, always a range [min, max]: rail end to the centre of the first '
+        'piece, the printed offset added, e.g. {"x0": [130, 180], "x1": [100, "d/2"]}; a limit is a number in mm or '
+        'a printed rule, a missing limit null; an end printed alone holds for both.'
     )
     spacing: Size | None = Field(description='Centre-to-centre spacing, e.g. [null, 300] (max 300) or a printed "d".')
     spacing_span: str | None = Field(description='Printed repeat span, e.g. "n.d".')
