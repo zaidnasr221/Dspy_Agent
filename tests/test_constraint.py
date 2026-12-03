@@ -161,3 +161,9 @@ def test_a_depth_printed_as_a_depth_is_kept_and_a_bare_size_is_a_constraint():
     bare['depth'] = _size(9, 22)  # 'JM001 9 mm': a size by the label
     _printed_constraint(bare)
     assert bare['depth'] is None and bare['constraint']['value'] == 9
+
+def test_sizes_read_as_depth_on_one_page_are_kept_as_printed():
+    article = _article()
+    article['depth'] = dict(value='6 mm | 8 mm', unit=None, evidence=[dict(page=22, kind='table', bbox=None)])
+    _printed_constraint(article)
+    assert article['depth'] is None and article['other']['size']['value'] == '6 mm | 8 mm'

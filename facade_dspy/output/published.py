@@ -1,24 +1,29 @@
 """The two published deliverables, projected from the internal article database, assembly database and
 article table. Conflicts, missing fields and evidence go to questions.json, not into the deliverables."""
 
+from copy import deepcopy
 import json
 import re
 
 from facade_dspy.catalogue.articles import field_name
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS
 from facade_dspy.knowledge.numbers import length_units, parse_length
-from facade_dspy.contracts.published_schema import ArticleDB, AssemblyDB
+from facade_dspy.contracts.published_schema import Article, ArticleDB, AssemblyDB, Placement
 from facade_dspy.output.article_table import UNRESOLVED_OFFSET, question
 
 FIELDS = ('depth', 'constraint', 'material', 'finish', 'color')
 SIZES = ('depth', 'constraint')
 PLACED = ('edge_spacing', 'spacing')
 BOUND = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max ', 'approx': 'approx '}
+RANGE = re.compile(r'(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?')
 ZERO = re.compile(r'(?<![\w.])0(?:\.0+)?(?![\w.])')
 
 def _number(value):
-    """A number of the deliverable: always positive (#179); signed values are used only inside a calculation."""
-    if isinstance(value, (int, float)) and not isinstance(value, bool):
+    """A number of the deliverable: always positive (#179); signed values are used only inside a calculation.
+    A mark read as true / false (a table tick) is 'yes' / 'no'."""
+    if isinstance(value, bool):
+        return 'yes' if value else 'no'
+    if isinstance(value, (int, float)):
         value = abs(value)
     elif isinstance(value, str) and re.fullmatch(r'-\s*\d+(?:\.\d+)?', value.strip()):  # a bare printed '-12'
         value = value.strip().lstrip('-').strip()
@@ -66,6 +71,9 @@ def _value(fact):
     bound = BOUND.get(fact.get('bound'), '').strip()
     values = fact['value'] if isinstance(fact['value'], list) else [fact['value']]
     unit = (fact.get('unit') or '').strip().lower()
+    span = isinstance(fact['value'], str) and RANGE.fullmatch(fact['value'].strip())
+    if span:  # a range printed as one text, '12-15 mm', is [12, 15]
+        values, unit = [span[1], span[2]], (span[3] or unit).lower()
     parsed = [
         parse_length(str(v).strip().lstrip('Øø⌀').strip(), unit or None)
         for v in (abs(v) if isinstance(v, (int, float)) else v for v in values)
@@ -337,46 +345,79 @@ def _zero(value):
     return value == 0 if isinstance(value, (int, float)) else bool(value and ZERO.search(value))
 
 def _zeros(articles):
-    """A calculated value of 0 is kept and asked about: the depth, an E/C after its offset, a value in mm."""
+    """A calculated value of 0 is kept and asked about, once: the depth, an E/C after its offset, a value in mm."""
+    asked = set()
     for article in articles:
         where = dict(pdf_page=min(article['pages'], default=None))
         values = [('depth', article['depth'])]
         values += [('edge_spacing', p['edge_spacing']) for p in article['placements']]
         values += [(key, text) for key, text in article['other'].items() if text.endswith(' mm')]
         for field, value in values:
-            if value is not None and _zero(value):
-                yield question(
-                    'zero_value', f"{article['profile_id']}: {field} is 0 ({json.dumps(value)})", where, field=field
-                )
+            message = f"{article['profile_id']}: {field} is 0 ({json.dumps(value)})"
+            if value is not None and _zero(value) and message not in asked:
+                asked.add(message)
+                yield question('zero_value', message, where, field=field)
 
 def _closes(question, answer):
-    """The question asks about the answered field of the answered article."""
+    """The question asks about exactly the answered field of the answered article ('depth' is not 'depth_rule')."""
     pid, field = answer['profile_id'], answer['field']
     message = question['message']
-    return message.startswith(f'{pid}: {field}') or (question.get('field') == field and message.startswith(f'{pid}:'))
+    return message.startswith(f'{pid}: {field}:') or (question.get('field') == field and message.startswith(f'{pid}:'))
 
-def apply_answers(published, questions, answers):
-    """The reviewer's answers (answers.json: profile_id, field, value, and page/rail for one placement) fill
-    their fields, and the questions they answer are closed (engineer)."""
-    articles = {a['profile_id']: a for a in published['articles']}
-    for answer in answers:
-        article = articles.get(answer['profile_id'])
-        if article is None:
-            continue
+ARTICLE_FIELDS = set(Article.model_fields) - {'profile_id', 'placements', 'other', 'pages'}
+PLACEMENT_FIELDS = set(Placement.model_fields) - {'page', 'rail'}
+
+def _answer(article, answer):
+    """Apply one answer to its article; the reason it cannot be applied, or None."""
+    if not isinstance(answer, dict) or not {'profile_id', 'field', 'value'} <= set(answer):
+        return 'an answer needs profile_id, field and value'
+    field, value = answer['field'], answer['value']
+    if article is None:
+        return f"no published article {answer['profile_id']}"
+    if answer.get('page') is not None or answer.get('rail') is not None:
+        if field not in PLACEMENT_FIELDS:
+            return f'{field} is not a placement field'
         where = [
             p
             for p in article['placements']
             if all(p[k] == answer[k] for k in ('page', 'rail') if answer.get(k) is not None)
         ]
-        if answer.get('page') is not None or answer.get('rail') is not None:
-            for placement in where:
-                placement[answer['field']] = answer['value']
-        elif answer['field'] in article and answer['field'] not in ('profile_id', 'placements', 'other', 'pages'):
-            article[answer['field']] = answer['value']
-        else:
-            article['other'][answer['field']] = answer['value']
+        if not where:
+            return 'no placement on that page / rail'
+        for placement in where:
+            placement[field] = value
+    elif field in ARTICLE_FIELDS:
+        article[field] = value
+    elif field in article['other']:
+        article['other'][field] = value if isinstance(value, str) else json.dumps(value)
+    else:
+        return f'{field} is not a field of the article'
+    Article.model_validate(article)  # a value of the wrong shape is refused here
+    return None
+
+def apply_answers(published, questions, answers):
+    """The reviewer's answers (answers.json: profile_id, field, value, and page/rail for one placement) fill
+    their fields, and the questions they answer are closed (engineer). An answer that cannot be applied (a
+    missing key, an unknown article or field, a value of the wrong shape) changes nothing and is itself a
+    question; the other answers are applied."""
+    articles = {a['profile_id']: a for a in published['articles']}
+    if not isinstance(answers, list):
+        return published, [*questions, question('invalid_answer', 'answers.json: must be a list of answers', {})]
+    for answer in answers:
+        pid = answer.get('profile_id') if isinstance(answer, dict) else None
+        kept = deepcopy(articles.get(pid))
+        try:
+            reason = _answer(articles.get(pid), answer)
+        except (ValueError, TypeError, KeyError) as error:  # pydantic's ValidationError is a ValueError
+            reason = str(error).splitlines()[0]
+        if reason:
+            if kept is not None:
+                articles[pid].clear()
+                articles[pid].update(kept)
+            questions = [*questions, question('invalid_answer', f'answers.json: {json.dumps(answer)}: {reason}', {})]
+            continue
         questions = [q for q in questions if not _closes(q, answer)]
-        prefix = f"{answer['profile_id']}: not printed: "
+        prefix = f'{pid}: not printed: '
         for q in questions:  # an answered field leaves the list of fields not printed
             if q['category'] == 'missing_information' and q['message'].startswith(prefix):
                 left = [f for f in q['message'][len(prefix) :].split(', ') if f != answer['field']]

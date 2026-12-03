@@ -44,3 +44,15 @@ def test_a_plain_count_or_a_count_on_a_numbered_part_stays_where_it_is():
         by_subject[f['canonical_subject_id']].append(f)
     _pass_on_counts(by_subject, nodes)
     assert [f['property'] for f in by_subject['piece']] == ['spacing']
+
+def test_a_piece_with_a_count_of_its_own_keeps_only_its_own():
+    nodes = {n['canonical_id']: n for n in (node('point', 'd1'), node('piece', 'd1', 'X1'))}
+    by_subject = defaultdict(list)
+    for f in (
+        fact('point', 'quantity', 2.0, bound='minimum', per='side'),
+        fact('piece', 'spacing', 'd'),
+        fact('piece', 'quantity', 3.0, per='panel'),  # printed for the piece itself
+    ):
+        by_subject[f['canonical_subject_id']].append(f)
+    _pass_on_counts(by_subject, nodes)
+    assert [f['value'] for f in by_subject['piece'] if f['property'] == 'quantity'] == [3.0]

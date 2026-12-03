@@ -12,12 +12,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 import hashlib
 import json
-import os
-import tempfile
 import threading
 import traceback
 
-from facade_dspy.core.storage import dump
+from facade_dspy.core.storage import dump, write_text
 from facade_dspy.core.storage import safe_path
 
 QUEUE_VERSION = '2.0-portable'
@@ -55,9 +53,7 @@ class WorkQueue:
         back to what is on disk, so a failed change is never written later by another save."""
         try:
             text = json.dumps({'version': STORE_VERSION, 'jobs': self.jobs}, ensure_ascii=False, allow_nan=False)
-            with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=self.root, delete=False) as f:
-                f.write(text)
-            os.replace(f.name, self.file)
+            write_text(self.file, text)  # retried on a Windows file lock; no temporary file left behind
         except BaseException:
             self.jobs = json.loads(self.saved)['jobs'] if self.saved else {}
             raise

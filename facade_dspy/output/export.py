@@ -723,7 +723,11 @@ def _write_data(run, scope, found, catalogue):
     questions += [q for q in review if q['category'] != 'evidence']
     # The reviewer's answers (answers.json in the results folder) fill their fields and close their questions.
     if (run / 'answers.json').exists():
-        published, questions = apply_answers(published, questions, read(run / 'answers.json'))
+        try:
+            answers = read(run / 'answers.json')
+        except ValueError as error:  # not valid JSON: nothing is applied, and the reviewer is told why
+            answers, questions = [], [*questions, question('invalid_answer', f'answers.json: {error}', {})]
+        published, questions = apply_answers(published, questions, answers)
     # questions.json holds what the reviewer must answer; the source of each value is in internal/evidence.json.
     dataset(run, 'questions', questions)
     dataset(run, 'evidence', [q for q in review if q['category'] == 'evidence'])

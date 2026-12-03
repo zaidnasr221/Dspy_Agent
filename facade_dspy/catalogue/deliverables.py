@@ -357,12 +357,15 @@ def _names_depth(fact):
 def _printed_constraint(article):
     """Every size printed on the part that limits its use goes to constraint, as a number or [min, max]: a
     gasket's "5 mm", a range "6-7 mm", "Ø8", a bare size read as depth. A depth whose printed text names it a
-    depth stays the depth (engineer); 2 x |edge offset| is used only when none is (_offset_depth). Size properties: knowledge/printed_size.json. Different
+    depth stays the depth (engineer); 2 x |edge offset| is used only when none is (_offset_depth). Size
+    properties: knowledge/printed_size.json. Different
     printed sizes keep the size of the first source (a table before a drawing) and are a conflict; two from the
     same source level give none."""
     candidates = [article['other'].get(name) for name in SIZE_PROPERTIES]
     depth = article.get('depth')
     if _size_key(depth) is None or not _names_depth(depth):  # a bare size read as depth is a constraint
+        if depth and _size_key(depth) is None and isinstance(depth.get('value'), str):  # sizes of one page, 'a | b'
+            article['other'].setdefault('size', depth)  # kept as printed, never lost
         candidates.append(depth)
         article['depth'] = None
         article['conflicts'] = [

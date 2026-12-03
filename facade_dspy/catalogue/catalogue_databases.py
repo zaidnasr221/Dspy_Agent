@@ -98,7 +98,8 @@ def article_fields(observations, measurements, tables):
 def _pass_on_counts(by_subject, nodes):
     """A count printed for unnumbered points ('for each side minimum 2 fixation points') is the count of the
     numbered pieces placed at those points: the ones of the same detail set out by a spacing or an edge
-    distance. A piece laid along the rail (no spacing) is not counted; the count keeps its bound and its per."""
+    distance. A piece laid along the rail (no spacing) is not counted, nor one with a count of its own; the count
+    keeps its bound and its per."""
     placed = {
         subject
         for subject, found in by_subject.items()
@@ -115,6 +116,7 @@ def _pass_on_counts(by_subject, nodes):
             if n['canonical_id'] in placed
             and n.get('article_id')
             and n['canonical_detail_id'] == point['canonical_detail_id']
+            and not any(rules.norm(m['property']) == 'quantity' for m in by_subject.get(n['canonical_id'], []))
         ]
         for count in counts:
             for piece in pieces:

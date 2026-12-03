@@ -351,3 +351,36 @@ def test_the_article_gives_every_main_field_first_one_value_or_the_different_one
         'finish',
         'color',
     ]
+
+def test_an_answer_that_cannot_be_applied_is_a_question_and_the_others_are_applied():
+    from facade_dspy.output.published import apply_answers
+
+    published = publish(*_databases())[0]
+    answers = [
+        dict(profile_id='A1', field='depth'),  # no value
+        dict(profile_id='A1', field='colour', value='Black'),  # no such field
+        dict(profile_id='A9', field='depth', value=5),  # no such article
+        dict(profile_id='A1', field='depth', value={'deep': 1}),  # the wrong shape
+        dict(profile_id='A1', field='spacing', value=300, page=99),  # no such placement
+        dict(profile_id='A1', field='constraint', value=5),  # applied
+    ]
+    published, left = apply_answers(published, [], answers)
+    assert published['articles'][0]['constraint'] == 5 and published['articles'][0]['depth'] is None
+    assert [q['category'] for q in left] == ['invalid_answer'] * 5
+
+def test_an_answer_closes_only_the_questions_of_its_own_field():
+    from facade_dspy.output.published import _closes
+
+    answer = dict(profile_id='A1', field='depth', value=60)
+    assert _closes(dict(message='A1: depth: 50 mm (p3) | 60 mm (p8)'), answer)
+    assert not _closes(dict(message='A1: depth_rule: d (p3) | 2d (p8)'), answer)
+    assert not _closes(dict(message='A10: depth: 50 mm (p3) | 60 mm (p8)'), answer)
+
+def test_a_zero_is_asked_about_once_and_text_ranges_and_marks_are_published_as_found():
+    from facade_dspy.output.published import _number, _value, _zeros
+
+    zero = dict(x0=[0, 0], x1=[0, 0])
+    article = dict(profile_id='A1', pages=[3], depth=None, other={}, placements=[dict(edge_spacing=zero)] * 2)
+    assert len(list(_zeros([article]))) == 1
+    assert _value(dict(value='12-15 mm', unit=None)) == [12, 15]
+    assert (_number(True), _number(False)) == ('yes', 'no')

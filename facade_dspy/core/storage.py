@@ -7,12 +7,14 @@ import os
 import tempfile
 from time import sleep
 
-def dump(path, obj):
+def write_text(path, text):
+    """Write a file atomically: a temporary file in the same folder replaces it. On Windows a concurrent reader
+    (a worker, an antivirus or search indexer scanning the file just written) can hold the file for a while:
+    the replace is retried for about 10 s before giving up. The temporary file never stays behind."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False) + '\n'
     with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=path.parent, delete=False) as f:
-        f.write(data)
+        f.write(text)
         temp = Path(f.name)
     try:
         for attempt in range(25):
@@ -22,11 +24,12 @@ def dump(path, obj):
             except PermissionError:
                 if os.name != 'nt' or attempt == 24:
                     raise
-                # A concurrent Windows reader (a worker, an antivirus or search indexer scanning the file just
-                # written) can hold the file for a while: wait up to about 10 s in all before giving up.
                 sleep(min(0.05 * (attempt + 1), 0.5))
     finally:
         temp.unlink(missing_ok=True)
+
+def dump(path, obj):
+    write_text(path, json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
 
 def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
