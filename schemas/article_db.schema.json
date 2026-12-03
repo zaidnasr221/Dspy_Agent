@@ -444,40 +444,6 @@
           "description": "Printed condition, e.g. the glazing type.",
           "title": "Condition"
         },
-        "constraint": {
-          "anyOf": [
-            {
-              "type": "integer"
-            },
-            {
-              "type": "number"
-            },
-            {
-              "items": {
-                "anyOf": [
-                  {
-                    "type": "integer"
-                  },
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "type": "array"
-            },
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "This detail's printed size, when the details print different sizes; else the article's constraint.",
-          "title": "Constraint"
-        },
         "edge_spacing": {
           "anyOf": [
             {
@@ -620,7 +586,6 @@
         "detail",
         "rail",
         "condition",
-        "constraint",
         "edge_spacing",
         "spacing",
         "spacing_span",

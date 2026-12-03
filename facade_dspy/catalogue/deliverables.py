@@ -326,27 +326,20 @@ def _one_size(facts):
     sizes = _sizes(facts)
     return _size_fact(next(iter(sizes))) if len(sizes) == 1 else None
 
-def _sizes_by_detail(article):
-    """Each detail prints its own size (engineering decision): sizes that differ between details are not a
-    conflict. Any conflict whose values are all sizes of the article's details (under any name: depth,
-    constraint, shape ...) is dropped, and the article keeps no single constraint."""
+def _size_conflicts_once(article):
+    """The same sizes read under several names (constraint, shape, shape_size) are one conflict."""
 
     def claimed(conflict):
         claims = [CLAIM.fullmatch(part) for part in conflict.partition(': ')[2].split(' | ')]
         keys = [c and _size_key(dict(value=c[1])) for c in claims]
         return frozenset(keys) if all(keys) else None
 
-    # The same sizes read under several names (constraint, shape, shape_size) are one conflict.
     seen, kept = set(), []
     for conflict in sorted(article['conflicts'], key=lambda c: not c.startswith('constraint:')):
         if (keys := claimed(conflict)) is None or keys not in seen:
             kept.append(conflict)
         seen.add(keys)
     article['conflicts'] = [c for c in article['conflicts'] if c in kept]
-    sizes = {_size_key(o['size']) for o in article['occurrences'] if o.get('size')}
-    if len(sizes) > 1:
-        article['conflicts'] = [c for c in article['conflicts'] if not (claimed(c) and claimed(c) <= sizes)]
-        article['constraint'] = None
 
 def _names_depth(fact):
     """The printed text of the value names it a depth ('Depth 50 mm'), so it is a stated depth (engineer)."""
@@ -354,13 +347,13 @@ def _names_depth(fact):
     texts = [e.get('text') or '' for e in fact.get('evidence') or []] + [fact.get('source_header') or '']
     return any(re.search(rf'(?<![^\W\d_])(?:{words})(?![^\W\d_])', t, re.I) for t in texts)
 
-def _printed_constraint(article):
+def _printed_constraint(article, rows=()):
     """Every size printed on the part that limits its use goes to constraint, as a number or [min, max]: a
     gasket's "5 mm", a range "6-7 mm", "Ø8", a bare size read as depth. A depth whose printed text names it a
     depth stays the depth (engineer); 2 x |edge offset| is used only when none is (_offset_depth). Size
-    properties: knowledge/printed_size.json. Different
-    printed sizes keep the size of the first source (a table before a drawing) and are a conflict; two from the
-    same source level give none."""
+    properties: knowledge/printed_size.json. The size comes in source order (engineer: table, single component,
+    assembly, rest): different sizes keep the first source's, with a conflict; two from the same source level,
+    or a conflict left in a higher source, give none. Sizes printed on one page (rows of one table) are all kept."""
     candidates = [article['other'].get(name) for name in SIZE_PROPERTIES]
     depth = article.get('depth')
     if _size_key(depth) is None or not _names_depth(depth):  # a bare size read as depth is a constraint
@@ -371,15 +364,34 @@ def _printed_constraint(article):
         article['conflicts'] = [
             'constraint:' + c[len('depth:') :] if c.startswith('depth:') else c for c in article['conflicts']
         ]
+    # The source level of a page: the best kind of output read on it (table 0, single component 1, the rest 2).
+    level = {}
+    for _, output in rows:
+        level[output['page']] = min(level.get(output['page'], 2), _source(output))
+
+    def rank(evidence):
+        return min((level.get(e.get('page'), 2) for e in evidence), default=2)
+
     sizes = _sizes(candidates)
     if sizes:
-        table = [k for k, found in sizes.items() if any(e.get('kind') == 'table' for e in found['evidence'])]
-        first = table or list(sizes)  # two sizes from the same source level: none (engineer)
-        if len(first) == 1:
+        best = min(rank(found['evidence']) for found in sizes.values())
+        first = [k for k, found in sizes.items() if rank(found['evidence']) == best]
+        # A size conflict left on a higher source level (two tables disagree) leaves no size to take.
+        size_fields = ('constraint', 'depth', *SIZE_PROPERTIES)
+        blocked = any(
+            level.get(int(page), 2) < best
+            for c in article['conflicts']
+            if c.partition(':')[0] in size_fields
+            for page in re.findall(r'\bp(\d+)\b', c)
+        )
+        if len(first) == 1 and not blocked:
             found = sizes[first[0]]
             article['constraint'] = _size_fact(
                 first[0], found['fact'].get('bound') or 'exact', evidence=found['evidence']
             )
+    joined = [c for c in candidates if c and isinstance(c.get('value'), str) and ' | ' in c['value']]
+    if not sizes and len(joined) == 1:  # sizes printed on one page (rows of one table): all of them, 'a | b'
+        article['constraint'] = joined[0]
     if len(sizes) > 1:
         claims = [(_size_fact(key), (found['evidence'] or [{}])[0].get('page')) for key, found in sizes.items()]
         if text := claim_conflict(claims):
@@ -577,9 +589,9 @@ def build(catalogue, outputs):
         _numbered_role(article, grouped[key])
         _quantity_text(article)
         _length_rule(article)
-        _printed_constraint(article)
+        _printed_constraint(article, grouped[key])
         _offset_depth(article, grouped[key])
-        _sizes_by_detail(article)
+        _size_conflicts_once(article)
         for field in FIELDS:
             extra, core = article['other'].get(field), article.get(field)
             if extra and core and extra['value'] == core['value']:

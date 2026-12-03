@@ -1260,6 +1260,13 @@
     }
   },
   {
+    "category": "conflict",
+    "message": "235918: printed_size: 14.5 mm (p49, p62) | 20.5 mm (p49) | 18.5 mm (p62)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
     "category": "missing_information",
     "message": "235918: not printed: edge_spacing, spacing, quantity, finish, color, variant not identified: 235918 14.5 mm, 235918 18.5 mm, 235918 20.5 mm",
     "provenance": {

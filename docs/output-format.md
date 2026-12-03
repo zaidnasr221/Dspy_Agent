@@ -21,6 +21,7 @@ Every value is **as found** in the catalogue, in mm:
 | `5 mm`, `0.5 cm`, `Ø8` | `5`, `5`, `8` |
 | `6-7 mm` | `[6, 7]` |
 | `max 300 mm` / `min 130 mm` | `[null, 300]` / `[130, null]` |
+| `12-15 mm` printed as one text | `[12, 15]` |
 | `approx 150 mm` | `"approx 150 mm"` (text) |
 | `d`, `n.d`, `L - 92` (a rule) | `"d"`, `"n.d"`, `"L - 92"` (text) |
 | `5 mm (for 6mm glass)` | `"5 mm (for 6mm glass)"` (text with its condition) |
@@ -28,20 +29,26 @@ Every value is **as found** in the catalogue, in mm:
 
 ## article_db.json
 
+Every article has the same fields in the same order; a field not printed is `null`. The values that matter come
+first; `placements` holds where each value is placed (page, detail, rail, condition), for tools that draw
+conclusions from it.
+
 ```json
 {
   "profile_id": "LA026",
   "printed_role": "SGU insert",
+  "profile_role": null,
   "depth": 60,
   "constraint": null,
+  "edge_spacing": [{"x0": [70, "d/2 - 30"], "x1": [130, "d/2 + 30"]}, {"x0": [130, 180], "x1": [130, 180]}],
+  "spacing": "d",
+  "quantity": [2, null],
+  "quantity_basis": "side",
   "material": null, "finish": null, "color": "Black",
   "placements": [
-    {"page": 23, "detail": "SINGLE GLAZING", "rail": "top", "condition": "SINGLE GLAZING", "constraint": null,
+    {"page": 23, "detail": "SINGLE GLAZING", "rail": "top", "condition": "SINGLE GLAZING",
      "edge_spacing": {"x0": [130, 180], "x1": [130, 180]},
-     "spacing": "d", "spacing_span": "n.d", "quantity": null, "quantity_basis": null},
-    {"page": null, "detail": null, "rail": null, "condition": "SINGLE GLAZING; for each side", "constraint": null,
-     "edge_spacing": null, "spacing": null, "spacing_span": null,
-     "quantity": [2, null], "quantity_basis": "side"}
+     "spacing": "d", "spacing_span": "n.d", "quantity": null, "quantity_basis": null}
   ],
   "other": {"infill_mm": "6mm glass or composite sh. mm | 8 mm", "length": "50 mm"},
   "pages": [22, 23, 24, 25]
@@ -52,10 +59,14 @@ Every value is **as found** in the catalogue, in mm:
 |---|---|
 | `profile_id` | The article ID exactly as printed (a string). A part with no printed ID has no record. |
 | `printed_role` | The name printed in the article table, else on a single-component (profile) page; never a drawing label. `null` when neither prints one. Names printed on one page are joined `a \| b`. |
+| `profile_role` | The class of the part: `null` here, set by the classification service. |
 | `depth` | The piece's size along the rail: a depth printed as a depth ("Depth 50 mm"), else 2 × \|edge offset\|, else `null`. |
-| `constraint` | A size printed on the part that limits its use: a gasket's `5` or `[6, 7]`, `Ø8` → `8`. When the details print different sizes, each placement carries its own. |
+| `constraint` | A size printed on the part that limits its use: `5`, `[6, 7]`, `Ø8` → `8`. Chosen in source order (table first); two sources of the same level that disagree give `null` with a question; sizes printed on one page (rows of one table) are all kept, `"14.5 mm \| 20.5 mm"`. |
+| `edge_spacing` | End-to-centre (E/C) from a rail end to the centre of the nearest piece, the offset of a dimension line added. Per end, always a range `[min, max]`; a limit is a number in mm or a printed rule (`[100, "d/2"]`); an end printed alone holds for both. One value, or the list of the different values of the placements. |
+| `spacing` | Centre-to-centre spacing between neighbouring pieces on a rail. One value, or the different values as text `"max 300 mm \| max 400 mm"`. |
+| `quantity`, `quantity_basis` | A printed count with its basis (`2` per `transom`), or a printed rule as text. One value, or the lists of the different values. |
 | `material`, `finish`, `color` | As printed; several printed names are joined `EPDM \| rubber`. |
-| `placements` | One per detail, rail and printed condition. `edge_spacing` is end-to-centre (E/C) per rail end (`x0`, `x1`), the printed offset added; an end printed alone holds for both. `spacing` is centre to centre. `spacing_span` is the printed repeat span. `quantity` is a printed count with its `quantity_basis` (`2` per `transom`), or a printed rule as text. |
+| `placements` | One per detail, rail and printed condition: `edge_spacing`, `spacing`, `spacing_span` (the printed repeat span), `quantity`, `quantity_basis`. |
 | `other` | Every other printed value, by name; lengths in mm. Values that differ on one page (rows of one table) are joined `a \| b`. |
 | `pages` | PDF pages where the article appears. |
 

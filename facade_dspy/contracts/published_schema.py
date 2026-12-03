@@ -24,9 +24,6 @@ class Placement(Record):
     detail: str | None = Field(description='Title of the detail as printed.')
     rail: str | None = Field(description='Rail as printed, e.g. top, left; null when the value is for any rail.')
     condition: str | None = Field(description='Printed condition, e.g. the glazing type.')
-    constraint: Size | None = Field(
-        description="This detail's printed size, when the details print different sizes; else the article's constraint."
-    )
     edge_spacing: Edge | None = Field(
         description='End-to-centre (E/C) per rail end, always a range [min, max]: rail end to the centre of the first '
         'piece, the printed offset added, e.g. {"x0": [130, 180], "x1": [100, "d/2"]}; a limit is a number in mm or '

@@ -135,10 +135,8 @@ def _placement(row, details=None):
     )
     if not any(v is not None for v in values.values()):
         return None
-    page, detail, size = (details or {}).get(row.get('detail_id') or object(), (None, None, None))
-    return dict(
-        page=page, detail=detail, rail=row.get('rail'), condition=row.get('condition'), constraint=size, **values
-    )
+    page, detail = (details or {}).get(row.get('detail_id') or object(), (None, None))
+    return dict(page=page, detail=detail, rail=row.get('rail'), condition=row.get('condition'), **values)
 
 def _spacing_text(value):
     if isinstance(value, list):
@@ -184,7 +182,6 @@ def _empty(**values):
         'detail',
         'rail',
         'condition',
-        'constraint',
         'edge_spacing',
         'spacing',
         'spacing_span',
@@ -197,20 +194,11 @@ def _same(left, right):
     return ' '.join((left or '').casefold().split()) == ' '.join((right or '').casefold().split())
 
 def _article(article, rows, unit='mm'):
-    # Each detail prints its own size (engineering decision): when the sizes differ between details, each
-    # placement carries its detail's size, and a detail with a size but no other value is a placement too.
+    # The size is the article's constraint only, chosen in source order (table first, engineer); placements
+    # carry where a value is placed (page, detail, rail, condition), not a size.
     occurrences = article.get('occurrences') or []
-    differ = len({repr(o['size']) for o in occurrences if o.get('size')}) > 1
-    details = {
-        o.get('detail_id'): (o.get('page'), o.get('detail_title'), _value(o.get('size')) if differ else None)
-        for o in occurrences
-        if o.get('detail_id')
-    }
+    details = {o.get('detail_id'): (o.get('page'), o.get('detail_title')) for o in occurrences if o.get('detail_id')}
     placements = [p for p in (_placement(row, details) for row in rows) if p]
-    placed = {(p['page'], p['detail']) for p in placements}
-    for page, title, size in {json.dumps(d): d for d in details.values()}.values():
-        if size is not None and (page, title) not in placed:
-            placements.append(_empty(page=page, detail=title, constraint=size))
     # A value no placement carries - printed with no rail, or with a rail scope no rail row takes ('each side')
     # - is a placement of its own under its printed condition, beside the others.
     shown = {json.dumps(p[f]) for p in placements for f in ('edge_spacing', 'spacing', 'quantity')}

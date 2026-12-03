@@ -54,9 +54,9 @@ reviewed.
 | Rule | Implementation |
 |---|---|
 | 5.1 Values are stored as found: a number or a range (min, max). | Numbers in mm or `[min, max]`; a single limit is `[null, max]` / `[min, null]`. Approximate values, printed rules (`d`, `L - 92`) and values printed with a condition stay as printed text. |
-| 5.2 `edge_spacing` is end-to-centre: the printed value plus the signed offset of the dimension line; no offset on that side: the printed value is the E/C. Stored per end; one end printed holds for both; no end printed holds for both. | `{"x0": …, "x1": …}`; one calculation (`edge_spacing.edge_to_centre`); `as_printed` treats a missing offset as 0 when building the outputs (the paid DSPy step is unchanged). |
+| 5.2 `edge_spacing` is end-to-centre: the printed value plus the signed offset of the dimension line; no offset on that side: the printed value is the E/C. Stored per end; one end printed holds for both; no end printed holds for both. | `{"x0": [min, max], "x1": [min, max]}`, always a range; a limit is a number in mm or a printed rule (`[100, "d/2"]`, a zero offset dropped); one calculation (`edge_spacing.edge_to_centre`); `as_printed` treats a missing offset as 0 when building the outputs (the paid DSPy step is unchanged). |
 | 5.3 `depth` is the piece's size along the rail: as printed when stated, else 2 × \|offset\|, else `null`. | Stated = its printed text names it a depth (`knowledge/printed_size.json` `depth_markers`: "depth", "deep"). A bare size beside the part ("JM001 9 mm") is its constraint (5.4). |
-| 5.4 `constraint`: one field for any size printed on the part that limits its use: 5, [6, 13], Ø8 → 8. | Size properties in `knowledge/printed_size.json`; per-detail sizes go to each placement when the details differ. |
+| 5.4 `constraint`: one field for any size printed on the part that limits its use: 5, [6, 13], Ø8 → 8. | Size properties in `knowledge/printed_size.json`. One field on the article, chosen in source order (2.1): the table's size wins over a drawing's, with a question; sizes of one page are all kept (7.2). |
 | 5.5 `spacing` and `quantity` are stored as printed, together or alone. | No value is computed from the other. |
 | 5.6 A quantity is stored with its basis. | `quantity` + `quantity_basis` (`2` per `transom`); a printed rule stays text. |
 

@@ -125,7 +125,6 @@
           "detail": "FACE MOUNTING ASSEMBLY",
           "rail": null,
           "condition": "FACE MOUNTING ASSEMBLY",
-          "constraint": null,
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
@@ -157,7 +156,6 @@
           "detail": "FACE MOUNTING ASSEMBLY",
           "rail": null,
           "condition": "FACE MOUNTING ASSEMBLY",
-          "constraint": null,
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
@@ -189,7 +187,6 @@
           "detail": "FACE MOUNTING ASSEMBLY",
           "rail": null,
           "condition": "FACE MOUNTING ASSEMBLY",
-          "constraint": null,
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
@@ -221,7 +218,6 @@
           "detail": "FACE MOUNTING ASSEMBLY",
           "rail": null,
           "condition": "FACE MOUNTING ASSEMBLY",
-          "constraint": null,
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
@@ -253,7 +249,6 @@
           "detail": "SIDE MOUNTING ASSEMBLY",
           "rail": null,
           "condition": "SIDE MOUNTING ASSEMBLY",
-          "constraint": null,
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
@@ -334,7 +329,6 @@
           "detail": "DOUBLE GLAZING",
           "rail": "left",
           "condition": "DOUBLE GLAZING",
-          "constraint": null,
           "edge_spacing": {
             "x0": [
               100,
@@ -355,7 +349,6 @@
           "detail": "DOUBLE GLAZING",
           "rail": "top",
           "condition": "DOUBLE GLAZING",
-          "constraint": null,
           "edge_spacing": {
             "x0": [
               100,
@@ -376,7 +369,6 @@
           "detail": null,
           "rail": null,
           "condition": "DOUBLE GLAZING; for each side",
-          "constraint": null,
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
@@ -419,7 +411,6 @@
           "detail": "PIECE ARTICLES FOR DOUBLE GLAZING FIXATION",
           "rail": null,
           "condition": "DOUBLE GLAZING",
-          "constraint": null,
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
@@ -431,7 +422,6 @@
           "detail": "PIECE ARTICLES FOR SINGLE GLAZING FIXATION",
           "rail": null,
           "condition": "SINGLE GLAZING",
-          "constraint": null,
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
@@ -493,7 +483,6 @@
           "detail": "SINGLE GLAZING",
           "rail": "left",
           "condition": "SINGLE GLAZING",
-          "constraint": null,
           "edge_spacing": {
             "x0": [
               70,
@@ -514,7 +503,6 @@
           "detail": "SINGLE GLAZING",
           "rail": "top",
           "condition": "SINGLE GLAZING",
-          "constraint": null,
           "edge_spacing": {
             "x0": [
               130,
@@ -535,7 +523,6 @@
           "detail": null,
           "rail": null,
           "condition": "SINGLE GLAZING; for each side",
-          "constraint": null,
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
@@ -580,7 +567,6 @@
           "detail": "PIECE ARTICLES FOR SINGLE GLAZING FIXATION",
           "rail": null,
           "condition": "SINGLE GLAZING",
-          "constraint": null,
           "edge_spacing": null,
           "spacing": null,
           "spacing_span": null,
@@ -739,7 +725,10 @@
       "printed_role": "6mm Internal gasket",
       "profile_role": null,
       "depth": null,
-      "constraint": null,
+      "constraint": [
+        6,
+        7
+      ],
       "edge_spacing": null,
       "spacing": null,
       "quantity": null,
@@ -747,35 +736,7 @@
       "material": null,
       "finish": null,
       "color": null,
-      "placements": [
-        {
-          "page": 22,
-          "detail": "Glass variation",
-          "rail": null,
-          "condition": null,
-          "constraint": [
-            6,
-            7
-          ],
-          "edge_spacing": null,
-          "spacing": null,
-          "spacing_span": null,
-          "quantity": null,
-          "quantity_basis": null
-        },
-        {
-          "page": 58,
-          "detail": "6mm Internal gasket",
-          "rail": null,
-          "condition": null,
-          "constraint": 6,
-          "edge_spacing": null,
-          "spacing": null,
-          "spacing_span": null,
-          "quantity": null,
-          "quantity_basis": null
-        }
-      ],
+      "placements": [],
       "other": {
         "infill_mm": "30 mm | 31 mm",
         "glass_holder": "LA025",

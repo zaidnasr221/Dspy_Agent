@@ -73,7 +73,6 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
             detail=None,
             rail='top',
             condition=None,
-            constraint=None,
             edge_spacing=dict(x0=[100, 150], x1=[100, 150]),  # a number or [min, max] in mm, per end
             spacing='d',
             spacing_span='n.d',
@@ -127,7 +126,6 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
             detail=None,
             rail='top',
             condition='DOUBLE GLAZING',
-            constraint=None,
             edge_spacing=None,
             spacing='d',
             spacing_span='n.d',
@@ -139,7 +137,6 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
             detail=None,
             rail=None,
             condition='DOUBLE GLAZING',
-            constraint=None,
             edge_spacing=None,
             spacing=None,
             spacing_span=None,
@@ -239,20 +236,6 @@ def test_the_printed_role_is_the_table_then_the_profile_sheet_name_never_a_drawi
     one_page = dict(conflicts=[])  # two names on one page are both printed, not a conflict
     assert _printed_role(one_page, [(row('Transom 50'), table), (row('Rail'), table)]) == 'Transom 50 | Rail'
     assert one_page['conflicts'] == []
-
-def test_each_detail_keeps_its_own_size():
-    articles, assemblies, rows = _databases()
-    article = articles['articles'][0]
-    article['occurrences'] = [
-        dict(page=8, detail_id='d8', detail_title='Detail A', size=dict(value=20.5, unit='mm')),
-        dict(page=51, detail_id='d51', detail_title='Transom section', size=dict(value=14.5, unit='mm')),
-    ]
-    rows['articles'][0]['detail_id'] = 'd8'
-    placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
-    assert [(p['page'], p['detail'], p['constraint']) for p in placements] == [
-        (8, 'Detail A', 20.5),
-        (51, 'Transom section', 14.5),
-    ]
 
 def test_other_lengths_are_in_mm_and_other_units_counts_and_codes_stay_as_printed():
     articles, assemblies, rows = _databases()

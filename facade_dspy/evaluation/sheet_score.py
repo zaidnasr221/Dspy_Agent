@@ -41,9 +41,15 @@ def _given(article, field):
     """What the run gives for a field: the article's own value and every placement's."""
     if field == 'names':
         return [article.get('printed_role')] if article.get('printed_role') else []
-    if field == 'constraint':  # the article's size, or each detail's size when the details print different ones
-        sizes = [article.get('constraint'), *(p.get('constraint') for p in article.get('placements') or [])]
-        return list(dict.fromkeys(_text(v) for v in sizes if v is not None))
+    if field == 'constraint':  # the article's size, chosen in source order; sizes of one page joined 'a | b'
+        value = article.get('constraint')
+        return (
+            []
+            if value is None
+            else [v.strip() for v in value.split(' | ')]
+            if isinstance(value, str)
+            else [_text(value)]
+        )
     places = [p.get(field) for p in article.get('placements') or []]
     values = [
         v for value in [article.get(field), *places] for v in (value.values() if isinstance(value, dict) else [value])
