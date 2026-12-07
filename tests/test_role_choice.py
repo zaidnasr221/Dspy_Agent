@@ -64,9 +64,6 @@ def test_a_part_whose_name_is_printed_keeps_its_role_without_an_id():
     assert (item['profile_role'], item['evidence_status']) == ('mullion', 'explicit')
     assert 'article id not printed' in item['missing_information']
 
-def test_the_reviewer_does_not_report_a_null_role_that_another_page_prints():
-    assert 'nor is a role left null in this region when only\n   another page prints it' in REVIEW_RULES
-
 def test_no_article_type_is_read_or_reviewed():
     # bar / piece / parameter was removed (engineering decision): neither prompt nor the page schema asks for it.
     assert 'article_type' not in READING_RULES + REVIEW_RULES

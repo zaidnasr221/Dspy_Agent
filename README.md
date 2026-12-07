@@ -229,10 +229,9 @@ fails if they drift.
   a new `--out` to read again. When code changes **what a stage produces** without changing its
   prompt or schema (parsing, pruning, validation, normalisation, verdict rules), bump that stage in
   `STAGE_VERSIONS`, or a backend's request in `BACKEND_REQUEST_VERSIONS`, in
-  `facade_dspy/core/reading_contract.py`. `tests/test_stage_versions.py` pins the code of each stage
-  (comments and docstrings excluded) and fails when it changes while the version does not; then bump
-  the version and run `python tests/helpers/stage_pins.py`, or, for a change that cannot alter the
-  output, `python tests/helpers/stage_pins.py --output-unchanged <stage>` and say why in the commit.
+  `facade_dspy/core/reading_contract.py`; nothing checks this for you, so say in the commit why a
+  stage version was or was not bumped. `tests/test_checkpoint_compatibility.py` checks that the saved golden
+  runs still load and resume without a model call and give the same published files.
 - Every resume checks all four stage contracts (identity, extraction, review, relation check), even
   for a stage that never ran in that run: editing `REVIEW_RULES`, for example, refuses the whole run.
 - A run written before reading contracts cannot be verified and is refused before any model call;

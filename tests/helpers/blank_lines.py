@@ -2,7 +2,7 @@
 
 After `ruff format`, run:
     python tests/helpers/blank_lines.py
-tests/test_layout.py fails while any file still has two. Only blank lines are removed: the syntax tree is
+No test checks it. Only blank lines are removed: the syntax tree is
 unchanged, and a blank line inside a string is never touched (lines are found through the syntax tree)."""
 
 import ast

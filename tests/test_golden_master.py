@@ -4,25 +4,19 @@ Every simplification must keep these identical. After a change that is meant to 
 them with FACADE_GOLDEN_UPDATE=1 and review the diff of tests/golden/*/expected in the same commit.
 """
 
-import json
 import os
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-GOLDEN = ROOT / 'tests' / 'golden'
-CATALOGUES = {k: v for k, v in json.loads((GOLDEN / 'catalogues.json').read_text('utf-8')).items() if k != '_'}
-DELIVERABLES = ('article_db', 'assembly_db', 'questions', 'references')
+from helpers.golden import CATALOGUES, DELIVERABLES, GOLDEN, ROOT
+from helpers.golden import pdf as golden_pdf
 
 @pytest.mark.parametrize('name', sorted(CATALOGUES))
 def test_replay_gives_the_same_deliverables(name, tmp_path):
-    pdf = ROOT / CATALOGUES[name]['pdf']
-    if not pdf.exists():
-        pytest.skip(f'{pdf.relative_to(ROOT)} is not in the repository; put the catalogue there to check {name}')
+    pdf = golden_pdf(name)
     reuse = tmp_path / 'reuse'
     shutil.copytree(GOLDEN / name / 'run', reuse)  # the saved run is never written to
     [run] = reuse.iterdir()

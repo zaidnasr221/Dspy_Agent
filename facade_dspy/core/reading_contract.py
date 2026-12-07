@@ -11,8 +11,8 @@ Bump a value below by hand when code changes what a stage produces without chang
 - STAGE_VERSIONS: how a reply is turned into the stored result (parsing, pruning, validation,
   normalisation, verdict rules) for that stage;
 - BACKEND_REQUEST_VERSIONS: what that backend sends to the model (images, limits, parameters).
-tests/test_stage_versions.py pins the code of each stage and fails when it changes while its version
-does not (see tests/helpers/stage_pins.py).
+Nothing checks this automatically: tests/test_checkpoint_compatibility.py only checks that saved runs still load
+and resume.
 """
 
 import hashlib

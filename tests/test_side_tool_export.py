@@ -6,10 +6,9 @@ import shutil
 import sys
 from pathlib import Path
 
-import pytest
-
 from facade_dspy.extraction import dspy_steps
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
+from helpers.golden import pdf as golden_pdf
 
 ROOT = Path(__file__).resolve().parents[1]
 DELIVERABLES = ('article_db', 'assembly_db', 'questions', 'references')
@@ -30,10 +29,7 @@ def _side_tool(run, out, monkeypatch):
 
 def test_with_no_step_accepted_the_side_tool_gives_the_golden_deliverables(tmp_path, monkeypatch):
     golden = ROOT / 'tests' / 'golden' / 'mx_toggle'
-    catalogues = json.loads((ROOT / 'tests' / 'golden' / 'catalogues.json').read_text('utf-8'))
-    pdf = ROOT / catalogues['mx_toggle']['pdf']
-    if not pdf.exists():
-        pytest.skip(f'{pdf.relative_to(ROOT)} is not in the repository')
+    pdf = golden_pdf('mx_toggle')
     shutil.copytree(golden / 'run', tmp_path / 'saved')
     [run] = (tmp_path / 'saved').iterdir()
     [snapshot] = (run / 'snapshots').iterdir()
