@@ -107,6 +107,10 @@ Completes missing drawing classification, spacing (on pages that print spacing w
 is accepted only when the number is printed in a quote located on the page. Each finished step
 is saved as it completes; rerunning with the same `--out` only runs the rest.
 
+The saved run is replayed (no reading call) and the steps fill its details before the deliverables are built,
+so `--out/data` is published by the main export: placements, catalogue unit, `answers.json`, questions and
+references are the same as in the main run. The replayed run is kept in `--out/run`.
+
 ## Backends
 
 | `--backend` | Default model | Key | Extra requirement |

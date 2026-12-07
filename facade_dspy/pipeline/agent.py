@@ -87,6 +87,7 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
         retry_failed=False,
         retry_pages=None,
         fresh_read=False,
+        fill_outputs=None,
     ):
         super().__init__()
         self.workers = max(1, int(workers or 1))
@@ -115,6 +116,8 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
         # A retried region replays its saved reply for free (useful after a validator fix); --fresh-read
         # pays for a new read of the retried regions instead, e.g. when the saved reply itself is bad.
         self.fresh_read = bool(fresh_read)
+        # The dspy_steps side tool: completes the detail outputs before the deliverables are built.
+        self.fill_outputs = fill_outputs
         self.retried = set()
         if self.fresh_read and not (self.retry_failed or self.retry_pages):
             raise ValueError('--fresh-read applies to retried regions; use it with --retry-failed or --retry-pages')
@@ -823,5 +826,6 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
             self.identity,
             status,
             costs,
+            self.fill_outputs,
         )
         return dspy.Prediction(output_directory=str(self.run), snapshot_directory=str(snapshot), coverage=coverage)

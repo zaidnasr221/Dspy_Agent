@@ -118,8 +118,6 @@ def test_command_reruns_in_the_same_out_folder(tmp_path, monkeypatch):
     """The command on a snapshot with gaps: the first run pays and saves, the rerun pays nothing and
     reports every step as resumed."""
     from facade_dspy.backends import openai_api
-    from facade_dspy.core.storage import dump, intermediate
-    from facade_dspy.output.publication import published_directory
     from facade_dspy.pipeline.agent import FacadeExtractionAgent
     from helpers.pipeline import pdf_file
     from helpers.relationships import PipelineBackend
@@ -128,14 +126,13 @@ def test_command_reruns_in_the_same_out_folder(tmp_path, monkeypatch):
     result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: PipelineBackend([]))(
         pdf_url=pdf.as_uri()
     )
-    snapshot = published_directory(result.snapshot_directory)
-    dump(intermediate(snapshot, 'detail_outputs'), [output()])  # a detail with gaps to fill
     complete = dspy_steps.complete
     monkeypatch.setattr(
         dspy_steps,
         'complete',
+        # the replayed run's details stand for one detail with gaps to fill
         lambda outputs, backend, workdir, images, page_text, max_calls, **_: complete(
-            outputs, backend, workdir, images, TEXT, max_calls, page_spans=SPANS, detail_boxes=BOXES
+            [output()], backend, workdir, images, TEXT, max_calls, page_spans=SPANS, detail_boxes=BOXES
         ),
     )
     backends = []
@@ -201,8 +198,6 @@ def test_the_command_releases_what_timed_out_and_killed_calls_held(tmp_path, mon
     reported as unverified."""
     from facade_dspy.backends import openai_api
     from facade_dspy.backends.budget import Budget
-    from facade_dspy.core.storage import dump, intermediate
-    from facade_dspy.output.publication import published_directory
     from facade_dspy.pipeline.agent import FacadeExtractionAgent
     from helpers.pipeline import pdf_file
     from helpers.relationships import PipelineBackend
@@ -211,13 +206,13 @@ def test_the_command_releases_what_timed_out_and_killed_calls_held(tmp_path, mon
     result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: PipelineBackend([]))(
         pdf_url=pdf.as_uri()
     )
-    dump(intermediate(published_directory(result.snapshot_directory), 'detail_outputs'), [output()])
     complete = dspy_steps.complete
     monkeypatch.setattr(
         dspy_steps,
         'complete',
+        # the replayed run's details stand for one detail with gaps to fill
         lambda outputs, backend, workdir, images, page_text, max_calls, **_: complete(
-            outputs, backend, workdir, images, TEXT, max_calls, page_spans=SPANS, detail_boxes=BOXES
+            [output()], backend, workdir, images, TEXT, max_calls, page_spans=SPANS, detail_boxes=BOXES
         ),
     )
 

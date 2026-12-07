@@ -33,14 +33,12 @@ import dspy
 from pydantic import BaseModel, Field
 
 from facade_dspy.backends.budget import Budget, BudgetStopped
-from facade_dspy.catalogue import deliverables
-from facade_dspy.output.published import publish
 from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.edge_spacing import edge_to_centre
 from facade_dspy.knowledge.numbers import NUMBER as PRINTED_NUMBER, names_spacing, printed_number
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.locking import exclusive_lock
-from facade_dspy.core.storage import dump, read, intermediate
+from facade_dspy.core.storage import dump, read
 from facade_dspy.core.tool_protocol import FRESH_READ, AuthenticationFailure, InsufficientCredits
 from facade_dspy.output.relationship_status import canonical_id
 from facade_dspy.backends.model import add_model_arguments, side_tool_backend
@@ -440,6 +438,8 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
 def main():
     from dotenv import load_dotenv
 
+    from facade_dspy.pipeline.agent import FacadeExtractionAgent
+
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('run', type=Path)
     parser.add_argument('--out', type=Path, required=True)
@@ -456,7 +456,6 @@ def main():
         # A run in this --out that was killed: what its calls still held is unverified (released below).
         budget.recover_in_flight()
         try:
-            outputs = read(intermediate(source, 'detail_outputs'))
             images = {int(p.stem[1:]): p for p in (source / 'images').glob('p*.png')}
             # The page's own transcription (Stage 1 source_text), used to check that quoted evidence is printed.
             text, spans, boxes = {}, {}, {}
@@ -468,23 +467,31 @@ def main():
                 text.setdefault(page, []).extend(item.get('text', '') for item in record.get('source_text', []))
             page_text = {page: '\n'.join(lines) for page, lines in text.items()}
             backend = side_tool_backend(args, args.run, out, budget)
-            completed, log = complete(
-                outputs, backend, out / 'steps', images, page_text, args.max_calls, page_spans=spans, detail_boxes=boxes
-            )
-            catalogue = completed[0]['catalogue'] if completed else source.name
-            article_db, assembly_db = deliverables.build(catalogue, completed)
-            dump(out / 'data/internal/detail_outputs.json', completed)
-            published, assemblies, _ = publish(article_db, assembly_db, dict(articles=[]))
-            dump(out / 'data/article_db.json', published)
-            dump(out / 'data/assembly_db.json', assemblies)
-            dump(
-                out / 'data/questions.json',
-                [
-                    dict(page=output['page'], detail_id=output['detail_id'], message=message)
-                    for output in completed
-                    for message in output.get('unresolved', [])
-                ],
-            )
+            log = []
+
+            def fill(outputs):
+                completed, steps = complete(
+                    outputs,
+                    backend,
+                    out / 'steps',
+                    images,
+                    page_text,
+                    args.max_calls,
+                    page_spans=spans,
+                    detail_boxes=boxes,
+                )
+                log.extend(steps)
+                return completed
+
+            # The saved run is replayed (no reading call) and the steps fill its detail outputs before the
+            # deliverables are built, so they come out of the main export: placements, catalogue unit,
+            # answers.json, questions and references, exactly as in the main run.
+            result = FacadeExtractionAgent(
+                out=out / 'run', budget_usd=0, reuse=str(source), replay=True, fill_outputs=fill
+            )(pdf_url=(source / 'source.pdf').resolve().as_uri())
+            data = Path(result.snapshot_directory) / 'data'
+            shutil.rmtree(out / 'data', ignore_errors=True)
+            shutil.copytree(data, out / 'data')
             dump(out / 'dspy_steps_log.json', log)
             print(dict(calls=len(log), accepted=sum(item['accepted'] for item in log), out=str(out)))
         finally:
