@@ -6,6 +6,7 @@ import json
 import re
 
 from facade_dspy.catalogue.articles import field_name
+from facade_dspy.catalogue.conflicts import conflict_text
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS
 from facade_dspy.knowledge.numbers import length_units, parse_length
 from facade_dspy.contracts.published_schema import Article, ArticleDB, AssemblyDB, Placement
@@ -313,7 +314,7 @@ def _review(article_db, assembly_db):
         name = article['profile_id']
         page = min((o['page'] for o in article.get('occurrences') or []), default=None)
         where = dict(pdf_page=page)
-        items += [question('conflict', f'{name}: {c}', where) for c in article['conflicts']]
+        items += [question('conflict', f'{name}: {conflict_text(c)}', where) for c in article['conflicts']]
         if article.get('missing_information'):
             message = f"{name}: not printed: {', '.join(article['missing_information'])}"
             items.append(question('missing_information', message, where))

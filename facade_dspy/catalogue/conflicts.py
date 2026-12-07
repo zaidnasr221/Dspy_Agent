@@ -56,23 +56,27 @@ def claim_pages(fact, fallback=None):
         sources.add(page)
     return sources
 
-def _format_claims(values):
-    return ' | '.join(
-        f"{value} ({', '.join(f'p{page}' for page in sorted(pages)) or 'p?'})"
-        for value, pages in sorted(values.items(), key=lambda item: (min(item[1], default=float('inf')), item[0]))
-    )
+def _claims(values):
+    """{printed value: pages} as claims, in review order (first page, then value); no page is 'p?'."""
+    ordered = sorted(values.items(), key=lambda item: (min(item[1], default=float('inf')), item[0]))
+    return [dict(value=value, pages=sorted(pages)) for value, pages in ordered]
 
-def claim_conflict(facts):
+def find_conflict(field, facts):
+    """A conflict: one field, two or more different printed values, each with the pages it is printed on, as
+    dict(field=..., claims=[dict(value=..., pages=[...]), ...]); None when the facts agree.
+    facts: (fact, fallback page) pairs."""
     values = defaultdict(set)
     for fact, page in facts:
         if fact.get('value') is not None and not is_ditto(fact['value']):
             values[claim_text(fact)].update(claim_pages(fact, page))
-    return _format_claims(values) if len(values) > 1 else None
+    return dict(field=field, claims=_claims(values)) if len(values) > 1 else None
 
-def conflict_text(left, right, left_page=None, right_page=None):
-    return claim_conflict([(left, left_page), (right, right_page)])
-
-CLAIM = re.compile(r'(.+?) \((p(?:\d+|\?)(?:, p(?:\d+|\?))*)\)$')
+def conflict_text(conflict):
+    """The review wording, written only where a person reads it: 'field: a (p22) | b (p25, p30)'."""
+    claims = ' | '.join(
+        f"{claim['value']} ({', '.join(f'p{page}' for page in claim['pages']) or 'p?'})" for claim in conflict['claims']
+    )
+    return f"{conflict['field']}: {claims}"
 
 def _canonical(field, value):
     """Same printed meaning, different wording ('2' / '2 pieces', 'stainless' / 'stainless steel')."""
@@ -88,26 +92,26 @@ def _canonical(field, value):
     match = re.fullmatch(rf'({NUMBER})(?:\s*[-–—]\s*({NUMBER}))?(?:\s*mm)?', value.strip())
     return '-'.join(part for part in match.groups() if part) if match else value
 
-def consolidate_conflicts(lines, facts=()):
-    """Merge already sourced conflicts by field, supplementing their page evidence."""
+def merge_conflicts(conflicts, facts=()):
+    """One conflict per field: claims of the same printed meaning ('16 mm', '16') are one claim with all their
+    pages, and the pages of matching facts are added; a field left with one value has no conflict."""
     fields = defaultdict(lambda: defaultdict(set))
     shown = defaultdict(dict)
-    for line in lines:
-        field, _, body = line.partition(': ')
-        for fragment in re.split(r' \| | vs ', body):
-            match = CLAIM.fullmatch(fragment)
-            if match and not is_ditto(match[1]):
-                value = _numeric_text(match[1])
+    for conflict in conflicts:
+        field = conflict['field']
+        for claim in conflict['claims']:
+            if not is_ditto(claim['value']):
+                value = _numeric_text(claim['value'])
                 key = _canonical(field, value)
                 shown[field].setdefault(key, value)
-                fields[field][key].update(int(n) for n in re.findall(r'p(\d+)', match[2]))
+                fields[field][key].update(claim['pages'])
     for field, fact, page in facts:
         if field in fields and fact.get('value') is not None and not is_ditto(fact['value']):
             key = _canonical(field, claim_text(fact))
             if key in fields[field]:
                 fields[field][key].update(claim_pages(fact, page))
     return [
-        f'{field}: {_format_claims({shown[field][key]: pages for key, pages in values.items()})}'
+        dict(field=field, claims=_claims({shown[field][key]: pages for key, pages in values.items()}))
         for field, values in sorted(fields.items())
         if len(values) > 1
     ]

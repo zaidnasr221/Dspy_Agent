@@ -2,6 +2,7 @@
 and evidence moved to questions.json."""
 
 from facade_dspy.output.published import publish
+from helpers.conflicts import conflict, texts
 
 REF = dict(page=3, kind='table', bbox=None, text='Description')
 
@@ -19,7 +20,7 @@ def _databases():
             length=dict(value=50.0, unit='mm'),
         ),
         occurrences=[dict(page=4), dict(page=3)],
-        conflicts=['material: EPDM (p3) | Rubber (p5)'],
+        conflicts=[conflict('material: EPDM (p3) | Rubber (p5)')],
         missing_information=['depth'],
     )
     size_only = dict(
@@ -164,7 +165,7 @@ def test_a_value_printed_under_two_conditions_keeps_both():
         )
 
     merged = _merge([read('SINGLE GLAZING', 300.0, 22), read('DOUBLE GLAZING', 400.0, 23)])
-    assert merged['spacing']['condition'] == 'SINGLE GLAZING' and merged['conflicts'] == []
+    assert merged['spacing']['condition'] == 'SINGLE GLAZING' and texts(merged['conflicts']) == []
     assert [s['condition'] for s in merged['places']['spacing']] == ['DOUBLE GLAZING']
     articles, assemblies, rows = _databases()
     article = articles['articles'][0]
@@ -222,15 +223,15 @@ def test_the_printed_role_is_the_table_then_the_profile_sheet_name_never_a_drawi
     record = dict(conflicts=[])
     assert _printed_role(record, [(row(None, 'Mullion cap'), drawing)]) is None
     assert _printed_role(record, [(row('Transom 50'), table), (row('TRANSOM50'), sheet)]) == 'Transom 50'
-    assert record['conflicts'] == []  # case and spacing are the same name
+    assert texts(record['conflicts']) == []  # case and spacing are the same name
     assert _printed_role(record, [(row('Transom 50'), table), (row(None, 'Rail'), sheet)]) == 'Transom 50'
-    assert record['conflicts'] == ['printed_role: Transom 50 (p3) | Rail (p8)']
+    assert texts(record['conflicts']) == ['printed_role: Transom 50 (p3) | Rail (p8)']
     tied = dict(conflicts=[])
     other_table = dict(page=5, view_type='table')
     assert _printed_role(tied, [(row('Transom 50'), table), (row('Rail'), other_table)]) is None  # same level
     one_page = dict(conflicts=[])  # two names on one page are both printed, not a conflict
     assert _printed_role(one_page, [(row('Transom 50'), table), (row('Rail'), table)]) == 'Transom 50 | Rail'
-    assert one_page['conflicts'] == []
+    assert texts(one_page['conflicts']) == []
 
 def test_other_lengths_are_in_mm_and_other_units_counts_and_codes_stay_as_printed():
     articles, assemblies, rows = _databases()

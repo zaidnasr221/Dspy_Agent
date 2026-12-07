@@ -7,6 +7,7 @@ from facade_dspy.catalogue.edge_spacing import catalogue_unit, edge_ends, edge_t
 from facade_dspy.extraction import dspy_steps
 from facade_dspy.output.article_table import _edges, link_edge_offsets
 from test_article_table import measurement, project
+from helpers.conflicts import conflict, texts
 
 def _fact(value, unit, rail_end, offset, offset_unit):
     return dict(
@@ -147,7 +148,7 @@ def test_an_offset_printed_on_its_own_is_linked_to_its_edge_value(rail, offsets,
     db, rows = _db_and_table([edge, *top])
     assert db == [db_value] and rows['top']['edge_spacing']['x0'] == table_x0
     if len(offsets) == 2:
-        assert rows['top']['conflicts'] == ['edge_spacing_offset: 30 (p23) | 40 (p23)']
+        assert texts(rows['top']['conflicts']) == ['edge_spacing_offset: 30 (p23) | 40 (p23)']
 
 def test_linking_does_not_change_its_inputs():
     edge = measurement('edge_spacing', 50, 'top', edge_reference=dict(EDGE_FROM_RAIL_END))
@@ -254,12 +255,15 @@ def test_a_conflict_between_rails_does_not_hide_the_value_a_row_computed_for_its
     article = dict(
         edge_spacing=dict(value=[100, 150], evidence=[]),
         spacing=dict(value=50, evidence=[]),
-        conflicts=['edge_spacing: 100 – 150 mm (p1) | min 100 mm (p1)', 'spacing: 50 mm (p1) | 60 mm (p2)'],
+        conflicts=[
+            conflict('edge_spacing: 100 – 150 mm (p1) | min 100 mm (p1)'),
+            conflict('spacing: 50 mm (p1) | 60 mm (p2)'),
+        ],
     )
     row = dict(edge_spacing=dict(x0=[100, 150], x1=None), spacing=50, conflicts=[])
     _hide_conflicted_values(row, article, own_fields={'edge_spacing'})
     assert row['edge_spacing'] == dict(x0=[100, 150], x1=None)  # computed from the row's own rail facts
-    assert row['spacing'] is None and row['conflicts'] == ['spacing: 50 mm (p1) | 60 mm (p2)']  # not own rail
+    assert row['spacing'] is None and texts(row['conflicts']) == ['spacing: 50 mm (p1) | 60 mm (p2)']  # not own rail
     row = dict(edge_spacing=dict(x0=[100, 150], x1=None), spacing=50, conflicts=[])
     _hide_conflicted_values(row, article)  # a row without its own edge facts still takes the article's conflict
     assert row['edge_spacing'] is None

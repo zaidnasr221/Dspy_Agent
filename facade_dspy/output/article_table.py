@@ -4,7 +4,7 @@ from collections import defaultdict
 import re
 
 from facade_dspy.catalogue.articles import field_name
-from facade_dspy.catalogue.conflicts import claim_conflict, consolidate_conflicts, is_ditto
+from facade_dspy.catalogue.conflicts import find_conflict, is_ditto, merge_conflicts
 from facade_dspy.catalogue.lengths import is_repeat_span
 from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.catalogue.edge_spacing import as_printed, edge_ends, edge_limits, edge_to_centre
@@ -87,9 +87,9 @@ def _pick(row, name, candidates, key=lambda value, fact: value):
     if not candidates:
         return None
     if any(key(*other) != key(*candidates[0]) for other in candidates[1:]):
-        text = claim_conflict((dict(source, value=value), _page(source)) for value, source in candidates)
-        if text:
-            row['conflicts'].append(f'{name}: {text}')
+        conflict = find_conflict(name, [(dict(source, value=value), _page(source)) for value, source in candidates])
+        if conflict:
+            row['conflicts'].append(conflict)
             return None
     return candidates[0]
 
@@ -170,25 +170,17 @@ def _same_fact(value, fact):
     return value, _bound(fact), fact.get('per')
 
 def _article_conflicts(article):
-    """Project the catalogue's conflict records ('<field>: a (pN) | b (pM)'), grouped by field."""
+    """The catalogue's conflicts on table fields, grouped by field; a printed repeat span ('n.d') is not a
+    spacing, so it is no side of a spacing conflict."""
     by_field = defaultdict(list)
     for conflict in article.get('conflicts', []):
-        field, _, detail = conflict.partition(': ')
-        if field in FIELDS - {'depth'}:
-            by_field[field].append((conflict, detail))
-
+        if conflict['field'] in FIELDS - {'depth'}:
+            by_field[conflict['field']].append(conflict)
     for field, conflicts in by_field.items():
-        for original, detail in conflicts:
-            if ' vs ' in detail or ' | ' in detail:
-                claims = [
-                    part
-                    for part in re.split(r' \| | vs ', detail)
-                    if field != 'spacing' or not is_repeat_span(re.sub(r' \(p[^)]*\)$', '', part))
-                ]
-                for line in consolidate_conflicts([f"{field}: {' | '.join(claims)}"]):
-                    yield field, line
-            else:
-                yield field, original
+        for conflict in conflicts:
+            claims = [c for c in conflict['claims'] if field != 'spacing' or not is_repeat_span(c['value'])]
+            for merged in merge_conflicts([dict(field=field, claims=claims)]):
+                yield field, merged
 
 def _hide_conflicted_values(row, article, own_fields=()):
     """Article-level conflicts hide a row's value, except for a per-rail field the row computed from its own
@@ -262,7 +254,7 @@ def _record(article, rail, condition, facts, fallback):
             row['quantity_bound'] = None
             row['quantity_rule'] = rule
     _hide_conflicted_values(row, article, own_fields)
-    row['conflicts'] = consolidate_conflicts(row['conflicts'])
+    row['conflicts'] = merge_conflicts(row['conflicts'])
     return row
 
 def _shared_fixation_fact(fact, article_ids, fixation_subjects):
@@ -433,10 +425,11 @@ def _linked_edge_offset(fact, offsets):
             _offset_pages=_pages(source),
         )
     if len(options) > 1:
-        text = claim_conflict(
-            (dict(source, value=value, unit=None), _page(source)) for value, source in options.items()
+        conflict = find_conflict(
+            'edge_spacing_offset',
+            [(dict(source, value=value, unit=None), _page(source)) for value, source in options.items()],
         )
-        return dict(fact, _offset_conflicts=[f'edge_spacing_offset: {text}'])
+        return dict(fact, _offset_conflicts=[conflict])
     return fact
 
 def _resolve_spacing(row, facts, links, definitions):

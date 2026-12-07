@@ -2,7 +2,8 @@
 
 from copy import deepcopy
 from facade_dspy.catalogue import deliverables
-from facade_dspy.catalogue.conflicts import consolidate_conflicts
+from facade_dspy.catalogue.conflicts import merge_conflicts
+from helpers.conflicts import conflict, texts
 from facade_dspy.catalogue.scope import parse_count, is_quantity_rule, non_curtain_wall, canonical_material
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.output.export import tidy_questions
@@ -32,9 +33,10 @@ def test_count_text_becomes_quantity_and_rule_text_becomes_quantity_rule():
     assert article['other']['quantity_rule']['value'] == 'As per grids' and 'quantity' not in article['other']
 
 def test_wording_variants_are_not_conflicts():
-    assert consolidate_conflicts(['quantity: 2 (p25) | 2 pieces (p67)']) == []
-    assert consolidate_conflicts(['material: stainless (p57) | stainless steel (p58)']) == []
-    assert consolidate_conflicts(['material: EPDM (p49) | rubber (p53)']) == ['material: EPDM (p49) | rubber (p53)']
+    assert merge_conflicts([conflict('quantity: 2 (p25) | 2 pieces (p67)')]) == []
+    assert merge_conflicts([conflict('material: stainless (p57) | stainless steel (p58)')]) == []
+    merged = merge_conflicts([conflict('material: EPDM (p49) | rubber (p53)')])
+    assert texts(merged) == ['material: EPDM (p49) | rubber (p53)']
 
 def test_spaced_article_number_joins_the_printed_compact_one():
     first = validate_output(detail())
@@ -130,7 +132,7 @@ def test_numbered_article_never_keeps_the_infill_role():
     )
     assert article['profile_role'] == numbered['profile_role']
     assert article['other']['model_role']['value'] == 'glass'
-    assert not [c for c in article['conflicts'] if c.startswith('profile_role:')]
+    assert not [c for c in article['conflicts'] if c['field'] == 'profile_role']
     # Only ever read as the infill: 'other' and an open question for the engineer.
     adb = deliverables.build('test', [glass])[0]
     article = next(a for a in adb['articles'] if a['profile_id'] == numbered['profile_id'])

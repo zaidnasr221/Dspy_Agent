@@ -50,7 +50,7 @@ def test_the_article_table_value_comes_first_and_a_drawing_value_is_a_conflict()
     table = dict(value=52, unit='mm', source_header='Depth', provenance={'pdf_page': 2})
     item = _item(_record(depth=[drawn, table]), _node(profile_role='mullion'))
     assert item['depth']['value'] == 52
-    assert any(c.startswith('depth:') for c in item['conflicts'])
+    assert any(c['field'] == 'depth' for c in item['conflicts'])
 
 def test_a_fixation_point_keeps_its_role_without_a_printed_id():
     item = _item(

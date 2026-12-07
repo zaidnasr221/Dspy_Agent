@@ -463,6 +463,16 @@ class SourceRef(Record):
     bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)
     text: str | None = None
 
+class ConflictClaim(Record):
+    value: str
+    pages: list[int] = Field(default_factory=list, description='Pages printing this value; empty when unknown.')
+
+class Conflict(Record):
+    """One field printed with different values: each value with the pages it is printed on."""
+
+    field: str
+    claims: list[ConflictClaim] = Field(min_length=2)
+
 class Value(Record):
     value: float | str | list[float] | bool | None
     unit: str | None = None
@@ -508,7 +518,7 @@ class ArticleRecord(Record):
     color: Value | None = None
     other: dict[str, Value] = Field(default_factory=dict, description='All else found about this article.')
     sources: list[SourceRef] = Field(default_factory=list)
-    conflicts: list[str] = Field(default_factory=list)
+    conflicts: list[Conflict] = Field(default_factory=list)
     evidence_status: EvidenceStatus
     inference_reason: str | None = None
     missing_information: list[str] = Field(default_factory=list)
@@ -666,7 +676,7 @@ class CatalogueArticle(Record):
     systems: list[SystemType] = Field(default_factory=list)
     occurrences: list[Occurrence] = Field(min_length=1)
     sources: list[SourceRef] = Field(default_factory=list)
-    conflicts: list[str] = Field(default_factory=list)
+    conflicts: list[Conflict] = Field(default_factory=list)
     evidence_status: EvidenceStatus
     missing_information: list[str] = Field(default_factory=list)
 

@@ -52,22 +52,27 @@ def test_symbolic_depth_kept_as_length_and_reported_for_review():
     assert any(q['category'] == 'symbolic_depth_is_length' for q in article_table_review_questions([output], [], ()))
 
 def test_unresolved_measurements_do_not_conflict():
-    from facade_dspy.catalogue.conflicts import conflict_text
+    from facade_dspy.catalogue.conflicts import find_conflict
 
-    assert conflict_text(dict(value=None, bound='minimum'), dict(value=None, bound='maximum'), 2, 2) is None
+    pair = [(dict(value=None, bound='minimum'), 2), (dict(value=None, bound='maximum'), 2)]
+    assert find_conflict('edge_spacing', pair) is None
 
 def test_conflicts_merge_equivalent_values_and_all_source_pages():
-    from facade_dspy.catalogue.conflicts import claim_conflict, consolidate_conflicts
+    from facade_dspy.catalogue.conflicts import find_conflict, merge_conflicts
+    from helpers.conflicts import conflict, texts
 
-    assert claim_conflict([(dict(value='14.5mm'), 2), (dict(value=14.5, unit='MM'), 4)]) is None
-    assert claim_conflict([(dict(value='- do -'), 2), (dict(value='Aluminium'), 4)]) is None
-    assert consolidate_conflicts(
-        [
-            'material: PVC (p2) | Polyamide (p2, p4)',
-            'material: Polyamide (p6) | PVC (p2)',
-            'material: ditto (p3) | PVC (p2)',
-        ]
-    ) == ['material: PVC (p2) | Polyamide (p2, p4, p6)']
+    assert find_conflict('size', [(dict(value='14.5mm'), 2), (dict(value=14.5, unit='MM'), 4)]) is None
+    assert find_conflict('material', [(dict(value='- do -'), 2), (dict(value='Aluminium'), 4)]) is None
+    lines = [
+        'material: PVC (p2) | Polyamide (p2, p4)',
+        'material: Polyamide (p6) | PVC (p2)',
+        'material: ditto (p3) | PVC (p2)',
+    ]
+    merged = merge_conflicts([conflict(line) for line in lines])
+    assert texts(merged) == ['material: PVC (p2) | Polyamide (p2, p4, p6)']
+    assert merged == [
+        dict(field='material', claims=[dict(value='PVC', pages=[2]), dict(value='Polyamide', pages=[2, 4, 6])])
+    ]
 
 def test_material_follows_the_source_order_like_every_field():
     # engineer: two pages at one source level are null with a question; the same word in two cases is one value
@@ -80,11 +85,11 @@ def test_material_follows_the_source_order_like_every_field():
     third.update(page=44, detail_id='d3')
     third['article_database'][0]['material'] = dict(value='rubber', evidence=[])
     article = deliverables.build('test', [first, second, third])[0]['articles'][0]
-    assert article['material'] is None and any(c.startswith('material:') for c in article['conflicts'])
+    assert article['material'] is None and any(c['field'] == 'material' for c in article['conflicts'])
     same_case = deliverables.build('test', [second, third])[0]['articles'][0]
     assert same_case['material']['value'] == 'Rubber' and not same_case['conflicts']
     # a table outranks a drawing: its value is kept, and the other page is asked about
     table = deepcopy(first)
     table.update(view_type='table')
     article = deliverables.build('test', [second, table])[0]['articles'][0]
-    assert article['material']['value'] == 'EPDM' and any(c.startswith('material:') for c in article['conflicts'])
+    assert article['material']['value'] == 'EPDM' and any(c['field'] == 'material' for c in article['conflicts'])

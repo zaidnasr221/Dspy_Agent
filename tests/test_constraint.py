@@ -2,12 +2,16 @@
 "6-7 mm", a size read as its depth. depth is only 2 x |edge offset| (_offset_depth)."""
 
 from facade_dspy.catalogue.deliverables import _printed_constraint
+from helpers.conflicts import conflict, texts
+
 
 def _size(value, page, unit='mm', bound='exact'):
     return dict(value=value, unit=unit, bound=bound, evidence=[dict(page=page, kind='detail', bbox=None, text=None)])
 
+
 def _article(**other):
     return dict(depth=None, other=other, conflicts=[], missing_information=['depth'])
+
 
 def test_a_printed_size_is_its_constraint_not_its_depth():
     article = _article(size=_size(5, 22), nominal_size=_size(5, 58))
@@ -17,6 +21,7 @@ def test_a_printed_size_is_its_constraint_not_its_depth():
     assert [e['page'] for e in article['constraint']['evidence']] == [22, 58]
     assert article['missing_information'] == ['depth']  # depth comes only from an edge offset
 
+
 def test_a_printed_range_is_a_min_max_constraint_for_any_article():
     gasket = _article(size=_size([6, 7], 22, bound='interval'))
     _printed_constraint(gasket)
@@ -25,10 +30,12 @@ def test_a_printed_range_is_a_min_max_constraint_for_any_article():
     _printed_constraint(piece)
     assert piece['constraint']['value'] == [20, 25] and piece['missing_information'] == ['depth']
 
+
 def test_a_single_size_of_any_article_is_its_constraint():
     profile = _article(size=_size(50, 1))
     _printed_constraint(profile)
     assert profile['constraint']['value'] == 50
+
 
 def test_sizes_are_compared_in_mm_and_different_sizes_are_a_conflict():
     same = _article(size=_size(5, 1), nominal_size=_size(0.5, 2, unit='cm'))
@@ -37,12 +44,14 @@ def test_sizes_are_compared_in_mm_and_different_sizes_are_a_conflict():
     different = _article(size=_size([6, 7], 22, bound='interval'), nominal_size=_size(6, 58))
     _printed_constraint(different)
     assert 'constraint' not in different  # two sizes from the same source level: none, with the conflict
-    assert different['conflicts'] == ['constraint: 6 – 7 mm (p22) | 6 mm (p58)']
+    assert texts(different['conflicts']) == ['constraint: 6 – 7 mm (p22) | 6 mm (p58)']
+
 
 def test_words_are_not_a_constraint():
     article = _article(size=dict(value='Shadow box perimeter', unit=None, evidence=[]))
     _printed_constraint(article)
-    assert 'constraint' not in article and article['conflicts'] == []
+    assert 'constraint' not in article and texts(article['conflicts']) == []
+
 
 def test_a_depth_read_as_a_number_or_a_range_becomes_the_constraint():
     gasket = _article(size=_size(5, 58))
@@ -59,11 +68,13 @@ def test_a_depth_read_as_a_number_or_a_range_becomes_the_constraint():
     _printed_constraint(profile)
     assert profile['depth'] is None and profile['constraint']['value'] == 50  # never a printed depth
 
+
 def test_constraint_evidence_has_no_repeats():
     page = dict(page=22, kind='detail', bbox=None, text='G1 5 mm')
     article = _article(size=dict(value=5, unit='mm', bound='exact', evidence=[page, page, page]))
     _printed_constraint(article)
     assert article['constraint']['evidence'] == [page]
+
 
 def test_a_printed_range_is_a_number_not_a_symbolic_depth():
     from facade_dspy.catalogue.deliverables import nonnumeric_depth
@@ -72,26 +83,32 @@ def test_a_printed_range_is_a_number_not_a_symbolic_depth():
     assert nonnumeric_depth(dict(value='d/2', unit=None))
     assert not nonnumeric_depth(dict(value=50.0, unit='mm'))
 
+
 def test_a_range_read_as_depth_and_another_printed_size_are_a_conflict():
     gasket = _article(nominal_size=_size(6, 58))
     gasket['depth'] = _size([6, 7], 22, bound='interval')
     _printed_constraint(gasket)
     assert 'constraint' not in gasket and gasket['depth'] is None
-    assert gasket['conflicts'] == ['constraint: 6 – 7 mm (p22) | 6 mm (p58)']
+    assert texts(gasket['conflicts']) == ['constraint: 6 – 7 mm (p22) | 6 mm (p58)']
+
 
 def test_a_table_size_is_kept_over_a_drawing_size_with_a_conflict():
     article = _article(size=_size(5, 22), nominal_size=_size(6, 30))
     pages = [({}, dict(page=30, view_type='table')), ({}, dict(page=22, view_type='assembly_section_2d'))]
     _printed_constraint(article, pages)
-    assert article['constraint']['value'] == 6 and article['conflicts'] == ['constraint: 5 mm (p22) | 6 mm (p30)']
+    assert article['constraint']['value'] == 6 and texts(article['conflicts']) == [
+        'constraint: 5 mm (p22) | 6 mm (p30)'
+    ]
+
 
 def test_a_depth_conflict_becomes_a_constraint_conflict_and_the_first_source_is_kept():
     gasket = _article()
     gasket['depth'] = _size(5, 42)
-    gasket['conflicts'] = ['depth: 5 mm (p42) | 6 mm (p43)', 'color: black (p42) | grey (p43)']
+    gasket['conflicts'] = [conflict('depth: 5 mm (p42) | 6 mm (p43)'), conflict('color: black (p42) | grey (p43)')]
     _printed_constraint(gasket)
     assert gasket['depth'] is None and gasket['constraint']['value'] == 5
-    assert gasket['conflicts'] == ['constraint: 5 mm (p42) | 6 mm (p43)', 'color: black (p42) | grey (p43)']
+    assert texts(gasket['conflicts']) == ['constraint: 5 mm (p42) | 6 mm (p43)', 'color: black (p42) | grey (p43)']
+
 
 def test_depth_is_twice_the_edge_offset_and_different_offsets_are_a_conflict():
     from facade_dspy.catalogue.deliverables import _offset_depth
@@ -112,32 +129,41 @@ def test_depth_is_twice_the_edge_offset_and_different_offsets_are_a_conflict():
     assert zero['depth']['value'] == 0 and zero['missing_information'] == []
     different = _article()
     _offset_depth(different, [row(30, 23), row(25, 24)])  # same source level: no depth, the conflict
-    assert different['depth'] is None and different['conflicts'] == ['depth: 60 mm (p23) | 50 mm (p24)']
+    assert different['depth'] is None and texts(different['conflicts']) == ['depth: 60 mm (p23) | 50 mm (p24)']
+
 
 def test_one_printed_number_in_two_forms_is_not_a_conflict():
-    from facade_dspy.catalogue.conflicts import consolidate_conflicts
+    from facade_dspy.catalogue.conflicts import merge_conflicts
     from facade_dspy.catalogue.deliverables import _same
 
     assert _same(dict(value='265', unit='g/m'), dict(value=265.0, unit='g/m'), 'weight')
-    assert consolidate_conflicts(['weight: 265 g/m (p84) | 265.0 g/m (p84)']) == []
+    assert merge_conflicts([conflict('weight: 265 g/m (p84) | 265.0 g/m (p84)')]) == []
+
 
 def test_sizes_read_under_several_names_are_one_conflict_and_sizes_of_two_pages_stay_a_conflict():
     from facade_dspy.catalogue.deliverables import _size_conflicts_once
 
     sizes = ['shape: 20.5 mm (p25) | 14.5 mm (p49)', 'constraint: 20.5 mm (p8) | 14.5 mm (p51)']
-    article = dict(conflicts=[*sizes, 'material: PVC (p8) | Polyamide (p49)'])
+    article = dict(conflicts=[conflict(c) for c in [*sizes, 'material: PVC (p8) | Polyamide (p49)']])
     _size_conflicts_once(article)
-    assert article['conflicts'] == ['constraint: 20.5 mm (p8) | 14.5 mm (p51)', 'material: PVC (p8) | Polyamide (p49)']
+    assert texts(article['conflicts']) == [
+        'constraint: 20.5 mm (p8) | 14.5 mm (p51)',
+        'material: PVC (p8) | Polyamide (p49)',
+    ]
+
 
 def test_a_table_size_is_the_constraint_and_sizes_of_one_page_are_all_kept():
     table = _article(size=_size(20.5, 49), nominal_size=_size(14.5, 51))
     pages = [({}, dict(page=49, view_type='table')), ({}, dict(page=51, view_type='profile_2d'))]
     _printed_constraint(table, pages)  # the table's size wins over the profile page's, with a conflict
-    assert table['constraint']['value'] == 20.5 and table['conflicts'] == ['constraint: 20.5 mm (p49) | 14.5 mm (p51)']
+    assert table['constraint']['value'] == 20.5 and texts(table['conflicts']) == [
+        'constraint: 20.5 mm (p49) | 14.5 mm (p51)'
+    ]
     rows = _article()
     rows['other']['size'] = dict(value='14.5 mm | 20.5 mm', unit=None, evidence=[])  # two rows of one table
     _printed_constraint(rows)
     assert rows['constraint']['value'] == '14.5 mm | 20.5 mm'
+
 
 def test_a_depth_from_a_table_is_kept_over_a_drawing_with_the_conflict():
     from facade_dspy.catalogue.deliverables import _offset_depth
@@ -149,14 +175,16 @@ def test_a_depth_from_a_table_is_kept_over_a_drawing_with_the_conflict():
 
     article = _article()
     _offset_depth(article, [row(25, 24, 'assembly_section_2d'), row(30, 23, 'table')])
-    assert article['depth']['value'] == 60 and article['conflicts'] == ['depth: 60 mm (p23) | 50 mm (p24)']
+    assert article['depth']['value'] == 60 and texts(article['conflicts']) == ['depth: 60 mm (p23) | 50 mm (p24)']
+
 
 def test_values_differing_on_one_page_are_all_kept_and_only_two_pages_are_a_conflict():
     from facade_dspy.catalogue.deliverables import _one_page
 
-    conflicts = ['infill_mm: 28 mm (p22) | 30 mm (p22)', 'constraint: 6 mm (p22) | 7 mm (p58)']
+    conflicts = [conflict('infill_mm: 28 mm (p22) | 30 mm (p22)'), conflict('constraint: 6 mm (p22) | 7 mm (p58)')]
     kept, one_page = _one_page(conflicts)
-    assert kept == ['constraint: 6 mm (p22) | 7 mm (p58)'] and one_page == {'infill_mm': ['28 mm', '30 mm']}
+    assert texts(kept) == ['constraint: 6 mm (p22) | 7 mm (p58)'] and one_page == {'infill_mm': ['28 mm', '30 mm']}
+
 
 def test_a_depth_printed_as_a_depth_is_kept_and_a_bare_size_is_a_constraint():
     stated = _article()
@@ -168,16 +196,29 @@ def test_a_depth_printed_as_a_depth_is_kept_and_a_bare_size_is_a_constraint():
     _printed_constraint(bare)
     assert bare['depth'] is None and bare['constraint']['value'] == 9
 
+
 def test_sizes_read_as_depth_on_one_page_are_kept_as_printed():
     article = _article()
     article['depth'] = dict(value='6 mm | 8 mm', unit=None, evidence=[dict(page=22, kind='table', bbox=None)])
     _printed_constraint(article)
     assert article['depth'] is None and article['other']['size']['value'] == '6 mm | 8 mm'
 
+
 def test_a_size_conflict_between_two_tables_leaves_no_size_even_if_a_drawing_prints_one():
     article = _article()
     article['depth'] = _size(14.5, 51)  # a size by the label in a drawing
-    article['conflicts'] = ['printed_size: 14.5 mm (p49) | 18.5 mm (p62)']  # two tables disagree
+    article['conflicts'] = [conflict('printed_size: 14.5 mm (p49) | 18.5 mm (p62)')]  # two tables disagree
     pages = [({}, dict(page=p, view_type='table')) for p in (49, 62)] + [({}, dict(page=51, view_type='x'))]
     _printed_constraint(article, pages)
     assert 'constraint' not in article
+
+
+def test_values_of_one_page_printed_on_two_lines_are_kept_too():
+    # #406: a value printed on two lines ('LA026\n(Black)') was not read back from the conflict text, so the
+    # values of one page were dropped instead of kept 'a | b'
+    from facade_dspy.catalogue.conflicts import find_conflict
+    from facade_dspy.catalogue.deliverables import _one_page
+
+    found = find_conflict('glass_holder', [(dict(value='LA025'), 22), (dict(value='LA026\n(Black)'), 22)])
+    kept, one_page = _one_page([found])
+    assert kept == [] and one_page == {'glass_holder': ['LA025', 'LA026\n(Black)']}

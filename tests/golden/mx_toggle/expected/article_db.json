@@ -71,6 +71,7 @@
         "quantity_dimensions": "shadow box perimiter",
         "infill_mm": "32 mm | 34.76 mm | 6mm glass or composite sh. mm | 8 mm",
         "glass_configuration": "shadowbox (sp0070)",
+        "glass_holder": "la025 | la026\n(black)",
         "glass_support": "la027",
         "length_rule": "shadow box perimiter (for shadow box infill)"
       },
@@ -364,6 +365,7 @@
       ],
       "other": {
         "infill_mm": "28 mm | 30 mm | 31 mm | 32 mm | 34.76 mm",
+        "inner_gasket": "jm001\n9 mm | jm010\n6-7 mm | jm132\n5 mm",
         "glass_support": "la027",
         "length": "50 mm",
         "quantity_rule": "as per toggle distribution (piece articles for double glazing fixation)",
@@ -411,6 +413,8 @@
       "other": {
         "infill_mm": "28 mm | 30 mm | 31 mm | 32 mm | 34.76 mm | 6mm glass or composite sh. mm | 8 mm",
         "glass_configuration": "shadowbox (sp0070)",
+        "inner_gasket": "jm001\n9 mm | jm010\n6-7 mm | jm132\n5 mm",
+        "glass_holder": "la025 | la026\n(black)",
         "quantity_basis": "panel"
       },
       "pages": [

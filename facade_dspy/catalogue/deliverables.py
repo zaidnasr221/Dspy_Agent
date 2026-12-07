@@ -17,7 +17,7 @@ import re
 from collections import defaultdict
 from copy import deepcopy
 from facade_dspy.catalogue.articles import field_name
-from facade_dspy.catalogue.conflicts import CLAIM, claim_conflict, conflict_text, consolidate_conflicts, is_ditto
+from facade_dspy.catalogue.conflicts import find_conflict, is_ditto, merge_conflicts
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables
 from facade_dspy.knowledge.rules import knowledge, label_words
@@ -68,9 +68,9 @@ def nonnumeric_depth(fact):
     return type(value) not in (int, float) and parse_length(value, fact.get('unit')) is None
 
 def _append_conflict(record, field, left, right, left_page, right_page):
-    if text := conflict_text(left, right, left_page, right_page):
-        record['conflicts'].append(f'{field}: {text}')
-    return bool(text)
+    if conflict := find_conflict(field, [(left, left_page), (right, right_page)]):
+        record['conflicts'].append(conflict)
+    return bool(conflict)
 
 def _place(fact):
     return tuple(label_words(fact.get(k)) for k in ('condition', 'rail', 'datum'))
@@ -105,14 +105,13 @@ def _printed_role(record, rows):
 def _one_page(conflicts):
     """(conflicts between pages, {field: [values]} of conflicts whose values are all printed on one page)."""
     kept, one_page = [], {}
-    for line in conflicts:
-        field, _, body = line.partition(': ')
-        claims = [CLAIM.fullmatch(part) for part in body.split(' | ')]
-        if all(claims) and len({c[2] for c in claims}) == 1 and ',' not in claims[0][2]:
-            texts = one_page.setdefault(field, [])
-            texts += [c[1] for c in claims if c[1] not in texts]
+    for conflict in conflicts:
+        claims = conflict['claims']
+        if len({tuple(c['pages']) for c in claims}) == 1 and len(claims[0]['pages']) <= 1:
+            texts = one_page.setdefault(conflict['field'], [])
+            texts += [c['value'] for c in claims if c['value'] not in texts]
         else:
-            kept.append(line)
+            kept.append(conflict)
     return kept, one_page
 
 def _merge(rows):
@@ -255,7 +254,7 @@ def _merge(rows):
     record['printed_role'] = _printed_role(record, rows)
     if any(r['evidence_status'] == 'explicit' for r, _ in rows):
         record['evidence_status'] = 'explicit'
-    record['conflicts'] = consolidate_conflicts(record['conflicts'], observed)
+    record['conflicts'] = merge_conflicts(record['conflicts'], observed)
     return record
 
 def _offset_depth(article, rows):
@@ -285,8 +284,8 @@ def _offset_depth(article, rows):
         article['missing_information'] = [m for m in article['missing_information'] if m != 'depth']
     if len(depths) > 1:
         claims = [(dict(value=value, unit='mm'), page) for value, (page, _, _) in depths.items()]
-        if text := claim_conflict(claims):
-            article['conflicts'].append(f'depth: {text}')
+        if conflict := find_conflict('depth', claims):
+            article['conflicts'].append(conflict)
 
 SIZE_PROPERTIES = knowledge('printed_size')['size_properties']
 
@@ -329,12 +328,11 @@ def _size_conflicts_once(article):
     """The same sizes read under several names (constraint, shape, shape_size) are one conflict."""
 
     def claimed(conflict):
-        claims = [CLAIM.fullmatch(part) for part in conflict.partition(': ')[2].split(' | ')]
-        keys = [c and _size_key(dict(value=c[1])) for c in claims]
+        keys = [_size_key(dict(value=c['value'])) for c in conflict['claims']]
         return frozenset(keys) if all(keys) else None
 
     seen, kept = set(), []
-    for conflict in sorted(article['conflicts'], key=lambda c: not c.startswith('constraint:')):
+    for conflict in sorted(article['conflicts'], key=lambda c: c['field'] != 'constraint'):
         if (keys := claimed(conflict)) is None or keys not in seen:
             kept.append(conflict)
         seen.add(keys)
@@ -361,7 +359,7 @@ def _printed_constraint(article, rows=()):
         candidates.append(depth)
         article['depth'] = None
         article['conflicts'] = [
-            'constraint:' + c[len('depth:') :] if c.startswith('depth:') else c for c in article['conflicts']
+            dict(c, field='constraint') if c['field'] == 'depth' else c for c in article['conflicts']
         ]
     # The source level of a page: the best kind of output read on it (table 0, single component 1, the rest 2).
     level = {}
@@ -380,8 +378,9 @@ def _printed_constraint(article, rows=()):
         blocked = any(
             level.get(int(page), 2) < best
             for c in article['conflicts']
-            if c.partition(':')[0] in size_fields
-            for page in re.findall(r'\bp(\d+)\b', c)
+            if c['field'] in size_fields
+            for claim in c['claims']
+            for page in claim['pages']
         )
         if len(first) == 1 and not blocked:
             found = sizes[first[0]]
@@ -393,8 +392,8 @@ def _printed_constraint(article, rows=()):
         article['constraint'] = joined[0]
     if len(sizes) > 1:
         claims = [(_size_fact(key), (found['evidence'] or [{}])[0].get('page')) for key, found in sizes.items()]
-        if text := claim_conflict(claims):
-            article['conflicts'].append(f'constraint: {text}')
+        if conflict := find_conflict('constraint', claims):
+            article['conflicts'].append(conflict)
 
 def _out_of_scope_outputs(outputs):
     """Details that show doors, windows, vents or their hardware (not curtain wall)."""
@@ -486,10 +485,8 @@ def _length_rule(article):
             rule['evidence'] += [e for e in fact.get('evidence', []) if e not in rule['evidence']]
             del other[name]
     other['length_rule'] = rule
-    moved = tuple(f'{name}: ' for name, _ in candidates)
-    article['conflicts'] = [
-        ('length_rule: ' + c.split(': ', 1)[1]) if c.startswith(moved) else c for c in article['conflicts']
-    ]
+    moved = {name for name, _ in candidates}
+    article['conflicts'] = [dict(c, field='length_rule') if c['field'] in moved else c for c in article['conflicts']]
 
 def _numbered_role(article, rows):
     """A part with a printed article number is never the infill itself (glass, panel...).
@@ -518,7 +515,7 @@ def _numbered_role(article, rows):
     )
     if len(parts) <= 1:
         # The infill reading is the only disagreement, and it is kept in model_role instead.
-        article['conflicts'] = [c for c in article['conflicts'] if not c.startswith('profile_role:')]
+        article['conflicts'] = [c for c in article['conflicts'] if c['field'] != 'profile_role']
 
 def numbered_role_questions(article_db):
     """One open question per numbered article whose model role was the infill itself."""
@@ -582,9 +579,9 @@ def build(catalogue, outputs):
             # Seen in a curtain-wall detail: keep its curtain-wall role, drop the out-of-scope notes.
             for name in ('scope', 'model_role'):
                 article['other'].pop(name, None)
-            article['conflicts'] = [c for c in article['conflicts'] if not c.startswith(('scope:', 'model_role:'))]
+            article['conflicts'] = [c for c in article['conflicts'] if c['field'] not in ('scope', 'model_role')]
         else:
-            article['conflicts'] = [c for c in article['conflicts'] if not c.startswith('model_role:')]
+            article['conflicts'] = [c for c in article['conflicts'] if c['field'] != 'model_role']
         _numbered_role(article, grouped[key])
         _quantity_text(article)
         _length_rule(article)

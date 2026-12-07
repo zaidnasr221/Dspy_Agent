@@ -16,7 +16,7 @@ from collections import Counter
 from pydantic import ValidationError
 
 from facade_dspy.catalogue import articles as article_index
-from facade_dspy.catalogue.conflicts import claim_conflict, is_ditto
+from facade_dspy.catalogue.conflicts import find_conflict, is_ditto
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.knowledge.numbers import parse_length
 from facade_dspy.knowledge import rules
@@ -144,7 +144,7 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False, sheet
     if len(values) < 2:
         return chosen, []
     if field is None or field in article_index.STANDARD_FIELDS - article_index.INSTALLATION_FIELDS:
-        conflict = claim_conflict((fact, page) for fact in usable)
+        conflict = find_conflict(field, [(fact, page) for fact in usable])
         return chosen, [conflict] if conflict else []
     # An installation or other measured value belongs to a place (rail, rail end, condition, datum): values at
     # different places are each that place's value, not a conflict.
@@ -156,7 +156,7 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False, sheet
             len({(comparison_key(field, o.get('value'), o.get('unit'), o.get('bound')), o.get('per')) for o in group})
             < 2
         )
-        conflict = None if same else claim_conflict((other, page) for other in group)  # 150 mm = 15 cm
+        conflict = None if same else find_conflict(field, [(other, page) for other in group])  # 150 mm = 15 cm
         if conflict and conflict not in conflicts:
             conflicts.append(conflict)
     return chosen, conflicts
@@ -285,7 +285,7 @@ def _article(record, nodes, index, used, sheets=frozenset()):
             )
             if (fact.get('per') or fact.get('per_node_id')) and not fact.get('per_occurrence_id'):
                 item['missing_information'].append('quantity reference occurrence unresolved')
-        item['conflicts'] += [f'{field}: {c}' for c in conflicts]
+        item['conflicts'] += [dict(c, field=field) for c in conflicts]
         if field in article_index.INSTALLATION_FIELDS:
             # 'other' holds plain values: the place and the 'per' are in the name.
             for name, other in _other_places(facts, fact, field).items():
@@ -301,7 +301,7 @@ def _article(record, nodes, index, used, sheets=frozenset()):
             item['missing_information'].append(field)
         else:
             item[field] = _value(fact)
-            item['conflicts'] += [f'{field}: {c}' for c in conflicts]
+            item['conflicts'] += [dict(c, field=field) for c in conflicts]
     for table in record.get('table_observations', []):
         for cell in article_index.property_cells(table):
             header = article_index.field_name(cell['header'])
@@ -319,7 +319,7 @@ def _article(record, nodes, index, used, sheets=frozenset()):
         fact, conflicts = _pick(facts, ids, field, table_first=True, sheets=sheets)
         if fact is not None:
             item['other'][field] = _value(fact)
-            item['conflicts'] += [f'{field}: {c}' for c in conflicts]
+            item['conflicts'] += [dict(c, field=field) for c in conflicts]
             item['other'].update({name: _value(other) for name, other in _other_places(facts, fact, field).items()})
     for n in nodes:
         item['sources'].append(_ref(n['provenance'], 'detail', n.get('callout') or n.get('label')))

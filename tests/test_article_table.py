@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from facade_dspy.output.article_table import build_article_table
+from helpers.conflicts import texts
 
 @pytest.mark.parametrize(
     ('left', 'right', 'equivalent'),
@@ -163,7 +164,7 @@ def test_conflicts_conditions_units_and_edge_without_rail_end():
     assert (double['condition'], double['spacing'], double['quantity']) == ('Double glazing', 15.0, None)
     # No rail end shown: the value applies to both ends (#179).
     assert single['edge_spacing'] == dict(x0=[50.0, 50.0], x1=[50.0, 50.0])
-    assert single['conflicts'] == []  # a printed depth is the article's constraint, not a table value
+    assert texts(single['conflicts']) == []  # a printed depth is the article's constraint, not a table value
     assert single['edge_spacing_rule'] is None
     assert single['pages'] == [8, 23]
 
@@ -241,7 +242,7 @@ def test_fragmented_rail_measurements_merge_with_shared_quantity_and_offset():
     facts.append(measurement('Offset between piece and dimension datum', 40, 'top'))
     (ambiguous,) = project(facts)['articles']
     assert ambiguous['edge_spacing'] == {'x0': None, 'x1': None}
-    assert ambiguous['conflicts'] == ['edge_spacing_offset: 30 (p23) | 40 (p23)']
+    assert texts(ambiguous['conflicts']) == ['edge_spacing_offset: 30 (p23) | 40 (p23)']
 
 def test_unmatched_rail_keeps_printed_text():
     (row,) = project([measurement('spacing', 150, 'Custom Rail')])['articles']
@@ -328,7 +329,12 @@ def test_repeat_span_is_separate_and_no_quantity_is_computed(span, limit):
         ]
     )
     (row,) = data['articles']
-    assert (row['spacing_rule'], row['spacing_span_rule'], row['quantity'], row['conflicts']) == ('d', span, None, [])
+    assert (row['spacing_rule'], row['spacing_span_rule'], row['quantity'], texts(row['conflicts'])) == (
+        'd',
+        span,
+        None,
+        [],
+    )
     assert row['quantity_rule'] is None
     # Published per end: a numeric range, or its minimum and its printed maximum rule as text.
     end = [100, 'd/2'] if isinstance(limit, str) else [100, 150]  # always a range; a rule limit as printed
@@ -359,7 +365,7 @@ def test_distinct_symbolic_spacing_conflict_uses_pages_and_values():
     (row,) = project([measurement('spacing', 'd', unit=None), measurement('spacing', 's', page=24, unit=None)])[
         'articles'
     ]
-    assert row['conflicts'] == ['spacing: d (p23) | s (p24)']
+    assert texts(row['conflicts']) == ['spacing: d (p23) | s (p24)']
 
 def test_a_printed_quantity_is_kept_and_none_is_computed():
     (row,) = project(
@@ -406,7 +412,7 @@ def test_missing_rail_does_not_drop_shared_count_or_values_without_rail_end():
     # Two values without a rail end apply to both ends, so they conflict there instead of being dropped (#179).
     data = project([measurement('edge_spacing', n) for n in (40, 50)])
     assert data['articles'][0]['edge_spacing'] == dict(x0=None, x1=None)
-    assert any(c.startswith('edge_spacing_x0_min') for c in data['articles'][0]['conflicts'])
+    assert any(c['field'].startswith('edge_spacing_x0_min') for c in data['articles'][0]['conflicts'])
 
 def test_shared_numeric_parser_distinguishes_grouping_decimals_and_units():
     from facade_dspy.catalogue.conflicts import claim_text
