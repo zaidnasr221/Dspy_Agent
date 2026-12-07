@@ -55,30 +55,30 @@
    "contracts/normalize.py": "30f86cfafa2a1845e044d68bc4f6f26338b5e8993a85c41afa333b635b9ee612",
    "contracts/schema.py": "39f83509c20a4140a8b9f2f3b4c4b0b80d817213cddca027b1fccb1974837cdc",
    "document/source.py:prepare_images": "3926d41a02907d5beeebb7d30a759b3e30c5bafa07352877584ed5d5e9b3057b",
-   "extraction/dspy_steps.py:ProductionAdapter": "3ecc34c9c5280a23fd7c52b8bc04bf22463467e3be43f2b8ae81b3ce99a4136c",
-   "extraction/dspy_steps.py:drop_empty_extra_keys": "a2898435ec00f38b6618009976b79b8bd15a07b62a2701307d79974c26c28ba5",
-   "extraction/dspy_steps.py:execute_typed": "364a1329056591ad0850f186152075beb78e16f018a603d1c4055712509f8394",
+   "extraction/typed_reply.py": "1f192782efae6aa6a2440727bf90e2d62c589d9618f10547b863c59a7f8597b6",
    "knowledge/rules.py": "e5d473047a85b44ca254c468ad47aaefea17eb463943a86018f3c356fb3cca42",
-   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "1cbf02a8651e9bac1ecda943662d97296a94f36ef8fa52a3b77c6d654dd9b60e",
+   "pipeline/agent.py:FacadeExtractionAgent._read_visual": "205850b644abe47dc991ac2cb17c00059102ebdf9a2021cd8746cbb1f8f4bbfc",
    "pipeline/agent.py:FacadeExtractionAgent._support_inputs": "cdc94074b5cdc2af16bdeceecb6156cf4b50f8adfea5f691a1b8a1d41cd9730c"
   },
-  "version": 23
+  "version": 24
  },
  "relationship_verification": {
   "code": {
+   "extraction/typed_reply.py": "1f192782efae6aa6a2440727bf90e2d62c589d9618f10547b863c59a7f8597b6",
    "knowledge/rules.py": "e5d473047a85b44ca254c468ad47aaefea17eb463943a86018f3c356fb3cca42",
    "pipeline/agent.py:FacadeExtractionAgent._support_inputs": "cdc94074b5cdc2af16bdeceecb6156cf4b50f8adfea5f691a1b8a1d41cd9730c",
-   "pipeline/checks.py:SourceChecks._verify_relations": "f9e3d46b021021ef9b9a4796628e212880e64efb60ac68823d1b7541e5815ad1",
+   "pipeline/checks.py:SourceChecks._verify_relations": "3fe62268953b36df9a8dee4c624bc2b92b4642d0110f41704e9809a36f896b2e",
    "pipeline/checks.py:SourceChecks.candidate_relations": "db10009e82ea7dffc677625938a70bfbf924810a4ddeddc9c87ecc1451f5a7ff"
   },
-  "version": 9
+  "version": 10
  },
  "selected_source_verification": {
   "code": {
+   "extraction/typed_reply.py": "1f192782efae6aa6a2440727bf90e2d62c589d9618f10547b863c59a7f8597b6",
    "pipeline/agent.py:FacadeExtractionAgent._support_inputs": "cdc94074b5cdc2af16bdeceecb6156cf4b50f8adfea5f691a1b8a1d41cd9730c",
    "pipeline/checks.py:SourceChecks._critical_review_errors": "69a13da712af911a287462072a6b65ed092f2e1f5eed9f043cad89eedd299406",
-   "pipeline/checks.py:SourceChecks._review_visual": "3b1ba93e7f64a4ff2bc8db01dfe81fe1eac4cf7537a0a87c372e4f538b87787f"
+   "pipeline/checks.py:SourceChecks._review_visual": "ae3096ecef5f38f84af52c962ec45507887c68d08ae34dccf5f7c5a7b8932763"
   },
-  "version": 8
+  "version": 9
  }
 }

@@ -22,7 +22,6 @@ stops the run at once instead of being retried.
 """
 
 import argparse
-import copy
 import hashlib
 import json
 import re
@@ -31,7 +30,7 @@ from pathlib import Path
 from typing import Literal
 
 import dspy
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field
 
 from facade_dspy.backends.budget import Budget, BudgetStopped
 from facade_dspy.catalogue import deliverables
@@ -490,50 +489,6 @@ def main():
             print(dict(calls=len(log), accepted=sum(item['accepted'] for item in log), out=str(out)))
         finally:
             budget.release_unverified()  # sent without a reply: released, kept as unverified
-
-class ProductionAdapter(dspy.JSONAdapter):
-    """Typed DSPy boundary; budget, raw receipts and retries stay with the backend/queue."""
-
-    def __init__(self, backend, task, model, folder):
-        super().__init__()
-        self.backend, self.task, self.model = backend, task, model
-        self.folder, self.reply = folder, None
-
-    def __call__(self, lm, lm_kwargs, signature, demos, inputs):
-        self.reply = self.backend.execute(self.task, inputs['prompt'], self.model.model_json_schema(), self.folder)
-        return [dict(result=self.model.model_validate(drop_empty_extra_keys(self.model, self.reply['output'])))]
-
-def drop_empty_extra_keys(model, output):
-    """A reply key the schema does not know, holding no value (null/empty), carries no reading:
-    drop it instead of rejecting the whole page. Unknown keys WITH a value still fail validation."""
-    try:
-        model.model_validate(output)
-        return output
-    except ValidationError as error:
-        problems = error.errors()
-    if not problems or any(
-        p['type'] != 'extra_forbidden' or p.get('input') not in (None, '', [], {}) for p in problems
-    ):
-        return output
-    output = copy.deepcopy(output)
-    for problem in problems:
-        *path, key = problem['loc']
-        holder = output
-        for step in path:
-            holder = holder[step]
-        holder.pop(key, None)
-    return output
-
-def execute_typed(backend, task, prompt, model, folder):
-    """One DSPy prediction through the existing accountable backend, without a second network client."""
-    signature = dspy.Signature(
-        {'prompt': (str, dspy.InputField()), 'result': (model, dspy.OutputField())},
-        instructions='Read the source using the supplied instructions.',
-    )
-    adapter = ProductionAdapter(backend, task, model, folder)
-    with backend_context(adapter):
-        dspy.Predict(signature)(prompt=prompt)
-    return adapter.reply
 
 if __name__ == '__main__':
     main()

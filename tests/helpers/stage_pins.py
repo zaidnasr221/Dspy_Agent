@@ -42,16 +42,14 @@ STAGE_CODE = {
         'contracts/normalize.py',
         'knowledge/rules.py',
         'document/source.py:prepare_images',
-        DSPY + 'ProductionAdapter',
-        DSPY + 'drop_empty_extra_keys',
-        DSPY + 'execute_typed',
+        'extraction/typed_reply.py',
     ],
     # The checks live in pipeline/checks.py; the agent methods they call are listed as the agent's own were followed.
     'selected_source_verification': [CHECKS + m for m in ('_review_visual', '_critical_review_errors')]
-    + [AGENT + '_support_inputs'],
+    + [AGENT + '_support_inputs', 'extraction/typed_reply.py'],
     'relationship_verification': [CHECKS + m for m in ('_verify_relations', 'candidate_relations')]
     + [AGENT + '_support_inputs']
-    + ['knowledge/rules.py'],
+    + ['knowledge/rules.py', 'extraction/typed_reply.py'],
     # What each backend sends to the model (images, limits, parameters, address): BACKEND_REQUEST_VERSIONS.
     'backend.openai': ['backends/openai_api.py:OpenAIResponses', 'backends/http.py:HttpBackend.request'],
     'backend.anthropic': ['backends/anthropic_api.py:AnthropicMessages', 'backends/http.py:HttpBackend.request'],

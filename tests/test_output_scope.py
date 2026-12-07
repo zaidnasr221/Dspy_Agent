@@ -80,7 +80,7 @@ def test_questions_drop_boilerplate_and_duplicates_and_sort_by_page():
 def test_empty_unknown_reply_keys_are_dropped_but_valued_ones_still_fail():
     import pytest
     from pydantic import BaseModel, ConfigDict, ValidationError
-    from facade_dspy.extraction.dspy_steps import drop_empty_extra_keys
+    from facade_dspy.extraction.typed_reply import drop_empty_extra_keys
 
     class Node(BaseModel):
         model_config = ConfigDict(extra='forbid')
