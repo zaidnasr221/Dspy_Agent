@@ -17,6 +17,8 @@ outputs/
 test_results/
 *.zip
 mlruns/
+mlflow.db
+mlartifacts/
 build/
 dist/
 

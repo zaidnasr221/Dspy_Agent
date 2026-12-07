@@ -36,7 +36,7 @@ writing the deliverables. So the same saved readings always give the same output
 | `output/` | `export.py` runs the output steps and writes the files. `article_table.py` gives the per-rail placement rows (edge spacing per end, spacing, quantity). `published.py` projects the internal records to the published format and applies `answers.json`. `publication.py` makes a snapshot and points `publication.json` at it. `relationship_status.py` grades relation claims. |
 | `knowledge/` | Printed wording as data: units (`catalogue_unit.json`, `spacing_notation.json`), size properties and depth words (`printed_size.json`), field aliases, catalogue conventions (profile-sheet headings), system parts (`system_profiles.json`), scope and material wording (`scope_rules.json`), model prices. `rules.py` and `numbers.py` read them. |
 | `extraction/` | `dspy_steps.py`: optional side tool that fills missing fields with extra model calls. |
-| `evaluation/` | Accuracy tools: `sheet_score.py` scores a run against an engineer's sheet (#185), `benchmark.py`, `metric.py`, `compare_batch.py`. |
+| `evaluation/` | Accuracy tools: `sheet_score.py` scores a run against an engineer's sheet (#185), `mlflow_log.py` logs finished runs (counts, cost, score, deliverables) to MLflow to compare them, `benchmark.py`, `metric.py`, `compare_batch.py`. |
 
 ## Where a rule lives
 
