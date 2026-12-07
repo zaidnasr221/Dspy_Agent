@@ -58,7 +58,7 @@ reviewed.
 | 5.3 `depth` is the piece's size along the rail: as printed when stated, else 2 × \|offset\|, else `null`. | Stated = its printed text names it a depth (`knowledge/printed_size.json` `depth_markers`: "depth", "deep"). A bare size beside the part ("JM001 9 mm") is its constraint (5.4). |
 | 5.4 `constraint`: one field for any size printed on the part that limits its use: 5, [6, 13], Ø8 → 8. | Size properties in `knowledge/printed_size.json`. One field on the article, chosen in source order (2.1): the table's size wins over a drawing's, with a question; sizes of one page are all kept (7.2). |
 | 5.5 `spacing` and `quantity` are stored as printed, together or alone. | No value is computed from the other. |
-| 5.6 A quantity is stored with its basis. | `quantity` + `quantity_basis` (`2` per `transom`); a printed rule stays text. |
+| 5.6 A quantity is stored with its basis. | `quantity` (`2`); what it is per, when printed, is `other.quantity_basis` (`transom`), not a main field (2026-12-07). A printed rule stays text. |
 
 ### 6. Material, finish, color
 
@@ -85,7 +85,7 @@ reviewed.
 ## Consequences
 
 - The published values changed type: numbers and `[min, max]` instead of text such as `"100-150 mm"`;
-  `edge_spacing` is an object per end; `name` became `printed_role`; `quantity_basis` was added. Consumers of
+  `edge_spacing` is an object per end; `name` became `printed_role`; the count's basis is `other.quantity_basis`. Consumers of
   `article_db.json` must read the new schema (`schemas/article_db.schema.json`).
 - `data/references.json` is a new published file.
 - Fewer questions on tables: values printed per row (one page) are no longer conflicts.

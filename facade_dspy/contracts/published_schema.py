@@ -33,7 +33,6 @@ class Placement(Record):
     quantity: int | float | list[int | float | None] | str | None = Field(
         description='As printed in the catalogue: a count (2) or a printed rule; null when none is printed.'
     )
-    quantity_basis: str | None = Field(description='What the count is per, as printed: side, transom, panel ...')
 
 class Article(Record):
     profile_id: str | None = Field(description='Article ID as printed; null only for a part printed without one.')
@@ -55,9 +54,6 @@ class Article(Record):
     )
     quantity: Count | list[Count] | None = Field(
         description='The printed count or rule: one value, or the different values of the placements.'
-    )
-    quantity_basis: str | list[str | None] | None = Field(
-        description='What the count is per (side, transom, ...), in the order of quantity when it is a list.'
     )
     material: str | None
     finish: str | None

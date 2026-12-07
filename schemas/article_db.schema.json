@@ -289,31 +289,6 @@
           "description": "The printed count or rule: one value, or the different values of the placements.",
           "title": "Quantity"
         },
-        "quantity_basis": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "items": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "What the count is per (side, transom, ...), in the order of quantity when it is a list.",
-          "title": "Quantity Basis"
-        },
         "material": {
           "anyOf": [
             {
@@ -398,7 +373,6 @@
         "edge_spacing",
         "spacing",
         "quantity",
-        "quantity_basis",
         "material",
         "finish",
         "color",
@@ -572,18 +546,6 @@
           ],
           "description": "As printed in the catalogue: a count (2) or a printed rule; null when none is printed.",
           "title": "Quantity"
-        },
-        "quantity_basis": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "What the count is per, as printed: side, transom, panel ...",
-          "title": "Quantity Basis"
         }
       },
       "required": [
@@ -593,8 +555,7 @@
         "condition",
         "edge_spacing",
         "spacing",
-        "quantity",
-        "quantity_basis"
+        "quantity"
       ],
       "title": "Placement",
       "type": "object"

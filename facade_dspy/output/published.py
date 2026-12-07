@@ -257,6 +257,14 @@ def _article(article, rows, unit='mm'):
         ):
             other[key] = _section(text, unit) or text  # '20 x 16 mm' is {"width": 20, "height": 16}
             seen.add(text)
+    # What a count is per ('side', 'transom') is not a main field (engineer): when printed it is in other.
+    summary = _summary(placements)
+    basis = summary.pop('quantity_basis')
+    bases = [b for b in (basis if isinstance(basis, list) else [basis]) if b is not None]
+    if bases:
+        other['quantity_basis'] = ' | '.join(dict.fromkeys(bases))
+    for placement in placements:
+        del placement['quantity_basis']
     # The values that matter come first, every one present (null when not printed); the rail and condition of
     # each value stay in placements below, for tools that draw conclusions from them.
     return dict(
@@ -265,7 +273,7 @@ def _article(article, rows, unit='mm'):
         profile_role=None,  # the class, set by the classification service
         depth=fields['depth'],
         constraint=fields['constraint'],
-        **_summary(placements),
+        **summary,
         material=fields['material'],
         finish=fields['finish'],
         color=fields['color'],

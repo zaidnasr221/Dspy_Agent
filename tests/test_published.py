@@ -76,7 +76,6 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
             edge_spacing=dict(x0=[100, 150], x1=[100, 150]),  # a number or [min, max] in mm, per end
             spacing='d',
             quantity='As per toggle distribution',
-            quantity_basis=None,
         )
     ]
     assert second['printed_role'] is None  # no table or profile sheet prints a name
@@ -128,7 +127,6 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
             edge_spacing=None,
             spacing='d',
             quantity=None,
-            quantity_basis=None,
         ),
         dict(
             page=None,
@@ -138,9 +136,9 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
             edge_spacing=None,
             spacing=None,
             quantity=[2, None],  # min 2
-            quantity_basis='side',
         ),
     ]
+    assert first['other']['quantity_basis'] == 'side'  # what the count is per: in other, not a main field
 
 def test_a_count_is_published_only_as_printed():
     articles, assemblies, rows = _databases()
@@ -317,7 +315,8 @@ def test_the_article_gives_every_main_field_first_one_value_or_the_different_one
     )
     assert _summary([]) == dict(edge_spacing=None, spacing=None, quantity=None, quantity_basis=None)
     article = publish(*_databases())[0]['articles'][0]
-    assert list(article)[:12] == [
+    assert 'quantity_basis' not in article
+    assert list(article)[:11] == [
         'profile_id',
         'printed_role',
         'profile_role',
@@ -326,7 +325,6 @@ def test_the_article_gives_every_main_field_first_one_value_or_the_different_one
         'edge_spacing',
         'spacing',
         'quantity',
-        'quantity_basis',
         'material',
         'finish',
         'color',
