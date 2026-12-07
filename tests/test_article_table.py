@@ -318,7 +318,7 @@ def test_quantity_count_markers_are_data_driven(monkeypatch):
 @pytest.mark.parametrize('span', ['n.d', 'm.d', '2d', '3 x d', 'n×d'])
 @pytest.mark.parametrize('limit', [150, 'd/2'])
 def test_repeat_span_is_separate_and_no_quantity_is_computed(span, limit):
-    from facade_dspy.output.published import _edge
+    from facade_dspy.output.placement_values import _edge
 
     data = project(
         [

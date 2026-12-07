@@ -5,6 +5,7 @@ import re
 
 from facade_dspy.catalogue.articles import field_name
 from facade_dspy.catalogue.conflicts import find_conflict, is_ditto, merge_conflicts
+from facade_dspy.output.placement_values import UNRESOLVED_OFFSET, placement, printed_values
 from facade_dspy.catalogue.lengths import is_repeat_span
 from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.catalogue.edge_spacing import as_printed, edge_ends, edge_limits, edge_to_centre
@@ -79,8 +80,6 @@ def _bound(fact):
     if quote and quote[1] == 'approx' and parsed and quote[0] == parsed[0]:
         return 'approx'
     return BOUNDS.get(fact.get('bound') or (parsed[1] if parsed else None) or 'exact')
-
-UNRESOLVED_OFFSET = ' + offset not printed'  # an internal rule; published.py never prints it
 
 def _pick(row, name, candidates, key=lambda value, fact: value):
     """The first (value, fact); None, with the conflict on the row, when another candidate differs by key."""
@@ -665,11 +664,50 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
             _condition(r['condition']) or '',
         )
     )
+    records.extend(_printed_rows(article_db, records))
     return dict(
         catalogue=article_db['catalogue'],
         articles=records,
         symbol_definitions=symbol_definitions(records, reference_links, transcription),
     )
+
+def _printed_rows(article_db, records):
+    """A row for each value the rail rows do not carry - printed with no rail, or with a rail scope no rail row
+    takes ('each side') - under its printed condition, after the article's rail rows: the table carries every
+    value, so the deliverables are only its rows. 'printed' holds the values in their published form."""
+    rows = defaultdict(list)
+    for row in records:
+        rows[row['profile_id'] or row['profile_role']].append(row)
+    printed = []
+    for article in article_db['articles']:
+        if not article['profile_id']:
+            continue
+        placements = [p for p in (placement(row) for row in rows[article['profile_id']]) if p]
+        for condition, values in printed_values(article, placements).items():
+            printed.append(
+                dict(
+                    profile_id=article['profile_id'],
+                    profile_role=article['profile_role'],
+                    detail_id=None,
+                    rail=None,
+                    condition=condition,
+                    edge_spacing=dict(x0=None, x1=None),
+                    spacing=None,
+                    spacing_bound=None,
+                    quantity=None,
+                    quantity_bound=None,
+                    quantity_per=None,
+                    edge_spacing_rule=None,
+                    spacing_rule=None,
+                    spacing_span_rule=None,
+                    quantity_rule=None,
+                    conflicts=[],
+                    pages=[],
+                    evidence=[],
+                    printed=values,
+                )
+            )
+    return printed
 
 def article_table_review_questions(outputs, measurements, piece_layout_pages):
     """Validate saved observations without changing their classifications."""

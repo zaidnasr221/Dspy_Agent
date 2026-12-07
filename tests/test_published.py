@@ -106,6 +106,12 @@ def test_numbers_in_the_deliverables_are_positive():
     assert _text(dict(value=-30, unit='mm')) == '30 mm' and _text(dict(value='-12')) == '12'
     assert _text(dict(value='d/2 - 30')) == 'd/2 - 30'  # a printed rule keeps its sign
 
+def _table(articles, rows):
+    """The article table as build_article_table gives it: the rail rows, then a row per value they do not carry."""
+    from facade_dspy.output.article_table import _printed_rows
+
+    return dict(rows, articles=[*rows['articles'], *_printed_rows(articles, rows['articles'])])
+
 def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
     articles, assemblies, rows = _databases()
     article = articles['articles'][0]
@@ -118,7 +124,7 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
         quantity_rule=None,
         edge_spacing_rule=dict(x0=['100.0 + offset not printed', None], x1=['100.0 + offset not printed', None]),
     )
-    first = publish(articles, assemblies, rows)[0]['articles'][0]
+    first = publish(articles, assemblies, _table(articles, rows))[0]['articles'][0]
     assert first['placements'] == [
         dict(
             page=None,
@@ -151,7 +157,7 @@ def test_a_count_is_published_only_as_printed():
     placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
     assert [p['quantity'] for p in placements] == [None, None]  # never computed from edge spacing and spacing
     articles['articles'][0]['quantity'] = dict(value=2.0, bound='minimum', condition='DOUBLE GLAZING', per='side')
-    placements = publish(articles, assemblies, rows)[0]['articles'][0]['placements']
+    placements = publish(articles, assemblies, _table(articles, rows))[0]['articles'][0]['placements']
     assert [p['quantity'] for p in placements] == [None, None, [2, None]]
 
 def test_a_value_printed_under_two_conditions_keeps_both():
@@ -171,7 +177,7 @@ def test_a_value_printed_under_two_conditions_keeps_both():
     article = articles['articles'][0]
     article['spacing'] = dict(value=300.0, unit='mm', bound='maximum', condition='SINGLE GLAZING')
     article['places'] = dict(spacing=[dict(value=400.0, unit='mm', bound='maximum', condition='DOUBLE GLAZING')])
-    placements = publish(articles, assemblies, dict(articles=[]))[0]['articles'][0]['placements']
+    placements = publish(articles, assemblies, _table(articles, dict(articles=[])))[0]['articles'][0]['placements']
     assert [(p['condition'], p['spacing']) for p in placements] == [
         ('SINGLE GLAZING', [None, 300]),  # max 300
         ('DOUBLE GLAZING', [None, 400]),
@@ -267,7 +273,8 @@ def test_every_place_a_profile_id_was_read_is_a_reference():
     assert found['profile_id'] == 'A1' and [r['page'] for r in found['references']] == [3, 4]
 
 def test_values_are_numbers_or_ranges_and_rules_approximations_and_conditions_stay_text():
-    from facade_dspy.output.published import _edge, _value
+    from facade_dspy.output.published import _value
+    from facade_dspy.output.placement_values import _edge
 
     assert _value(dict(value=[6, 13], unit='mm', bound='interval')) == [6, 13]
     assert _value(dict(value='Ø8', unit='mm')) == 8
@@ -302,7 +309,8 @@ def test_an_answer_fills_its_field_and_closes_its_question():
     assert [q['message'] for q in left] == ['A1: not printed: color', 'A2: material: EPDM (p3) | PVC (p8)']
 
 def test_the_article_gives_every_main_field_first_one_value_or_the_different_ones():
-    from facade_dspy.output.published import _empty, _summary
+    from facade_dspy.output.published import _summary
+    from facade_dspy.output.placement_values import _empty
 
     top = _empty(rail='top', edge_spacing=dict(x0=[100, 150], x1=[100, 150]), spacing=[None, 300])
     left = _empty(rail='left', edge_spacing=dict(x0=[100, 150], x1=[100, 150]), spacing=[None, 400])
@@ -386,3 +394,17 @@ def test_every_text_is_lowercase_but_an_article_id():
     )
     assembly = lowercase(dict(participants=[dict(profile_id='LA026', name=None, role='Glass Holder')], system='SG'))
     assert assembly == dict(participants=[dict(profile_id='LA026', name=None, role='glass holder')], system='SG')
+
+def test_the_article_table_carries_every_value_so_each_placement_is_a_row():
+    # #406: a value printed under another condition, which no rail row carries, is a row of the table itself
+    from facade_dspy.output.article_table import build_article_table
+
+    articles, assemblies, _ = _databases()
+    article = articles['articles'][0]
+    article['spacing'] = dict(value=300.0, unit='mm', bound='maximum', condition='SINGLE GLAZING')
+    article['places'] = dict(spacing=[dict(value=400.0, unit='mm', bound='maximum', condition='DOUBLE GLAZING')])
+    table = build_article_table(articles, [])
+    printed = [row for row in table['articles'] if row.get('printed')]
+    assert [(row['condition'], row['printed']['spacing']) for row in printed] == [('DOUBLE GLAZING', [None, 400])]
+    placements = publish(articles, assemblies, table)[0]['articles'][0]['placements']
+    assert len(placements) == len([row for row in table['articles'] if row['profile_id'] == 'A1'])
