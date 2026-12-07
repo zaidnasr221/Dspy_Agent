@@ -357,9 +357,26 @@
         },
         "other": {
           "additionalProperties": {
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "type": "object"
+              }
+            ]
           },
-          "description": "Any other printed value, by name.",
+          "description": "Any other printed value, by name; a section size width x height as {\"width\": .., \"height\": ..}.",
           "title": "Other",
           "type": "object"
         },

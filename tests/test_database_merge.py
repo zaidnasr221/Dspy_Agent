@@ -69,7 +69,8 @@ def test_conflicts_merge_equivalent_values_and_all_source_pages():
         ]
     ) == ['material: PVC (p2) | Polyamide (p2, p4, p6)']
 
-def test_material_and_finish_keep_every_printed_wording_without_a_conflict():
+def test_material_follows_the_source_order_like_every_field():
+    # engineer: two pages at one source level are null with a question; the same word in two cases is one value
     first = validate_output(detail())
     first['article_database'][0]['material'] = dict(value='EPDM', evidence=[])
     second = deepcopy(first)
@@ -79,4 +80,11 @@ def test_material_and_finish_keep_every_printed_wording_without_a_conflict():
     third.update(page=44, detail_id='d3')
     third['article_database'][0]['material'] = dict(value='rubber', evidence=[])
     article = deliverables.build('test', [first, second, third])[0]['articles'][0]
-    assert article['material']['value'] == 'EPDM | Rubber' and not article['conflicts']
+    assert article['material'] is None and any(c.startswith('material:') for c in article['conflicts'])
+    same_case = deliverables.build('test', [second, third])[0]['articles'][0]
+    assert same_case['material']['value'] == 'Rubber' and not same_case['conflicts']
+    # a table outranks a drawing: its value is kept, and the other page is asked about
+    table = deepcopy(first)
+    table.update(view_type='table')
+    article = deliverables.build('test', [second, table])[0]['articles'][0]
+    assert article['material']['value'] == 'EPDM' and any(c.startswith('material:') for c in article['conflicts'])

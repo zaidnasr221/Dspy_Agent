@@ -9,7 +9,7 @@
  "backend.openai": {
   "code": {
    "backends/http.py:HttpBackend.request": "91c9b324bc3f8b96f3110c6784f0e6a37bb1dfdfa9e39bbdd19a270b99e090f2",
-   "backends/openai_api.py:OpenAIResponses": "ae1d9a26cfb580538347ad12fd84af1e1bf5aeaede8b51f9131a0cc887a1aa14"
+   "backends/openai_api.py:OpenAIResponses": "5539b30bf6a5e845e941d8e26b50ac7cd373fc3d8391ed7968a22c84146d5c8a"
   },
   "version": 3
  },

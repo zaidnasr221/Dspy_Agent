@@ -1,6 +1,6 @@
 """Source-scoped analytical exports and an offline searchable HTML review."""
 
-from facade_dspy.output.published import apply_answers, publish, references
+from facade_dspy.output.published import apply_answers, lowercase, publish, references
 from facade_dspy.output.article_table import (
     link_edge_offsets,
     build_article_table,
@@ -728,6 +728,8 @@ def _write_data(run, scope, found, catalogue):
         except ValueError as error:  # not valid JSON: nothing is applied, and the reviewer is told why
             answers, questions = [], [*questions, question('invalid_answer', f'answers.json: {error}', {})]
         published, questions = apply_answers(published, questions, answers)
+    # Every text in lowercase so one word is never two values; each profile_id stays as printed.
+    published, assemblies = lowercase(published), lowercase(assemblies)
     # questions.json holds what the reviewer must answer; the source of each value is in internal/evidence.json.
     dataset(run, 'questions', questions)
     dataset(run, 'evidence', [q for q in review if q['category'] == 'evidence'])

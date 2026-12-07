@@ -122,7 +122,7 @@ class OpenAIResponses(HttpBackend):
             'identity': 1500,
             'extraction': 24000 if self.reasoning_effort == 'medium' else 16000,  # reasoning tokens count too
             'relation_check': 8000,
-            'review': 12000 if self.reasoning_effort == 'medium' else 5000,
+            'review': 6000 if self.reasoning_effort == 'medium' else 4000,  # replies seen: under 2000
             'coverage_check': 2000,
         }[task]
         request_hash = objecthash(base)

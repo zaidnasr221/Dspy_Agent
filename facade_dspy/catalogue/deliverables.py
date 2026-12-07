@@ -37,6 +37,8 @@ def _same(a, b, field):
         fields = {k: v for k, v in (fact or {}).items() if k != 'evidence' and v is not None}
         if re.fullmatch(r'\s*-?\d+(?:\.\d+)?\s*', str(fields.get('value', ''))):  # '265' is 265.0
             fields['value'] = float(fields['value'])
+        elif isinstance(fields.get('value'), str):  # 'EPDM' is 'epdm': the deliverables are lowercase
+            fields['value'] = ' '.join(fields['value'].casefold().split())
         if field in LENGTH_FIELDS and 'value' in fields:
             fields['value'] = comparison_key(
                 field, fields['value'], fields.pop('unit', None), fields.pop('bound', None)
@@ -168,14 +170,11 @@ def _merge(rows):
                 # a value printed at another place (a null condition is its own place) is kept there, not a conflict
                 record['places'].setdefault(field, []).append(deepcopy(value))
             elif not _same(chosen, value, field):
-                if field in ('material', 'finish', 'color'):  # each wording as printed ('EPDM | rubber')
-                    if str(value['value']).casefold() not in str(chosen['value']).casefold().split(' | '):
-                        chosen['value'] = f"{chosen['value']} | {value['value']}"
-                    chosen.setdefault('evidence', []).extend(value.get('evidence', []))
-                else:
-                    printed = _append_conflict(record, field, chosen, value, chosen_page, output['page'])
-                    if printed and _source(output) == chosen_rank:  # same source level: no value (engineer)
-                        tied.add(field)
+                # material, finish and color too (engineer): the higher source wins with a question, the same
+                # level is null with a question, and values printed on one page are joined below
+                printed = _append_conflict(record, field, chosen, value, chosen_page, output['page'])
+                if printed and _source(output) == chosen_rank:
+                    tied.add(field)
             else:
                 chosen.setdefault('evidence', []).extend(
                     e for e in value.get('evidence', []) if e not in chosen['evidence']

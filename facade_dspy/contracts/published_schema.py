@@ -64,7 +64,9 @@ class Article(Record):
     finish: str | None
     color: str | None
     placements: list[Placement] = Field(description='The same values by page, detail, rail and condition.')
-    other: dict[str, str] = Field(description='Any other printed value, by name.')
+    other: dict[str, str | dict[str, int | float]] = Field(
+        description='Any other printed value, by name; a section size width x height as {"width": .., "height": ..}.'
+    )
     pages: list[int] = Field(description='Physical PDF pages where the article appears, sorted.')
 
 class Participant(Record):

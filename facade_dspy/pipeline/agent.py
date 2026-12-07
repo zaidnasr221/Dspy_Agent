@@ -585,7 +585,14 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
                 - (100 if re.search(r'contents|drawing overview', p['native_text'][:600], re.I) else 0)
                 for p in pages
             }
-            candidates = sorted(candidates, key=lambda u: -scores[u['pdf_page']])[:2]
+            ranked = sorted(candidates, key=lambda u: -scores[u['pdf_page']])
+            # The pilot reads the richest table page and the richest drawing page, so both kinds are checked
+            # before the rest; a catalogue with only one kind gets its two richest pages.
+            tables = {p['pdf_page'] for p in pages if p['table_candidates']}
+            table = next((u for u in ranked if u['pdf_page'] in tables), None)
+            drawing = next((u for u in ranked if u['pdf_page'] not in tables), None)
+            picked = [u for u in (table, drawing) if u]
+            candidates = picked + [u for u in ranked if u not in picked][: 2 - len(picked)]
         pilot = {u['unit_id'] for u in candidates}
         order = candidates + [u for u in self.units if u['unit_id'] not in pilot]
         if self.target_pages:

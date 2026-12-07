@@ -16,6 +16,8 @@ SIZES = ('depth', 'constraint')
 PLACED = ('edge_spacing', 'spacing')
 BOUND = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max ', 'approx': 'approx '}
 RANGE = re.compile(r'(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?')
+AS_PRINTED = ('profile_id', 'fastener', 'catalogue', 'system')
+SECTION = re.compile(r'(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?')
 ZERO = re.compile(r'(?<![\w.])0(?:\.0+)?(?![\w.])')
 
 def _number(value):
@@ -255,7 +257,7 @@ def _article(article, rows, unit='mm'):
             and key not in ('description', 'model_role')
             and not (placements and key.startswith(PLACED))
         ):
-            other[key] = text
+            other[key] = _section(text, unit) or text  # '20 x 16 mm' is {"width": 20, "height": 16}
             seen.add(text)
     # The values that matter come first, every one present (null when not printed); the rail and condition of
     # each value stay in placements below, for tools that draw conclusions from them.
@@ -325,6 +327,24 @@ def _review(article_db, assembly_db):
     unique = {json.dumps(item, sort_keys=True): item for item in items}
     return list(unique.values())
 
+def _section(text, unit='mm'):
+    """A section size printed width x height ('20 x 16', '20x16 mm') as {"width": .., "height": ..} in mm."""
+    found = SECTION.fullmatch(text.strip())
+    if not found:
+        return None
+    sizes = [parse_length(v, found[3] or unit) for v in found.group(1, 2)]
+    return None if None in sizes else dict(width=_mm(sizes[0][0]), height=_mm(sizes[1][0]))
+
+def lowercase(value, key=None):
+    """Every text of a deliverable in lowercase, so the same word is never two values. An article ID stays
+    exactly as printed (profile_id, and a fastener that can be one), as do the catalogue name and the system code
+    (SG / CC)."""
+    if isinstance(value, dict):
+        return {k: lowercase(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [lowercase(v, key) for v in value]
+    return value.lower() if isinstance(value, str) and key not in AS_PRINTED else value
+
 def _zero(value):
     if isinstance(value, dict):
         return any(_zero(v) for v in value.values())
@@ -339,7 +359,9 @@ def _zeros(articles):
         where = dict(pdf_page=min(article['pages'], default=None))
         values = [('depth', article['depth'])]
         values += [('edge_spacing', p['edge_spacing']) for p in article['placements']]
-        values += [(key, text) for key, text in article['other'].items() if text.endswith(' mm')]
+        values += [
+            (key, text) for key, text in article['other'].items() if isinstance(text, str) and text.endswith(' mm')
+        ]
         for field, value in values:
             message = f"{article['profile_id']}: {field} is 0 ({json.dumps(value)})"
             if value is not None and _zero(value) and message not in asked:

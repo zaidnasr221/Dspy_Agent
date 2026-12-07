@@ -367,3 +367,26 @@ def test_a_zero_is_asked_about_once_and_text_ranges_and_marks_are_published_as_f
     assert len(list(_zeros([article]))) == 1
     assert _value(dict(value='12-15 mm', unit=None)) == [12, 15]
     assert (_number(True), _number(False)) == ('yes', 'no')
+
+def test_a_section_size_is_width_and_height_in_mm():
+    articles, assemblies, rows = _databases()
+    articles['articles'][0]['other'] = dict(
+        section=dict(value='20 x 16', unit=None), tube=dict(value='2×1.6 cm', unit=None), note=dict(value='2 x d')
+    )
+    other = publish(articles, assemblies, rows, 'mm')[0]['articles'][0]['other']
+    assert other['section'] == dict(width=20, height=16) and other['tube'] == dict(width=20, height=16)
+    assert other['note'] == '2 x d'  # not two sizes: kept as printed
+
+def test_every_text_is_lowercase_but_an_article_id():
+    from facade_dspy.output.published import lowercase
+
+    published = dict(catalogue='MX Toggle', articles=[dict(profile_id='SG011', printed_role='Central Gasket')])
+    published['articles'][0]['other'] = dict(section=dict(width=20, height=16), finish='Anodised')
+    done = lowercase(published)
+    assert done['articles'][0] == dict(
+        profile_id='SG011',
+        printed_role='central gasket',
+        other=dict(section=dict(width=20, height=16), finish='anodised'),
+    )
+    assembly = lowercase(dict(participants=[dict(profile_id='LA026', name=None, role='Glass Holder')], system='SG'))
+    assert assembly == dict(participants=[dict(profile_id='LA026', name=None, role='glass holder')], system='SG')

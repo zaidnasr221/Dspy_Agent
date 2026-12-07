@@ -14,7 +14,8 @@ Everything under `data/internal/` is intermediate (the full records the delivera
 
 ## Values
 
-Every value is **as found** in the catalogue, in mm:
+Every value is **as found** in the catalogue, in mm. Every text is lowercase (one word is never two values);
+`profile_id` stays exactly as printed.
 
 | Printed | Published |
 |---|---|
@@ -26,6 +27,7 @@ Every value is **as found** in the catalogue, in mm:
 | `d`, `n.d`, `L - 92` (a rule) | `"d"`, `"n.d"`, `"L - 92"` (text) |
 | `5 mm (for 6mm glass)` | `"5 mm (for 6mm glass)"` (text with its condition) |
 | `-12` | `12` (every number is positive; signs are used only in calculations) |
+| `20 x 16` (a section size, in `other`) | `{"width": 20, "height": 16}` |
 
 ## article_db.json
 
@@ -36,7 +38,7 @@ conclusions from it.
 ```json
 {
   "profile_id": "LA026",
-  "printed_role": "SGU insert",
+  "printed_role": "sgu insert",
   "profile_role": null,
   "depth": 60,
   "constraint": null,
@@ -44,9 +46,9 @@ conclusions from it.
   "spacing": "d",
   "quantity": [2, null],
   "quantity_basis": "side",
-  "material": null, "finish": null, "color": "Black",
+  "material": null, "finish": null, "color": "black",
   "placements": [
-    {"page": 23, "detail": "SINGLE GLAZING", "rail": "top", "condition": "SINGLE GLAZING",
+    {"page": 23, "detail": "single glazing", "rail": "top", "condition": "single glazing",
      "edge_spacing": {"x0": [130, 180], "x1": [130, 180]},
      "spacing": "d", "spacing_span": "n.d", "quantity": null, "quantity_basis": null}
   ],
@@ -65,9 +67,9 @@ conclusions from it.
 | `edge_spacing` | End-to-centre (E/C) from a rail end to the centre of the nearest piece, the offset of a dimension line added. Per end, always a range `[min, max]`; a limit is a number in mm or a printed rule (`[100, "d/2"]`); an end printed alone holds for both. One value, or the list of the different values of the placements. |
 | `spacing` | Centre-to-centre spacing between neighbouring pieces on a rail. One value, or the different values as text `"max 300 mm \| max 400 mm"`. |
 | `quantity`, `quantity_basis` | A printed count with its basis (`2` per `transom`), or a printed rule as text. One value, or the lists of the different values. |
-| `material`, `finish`, `color` | As printed; several printed names are joined `EPDM \| rubber`. |
+| `material`, `finish`, `color` | As printed, in source order like every field (table first; same level that disagrees: `null` with a question); names printed on one page are joined `epdm \| rubber`. |
 | `placements` | One per detail, rail and printed condition: `edge_spacing`, `spacing`, `spacing_span` (the printed repeat span), `quantity`, `quantity_basis`. |
-| `other` | Every other printed value, by name; lengths in mm. Values that differ on one page (rows of one table) are joined `a \| b`. |
+| `other` | Every other printed value, by name; lengths in mm; a section size width × height as `{"width": 20, "height": 16}`. Values that differ on one page (rows of one table) are joined `a \| b`. |
 | `pages` | PDF pages where the article appears. |
 
 ## assembly_db.json

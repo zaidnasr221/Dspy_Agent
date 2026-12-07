@@ -64,7 +64,7 @@ reviewed.
 
 | Rule | Implementation |
 |---|---|
-| 6.1 Stored as printed. | Several printed names are joined `EPDM \| rubber`; `knowledge/scope_rules.json` material aliases are used only to compare values, never to change them. |
+| 6.1 Stored as printed; a conflict follows 2.1. | Like every field: the higher source wins with a question, the same level is `null` with a question, names printed on one page are joined `epdm \| rubber`. Case is not a difference ("EPDM" = "epdm"). |
 | 6.2 Equivalent names mapped to MaterialDB (postprocessing). | **Postponed** (see below). |
 
 ### 7. Conflicts and questions
@@ -74,6 +74,7 @@ reviewed.
 | 7.1 Values are compared after unit conversion, role normalisation and splitting into placements; a different condition, side or wording is not a conflict. | Lengths compared in mm; values at another rail, end or condition go to their own placement. |
 | 7.2 A real conflict is the same field of the same article or placement with two values on two pages; it follows 2.1. | Values differing on one page (rows of one table, e.g. infill per glass variation) are all kept, `a \| b`, with no question. |
 | 7.3 The reviewer's answers go to `answers.json`; on the next run an answered value fills its field and its question is closed. | `answers.json` in the results folder: `profile_id`, `field`, `value`, plus `page` / `rail` for one placement. Applied when the outputs are built, so a replay is enough; carried along with `--reuse`. |
+| 7.4 Every published text is lowercase, so one word is never two values; `profile_id` stays exactly as printed. | Applied last when the outputs are built (after the answers). Also kept as printed: a `fastener` (it can be an ID), the catalogue name and the system code (`SG` / `CC`). |
 
 ## Postponed
 

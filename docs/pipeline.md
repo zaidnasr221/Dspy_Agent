@@ -11,7 +11,7 @@ SHA-256. Running the same command again resumes: finished work is reused and not
 | 2 | Local index | Page index, printed page numbers, OCR search text (for `--target-pages`). | no |
 | 3 | Identity | Manufacturer, system and document name from the first pages. | yes |
 | 4 | Region plan | Split pages into regions (`units.json`). With `--target-pages`, add the pages they depend on ("see page 12", tables the drawing refers to). | no |
-| 5 | Pilot | The first pages are read and checked by a second call (source review) before the rest. A failed pilot stops the run. | yes |
+| 5 | Pilot | Two pages are read first, the richest table page and the richest drawing page (two of one kind when the catalogue has only one), and checked by a second call (source review) before the rest. A failed pilot stops the run. | yes |
 | 6 | Reading | Each region is read once: page kind, details, parts, IDs, measurements, tables, relations, notes. Up to `--workers` regions at once. | yes |
 | 7 | Relation check | Relations with at least one part that has a printed ID are verified by a second call. | yes |
 | 8 | Export | Plain Python: build the deliverables from the readings (below). | no |

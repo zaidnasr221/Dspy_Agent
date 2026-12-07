@@ -11,7 +11,7 @@
         },
         {
           "profile_id": null,
-          "name": "Transom",
+          "name": "transom",
           "role": "host"
         }
       ],
@@ -59,7 +59,7 @@
       "note": null
     },
     {
-      "relation": "other: Glazing gasket contact against glass.",
+      "relation": "other: glazing gasket contact against glass.",
       "participants": [
         {
           "profile_id": "237583",
@@ -87,7 +87,7 @@
         },
         {
           "profile_id": null,
-          "name": "Transom",
+          "name": "transom",
           "role": "host"
         }
       ],
@@ -97,7 +97,7 @@
       "note": null
     },
     {
-      "relation": "other: Inner glazing gasket contact.",
+      "relation": "other: inner glazing gasket contact.",
       "participants": [
         {
           "profile_id": "235545",
@@ -135,7 +135,7 @@
       "note": null
     },
     {
-      "relation": "other: Inner glazing gasket contact.",
+      "relation": "other: inner glazing gasket contact.",
       "participants": [
         {
           "profile_id": "235546",
@@ -163,7 +163,7 @@
         },
         {
           "profile_id": null,
-          "name": "Transom",
+          "name": "transom",
           "role": "host"
         }
       ],
@@ -182,7 +182,7 @@
         },
         {
           "profile_id": null,
-          "name": "Setting block",
+          "name": "setting block",
           "role": "supported_part"
         }
       ],
@@ -201,7 +201,7 @@
         },
         {
           "profile_id": null,
-          "name": "Transom",
+          "name": "transom",
           "role": "support"
         }
       ],
@@ -220,7 +220,7 @@
         },
         {
           "profile_id": null,
-          "name": "Transom",
+          "name": "transom",
           "role": "host"
         }
       ],
@@ -230,11 +230,11 @@
       "note": null
     },
     {
-      "relation": "other: Tape-to-plate contact.",
+      "relation": "other: tape-to-plate contact.",
       "participants": [
         {
           "profile_id": null,
-          "name": "Butyle tape (optional)",
+          "name": "butyle tape (optional)",
           "role": "source"
         },
         {

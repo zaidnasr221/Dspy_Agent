@@ -11,7 +11,7 @@
         },
         {
           "profile_id": null,
-          "name": "secondary sealant of the IGU",
+          "name": "secondary sealant of the igu",
           "role": "host"
         }
       ],
@@ -21,7 +21,7 @@
       "note": "before the silicone curing"
     },
     {
-      "relation": "other: Temporary positioning-tool contact, not a permanent fixing.",
+      "relation": "other: temporary positioning-tool contact, not a permanent fixing.",
       "participants": [
         {
           "profile_id": "LA024",
@@ -30,7 +30,7 @@
         },
         {
           "profile_id": null,
-          "name": "JIG for positioning insert chanel",
+          "name": "jig for positioning insert chanel",
           "role": "target"
         }
       ],
@@ -56,7 +56,7 @@
       "fastener": null,
       "system": "SG",
       "page": 23,
-      "note": "Between toggles"
+      "note": "between toggles"
     }
   ]
 }
