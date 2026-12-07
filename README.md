@@ -71,7 +71,6 @@ the same PDF always lands in the same folder.
 | `--workers N` | Read N regions at once after the pilot. |
 | `--retry-failed` / `--retry-pages 51,62` | Read again the failed jobs (all, or of these pages) in the same `--out`. A saved reply is replayed for free; add `--fresh-read` to pay for a new read instead. |
 | `--relation-feedback` | Recheck uncertain or unanswered relations with one more model call. |
-| `--trace-fixing-paths` | Trace empty fixing paths in tight details. |
 | `--index-only` | Download, render and index locally, with no model calls. |
 | `--replay --reuse <results>` | Rebuild the outputs from saved results, with no model calls. |
 | `--export-zip <path>` | Also write a data-only ZIP of the results. |
@@ -232,7 +231,6 @@ fails if they drift.
   output, `python tests/helpers/stage_pins.py --output-unchanged <stage>` and say why in the commit.
 - Every resume checks all four stage contracts (identity, extraction, review, relation check), even
   for a stage that never ran in that run: editing `REVIEW_RULES`, for example, refuses the whole run.
-- With `--trace-fixing-paths`, the extraction contract also holds the fixing-trace prompt and schema.
 - A run written before reading contracts cannot be verified and is refused before any model call;
   use a new `--out`.
 - What is done is kept in one file, `<run-id>/work/jobs.json` (with `queue.json` and `attempts.json` as

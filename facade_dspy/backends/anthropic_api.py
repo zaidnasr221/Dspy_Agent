@@ -97,7 +97,7 @@ class AnthropicMessages(HttpBackend):
 
     # --- one call ------------------------------------------------------------------------------
 
-    def execute(self, task, prompt, schema, folder, heartbeat):
+    def execute(self, task, prompt, schema, folder):
         files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix in {'.png', '.json', '.txt'})
         content = [
             {
@@ -128,7 +128,6 @@ class AnthropicMessages(HttpBackend):
         saved = None if FRESH_READ.get() else self.saved_reply(request_hash)
         if saved is not None:
             return saved
-        heartbeat()
         count = self.request('/count_tokens', base)['input_tokens']
         limit = self.prices.get('max_standard_input_tokens')
         if limit and count > limit:

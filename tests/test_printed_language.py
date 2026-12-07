@@ -99,8 +99,8 @@ def test_a_region_with_symbol_units_completes(tmp_path):
     from helpers.pipeline import FakeBackend, pdf_file
 
     class SymbolUnits(FakeBackend):
-        def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-            reply = super().execute(task, prompt, schema, folder, heartbeat)
+        def execute(self, task, prompt, schema, folder):
+            reply = super().execute(task, prompt, schema, folder)
             if task == 'extraction':
                 measurements = reply['output']['extraction']['measurements']
                 measurements.append(dict(measurements[0], property='angle', value=45, unit='°'))

@@ -18,14 +18,14 @@ class FailsOnPage(FakeBackend):
         super().__init__(calls)
         self.page, self.error, self.pages = page, error, []
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+    def execute(self, task, prompt, schema, folder):
         if task == 'extraction':
             page = read(folder / 'scope.json')['pdf_page']
             self.pages.append(page)
             if page == self.page:
                 self.calls.append(task)
                 raise self.error
-        return super().execute(task, prompt, schema, folder, heartbeat)
+        return super().execute(task, prompt, schema, folder)
 
 def separate_pages(path):
     """Three pages; page 3 shares no article with page 1, so it is not read as page 1's support."""

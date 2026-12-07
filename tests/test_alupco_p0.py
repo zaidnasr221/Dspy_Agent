@@ -159,8 +159,8 @@ def test_relationship_verification_gates_eligibility(verdict, status, reason):
 # --- End to end through the real export -----------------------------------------------
 
 class Page15(FakeBackend):
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-        reply = super().execute(task, prompt, schema, folder, heartbeat)
+    def execute(self, task, prompt, schema, folder):
+        reply = super().execute(task, prompt, schema, folder)
         if task == 'identity':
             reply['output'] = dict(ALUPCO)
         elif task == 'extraction':

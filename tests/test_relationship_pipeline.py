@@ -282,8 +282,8 @@ def test_relations_on_a_profile_drawing_are_an_assembly(tmp_path):
     verified relations go to the Assembly DB like those of a section; its parts still feed the Article DB."""
 
     class ProfileBackend(PipelineBackend):
-        def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-            reply = super().execute(task, prompt, schema, folder, heartbeat)
+        def execute(self, task, prompt, schema, folder):
+            reply = super().execute(task, prompt, schema, folder)
             if task == 'extraction' and reply['output']['extraction']['pdf_page'] == 1:
                 reply['output']['extraction']['details'][0]['view_type'] = 'profile_2d'
             return reply

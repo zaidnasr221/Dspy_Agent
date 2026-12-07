@@ -212,8 +212,8 @@ def table_page():
     )
 
 class PipelineBackend(FakeBackend):
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-        reply = super().execute(task, prompt, schema, folder, heartbeat)
+    def execute(self, task, prompt, schema, folder):
+        reply = super().execute(task, prompt, schema, folder)
         if task == 'identity':
             reply['output']['evidence_pages'] = [1]
         if task == 'extraction':

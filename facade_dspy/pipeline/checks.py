@@ -56,7 +56,7 @@ class SourceChecks:
             + '\nUNIT: '
             + json.dumps(unit)
         )
-        reply = execute_typed(self.backend, 'review', prompt, VisualReview, folder, self._heartbeat)
+        reply = execute_typed(self.backend, 'review', prompt, VisualReview, folder)
         review = VisualReview.model_validate(reply['output'])
         if review.unit_id != unit_id:
             raise ReplyRejected('Review belongs to another region')
@@ -141,7 +141,7 @@ class SourceChecks:
                 'Confirm endpoints and the complete fixing path from the drawing. '
                 'If evidence is still insufficient, keep the verdict uncertain.'
             )
-        reply = execute_typed(self.backend, 'relation_check', prompt, RelationCheck, folder, self._heartbeat)
+        reply = execute_typed(self.backend, 'relation_check', prompt, RelationCheck, folder)
         check = RelationCheck.model_validate(reply['output'])
         if check.unit_id != unit_id:
             raise ReplyRejected('Relationship check belongs to another region')

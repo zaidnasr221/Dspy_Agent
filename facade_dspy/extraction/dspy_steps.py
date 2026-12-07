@@ -217,9 +217,7 @@ class BackendAdapter(dspy.JSONAdapter):
         # give the same rejected answer, so it is a fresh, paid request.
         fresh = FRESH_READ.set(FRESH_READ.get() or earlier > 0)
         try:
-            reply = self.backend.execute(
-                'review', signature.instructions, model.model_json_schema(), attempt, lambda: None
-            )
+            reply = self.backend.execute('review', signature.instructions, model.model_json_schema(), attempt)
         except Exception as error:
             if isinstance(error, FATAL):
                 self.fatal = error
@@ -496,15 +494,13 @@ def main():
 class ProductionAdapter(dspy.JSONAdapter):
     """Typed DSPy boundary; budget, raw receipts and retries stay with the backend/queue."""
 
-    def __init__(self, backend, task, model, folder, heartbeat):
+    def __init__(self, backend, task, model, folder):
         super().__init__()
         self.backend, self.task, self.model = backend, task, model
-        self.folder, self.heartbeat, self.reply = folder, heartbeat, None
+        self.folder, self.reply = folder, None
 
     def __call__(self, lm, lm_kwargs, signature, demos, inputs):
-        self.reply = self.backend.execute(
-            self.task, inputs['prompt'], self.model.model_json_schema(), self.folder, self.heartbeat
-        )
+        self.reply = self.backend.execute(self.task, inputs['prompt'], self.model.model_json_schema(), self.folder)
         return [dict(result=self.model.model_validate(drop_empty_extra_keys(self.model, self.reply['output'])))]
 
 def drop_empty_extra_keys(model, output):
@@ -528,13 +524,13 @@ def drop_empty_extra_keys(model, output):
         holder.pop(key, None)
     return output
 
-def execute_typed(backend, task, prompt, model, folder, heartbeat):
+def execute_typed(backend, task, prompt, model, folder):
     """One DSPy prediction through the existing accountable backend, without a second network client."""
     signature = dspy.Signature(
         {'prompt': (str, dspy.InputField()), 'result': (model, dspy.OutputField())},
         instructions='Read the source using the supplied instructions.',
     )
-    adapter = ProductionAdapter(backend, task, model, folder, heartbeat)
+    adapter = ProductionAdapter(backend, task, model, folder)
     with backend_context(adapter):
         dspy.Predict(signature)(prompt=prompt)
     return adapter.reply

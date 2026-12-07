@@ -19,7 +19,7 @@ class FailPages(FakeBackend):
         super().__init__(calls)
         self.pages = set(pages)
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+    def execute(self, task, prompt, schema, folder):
         if task == 'extraction':
             page = read(folder / 'scope.json')['pdf_page']
             if page in self.pages:
@@ -27,7 +27,7 @@ class FailPages(FakeBackend):
                 self.calls.append(('failed', page))
                 raise ToolFailure('OpenAI HTTP 500: server error')
             self.calls.append(('read', page))
-        return super().execute(task, prompt, schema, folder, heartbeat)
+        return super().execute(task, prompt, schema, folder)
 
 def run(tmp_path, backend, **options):
     pdf = tmp_path / 'fixture.pdf'
@@ -87,31 +87,31 @@ def openai_backend(tmp_path, monkeypatch, sent):
 def test_same_request_replays_the_paid_reply_at_no_cost(tmp_path, monkeypatch):
     sent = []
     backend = openai_backend(tmp_path, monkeypatch, sent)
-    first = backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+    first = backend.execute('extraction', 'read', {}, tmp_path / 'inputs')
     assert first['cache_hit'] is False and sent == ['/input_tokens', '']
-    second = backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+    second = backend.execute('extraction', 'read', {}, tmp_path / 'inputs')
     assert sent == ['/input_tokens', '']  # nothing sent the second time
     assert second['cache_hit'] is True and second['reported_cost_usd'] == 0
     assert second['output'] == first['output'] and second['raw_response'] == first['raw_response']
-    other = backend.execute('extraction', 'a different prompt', {}, tmp_path / 'inputs', lambda: None)
+    other = backend.execute('extraction', 'a different prompt', {}, tmp_path / 'inputs')
     assert other['cache_hit'] is False  # a different request is paid
 
 def test_replies_paid_before_the_index_are_found_in_the_ledger(tmp_path, monkeypatch):
     sent = []
     backend = openai_backend(tmp_path, monkeypatch, sent)
-    backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+    backend.execute('extraction', 'read', {}, tmp_path / 'inputs')
     for index in (tmp_path / 'tool_cache').glob('openai-*.json'):
         index.unlink()
-    again = backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+    again = backend.execute('extraction', 'read', {}, tmp_path / 'inputs')
     assert again['cache_hit'] is True and sent == ['/input_tokens', '']
 
 def test_a_changed_saved_reply_is_refused(tmp_path, monkeypatch):
     sent = []
     backend = openai_backend(tmp_path, monkeypatch, sent)
-    first = backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+    first = backend.execute('extraction', 'read', {}, tmp_path / 'inputs')
     (tmp_path / first['raw_response']).write_text('{"status": "completed", "output": []}', encoding='utf-8')
     with pytest.raises(ToolFailure, match='changed'):
-        backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+        backend.execute('extraction', 'read', {}, tmp_path / 'inputs')
 
 # ---------- drop only the bad item ----------
 
@@ -167,8 +167,8 @@ class MessyPage(FakeBackend):
     """Extraction replies with good parts plus: a part off the page, a drawing number as article on a
     detail that does not exist, and a relation to the part that will be dropped."""
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-        reply = super().execute(task, prompt, schema, folder, heartbeat)
+    def execute(self, task, prompt, schema, folder):
+        reply = super().execute(task, prompt, schema, folder)
         if task == 'extraction':
             page = reply['output']['extraction']
             box = page['nodes'][0]['bbox']
@@ -201,8 +201,8 @@ class OffPage(FakeBackend):
         super().__init__(calls)
         self.bad = bad
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-        reply = super().execute(task, prompt, schema, folder, heartbeat)
+    def execute(self, task, prompt, schema, folder):
+        reply = super().execute(task, prompt, schema, folder)
         if task == 'extraction' and self.bad and reply['output']['extraction']['pdf_page'] == 2:
             page = reply['output']['extraction']
             for item in page['details'] + page['nodes'] + page['tables']:
@@ -216,12 +216,12 @@ def test_a_reply_with_every_box_off_the_page_fails_and_stays_retryable(tmp_path)
     assert result.coverage['complete_proposal_pages'] == [1, 2, 3, 4]
 
 class SeesFreshRead(FakeBackend):
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+    def execute(self, task, prompt, schema, folder):
         from facade_dspy.core.tool_protocol import FRESH_READ
 
         if task == 'extraction':
             self.calls.append((read(folder / 'scope.json')['pdf_page'], FRESH_READ.get()))
-        return super().execute(task, prompt, schema, folder, heartbeat)
+        return super().execute(task, prompt, schema, folder)
 
 @pytest.mark.parametrize('fresh', [False, True])
 def test_fresh_read_applies_only_to_the_retried_regions(tmp_path, fresh):
@@ -239,11 +239,11 @@ def test_fresh_read_pays_again_instead_of_replaying_the_saved_reply(tmp_path, mo
 
     sent = []
     backend = openai_backend(tmp_path, monkeypatch, sent)
-    backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
-    assert backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)['cache_hit']
+    backend.execute('extraction', 'read', {}, tmp_path / 'inputs')
+    assert backend.execute('extraction', 'read', {}, tmp_path / 'inputs')['cache_hit']
     token = FRESH_READ.set(True)
     try:
-        again = backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+        again = backend.execute('extraction', 'read', {}, tmp_path / 'inputs')
     finally:
         FRESH_READ.reset(token)
     assert not again['cache_hit'] and sent.count('') == 2
@@ -277,7 +277,7 @@ def test_openai_error_status_releases_the_reservation(tmp_path, monkeypatch, cod
     (tmp_path / 'inputs').mkdir()
     (tmp_path / 'inputs' / 'scope.json').write_text('{}', encoding='utf-8')
     with pytest.raises(ProviderRejected):
-        backend.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+        backend.execute('extraction', 'read', {}, tmp_path / 'inputs')
     assert Budget(tmp_path, 5, 0.5).summary()['outstanding_reservations_usd'] == 0
 
 # ---------- second review of 7457679 ----------
@@ -315,8 +315,8 @@ class OffPageWithUnknownDetail(OffPage):
     """Every box off the page, plus a part naming a detail that does not exist (normalize moves it
     to its review bucket, whose box is the whole page)."""
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-        reply = super().execute(task, prompt, schema, folder, heartbeat)
+    def execute(self, task, prompt, schema, folder):
+        reply = super().execute(task, prompt, schema, folder)
         if task == 'extraction' and self.bad and reply['output']['extraction']['pdf_page'] == 2:
             page = reply['output']['extraction']
             page['nodes'].append(dict(page['nodes'][0], id='lost', detail_id='nowhere'))
@@ -334,8 +334,8 @@ def test_a_reply_left_with_only_the_review_bucket_fails(tmp_path):
 class DrawingNumberOffPage(FakeBackend):
     """A part off the page whose article field holds a drawing number."""
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-        reply = super().execute(task, prompt, schema, folder, heartbeat)
+    def execute(self, task, prompt, schema, folder):
+        reply = super().execute(task, prompt, schema, folder)
         if task == 'extraction':
             page = reply['output']['extraction']
             page['nodes'].append(dict(page['nodes'][0], id='dwg', article_id='K1234567', bbox=[1.2, 0.1, 1.4, 0.2]))

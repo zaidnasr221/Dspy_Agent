@@ -9,8 +9,8 @@ from helpers.pipeline import FakeBackend, pdf_file
 class NamedReviewError(FakeBackend):
     """The review names one relationship as wrong; the verifier's verdict comes from 'mode'."""
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-        reply = super().execute(task, prompt, schema, folder, heartbeat)
+    def execute(self, task, prompt, schema, folder):
+        reply = super().execute(task, prompt, schema, folder)
         if task == 'review':
             unit = read(folder / 'scope.json')
             reply['output']['findings'] = [
@@ -184,10 +184,10 @@ def test_pilot_uses_only_committed_relationship_verdicts(tmp_path):
     from facade_dspy.core.tool_protocol import IncompleteRead
 
     class OrphanVerdict(NamedReviewError):
-        def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+        def execute(self, task, prompt, schema, folder):
             if task == 'relation_check':
                 raise IncompleteRead('Fixture failure before commit')
-            reply = super().execute(task, prompt, schema, folder, heartbeat)
+            reply = super().execute(task, prompt, schema, folder)
             if task == 'review':
                 uid = reply['output']['unit_id']
                 target = folder.parents[1] / 'verifications' / (objecthash(uid)[:24] + '.json')
@@ -211,8 +211,8 @@ def test_pilot_uses_only_committed_relationship_verdicts(tmp_path):
 @pytest.mark.parametrize('rejected_copy', [False, True])
 def test_duplicate_graph_edges_keep_candidate_and_distinct_conditions(tmp_path, rejected_copy):
     class Duplicate(FakeBackend):
-        def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-            reply = super().execute(task, prompt, schema, folder, heartbeat)
+        def execute(self, task, prompt, schema, folder):
+            reply = super().execute(task, prompt, schema, folder)
             if task == 'extraction':
                 rels = reply['output']['extraction']['relations']
                 rels.extend([dict(rels[0], predicate='fastened_with'), dict(rels[0], condition='Alternate assembly')])

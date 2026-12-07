@@ -11,8 +11,8 @@ from facade_dspy.core.storage import dump
 
 def test_supported_fixing_keeps_unknown_engagement_path_as_question(tmp_path):
     class PartialPathBackend(PipelineBackend):
-        def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-            result = super().execute(task, prompt, schema, folder, heartbeat)
+        def execute(self, task, prompt, schema, folder):
+            result = super().execute(task, prompt, schema, folder)
             if task == 'extraction' and result['output']['extraction']['pdf_page'] == 1:
                 fixing = result['output']['extraction']['relations'][0]
                 fixing.update(engages_in=None, fixing_evidence='engagement')
@@ -41,8 +41,8 @@ def test_explicit_support_references_are_not_dropped_by_two_page_cap(tmp_path):
 
 def test_printed_piece_values_reach_catalogue_database(tmp_path):
     class PrintedBackend(PipelineBackend):
-        def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-            result = super().execute(task, prompt, schema, folder, heartbeat)
+        def execute(self, task, prompt, schema, folder):
+            result = super().execute(task, prompt, schema, folder)
             if task == 'extraction' and result['output']['extraction']['pdf_page'] == 1:
                 page = result['output']['extraction']
                 screw = next(n for n in page['nodes'] if n['id'] == 'sc')

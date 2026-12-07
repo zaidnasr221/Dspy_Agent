@@ -58,7 +58,7 @@ class Backend:
     def __init__(self, answers):
         self.answers, self.calls = answers, []
 
-    def execute(self, task, prompt, schema, folder, heartbeat):
+    def execute(self, task, prompt, schema, folder):
         self.calls.append(schema['title'])
         answer = self.answers[schema['title']]
         return dict(output=answer.pop(0) if isinstance(answer, list) else answer, raw_response=None)

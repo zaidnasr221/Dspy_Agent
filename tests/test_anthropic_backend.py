@@ -24,7 +24,7 @@ from helpers.anthropic import backend, reply
 def test_one_call_with_images_counted_first_and_exact_reservation(tmp_path, monkeypatch):
     sent = []
     api, folder = backend(tmp_path, monkeypatch, sent)
-    result = api.execute('extraction', 'read the page', {'type': 'object'}, folder, lambda: None)
+    result = api.execute('extraction', 'read the page', {'type': 'object'}, folder)
     assert [endpoint for endpoint, _ in sent] == ['/count_tokens', '']  # count, then one call
     message = sent[1][1]
     assert message['model'] == 'claude-sonnet-5-5' and message['max_tokens'] == 32000  # room for default thinking
@@ -54,7 +54,7 @@ def test_cost_counts_cache_writes_reads_and_the_long_prompt_tier():
 def test_long_prompt_tier_is_reserved_too(tmp_path, monkeypatch):
     sent = []
     api, folder = backend(tmp_path, monkeypatch, sent, model='claude-haiku-5-5', count=120_000)
-    api.execute('review', 'check', {}, folder, lambda: None)
+    api.execute('review', 'check', {}, folder)
     assert read(tmp_path / 'cost_ledger.json')[0]['reserved_usd'] == pytest.approx(
         (120_000 * 0.50 + 16000 * 2.50) / 1e6
     )
@@ -62,8 +62,8 @@ def test_long_prompt_tier_is_reserved_too(tmp_path, monkeypatch):
 def test_same_request_replays_the_saved_reply_at_no_cost(tmp_path, monkeypatch):
     sent = []
     api, folder = backend(tmp_path, monkeypatch, sent)
-    first = api.execute('extraction', 'read', {}, folder, lambda: None)
-    again = api.execute('extraction', 'read', {}, folder, lambda: None)
+    first = api.execute('extraction', 'read', {}, folder)
+    again = api.execute('extraction', 'read', {}, folder)
     assert len(sent) == 2 and again['cache_hit'] and again['reported_cost_usd'] == 0
     assert again['output'] == first['output']
 
@@ -71,11 +71,11 @@ def test_max_tokens_stop_is_an_incomplete_read_and_bad_json_fails(tmp_path, monk
     sent = []
     api, folder = backend(tmp_path, monkeypatch, sent, answer=reply(stop='max_tokens'))
     with pytest.raises(IncompleteRead):
-        api.execute('extraction', 'read', {}, folder, lambda: None)
+        api.execute('extraction', 'read', {}, folder)
     (tmp_path / 'b').mkdir()
     api, folder = backend(tmp_path / 'b', monkeypatch, sent, answer=reply(text='no json here'))
     with pytest.raises(ToolFailure, match='JSON'):
-        api.execute('extraction', 'read', {}, folder, lambda: None)
+        api.execute('extraction', 'read', {}, folder)
 
 def test_json_in_a_code_fence_is_read():
     assert parse_json('```json\n{"a": 1}\n```') == {'a': 1}
@@ -129,7 +129,7 @@ def _send(tmp_path, monkeypatch, answer, waits=None):
     folder = tmp_path / 'inputs'
     folder.mkdir()
     (folder / 'scope.json').write_text('{}', encoding='utf-8')
-    return api.execute('extraction', 'read', {}, folder, lambda: None)
+    return api.execute('extraction', 'read', {}, folder)
 
 def _raise(error):
     def answer(req, timeout):
@@ -180,15 +180,15 @@ def test_a_refusal_has_its_own_error_and_is_not_paid_again(tmp_path, monkeypatch
     sent = []
     api, folder = backend(tmp_path, monkeypatch, sent, answer=reply(text='I cannot help with that.', stop='refusal'))
     with pytest.raises(ModelRefusal):
-        api.execute('extraction', 'read', {}, folder, lambda: None)
+        api.execute('extraction', 'read', {}, folder)
     paid = len(sent)
     with pytest.raises(ModelRefusal):  # the retry replays the saved refusal for free
-        api.execute('extraction', 'read', {}, folder, lambda: None)
+        api.execute('extraction', 'read', {}, folder)
     assert len(sent) == paid
     token = FRESH_READ.set(True)
     try:
         with pytest.raises(ModelRefusal):  # --fresh-read pays for a new attempt
-            api.execute('extraction', 'read', {}, folder, lambda: None)
+            api.execute('extraction', 'read', {}, folder)
     finally:
         FRESH_READ.reset(token)
     assert len(sent) > paid
@@ -205,12 +205,12 @@ def test_the_run_releases_what_a_timed_out_call_held(tmp_path):
             super().__init__(calls)
             self.budget = budget
 
-        def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+        def execute(self, task, prompt, schema, folder):
             if task == 'extraction' and read(folder / 'scope.json')['pdf_page'] == 2:
                 attempt = self.budget.reserve('page-2', dict(backend='fake'), amount=0.2)
                 self.budget.mark_sent_without_reply(attempt, 'fake timeout')
                 raise TimeoutError('The read operation timed out')
-            return super().execute(task, prompt, schema, folder, heartbeat)
+            return super().execute(task, prompt, schema, folder)
 
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
     result = FacadeExtractionAgent(

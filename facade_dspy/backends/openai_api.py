@@ -90,7 +90,7 @@ class OpenAIResponses(HttpBackend):
                     return reply
         return None
 
-    def execute(self, task, prompt, schema, folder, heartbeat):
+    def execute(self, task, prompt, schema, folder):
         files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix in {'.png', '.json', '.txt'})
         # The fixed rules go in their own block with a cache breakpoint; the text sent is unchanged.
         rules = (READING_RULES, REVIEW_RULES, RELATION_RULES, IDENTITY_RULES)
@@ -129,7 +129,6 @@ class OpenAIResponses(HttpBackend):
         saved = None if FRESH_READ.get() else self.saved_reply(task, request_hash)
         if saved is not None:
             return saved  # the same request was paid before: replay its reply at no cost
-        heartbeat()
         count = self.request('/input_tokens', {k: base[k] for k in ('model', 'input', 'text')})['input_tokens']
         price = self.prices
         if count > price['max_standard_input_tokens']:

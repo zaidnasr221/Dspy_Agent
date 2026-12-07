@@ -92,7 +92,7 @@ class FakeBackend:
         self.calls = calls
         self.mode = mode
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+    def execute(self, task, prompt, schema, folder):
         self.calls.append(task)
         if task == 'identity':
             output = dict(

@@ -15,17 +15,13 @@ def test_located_quote_requires_transcription_inside_detail():
 
 def test_typed_boundary_preserves_backend_receipt_and_task(tmp_path):
     class Backend:
-        def execute(self, task, prompt, schema, folder, heartbeat):
-            heartbeat()
+        def execute(self, task, prompt, schema, folder):
             assert task == 'identity' and prompt == 'read identity'
             assert schema == Identity.model_json_schema()
             return dict(output=dict(manufacturer='Example', system_name='Test'), cost_usd=0.02, raw_response='receipt')
 
-    ticks = []
-    result = dspy_steps.execute_typed(
-        Backend(), 'identity', 'read identity', Identity, tmp_path, lambda: ticks.append(1)
-    )
-    assert result['cost_usd'] == 0.02 and result['raw_response'] == 'receipt' and ticks == [1]
+    result = dspy_steps.execute_typed(Backend(), 'identity', 'read identity', Identity, tmp_path)
+    assert result['cost_usd'] == 0.02 and result['raw_response'] == 'receipt'
     assert result['output']['manufacturer'] == 'Example'
 
 def test_spacing_reward_rejects_unlocated_quote():

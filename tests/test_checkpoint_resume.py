@@ -74,12 +74,12 @@ class StopOnce(FakeBackend):
         super().__init__(calls)
         self.task, self.error = task, error
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+    def execute(self, task, prompt, schema, folder):
         if task == self.task and self.error is not None:
             error, self.error = self.error, None
             self.calls.append(task)
             raise error
-        return super().execute(task, prompt, schema, folder, heartbeat)
+        return super().execute(task, prompt, schema, folder)
 
 def run(tmp_path, backend):
     pdf = tmp_path / 'fixture.pdf'
@@ -150,7 +150,7 @@ class Overlap(FakeBackend):
     def committed(self, job):
         return WorkQueue(next(self.run_dir.glob('*/work'))).status(job) == 'completed'
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+    def execute(self, task, prompt, schema, folder):
         if task == 'extraction':
             page = read(folder / 'scope.json')['pdf_page']
             if page == 2:
@@ -161,7 +161,7 @@ class Overlap(FakeBackend):
                     time.sleep(0.05)
             elif page == 3:
                 assert self.slow_started.wait(30)
-        return super().execute(task, prompt, schema, folder, heartbeat)
+        return super().execute(task, prompt, schema, folder)
 
 def test_two_workers_one_commits_while_the_other_runs(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=3)

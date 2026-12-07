@@ -47,7 +47,7 @@ def call(tmp_path, monkeypatch, provider, answer, usage=True):
     folder = tmp_path / 'inputs'
     folder.mkdir(exist_ok=True)
     (folder / 'scope.json').write_text('{}', encoding='utf-8')
-    return api.execute('extraction', 'read', {}, folder, lambda: None)
+    return api.execute('extraction', 'read', {}, folder)
 
 def raising(error):
     def answer(req):

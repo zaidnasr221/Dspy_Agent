@@ -96,7 +96,7 @@ def test_piece_layout_prompt_reads_notation_and_classes(monkeypatch):
 
 def test_no_part_classes_remain_and_the_system_parts_only_guide_the_model():
     profiles = rules.knowledge('system_profiles')
-    assert set(profiles) == {'_doc', 'rule', 'systems', 'view_routing'} and not hasattr(rules, 'classes')
+    assert set(profiles) == {'_doc', 'systems', 'view_routing'} and not hasattr(rules, 'classes')
     for system in profiles['systems'].values():  # printed wording, never a class key
         assert all('_' not in part for part in system['decided_by'] + system['typical_parts'])
         assert ', '.join(system['decided_by']) in READING_RULES and ', '.join(system['typical_parts']) in READING_RULES

@@ -11,8 +11,8 @@ import shutil
 from facade_dspy.output import publication
 
 class GraphFixture(FakeBackend):
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-        reply = super().execute(task, prompt, schema, folder, heartbeat)
+    def execute(self, task, prompt, schema, folder):
+        reply = super().execute(task, prompt, schema, folder)
         if task == 'extraction':
             result = reply['output']['extraction']
             result['instructions'].append(

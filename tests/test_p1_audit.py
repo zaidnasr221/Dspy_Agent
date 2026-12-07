@@ -43,8 +43,8 @@ def test_legacy_verdicts_cannot_confirm_an_ambiguous_claim():
 
 def test_distinct_claims_with_the_same_endpoints_keep_separate_verdicts_on_replay(tmp_path):
     class VariantBackend(FakeBackend):
-        def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-            reply = super().execute(task, prompt, schema, folder, heartbeat)
+        def execute(self, task, prompt, schema, folder):
+            reply = super().execute(task, prompt, schema, folder)
             if task == 'extraction':
                 rows = reply['output']['extraction']['relations']
                 rows.append(dict(rows[0], condition='Alternate assembly', evidence='Different callout'))

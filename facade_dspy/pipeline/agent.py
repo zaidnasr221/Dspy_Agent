@@ -144,10 +144,6 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
             desc='Confirm or reject each statically valid relationship in a region against its source images.',
         )
 
-    def _heartbeat(self):
-        """Backends call this while they wait for a reply; one process runs a run (.agent.lock) and the
-        job store has no leases, so there is nothing to renew."""
-
     def _support_inputs(self, unit, folder):
         candidates = self.support_plan.get(str(unit['pdf_page']), [])
         if not self.target_pages:
@@ -192,7 +188,7 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
             + '\nDOCUMENT: '
             + json.dumps(self.identity, ensure_ascii=False)
         )
-        reply = execute_typed(self.backend, 'extraction', prompt, VisualResult, folder, self._heartbeat)
+        reply = execute_typed(self.backend, 'extraction', prompt, VisualResult, folder)
         visual = self.profiling.call('response_schema_validation', VisualResult.model_validate, reply['output'])
         if visual.unit_id != unit_id:
             raise ReplyRejected('Response belongs to a different region')
@@ -397,7 +393,7 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
         for i, n in enumerate(selected):
             shutil.copy2(self.run / 'images' / f'p{n:04}.png', folder / ('source.png' if i == 0 else f'page{n}.png'))
         prompt = IDENTITY_RULES + str(selected)
-        reply = self.backend.execute('identity', prompt, Identity.model_json_schema(), folder, self._heartbeat)
+        reply = self.backend.execute('identity', prompt, Identity.model_json_schema(), folder)
         identity = Identity.model_validate(reply['output']).model_dump()
         if any(p not in selected for p in identity['evidence_pages']):
             raise ReplyRejected('Identity evidence references an unseen page')

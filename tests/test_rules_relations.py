@@ -111,8 +111,8 @@ def test_relationship_status(rel, source, target, disputed, expected):
 class Mixed(FakeBackend):
     """Adds an inferred relation, an unresolved subject and hard-to-parse article IDs."""
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-        reply = super().execute(task, prompt, schema, folder, heartbeat)
+    def execute(self, task, prompt, schema, folder):
+        reply = super().execute(task, prompt, schema, folder)
         if task == 'extraction':
             result = reply['output']['extraction']
             box = result['details'][0]['bbox']

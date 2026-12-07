@@ -21,12 +21,12 @@ class Failing(Backend):
         super().__init__(answers)
         self.failures = failures
 
-    def execute(self, task, prompt, schema, folder, heartbeat):
+    def execute(self, task, prompt, schema, folder):
         number = len(self.calls) + 1
         if number in self.failures:
             self.calls.append(schema['title'])
             raise self.failures[number]
-        return super().execute(task, prompt, schema, folder, heartbeat)
+        return super().execute(task, prompt, schema, folder)
 
 def run(backend, workdir):
     return dspy_steps.complete([output()], backend, workdir, {}, TEXT, page_spans=SPANS, detail_boxes=BOXES)
@@ -162,14 +162,14 @@ class Caching(Backend):
         super().__init__(answers)
         self.saved, self.paid = {}, 0
 
-    def execute(self, task, prompt, schema, folder, heartbeat):
+    def execute(self, task, prompt, schema, folder):
         from facade_dspy.core.tool_protocol import FRESH_READ
 
         key = (schema['title'], prompt, (folder / 'inputs.json').read_text(encoding='utf-8'))
         if key in self.saved and not FRESH_READ.get():
             return dict(self.saved[key], cache_hit=True)
         self.paid += 1
-        self.saved[key] = super().execute(task, prompt, schema, folder, heartbeat)
+        self.saved[key] = super().execute(task, prompt, schema, folder)
         return self.saved[key]
 
 REJECTED = dict(view_type='table', reason='guess', evidence='not on the page')
@@ -226,13 +226,13 @@ def test_the_command_releases_what_timed_out_and_killed_calls_held(tmp_path, mon
             super().__init__(deepcopy(GOOD))
             self.budget, self.timed_out = budget, False
 
-        def execute(self, task, prompt, schema, folder, heartbeat):
+        def execute(self, task, prompt, schema, folder):
             if not self.timed_out:
                 self.timed_out = True
                 attempt = self.budget.reserve('first', dict(backend='fake'), amount=0.1)
                 self.budget.mark_sent_without_reply(attempt, 'fake timeout')  # what a real backend does
                 raise TimeoutError('The read operation timed out')
-            return super().execute(task, prompt, schema, folder, heartbeat)
+            return super().execute(task, prompt, schema, folder)
 
     monkeypatch.setattr(openai_api, 'OpenAIResponses', lambda run, budget, model, **_: TimesOutOnce(budget))
     out = tmp_path / 'steps'

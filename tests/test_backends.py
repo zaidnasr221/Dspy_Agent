@@ -52,10 +52,10 @@ def test_billing_stops_run_and_next_invocation_resumes(tmp_path, task, stage):
     from facade_dspy.core.tool_protocol import InsufficientCredits
 
     class OutOfCredits(FakeBackend):
-        def execute(self, name, prompt, schema, folder, heartbeat=lambda: None):
+        def execute(self, name, prompt, schema, folder):
             if name == task:
                 raise InsufficientCredits('fixture: credits rejected')
-            return super().execute(name, prompt, schema, folder, heartbeat)
+            return super().execute(name, prompt, schema, folder)
 
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
     first = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: OutOfCredits([]))

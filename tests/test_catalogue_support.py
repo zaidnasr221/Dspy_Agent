@@ -42,11 +42,11 @@ def test_target_page_reads_support_image_and_records_original_scope(tmp_path, mo
     from helpers.relationships import PipelineBackend
 
     class Backend(PipelineBackend):
-        def execute(self, task, prompt, schema, folder, heartbeat):
+        def execute(self, task, prompt, schema, folder):
             if task == 'extraction' and 'p0001:' in prompt:
                 assert (folder / 'support_p0002.png').is_file()
                 assert read(folder / 'support_pages.json')[0]['pdf_page'] == 2
-            return super().execute(task, prompt, schema, folder, heartbeat)
+            return super().execute(task, prompt, schema, folder)
 
     monkeypatch.setattr(
         'facade_dspy.pipeline.agent.catalogue_support',

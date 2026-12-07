@@ -66,7 +66,7 @@ def test_reserve_and_cost_follow_the_table(tmp_path, monkeypatch):
         'input_tokens_details': {'cached_tokens': 400_000, 'cache_write_tokens': 200_000},
     }
     api = backend(tmp_path, monkeypatch, 'vision-test', usage)
-    result = api.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+    result = api.execute('extraction', 'read', {}, tmp_path / 'inputs')
     row = json.loads((tmp_path / 'cost_ledger.json').read_text(encoding='utf-8'))[0]
     assert row['reserved_usd'] == pytest.approx(4.0 + 24000 * 20.0 / 1_000_000)  # input as written + max output
     assert result['reported_cost_usd'] == pytest.approx(
@@ -88,7 +88,7 @@ def test_input_limit_comes_from_the_table(tmp_path, monkeypatch):
     )
     api = backend(tmp_path, monkeypatch, 'small', {})
     with pytest.raises(Exception, match='threshold'):
-        api.execute('extraction', 'read', {}, tmp_path / 'inputs', lambda: None)
+        api.execute('extraction', 'read', {}, tmp_path / 'inputs')
 
 def test_unlisted_or_non_vision_models_are_refused(tmp_path, monkeypatch):
     monkeypatch.setenv('OPENAI_API_KEY', 'test-key')

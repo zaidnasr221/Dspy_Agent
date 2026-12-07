@@ -22,9 +22,9 @@ class PayingBackend(FakeBackend):
         super().__init__(calls)
         self.budget = budget
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+    def execute(self, task, prompt, schema, folder):
         attempt = self.budget.reserve(f'{task}:{folder}', dict(backend='paying fake'), amount=self.COST)
-        reply = super().execute(task, prompt, schema, folder, heartbeat)
+        reply = super().execute(task, prompt, schema, folder)
         self.budget.settle(attempt, dict(total_cost_usd=self.COST))
         return reply
 

@@ -20,20 +20,20 @@ class Malformed(FakeBackend):
         super().__init__(calls)
         self.bad = bad
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+    def execute(self, task, prompt, schema, folder):
         if task == 'extraction' and self.calls.count('extraction') + 1 in self.bad:
             self.calls.append(task)
             raise MalformedReply('Synthetic invalid JSON')
-        return super().execute(task, prompt, schema, folder, heartbeat)
+        return super().execute(task, prompt, schema, folder)
 
 class Truncating(FakeBackend):
     """The whole drawing page (page 1) is cut short by the output limit; every other region fits."""
 
-    def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
+    def execute(self, task, prompt, schema, folder):
         if task == 'extraction' and read(folder / 'scope.json')['unit_id'] == 'p0001:full':
             self.calls.append('truncated')
             raise IncompleteRead('Synthetic output-token limit')
-        return super().execute(task, prompt, schema, folder, heartbeat)
+        return super().execute(task, prompt, schema, folder)
 
 def unit_ids(result):
     return [u['unit_id'] for u in read(Path(result.output_directory) / 'units.json')]
@@ -110,7 +110,7 @@ def test_anthropic_reply_without_json_is_malformed(tmp_path, monkeypatch):
 
     api, folder = backend(tmp_path, monkeypatch, [], answer=reply(text='no json here'))
     with pytest.raises(MalformedReply):
-        api.execute('extraction', 'read', {}, folder, lambda: None)
+        api.execute('extraction', 'read', {}, folder)
 
 def openai_backend(tmp_path, monkeypatch, response):
     from facade_dspy.backends.openai_api import OpenAIResponses
@@ -149,7 +149,7 @@ USAGE = {'input_tokens': 100, 'output_tokens': 10}
 def test_openai_only_the_output_limit_is_cut_short(tmp_path, monkeypatch, response, error):
     api, folder = openai_backend(tmp_path, monkeypatch, response)
     with pytest.raises(error) as raised:
-        api.execute('extraction', 'read', {}, folder, lambda: None)
+        api.execute('extraction', 'read', {}, folder)
     assert type(raised.value) is error
 
 def scanned_pdf(path, pages=2):

@@ -47,8 +47,8 @@ def test_only_the_public_contracts():
 
 def test_rich_output_verification_and_replay(tmp_path):
     class Backend(PipelineBackend):
-        def execute(self, task, prompt, schema, folder, heartbeat=lambda: None):
-            reply = super().execute(task, prompt, schema, folder, heartbeat)
+        def execute(self, task, prompt, schema, folder):
+            reply = super().execute(task, prompt, schema, folder)
             if task == 'extraction' and reply['output']['extraction']['pdf_page'] == 1:
                 page = cc_section()
                 page['details'][0].update(view_type='assembly_section_2d', position='Transom')

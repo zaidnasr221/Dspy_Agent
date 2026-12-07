@@ -1,6 +1,5 @@
 {
   "_doc": "Guides the model's system_type decision (CC or SG) from the parts printed or drawn in a detail; the reading rules show it to the model. The code never computes a system from it.",
-  "rule": "CC when any CC 'decided_by' part is in the detail; otherwise SG when any SG 'decided_by' part is; otherwise null.",
   "systems": {
     "CC": {
       "decided_by": [
@@ -27,8 +26,7 @@
         "glass",
         "cleat",
         "glass support"
-      ],
-      "glass_retention": "mechanical: screws through the pressure plate and isolator into the profile"
+      ]
     },
     "SG": {
       "decided_by": [
@@ -48,8 +46,7 @@
         "weather seal",
         "cleat",
         "glass support"
-      ],
-      "glass_retention": "chemical: the glass is bonded to the frame by silicone"
+      ]
     }
   },
   "view_routing": {
