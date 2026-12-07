@@ -5,7 +5,7 @@ deliverables per catalogue:
 
 - **ARTICLE DB** (`article_db.json`): one record per `profile_id` with its `printed_role`,
   `depth`, `constraint`, `material`, `finish`, `color`,
-  `placements` (per detail, rail and condition: `edge_spacing` per end, `spacing`, `spacing_span`, `quantity`
+  `placements` (per detail, rail and condition: `edge_spacing` per end, `spacing`, `quantity`
   with its `quantity_basis`) and everything else printed (`other`). Values are numbers in mm or `[min, max]`,
   e.g. `{"x0": [100, 150], "x1": [100, 150]}`; a printed rule such as `"d"` stays text.
 - **ASSEMBLY DB** (`assembly_db.json`): one record per relationship between articles. A part without a

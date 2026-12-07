@@ -15,7 +15,7 @@ def _databases():
         material=dict(value='EPDM', unit=None, bound=None, condition=None, evidence=[REF]),
         other=dict(
             description=dict(value='IGU Toggle', evidence=[REF]),
-            spacing_span=dict(value='n.d'),  # already in the placement
+            spacing_span=dict(value='n.d'),  # a repeat span: not published
             length=dict(value=50.0, unit='mm'),
         ),
         occurrences=[dict(page=4), dict(page=3)],
@@ -75,7 +75,6 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
             condition=None,
             edge_spacing=dict(x0=[100, 150], x1=[100, 150]),  # a number or [min, max] in mm, per end
             spacing='d',
-            spacing_span='n.d',
             quantity='As per toggle distribution',
             quantity_basis=None,
         )
@@ -128,7 +127,6 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
             condition='DOUBLE GLAZING',
             edge_spacing=None,
             spacing='d',
-            spacing_span='n.d',
             quantity=None,
             quantity_basis=None,
         ),
@@ -139,7 +137,6 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
             condition='DOUBLE GLAZING',
             edge_spacing=None,
             spacing=None,
-            spacing_span=None,
             quantity=[2, None],  # min 2
             quantity_basis='side',
         ),

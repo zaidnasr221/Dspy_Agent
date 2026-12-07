@@ -50,7 +50,7 @@ conclusions from it.
   "placements": [
     {"page": 23, "detail": "single glazing", "rail": "top", "condition": "single glazing",
      "edge_spacing": {"x0": [130, 180], "x1": [130, 180]},
-     "spacing": "d", "spacing_span": "n.d", "quantity": null, "quantity_basis": null}
+     "spacing": "d", "quantity": null, "quantity_basis": null}
   ],
   "other": {"infill_mm": "6mm glass or composite sh. mm | 8 mm", "length": "50 mm"},
   "pages": [22, 23, 24, 25]
@@ -68,7 +68,7 @@ conclusions from it.
 | `spacing` | Centre-to-centre spacing between neighbouring pieces on a rail. One value, or the different values as text `"max 300 mm \| max 400 mm"`. |
 | `quantity`, `quantity_basis` | A printed count with its basis (`2` per `transom`), or a printed rule as text. One value, or the lists of the different values. |
 | `material`, `finish`, `color` | As printed, in source order like every field (table first; same level that disagrees: `null` with a question); names printed on one page are joined `epdm \| rubber`. |
-| `placements` | One per detail, rail and printed condition: `edge_spacing`, `spacing`, `spacing_span` (the printed repeat span), `quantity`, `quantity_basis`. |
+| `placements` | One per detail, rail and printed condition: `edge_spacing`, `spacing`, `quantity`, `quantity_basis`. |
 | `other` | Every other printed value, by name; lengths in mm; a section size width × height as `{"width": 20, "height": 16}`. Values that differ on one page (rows of one table) are joined `a \| b`. |
 | `pages` | PDF pages where the article appears. |
 

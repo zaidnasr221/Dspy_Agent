@@ -30,7 +30,6 @@ class Placement(Record):
         'a printed rule, a missing limit null; an end printed alone holds for both.'
     )
     spacing: Size | None = Field(description='Centre-to-centre spacing, e.g. [null, 300] (max 300) or a printed "d".')
-    spacing_span: str | None = Field(description='Printed repeat span, e.g. "n.d".')
     quantity: int | float | list[int | float | None] | str | None = Field(
         description='As printed in the catalogue: a count (2) or a printed rule; null when none is printed.'
     )

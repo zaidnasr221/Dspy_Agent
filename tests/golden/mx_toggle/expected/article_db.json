@@ -127,7 +127,6 @@
           "condition": "face mounting assembly",
           "edge_spacing": null,
           "spacing": null,
-          "spacing_span": null,
           "quantity": 2,
           "quantity_basis": "transom"
         }
@@ -158,7 +157,6 @@
           "condition": "face mounting assembly",
           "edge_spacing": null,
           "spacing": null,
-          "spacing_span": null,
           "quantity": 2,
           "quantity_basis": "transom"
         }
@@ -189,7 +187,6 @@
           "condition": "face mounting assembly",
           "edge_spacing": null,
           "spacing": null,
-          "spacing_span": null,
           "quantity": 2,
           "quantity_basis": "transom"
         }
@@ -220,7 +217,6 @@
           "condition": "face mounting assembly",
           "edge_spacing": null,
           "spacing": null,
-          "spacing_span": null,
           "quantity": 4,
           "quantity_basis": "transom"
         }
@@ -251,7 +247,6 @@
           "condition": "side mounting assembly",
           "edge_spacing": null,
           "spacing": null,
-          "spacing_span": null,
           "quantity": 2,
           "quantity_basis": "transom"
         }
@@ -340,7 +335,6 @@
             ]
           },
           "spacing": "d",
-          "spacing_span": "m.d",
           "quantity": null,
           "quantity_basis": null
         },
@@ -360,7 +354,6 @@
             ]
           },
           "spacing": "d",
-          "spacing_span": "n.d",
           "quantity": null,
           "quantity_basis": null
         },
@@ -371,7 +364,6 @@
           "condition": "double glazing; for each side",
           "edge_spacing": null,
           "spacing": null,
-          "spacing_span": null,
           "quantity": [
             2,
             null
@@ -413,7 +405,6 @@
           "condition": "double glazing",
           "edge_spacing": null,
           "spacing": null,
-          "spacing_span": null,
           "quantity": 2,
           "quantity_basis": "panel"
         },
@@ -424,7 +415,6 @@
           "condition": "single glazing",
           "edge_spacing": null,
           "spacing": null,
-          "spacing_span": null,
           "quantity": 2,
           "quantity_basis": "panel"
         }
@@ -494,7 +484,6 @@
             ]
           },
           "spacing": "d",
-          "spacing_span": "m.d",
           "quantity": null,
           "quantity_basis": null
         },
@@ -514,7 +503,6 @@
             ]
           },
           "spacing": "d",
-          "spacing_span": "n.d",
           "quantity": null,
           "quantity_basis": null
         },
@@ -525,7 +513,6 @@
           "condition": "single glazing; for each side",
           "edge_spacing": null,
           "spacing": null,
-          "spacing_span": null,
           "quantity": [
             2,
             null
@@ -569,7 +556,6 @@
           "condition": "single glazing",
           "edge_spacing": null,
           "spacing": null,
-          "spacing_span": null,
           "quantity": 4,
           "quantity_basis": "shadow box frame"
         }

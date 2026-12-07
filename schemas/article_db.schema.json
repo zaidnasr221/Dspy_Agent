@@ -539,18 +539,6 @@
           "description": "Centre-to-centre spacing, e.g. [null, 300] (max 300) or a printed \"d\".",
           "title": "Spacing"
         },
-        "spacing_span": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Printed repeat span, e.g. \"n.d\".",
-          "title": "Spacing Span"
-        },
         "quantity": {
           "anyOf": [
             {
@@ -605,7 +593,6 @@
         "condition",
         "edge_spacing",
         "spacing",
-        "spacing_span",
         "quantity",
         "quantity_basis"
       ],

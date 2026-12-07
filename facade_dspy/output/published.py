@@ -130,8 +130,7 @@ def _placement(row, details=None):
         quantity, basis = _quantity(row['quantity'], row.get('quantity_bound'), row.get('quantity_per'))
     values = dict(
         edge_spacing=_edge(row),
-        spacing=spacing,
-        spacing_span=row.get('spacing_span_rule'),
+        spacing=spacing,  # the printed repeat span ('n.d') is read but not published (engineer: not needed)
         quantity=quantity,
         quantity_basis=basis,
     )
@@ -186,7 +185,6 @@ def _empty(**values):
         'condition',
         'edge_spacing',
         'spacing',
-        'spacing_span',
         'quantity',
         'quantity_basis',
     )
