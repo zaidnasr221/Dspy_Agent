@@ -89,8 +89,9 @@ def _canonical(field, value):
     if field == 'material':
         return canonical_material(value)
     # One printed value written two ways ('7 – 9 mm', '7-9'; '16 mm', '16'): mm is the catalogue unit.
-    match = re.fullmatch(rf'({NUMBER})(?:\s*[-–—]\s*({NUMBER}))?(?:\s*mm)?', value.strip())
-    return '-'.join(part for part in match.groups() if part) if match else value
+    match = re.fullmatch(rf'({NUMBER})(?:\s*[-–—]\s*({NUMBER}))?(?:\s*mm)?', value.strip(), re.I)
+    # 'Black' and 'black' are one value: the deliverables are lowercase.
+    return '-'.join(part for part in match.groups() if part) if match else ' '.join(value.casefold().split())
 
 def merge_conflicts(conflicts, facts=()):
     """One conflict per field: claims of the same printed meaning ('16 mm', '16') are one claim with all their

@@ -67,7 +67,8 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
     articles, assemblies, review = publish(*_databases())
     first, second = articles['articles']
     assert (first['printed_role'], first['material'], first['pages']) == ('IGU Toggle', 'EPDM', [3, 4])
-    assert first['other'] == {'length': '50 mm'}  # description is the name; the span is in the placement
+    # description is the name; the span is in the placement; a printed quantity rule is other.quantity_rule
+    assert first['other'] == {'length': '50 mm', 'quantity_rule': 'As per toggle distribution'}
     assert first['placements'] == [
         dict(
             page=None,
@@ -76,7 +77,7 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
             condition=None,
             edge_spacing=dict(x0=[100, 150], x1=[100, 150]),  # a number or [min, max] in mm, per end
             spacing='d',
-            quantity='As per toggle distribution',
+            quantity=None,  # a rule is not a count (engineer)
         )
     ]
     assert second['printed_role'] is None  # no table or profile sheet prints a name
@@ -249,7 +250,14 @@ def test_other_lengths_are_in_mm_and_other_units_counts_and_codes_stay_as_printe
         die_no=dict(value=32466, unit=None),
     )
     other = publish(articles, assemblies, rows, 'cm')[0]['articles'][0]['other']
-    assert other == dict(length='25 mm', printed_size='120 mm', weight='1.2 kg/m', pieces='36', die_no='32466')
+    assert other == dict(
+        length='25 mm',
+        printed_size='120 mm',
+        weight='1.2 kg/m',
+        pieces='36',
+        die_no='32466',
+        quantity_rule='As per toggle distribution',
+    )
 
 def test_a_calculated_zero_is_kept_and_asked_about():
     articles, assemblies, rows = _databases()

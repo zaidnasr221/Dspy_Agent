@@ -20,7 +20,7 @@ from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.output.placement_values import _mm, _number
 
 UNIT_PAGES = knowledge('catalogue_unit')['pages']
-SECTION = re.compile(r'(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?')
+SECTION = re.compile(r'(\d+(?:\.\d+)?)\s*[xX×*]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?')
 
 def catalogue_unit(page_texts):
     """The catalogue's base length unit, read from a printed note such as "all dimensions in mm" on its first

@@ -7,7 +7,7 @@ import re
 
 from facade_dspy.catalogue.conflicts import conflict_text
 from facade_dspy.contracts.published_schema import Article, ArticleDB, AssemblyDB, Placement
-from facade_dspy.output.questions import close, not_printed, question
+from facade_dspy.output.questions import asked_fields, close, not_printed, question
 from facade_dspy.output.units import in_mm, section_size
 from facade_dspy.output.placement_values import (
     _number,
@@ -35,6 +35,19 @@ def _spacing_text(value):
         )
     return value if isinstance(value, str) else f'{_number(value)} mm'
 
+def _count_text(value):
+    """One published count as text: 2, 'min 2', 'max 4', '2-4', or a printed rule."""
+    if isinstance(value, list):
+        low, high = value
+        return (
+            f'min {_number(low)}'
+            if high is None
+            else f'max {_number(high)}'
+            if low is None
+            else f'{_number(low)}-{_number(high)}'
+        )
+    return _number(value) if isinstance(value, (int, float)) else str(value)
+
 def _summary(placements):
     """edge_spacing, spacing, quantity and quantity_basis of the article: the one value of its placements, or
     their different values (spacing as text 'a | b'); null when none is printed."""
@@ -42,7 +55,7 @@ def _summary(placements):
     def distinct(*fields):
         found = {}
         for p in placements:
-            value = tuple(p[f] for f in fields)
+            value = tuple(p.get(f) for f in fields)
             if value[0] is not None:
                 found.setdefault(json.dumps(value), value)
         return list(found.values())
@@ -57,7 +70,12 @@ def _summary(placements):
         else spacings[0]
         if len(spacings) == 1
         else ' | '.join(map(_spacing_text, spacings)),
-        quantity=None if not counts else counts[0][0] if len(counts) == 1 else [c[0] for c in counts],
+        # different counts as text 'a | b', so a list stays one count's [min, max]
+        quantity=None
+        if not counts
+        else counts[0][0]
+        if len(counts) == 1
+        else ' | '.join(_count_text(c[0]) for c in counts),
         quantity_basis=None if not counts else counts[0][1] if len(counts) == 1 else [c[1] for c in counts],
     )
 
@@ -84,6 +102,10 @@ def _article(article, rows, unit='mm'):
         ):
             other[key] = section_size(text, unit) or text  # '20 x 16 mm' is {"width": 20, "height": 16}
             seen.add(text)
+    # A quantity rule printed in a detail ('as per grids') is not a count (engineer): it is other.quantity_rule.
+    rules = [row['quantity_rule'] for row in rows if row.get('quantity_rule')]
+    if rules and 'quantity_rule' not in other:
+        other['quantity_rule'] = ' | '.join(dict.fromkeys(rules))
     # What a count is per ('side', 'transom') is not a main field (engineer): when printed it is in other.
     summary = _summary(placements)
     basis = summary.pop('quantity_basis')
@@ -132,6 +154,11 @@ def _numbered(assemblies, ids):
     least one of its parts prints an article ID; a part without one appears by its printed name or kind."""
     return [item for item in assemblies if any(p['article'] in ids for p in item['participants'])]
 
+def _fields(missing):
+    """The fields not printed, without the pipeline's own notes ('variant not identified: ..', 'rail or unit
+    unresolved'): those are not fields the reviewer can fill."""
+    return [m for m in missing or [] if re.fullmatch(r'\w+', m)]
+
 def _review(article_db, assembly_db):
     """questions.json entries for what the deliverables leave out: conflicts, missing fields and evidence."""
     items = []
@@ -144,8 +171,8 @@ def _review(article_db, assembly_db):
             question('conflict', f'{name}: {conflict_text(c)}', where, about=(name, [c['field']]))
             for c in article['conflicts']
         ]
-        if article.get('missing_information'):
-            items.append(not_printed(name, article['missing_information'], where))
+        if missing := _fields(article.get('missing_information')):
+            items.append(not_printed(name, missing, where))
         evidence = [ref for value in article.values() if isinstance(value, dict) for ref in value.get('evidence') or []]
         evidence += [ref for value in article.get('other', {}).values() for ref in value.get('evidence') or []]
         if evidence:
@@ -156,8 +183,8 @@ def _review(article_db, assembly_db):
             f" ({item['inference_reason']})" if item.get('inference_reason') else ''
         )
         items.append(question('evidence', message, dict(pdf_page=item['page']), evidence=item['evidence']))
-        if item.get('missing_information'):
-            message = f"{names}: not printed: {', '.join(item['missing_information'])}"
+        if missing := _fields(item.get('missing_information')):
+            message = f"{names}: not printed: {', '.join(missing)}"
             items.append(question('missing_information', message, dict(pdf_page=item['page'])))
     unique = {json.dumps(item, sort_keys=True): item for item in items}
     return list(unique.values())
@@ -198,8 +225,15 @@ def _zeros(articles):
 ARTICLE_FIELDS = set(Article.model_fields) - {'profile_id', 'placements', 'other', 'pages'}
 PLACEMENT_FIELDS = set(Placement.model_fields) - {'page', 'rail'}
 
-def _answer(article, answer):
-    """Apply one answer to its article; the reason it cannot be applied, or None."""
+def _fold(value):
+    """A rail is matched as the published deliverables print it: in lowercase."""
+    return value.casefold() if isinstance(value, str) else value
+
+def _answer(article, answer, asked=()):
+    """Apply one answer to its article; the reason it cannot be applied, or None. An other value can be set when
+    the article has it or a question asks for it (asked: the fields its questions are about), such as a value
+    left out for a conflict; it is kept as given (text, or a width x height {"width", "height"}). A placement
+    answer sets the article's summary of its placements again (edge_spacing, spacing, quantity)."""
     if not isinstance(answer, dict) or not {'profile_id', 'field', 'value'} <= set(answer):
         return 'an answer needs profile_id, field and value'
     field, value = answer['field'], answer['value']
@@ -211,16 +245,18 @@ def _answer(article, answer):
         where = [
             p
             for p in article['placements']
-            if all(p[k] == answer[k] for k in ('page', 'rail') if answer.get(k) is not None)
+            if all(_fold(p[k]) == _fold(answer[k]) for k in ('page', 'rail') if answer.get(k) is not None)
         ]
         if not where:
             return 'no placement on that page / rail'
         for placement in where:
             placement[field] = value
+        summary = _summary(article['placements'])
+        article.update((k, summary[k]) for k in ('edge_spacing', 'spacing', 'quantity'))
     elif field in ARTICLE_FIELDS:
         article[field] = value
-    elif field in article['other']:
-        article['other'][field] = value if isinstance(value, str) else json.dumps(value)
+    elif field in article['other'] or field in asked:
+        article['other'][field] = value if isinstance(value, (str, dict)) else json.dumps(value)
     else:
         return f'{field} is not a field of the article'
     Article.model_validate(article)  # a value of the wrong shape is refused here
@@ -238,7 +274,7 @@ def apply_answers(published, questions, answers):
         pid = answer.get('profile_id') if isinstance(answer, dict) else None
         kept = deepcopy(articles.get(pid))
         try:
-            reason = _answer(articles.get(pid), answer)
+            reason = _answer(articles.get(pid), answer, asked_fields(questions, pid))
         except (ValueError, TypeError, KeyError) as error:  # pydantic's ValidationError is a ValueError
             reason = str(error).splitlines()[0]
         if reason:

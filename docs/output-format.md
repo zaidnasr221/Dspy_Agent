@@ -51,7 +51,8 @@ conclusions from it.
      "edge_spacing": {"x0": [130, 180], "x1": [130, 180]},
      "spacing": "d", "quantity": null}
   ],
-  "other": {"quantity_basis": "side", "infill_mm": "6mm glass or composite sh. mm | 8 mm", "length": "50 mm"},
+  "other": {"quantity_basis": "side", "infill_mm": "6mm glass or composite sh. mm | 8 mm", "length": "50 mm",
+            "quantity_rule": "as per toggle distribution"},
   "pages": [22, 23, 24, 25]
 }
 ```
@@ -61,14 +62,14 @@ conclusions from it.
 | `profile_id` | The article ID exactly as printed (a string). A part with no printed ID has no record. |
 | `printed_role` | The name printed in the article table, else on a single-component (profile) page; never a drawing label. `null` when neither prints one. Names printed on one page are joined `a \| b`. |
 | `profile_role` | The class of the part: `null` here, set by the classification service. |
-| `depth` | The piece's size along the rail: a depth printed as a depth ("Depth 50 mm"), else 2 × \|edge offset\|, else `null`. |
+| `depth` | The piece's size along the rail: a depth printed as a depth ("Depth 50 mm"), else 2 × \|edge offset\| (a printed offset only), else `null`. |
 | `constraint` | A size printed on the part that limits its use: `5`, `[6, 7]`, `Ø8` → `8`. Chosen in source order (table first); two sources of the same level that disagree give `null` with a question; sizes printed on one page (rows of one table) are all kept, `"14.5 mm \| 20.5 mm"`. |
 | `edge_spacing` | End-to-centre (E/C) from a rail end to the centre of the nearest piece, the offset of a dimension line added. Per end, always a range `[min, max]`; a limit is a number in mm or a printed rule (`[100, "d/2"]`); an end printed alone holds for both. One value, or the list of the different values of the placements. |
 | `spacing` | Centre-to-centre spacing between neighbouring pieces on a rail. One value, or the different values as text `"max 300 mm \| max 400 mm"`. |
-| `quantity` | A printed count (`2`), or a printed rule as text. One value, or the list of the different values. What the count is per (`side`, `transom`), when printed, is `other.quantity_basis`. |
+| `quantity` | A printed count (`2`, a range `[2, 4]`). One value, or the different values as text `"2 \| 2-4"`. What the count is per (`side`, `transom`), when printed, is `other.quantity_basis`; a printed rule ("as per grids") is `other.quantity_rule` and the quantity stays `null`, with no question. |
 | `material`, `finish`, `color` | As printed, in source order like every field (table first; same level that disagrees: `null` with a question); names printed on one page are joined `epdm \| rubber`. |
 | `placements` | One per detail, rail and printed condition: `edge_spacing`, `spacing`, `quantity`. |
-| `other` | Every other printed value, by name; lengths in mm; a section size width × height as `{"width": 20, "height": 16}`. Values that differ on one page (rows of one table) are joined `a \| b`. |
+| `other` | Every other printed value, by name; lengths in mm; a section size width × height as `{"width": 20, "height": 16}`. Values that differ on one page (rows of one table) are joined `a \| b`; values of the same source on two pages are left out, with a question. |
 | `pages` | PDF pages where the article appears. |
 
 ## assembly_db.json

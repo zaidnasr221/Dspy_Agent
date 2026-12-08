@@ -205,10 +205,14 @@ def _value(fact, **extra):
     )
 
 def _edge(fact):
-    """offset_applied comes from the edge_spacing calculation (catalogue_databases._edge_distance)."""
+    """offset_applied comes from the edge_spacing calculation (catalogue_databases._edge_distance). An offset
+    printed without its own unit is in the printed value's unit (source_unit), kept as offset_unit."""
+    reference = fact.get('edge_reference')
+    if reference and reference.get('offset') is not None and not reference.get('offset_unit'):
+        reference = dict(reference, offset_unit=fact.get('source_unit'))
     return _value(
         fact,
-        edge_reference=fact.get('edge_reference'),
+        edge_reference=reference,
         rail=fact.get('rail'),
         printed_value=_clean(fact.get('source_value')),
         offset_applied=fact.get('offset_applied'),

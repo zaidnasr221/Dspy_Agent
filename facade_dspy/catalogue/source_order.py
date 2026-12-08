@@ -6,7 +6,7 @@ One order for the whole catalogue, at three granularities:
 - a page: the best output read on it (`page_levels`), for a value whose evidence names only its page.
 
 A profile sheet is an article drawn alone (profile_2d) or any drawing on a page of profile drawings. When two
-sources disagree the lower level wins, with a question; two different values from the same level give no value
+sources disagree the higher source (the lower level number) wins, with a question; two different values from the same level give no value
 (null), with a question; values printed on one page are kept together (rule 7.2).
 """
 

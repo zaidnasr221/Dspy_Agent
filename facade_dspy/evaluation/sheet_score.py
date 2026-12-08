@@ -51,10 +51,19 @@ def _given(article, field):
             else [_text(value)]
         )
     places = [p.get(field) for p in article.get('placements') or []]
-    values = [
-        v for value in [article.get(field), *places] for v in (value.values() if isinstance(value, dict) else [value])
-    ]
-    return list(dict.fromkeys(_text(v) for v in values if v is not None))  # an E/C per end: each end's value
+    values = [v for value in [article.get(field), *places] for v in _parts(value)]
+    return list(dict.fromkeys(_text(v) for v in values if v is not None))
+
+def _parts(value):
+    """The single values of a published value: an E/C per end (each end's range), the different values of the
+    placements (a list of E/Cs, or text joined 'a | b'); a list of two limits is one range [min, max]."""
+    if isinstance(value, dict):
+        return [v for end in value.values() for v in _parts(end)]
+    if isinstance(value, list) and not (len(value) == 2 and all(not isinstance(v, (dict, list)) for v in value)):
+        return [v for item in value for v in _parts(item)]
+    if isinstance(value, str) and ' | ' in value:
+        return [v.strip() for v in value.split(' | ')]
+    return [value]
 
 def score(gold, data):
     pages = set(gold['pages'])

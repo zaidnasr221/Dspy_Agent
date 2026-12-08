@@ -19,7 +19,7 @@ reviewed.
 | Rule | Implementation |
 |---|---|
 | 1.1 The catalogue's base unit is read from its intro pages ("all dimensions in mm"); every value follows it unless stated otherwise; mm when none is printed. | The first pages' native or OCR text is matched against `knowledge/catalogue_unit.json`; the unit is recorded in `data/internal/catalogue_unit.json`. |
-| 1.2 Every value is converted to mm in the output. | Lengths with a unit are converted; a number without a unit takes the catalogue unit. Other units (g/m, cm⁴, degrees), counts and codes stay as printed. |
+| 1.2 Every value is converted to mm in the output. | Every length field (`knowledge/printed_size.json`: the size and length properties, plus depth, edge_spacing, spacing) is in mm: a printed unit is converted, a number without a unit takes the catalogue unit, an offset without its own unit takes its value's. Other units (g/m, cm⁴, degrees), counts and codes stay as printed. |
 | 1.3 Every number in the output is positive; signs are used only inside calculations (offset direction). | abs() on every published number. |
 | 1.4 A calculation that gives 0 is kept, with a question. | `zero_value` question for depth, E/C after its offset, and converted values. |
 
@@ -27,7 +27,7 @@ reviewed.
 
 | Rule | Implementation |
 |---|---|
-| 2.1 Order veto: tables → single component → assembly component → else. On a conflict, the higher source wins, with a question. | Applied inside a detail (`assembly._pick`) and across the catalogue (`deliverables._merge`). Two different values from the **same** level: `null`, with a question (no source wins). |
+| 2.1 Order veto: tables → single component → assembly component → else. On a conflict, the higher source wins, with a question. | Applied inside a detail (`assembly._pick`) and across the catalogue (`deliverables._merge`). Two different values from the **same** level on two pages: `null`, with a question (no source wins), also when one page prints several values (2026-12-08). The pages are those the values are printed on (their evidence), not the page of the detail that read them. |
 | 2.2 IDs match exactly ("A100" is not "A1001"). | IDs are keys; only spacing inside a printed number ("32 466" = "32466") is normalised. A footnote mark is part of the ID. |
 | 2.3 Every match of an ID is a reference, in a dedicated JSON. | `data/references.json`: per `profile_id`, every place the model read it (page, detail or table, view, label). |
 
@@ -54,11 +54,11 @@ reviewed.
 | Rule | Implementation |
 |---|---|
 | 5.1 Values are stored as found: a number or a range (min, max). | Numbers in mm or `[min, max]`; a single limit is `[null, max]` / `[min, null]`. Approximate values, printed rules (`d`, `L - 92`) and values printed with a condition stay as printed text. |
-| 5.2 `edge_spacing` is end-to-centre: the printed value plus the signed offset of the dimension line; no offset on that side: the printed value is the E/C. Stored per end; one end printed holds for both; no end printed holds for both. | `{"x0": [min, max], "x1": [min, max]}`, always a range; a limit is a number in mm or a printed rule (`[100, "d/2"]`, a zero offset dropped); one calculation (`edge_spacing.edge_to_centre`); `as_printed` treats a missing offset as 0 when building the outputs (the paid DSPy step is unchanged). |
-| 5.3 `depth` is the piece's size along the rail: as printed when stated, else 2 × \|offset\|, else `null`. | Stated = its printed text names it a depth (`knowledge/printed_size.json` `depth_markers`: "depth", "deep"). A bare size beside the part ("JM001 9 mm") is its constraint (5.4). |
-| 5.4 `constraint`: one field for any size printed on the part that limits its use: 5, [6, 13], Ø8 → 8. | Size properties in `knowledge/printed_size.json`. One field on the article, chosen in source order (2.1): the table's size wins over a drawing's, with a question; sizes of one page are all kept (7.2). |
+| 5.2 `edge_spacing` is end-to-centre: the printed value plus the signed offset of the dimension line; no offset on that side: the printed value is the E/C. Stored per end; one end printed holds for both; no end printed holds for both. | `{"x0": [min, max], "x1": [min, max]}`, always a range; a limit is a number in mm or a printed rule (`[100, "d/2"]`, a zero offset dropped); one calculation (`edge_spacing.edge_to_centre`); `as_printed` treats a missing offset as 0 for the E/C only; the offset itself stays unprinted (`null`), so it gives no depth (5.3). |
+| 5.3 `depth` is the piece's size along the rail: as printed when stated, else 2 × \|offset\|, else `null`. | Stated = its printed text names it a depth (`knowledge/printed_size.json` `depth_markers`: "depth", "deep"). A bare size beside the part ("JM001 9 mm") is its constraint (5.4). Only a printed offset gives a depth (2026-12-08). |
+| 5.4 `constraint`: one field for any size printed on the part that limits its use: 5, [6, 13], Ø8 → 8. | Size properties in `knowledge/printed_size.json`. One field on the article, from a table or a single component, as a number or a range (`"5-7"` is `[5, 7]`). Chosen in source order (2.1): the table's size wins over a drawing's, with a question (the table's sizes of one page joined `a \| b`); sizes of one page are all kept, with no question (7.2). |
 | 5.5 `spacing` and `quantity` are stored as printed, together or alone. | No value is computed from the other. |
-| 5.6 A quantity is stored with its basis. | `quantity` (`2`); what it is per, when printed, is `other.quantity_basis` (`transom`), not a main field (2026-12-07). A printed rule stays text. |
+| 5.6 A quantity is stored with its basis. | `quantity` (`2`, a printed range `[2, 4]`); what it is per, when printed, is `other.quantity_basis` (`transom`), not a main field (2026-12-07). `quantity` is a printed count only: a printed rule ("as per grids") is `other.quantity_rule`, no rule is applied, and the quantity is then not asked for (2026-12-08). |
 
 ### 6. Material, finish, color
 
@@ -71,9 +71,9 @@ reviewed.
 
 | Rule | Implementation |
 |---|---|
-| 7.1 Values are compared after unit conversion, role normalisation and splitting into placements; a different condition, side or wording is not a conflict. | Lengths compared in mm; values at another rail, end or condition go to their own placement. |
+| 7.1 Values are compared after unit conversion, role normalisation and splitting into placements; a different condition, side or wording is not a conflict. | Lengths compared in mm; text compared without letter case; values at another rail, rail end (x0 / x1) or condition go to their own placement. |
 | 7.2 A real conflict is the same field of the same article or placement with two values on two pages; it follows 2.1. | Values differing on one page (rows of one table, e.g. infill per glass variation) are all kept, `a \| b`, with no question. |
-| 7.3 The reviewer's answers go to `answers.json`; on the next run an answered value fills its field and its question is closed. | `answers.json` in the results folder: `profile_id`, `field`, `value`, plus `page` / `rail` for one placement. Applied when the outputs are built, so a replay is enough; carried along with `--reuse`. |
+| 7.3 The reviewer's answers go to `answers.json`; on the next run an answered value fills its field and its question is closed. | `answers.json` in the results folder: `profile_id`, `field`, `value`, plus `page` / `rail` for one placement. Applied when the outputs are built, so a replay is enough; carried along with `--reuse`. An `other` value left out for its question can be answered; a placement answer updates the article's summary. |
 | 7.4 Every published text is lowercase, so one word is never two values; `profile_id` stays exactly as printed. | Applied last when the outputs are built (after the answers). Also kept as printed: a `fastener` (it can be an ID), the catalogue name and the system code (`SG` / `CC`). |
 
 ## Postponed

@@ -4,8 +4,17 @@ import re
 from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.knowledge.numbers import NUMBER, alternatives, length_units, parse_length
 
-LENGTH_FIELDS = {'printed_size', 'depth', 'edge_spacing', 'spacing'}
-LENGTH = re.compile(rf'\s*({NUMBER})\s*[-–]\s*({NUMBER})\s*({alternatives(length_units())})?\s*', re.I)
+_SIZES = knowledge('printed_size')
+# Every field holding a printed length (knowledge/printed_size.json): compared and published in mm (rule 7/8).
+LENGTH_FIELDS = {
+    'printed_size',
+    'depth',
+    'edge_spacing',
+    'spacing',
+    *_SIZES['size_properties'],
+    *_SIZES['length_properties'],
+}
+LENGTH = re.compile(rf'\s*({NUMBER})\s*[-–—]\s*({NUMBER})\s*({alternatives(length_units())})?\s*', re.I)
 _SPAN = knowledge('spacing_notation')['repeat_span_patterns']
 _SEPARATOR = '|'.join(map(re.escape, _SPAN['separators']))
 _REPEAT_SPAN = re.compile(
@@ -44,5 +53,9 @@ def comparison_key(field, value, unit=None, bound=None):
             default = "interval" if len(numbers) == 2 else "exact"
             parsed = parse_length(value, unit)
             return numbers, unit_mm, (parsed[1] if parsed else None) or bound or default
-        return str(value), unit, bound
-    return str(value), unit, bound
+        return _text_key(value), unit, bound
+    return _text_key(value), unit, bound
+
+def _text_key(value):
+    """'Black' and 'black ' are one printed value: the deliverables are lowercase."""
+    return ' '.join(str(value).casefold().split())

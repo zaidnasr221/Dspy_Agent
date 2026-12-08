@@ -251,42 +251,10 @@
               "type": "string"
             },
             {
-              "items": {
-                "anyOf": [
-                  {
-                    "type": "integer"
-                  },
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "items": {
-                      "anyOf": [
-                        {
-                          "type": "integer"
-                        },
-                        {
-                          "type": "number"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "type": "array"
-                  },
-                  {
-                    "type": "string"
-                  }
-                ]
-              },
-              "type": "array"
-            },
-            {
               "type": "null"
             }
           ],
-          "description": "The printed count or rule: one value, or the different values of the placements.",
+          "description": "The printed count: one value ([min, max] for a printed range), or the different values of the placements as text joined \"a | b\"; null when no count is printed (a printed rule is other.quantity_rule).",
           "title": "Quantity"
         },
         "material": {

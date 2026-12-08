@@ -41,6 +41,15 @@ def close(questions, answer):
             kept.append(dict(item, message=_not_printed(pid, fields), **{ABOUT: dict(about, fields=fields)}))
     return kept
 
+def asked_fields(questions, profile_id):
+    """The fields the open questions about one article ask for."""
+    return {
+        f
+        for item in questions
+        if (item.get(ABOUT) or {}).get('profile_id') == profile_id
+        for f in item[ABOUT]['fields']
+    }
+
 def public(questions):
     """The questions as questions.json lists them: without what they are about internally."""
     return [{k: v for k, v in item.items() if k != ABOUT} for item in questions]

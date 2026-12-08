@@ -207,6 +207,76 @@
     }
   },
   {
+    "category": "conflict",
+    "message": "JM132: printed_role: For shadow box infill (p25) | 5mm Internal gasket (p58)",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "JM010: constraint: 6 – 7 mm (p22) | 6 mm (p58)",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "SP0070: not printed: depth, edge_spacing, spacing, material, finish, color",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "JM132: not printed: edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "LA024: not printed: depth, edge_spacing, spacing, material, finish, color",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "LA025: not printed: depth, material, finish, color",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "LA027: not printed: depth, edge_spacing, spacing, material, finish, color",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "LA026: not printed: material, finish",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "JM001: not printed: edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "JM010: not printed: edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
     "category": "source_or_model_question",
     "message": "Glass-configuration cells contain section illustrations rather than textual configurations; null table cells do not mean that the illustrations are absent.",
     "provenance": {
@@ -411,6 +481,20 @@
       "source_image": "images/p0022.png",
       "reading_method": "OpenAI Responses visual reading",
       "review_status": "proposed"
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "411406: length_rule: d - 115 (p23) | n.(d - 115) (p25)",
+    "provenance": {
+      "pdf_page": 23
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "411406: not printed: depth, edge_spacing, spacing, material, finish, color",
+    "provenance": {
+      "pdf_page": 23
     }
   },
   {
@@ -690,6 +774,13 @@
     }
   },
   {
+    "category": "missing_information",
+    "message": "LA039: not printed: depth, edge_spacing, spacing, material, finish, color",
+    "provenance": {
+      "pdf_page": 24
+    }
+  },
+  {
     "category": "relationship_validation",
     "message": "a6 -fixed_to-> a8: unresolved (relationship_not_verified)",
     "provenance": {
@@ -966,6 +1057,97 @@
     }
   },
   {
+    "category": "conflict",
+    "message": "SG011: printed_role: Central gasket (p25) | Central gasket for wet finishing (p58)",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "SG011: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "EM009: not printed: depth, edge_spacing, spacing, material, finish, color",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "EM070: not printed: depth, edge_spacing, spacing, material, finish, color",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "VE116: not printed: depth, edge_spacing, spacing, material, finish, color",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "VM034: not printed: depth, edge_spacing, spacing, material, finish, color",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "CM014: not printed: depth, edge_spacing, spacing, material, finish, color",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "OM100: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "OM004: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "OM006: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "OM023: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "OM042: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "W150: not printed: depth, edge_spacing, spacing, quantity, finish",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
     "category": "source_or_model_question",
     "message": "See fabrication catalogue for machining",
     "provenance": {
@@ -1124,6 +1306,104 @@
       "source_image": "images/p0025.png",
       "reading_method": "OpenAI Responses visual reading",
       "review_status": "proposed"
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "CM031: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "CM163: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "JM004: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "JM006: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "JM007: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "JM008: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "JM009: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "JM012: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "JM014: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "JM081: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "JM167: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "2409: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "69A39: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "SG012: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 58
     }
   },
   {
@@ -1290,285 +1570,5 @@
       0.902
     ],
     "status": "unresolved; not human approval"
-  },
-  {
-    "category": "conflict",
-    "message": "411406: length_rule: d - 115 (p23) | n.(d - 115) (p25)",
-    "provenance": {
-      "pdf_page": 23
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "411406: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 23
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "SP0070: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "JM132: printed_role: For shadow box infill (p25) | 5mm Internal gasket (p58)",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "JM132: not printed: edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "SG011: printed_role: Central gasket (p25) | Central gasket for wet finishing (p58)",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "SG011: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "EM009: not printed: depth, edge_spacing, spacing, material, finish, color, quantity reference occurrence unresolved",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "EM070: not printed: depth, edge_spacing, spacing, material, finish, color, quantity reference occurrence unresolved",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "VE116: not printed: depth, edge_spacing, spacing, material, finish, color, quantity reference occurrence unresolved",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "VM034: not printed: depth, edge_spacing, spacing, material, finish, color, quantity reference occurrence unresolved",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "CM014: not printed: depth, edge_spacing, spacing, material, finish, color, quantity reference occurrence unresolved",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "LA024: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "LA025: not printed: depth, material, finish, color, spacing rail or unit unresolved, quantity reference occurrence unresolved",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "LA027: not printed: depth, edge_spacing, spacing, material, finish, color, quantity reference occurrence unresolved",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "LA026: not printed: material, finish, spacing rail or unit unresolved, quantity reference occurrence unresolved",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "LA039: not printed: depth, edge_spacing, spacing, material, finish, color, quantity reference occurrence unresolved",
-    "provenance": {
-      "pdf_page": 24
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "OM100: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "OM004: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "OM006: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "OM023: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "OM042: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "W150: not printed: depth, edge_spacing, spacing, quantity, finish",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "JM001: not printed: edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "JM010: constraint: 6 – 7 mm (p22) | 6 mm (p58)",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "JM010: not printed: edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "CM031: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "CM163: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "JM004: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "JM006: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "JM007: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "JM008: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "JM009: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "JM012: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "JM014: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "JM081: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "JM167: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "2409: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "69A39: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "SG012: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 58
-    }
   }
 ]

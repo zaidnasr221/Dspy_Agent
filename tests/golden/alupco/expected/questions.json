@@ -1,5 +1,173 @@
 [
   {
+    "category": "conflict",
+    "message": "235546: material: EPDM (p49, p62) | Rubber (p53)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "237583: material: EPDM (p49, p62) | Rubber (p53)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "235918: material: PVC (p49) | Polyamide (p49, p51, p62)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "235918: printed_size: 14.5 mm (p49, p62) | 20.5 mm (p49) | 18.5 mm (p62)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "235547: material: EPDM (p49, p62) | Rubber (p53)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "270152: material: EPDM (p49, p62) | Rubber (p53)",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "235545: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "235546: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "237583: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "235918: not printed: edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "235547: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "235917: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "237351: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "270152: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "270686: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32388: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32389: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32432: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32456: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "35405: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "50SG01: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "50SG03: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "50SG05: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "50SG07: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 49
+    }
+  },
+  {
     "category": "source_or_model_question",
     "message": "Table applicability marks are represented as ●; no printed symbol legend is shown.",
     "provenance": {
@@ -137,6 +305,41 @@
       "source_image": "images/p0049.png",
       "reading_method": "OpenAI Responses visual reading",
       "review_status": "proposed"
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32373: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32374: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32375: not printed: edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32491: not printed: depth, edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 51
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "35447: not printed: edge_spacing, spacing, quantity, finish, color",
+    "provenance": {
+      "pdf_page": 51
     }
   },
   {
@@ -344,6 +547,62 @@
       "source_image": "images/p0051.png",
       "reading_method": "OpenAI Responses visual reading",
       "review_status": "proposed"
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "35453: not printed: depth, edge_spacing, spacing, quantity",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "17804: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "17812: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "17814: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32402: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32443: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32444: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
+    "provenance": {
+      "pdf_page": 53
+    }
+  },
+  {
+    "category": "missing_information",
+    "message": "32445: not printed: depth, edge_spacing, spacing, quantity, material",
+    "provenance": {
+      "pdf_page": 53
     }
   },
   {
@@ -1181,264 +1440,5 @@
       0.32
     ],
     "status": "unresolved; not human approval"
-  },
-  {
-    "category": "missing_information",
-    "message": "235545: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "235546: material: EPDM (p49, p62) | Rubber (p53)",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "235546: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "237583: material: EPDM (p49, p62) | Rubber (p53)",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "237583: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "32373: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 51
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "32374: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 51
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "32375: not printed: edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 51
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "32491: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 51
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "35447: not printed: edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 51
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "235918: material: PVC (p49) | Polyamide (p49, p51, p62)",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "235918: printed_size: 14.5 mm (p49, p62) | 20.5 mm (p49) | 18.5 mm (p62)",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "235918: not printed: edge_spacing, spacing, quantity, finish, color, variant not identified: 235918 14.5 mm, 235918 18.5 mm, 235918 20.5 mm",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "235547: material: EPDM (p49, p62) | Rubber (p53)",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "235547: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "235917: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "237351: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "270152: material: EPDM (p49, p62) | Rubber (p53)",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "270152: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "270686: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "32388: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "32389: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "32432: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "32456: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "35405: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "50SG01: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "50SG03: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "50SG05: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "50SG07: not printed: depth, edge_spacing, spacing, quantity, finish, color",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "35453: not printed: depth, edge_spacing, spacing, quantity",
-    "provenance": {
-      "pdf_page": 53
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "17804: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 53
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "17812: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 53
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "17814: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 53
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "32402: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 53
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "32443: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 53
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "32444: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
-    "provenance": {
-      "pdf_page": 53
-    }
-  },
-  {
-    "category": "missing_information",
-    "message": "32445: not printed: depth, edge_spacing, spacing, quantity, material",
-    "provenance": {
-      "pdf_page": 53
-    }
   }
 ]

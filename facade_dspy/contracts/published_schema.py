@@ -52,8 +52,9 @@ class Article(Record):
         description='Centre-to-centre spacing between neighbouring pieces on a rail: one value, or the different '
         'values of the placements as text joined "a | b".'
     )
-    quantity: Count | list[Count] | None = Field(
-        description='The printed count or rule: one value, or the different values of the placements.'
+    quantity: Count | None = Field(
+        description='The printed count: one value ([min, max] for a printed range), or the different values of the '
+        'placements as text joined "a | b"; null when no count is printed (a printed rule is other.quantity_rule).'
     )
     material: str | None
     finish: str | None

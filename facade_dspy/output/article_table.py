@@ -157,6 +157,9 @@ def _edges(row, facts):
 
 def _quantity(fact):
     value = fact['value']
+    if isinstance(value, list):  # a printed range of counts ('2-4'): [min, max], or a rule when not counts
+        counts = [None if v is None else _quantity(dict(fact, value=v)) for v in value]
+        return counts if len(counts) == 2 and all(c is None or isinstance(c, (int, float)) for c in counts) else None
     if isinstance(value, (float, int)) and int(value) == value:
         return int(value)
     match = COUNT.fullmatch(str(value)) or APPROX_COUNT.fullmatch(str(value))
@@ -398,14 +401,8 @@ def link_edge_offsets(measurements, article_of):
             elif rail is not None:
                 found = [o for o in found if _condition(_rail(o['rail'])) == _condition(rail)]
                 fact = _linked_edge_offset(fact, found)
-            reference = fact.get('edge_reference') or {}
-            if (
-                found == []
-                and reference.get('measured_from') == 'dimension_line'
-                and reference.get('offset') is None
-                and (article_of.get(subject, subject), _page(fact), rail) not in with_offset
-            ):
-                fact = dict(fact, edge_reference=dict(reference, offset=0, offset_unit=reference.get('offset_unit')))
+            # A dimension line with no offset printed is measured as printed (edge_spacing.as_printed): its offset
+            # stays unprinted (None), so it gives no depth (rule 5.3).
         linked.append(fact)
     return linked
 

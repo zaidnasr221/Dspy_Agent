@@ -207,8 +207,6 @@ def _write_data(run, scope, found, catalogue, fill=None):
     in_scope = [m for m in found.edge_linked if m.get('canonical_subject_id') not in outside]
     table_data = build_article_table(article_db, in_scope, reference_links, transcription)
     questions.extend(article_table_value_questions(table_data))
-    questions, model_notes = tidy(questions)
-    dump(run / 'data/internal/model_notes.json', model_notes)
     published, assemblies, review = publish(
         article_db, assembly_db, table_data, read(run / 'data/internal/catalogue_unit.json')['unit']
     )
@@ -220,6 +218,9 @@ def _write_data(run, scope, found, catalogue, fill=None):
         except ValueError as error:  # not valid JSON: nothing is applied, and the reviewer is told why
             answers, questions = [], [*questions, question('invalid_answer', f'answers.json: {error}', {})]
         published, questions = apply_answers(published, questions, answers)
+    # Every question listed once and in order (page, then category), the review's and the answers' included.
+    questions, model_notes = tidy(questions)
+    dump(run / 'data/internal/model_notes.json', model_notes)
     # Every text in lowercase so one word is never two values; each profile_id stays as printed.
     published, assemblies = lowercase(published), lowercase(assemblies)
     # questions.json holds what the reviewer must answer; the source of each value is in internal/evidence.json.

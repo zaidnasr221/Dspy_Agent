@@ -8,7 +8,7 @@ from facade_dspy.knowledge.numbers import parse_length
 from facade_dspy.knowledge.fields import PLACEMENT_FIELDS
 
 BOUND = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max ', 'approx': 'approx '}
-RANGE = re.compile(r'(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?')
+RANGE = re.compile(r'(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?')
 UNRESOLVED_OFFSET = ' + offset not printed'  # an internal rule; never published
 
 def _number(value):
@@ -95,6 +95,8 @@ def _quantity(value, bound, per):
     """A printed count and its basis ('2' per 'transom'); a rule or an approximate count stays text."""
     if value is None or isinstance(value, str) or bound == 'approx':
         return (None if value is None else BOUND.get(bound, '') + _number(value)), per
+    if isinstance(value, list):  # a printed range of counts ('2-4 per side'): [min, max]
+        return _range(*value), per
     return _range(*{'min': (value, None), 'max': (None, value)}.get(BOUND.get(bound, '').strip(), (value,) * 2)), per
 
 def placement(row, details=None):
@@ -104,7 +106,7 @@ def placement(row, details=None):
     spacing = row.get('spacing_rule')
     if row.get('spacing') is not None:
         spacing = _value(dict(value=row['spacing'], unit='mm', bound=row.get('spacing_bound')))
-    quantity, basis = row.get('quantity_rule'), None
+    quantity, basis = None, None  # a printed quantity rule is the article's other.quantity_rule, not a count
     if row.get('quantity') is not None:
         quantity, basis = _quantity(row['quantity'], row.get('quantity_bound'), row.get('quantity_per'))
     values = dict(
