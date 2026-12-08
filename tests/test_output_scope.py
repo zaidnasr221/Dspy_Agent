@@ -4,7 +4,7 @@ from copy import deepcopy
 from facade_dspy.catalogue import deliverables
 from facade_dspy.catalogue.conflicts import merge_conflicts
 from helpers.conflicts import conflict, texts
-from facade_dspy.catalogue.scope import parse_count, is_quantity_rule, non_curtain_wall, canonical_material
+from facade_dspy.catalogue.scope import parse_count, non_curtain_wall, canonical_material
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.output.questions import tidy as tidy_questions
 from helpers.contracts import detail
@@ -17,7 +17,6 @@ def test_count_text_parsing():
     assert parse_count('2 pieces') == (2, None, None)
     assert parse_count('3 nos./panel') == (3, None, 'panel')
     assert parse_count('12.5 mm') is None and parse_count('2 x M6') is None
-    assert is_quantity_rule('As per toggle distribution') and not is_quantity_rule('2 per panel')
 
 def test_count_text_becomes_quantity_and_rule_text_becomes_quantity_rule():
     value = validate_output(detail())

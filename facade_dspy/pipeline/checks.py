@@ -142,6 +142,10 @@ class SourceChecks:
                 'If evidence is still insufficient, keep the verdict uncertain.'
             )
         reply = execute_typed(self.backend, 'relation_check', prompt, RelationCheck, folder)
+        # The images are copies made for this call (a rerun makes them again, the same): only the claims sent
+        # (relations.json, feedback.json) are kept, to trace a verdict.
+        for image in folder.glob('*.png'):
+            image.unlink()
         check = RelationCheck.model_validate(reply['output'])
         if check.unit_id != unit_id:
             raise ReplyRejected('Relationship check belongs to another region')

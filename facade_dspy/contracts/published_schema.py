@@ -54,7 +54,8 @@ class Article(Record):
     )
     quantity: Count | None = Field(
         description='The printed count: one value ([min, max] for a printed range), or the different values of the '
-        'placements as text joined "a | b"; null when no count is printed (a printed rule is other.quantity_rule).'
+        'placements as text joined "a | b", each with what it is per ("2 per side | 4 per transom"); null when no '
+        'count is printed (a printed rule is other.quantity_rule).'
     )
     material: str | None
     finish: str | None

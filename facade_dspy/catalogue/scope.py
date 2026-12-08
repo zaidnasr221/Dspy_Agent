@@ -60,8 +60,24 @@ def parse_count(text):
     per = norm(match['per']).strip(' .') if match['per'] else None
     return count, bound, per or None
 
-def is_quantity_rule(text):
-    return isinstance(text, str) and _has('quantity_rule_markers', text) and parse_count(text) is None
+@lru_cache(maxsize=None)
+def _range_pattern():
+    unit, per = _words('count_unit_words'), _words('count_per_words')
+    return re.compile(
+        rf'^\s*(?P<a>{count_token()})\s*[-–—]\s*(?P<b>{count_token()})\s*(?:{unit}\b\.?)?\s*'
+        rf'(?:(?:{per})\s*(?P<per>[^\d\s].*?))?\s*$',
+        re.I,
+    )
+
+def count_range(text):
+    """'2-4 per side' -> ([2, 4], 'side'): a printed range of counts; None when the text is not one."""
+    match = isinstance(text, str) and _range_pattern().fullmatch(text.strip())
+    if not match:
+        return None
+    low, high = printed_count(match['a']), printed_count(match['b'])
+    if low is None or high is None or low > high:
+        return None
+    return [low, high], (norm(match['per']).strip(' .') if match['per'] else None) or None
 
 @lru_cache(maxsize=None)
 def _material_map():

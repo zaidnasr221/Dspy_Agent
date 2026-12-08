@@ -12,6 +12,7 @@ from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.catalogue.edge_spacing import as_printed, edge_ends, edge_limits, edge_to_centre
 from facade_dspy.knowledge.numbers import count_token, cued_lengths, length_units, parse_length, printed_count
 from facade_dspy.catalogue.deliverables import nonnumeric_depth
+from facade_dspy.catalogue.scope import count_range
 from facade_dspy.knowledge.fields import MEASURED_FIELDS
 
 NOTATION = knowledge('spacing_notation')
@@ -162,6 +163,8 @@ def _quantity(fact):
         return counts if len(counts) == 2 and all(c is None or isinstance(c, (int, float)) for c in counts) else None
     if isinstance(value, (float, int)) and int(value) == value:
         return int(value)
+    if found := count_range(value):  # '2-4 per side' is the range [2, 4]
+        return found[0]
     match = COUNT.fullmatch(str(value)) or APPROX_COUNT.fullmatch(str(value))
     if match:
         return printed_count(next(group for group in match.groups() if group is not None))
@@ -372,22 +375,13 @@ def link_edge_offsets(measurements, article_of):
     article_of: occurrence id -> article key. Returns new facts; the inputs are not changed.
     An edge value for all rails is linked by the table per rail; article_db gets offset_per_rail and leaves
     it unresolved, since one value cannot carry several rails' offsets. A value measured to a dimension line
-    with no offset printed on its page and rail - on its own or with another edge value - ends at the piece
-    itself: offset 0, the value is E/C."""
+    with no offset printed keeps no offset: its E/C is the printed value (edge_spacing.as_printed), and it gives
+    no depth (rule 5.3)."""
     offsets = defaultdict(list)
-    with_offset = set()  # (article, page, rail) whose edge values print an offset
     for fact in measurements:
         subject = fact.get('canonical_subject_id')
         if not is_ditto(fact.get('value')) and is_offset_fact(fact):
             offsets[article_of.get(subject, subject), _page(fact)].append(fact)
-        if subject and (fact.get('edge_reference') or {}).get('offset') is not None:
-            with_offset.add(
-                (
-                    article_of.get(subject, subject),
-                    _page(fact),
-                    _rail(fact.get('rail') or _member_rail(fact).get('rail')),
-                )
-            )
     linked = []
     for fact in measurements:
         subject = fact.get('canonical_subject_id')
@@ -401,8 +395,6 @@ def link_edge_offsets(measurements, article_of):
             elif rail is not None:
                 found = [o for o in found if _condition(_rail(o['rail'])) == _condition(rail)]
                 fact = _linked_edge_offset(fact, found)
-            # A dimension line with no offset printed is measured as printed (edge_spacing.as_printed): its offset
-            # stays unprinted (None), so it gives no depth (rule 5.3).
         linked.append(fact)
     return linked
 

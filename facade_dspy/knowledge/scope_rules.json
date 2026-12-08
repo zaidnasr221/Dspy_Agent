@@ -14,7 +14,6 @@
   "count_per_words": ["per", "/", "each", "for each", "for every", "every"],
   "count_minimum_words": ["min", "min.", "minimum", "at least"],
   "count_maximum_words": ["max", "max.", "maximum", "at most", "up to"],
-  "quantity_rule_markers": ["as per", "according to", "see", "refer to", "depending on", "depends on", "following", "as required"],
   "material_aliases": {
     "stainless steel": ["stainless", "stainless steel", "inox", "s/s", "ss", "stainless-steel"],
     "aluminium": ["aluminium", "aluminum", "alu"],

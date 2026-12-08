@@ -2,6 +2,7 @@
 an offset, lengths in mm, quantity rules, answers, letter case and the sheet score."""
 
 from facade_dspy.catalogue import deliverables as D
+from facade_dspy.catalogue.articles import field_name
 from facade_dspy.catalogue.assembly import _edge
 from facade_dspy.catalogue.catalogue_databases import _edge_distance
 from facade_dspy.catalogue.lengths import comparison_key
@@ -48,17 +49,17 @@ def test_a_printed_range_of_counts_is_one_count_min_max():
 def test_a_printed_size_range_is_the_constraint():
     for text, expected in (('5-7', [5, 7]), ('6-7 mm', [6, 7]), ('5 – 7', [5, 7]), ('5 — 7', [5, 7])):
         article = _sized({'printed_size': dict(value=text, unit=None, evidence=_ref(62))})
-        D._printed_constraint(article, [])
+        D._printed_constraint(article, [({}, _table(62))])
         assert article['constraint']['value'] == expected
 
-def test_the_table_wins_over_the_drawing_with_a_question_and_one_page_sizes_stay_joined():
+def test_the_table_wins_over_the_drawing_and_one_page_sizes_stay_joined():
     article = _sized(
         {'gasket_size': dict(value='12 mm | 16 mm', unit=None, evidence=_ref(25))},
         depth=dict(value=9.0, unit='mm', evidence=_ref(30, 'detail', '9 mm')),
     )
     D._printed_constraint(article, [({}, _table(25)), ({}, dict(page=30, view_type='section'))])
-    assert article['constraint']['value'] == '12 mm | 16 mm'
-    assert [c['field'] for c in article['conflicts']] == ['constraint']
+    assert article['constraint']['value'] == '12 mm | 16 mm'  # the drawing's 9 is no source of it
+    assert article['conflicts'] == []
     one_page = _sized(
         {'size': dict(value=12.0, unit='mm', evidence=_ref(25, 'detail', '12 mm'))},
         depth=dict(value=9.0, unit='mm', evidence=_ref(25, 'detail', '9 mm')),
@@ -207,12 +208,99 @@ def test_the_not_printed_question_names_fields_only():
     assert _fields(['depth', 'variant not identified: A 1, A 2', 'spacing rail or unit unresolved']) == ['depth']
 
 def test_the_size_beside_the_shape_is_the_constraint_and_the_name_size_only_without_it():
-    beside = dict(value=[7.0, 9.0], unit=None, evidence=_ref(49, 'detail', '7-9'))
+    beside = dict(value=[7.0, 9.0], unit=None, evidence=_ref(49, 'table', 'Gasket size'))  # a header is no name
     in_name = dict(value=8.0, unit='mm', evidence=_ref(49, 'detail', 'Inner glazing gasket (8mm)'))
-    article = _sized({'shape_range': beside}, depth=in_name)  # the reader names the shape size its own way
+    article = _sized({'printed_size': beside, 'gasket_size': dict(in_name)}, depth=in_name)
     D._printed_constraint(article, [({}, _table(49))])
     assert (article['constraint']['value'], article['depth'], article['conflicts']) == ([7, 9], None, [])
     named_only = _sized({'gasket_size': dict(in_name)})
     D._printed_constraint(named_only, [({}, _table(49))])
     assert named_only['constraint']['value'] == 8
-    assert D.is_size_property('section_size') and not D.is_size_property('nominal_gasket_width')
+    # older readings name the size beside the shape their own way; a section number is no size
+    assert {field_name(n) for n in ('shape', 'shape range', 'section_size', 'size_range')} == {'printed_size'}
+    assert field_name('Section No.') not in D.SIZE_PROPERTIES
+
+def test_the_table_wins_and_a_profile_sheet_size_inside_its_range_agrees():
+    table = dict(value=[6.0, 7.0], unit='mm', evidence=_ref(22))
+    profile = dict(value=6.0, unit='mm', evidence=_ref(58, 'detail'))
+    rows = [({}, _table(22)), ({}, dict(page=58, view_type='profile_2d'))]
+    inside = _sized({'printed_size': table, 'size': profile})
+    D._printed_constraint(inside, rows)
+    assert (inside['constraint']['value'], inside['conflicts']) == ([6, 7], [])
+    outside = _sized({'printed_size': table, 'size': dict(profile, value=9.0)})
+    D._printed_constraint(outside, rows)
+    assert outside['constraint']['value'] == [6, 7]
+    assert outside['conflicts'][0]['claims'] == [
+        {'value': '6 – 7 mm', 'pages': [22]},
+        {'value': '9 mm', 'pages': [58]},
+    ]
+
+def test_a_count_range_printed_as_text_is_the_count_and_a_rule_anywhere_is_the_quantity_rule():
+    article = dict(
+        quantity=dict(value='2 – 4 per side', evidence=[]),
+        other={'quantity': dict(value='as per grids', evidence=[])},
+        missing_information=['quantity'],
+        places={'quantity': [dict(value='As per grids', condition='at corners', evidence=[])]},
+    )
+    D._quantity_text(article)
+    assert (article['quantity']['value'], article['quantity']['per']) == ([2, 4], 'side')
+    assert article['other'] == {'quantity_rule': dict(value='as per grids', evidence=[])}  # once, any case
+    assert article['places'] == {'quantity': []} and article['missing_information'] == []
+    assert table_quantity(dict(value='2-4')) == [2, 4]
+
+def test_a_placement_answer_keeps_an_earlier_answer_for_another_field():
+    answers = [
+        dict(profile_id='A1', field='spacing', value=500),
+        dict(profile_id='A1', field='quantity', value=2, rail='top'),
+    ]
+    article = apply_answers(_published(), [], answers)[0]['articles'][0]
+    assert (article['spacing'], article['quantity']) == (500, 2)
+
+def test_the_questions_the_answers_add_are_listed_once_in_order():
+    from facade_dspy.output.questions import tidy
+
+    bad = [dict(profile_id='A1', field='nothing', value=1)] * 2
+    _, left = apply_answers(_published(), [question('conflict', 'A1: x', dict(pdf_page=9))], bad)
+    tidied, _ = tidy(left)
+    assert [q['category'] for q in tidied] == ['conflict', 'invalid_answer']  # by page; the same answer once
+
+def test_one_table_printed_again_on_another_page_is_no_conflict():
+    rows = [
+        (_row(22, color=_color('grey', 22)), _table(22, 'a')),
+        (_row(22, color=_color('black', 22)), _table(22, 'b')),
+        (_row(25, color=_color('Black', 25)), _table(25, 'c')),
+        (_row(25, color=_color('grey', 25)), _table(25, 'd')),
+    ]
+    record = D._merge(rows)
+    assert set(record['color']['value'].split(' | ')) == {'grey', 'black'} and record['conflicts'] == []
+
+def test_joined_texts_hold_each_value_once_whatever_its_case():
+    placements = [dict(spacing='Max d', quantity=None), dict(spacing='max d', quantity=None)]
+    assert _summary(placements)['spacing'] == 'Max d'
+
+def test_a_lower_source_on_the_same_page_is_a_question_and_the_table_value_is_kept():
+    drawing = dict(page=22, view_type='assembly_section_2d', detail_id='d', title='t')
+    record = D._merge(
+        [
+            (_row(22, color=_color('black', 22)), _table(22)),
+            (_row(22, color=dict(_color('grey', 22), evidence=_ref(22, 'detail'))), drawing),
+        ]
+    )
+    assert record['color']['value'] == 'black' and [c['field'] for c in record['conflicts']] == ['color']
+
+def test_a_value_with_no_rail_end_is_compared_with_each_end_and_other_places_with_each_other():
+    no_end, (row, output) = _edge_row(100.0, None, 22), _edge_row(150.0, 'x0', 23)
+    record = D._merge([no_end, (row, output)])
+    assert record['edge_spacing'] is None and [c['field'] for c in record['conflicts']] == ['edge_spacing']
+
+    def left(value, page):
+        row, output = _edge_row(value, 'x0', page)
+        return dict(row, edge_spacing=dict(row['edge_spacing'], rail='left')), output
+
+    record = D._merge([_edge_row(80.0, 'x0', 21), left(100.0, 22), left(150.0, 23)])
+    assert record['edge_spacing']['value'] == 80.0 and record['places'] == {'edge_spacing': []}
+    assert [c['field'] for c in record['conflicts']] == ['edge_spacing']
+
+def test_different_counts_are_written_with_what_each_is_per():
+    placements = [dict(quantity=2, quantity_basis='side'), dict(quantity=[2, 4], quantity_basis='transom')]
+    assert _summary(placements)['quantity'] == '2 per side | 2-4 per transom'

@@ -48,16 +48,23 @@ def _count_text(value):
         )
     return _number(value) if isinstance(value, (int, float)) else str(value)
 
+def _join(texts):
+    """Different printed texts joined 'a | b', each once whatever its letter case (the deliverables are lowercase)."""
+    kept = {}
+    for text in map(str, texts):
+        kept.setdefault(' '.join(text.casefold().split()), text)
+    return ' | '.join(kept.values())
+
 def _summary(placements):
     """edge_spacing, spacing, quantity and quantity_basis of the article: the one value of its placements, or
-    their different values (spacing as text 'a | b'); null when none is printed."""
+    their different values (spacing and quantity as text 'a | b'); null when none is printed."""
 
     def distinct(*fields):
         found = {}
         for p in placements:
             value = tuple(p.get(f) for f in fields)
-            if value[0] is not None:
-                found.setdefault(json.dumps(value), value)
+            if value[0] is not None:  # 'Max d' and 'max d' are one value: the deliverables are lowercase
+                found.setdefault(json.dumps(value).casefold(), value)
         return list(found.values())
 
     edges = [v[0] for v in distinct('edge_spacing')]
@@ -65,18 +72,15 @@ def _summary(placements):
     counts = distinct('quantity', 'quantity_basis')
     return dict(
         edge_spacing=None if not edges else edges[0] if len(edges) == 1 else edges,
-        spacing=None
-        if not spacings
-        else spacings[0]
-        if len(spacings) == 1
-        else ' | '.join(map(_spacing_text, spacings)),
-        # different counts as text 'a | b', so a list stays one count's [min, max]
+        spacing=None if not spacings else spacings[0] if len(spacings) == 1 else _join(map(_spacing_text, spacings)),
+        # different counts as text 'a | b', each with what it is per ('2 per side | 4 per transom'), so a list
+        # stays one count's [min, max]
         quantity=None
         if not counts
         else counts[0][0]
         if len(counts) == 1
-        else ' | '.join(_count_text(c[0]) for c in counts),
-        quantity_basis=None if not counts else counts[0][1] if len(counts) == 1 else [c[1] for c in counts],
+        else _join(_count_text(count) + (f' per {basis}' if basis else '') for count, basis in counts),
+        quantity_basis=counts[0][1] if len(counts) == 1 else None,
     )
 
 def _article(article, rows, unit='mm'):
@@ -103,15 +107,13 @@ def _article(article, rows, unit='mm'):
             other[key] = section_size(text, unit) or text  # '20 x 16 mm' is {"width": 20, "height": 16}
             seen.add(text)
     # A quantity rule printed in a detail ('as per grids') is not a count (engineer): it is other.quantity_rule.
-    rules = [row['quantity_rule'] for row in rows if row.get('quantity_rule')]
-    if rules and 'quantity_rule' not in other:
-        other['quantity_rule'] = ' | '.join(dict.fromkeys(rules))
+    rules = [other.get('quantity_rule'), *(row.get('quantity_rule') for row in rows)]
+    if any(rules):
+        other['quantity_rule'] = _join(r for r in rules if r)
     # What a count is per ('side', 'transom') is not a main field (engineer): when printed it is in other.
     summary = _summary(placements)
-    basis = summary.pop('quantity_basis')
-    bases = [b for b in (basis if isinstance(basis, list) else [basis]) if b is not None]
-    if bases:
-        other['quantity_basis'] = ' | '.join(dict.fromkeys(bases))
+    if basis := summary.pop('quantity_basis'):  # one count: what it is per; several: in the quantity text
+        other['quantity_basis'] = basis
     for placement in placements:
         del placement['quantity_basis']
     # The values that matter come first, every one present (null when not printed); the rail and condition of
@@ -233,7 +235,7 @@ def _answer(article, answer, asked=()):
     """Apply one answer to its article; the reason it cannot be applied, or None. An other value can be set when
     the article has it or a question asks for it (asked: the fields its questions are about), such as a value
     left out for a conflict; it is kept as given (text, or a width x height {"width", "height"}). A placement
-    answer sets the article's summary of its placements again (edge_spacing, spacing, quantity)."""
+    answer sets the article's value of that field again from its placements; the others stay as they are."""
     if not isinstance(answer, dict) or not {'profile_id', 'field', 'value'} <= set(answer):
         return 'an answer needs profile_id, field and value'
     field, value = answer['field'], answer['value']
@@ -251,8 +253,8 @@ def _answer(article, answer, asked=()):
             return 'no placement on that page / rail'
         for placement in where:
             placement[field] = value
-        summary = _summary(article['placements'])
-        article.update((k, summary[k]) for k in ('edge_spacing', 'spacing', 'quantity'))
+        if field in ('edge_spacing', 'spacing', 'quantity'):  # only the answered field follows its placements
+            article[field] = _summary(article['placements'])[field]
     elif field in ARTICLE_FIELDS:
         article[field] = value
     elif field in article['other'] or field in asked:

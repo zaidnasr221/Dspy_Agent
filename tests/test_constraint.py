@@ -1,11 +1,19 @@
 """Every size printed for an article is its constraint (engineering decision): a gasket's "5 mm", a range
 "6-7 mm", a size read as its depth. depth is only 2 x |edge offset| (_offset_depth)."""
 
-from facade_dspy.catalogue.deliverables import _printed_constraint
+from facade_dspy.catalogue.deliverables import _printed_constraint as _build
 from helpers.conflicts import conflict, texts
 
 def _size(value, page, unit='mm', bound='exact'):
     return dict(value=value, unit=unit, bound=bound, evidence=[dict(page=page, kind='detail', bbox=None, text=None)])
+
+def _printed_constraint(article, rows=None):
+    """The constraint; with no rows given, every page printing a size is a table page (a table gives it)."""
+    if rows is None:
+        facts = [article.get('depth'), *article['other'].values()]
+        pages = {e.get('page') for fact in facts if fact for e in fact.get('evidence') or []}
+        rows = [({}, dict(page=page, view_type='table')) for page in pages if page is not None]
+    _build(article, rows)
 
 def _article(**other):
     return dict(depth=None, other=other, conflicts=[], missing_information=['depth'])
@@ -80,13 +88,15 @@ def test_a_range_read_as_depth_and_another_printed_size_are_a_conflict():
     assert 'constraint' not in gasket and gasket['depth'] is None
     assert texts(gasket['conflicts']) == ['constraint: 6 – 7 mm (p22) | 6 mm (p58)']
 
-def test_a_table_size_is_kept_over_a_drawing_size_with_a_conflict():
+def test_an_assembly_drawing_never_gives_the_constraint():
     article = _article(size=_size(5, 22), nominal_size=_size(6, 30))
     pages = [({}, dict(page=30, view_type='table')), ({}, dict(page=22, view_type='assembly_section_2d'))]
-    _printed_constraint(article, pages)
-    assert article['constraint']['value'] == 6 and texts(article['conflicts']) == [
-        'constraint: 5 mm (p22) | 6 mm (p30)'
-    ]
+    _printed_constraint(article, pages)  # the drawing's size stays in other, with no question (engineer)
+    assert article['constraint']['value'] == 6 and texts(article['conflicts']) == []
+    drawing_only = _article()
+    drawing_only['depth'] = _size(9, 22)
+    _printed_constraint(drawing_only, pages)
+    assert 'constraint' not in drawing_only and drawing_only['other']['size']['value'] == 9
 
 def test_a_depth_conflict_becomes_a_constraint_conflict_and_the_first_source_is_kept():
     gasket = _article()
@@ -143,7 +153,7 @@ def test_a_table_size_is_the_constraint_and_sizes_of_one_page_are_all_kept():
         'constraint: 20.5 mm (p49) | 14.5 mm (p51)'
     ]
     rows = _article()
-    rows['other']['size'] = dict(value='14.5 mm | 20.5 mm', unit=None, evidence=[])  # two rows of one table
+    rows['other']['size'] = dict(value='14.5 mm | 20.5 mm', unit=None, evidence=[dict(page=25)])  # one table
     _printed_constraint(rows)
     assert rows['constraint']['value'] == '14.5 mm | 20.5 mm'
 

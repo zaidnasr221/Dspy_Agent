@@ -1,5 +1,5 @@
 {
-  "_doc": "Properties that hold a size printed beside an article. A parameter's size, or any printed range, is the article's constraint, not its depth (depth is the bar's or piece's own depth). Applied when outputs are built, not part of a reading contract.",
+  "_doc": "Properties that hold a size printed beside an article. A parameter's size, or any printed range, is the article's constraint, not its depth (depth is the bar's or piece's own depth). printed_size is the size printed beside the drawn shape (reading.md); it comes before the others. Used when the outputs are built (deliverables) and, with length_properties, for the lengths converted to mm at export (lengths.LENGTH_FIELDS); not part of a reading contract.",
   "size_properties": [
     "size",
     "nominal_size",
@@ -7,8 +7,6 @@
     "gasket_size",
     "seal_size"
   ],
-  "_size_words": "A property whose name holds one of these words is a size property too: the reader names the size printed beside a drawn shape in many ways (shape, shape_range, section_size, size_range).",
-  "size_words": ["shape", "section", "range"],
   "_length_properties": "Other properties that hold a printed length. These, the size properties, depth, edge_spacing and spacing are lengths: a number printed without a unit takes the catalogue's unit, and every published length is in mm.",
   "length_properties": ["width", "length", "height", "thickness"],
   "_depth_markers": "A depth read by the reader is a stated depth (kept as the depth) only when its printed text names it so; a bare size by the label ('JM001 9 mm', '32375 (16mm)') is the article's constraint.",

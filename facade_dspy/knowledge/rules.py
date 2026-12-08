@@ -67,33 +67,49 @@ NON_COMPONENT_KINDS = frozenset(
 
 # Controlled relationship vocabulary: definition (shown to the model) and accepted synonyms.
 PREDICATES = {
-    'clamped_by': ('SOURCE is held by the visible or specified compressive action of TARGET.', ('clamped',)),
+    'clamped_by': (
+        'SOURCE is held by the pressure of TARGET pressed or screwed against it (a pressure plate or toggle on the '
+        'glass edge); no groove or chamber of TARGET holds it.',
+        ('clamped',),
+    ),
     'moves_relative_to': ('SOURCE is explicitly allowed to move relative to TARGET in service.', ('movement',)),
     'other': (
         'An explicitly shown or specified relationship not covered above. Explain exactly what connects the parts in evidence.',
         (),
     ),
     'fastened_by': (
-        'SOURCE is held by fastener TARGET (screw, bolt, rivet, anchor).',
+        'SOURCE is held by fastener TARGET (screw, bolt, rivet, anchor); only when the part it is fixed into is not '
+        'shown.',
         ('fixed_with', 'screwed_with', 'secured_by', 'fastened_with'),
     ),
     'fixed_to': (
-        'SOURCE is mechanically attached to TARGET.',
+        'SOURCE is attached to TARGET by a fastener (screw, bolt, rivet, anchor) drawn or printed, given in '
+        'fastener_id. Without a fastener it is not fixed_to: use inserted_into, clipped_into, clamped_by or bonded_to.',
         ('attached_to', 'mounted_on', 'mounted_to', 'screwed_to', 'secured_to'),
     ),
     'inserted_into': (
-        'SOURCE sits in a groove, chamber or slot of TARGET.',
+        'SOURCE is pushed or slid into a groove, chamber, channel or slot of TARGET and held there by its shape, with '
+        'no fastener (a gasket in its groove, an insert in a chamber).',
         ('fits_into', 'installed_in', 'inserted_in', 'slides_into', 'located_in'),
     ),
-    'clipped_into': ('SOURCE snaps or clips onto/into TARGET.', ('clipped_to', 'snapped_into', 'clips_into')),
+    'clipped_into': (
+        'SOURCE snaps onto or into TARGET by a drawn clip, hook or barb that engages it, with no fastener.',
+        ('clipped_to', 'snapped_into', 'clips_into'),
+    ),
     'seals_against': ('Gasket/seal SOURCE presses against TARGET to seal.', ('sealed_against',)),
     'contacts': (
         'SOURCE and TARGET visibly touch along an interface; no function or attachment is implied.',
         ('touches',),
     ),
-    'supports': ('SOURCE carries the load of TARGET (setting block, bracket).', ('carries', 'bears')),
-    'supported_by': ('SOURCE rests on TARGET.', ('rests_on', 'sits_on', 'carried_by')),
-    'bonded_to': ('SOURCE is glued or structurally bonded to TARGET.', ('glued_to', 'structurally_bonded_to')),
+    'supports': (
+        'SOURCE carries the weight of TARGET from below (a setting block under the glass, a bracket under a profile).',
+        ('carries', 'bears'),
+    ),
+    'supported_by': ('SOURCE rests on TARGET, which carries its weight.', ('rests_on', 'sits_on', 'carried_by')),
+    'bonded_to': (
+        'SOURCE is glued, taped or structurally bonded (structural silicone) to TARGET.',
+        ('glued_to', 'structurally_bonded_to'),
+    ),
     'isolates': (
         'Thermal/electrical isolator SOURCE separates TARGET from another part.',
         ('thermally_separates', 'separates'),
