@@ -512,7 +512,7 @@
               "type": "null"
             }
           ],
-          "description": "As printed in the catalogue: a count (2) or a printed rule; null when none is printed.",
+          "description": "As printed in the catalogue: a count (2) or a range [2, 4]; null when none is printed (a printed rule is the article's other.quantity_rule).",
           "title": "Quantity"
         }
       },

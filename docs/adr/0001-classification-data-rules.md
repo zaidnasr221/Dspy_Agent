@@ -89,6 +89,8 @@ reviewed.
   `article_db.json` must read the new schema (`schemas/article_db.schema.json`).
 - `data/references.json` is a new published file.
 - Fewer questions on tables: values printed per row (one page) are no longer conflicts.
-- All rules are applied when the outputs are built, not while reading, so they change no reading contract:
-  saved runs are rebuilt with `--replay` at no model cost.
+- The rules are applied when the outputs are built, so saved runs are rebuilt with `--replay` at no model cost.
+  Two changes of 2026-12-08 are read by the model and change the reading contracts: the size beside the drawn shape
+  is named `printed_size` (reading.md), and the relation types have sharper definitions (knowledge/rules.py
+  PREDICATES). They take effect in a new read; an existing `--out` folder is not resumed with them.
 - Golden master results were refreshed with each rule, and the diffs were reviewed.

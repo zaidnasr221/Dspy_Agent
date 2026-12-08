@@ -59,7 +59,7 @@ conclusions from it.
 
 | Field | Meaning |
 |---|---|
-| `profile_id` | The article ID exactly as printed (a string). A part with no printed ID has no record. A variant keeps its printed size in its ID (`235 918-18.5`: the article printed for that size, rule 3.3); its size is also its `constraint`. |
+| `profile_id` | The article ID exactly as printed (a string). A part with no printed ID has no record. A variant keeps its printed size in its ID (`235 918-18.5`: the article printed for that size, rule 3.3); this is the printed ID, not a size field. |
 | `printed_role` | The name printed in the article table, else on a single-component (profile) page; never a drawing label. `null` when neither prints one. Names printed on one page are joined `a \| b`. |
 | `profile_role` | The class of the part: `null` here, set by the classification service. |
 | `depth` | The piece's size along the rail: a depth printed as a depth ("Depth 50 mm"), else 2 × \|edge offset\| (a printed offset only), else `null`. |

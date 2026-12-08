@@ -51,7 +51,7 @@ def _count_text(value):
 def _join(texts):
     """Different printed texts joined 'a | b', each once whatever its letter case (the deliverables are lowercase)."""
     kept = {}
-    for text in map(str, texts):
+    for text in (part for text in map(str, texts) for part in text.split(' | ')):
         kept.setdefault(' '.join(text.casefold().split()), text)
     return ' | '.join(kept.values())
 
@@ -231,6 +231,21 @@ def _fold(value):
     """A rail is matched as the published deliverables print it: in lowercase."""
     return value.casefold() if isinstance(value, str) else value
 
+def _bases(article):
+    """What each placement's count is per, read back from the published article: other.quantity_basis for one
+    count, the quantity text ('2 per side | 4 per transom') for several."""
+    single = (article.get('other') or {}).get('quantity_basis')
+    text = article['quantity'] if isinstance(article.get('quantity'), str) else ''
+    per = {}
+    for part in text.split(' | '):
+        count, found, basis = part.partition(' per ')
+        if found:
+            per[count.strip()] = basis.strip()
+    return [
+        None if p.get('quantity') is None else per.get(_count_text(p['quantity']), single)
+        for p in article['placements']
+    ]
+
 def _answer(article, answer, asked=()):
     """Apply one answer to its article; the reason it cannot be applied, or None. An other value can be set when
     the article has it or a question asks for it (asked: the fields its questions are about), such as a value
@@ -251,10 +266,16 @@ def _answer(article, answer, asked=()):
         ]
         if not where:
             return 'no placement on that page / rail'
+        bases = _bases(article)  # what each count is per, before the answer changes a count
         for placement in where:
             placement[field] = value
         if field in ('edge_spacing', 'spacing', 'quantity'):  # only the answered field follows its placements
-            article[field] = _summary(article['placements'])[field]
+            summary = _summary([dict(p, quantity_basis=b) for p, b in zip(article['placements'], bases)])
+            article[field] = summary[field]
+            if field == 'quantity':
+                article['other'].pop('quantity_basis', None)
+                if summary['quantity_basis']:
+                    article['other']['quantity_basis'] = summary['quantity_basis']
     elif field in ARTICLE_FIELDS:
         article[field] = value
     elif field in article['other'] or field in asked:

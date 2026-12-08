@@ -256,7 +256,8 @@ def _record(article, rail, condition, facts, fallback):
         value, fact = quantity
         rule = value if isinstance(value, str) else None
         row['quantity'] = None if rule is not None else value
-        row['quantity_bound'], row['quantity_per'] = _bound(fact), fact.get('per')
+        found = count_range(fact['value'])  # '2-4 per side': what the range is per is in the text
+        row['quantity_bound'], row['quantity_per'] = _bound(fact), fact.get('per') or (found and found[1])
         if rule is not None:
             row['quantity_bound'] = None
             row['quantity_rule'] = rule

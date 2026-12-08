@@ -31,7 +31,8 @@ class Placement(Record):
     )
     spacing: Size | None = Field(description='Centre-to-centre spacing, e.g. [null, 300] (max 300) or a printed "d".')
     quantity: int | float | list[int | float | None] | str | None = Field(
-        description='As printed in the catalogue: a count (2) or a printed rule; null when none is printed.'
+        description='As printed in the catalogue: a count (2) or a range [2, 4]; null when none is printed (a printed '
+        'rule is the article\'s other.quantity_rule).'
     )
 
 class Article(Record):

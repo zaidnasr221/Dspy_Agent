@@ -12,6 +12,7 @@ LENGTH_FIELDS = {
     'edge_spacing',
     'spacing',
     *_SIZES['size_properties'],
+    *_SIZES['beside_shape'],
     *_SIZES['length_properties'],
 }
 LENGTH = re.compile(rf'\s*({NUMBER})\s*[-–—]\s*({NUMBER})\s*({alternatives(length_units())})?\s*', re.I)

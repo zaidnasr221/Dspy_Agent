@@ -139,6 +139,7 @@ def test_rich_output_verification_and_replay(tmp_path):
     assert any('fixing_engagement_not_established' in issue for issue in section['unresolved'])
     inputs = next(Path(result.output_directory).glob('relation_inputs/*/relations.json'))
     assert any(len(r.get('participants') or []) == 6 for r in read(inputs))
+    assert not list(inputs.parent.glob('*.png'))  # the image copies sent are not kept; the claims are
 
     def forbidden(*_):
         raise AssertionError('Replay attempted a backend call')

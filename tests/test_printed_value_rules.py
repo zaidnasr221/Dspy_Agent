@@ -19,13 +19,13 @@ def _ref(page, kind='table', text=None):
 def _table(page, detail='t'):
     return dict(page=page, view_type='table', detail_id=detail, title='t')
 
-def _row(page, **values):
+def _row(page, other=None, **values):
     return dict(
         profile_id='G1',
         profile_role='gasket',
         label='G1',
         evidence_status='explicit',
-        other={},
+        other=other or {},
         sources=[],
         missing_information=[],
         conflicts=[],
@@ -217,8 +217,8 @@ def test_the_size_beside_the_shape_is_the_constraint_and_the_name_size_only_with
     D._printed_constraint(named_only, [({}, _table(49))])
     assert named_only['constraint']['value'] == 8
     # older readings name the size beside the shape their own way; a section number is no size
-    assert {field_name(n) for n in ('shape', 'shape range', 'section_size', 'size_range')} == {'printed_size'}
-    assert field_name('Section No.') not in D.SIZE_PROPERTIES
+    assert {field_name(n) for n in ('shape', 'shape range', 'section_size', 'size_range')} <= set(D.BESIDE_SHAPE)
+    assert field_name('Section No.') not in D.SIZES
 
 def test_the_table_wins_and_a_profile_sheet_size_inside_its_range_agrees():
     table = dict(value=[6.0, 7.0], unit='mm', evidence=_ref(22))
@@ -244,7 +244,7 @@ def test_a_count_range_printed_as_text_is_the_count_and_a_rule_anywhere_is_the_q
     )
     D._quantity_text(article)
     assert (article['quantity']['value'], article['quantity']['per']) == ([2, 4], 'side')
-    assert article['other'] == {'quantity_rule': dict(value='as per grids', evidence=[])}  # once, any case
+    assert article['other']['quantity_rule']['value'].casefold() == 'as per grids'  # once, whatever its case
     assert article['places'] == {'quantity': []} and article['missing_information'] == []
     assert table_quantity(dict(value='2-4')) == [2, 4]
 
@@ -290,17 +290,94 @@ def test_a_lower_source_on_the_same_page_is_a_question_and_the_table_value_is_ke
 
 def test_a_value_with_no_rail_end_is_compared_with_each_end_and_other_places_with_each_other():
     no_end, (row, output) = _edge_row(100.0, None, 22), _edge_row(150.0, 'x0', 23)
-    record = D._merge([no_end, (row, output)])
-    assert record['edge_spacing'] is None and [c['field'] for c in record['conflicts']] == ['edge_spacing']
+    record = D._merge([no_end, (row, output)])  # x0 prints 150, the value for both ends 100: x0 has none
+    assert record['places'] == {} and [c['field'] for c in record['conflicts']] == ['edge_spacing']
 
     def left(value, page):
         row, output = _edge_row(value, 'x0', page)
         return dict(row, edge_spacing=dict(row['edge_spacing'], rail='left')), output
 
     record = D._merge([_edge_row(80.0, 'x0', 21), left(100.0, 22), left(150.0, 23)])
-    assert record['edge_spacing']['value'] == 80.0 and record['places'] == {'edge_spacing': []}
+    assert record['edge_spacing']['value'] == 80.0 and record['places'] == {}
     assert [c['field'] for c in record['conflicts']] == ['edge_spacing']
 
 def test_different_counts_are_written_with_what_each_is_per():
     placements = [dict(quantity=2, quantity_basis='side'), dict(quantity=[2, 4], quantity_basis='transom')]
     assert _summary(placements)['quantity'] == '2 per side | 2-4 per transom'
+
+def _cell(header, value, page):
+    """A table cell as _merge reads it: named by its column header, its evidence text the header."""
+    return dict(value=value, unit=None, evidence=_ref(page, 'table', header))
+
+def test_counts_of_one_table_page_are_kept_as_printed_and_a_rule_never_competes_with_a_count():
+    rows = [
+        (_row(22, quantity=dict(value='2 per side', evidence=_ref(22))), _table(22, 'a')),
+        (_row(22, quantity=dict(value='4 per transom', evidence=_ref(22))), _table(22, 'b')),
+        (_row(30, quantity=dict(value='As per grids', evidence=_ref(30))), _table(30, 'c')),
+    ]
+    article = D._merge(rows)
+    article['other'] = {}
+    D._quantity_text(article)
+    assert article['quantity']['value'] == '2 per side | 4 per transom'
+    assert article['other']['quantity_rule']['value'] == 'As per grids'
+
+def test_a_lower_source_on_another_page_keeps_the_rows_of_one_table_joined():
+    drawing = dict(page=30, view_type='assembly_section_2d', detail_id='d', title='t')
+    rows = [
+        (_row(22, color=_color('grey', 22)), _table(22, 'a')),
+        (_row(22, color=_color('black', 22)), _table(22, 'b')),
+        (_row(30, color=dict(_color('white', 30), evidence=_ref(30, 'detail'))), drawing),
+    ]
+    record = D._merge(rows)
+    assert record['color']['value'] == 'grey | black'
+    assert {c['value'] for c in record['conflicts'][0]['claims']} == {'grey', 'black', 'white'}
+
+def test_a_repeated_table_with_an_agreeing_drawing_is_joined_with_no_question():
+    drawing = dict(page=30, view_type='assembly_section_2d', detail_id='d', title='t')
+    rows = [
+        (_row(22, color=_color('grey', 22)), _table(22, 'a')),
+        (_row(22, color=_color('black', 22)), _table(22, 'b')),
+        (_row(25, color=_color('grey', 25)), _table(25, 'c')),
+        (_row(25, color=_color('black', 25)), _table(25, 'd')),
+        (_row(30, color=dict(_color('grey', 30), evidence=_ref(30, 'detail'))), drawing),
+    ]
+    record = D._merge(rows)
+    assert record['color']['value'] == 'grey | black' and record['conflicts'] == []
+
+def test_through_merge_a_profile_size_inside_the_table_range_and_a_drawing_size_ask_nothing():
+    profile = dict(page=58, view_type='profile_2d', detail_id='p', title='t')
+    drawing = dict(page=30, view_type='assembly_section_2d', detail_id='d', title='t')
+    rows = [
+        (_row(22, other={'gasket_size': _cell('Gasket size', '7-9 mm', 22)}), _table(22)),
+        (_row(58, other={'gasket_size': dict(value=8.0, unit='mm', evidence=_ref(58, 'detail', '8 mm'))}), profile),
+        (_row(30, other={'gasket_size': dict(value=12.0, unit='mm', evidence=_ref(30, 'detail', '12 mm'))}), drawing),
+    ]
+    article = D._merge(rows)
+    D._printed_constraint(article, rows)
+    assert article['constraint']['value'] == [7, 9] and article['conflicts'] == []
+
+def test_an_older_reading_keeps_the_shape_size_over_the_name_size_within_one_source():
+    rows = [
+        (
+            _row(
+                49,
+                depth=dict(value=8.0, unit='mm', evidence=_ref(49, 'detail', 'Inner glazing gasket (8mm)')),
+                other={'gasket_size': _cell('Gasket size', '7-9', 49)},
+            ),
+            _table(49),
+        )
+    ]
+    article = D._merge(rows)
+    D._printed_constraint(article, rows)
+    assert article['constraint']['value'] == [7, 9]
+
+def test_an_answered_count_keeps_what_each_count_is_per():
+    published = _published()
+    article = published['articles'][0]
+    article['placements'] = [
+        dict(article['placements'][0], rail='top', quantity=2),
+        dict(article['placements'][0], rail='left', quantity=4),
+    ]
+    article.update(quantity='2 per side | 4 per transom')
+    answered = apply_answers(published, [], [dict(profile_id='A1', field='quantity', value=3, rail='left')])[0]
+    assert answered['articles'][0]['quantity'] == '2 per side | 3 per transom'

@@ -22,7 +22,7 @@
   },
   {
     "category": "conflict",
-    "message": "235918: printed_size: 14.5 mm (p49, p62) | 20.5 mm (p49) | 18.5 mm (p62)",
+    "message": "235918: constraint: 14.5 mm (p49, p62) | 20.5 mm (p49) | 18.5 mm (p62)",
     "provenance": {
       "pdf_page": 49
     }

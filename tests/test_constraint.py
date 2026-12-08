@@ -102,9 +102,13 @@ def test_a_depth_conflict_becomes_a_constraint_conflict_and_the_first_source_is_
     gasket = _article()
     gasket['depth'] = _size(5, 42)
     gasket['conflicts'] = [conflict('depth: 5 mm (p42) | 6 mm (p43)'), conflict('color: black (p42) | grey (p43)')]
-    _printed_constraint(gasket)
+    pages = [({}, dict(page=42, view_type='table')), ({}, dict(page=43, view_type='profile_2d'))]
+    _printed_constraint(gasket, pages)  # the table's 5 is kept; the profile sheet's 6 is a question
     assert gasket['depth'] is None and gasket['constraint']['value'] == 5
     assert texts(gasket['conflicts']) == ['constraint: 5 mm (p42) | 6 mm (p43)', 'color: black (p42) | grey (p43)']
+    drawing = dict(_article(), depth=_size(5, 42), conflicts=[conflict('depth: 5 mm (p42) | 6 mm (p43)')])
+    _printed_constraint(drawing, pages[:1])  # an assembly drawing's size is no question (engineer)
+    assert drawing['constraint']['value'] == 5 and drawing['conflicts'] == []
 
 def test_depth_is_twice_the_edge_offset_and_different_offsets_are_a_conflict():
     from facade_dspy.catalogue.deliverables import _offset_depth
@@ -169,12 +173,24 @@ def test_a_depth_from_a_table_is_kept_over_a_drawing_with_the_conflict():
     _offset_depth(article, [row(25, 24, 'assembly_section_2d'), row(30, 23, 'table')])
     assert article['depth']['value'] == 60 and texts(article['conflicts']) == ['depth: 60 mm (p23) | 50 mm (p24)']
 
-def test_values_differing_on_one_page_are_all_kept_and_only_two_pages_are_a_conflict():
-    from facade_dspy.catalogue.deliverables import _one_page
+def _row(page, other, conflicts=()):
+    """One article row of a table on its page, with the values its detail read and the detail's conflicts."""
+    row = dict(profile_id='G1', profile_role='gasket', label='G1', evidence_status='explicit', sources=[])
+    row.update(other=other, missing_information=[], conflicts=list(conflicts), system=[], occurrence_id=f'o{page}')
+    return row, dict(page=page, view_type='table', detail_id=f't{page}', title='t')
 
-    conflicts = [conflict('infill_mm: 28 mm (p22) | 30 mm (p22)'), conflict('constraint: 6 mm (p22) | 7 mm (p58)')]
-    kept, one_page = _one_page(conflicts)
-    assert texts(kept) == ['constraint: 6 mm (p22) | 7 mm (p58)'] and one_page == {'infill_mm': ['28 mm', '30 mm']}
+def test_values_differing_on_one_page_are_all_kept_and_only_two_pages_are_a_conflict():
+    from facade_dspy.catalogue.deliverables import _merge
+
+    infill = dict(value='28 mm', unit=None, evidence=[dict(page=22, kind='table')])
+    rows = [_row(22, dict(infill_mm=infill), [conflict('infill_mm: 28 mm (p22) | 30 mm (p22)')])]
+    record = _merge(rows)
+    assert record['other']['infill_mm']['value'] == '28 mm | 30 mm' and record['conflicts'] == []
+    rows.append(_row(58, dict(infill_mm=dict(infill, value='32 mm', evidence=[dict(page=58, kind='table')]))))
+    record = _merge(rows)  # the same level on another page prints another value: none, with the question
+    assert 'infill_mm' not in record['other'] and texts(record['conflicts']) == [
+        'infill_mm: 28 mm (p22) | 30 mm (p22) | 32 mm (p58)'
+    ]
 
 def test_a_depth_printed_as_a_depth_is_kept_and_a_bare_size_is_a_constraint():
     stated = _article()
@@ -204,8 +220,8 @@ def test_values_of_one_page_printed_on_two_lines_are_kept_too():
     # #406: a value printed on two lines ('LA026\n(Black)') was not read back from the conflict text, so the
     # values of one page were dropped instead of kept 'a | b'
     from facade_dspy.catalogue.conflicts import find_conflict
-    from facade_dspy.catalogue.deliverables import _one_page
+    from facade_dspy.catalogue.deliverables import _merge
 
     found = find_conflict('glass_holder', [(dict(value='LA025'), 22), (dict(value='LA026\n(Black)'), 22)])
-    kept, one_page = _one_page([found])
-    assert kept == [] and one_page == {'glass_holder': ['LA025', 'LA026\n(Black)']}
+    record = _merge([_row(22, dict(glass_holder=dict(value='LA025', evidence=[dict(page=22)])), [found])])
+    assert record['other']['glass_holder']['value'] == 'LA025 | LA026\n(Black)' and record['conflicts'] == []
