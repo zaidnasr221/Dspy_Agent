@@ -214,13 +214,6 @@
     }
   },
   {
-    "category": "conflict",
-    "message": "JM010: constraint: 6 – 7 mm (p22) | 6 mm (p58)",
-    "provenance": {
-      "pdf_page": 22
-    }
-  },
-  {
     "category": "missing_information",
     "message": "SP0070: not printed: depth, edge_spacing, spacing, material, finish, color",
     "provenance": {

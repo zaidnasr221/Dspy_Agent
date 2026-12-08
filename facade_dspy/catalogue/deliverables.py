@@ -234,7 +234,7 @@ def _merge(rows):
                 size=_one_size(
                     [
                         None if _names_depth(row.get('depth') or {}) else row.get('depth'),
-                        *(row.get('other', {}).get(n) for n in SIZE_PROPERTIES),
+                        *(v for n, v in row.get('other', {}).items() if is_size_property(field_name(n))),
                     ]
                 ),
             )
@@ -301,6 +301,21 @@ def _offset_depth(article, rows):
             article['conflicts'].append(conflict)
 
 SIZE_PROPERTIES = knowledge('printed_size')['size_properties']
+SIZE_WORDS = set(knowledge('printed_size')['size_words'])
+
+def is_size_property(name):
+    """A size property (knowledge/printed_size.json): a listed one, or a name holding a size word ('shape_range',
+    'section_size'): the size printed beside a drawn shape is named in many ways."""
+    return name in SIZE_PROPERTIES or bool(SIZE_WORDS & set(name.split('_')))
+
+def _in_name(fact):
+    """The size is read from a printed name ('Inner glazing gasket (8mm)', 'Transom 105mm'), not printed alone
+    beside the drawn shape ('7-9', '20mm'): its printed text holds a word besides the size."""
+    texts = [
+        re.sub(r'(?i)(?<![^\W\d_])(?:mm|cm|m|in)(?![^\W\d_])', '', e.get('text') or '')
+        for e in fact.get('evidence') or []
+    ]
+    return any(re.search(r'[^\W\d_]{3}', t) for t in texts)
 
 def _size_key(fact):
     """A printed length as (mm,) or (min, max) - '5', '6-7 mm', '5 – 7', [6, 7], 'Ø8' -; None when the value is
@@ -376,7 +391,7 @@ def _printed_constraint(article, rows=()):
     properties: knowledge/printed_size.json. The size comes in source order (engineer: table, single component,
     assembly, rest): different sizes keep the first source's, with a conflict; two from the same source level,
     or a conflict left in a higher source, give none. Sizes printed on one page (rows of one table) are all kept."""
-    candidates = [article['other'].get(name) for name in SIZE_PROPERTIES]
+    candidates = [value for name, value in article['other'].items() if is_size_property(name)]
     depth = article.get('depth')
     if _size_key(depth) is None or not _names_depth(depth):  # a bare size read as depth is a constraint
         if depth and _size_key(depth) is None and isinstance(depth.get('value'), str):  # sizes of one page, 'a | b'
@@ -394,6 +409,10 @@ def _printed_constraint(article, rows=()):
         rank = min(level.get(page, DRAWING) for page in pages)
         on = sorted({page for page in pages if level.get(page, DRAWING) == rank}, key=lambda p: (p is None, p or 0))
         entries += [(key, rank, on, fact) for key in _page_sizes(fact)]
+    # The size printed beside the drawn shape is the constraint; a size in the printed name only when there is no
+    # such size (engineer): the name keeps it ('inner glazing gasket (8mm)'), with no question.
+    if any(not _in_name(fact) for *_, fact in entries):
+        entries = [entry for entry in entries if not _in_name(entry[3])]
     if not entries:
         return
     keys = list(dict.fromkeys(key for key, *_ in entries))
@@ -402,11 +421,10 @@ def _printed_constraint(article, rows=()):
     top_keys = list(dict.fromkeys(key for key, *_ in top))
     top_pages = {page for *_, pages, _ in top for page in pages}
     # A size conflict left on a higher source level (two tables disagree) leaves no size to take.
-    size_fields = ('constraint', 'depth', *SIZE_PROPERTIES)
     blocked = any(
         level.get(int(page), DRAWING) < best
         for c in article['conflicts']
-        if c['field'] in size_fields
+        if c['field'] in ('constraint', 'depth') or is_size_property(c['field'])
         for claim in c['claims']
         for page in claim['pages']
     )

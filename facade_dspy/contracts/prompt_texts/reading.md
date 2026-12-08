@@ -90,6 +90,10 @@ Work in this order:
    the ID of a node or detail you created; for a dimension between parts or across an assembly, use the
    detail ID and describe what is measured in 'property'. Never write a free-text description as subject.
    Never measure anything from the image yourself.
+   A size printed alone beside or under an article's drawn shape (in a table's drawing column or on a profile
+   sheet), a number or a range ('20mm', '7-9'), is that article's printed_size: use the property name
+   printed_size. A size inside the article's printed name ('<name> (8mm)') is part of the name: record it as
+   printed_size only when no size is printed beside the shape, and never as depth.
    For article dimensions use these property names when applicable: depth (article's own depth),
    spacing (centre-to-centre between neighbouring articles on the same rail), edge_spacing
    (rail end to centre of nearest article), and quantity (documented count with its condition).

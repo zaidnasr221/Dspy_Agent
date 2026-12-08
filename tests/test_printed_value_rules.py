@@ -205,3 +205,14 @@ def test_the_sheet_score_reads_every_published_shape():
 
 def test_the_not_printed_question_names_fields_only():
     assert _fields(['depth', 'variant not identified: A 1, A 2', 'spacing rail or unit unresolved']) == ['depth']
+
+def test_the_size_beside_the_shape_is_the_constraint_and_the_name_size_only_without_it():
+    beside = dict(value=[7.0, 9.0], unit=None, evidence=_ref(49, 'detail', '7-9'))
+    in_name = dict(value=8.0, unit='mm', evidence=_ref(49, 'detail', 'Inner glazing gasket (8mm)'))
+    article = _sized({'shape_range': beside}, depth=in_name)  # the reader names the shape size its own way
+    D._printed_constraint(article, [({}, _table(49))])
+    assert (article['constraint']['value'], article['depth'], article['conflicts']) == ([7, 9], None, [])
+    named_only = _sized({'gasket_size': dict(in_name)})
+    D._printed_constraint(named_only, [({}, _table(49))])
+    assert named_only['constraint']['value'] == 8
+    assert D.is_size_property('section_size') and not D.is_size_property('nominal_gasket_width')
