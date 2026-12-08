@@ -75,12 +75,6 @@ def _place(fact):
     end = (fact.get('edge_reference') or {}).get('rail_end')
     return (*(label_words(fact.get(k)) for k in ('condition', 'rail', 'datum')), end)
 
-def _same_place(a, b):
-    """Two values printed at one place: the same condition, rail and datum, and the same rail end - a value
-    printed with no end holds for both ends (rule 5.2), so it is at the place of either."""
-    left, right = _place(a), _place(b)
-    return left[:3] == right[:3] and (left[3] == right[3] or None in (left[3], right[3]))
-
 def _role_text(row):
     """The name a table or profile sheet prints for the part: its description, else its printed role, else its
     label apart from the number ('Reducer 411406' is 'Reducer')."""
@@ -130,13 +124,28 @@ def _places(entries):
             shadows += [e for other, items, _ in groups if other[3] is None and other[:3] == key[:3] for e in items]
     return [(items, shadows) for _, items, shadows in groups] or [([], [])]
 
+APPROX = re.compile(r'(?i)\s*(?:approx\.?|ca\.?|~)\s*\d+(?:\.\d+)?(?:\s+.*)?')  # 'approx 2': a count as printed
+
+def _count_text(value):
+    """A count as printed: a count, or an approximate one ('approx 2')."""
+    return _count(value) is not None or (isinstance(value, str) and APPROX.fullmatch(value) is not None)
+
 def _joined_counts(value):
     """Counts of one page joined 'a | b' ('2 per side | 4 per transom'): kept as printed."""
-    return isinstance(value, str) and ' | ' in value and all(_count(v) for v in value.split(' | '))
+    return isinstance(value, str) and ' | ' in value and all(map(_count_text, value.split(' | ')))
 
 def _is_rule(value):
     """A printed quantity rule ('As per grids'): text that is no count."""
-    return isinstance(value, str) and _count(value) is None and not _joined_counts(value)
+    return isinstance(value, str) and not _count_text(value) and not _joined_counts(value)
+
+def _split_rules(fact):
+    """A joined text of counts and rules ('2 | as per grids'): (the counts, or None; the rules, or None)."""
+    parts = str(fact['value']).split(' | ')
+    counts, rules = [p for p in parts if _count_text(p)], [p for p in parts if not _count_text(p)]
+    return (
+        dict(fact, value=' | '.join(counts)) if counts else None,
+        dict(fact, value=' | '.join(rules)) if rules else None,
+    )
 
 def _normalised(field, fact):
     """A count printed as text is a number or [min, max]; a length printed as text is in mm."""
@@ -199,24 +208,36 @@ def _resolve(field, entries):
     return value, conflict
 
 def _row_readings(row, name, fact, level, levels):
-    """The readings of one field in one row, each with its source level: its value at the row's level, or - when
-    the detail printed several values for it (the row's conflicts: rows of one table, a linked page) - each of them
-    as printed, at the level of the pages printing it (levels: page -> source level)."""
+    """The readings of one field in one row, each with its source level, and whether the row's conflicts on it are
+    read here. The row's value is read at its own level - a table's, when its evidence is a table cell or a
+    linked article - and when the detail printed several values for it at its place (its conflicts: rows of one
+    table) each is read at that place, at the lower of the row's level and its pages' (levels: page -> source
+    level): a drawing's value on a table's page stays a drawing's. A conflict at another place stays a question."""
+    tabled = any(
+        e.get('kind') == 'table' or str(e.get('text') or '').startswith('linked article')
+        for e in fact.get('evidence') or []
+    )
+    own = TABLE if tabled else level
+    taken = ' '.join(claim_text(fact).casefold().split())
     claims = [
         claim
         for conflict in row.get('conflicts') or []
         if field_name(conflict['field']) == name
         for claim in conflict['claims']
     ]
-    if not claims:
-        return [(fact, level)]
-    return [
-        (
-            dict(value=claim['value'], unit=None, evidence=[dict(page=p, kind='detail') for p in claim['pages']]),
-            min((levels.get(p, level) for p in claim["pages"]), default=level),
-        )
-        for claim in claims
-    ]
+    if not claims or all(' '.join(str(c['value']).casefold().split()) != taken for c in claims):
+        return [(fact, own)], False
+    readings = []  # in the order the detail printed them
+    for claim in claims:
+        if ' '.join(str(claim['value']).casefold().split()) == taken:
+            if not any(r is fact for r, _ in readings):
+                readings.append((fact, own))
+            continue
+        printed = dict(fact, value=claim['value'], unit=None, bound=None, per=None)
+        printed['evidence'] = [dict(page=p, kind='detail') for p in claim['pages']]
+        pages = [p for p in claim['pages'] if p is not None]
+        readings.append((printed, max(level, min((levels.get(p, level) for p in pages), default=level))))
+    return readings, True
 
 def _merge(rows):
     rows = sorted(rows, key=lambda pair: (output_level(pair[1]), _rank(pair[0])))  # source order first (engineer)
@@ -243,12 +264,15 @@ def _merge(rows):
     observed, readings, extras_of = [], defaultdict(list), defaultdict(list)
     levels = page_levels(output for _, output in rows)
     for row, output in rows:
-        level = output_level(output)
+        level, resolved = output_level(output), set()  # resolved: the fields whose conflicts are read as values
         for field in FIELDS:
             value = row.get(field)
             if not value:
                 continue
-            for fact, rank in _row_readings(row, field, value, level, levels):
+            found, read = _row_readings(row, field, value, level, levels)
+            if read:
+                resolved.add(field)
+            for fact, rank in found:
                 if (
                     is_ditto(fact.get('value'))
                     or (field == 'depth' and nonnumeric_depth(fact))
@@ -256,9 +280,12 @@ def _merge(rows):
                 ):
                     continue
                 fact = _normalised(field, fact)
-                if field == 'quantity' and _is_rule(fact.get('value')):
-                    record['quantity_rules'].append(fact)  # a rule is no count: other.quantity_rule
-                    continue
+                if field == 'quantity' and _is_rule(fact.get('value')):  # a rule is no count: other.quantity_rule
+                    counts, rule = _split_rules(fact)
+                    record['quantity_rules'].append(rule)
+                    if counts is None:
+                        continue
+                    fact = _normalised(field, counts)
                 observed.append((field, fact, output['page']))
                 readings[field].append((fact, output['page'], rank))
         extras = list(row.get('other', {}).items())
@@ -266,13 +293,15 @@ def _merge(rows):
             extras.append(('length', row['depth']))
         for name, value in extras:
             name = field_name(name)
-            for fact, rank in _row_readings(row, name, value, level, levels):
+            found, read = _row_readings(row, name, value, level, levels)
+            if read:
+                resolved.add(name)
+            for fact, rank in found:
                 if is_ditto(fact.get('value')):
                     continue
                 observed.append((name, fact, output['page']))
                 extras_of[name].append((fact, output['page'], rank))
-        # the detail's own conflicts are read as its values above; any other stays a question
-        resolved = {f for f in FIELDS if row.get(f)} | {field_name(n) for n, _ in extras}
+        # the detail's own conflicts read as its values above are decided there; any other stays a question
         record['conflicts'] += [c for c in row.get('conflicts') or [] if field_name(c['field']) not in resolved]
         record['systems'] = sorted(set(record['systems']) | set(row.get('system') or []))
         record['occurrences'].append(
@@ -299,10 +328,18 @@ def _merge(rows):
     # at the place of its first reading; a value at another rail, end or condition is kept there.
     for field in FIELDS:
         groups = _places(readings[field]) if field in PLACED else [(readings[field], [])]
-        for i, (entries, shadows) in enumerate(groups):
+        results, disputed = [], set()
+        for entries, shadows in groups:
             value, conflict = _resolve(field, [(*e, False) for e in entries] + [(*e, True) for e in shadows])
             if conflict:
                 record['conflicts'].append(conflict)
+            if any(not _one_value(s[0], e[0], field) for s in shadows for e in entries):
+                disputed.add(_place(shadows[0][0])[:3])  # a value for both ends differs at one end
+            results.append((value, entries))
+        for i, (value, entries) in enumerate(results):
+            place = _place(entries[0][0]) if entries else None
+            if place and place[3] is None and place[:3] in disputed:
+                value = None  # printed for both ends, another value at one end: none, with the question
             if i == 0:
                 record[field] = value
             elif value is not None:
@@ -380,8 +417,10 @@ def _page_sizes(fact):
         return keys if all(keys) else []
     return []
 
-def _size_text(key):
-    return ' – '.join(f'{n:g}' for n in key) + ' mm'
+def _size_text(key, bound=None):
+    """A size as text, with its printed limit: 'min 5 mm', '6 – 7 mm'."""
+    limit = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max '}.get(bound or '', '')
+    return limit + ' – '.join(f'{n:g}' for n in key) + ' mm'
 
 def _sizes(facts):
     sizes = {}
@@ -458,12 +497,13 @@ def _printed_constraint(article, rows=()):
     none, with a question, unless each page prints the same ones; sizes printed on one page are all kept,
     'a | b'. The questions about these sizes are about the constraint: answering 'constraint' fills it."""
     candidates = [(name, value) for name, value in article['other'].items() if name in SIZES]
-    depth = article.get('depth')
+    depth, sizes = article.get('depth'), ('constraint', *SIZES)
     if _size_key(depth) is None or not _names_depth(depth):  # a bare size read as depth is a size
         if depth and _size_key(depth) is None and isinstance(depth.get('value'), str):  # sizes of one page, 'a | b'
             article['other'].setdefault('size', depth)  # kept as printed, never lost
         candidates.append(('depth', depth))
         article['depth'] = None
+        sizes += ('depth',)  # its questions are the constraint's too; a stated depth keeps its own
     level = page_levels(output for _, output in rows)
 
     def rank_of(evidence):  # a page this article's rows do not show: a table cell or a linked article's table
@@ -484,13 +524,31 @@ def _printed_constraint(article, rows=()):
             continue
         on = sorted({e.get('page') for e in evidence if rank_of(e) == rank}, key=lambda p: (p is None, p or 0))
         entries += [(key, rank, on, fact, name in BESIDE_SHAPE, _in_name(fact)) for key in _page_sizes(fact)]
-    for rank in {entry[1] for entry in entries}:  # in each source: beside the shape, else not in a name, else any
-        at = [entry for entry in entries if entry[1] == rank]
-        keep = [e for e in at if e[4]] or [e for e in at if not e[5]] or at
-        entries = [entry for entry in entries if entry[1] != rank or entry in keep]
-    # The questions on these sizes are the constraint's, decided here.
-    sizes = ('constraint', 'depth', *SIZES)
-    article['conflicts'] = [dict(c, field='constraint') if c['field'] in sizes else c for c in article['conflicts']]
+
+    # In each source, page by page: the size beside the shape, else one not read from a name, else any.
+    def tier(entry):
+        return 0 if entry[4] else 1 if not entry[5] else 2
+
+    entries = [
+        entry
+        for entry in entries
+        if not entry[2]
+        or not all(
+            any(other[1] == entry[1] and page in other[2] and tier(other) < tier(entry) for other in entries)
+            for page in entry[2]
+        )
+    ]
+
+    # The questions on these sizes are the constraint's, decided here; sizes only assembly drawings print never
+    # give it, so they are asked about by no one (engineer).
+    def drawn_only(conflict):
+        return all(level.get(p, DRAWING) == DRAWING for claim in conflict['claims'] for p in claim['pages'])
+
+    article['conflicts'] = [
+        dict(c, field='constraint') if c['field'] in sizes else c
+        for c in article['conflicts']
+        if c['field'] not in sizes or not drawn_only(c)
+    ]
     if not entries:
         return
     best = min(entry[1] for entry in entries)
@@ -534,10 +592,13 @@ def _printed_constraint(article, rows=()):
         )
     elif not blocked and same_everywhere:  # sizes printed on one page, or the same ones on each page (rule 7.2)
         printed = [entry[3] for entry in top if isinstance(entry[3].get('value'), str) and ' | ' in entry[3]['value']]
+        bounds = {}
+        for key, _, _, fact, *_ in top:
+            bounds.setdefault(key, fact.get('bound'))
         text = (
             printed[0]['value']
             if len(printed) == 1 and len(top) == len(top_keys)
-            else ' | '.join(map(_size_text, top_keys))
+            else ' | '.join(_size_text(key, bounds.get(key)) for key in top_keys)
         )
         article['constraint'] = dict(value=text, unit=None, evidence=evidence)
     # A question: a lower source printing another size, or the best level printing different sizes on two pages.
@@ -611,8 +672,9 @@ def _quantity_text(article):
     rules = article.pop('quantity_rules', [])
     core = article.get('quantity')
     if core and _is_rule(core.get('value')):
-        rules.append(core)
-        article['quantity'] = None
+        counts, rule = _split_rules(core)
+        rules.append(rule)
+        article['quantity'] = counts and _normalised('quantity', counts)
     elif core and (count := isinstance(core.get('value'), str) and _count(core['value'])):
         article['quantity'] = dict(core, value=count[0], bound=count[1] or core.get('bound'), per=count[2])
     places = (article.get('places') or {}).get('quantity') or []

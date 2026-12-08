@@ -381,3 +381,71 @@ def test_an_answered_count_keeps_what_each_count_is_per():
     article.update(quantity='2 per side | 4 per transom')
     answered = apply_answers(published, [], [dict(profile_id='A1', field='quantity', value=3, rail='left')])[0]
     assert answered['articles'][0]['quantity'] == '2 per side | 3 per transom'
+
+def _drawn(page, detail='d'):
+    return dict(page=page, view_type='assembly_section_2d', detail_id=f'{detail}{page}', title='t')
+
+def test_a_detail_conflict_at_another_place_stays_a_question_and_keeps_the_place():
+    row, _ = _edge_row(100.0, 'x0', 22)
+    row['conflicts'] = [
+        dict(field='edge_spacing', claims=[{'value': '100 mm', 'pages': [22]}, {'value': '150 mm', 'pages': [22]}])
+    ]
+    table_row, _ = _edge_row(120.0, 'x0', 40)
+    record = D._merge([(table_row, _table(40)), (row, _drawn(22))])
+    assert record['places'] == {}  # no value without its rail
+    assert {c['value'] for c in record['conflicts'][0]['claims']} == {'100 mm', '120 mm', '150 mm'}
+
+def test_a_drawing_value_on_a_table_page_is_a_drawing_value():
+    drawing = _row(22, color=dict(_color('grey', 22), evidence=_ref(22, 'detail')))
+    drawing['conflicts'] = [
+        dict(field='color', claims=[{'value': 'grey', 'pages': [22]}, {'value': 'white', 'pages': [22]}])
+    ]
+    record = D._merge([(_row(22, color=_color('grey', 22)), _table(22)), (drawing, _drawn(22))])
+    assert record['color']['value'] == 'grey' and [c['field'] for c in record['conflicts']] == ['color']
+
+def test_a_stated_depth_keeps_its_question_and_drawing_only_sizes_ask_nothing():
+    stated = dict(value=50.0, unit='mm', evidence=_ref(22, 'table', 'Depth'))
+    article = _sized({}, depth=stated)
+    article['conflicts'] = [
+        dict(field='depth', claims=[{'value': '50 mm', 'pages': [22]}, {'value': '60 mm', 'pages': [58]}])
+    ]
+    D._printed_constraint(article, [({}, _table(22)), ({}, dict(page=58, view_type='profile_2d'))])
+    assert article['depth']['value'] == 50 and [c['field'] for c in article['conflicts']] == ['depth']
+    drawn = _sized({})
+    drawn['conflicts'] = [
+        dict(field='gasket_size', claims=[{'value': '9 mm', 'pages': [30]}, {'value': '10 mm', 'pages': [31]}])
+    ]
+    D._printed_constraint(drawn, [({}, _drawn(30)), ({}, _drawn(31))])
+    assert drawn['conflicts'] == [] and 'constraint' not in drawn
+
+def test_an_approximate_count_is_a_count_and_a_rule_in_joined_counts_is_set_apart():
+    article = dict(quantity=dict(value='approx 2 | 4', evidence=[]), other={}, missing_information=[])
+    D._quantity_text(article)
+    assert article['quantity']['value'] == 'approx 2 | 4' and 'quantity_rule' not in article['other']
+    mixed = dict(quantity=dict(value='2 | as per grids', evidence=[]), other={}, missing_information=[])
+    D._quantity_text(mixed)
+    assert mixed['quantity']['value'] == 2 and mixed['other']['quantity_rule']['value'] == 'as per grids'
+
+def test_a_value_for_both_ends_that_differs_at_one_end_is_none():
+    record = D._merge([_edge_row(150.0, 'x1', 21), _edge_row(100.0, None, 23)])  # one level, two pages
+    assert record['edge_spacing'] is None and record['places'] == {}
+    assert [c['field'] for c in record['conflicts']] == ['edge_spacing']
+
+def test_an_answer_on_a_count_printed_per_two_bases_asks_which():
+    published = _published()
+    article = published['articles'][0]
+    article['placements'] = [
+        dict(article['placements'][0], rail='top', quantity=2),
+        dict(article['placements'][0], rail='left', quantity=2),
+    ]
+    article.update(quantity='2 per side | 2 per transom')
+    _, left = apply_answers(published, [], [dict(profile_id='A1', field='quantity', value=3, rail='top')])
+    assert [q['category'] for q in left] == ['conflict'] and 'per' in left[0]['message']
+
+def test_sizes_joined_keep_their_printed_limit():
+    rows = [({}, _table(22))]
+    article = _sized({'size': dict(value='min 5 mm | 8 mm', unit=None, evidence=_ref(22))})
+    article['other']['size'] = dict(value=5.0, unit='mm', bound='minimum', evidence=_ref(22))
+    article['other']['gasket_size'] = dict(value=8.0, unit='mm', evidence=_ref(22))
+    D._printed_constraint(article, rows)
+    assert article['constraint']['value'] == 'min 5 mm | 8 mm'

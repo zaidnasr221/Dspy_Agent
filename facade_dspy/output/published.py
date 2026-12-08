@@ -4,6 +4,7 @@ article table. Conflicts, missing fields and evidence go to questions.json, not 
 from copy import deepcopy
 import json
 import re
+from collections import defaultdict
 
 from facade_dspy.catalogue.conflicts import conflict_text
 from facade_dspy.contracts.published_schema import Article, ArticleDB, AssemblyDB, Placement
@@ -236,21 +237,24 @@ def _bases(article):
     count, the quantity text ('2 per side | 4 per transom') for several."""
     single = (article.get('other') or {}).get('quantity_basis')
     text = article['quantity'] if isinstance(article.get('quantity'), str) else ''
-    per = {}
+    per = defaultdict(set)
     for part in text.split(' | '):
         count, found, basis = part.partition(' per ')
         if found:
-            per[count.strip()] = basis.strip()
-    return [
-        None if p.get('quantity') is None else per.get(_count_text(p['quantity']), single)
+            per[count.strip()].add(basis.strip())
+    # the same count printed per two bases ('2 per side | 2 per transom'): which one a placement has is unknown
+    bases = [
+        per.get(_count_text(p['quantity']), {single}) if p.get('quantity') is not None else {None}
         for p in article['placements']
     ]
+    return [next(iter(b)) if len(b) == 1 else None for b in bases], any(len(b) > 1 for b in bases)
 
-def _answer(article, answer, asked=()):
+def _answer(article, answer, asked=(), notes=None):
     """Apply one answer to its article; the reason it cannot be applied, or None. An other value can be set when
     the article has it or a question asks for it (asked: the fields its questions are about), such as a value
     left out for a conflict; it is kept as given (text, or a width x height {"width", "height"}). A placement
     answer sets the article's value of that field again from its placements; the others stay as they are."""
+    notes = [] if notes is None else notes  # what the answer leaves to ask
     if not isinstance(answer, dict) or not {'profile_id', 'field', 'value'} <= set(answer):
         return 'an answer needs profile_id, field and value'
     field, value = answer['field'], answer['value']
@@ -266,7 +270,9 @@ def _answer(article, answer, asked=()):
         ]
         if not where:
             return 'no placement on that page / rail'
-        bases = _bases(article)  # what each count is per, before the answer changes a count
+        bases, unclear = _bases(article)  # what each count is per, before the answer changes a count
+        if field == 'quantity' and unclear:
+            notes.append(f"{article['profile_id']}: quantity: what is each count per? {article['quantity']}")
         for placement in where:
             placement[field] = value
         if field in ('edge_spacing', 'spacing', 'quantity'):  # only the answered field follows its placements
@@ -297,7 +303,8 @@ def apply_answers(published, questions, answers):
         pid = answer.get('profile_id') if isinstance(answer, dict) else None
         kept = deepcopy(articles.get(pid))
         try:
-            reason = _answer(articles.get(pid), answer, asked_fields(questions, pid))
+            notes = []  # what the answer leaves to ask
+            reason = _answer(articles.get(pid), answer, asked_fields(questions, pid), notes)
         except (ValueError, TypeError, KeyError) as error:  # pydantic's ValidationError is a ValueError
             reason = str(error).splitlines()[0]
         if reason:
@@ -307,6 +314,7 @@ def apply_answers(published, questions, answers):
             questions = [*questions, question('invalid_answer', f'answers.json: {json.dumps(answer)}: {reason}', {})]
             continue
         questions = close(questions, answer)
+        questions += [question('conflict', text, {}, about=(pid, ['quantity'])) for text in notes]
     return ArticleDB.model_validate(published).model_dump(), questions
 
 def references(article_db):
