@@ -102,8 +102,9 @@ conclusions from it.
 ```
 
 Main categories: `conflict` (one field, two values on two pages), `missing_information` (fields not printed),
-`zero_value` (a calculation gave 0), `article_variant_unresolved`, `unresolved_reference`, and the model's open
-questions about a page.
+`unresolved` (what the pipeline could not settle, as its notes say: "fastener not identified", "spacing rail or
+unit unresolved"), `zero_value` (a calculation gave 0), `article_variant_unresolved`, `unresolved_reference`, and
+the model's open questions about a page.
 
 ## references.json
 

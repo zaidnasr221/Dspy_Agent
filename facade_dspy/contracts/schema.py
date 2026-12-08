@@ -472,6 +472,10 @@ class Conflict(Record):
 
     field: str
     claims: list[ConflictClaim] = Field(min_length=2)
+    place: list[str | None] | None = Field(
+        default=None,
+        description='Where its values are printed (condition, rail, datum, rail end), for an installation value.',
+    )
 
 class Value(Record):
     value: float | str | list[float] | bool | None

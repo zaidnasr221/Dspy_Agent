@@ -376,7 +376,8 @@ def test_an_answer_closes_only_the_questions_about_its_own_field_whatever_their_
     assert close([depth, rule, other, free], answer) == [rule, other, free]
 
 def test_a_zero_is_asked_about_once_and_text_ranges_and_marks_are_published_as_found():
-    from facade_dspy.output.published import _number, _value, _zeros
+    from facade_dspy.output.placement_values import _number
+    from facade_dspy.output.published import _value, _zeros
 
     zero = dict(x0=[0, 0], x1=[0, 0])
     article = dict(profile_id='A1', pages=[3], depth=None, other={}, placements=[dict(edge_spacing=zero)] * 2)

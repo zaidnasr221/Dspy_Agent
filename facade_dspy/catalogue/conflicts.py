@@ -4,7 +4,7 @@ from collections import defaultdict
 import re
 
 from facade_dspy.knowledge.numbers import NUMBER, printed_number
-from facade_dspy.knowledge.rules import knowledge, norm
+from facade_dspy.knowledge.rules import knowledge, label_words, norm
 from facade_dspy.catalogue.scope import canonical_material, parse_count
 
 def is_ditto(value):
@@ -35,6 +35,13 @@ def claim_text(fact):
     value = _numeric_text(' '.join(str(item) for item in (value, fact.get('unit')) if item))
     per = f"per {fact['per']}" if fact.get('per') else None  # '2 per transom' is not '2 per panel'
     return ' '.join(item for item in (bound, value, per) if item)
+
+def place_of(fact):
+    """Where an installation value is printed: [condition, rail, datum, rail end], each as printed in words (a
+    rail's words in any order); the other end of a rail is another place (rule 7.1)."""
+    rail = ' '.join(sorted(label_words(fact.get('rail')).split()))
+    end = (fact.get('edge_reference') or {}).get('rail_end')
+    return [label_words(fact.get('condition')), rail, label_words(fact.get('datum')), end]
 
 def claim_page(fact, fallback=None):
     return next(

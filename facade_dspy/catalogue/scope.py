@@ -7,7 +7,7 @@ exported, never what the model is asked or which pages are re-read.
 import re
 from functools import lru_cache
 
-from facade_dspy.knowledge.numbers import count_token, printed_count
+from facade_dspy.knowledge.numbers import alternatives, count_token, length_units, printed_count
 from facade_dspy.knowledge.rules import knowledge, norm
 
 def _rules():
@@ -32,6 +32,12 @@ def unnumbered_roles():
     """Roles a part with a printed article number never takes (the infill itself, not a part)."""
     return frozenset(_rules().get('unnumbered_roles', ()))
 
+def _basis():
+    """What a count is per: words ('side', 'shadow box frame'), or a printed length ('300 mm', '1 m'); never a bare
+    number ('2 / 2' is two counts) nor another value ('a | b')."""
+    units = alternatives(length_units())
+    return rf'(?:\d+(?:[.,]\d+)?\s*(?:{units})\b[^|]*?|[^\d\s|][^|]*?)'
+
 @lru_cache(maxsize=None)
 def _count_pattern():
     unit = _words('count_unit_words')
@@ -40,7 +46,7 @@ def _count_pattern():
     high = _words('count_maximum_words')
     return re.compile(
         rf'^\s*(?:(?P<low>{low})\s*)?(?:(?P<high>{high})\s*)?(?P<n>{count_token()})\s*(?:{unit}\b\.?)?\s*'
-        rf'(?:(?:{per})\s*(?P<per>[^\d\s|][^|]*?))?\s*$',  # '2 / 2' is two counts; 'a | b' two values
+        rf'(?:(?:{per})\s*(?P<per>{_basis()}))?\s*$',  # '2 / 2' is two counts; 'a | b' two values
         re.I,
     )
 
@@ -65,7 +71,7 @@ def _range_pattern():
     unit, per = _words('count_unit_words'), _words('count_per_words')
     return re.compile(
         rf'^\s*(?P<a>{count_token()})\s*[-–—]\s*(?P<b>{count_token()})\s*(?:{unit}\b\.?)?\s*'
-        rf'(?:(?:{per})\s*(?P<per>[^\d\s|][^|]*?))?\s*$',
+        rf'(?:(?:{per})\s*(?P<per>{_basis()}))?\s*$',
         re.I,
     )
 

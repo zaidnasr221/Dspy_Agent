@@ -201,7 +201,8 @@ fails if they drift.
 - An article's own fields (material, finish, color) come from its article table first,
   then from printed text in the drawing. `printed_role` comes only from a table or a single-component page.
   Nothing is taken from the drawn shape alone.
-  Installation fields (edge_spacing, spacing, quantity) and relationships come from the drawing.
+  Installation fields (edge_spacing, spacing, quantity) follow the same source order at each rail and condition
+  (the article table's placements too); relationships come from the drawing.
 - `spacing` and `edge_spacing` are kept for any article they are printed for.
 - `edge_spacing` is end-to-centre (E/C) in mm, computed in one place
   (`catalogue/edge_spacing.py:edge_to_centre`) for `article_db.json`, the

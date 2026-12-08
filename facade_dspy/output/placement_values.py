@@ -136,6 +136,42 @@ def _empty(**values):
 def _same(left, right):
     return ' '.join((left or '').casefold().split()) == ' '.join((right or '').casefold().split())
 
+def spacing_text(value):
+    """One published spacing as text: '300 mm', 'max 300 mm', '300-400 mm', or a printed rule."""
+    if isinstance(value, list):
+        low, high = value
+        return (
+            f'max {_number(high)} mm'
+            if low is None
+            else f'min {_number(low)} mm'
+            if high is None
+            else f'{_number(low)}-{_number(high)} mm'
+        )
+    return value if isinstance(value, str) else f'{_number(value)} mm'
+
+def count_text(value):
+    """One published count as text: 2, 'min 2', 'max 4', '2-4', or a printed rule."""
+    if isinstance(value, list):
+        low, high = value
+        return (
+            f'min {_number(low)}'
+            if high is None
+            else f'max {_number(high)}'
+            if low is None
+            else f'{_number(low)}-{_number(high)}'
+        )
+    return _number(value) if isinstance(value, (int, float)) else str(value)
+
+def _part(field, placement):
+    """A placement's value as a joined value prints it ('max 300 mm', '2 per side'), in lowercase."""
+    value = placement[field]
+    if field == 'quantity':
+        basis = placement.get('quantity_basis')
+        text = count_text(value) + (f' per {basis}' if basis else '')
+    else:
+        text = spacing_text(value) if field == 'spacing' else json.dumps(value)
+    return ' '.join(text.casefold().split())
+
 def printed_values(article, placements):
     """{condition: values} of the article's printed values no placement carries - printed with no rail, or
     with a rail scope no rail row takes ('each side') - each a placement of its own under its printed condition."""
@@ -164,6 +200,11 @@ def printed_values(article, placements):
                 values[f] = _value(dict(fact, condition=None))
         if json.dumps(values[f]) in shown:  # already carried by a placement
             continue
+        # values of one page joined 'a | b': not again when each is a placement's under this condition already
+        if isinstance(values[f], str) and ' | ' in values[f]:
+            placed = {_part(f, p) for p in placements if p[f] is not None and _same(p['condition'], condition)}
+            if all(' '.join(part.casefold().split()) in placed for part in values[f].split(' | ')):
+                continue
         # A placement under this condition already carries the field; a printed count beside a printed rule
         # ('min 2 per side' and 'As per toggle distribution') is a value of its own.
         if condition and any(

@@ -11,10 +11,11 @@ from facade_dspy.contracts.published_schema import Article, ArticleDB, AssemblyD
 from facade_dspy.output.questions import asked_fields, close, not_printed, question
 from facade_dspy.output.units import in_mm, section_size
 from facade_dspy.output.placement_values import (
-    _number,
     _text,
     _value,
+    count_text as _count_text,
     placement as _placement,
+    spacing_text as _spacing_text,
 )
 from facade_dspy.knowledge.fields import FINISH_FIELDS, PLACEMENT_FIELDS
 
@@ -23,31 +24,6 @@ SIZES = ('depth', 'constraint')
 PLACED = tuple(f for f in PLACEMENT_FIELDS if f != 'quantity')  # other keys named after them ('spacing_rule')
 AS_PRINTED = ('profile_id', 'fastener', 'catalogue', 'system')
 ZERO = re.compile(r'(?<![\w.])0(?:\.0+)?(?![\w.])')
-
-def _spacing_text(value):
-    if isinstance(value, list):
-        low, high = value
-        return (
-            f'max {_number(high)} mm'
-            if low is None
-            else f'min {_number(low)} mm'
-            if high is None
-            else f'{_number(low)}-{_number(high)} mm'
-        )
-    return value if isinstance(value, str) else f'{_number(value)} mm'
-
-def _count_text(value):
-    """One published count as text: 2, 'min 2', 'max 4', '2-4', or a printed rule."""
-    if isinstance(value, list):
-        low, high = value
-        return (
-            f'min {_number(low)}'
-            if high is None
-            else f'max {_number(high)}'
-            if low is None
-            else f'{_number(low)}-{_number(high)}'
-        )
-    return _number(value) if isinstance(value, (int, float)) else str(value)
 
 def _join(texts):
     """Different printed texts joined 'a | b', each once whatever its letter case (the deliverables are lowercase)."""
@@ -158,9 +134,13 @@ def _numbered(assemblies, ids):
     return [item for item in assemblies if any(p['article'] in ids for p in item['participants'])]
 
 def _fields(missing):
-    """The fields not printed, without the pipeline's own notes ('variant not identified: ..', 'rail or unit
-    unresolved'): those are not fields the reviewer can fill."""
+    """The fields not printed, without the pipeline's own notes ('fastener not identified', 'rail or unit
+    unresolved'): those are not fields the reviewer can fill; they are asked about as they are (_notes)."""
     return [m for m in missing or [] if re.fullmatch(r'\w+', m)]
+
+def _notes(missing):
+    """What the pipeline could not settle, as its notes say; a variant not identified has its own question."""
+    return [m for m in missing or [] if not re.fullmatch(r'\w+', m) and not m.startswith('variant not identified')]
 
 def _review(article_db, assembly_db):
     """questions.json entries for what the deliverables leave out: conflicts, missing fields and evidence."""
@@ -176,6 +156,8 @@ def _review(article_db, assembly_db):
         ]
         if missing := _fields(article.get('missing_information')):
             items.append(not_printed(name, missing, where))
+        if notes := _notes(article.get('missing_information')):
+            items.append(question('unresolved', f"{name}: {'; '.join(notes)}", where))
         evidence = [ref for value in article.values() if isinstance(value, dict) for ref in value.get('evidence') or []]
         evidence += [ref for value in article.get('other', {}).values() for ref in value.get('evidence') or []]
         if evidence:
@@ -189,6 +171,8 @@ def _review(article_db, assembly_db):
         if missing := _fields(item.get('missing_information')):
             message = f"{names}: not printed: {', '.join(missing)}"
             items.append(question('missing_information', message, dict(pdf_page=item['page'])))
+        if notes := _notes(item.get('missing_information')):
+            items.append(question('unresolved', f"{names}: {'; '.join(notes)}", dict(pdf_page=item['page'])))
     unique = {json.dumps(item, sort_keys=True): item for item in items}
     return list(unique.values())
 
@@ -314,7 +298,7 @@ def apply_answers(published, questions, answers):
             questions = [*questions, question('invalid_answer', f'answers.json: {json.dumps(answer)}: {reason}', {})]
             continue
         questions = close(questions, answer)
-        questions += [question('conflict', text, {}, about=(pid, ['quantity'])) for text in notes]
+        questions += [question('conflict', text, {}) for text in notes]  # a later answer does not close it
     return ArticleDB.model_validate(published).model_dump(), questions
 
 def references(article_db):

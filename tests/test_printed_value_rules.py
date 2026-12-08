@@ -426,10 +426,16 @@ def test_an_approximate_count_is_a_count_and_a_rule_in_joined_counts_is_set_apar
     D._quantity_text(mixed)
     assert mixed['quantity']['value'] == 2 and mixed['other']['quantity_rule']['value'] == 'as per grids'
 
-def test_a_value_for_both_ends_that_differs_at_one_end_is_none():
+def test_a_value_for_both_ends_that_differs_at_one_end_holds_for_the_other_end():
     record = D._merge([_edge_row(150.0, 'x1', 21), _edge_row(100.0, None, 23)])  # one level, two pages
-    assert record['edge_spacing'] is None and record['places'] == {}
+    assert record['edge_spacing'] is None  # x1: 150 and 100 from one level, none
+    [x0] = record['places']['edge_spacing']
+    assert (x0['value'], x0['edge_reference']['rail_end']) == (100.0, 'x0')
     assert [c['field'] for c in record['conflicts']] == ['edge_spacing']
+    table = dict(_table(22), detail_id='t22')
+    row, _ = _edge_row(100.0, None, 22)
+    record = D._merge([(row, table), _edge_row(150.0, 'x0', 30)])  # a drawing at one end: the table's 100 holds
+    assert record['edge_spacing']['value'] == 100.0 and [c['field'] for c in record['conflicts']] == ['edge_spacing']
 
 def test_an_answer_on_a_count_printed_per_two_bases_asks_which():
     published = _published()

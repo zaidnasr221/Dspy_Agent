@@ -16,7 +16,7 @@ from collections import Counter
 from pydantic import ValidationError
 
 from facade_dspy.catalogue import articles as article_index
-from facade_dspy.catalogue.conflicts import find_conflict, is_ditto
+from facade_dspy.catalogue.conflicts import find_conflict, is_ditto, place_of
 from facade_dspy.catalogue.source_order import DRAWING, fact_level
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.knowledge.numbers import parse_length
@@ -154,6 +154,7 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False, sheet
             < 2
         )
         conflict = None if same else find_conflict(field, [(other, page) for other in group])  # 150 mm = 15 cm
+        conflict = conflict and dict(conflict, place=place_of(fact))  # read back at its place (deliverables)
         if conflict and conflict not in conflicts:
             conflicts.append(conflict)
     return chosen, conflicts

@@ -14,7 +14,7 @@ changing it re-exports a run without reading it again.
 import re
 
 from facade_dspy.catalogue.articles import field_name
-from facade_dspy.catalogue.lengths import LENGTH_FIELDS
+from facade_dspy.catalogue.lengths import LENGTH_FIELDS, length_key
 from facade_dspy.knowledge.numbers import alternatives, length_units, parse_length
 from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.output.placement_values import _mm, _number
@@ -50,7 +50,7 @@ def fill_units(measurements, unit, is_length):
     filled = 0
     for measurement in measurements:
         value = measurement.get('value')
-        numeric = all(parse_length(v, unit) is not None for v in (value if isinstance(value, list) else [value]))
+        numeric = length_key(value, unit) is not None  # a number, a range '6-7' or [6, 7]
         if numeric and is_length(measurement) and not (measurement.get('unit') or '').strip():
             measurement.update(unit=unit, unit_source='catalogue')
             filled += 1

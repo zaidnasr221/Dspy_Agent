@@ -1,6 +1,7 @@
 """Build the article table from saved facts."""
 
 from collections import defaultdict
+import json
 import re
 
 from facade_dspy.catalogue.articles import field_name
@@ -11,7 +12,8 @@ from facade_dspy.catalogue.lengths import is_repeat_span
 from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.catalogue.edge_spacing import as_printed, edge_ends, edge_limits, edge_to_centre
 from facade_dspy.knowledge.numbers import count_token, cued_lengths, length_units, parse_length, printed_count
-from facade_dspy.catalogue.deliverables import nonnumeric_depth
+from facade_dspy.catalogue.deliverables import joined_counts, nonnumeric_depth
+from facade_dspy.catalogue.source_order import output_level
 from facade_dspy.catalogue.scope import count_range
 from facade_dspy.knowledge.fields import MEASURED_FIELDS
 
@@ -254,7 +256,7 @@ def _record(article, rail, condition, facts, fallback):
     quantity = _pick(row, 'quantity', [_numeric_or_rule(f, _quantity(f)) for f in by_field['quantity']], _same_fact)
     if quantity is not None:
         value, fact = quantity
-        rule = value if isinstance(value, str) else None
+        rule = value if isinstance(value, str) and not joined_counts(value) else None  # '2 | 4': counts
         row['quantity'] = None if rule is not None else value
         found = count_range(fact['value'])  # '2-4 per side': what the range is per is in the text
         row['quantity_bound'], row['quantity_per'] = _bound(fact), fact.get('per') or (found and found[1])
@@ -621,9 +623,56 @@ def _grouped_facts(occurrence_ids, by_occurrence, offset_facts):
             groups[detail, None, condition].append(fact)
     return groups, conditions
 
+def _row_values(row):
+    """(field, rail end, value as printed) of a row's installation values: spacing, quantity, each E/C end."""
+    yield 'spacing', None, (row['spacing'], row['spacing_bound'], row['spacing_rule'])
+    yield 'quantity', None, (row['quantity'], row['quantity_bound'], row['quantity_per'], row['quantity_rule'])
+    rules = row.get('edge_spacing_rule') or {}
+    for end in ('x0', 'x1'):
+        yield 'edge_spacing', end, ((row.get('edge_spacing') or {}).get(end), rules.get(end))
+
+def _hide(row, field, end):
+    if field == 'edge_spacing':
+        row['edge_spacing'] = dict(row['edge_spacing'] or {}, **{end: None})
+        if row.get('edge_spacing_rule'):
+            row['edge_spacing_rule'] = dict(row['edge_spacing_rule'], **{end: None})
+        return
+    for key in (field, f'{field}_bound', f'{field}_per', f'{field}_rule'):
+        if key in row:
+            row[key] = None
+
+def _source_order(article, rows):
+    """Rule 2.1 for the values the rows place (one row per detail, rail and condition): at one rail and
+    condition, a lower source printing another value is not published (the higher one is); the same source level
+    printing different values on two pages publishes none of them; values of one page are all kept (7.2). The
+    questions are deliverables.build's, which compares the same readings."""
+    details = {o.get('detail_id'): o for o in article.get('occurrences') or []}
+    places = defaultdict(list)
+    for row in rows:
+        occurrence = details.get(row['detail_id']) or {}
+        level = output_level(dict(view_type=occurrence.get('view_type'), page=occurrence.get('page')))
+        for field, end, value in _row_values(row):
+            if any(v is not None for v in value):
+                key = json.dumps(value, sort_keys=True, default=str)
+                places[field, end, row['rail'], _condition(row['condition'])].append(
+                    (row, level, occurrence.get('page'), key)
+                )
+    for (field, end, *_), entries in places.items():
+        best = min(level for _, level, _, _ in entries)
+        top = {key for _, level, _, key in entries if level == best}
+        by_page = defaultdict(set)
+        for _, level, page, key in entries:
+            if level == best:
+                by_page[page].add(key)
+        tied = len(set(map(frozenset, by_page.values()))) > 1
+        for row, level, _, key in entries:
+            if tied and level == best or level > best and key not in top:
+                _hide(row, field, end)
+
 def _article_rows(article, groups, conditions, reference_links, definitions, rails, records):
     """The rows of one article, one per rail and condition, added to records. A quantity is only what is
     printed (a count or a printed rule): no count is computed from spacing, sides or hosts."""
+    rows = []
     for (detail, rail_key, condition), facts in (groups or {(None, None, None): []}).items():
         rail = next((_rail(fact['rail']) for fact in facts if fact.get('rail')), None) if rail_key else None
         row = _record(article, rail, conditions.get(condition), facts, not groups)
@@ -633,6 +682,8 @@ def _article_rows(article, groups, conditions, reference_links, definitions, rai
             for page in {_page(f) for f in facts if _rail(f.get('rail')) == rail and _page(f) is not None}:
                 rails.setdefault((page, condition, rail), row['condition'])
         records.append(row)
+        rows.append(row)
+    _source_order(article, rows)
 
 def build_article_table(article_db: dict, measurements: list[dict], reference_links=(), transcription=()) -> dict:
     """Project numbered articles by rail and condition without file I/O."""

@@ -477,6 +477,27 @@
     }
   },
   {
+    "category": "unresolved",
+    "message": "LA025: spacing rail or unit unresolved; quantity reference occurrence unresolved",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "unresolved",
+    "message": "LA027: quantity reference occurrence unresolved",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "unresolved",
+    "message": "LA026: spacing rail or unit unresolved; quantity reference occurrence unresolved",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
     "category": "conflict",
     "message": "411406: length_rule: d - 115 (p23) | n.(d - 115) (p25)",
     "provenance": {
@@ -1027,6 +1048,13 @@
     }
   },
   {
+    "category": "unresolved",
+    "message": "LA039: quantity reference occurrence unresolved",
+    "provenance": {
+      "pdf_page": 24
+    }
+  },
+  {
     "category": "unresolved_reference",
     "message": "see page 8",
     "provenance": {
@@ -1299,6 +1327,41 @@
       "source_image": "images/p0025.png",
       "reading_method": "OpenAI Responses visual reading",
       "review_status": "proposed"
+    }
+  },
+  {
+    "category": "unresolved",
+    "message": "EM009: quantity reference occurrence unresolved",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "unresolved",
+    "message": "EM070: quantity reference occurrence unresolved",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "unresolved",
+    "message": "VE116: quantity reference occurrence unresolved",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "unresolved",
+    "message": "VM034: quantity reference occurrence unresolved",
+    "provenance": {
+      "pdf_page": 25
+    }
+  },
+  {
+    "category": "unresolved",
+    "message": "CM014: quantity reference occurrence unresolved",
+    "provenance": {
+      "pdf_page": 25
     }
   },
   {

@@ -88,6 +88,10 @@ reviewed.
   `edge_spacing` is an object per end; `name` became `printed_role`; the count's basis is `other.quantity_basis`. Consumers of
   `article_db.json` must read the new schema (`schemas/article_db.schema.json`).
 - `data/references.json` is a new published file.
+- 2026-12-08: an article's `quantity` for several placements is text (`"2 per side | 4 per transom"`), no
+  longer a list; a placement's `quantity` is a count only (a printed rule is the article's `other.quantity_rule`);
+  the placements follow the source order at each rail and condition (2.1); the pipeline's notes are questions of
+  their own (`unresolved`).
 - Fewer questions on tables: values printed per row (one page) are no longer conflicts.
 - The rules are applied when the outputs are built, so saved runs are rebuilt with `--replay` at no model cost.
   Two changes of 2026-12-08 are read by the model and change the reading contracts: the size beside the drawn shape
