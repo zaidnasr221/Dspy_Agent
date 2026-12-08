@@ -3,7 +3,8 @@
 import pytest
 from facade_dspy.catalogue.assembly import _edge
 from facade_dspy.catalogue.catalogue_databases import _edge_distance
-from facade_dspy.catalogue.edge_spacing import catalogue_unit, edge_ends, edge_to_centre
+from facade_dspy.catalogue.edge_spacing import edge_ends, edge_to_centre
+from facade_dspy.output.units import catalogue_unit
 from facade_dspy.extraction import dspy_steps
 from facade_dspy.output.article_table import _edges, link_edge_offsets
 from test_article_table import measurement, project

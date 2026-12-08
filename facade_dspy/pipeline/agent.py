@@ -28,7 +28,7 @@ from facade_dspy.core.tool_protocol import MalformedReply, NetworkGuard, RateLim
 from facade_dspy.backends.model import make_backend_factory, resolve_model
 from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.output.publication import publish, published_directory
-from facade_dspy.extraction.typed_reply import execute_typed
+from facade_dspy.backends.typed_reply import execute_typed
 from time import perf_counter
 from facade_dspy.pipeline.importer import import_regions, snapshot_plan
 from facade_dspy.pipeline.checks import EXPECTED_FAILURES, SourceChecks

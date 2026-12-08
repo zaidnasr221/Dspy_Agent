@@ -8,17 +8,9 @@ invented engineering fact is worse than a missing one.
 from collections import Counter
 
 from facade_dspy.knowledge import rules
+from facade_dspy.knowledge.fields import ARTICLE_FIELDS as FIELDS
 
-ARTICLE_FIELDS = (
-    'profile_role',
-    'depth',
-    'edge_spacing',
-    'spacing',
-    'quantity',
-    'material',
-    'finish',
-    'color',
-)
+ARTICLE_FIELDS = ('profile_role', *FIELDS)
 
 def _num(value):
     if isinstance(value, list):

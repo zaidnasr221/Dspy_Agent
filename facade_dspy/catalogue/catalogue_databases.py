@@ -4,8 +4,8 @@ from collections import defaultdict
 
 from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.edge_spacing import as_printed, edge_limits
+from facade_dspy.knowledge.fields import ARTICLE_FIELDS
 
-ARTICLE_FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
 TABLE_FIELDS = {
     'depth': 'depth',
     'profile depth': 'depth',

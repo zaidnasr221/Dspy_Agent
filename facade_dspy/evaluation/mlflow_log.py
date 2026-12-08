@@ -17,8 +17,10 @@ from collections import Counter
 from pathlib import Path
 
 from facade_dspy.evaluation.sheet_score import score
+from facade_dspy.contracts.published_schema import Article
 
-MAIN = ('depth', 'constraint', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color', 'printed_role')
+# the published article's values (contracts/published_schema.py): how many articles print each
+MAIN = tuple(f for f in Article.model_fields if f not in ('profile_id', 'placements', 'other', 'pages'))
 DELIVERABLES = ('article_db', 'assembly_db', 'questions', 'references')
 
 def _read(path):

@@ -291,12 +291,13 @@ def test_values_are_numbers_or_ranges_and_rules_approximations_and_conditions_st
 
 def test_an_answer_fills_its_field_and_closes_its_question():
     from facade_dspy.output.published import apply_answers
+    from facade_dspy.output.questions import not_printed, public, question
 
     published = publish(*_databases())[0]
     questions = [
-        dict(category='conflict', message='A1: constraint: 5 mm (p3) | 6 mm (p8)', provenance={}),
-        dict(category='missing_information', message='A1: not printed: depth, color', provenance={}),
-        dict(category='conflict', message='A2: material: EPDM (p3) | PVC (p8)', provenance={}),
+        question('conflict', 'A1: constraint: 5 mm (p3) | 6 mm (p8)', {}, about=('A1', ['constraint'])),
+        not_printed('A1', ['depth', 'color'], {}),
+        question('conflict', 'A2: material: EPDM (p3) | PVC (p8)', {}, about=('A2', ['material'])),
     ]
     answers = [
         dict(profile_id='A1', field='constraint', value=5),
@@ -307,6 +308,7 @@ def test_an_answer_fills_its_field_and_closes_its_question():
     first = published['articles'][0]
     assert (first['constraint'], first['depth'], first['placements'][0]['spacing']) == (5, 60, [None, 300])
     assert [q['message'] for q in left] == ['A1: not printed: color', 'A2: material: EPDM (p3) | PVC (p8)']
+    assert public(left)[0] == dict(category='missing_information', message='A1: not printed: color', provenance={})
 
 def test_the_article_gives_every_main_field_first_one_value_or_the_different_ones():
     from facade_dspy.output.published import _summary
@@ -355,13 +357,15 @@ def test_an_answer_that_cannot_be_applied_is_a_question_and_the_others_are_appli
     assert published['articles'][0]['constraint'] == 5 and published['articles'][0]['depth'] is None
     assert [q['category'] for q in left] == ['invalid_answer'] * 5
 
-def test_an_answer_closes_only_the_questions_of_its_own_field():
-    from facade_dspy.output.published import _closes
+def test_an_answer_closes_only_the_questions_about_its_own_field_whatever_their_message():
+    from facade_dspy.output.questions import close, question
 
     answer = dict(profile_id='A1', field='depth', value=60)
-    assert _closes(dict(message='A1: depth: 50 mm (p3) | 60 mm (p8)'), answer)
-    assert not _closes(dict(message='A1: depth_rule: d (p3) | 2d (p8)'), answer)
-    assert not _closes(dict(message='A10: depth: 50 mm (p3) | 60 mm (p8)'), answer)
+    depth = question('conflict', 'any wording', {}, about=('A1', ['depth']))
+    rule = question('conflict', 'A1: depth: looks like depth', {}, about=('A1', ['depth_rule']))
+    other = question('conflict', 'A1: depth: 50 mm (p3) | 60 mm (p8)', {}, about=('A10', ['depth']))
+    free = question('source_or_model_question', 'A1: depth: a model note', {})
+    assert close([depth, rule, other, free], answer) == [rule, other, free]
 
 def test_a_zero_is_asked_about_once_and_text_ranges_and_marks_are_published_as_found():
     from facade_dspy.output.published import _number, _value, _zeros

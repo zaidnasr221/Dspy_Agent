@@ -1,6 +1,6 @@
 from facade_dspy.knowledge import rules
 from facade_dspy.extraction import dspy_steps
-from facade_dspy.extraction.typed_reply import execute_typed
+from facade_dspy.backends.typed_reply import execute_typed
 from pydantic import BaseModel, ConfigDict, ValidationError
 import pytest
 

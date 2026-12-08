@@ -6,7 +6,7 @@ from facade_dspy.catalogue.conflicts import merge_conflicts
 from helpers.conflicts import conflict, texts
 from facade_dspy.catalogue.scope import parse_count, is_quantity_rule, non_curtain_wall, canonical_material
 from facade_dspy.contracts.schema import validate_output
-from facade_dspy.output.export import tidy_questions
+from facade_dspy.output.questions import tidy as tidy_questions
 from helpers.contracts import detail
 
 def test_count_text_parsing():
@@ -82,7 +82,7 @@ def test_questions_drop_boilerplate_and_duplicates_and_sort_by_page():
 def test_empty_unknown_reply_keys_are_dropped_but_valued_ones_still_fail():
     import pytest
     from pydantic import BaseModel, ConfigDict, ValidationError
-    from facade_dspy.extraction.typed_reply import drop_empty_extra_keys
+    from facade_dspy.backends.typed_reply import drop_empty_extra_keys
 
     class Node(BaseModel):
         model_config = ConfigDict(extra='forbid')

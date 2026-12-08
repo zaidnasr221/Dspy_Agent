@@ -13,9 +13,10 @@ from facade_dspy.catalogue.lengths import comparison_key
 
 from facade_dspy.knowledge import rules
 from facade_dspy.knowledge.numbers import NUMBER, alternatives, length_units, parse_length, printed_number
+from facade_dspy.knowledge.fields import ARTICLE_FIELDS, PLACEMENT_FIELDS
 
 VARIANT = re.compile(r'^(?P<base>.+?)-(?P<size>\d+(?:\.\d+)?)$')
-INSTALLATION_FIELDS = {'edge_spacing', 'spacing', 'quantity'}
+INSTALLATION_FIELDS = set(PLACEMENT_FIELDS)
 INSTALLATION_TERMS = {'spacing', 'pitch', 'offset', 'quantity', 'qty', 'count', 'fixing', 'installation'}
 PORTABLE_MEASUREMENTS = {
     'depth',
@@ -28,7 +29,7 @@ PORTABLE_MEASUREMENTS = {
     'cross_sectional_area',
     'second_moment_of_area',
 }
-STANDARD_FIELDS = INSTALLATION_FIELDS | {'depth', 'material', 'finish', 'color'}
+STANDARD_FIELDS = set(ARTICLE_FIELDS)
 # Printed sizes: a unit word may be plural or spelled either way (knowledge/catalogue_unit.json unit_names).
 # A bare 'in' is the inch only when no word follows it: '2 in x 3 in' is a size, '2 in each panel' is not.
 _UNIT_WORDS = {

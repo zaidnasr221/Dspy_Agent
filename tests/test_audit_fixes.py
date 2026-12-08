@@ -3,7 +3,7 @@
 import pytest
 
 from facade_dspy.catalogue import assembly
-from facade_dspy.output.export import tidy_questions
+from facade_dspy.output.questions import tidy as tidy_questions
 from helpers.conflicts import texts
 
 def test_questions_naming_different_articles_are_all_kept_and_identical_ones_once():

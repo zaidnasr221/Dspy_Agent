@@ -12,7 +12,7 @@ from facade_dspy.core.storage import dump, objecthash, read, result_path
 from facade_dspy.core.tool_protocol import AuthenticationFailure, InsufficientCredits, RateLimitFailure
 from facade_dspy.core.tool_protocol import ReplyRejected, ToolFailure
 from facade_dspy.document.source import prepare_images
-from facade_dspy.extraction.typed_reply import execute_typed
+from facade_dspy.backends.typed_reply import execute_typed
 from facade_dspy.knowledge import rules
 from facade_dspy.output.relationship_status import box_inside, box_overlap, no_locator
 from facade_dspy.output.relationship_status import relationship_status, unresolved_errors

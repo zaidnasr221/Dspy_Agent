@@ -5,12 +5,14 @@ import re
 
 from facade_dspy.catalogue.articles import field_name
 from facade_dspy.catalogue.conflicts import find_conflict, is_ditto, merge_conflicts
+from facade_dspy.output.questions import question
 from facade_dspy.output.placement_values import UNRESOLVED_OFFSET, placement, printed_values
 from facade_dspy.catalogue.lengths import is_repeat_span
 from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.catalogue.edge_spacing import as_printed, edge_ends, edge_limits, edge_to_centre
 from facade_dspy.knowledge.numbers import count_token, cued_lengths, length_units, parse_length, printed_count
 from facade_dspy.catalogue.deliverables import nonnumeric_depth
+from facade_dspy.knowledge.fields import MEASURED_FIELDS
 
 NOTATION = knowledge('spacing_notation')
 ALIASES = {
@@ -21,7 +23,7 @@ RAIL_MATCHERS = [
     for alias, rail in sorted(ALIASES.items(), key=lambda item: -len(item[0]))
 ]
 MEMBER_MATCHERS = [(pattern, rail) for pattern, rail in RAIL_MATCHERS if rail in NOTATION['member_rails']]
-FIELDS = {'depth', 'edge_spacing', 'spacing', 'quantity'}
+FIELDS = set(MEASURED_FIELDS)
 BOUNDS = {'minimum': 'min', 'maximum': 'max', 'exact': 'exact', 'approx': 'approx'}
 
 def _cue(key):
@@ -757,11 +759,6 @@ def article_table_review_questions(outputs, measurements, piece_layout_pages):
                 profile_id=articles[0].get('profile_id'),
                 label=articles[0]['label'],
             )
-
-def question(category, message, provenance, **fields):
-    """One open question for the reviewer: its category and message, any fields naming what it is about,
-    then where it is printed (the key order of questions.json)."""
-    return dict(category=category, message=message, **fields, provenance=provenance)
 
 def article_table_value_questions(table_data):
     for row in table_data['articles']:

@@ -17,14 +17,16 @@ from pydantic import ValidationError
 
 from facade_dspy.catalogue import articles as article_index
 from facade_dspy.catalogue.conflicts import find_conflict, is_ditto
+from facade_dspy.catalogue.source_order import DRAWING, fact_level
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.knowledge.numbers import parse_length
 from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.catalogue_databases import article_fields
 from facade_dspy.core.storage import objecthash
 from facade_dspy.contracts.schema import ArticleRecord, AssemblyRecord, validate_output
+from facade_dspy.knowledge.fields import MEASURED_FIELDS, OWN_FIELDS
 
-FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity')
+FIELDS = MEASURED_FIELDS
 ROLE_BY_PREDICATE = {
     'fastened_by': ('fixed_part', 'fastener'),
     'fixed_to': ('fixed_part', 'host'),
@@ -103,16 +105,11 @@ def _merge_bounds(facts):
 
 def _pick(facts, occurrence_ids, field=None, page=None, table_first=False, sheets=frozenset()):
     """Facts printed for this occurrence first, then the rest; returns (chosen, conflicting values).
-    table_first: an article's own fields (depth, material, finish, color...) come from its article table first,
-    then from a profile sheet (sheets: occurrences drawn alone, profile_2d); a drawing that prints another value
-    is a conflict, not the answer."""
-
-    def subject(fact):
-        return fact.get('canonical_subject_id') or fact.get('occurrence_id')
-
-    table = [f for f in facts if f.get('source_header')] if table_first else []
-    sheet = [f for f in facts if f not in table and subject(f) in sheets] if table_first else []
-    first = table + sheet
+    table_first: an article's own fields (depth, material, finish, color...) follow the source order (rule 2.1,
+    source_order.py): its article table first, then a profile sheet (sheets: occurrences drawn alone, profile_2d);
+    a drawing that prints another value is a conflict, not the answer."""
+    first = sorted((f for f in facts if fact_level(f, sheets) < DRAWING), key=lambda f: fact_level(f, sheets))
+    first = first if table_first else []
     local = [
         f
         for f in facts
@@ -143,7 +140,7 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False, sheet
         chosen = dict(chosen, equivalent_evidence=evidence)
     if len(values) < 2:
         return chosen, []
-    if field is None or field in article_index.STANDARD_FIELDS - article_index.INSTALLATION_FIELDS:
+    if field is None or field in OWN_FIELDS:
         conflict = find_conflict(field, [(fact, page) for fact in usable])
         return chosen, [conflict] if conflict else []
     # An installation or other measured value belongs to a place (rail, rail end, condition, datum): values at

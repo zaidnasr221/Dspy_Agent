@@ -5,11 +5,11 @@ import json
 import re
 
 from facade_dspy.knowledge.numbers import parse_length
+from facade_dspy.knowledge.fields import PLACEMENT_FIELDS
 
 BOUND = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max ', 'approx': 'approx '}
 RANGE = re.compile(r'(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?')
 UNRESOLVED_OFFSET = ' + offset not printed'  # an internal rule; never published
-PLACED_FIELDS = ('edge_spacing', 'spacing', 'quantity')
 
 def _number(value):
     """A number of the deliverable: always positive (#179); signed values are used only inside a calculation.
@@ -137,10 +137,10 @@ def _same(left, right):
 def printed_values(article, placements):
     """{condition: values} of the article's printed values no placement carries - printed with no rail, or
     with a rail scope no rail row takes ('each side') - each a placement of its own under its printed condition."""
-    shown = {json.dumps(p[f]) for p in placements for f in PLACED_FIELDS}
+    shown = {json.dumps(p[f]) for p in placements for f in PLACEMENT_FIELDS}
     extra = {}
     printed_facts = [
-        (f, fact) for f in PLACED_FIELDS for fact in [article.get(f), *(article.get('places') or {}).get(f, [])]
+        (f, fact) for f in PLACEMENT_FIELDS for fact in [article.get(f), *(article.get('places') or {}).get(f, [])]
     ]
     for f, fact in printed_facts:
         fact = fact or {}

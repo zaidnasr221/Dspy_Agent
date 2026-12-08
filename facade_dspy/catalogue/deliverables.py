@@ -17,14 +17,16 @@ import re
 from collections import defaultdict
 from copy import deepcopy
 from facade_dspy.catalogue.articles import field_name
+from facade_dspy.catalogue.source_order import DRAWING, output_level, page_levels
 from facade_dspy.catalogue.conflicts import find_conflict, is_ditto, merge_conflicts
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.contracts.schema import validate_deliverables
 from facade_dspy.knowledge.rules import knowledge, label_words
 from facade_dspy.knowledge.numbers import parse_length
 from facade_dspy.catalogue.scope import non_curtain_wall, page_share, parse_count, is_quantity_rule, unnumbered_roles
+from facade_dspy.knowledge.fields import ARTICLE_FIELDS
 
-FIELDS = ('depth', 'edge_spacing', 'spacing', 'quantity', 'material', 'finish', 'color')
+FIELDS = ARTICLE_FIELDS
 
 def _key(row, output):
     if row['profile_id']:
@@ -49,13 +51,6 @@ def _same(a, b, field):
 
 def _rank(row):
     return 0 if row['evidence_status'] == 'explicit' else 1
-
-def _source(output):
-    """Where an article's own values are read first: its table, then a profile sheet (the article drawn alone, or
-    any drawing on a page of profile drawings), then the drawings it appears in."""
-    if output.get('view_type') == 'table':
-        return 0
-    return 1 if output.get('view_type') == 'profile_2d' or output.get('profile_sheet') else 2
 
 def nonnumeric_depth(fact):
     """A depth that is not a printed number: a symbol or a rule. A printed number or range is the article's
@@ -86,7 +81,11 @@ def _role_text(row):
 def _printed_role(record, rows):
     """printed_role: from the table, then the profile sheet; a drawing's label is never one. A different name
     from a lower source is a conflict; from the same source, the name is null with the conflict."""
-    named = [(_source(output), _role_text(row), output['page']) for row, output in rows if _source(output) < 2]
+    named = [
+        (output_level(output), _role_text(row), output['page'])
+        for row, output in rows
+        if output_level(output) < DRAWING
+    ]
     named = [n for n in named if n[1]]
     if not named:
         return None
@@ -115,7 +114,7 @@ def _one_page(conflicts):
     return kept, one_page
 
 def _merge(rows):
-    rows = sorted(rows, key=lambda pair: (_source(pair[1]), _rank(pair[0])))  # source order first (engineer)
+    rows = sorted(rows, key=lambda pair: (output_level(pair[1]), _rank(pair[0])))  # source order first (engineer)
     first, _ = rows[0]
     # A numbered article is never the infill itself; 'other' never outranks a read family.
     banned = ('other', *(unnumbered_roles() if first['profile_id'] else ()))
@@ -164,7 +163,7 @@ def _merge(rows):
             observed.append((field, value, output['page']))
             if chosen is None:
                 chosen = deepcopy(value)
-                chosen_page, chosen_rank = output['page'], _source(output)
+                chosen_page, chosen_rank = output['page'], output_level(output)
             elif field in ('edge_spacing', 'spacing', 'quantity') and _place(chosen) != _place(value):
                 # a value printed at another place (a null condition is its own place) is kept there, not a conflict
                 record['places'].setdefault(field, []).append(deepcopy(value))
@@ -172,7 +171,7 @@ def _merge(rows):
                 # material, finish and color too (engineer): the higher source wins with a question, the same
                 # level is null with a question, and values printed on one page are joined below
                 printed = _append_conflict(record, field, chosen, value, chosen_page, output['page'])
-                if printed and _source(output) == chosen_rank:
+                if printed and output_level(output) == chosen_rank:
                     tied.add(field)
             else:
                 chosen.setdefault('evidence', []).extend(
@@ -194,14 +193,14 @@ def _merge(rows):
             observed.append((name, value, output['page']))
             if name not in record['other']:
                 record['other'][name] = deepcopy(value)
-                other_pages[name] = output['page'], _source(output)
+                other_pages[name] = output['page'], output_level(output)
             elif not _same(record['other'][name], value, name) and not (
                 name in ('edge_spacing', 'spacing', 'quantity') and _place(record['other'][name]) != _place(value)
             ):
                 kept, page = record['other'][name], other_pages[name][0]
                 if (
                     _append_conflict(record, name, kept, value, page, output['page'])
-                    and _source(output) == other_pages[name][1]
+                    and output_level(output) == other_pages[name][1]
                 ):
                     tied_other.add(name)
             else:
@@ -266,7 +265,7 @@ def _offset_depth(article, rows):
     if article.get('depth'):  # a depth stated in print is used as it is (engineer)
         return
     depths = {}
-    for row, output in sorted(rows, key=lambda pair: _source(pair[1])):
+    for row, output in sorted(rows, key=lambda pair: output_level(pair[1])):
         edge = row.get('edge_spacing') or {}
         reference = edge.get('edge_reference') or {}
         raw = reference.get('offset')
@@ -275,7 +274,7 @@ def _offset_depth(article, rows):
         parsed = parse_length(abs(raw), reference.get('offset_unit') or edge.get('unit') or 'mm')
         if parsed is None:
             continue
-        evidence = depths.setdefault(round(2 * parsed[0], 6), (output['page'], [], _source(output)))[1]
+        evidence = depths.setdefault(round(2 * parsed[0], 6), (output['page'], [], output_level(output)))[1]
         evidence.extend(e for e in edge.get('evidence', []) if e not in evidence)
     ranks = [rank for _, _, rank in depths.values()]
     if depths and ranks.count(ranks[0]) == 1:  # two depths from the same source level: none (engineer)
@@ -361,13 +360,10 @@ def _printed_constraint(article, rows=()):
         article['conflicts'] = [
             dict(c, field='constraint') if c['field'] == 'depth' else c for c in article['conflicts']
         ]
-    # The source level of a page: the best kind of output read on it (table 0, single component 1, the rest 2).
-    level = {}
-    for _, output in rows:
-        level[output['page']] = min(level.get(output['page'], 2), _source(output))
+    level = page_levels(output for _, output in rows)
 
     def rank(evidence):
-        return min((level.get(e.get('page'), 2) for e in evidence), default=2)
+        return min((level.get(e.get('page'), DRAWING) for e in evidence), default=DRAWING)
 
     sizes = _sizes(candidates)
     if sizes:

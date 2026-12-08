@@ -5,41 +5,23 @@ from copy import deepcopy
 import json
 import re
 
-from facade_dspy.catalogue.articles import field_name
 from facade_dspy.catalogue.conflicts import conflict_text
-from facade_dspy.catalogue.lengths import LENGTH_FIELDS
-from facade_dspy.knowledge.numbers import length_units, parse_length
 from facade_dspy.contracts.published_schema import Article, ArticleDB, AssemblyDB, Placement
-from facade_dspy.output.article_table import question
+from facade_dspy.output.questions import close, not_printed, question
+from facade_dspy.output.units import in_mm, section_size
 from facade_dspy.output.placement_values import (
-    _mm,
     _number,
     _text,
     _value,
     placement as _placement,
 )
+from facade_dspy.knowledge.fields import FINISH_FIELDS, PLACEMENT_FIELDS
 
-FIELDS = ('depth', 'constraint', 'material', 'finish', 'color')
+FIELDS = ('depth', 'constraint', *FINISH_FIELDS)  # the published article's own values; constraint is published only
 SIZES = ('depth', 'constraint')
-PLACED = ('edge_spacing', 'spacing')
+PLACED = tuple(f for f in PLACEMENT_FIELDS if f != 'quantity')  # other keys named after them ('spacing_rule')
 AS_PRINTED = ('profile_id', 'fastener', 'catalogue', 'system')
-SECTION = re.compile(r'(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?')
 ZERO = re.compile(r'(?<![\w.])0(?:\.0+)?(?![\w.])')
-
-def _in_mm(key, fact, unit):
-    """A length in mm: a printed length unit is converted; a number printed without a unit takes the
-    catalogue's unit when its field is a length. Other units (g/m, cm4, degrees), counts and codes stay as printed."""
-    if not fact or fact.get('value') is None:
-        return fact
-    printed = (fact.get('unit') or '').strip().lower()
-    if printed and printed not in length_units() or not printed and field_name(key) not in LENGTH_FIELDS:
-        return fact
-    values = fact['value'] if isinstance(fact['value'], list) else [fact['value']]
-    parsed = [parse_length(_number(v), printed or unit) for v in values]
-    if any(p is None for p in parsed):
-        return fact
-    mm = [round(p[0], 3) for p in parsed]
-    return dict(fact, value=mm if isinstance(fact['value'], list) else mm[0], unit='mm')
 
 def _spacing_text(value):
     if isinstance(value, list):
@@ -91,7 +73,7 @@ def _article(article, rows, unit='mm'):
     fields = {field: _value(article.get(field)) if field in SIZES else _text(article.get(field)) for field in FIELDS}
     other, seen = {}, {_text(article.get(field)) for field in FIELDS}
     for key, value in (article.get('other') or {}).items():
-        text = _text(_in_mm(key, value, unit))
+        text = _text(in_mm(key, value, unit))
         # One printed value read under two names ('mass_per_length', 'weight_per_length') is kept once; a
         # bare number or a mark ('36', '●') can be different columns' values, so it is never merged.
         if (
@@ -100,7 +82,7 @@ def _article(article, rows, unit='mm'):
             and key not in ('description', 'model_role')
             and not (placements and key.startswith(PLACED))
         ):
-            other[key] = _section(text, unit) or text  # '20 x 16 mm' is {"width": 20, "height": 16}
+            other[key] = section_size(text, unit) or text  # '20 x 16 mm' is {"width": 20, "height": 16}
             seen.add(text)
     # What a count is per ('side', 'transom') is not a main field (engineer): when printed it is in other.
     summary = _summary(placements)
@@ -158,10 +140,12 @@ def _review(article_db, assembly_db):
         name = article['profile_id']
         page = min((o['page'] for o in article.get('occurrences') or []), default=None)
         where = dict(pdf_page=page)
-        items += [question('conflict', f'{name}: {conflict_text(c)}', where) for c in article['conflicts']]
+        items += [
+            question('conflict', f'{name}: {conflict_text(c)}', where, about=(name, [c['field']]))
+            for c in article['conflicts']
+        ]
         if article.get('missing_information'):
-            message = f"{name}: not printed: {', '.join(article['missing_information'])}"
-            items.append(question('missing_information', message, where))
+            items.append(not_printed(name, article['missing_information'], where))
         evidence = [ref for value in article.values() if isinstance(value, dict) for ref in value.get('evidence') or []]
         evidence += [ref for value in article.get('other', {}).values() for ref in value.get('evidence') or []]
         if evidence:
@@ -177,14 +161,6 @@ def _review(article_db, assembly_db):
             items.append(question('missing_information', message, dict(pdf_page=item['page'])))
     unique = {json.dumps(item, sort_keys=True): item for item in items}
     return list(unique.values())
-
-def _section(text, unit='mm'):
-    """A section size printed width x height ('20 x 16', '20x16 mm') as {"width": .., "height": ..} in mm."""
-    found = SECTION.fullmatch(text.strip())
-    if not found:
-        return None
-    sizes = [parse_length(v, found[3] or unit) for v in found.group(1, 2)]
-    return None if None in sizes else dict(width=_mm(sizes[0][0]), height=_mm(sizes[1][0]))
 
 def lowercase(value, key=None):
     """Every text of a deliverable in lowercase, so the same word is never two values. An article ID stays
@@ -217,13 +193,7 @@ def _zeros(articles):
             message = f"{article['profile_id']}: {field} is 0 ({json.dumps(value)})"
             if value is not None and _zero(value) and message not in asked:
                 asked.add(message)
-                yield question('zero_value', message, where, field=field)
-
-def _closes(question, answer):
-    """The question asks about exactly the answered field of the answered article ('depth' is not 'depth_rule')."""
-    pid, field = answer['profile_id'], answer['field']
-    message = question['message']
-    return message.startswith(f'{pid}: {field}:') or (question.get('field') == field and message.startswith(f'{pid}:'))
+                yield question('zero_value', message, where, about=(article['profile_id'], [field]), field=field)
 
 ARTICLE_FIELDS = set(Article.model_fields) - {'profile_id', 'placements', 'other', 'pages'}
 PLACEMENT_FIELDS = set(Placement.model_fields) - {'page', 'rail'}
@@ -277,13 +247,7 @@ def apply_answers(published, questions, answers):
                 articles[pid].update(kept)
             questions = [*questions, question('invalid_answer', f'answers.json: {json.dumps(answer)}: {reason}', {})]
             continue
-        questions = [q for q in questions if not _closes(q, answer)]
-        prefix = f'{pid}: not printed: '
-        for q in questions:  # an answered field leaves the list of fields not printed
-            if q['category'] == 'missing_information' and q['message'].startswith(prefix):
-                left = [f for f in q['message'][len(prefix) :].split(', ') if f != answer['field']]
-                q['message'] = prefix + ', '.join(left)
-        questions = [q for q in questions if q['message'] != prefix]
+        questions = close(questions, answer)
     return ArticleDB.model_validate(published).model_dump(), questions
 
 def references(article_db):

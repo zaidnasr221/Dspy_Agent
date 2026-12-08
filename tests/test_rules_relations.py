@@ -230,7 +230,7 @@ def test_an_article_column_is_found_by_its_cells_whatever_its_header():
     assert [c['header'] for c in property_cells(row)] == ['', 'Pc', 'Measure', 'Cut']
 
 def test_a_name_the_page_does_not_print_is_dropped():
-    from facade_dspy.output.export import _printed_roles
+    from facade_dspy.output.readings import _printed_roles
 
     roles = ['Transom', 'Glass holder', 'Tube 13x13', 'Cover cap']
     nodes = [dict(profile_role=r, label=label) for r, label in zip(roles, ['x', '32496', 'x', 'Cover cap 32372'])]

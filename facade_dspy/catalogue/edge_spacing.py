@@ -1,12 +1,9 @@
-"""The edge_spacing calculation and the catalogue's base length unit.
+"""The edge_spacing calculation (the catalogue's base length unit: output/units.py).
 
 Applied after reading, when the outputs are built, so it is kept out of knowledge/ (whose files are part of
 every stage's reading contract): changing it re-exports a run without reading it again."""
 
-import re
-
-from facade_dspy.knowledge.numbers import length_pattern, alternatives, length_units, parse_length
-from facade_dspy.knowledge.rules import knowledge
+from facade_dspy.knowledge.numbers import length_pattern, parse_length
 
 def edge_to_centre(value, unit, reference):
     """The edge_spacing calculation: end-to-centre (E/C) distance in mm for one printed value.
@@ -64,25 +61,3 @@ def edge_ends(reference):
     """The rail ends an edge_spacing value applies to: the printed one, or both when none is shown."""
     end = (reference or {}).get('rail_end')
     return [end] if end else ['x0', 'x1']
-
-def catalogue_unit(page_texts):
-    """The catalogue's base length unit, read from a printed note such as "all dimensions in mm" on its first
-    pages (knowledge/catalogue_unit.json); the configured default (mm) when none is printed.
-    page_texts: {pdf_page: native text}. Returns (unit, pdf_page or None)."""
-    config = knowledge('catalogue_unit')
-    words = {name: unit for name, unit in config['unit_names'].items() if not name.startswith('_')}
-    names = alternatives({unit for unit in length_units() if unit.isalpha()} | set(words))
-    patterns = [
-        re.compile(
-            r'(?<!\w)' + r'\s*'.join(map(re.escape, marker.split('{unit}')[0].split())) + rf'\s*({names})(?!\w)',
-            re.I,
-        )
-        for marker in config['markers']
-    ]
-    for page in sorted(p for p in page_texts if p <= config['pages']):
-        for pattern in patterns:
-            match = pattern.search(page_texts[page] or '')
-            if match:
-                unit = match[1].lower()
-                return words.get(unit, unit), page
-    return config['default'], None
