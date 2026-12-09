@@ -4,7 +4,8 @@ ARTICLE DB : one record per article (profile_id) across the whole catalogue, wit
              profile_id, profile_role, depth, edge_spacing, spacing, quantity, material, finish,
              color and all else found ('other'); every value keeps its evidence.
 ASSEMBLY DB: every verified relation (clamped, bonded, fixed, supported, movement, insertion,
-             other + clarification) with fastener_assigned for 'fixed' only.
+             other + clarification) with fastener_assigned for 'fixed' only, and each detail with
+             relations or angles, with the angles printed in it.
 
 Built only from validated per-detail outputs, so nothing here is new extraction: it is the
 merge of what each detail proved. Disagreeing values are never averaged or chosen silently:
@@ -27,6 +28,8 @@ from facade_dspy.catalogue.conflicts import (
     merge_conflicts,
     place_of,
 )
+from facade_dspy.catalogue.angles import ANGLE_PROPERTIES, angle_fact, angle_key, angle_values
+from facade_dspy.catalogue.angles import BESIDE_SHAPE as ANGLE_BESIDE, IN_NAME as ANGLE_IN_NAME
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span, length_key
 from facade_dspy.contracts.schema import validate_deliverables
 from facade_dspy.knowledge.rules import knowledge
@@ -380,7 +383,8 @@ def _merge(rows):
         if not readings[field]:
             record['missing_information'].append(field)
     for name, entries in extras_of.items():
-        drawn = name in SIZES and all(e[2] == DRAWING for e in entries)  # sizes of drawings only: kept, 'a | b'
+        # sizes and angles of drawings only: kept, 'a | b'
+        drawn = (name in SIZES or name in ANGLE_PROPERTIES) and all(e[2] == DRAWING for e in entries)
         value, conflict = _resolve(name, [(*e, False) for e in entries], keep_all=drawn)
         if conflict:
             record['conflicts'].append(conflict)
@@ -537,16 +541,7 @@ def _printed_constraint(article, rows=()):
     """The size printed on the part that limits its use, as a number or [min, max]: a gasket's "5 mm", a range
     "6-7 mm", "Ø8", a bare size read as depth. A depth whose printed text names it a depth stays the depth
     (engineer); 2 x |edge offset| is used only when none is (_offset_depth). Size properties:
-    knowledge/printed_size.json.
-
-    Only a table or a single profile (profile sheet) gives it (engineer); a size read only in an assembly drawing
-    stays in other. In each source the size printed beside the drawn shape (beside_shape) comes before any other
-    size, such as one in the printed name. The table wins: a profile sheet's size equal to it, inside its range,
-    or a range holding it agrees; another one is a question. The same holds in one source for the size in the
-    printed name (size_in_name) against the size beside the shape. Sizes that agree give the range when one of
-    them is a range (engineer: 8 inside 7-9 gives 7-9), else the one size. Different sizes of one level on two pages give
-    none, with a question, unless each page prints the same ones; sizes printed on one page are all kept,
-    'a | b'. The questions about these sizes are about the constraint: answering 'constraint' fills it."""
+    knowledge/printed_size.json; how the size is chosen: _printed_limit."""
     candidates = [(name, value) for name, value in article['other'].items() if name in SIZES]
     depth, sizes = article.get('depth'), ('constraint', *SIZES)
     if _size_key(depth) is None or not _names_depth(depth):  # a bare size read as depth is a size
@@ -555,6 +550,42 @@ def _printed_constraint(article, rows=()):
         candidates.append(('depth', depth))
         article['depth'] = None
         sizes += ('depth',)  # its questions are the constraint's too; a stated depth keeps its own
+    _printed_limit(article, rows, SIZE, candidates, sizes)
+
+def _printed_angle(article, rows=()):
+    """The angle printed on the part that limits its use (the number with the degree sign): constraint_angle, as
+    a number, [min, max] or the angles of one page 'a | b'; chosen like the constraint (_printed_limit). Angle
+    properties: knowledge/printed_angle.json."""
+    candidates = [(name, value) for name, value in article['other'].items() if name in ANGLE_PROPERTIES]
+    _printed_limit(article, rows, ANGLE, candidates, ('constraint_angle', *ANGLE_PROPERTIES))
+
+class Printed(NamedTuple):
+    """A printed limit of an article (its size, its angle): its field, the property names of the value beside the
+    drawn shape and in the printed name, and how its values are read."""
+
+    field: str
+    beside: tuple
+    in_name: tuple
+    values: object  # fact -> [(key, text)]
+    key: object  # a conflict claim's text -> key, or None
+    fact: object  # (key, bound=None, **extra) -> fact
+
+SIZE = Printed(
+    'constraint', tuple(BESIDE_SHAPE), tuple(IN_NAME), _page_sizes, lambda v: _size_key(dict(value=v)), _size_fact
+)
+ANGLE = Printed('constraint_angle', ANGLE_BESIDE, ANGLE_IN_NAME, angle_values, angle_key, angle_fact)
+
+def _printed_limit(article, rows, kind, candidates, fields):
+    """kind.field from the candidates (name, fact), in source order (engineer).
+
+    Only a table or a single profile (profile sheet) gives it (engineer); a value read only in an assembly drawing
+    stays in other. In each source the value printed beside the drawn shape (kind.beside) comes before any other,
+    such as one in the printed name. The table wins: a profile sheet's value equal to it, inside its range, or a
+    range holding it agrees; another one is a question. The same holds in one source for the value in the
+    printed name (kind.in_name) against the value beside the shape. Values that agree give the range when one of
+    them is a range (engineer: 8 inside 7-9 gives 7-9), else the one value. Different values of one level on two
+    pages give none, with a question, unless each page prints the same ones; values printed on one page are all
+    kept, 'a | b'. The questions about them (fields) are kind.field's: answering it fills it."""
     level = page_levels(output for _, output in rows)
 
     def rank_of(evidence):  # a page this article's rows do not show: a table cell or a linked article's table
@@ -576,8 +607,8 @@ def _printed_constraint(article, rows=()):
         for rank in sorted(ranks - {DRAWING}):
             on = sorted({e.get('page') for e in evidence if rank_of(e) == rank}, key=lambda p: (p is None, p or 0))
             entries += [
-                Size(key, rank, on, fact, name in BESIDE_SHAPE, name in IN_NAME or _in_name(fact), text)
-                for key, text in _page_sizes(fact)
+                Size(key, rank, on, fact, name in kind.beside, name in kind.in_name or _in_name(fact), text)
+                for key, text in kind.values(fact)
             ]
 
     # In each source, page by page: the size beside the shape, else one not read from a name, else any.
@@ -589,7 +620,7 @@ def _printed_constraint(article, rows=()):
     beside_on = {
         (level.get(p, DRAWING), p)
         for c in article['conflicts']
-        if c['field'] in BESIDE_SHAPE
+        if c['field'] in kind.beside
         for claim in c['claims']
         for p in claim['pages']
     }
@@ -616,9 +647,9 @@ def _printed_constraint(article, rows=()):
         return all(level.get(p, DRAWING) == DRAWING for claim in conflict['claims'] for p in claim['pages'])
 
     article['conflicts'] = [
-        dict(c, field='constraint') if c['field'] in sizes else c
+        dict(c, field=kind.field) if c['field'] in fields else c
         for c in article['conflicts']
-        if c['field'] not in sizes or not drawn_only(c)
+        if c['field'] not in fields or not drawn_only(c)
     ]
     if not entries:
         return
@@ -633,18 +664,18 @@ def _printed_constraint(article, rows=()):
 
     def agrees(conflict):  # every size it names is the one taken, agrees with it, or is a drawing's
         def fine(claim):
-            key = _size_key(dict(value=claim['value']))
+            key = kind.key(claim['value'])
             pages = [p for p in claim['pages'] if p is not None]
             lowest = min((level.get(p, DRAWING) for p in pages), default=DRAWING)
             return key is not None and (_within(key, top_keys) or lowest == DRAWING)
 
-        return conflict['field'] == 'constraint' and all(fine(claim) for claim in conflict['claims'])
+        return conflict['field'] == kind.field and all(fine(claim) for claim in conflict['claims'])
 
     # A size conflict left on a higher source level (two tables disagree) leaves no size to take.
     blocked = any(
         level.get(int(page), DRAWING) < best
         for c in article['conflicts']
-        if c['field'] == 'constraint' and not agrees(c)
+        if c['field'] == kind.field and not agrees(c)
         for claim in c['claims']
         for page in claim['pages']
         if page is not None
@@ -656,7 +687,7 @@ def _printed_constraint(article, rows=()):
         for c in article['conflicts']
         if agrees(c)
         for claim in c['claims']
-        if (key := _size_key(dict(value=claim['value'])))
+        if (key := kind.key(claim['value']))
         and (pages := [p for p in claim['pages'] if p is not None])
         and (lowest := min(level.get(p, DRAWING) for p in pages)) != DRAWING
     ]
@@ -669,15 +700,15 @@ def _printed_constraint(article, rows=()):
         texts.setdefault(size.key, size.text)
     if not blocked and len(top_keys) == 1:  # one size at the best level: it wins
         fact = top[0].fact
-        article['constraint'] = _size_fact(top_keys[0], fact.get('bound') or 'exact', evidence=evidence)
+        article[kind.field] = kind.fact(top_keys[0], fact.get('bound') or 'exact', evidence=evidence)
         if isinstance(fact.get('value'), str) and ' | ' in fact['value']:  # one size of sizes printed on one page
-            article['constraint'] = dict(value=texts[top_keys[0]], unit=None, evidence=evidence)
+            article[kind.field] = dict(value=texts[top_keys[0]], unit=None, evidence=evidence)
         holders = sorted((r for r in ranges if _inside(top_keys[0], r[2])), key=lambda r: r[:2])
         if len(top_keys[0]) == 1 and holders:  # the one size lies in a range printed for the article
             more = [e for e in holders[0][3] if e not in evidence]
-            article['constraint'] = _size_fact(holders[0][2], evidence=evidence + more)
+            article[kind.field] = kind.fact(holders[0][2], evidence=evidence + more)
     elif not blocked and same_everywhere:  # sizes printed on one page, or the same ones on each page (rule 7.2)
-        article['constraint'] = dict(value=' | '.join(texts[key] for key in top_keys), unit=None, evidence=evidence)
+        article[kind.field] = dict(value=' | '.join(texts[key] for key in top_keys), unit=None, evidence=evidence)
     # A question: a lower source printing another size, or the best level printing different sizes on two pages.
     others = [size for size in entries if size.rank > best and not _within(size.key, top_keys)] + disputed
     if others or not same_everywhere:
@@ -685,9 +716,9 @@ def _printed_constraint(article, rows=()):
         for size in top + others:
             pages[size.key].update(p for p in size.pages if p is not None)
         claims = [
-            (_size_fact(key, evidence=[dict(page=p) for p in sorted(found)]), None) for key, found in pages.items()
+            (kind.fact(key, evidence=[dict(page=p) for p in sorted(found)]), None) for key, found in pages.items()
         ]
-        if conflict := find_conflict('constraint', claims):
+        if conflict := find_conflict(kind.field, claims):
             article['conflicts'].append(conflict)
 
 def _out_of_scope_outputs(outputs):
@@ -905,6 +936,7 @@ def build(catalogue, outputs):
         _quantity_text(article)
         _length_rule(article)
         _printed_constraint(article, grouped[key])
+        _printed_angle(article, grouped[key])
         _offset_depth(article, grouped[key])
         _size_conflicts_once(article)
         for field in FIELDS:
@@ -922,12 +954,31 @@ def build(catalogue, outputs):
             if fastener and fastener.get('article_id') in aliases:
                 fastener['article_id'] = aliases[fastener['article_id']]
             assemblies.append(dict(item, catalogue=catalogue, detail_title=output.get('title')))
+    # Each detail with relations or angles: where it is, its system and the angles printed in it.
+    details = []
+    for output in outputs:
+        angles = deepcopy(output.get('angles') or [])
+        for part in (p for angle in angles for p in angle.get('between') or []):
+            part['article'] = aliases.get(part['article'], part['article'])
+        if output['assembly_database'] or angles:
+            details.append(
+                dict(
+                    detail_id=output['detail_id'],
+                    page=output['page'],
+                    detail_title=output.get('title'),
+                    view_type=output.get('view_type'),
+                    position=output.get('position'),
+                    system=(output.get('system') or {}).get('type'),
+                    angles=angles,
+                )
+            )
     # A participant without a printed ID is named by its label; keep it resolvable in the Article DB.
     missing = (
-        {p['article'] for a in assemblies for p in a['participants']} - labels - {a['profile_id'] for a in articles}
-    )
+        {p['article'] for a in assemblies for p in a['participants']}
+        | {p['article'] for d in details for a in d['angles'] for p in a.get('between') or []}
+    ) - (labels | {a['profile_id'] for a in articles})
     if missing:
         raise ValueError(f'Assembly participants missing from the Article DB: {sorted(missing)}')
     return validate_deliverables(
-        dict(catalogue=catalogue, articles=articles), dict(catalogue=catalogue, assemblies=assemblies)
+        dict(catalogue=catalogue, articles=articles), dict(catalogue=catalogue, assemblies=assemblies, details=details)
     )

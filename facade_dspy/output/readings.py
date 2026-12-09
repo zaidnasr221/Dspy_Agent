@@ -387,6 +387,8 @@ def _add_measurements(run, region, found):
                 per_article=denominator['article_id'] or denominator['label'],
                 per_occurrence_id=entity_keys[denominator['id']],
             )
+        if m.get('between'):  # an angle between two parts of its detail
+            item['canonical_between'] = [entity_keys[ref] for ref in m['between']]
         origin = provenance(m['bbox'])
         if i >= len(value['measurements']):
             origin['reading_method'] = 'PDF dimension bar and profile contour alignment'

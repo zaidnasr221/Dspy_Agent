@@ -107,6 +107,40 @@
           "description": "A size printed on the part that limits its use: 5, [6, 13], 8 (Ø8).",
           "title": "Constraint"
         },
+        "constraint_angle": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "An angle in degrees printed on the part that limits its use, in a table or on a profile sheet: 90, [0, 15], or the angles of one page as text \"90° | 135°\".",
+          "title": "Constraint Angle"
+        },
         "edge_spacing": {
           "anyOf": [
             {
@@ -338,6 +372,7 @@
         "profile_role",
         "depth",
         "constraint",
+        "constraint_angle",
         "edge_spacing",
         "spacing",
         "quantity",

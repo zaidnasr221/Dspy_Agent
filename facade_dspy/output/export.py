@@ -116,6 +116,7 @@ def _catalogue_outputs(run, scope, found):
         reference_links,
         transcription,
         profile_regions,
+        measurements,
     )
     questions.extend(
         dict(
@@ -321,6 +322,8 @@ def _write_full_pages(run, scope, records, complete, metadata_pages, leaves):
                 m['subject'] = nmap.get(m['subject'], dmap.get(m['subject']))
                 if m.get('per_node_id'):
                     m['per_node_id'] = nmap[m['per_node_id']]
+                if m.get('between'):
+                    m['between'] = [nmap[x] for x in m['between']]
             for t in value['tables']:
                 t['id'] = prefix + t['id']
             for instruction in value['instructions']:

@@ -5,6 +5,7 @@ Built deterministically from the committed, verified extraction (no model call):
   material / finish / color and all else found, taken from the detail first and then from linked
   records on other pages (tables, profile sheets), always with the source page;
 - system: CC or SG as the model read it from the parts of the detail (never computed here);
+- angles: every angle printed in the drawing, between the two parts its arms reach or for the whole detail;
 - assemblies: only graph-eligible (verified, undisputed) relationships, typed as
   clamped / bonded / fixed / supported / movement / insertion / other, with fastener_assigned only
   for 'fixed'. Everything that cannot be stated with evidence goes to missing_information/unresolved.
@@ -16,6 +17,7 @@ from collections import Counter
 from pydantic import ValidationError
 
 from facade_dspy.catalogue import articles as article_index
+from facade_dspy.catalogue.angles import ANGLE_PROPERTIES, angle_fact, angle_key, angle_values
 from facade_dspy.catalogue.conflicts import find_conflict, is_ditto, place_of
 from facade_dspy.catalogue.source_order import DRAWING, fact_level
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
@@ -435,6 +437,30 @@ def _relation(claim, refs, local_nodes, article_rows, system_type, unresolved, s
     item['system_part'] = system_type  # the detail's system as the reader read it
     return item
 
+def _angle(measurement, refs, nodes, unresolved):
+    """An angle printed in the drawing (subject: the detail), between the two exported parts its arms reach; when
+    they are not both exported parts, for the detail with the note in unresolved."""
+    if (key := angle_key(measurement.get('value'), measurement.get('unit'))) is not None:
+        value = angle_fact(key, measurement.get('bound') or 'exact')
+    elif several := angle_values(measurement):  # the angles printed together, 'a | b'
+        value = dict(value=' | '.join(text for _, text in several), unit=None, bound=None)
+    else:  # kept as printed
+        value = dict(value=measurement.get('value'), unit=measurement.get('unit'), bound=measurement.get('bound'))
+    between = measurement.get('canonical_between')
+    if between and not all(ref in refs for ref in between):
+        unresolved.append(f"angle {measurement.get('value')}: the parts it is between are not exported parts")
+        between = None
+    return dict(
+        value,
+        between=[
+            dict(article=refs[ref], occurrence_id=ref, name=nodes[ref].get('label') or nodes[ref].get('kind') or 'part')
+            for ref in between
+        ]
+        if between
+        else None,
+        evidence=[_ref(measurement['provenance'], 'detail', measurement.get('evidence'))],
+    )
+
 def _table_outputs(catalogue, records, index, sheets=frozenset()):
     """Retain explicit table rows as article observations, including table-only parts."""
     outputs = []
@@ -501,10 +527,16 @@ def detail_outputs(
     references=(),
     source_text=(),
     profile_regions=(),
+    measurements=(),
 ):
     """One validated DetailOutput per source detail, plus the issues found while building them.
-    profile_regions: regions read as profile drawings (page_kind), whatever each drawing on them shows."""
+    profile_regions: regions read as profile drawings (page_kind), whatever each drawing on them shows.
+    measurements: the reading's; an angle printed for a detail is one of the detail's angles."""
     outputs, issues = [], []
+    angles_of = {}
+    for m in measurements:
+        if article_index.field_name(m['property']) in ANGLE_PROPERTIES:
+            angles_of.setdefault(m['canonical_subject_id'], []).append(m)
     # Profile sheets, second only to an article table as a source: an article drawn alone (profile_2d), or any
     # drawing on a page of profile drawings (often under a 'Profiles' heading).
     on_profile_pages = {d['canonical_id'] for d in details if d['provenance'].get('region_id') in set(profile_regions)}
@@ -583,6 +615,8 @@ def detail_outputs(
                 assemblies.append(AssemblyRecord.model_validate(item).model_dump())
             except ValidationError as error:
                 unresolved.append(f"{item['assembly_id']}: {error.errors()[0]['msg']}")
+        by_canonical = {e['canonical_id']: e for e in nodes}
+        angles = [_angle(m, refs, by_canonical, unresolved) for m in angles_of.get(did, [])]
         unresolved += [
             f"reference '{r['quote']}' unresolved"
             for r in references
@@ -599,6 +633,7 @@ def detail_outputs(
             system=computed,
             article_database=rows,
             assembly_database=assemblies,
+            angles=angles,
             unresolved=unresolved,
         )
         try:

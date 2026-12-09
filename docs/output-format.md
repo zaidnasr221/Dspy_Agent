@@ -6,7 +6,7 @@ A run publishes four files under `<run-id>/data/`. The JSON Schemas of the two d
 | File | For |
 |---|---|
 | `article_db.json` | One record per printed `profile_id`. |
-| `assembly_db.json` | One record per verified relation with at least one numbered part. |
+| `assembly_db.json` | One record per detail, by page: its system, its verified relations with at least one numbered part, and its printed angles. |
 | `questions.json` | What the reviewer must answer: conflicts, missing fields, zero values, open model questions. |
 | `references.json` | Every place each `profile_id` was read. |
 
@@ -42,6 +42,7 @@ conclusions from it.
   "profile_role": null,
   "depth": 60,
   "constraint": null,
+  "constraint_angle": null,
   "edge_spacing": [{"x0": [70, "d/2 - 30"], "x1": [130, "d/2 + 30"]}, {"x0": [130, 180], "x1": [130, 180]}],
   "spacing": "d",
   "quantity": [2, null],
@@ -64,6 +65,7 @@ conclusions from it.
 | `profile_role` | The class of the part: `null` here, set by the classification service. |
 | `depth` | The piece's size along the rail: a depth printed as a depth ("Depth 50 mm"), else 2 × \|edge offset\| (a printed offset only), else `null`. |
 | `constraint` | A size printed on the part that limits its use: `5`, `[6, 7]`, `Ø8` → `8`. From the article table, else a single-component (profile) page; never from an assembly drawing alone (that size stays in `other`). The size printed beside the drawn shape (`7-9` beside a gasket) comes first; the size in the name (`(8mm)`) only when none is printed beside it. A profile page's size inside the table's range agrees with it; another size is a question. Sizes printed on one page (rows of one table) are all kept, `"14.5 mm \| 20.5 mm"`. |
+| `constraint_angle` | An angle printed on the part that limits its use, in degrees: `90`, `[0, 15]`, or the angles of one page as text `"90° \| 135°"`. Chosen like `constraint`: from the article table, else a profile page, never from an assembly drawing alone; the angle beside the drawn shape first, the angle in the name agrees with it or is a question; a value inside an agreeing range gives the range. |
 | `edge_spacing` | End-to-centre (E/C) from a rail end to the centre of the nearest piece, the offset of a dimension line added. Per end, always a range `[min, max]`; a limit is a number in mm or a printed rule (`[100, "d/2"]`); an end printed alone holds for both. One value, or the list of the different values of the placements. |
 | `spacing` | Centre-to-centre spacing between neighbouring pieces on a rail. One value, or the different values as text `"max 300 mm \| max 400 mm"`. |
 | `quantity` | A printed count (`2`, a range `[2, 4]`, also when printed as text "2-4"). One value, or the different values as text, each with what it is per: `"2 per side \| 4 per transom"`. What a single count is per (`side`, `transom`), when printed, is `other.quantity_basis`; a printed rule ("as per grids") is `other.quantity_rule` and the quantity stays `null`, with no question. |
@@ -76,23 +78,46 @@ conclusions from it.
 
 ```json
 {
-  "relation": "insertion",
-  "participants": [
-    {"profile_id": "LA024", "name": null, "role": "inserted_part"},
-    {"profile_id": null, "name": "secondary sealant of the IGU", "role": "host"}
-  ],
-  "fastener": null,
-  "system": "SG",
-  "page": 22,
-  "note": "before the silicone curing"
+  "catalogue": "...",
+  "details": [
+    {
+      "page": 22,
+      "detail_id": "detail:...",
+      "detail_title": "toggle on mullion nose",
+      "view_type": "assembly_section_2d",
+      "position": "mullion",
+      "system": "SG",
+      "relations": [
+        {
+          "relation": "insertion",
+          "participants": [
+            {"profile_id": "LA024", "name": null, "role": "inserted_part"},
+            {"profile_id": null, "name": "secondary sealant of the IGU", "role": "host"}
+          ],
+          "fastener": null,
+          "note": "before the silicone curing"
+        }
+      ],
+      "assembly_constraint_angle": [
+        {"value": 90, "between": [{"profile_id": "M1", "name": null}, {"profile_id": "T1", "name": null}]},
+        {"value": [90, 180], "between": null}
+      ]
+    }
+  ]
 }
 ```
 
-- `relation`: `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or `other: <clarification>`.
-- A part without a printed ID appears only inside a relation, by its printed name (or the drawn kind, e.g.
-  "glass"). A relation is published when at least one part has an ID.
-- `fastener` only for `fixed`.
+- One record per detail with a published relation or a printed angle, by page.
 - `system`: `CC` when the detail shows a pressure plate or cover cap, else `SG`.
+- `relation`: `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or `other: <clarification>`.
+- A part without a printed ID appears only inside a relation or an angle, by its printed name (or the drawn kind,
+  e.g. "glass"). A relation is published when at least one part has an ID. The same relation read twice on one
+  page (two views of one joint) is published once, in its first detail.
+- `fastener` only for `fixed`.
+- `assembly_constraint_angle`: every angle printed in the drawing, in degrees (a number, `[min, max]`, or text as
+  printed). `between` is the two parts its arms reach, or `null` for an angle of the whole detail (printed as a
+  note or title, or an arm on a centre line, grid line or the outline). The same value printed between two other
+  parts is its own angle.
 
 ## questions.json
 

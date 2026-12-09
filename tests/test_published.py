@@ -81,17 +81,26 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
         )
     ]
     assert second['printed_role'] is None  # no table or profile sheet prints a name
-    assert assemblies['assemblies'] == [
+    assert assemblies['details'] == [
         dict(
-            relation='fixed',
-            participants=[
-                dict(profile_id='A1', name=None, role='fixed_part'),
-                dict(profile_id='A2', name=None, role='host'),
-            ],
-            fastener='screw',
-            system=None,
             page=4,
-            note='before curing',
+            detail_id='p4',
+            detail_title=None,
+            view_type=None,
+            position=None,
+            system=None,
+            relations=[
+                dict(
+                    relation='fixed',
+                    participants=[
+                        dict(profile_id='A1', name=None, role='fixed_part'),
+                        dict(profile_id='A2', name=None, role='host'),
+                    ],
+                    fastener='screw',
+                    note='before curing',
+                )
+            ],
+            assembly_constraint_angle=[],
         )
     ]
     assert {(q['category'], q['message']) for q in review} >= {
@@ -197,7 +206,8 @@ def test_a_part_without_an_article_id_appears_by_name_only_beside_a_numbered_par
     rows['articles'].append(dict(rows['articles'][0], profile_id=None, profile_role='fixation_point'))
     published_articles, published_assemblies, review = publish(articles, assemblies, rows)
     assert [a['profile_id'] for a in published_articles['articles']] == ['A1', 'A2']  # no record for the glass
-    assert [[(p['profile_id'], p['name']) for p in a['participants']] for a in published_assemblies['assemblies']] == [
+    [detail] = published_assemblies['details']
+    assert [[(p['profile_id'], p['name']) for p in a['participants']] for a in detail['relations']] == [
         [('A1', None), ('A2', None)],
         [('A1', None), (None, 'glass')],
     ]
@@ -210,7 +220,7 @@ def test_a_part_without_an_article_id_is_published_by_its_read_name_not_an_inter
     assemblies['assemblies'].append(
         dict(assemblies['assemblies'][0], participants=[dict(article='A1', role='x'), second])
     )
-    published = publish(articles, assemblies, rows)[1]['assemblies']
+    published = publish(articles, assemblies, rows)[1]['details'][0]['relations']
     assert [p['name'] for a in published for p in a['participants'] if p['profile_id'] is None] == ['glass']
 
 def test_an_article_number_is_published_with_its_footnote_mark():
@@ -335,12 +345,13 @@ def test_the_article_gives_every_main_field_first_one_value_or_the_different_one
     assert _summary([]) == dict(edge_spacing=None, spacing=None, quantity=None, quantity_basis=None)
     article = publish(*_databases())[0]['articles'][0]
     assert 'quantity_basis' not in article
-    assert list(article)[:11] == [
+    assert list(article)[:12] == [
         'profile_id',
         'printed_role',
         'profile_role',
         'depth',
         'constraint',
+        'constraint_angle',
         'edge_spacing',
         'spacing',
         'quantity',

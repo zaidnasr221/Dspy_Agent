@@ -38,7 +38,8 @@ def collect(run, gold=None):
     """(params, metrics, tags) of one run; plain dicts, so they can be checked without MLflow."""
     data = run / 'data'
     articles = _read(data / 'article_db.json')['articles']
-    assemblies = (_read(data / 'assembly_db.json') or {}).get('assemblies', [])
+    details = (_read(data / 'assembly_db.json') or {}).get('details', [])
+    assemblies = [relation for detail in details for relation in detail['relations']]
     questions = _read(data / 'questions.json') or []
     coverage = _read(run / 'coverage.json') or {}
     model = _read(run / 'model_selection.json') or {}
@@ -51,6 +52,7 @@ def collect(run, gold=None):
         status=coverage.get('status'),
     )
     metrics = dict(articles=len(articles), assemblies=len(assemblies), questions=len(questions), pages=len(pages))
+    metrics['angles'] = sum(len(d['assembly_constraint_angle']) for d in details)
     for field in MAIN:  # how many articles print a value for each main field
         metrics[f'filled.{field}'] = sum(a.get(field) is not None for a in articles)
     for category, count in Counter(q.get('category') for q in questions).items():

@@ -45,6 +45,10 @@ class Article(Record):
         description="The piece's size along the rail in mm: as printed, else 2 x |edge offset|; null when neither."
     )
     constraint: Size | None = Field(description='A size printed on the part that limits its use: 5, [6, 13], 8 (Ø8).')
+    constraint_angle: Size | None = Field(
+        description='An angle in degrees printed on the part that limits its use, in a table or on a profile sheet: '
+        '90, [0, 15], or the angles of one page as text "90° | 135°".'
+    )
     edge_spacing: Edge | list[Edge] | None = Field(
         description='End-to-centre (E/C) from a rail end (x0, x1) to the centre of the nearest piece, the offset of a '
         'dimension line added: one value, or the different values of the placements; rail and condition are there.'
@@ -76,9 +80,27 @@ class Assembly(Record):
     relation: str = Field(description='clamped, bonded, fixed, supported, movement, insertion or "other: ...".')
     participants: list[Participant]
     fastener: str | None = Field(description="Fastener article or type; only for 'fixed'.")
-    system: SystemType | None
-    page: int
     note: str | None = Field(description='Printed condition, position or sequence of the relation.')
+
+class AnglePart(Record):
+    profile_id: str | None = Field(description='Article ID; null for a part printed without one.')
+    name: str | None = Field(description='Printed name when there is no article ID.')
+
+class Angle(Record):
+    value: Size = Field(description='The printed angle in degrees: 90, [0, 15], or text as printed.')
+    between: list[AnglePart] | None = Field(
+        description='The two parts its arms reach; null for an angle of the whole detail.'
+    )
+
+class Detail(Record):
+    page: int
+    detail_id: str
+    detail_title: str | None = Field(description='Title of the detail as printed.')
+    view_type: str | None
+    position: str | None = Field(description='Mullion, Transom ... when printed or clearly shown.')
+    system: SystemType | None
+    relations: list[Assembly]
+    assembly_constraint_angle: list[Angle] = Field(description='Every angle printed in the detail.')
 
 class ArticleDB(Record):
     catalogue: str
@@ -86,4 +108,4 @@ class ArticleDB(Record):
 
 class AssemblyDB(Record):
     catalogue: str
-    assemblies: list[Assembly]
+    details: list[Detail] = Field(description='By page, then detail: its system, relations and angles.')

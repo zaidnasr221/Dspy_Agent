@@ -107,6 +107,10 @@ class Measurement(Record):
     bound: Literal['exact', 'minimum', 'maximum', 'interval', 'approx'] | None = None
     per: str | None = None
     per_node_id: str | None = None
+    between: list[str] | None = Field(
+        default=None,
+        description="angle only: the two node IDs its arms reach; null for an angle of the whole detail.",
+    )
 
 class TableRow(Record):
     cells: list[str | None]
@@ -297,6 +301,22 @@ def prune(result):
             else None
         ),
     )
+    detail_of = {n['id']: n.get('detail_id') for n in value['nodes']}
+    for m in value['measurements']:
+        between = m.get('between')
+        if between is None:
+            continue
+        where = m.get('subject') if m.get('subject') in details else detail_of.get(m.get('subject'))
+        if (
+            len(between) != 2
+            or len(set(between)) != 2
+            or any(x not in nodes or x in twice_nodes or detail_of.get(x) != where for x in between)
+        ):
+            m['between'] = None
+            value.setdefault('unresolved', []).append(
+                f"{m.get('property')} {m.get('value')} {m.get('unit') or ''}: the parts it is between "
+                f"({', '.join(map(str, between))}) are not two parts of its detail".replace('  ', ' ')
+            )
     value['instructions'] = keep(
         'instruction',
         value.get('instructions') or [],
@@ -358,6 +378,8 @@ def validate(result, n, drawing_patterns=None):
             raise ReplyRejected(f'Measurement references undefined subject: {m.subject}')
         if m.per_node_id is not None and m.per_node_id not in nodes:
             raise ReplyRejected(f'Measurement quantity references undefined node: {m.per_node_id}')
+        if any(ref not in nodes for ref in m.between or []):
+            raise ReplyRejected(f'Measurement angle references undefined node: {m.between}')
     for ins in obj.instructions:
         if ins.detail_id not in details:
             raise ReplyRejected('Instruction references undefined detail')
@@ -577,6 +599,21 @@ class AssemblyRecord(Record):
     inference_reason: str | None = None
     missing_information: list[str] = Field(default_factory=list)
 
+class AnglePart(Record):
+    article: str = Field(description='profile_id, or the label of an article without an ID.')
+    occurrence_id: str | None = None
+    name: str | None = Field(default=None, description='The part as read (its label, else its kind).')
+
+class AngleRecord(Record):
+    """An angle printed in an assembly drawing (assembly_constraint_angle): between the two parts its arms reach,
+    or for the whole detail (between null)."""
+
+    value: float | str | list[float] | None
+    unit: str | None = None
+    bound: Literal['exact', 'minimum', 'maximum', 'interval', 'approx'] | None = None
+    between: list[AnglePart] | None = Field(default=None, min_length=2, max_length=2)
+    evidence: list[SourceRef] = Field(min_length=1)
+
 class DetailSystem(Record):
     type: SystemType | None
     evidence: list[str] = Field(default_factory=list)
@@ -593,6 +630,7 @@ class DetailOutput(Record):
     system: DetailSystem
     article_database: list[ArticleRecord]
     assembly_database: list[AssemblyRecord]
+    angles: list[AngleRecord] = Field(default_factory=list, description='The angles printed in the drawing.')
     unresolved: list[str] = Field(default_factory=list)
 
 def validate_output(value):
@@ -666,6 +704,10 @@ class CatalogueArticle(Record):
         description="Every size printed for the article (gasket '5 mm', range '6-7 mm'); a number, or [min, max] "
         'with bound interval.',
     )
+    constraint_angle: Value | None = Field(
+        default=None,
+        description="Every angle printed for the article in a table or on a profile sheet (90, '0-15°'), in degrees.",
+    )
     edge_spacing: EdgeSpacing | None = None
     spacing: Spacing | None = None
     quantity: Quantity | None = None
@@ -692,9 +734,21 @@ class ArticleDB(Record):
     catalogue: str
     articles: list[CatalogueArticle]
 
+class CatalogueDetail(Record):
+    """A detail with relations or angles: where it is, its system, and the angles printed in it."""
+
+    detail_id: str
+    page: int
+    detail_title: str | None = None
+    view_type: ViewType | None = None
+    position: str | None = None
+    system: SystemType | None = None
+    angles: list[AngleRecord] = Field(default_factory=list)
+
 class AssemblyDB(Record):
     catalogue: str
     assemblies: list[CatalogueAssembly]
+    details: list[CatalogueDetail] = Field(default_factory=list)
 
 def validate_deliverables(article_db, assembly_db):
     """Process rules the JSON schema cannot express: unique article IDs,
@@ -713,4 +767,7 @@ def validate_deliverables(article_db, assembly_db):
         for participant in item.participants:
             if participant.article not in known:
                 raise ValueError(f'Assembly participant not in Article DB: {participant.article}')
+    for part in (p for d in assemblies.details for a in d.angles for p in a.between or []):
+        if part.article not in known:
+            raise ValueError(f'Angle part not in Article DB: {part.article}')
     return articles.model_dump(), assemblies.model_dump()

@@ -4,12 +4,14 @@ Reads curtain-wall catalogue PDFs (drawings, tables and callouts) and produces t
 deliverables per catalogue:
 
 - **ARTICLE DB** (`article_db.json`): one record per `profile_id` with its `printed_role`,
-  `depth`, `constraint`, `material`, `finish`, `color`,
+  `depth`, `constraint`, `constraint_angle` (in degrees), `material`, `finish`, `color`,
   `placements` (per detail, rail and condition: `edge_spacing` per end, `spacing`, `quantity`)
   and everything else printed (`other`, with what a count is per as `quantity_basis`). Values are numbers in mm or `[min, max]`,
   e.g. `{"x0": [100, 150], "x1": [100, 150]}`; a printed rule such as `"d"` stays text.
-- **ASSEMBLY DB** (`assembly_db.json`): one record per relationship between articles. A part without a
-  printed `profile_id` has no article record; it appears only inside a relation that has a numbered part.
+- **ASSEMBLY DB** (`assembly_db.json`): one record per detail (page, title, view, position, `system`) with its
+  relations and its printed angles (`assembly_constraint_angle`, each between two parts or for the whole
+  detail). A part without a printed `profile_id` has no article record; it appears only inside a relation that
+  has a numbered part, or an angle.
   `relation` is one of `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or
   `other: <clarification>`. `fastener` is given only when `relation = fixed`.
 
@@ -192,7 +194,9 @@ fails if they drift.
 - There is no article type (bar / piece / parameter): it was removed (engineering decision).
 - `depth`: a depth printed as a depth ("Depth 50 mm"), else 2 x |edge offset| in mm, else null. Any other
   size printed for an article is its `constraint` (gasket "5 mm", "6-7 mm" as [min, max], "Ø8" as 8).
-  `knowledge/printed_size.json` lists the size properties and the depth words.
+  `knowledge/printed_size.json` lists the size properties and the depth words. An angle (the number with the
+  degree sign) is never a size: an article's is its `constraint_angle`, a drawing's is the detail's
+  (`knowledge/printed_angle.json`).
 - Values are chosen in source order: article table, single-component (profile) page, the detail, the rest. A
   conflict (two values on two pages) keeps the higher source's value with a question; two values from the
   same level give null with a question. Values differing on one page are all kept (`a | b`).

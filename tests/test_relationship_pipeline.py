@@ -296,7 +296,7 @@ def test_relations_on_a_profile_drawing_are_an_assembly(tmp_path):
     section = next(o for o in read(data / 'internal' / 'detail_outputs.json') if o['page'] == 1)
     assert section['view_type'] == 'profile_2d' and section['assembly_database'] and section['article_database']
     assert not any('is not an assembly' in u for u in section['unresolved'])
-    assert any(a['page'] == 1 for a in read(data / 'assembly_db.json')['assemblies'])
+    assert any(d['page'] == 1 and d['relations'] for d in read(data / 'assembly_db.json')['details'])
 
 def test_views_feed_the_article_or_the_assembly_db():
     assert rules.view_feeds('profile_2d') == 'article' and rules.view_feeds('assembly_isometric') == 'assembly'

@@ -1,5 +1,97 @@
 {
   "$defs": {
+    "Angle": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "The printed angle in degrees: 90, [0, 15], or text as printed.",
+          "title": "Value"
+        },
+        "between": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/AnglePart"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The two parts its arms reach; null for an angle of the whole detail.",
+          "title": "Between"
+        }
+      },
+      "required": [
+        "value",
+        "between"
+      ],
+      "title": "Angle",
+      "type": "object"
+    },
+    "AnglePart": {
+      "additionalProperties": false,
+      "properties": {
+        "profile_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Article ID; null for a part printed without one.",
+          "title": "Profile Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Printed name when there is no article ID.",
+          "title": "Name"
+        }
+      },
+      "required": [
+        "profile_id",
+        "name"
+      ],
+      "title": "AnglePart",
+      "type": "object"
+    },
     "Assembly": {
       "additionalProperties": false,
       "properties": {
@@ -27,25 +119,6 @@
           "description": "Fastener article or type; only for 'fixed'.",
           "title": "Fastener"
         },
-        "system": {
-          "anyOf": [
-            {
-              "enum": [
-                "SG",
-                "CC"
-              ],
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "System"
-        },
-        "page": {
-          "title": "Page",
-          "type": "integer"
-        },
         "note": {
           "anyOf": [
             {
@@ -63,11 +136,99 @@
         "relation",
         "participants",
         "fastener",
-        "system",
-        "page",
         "note"
       ],
       "title": "Assembly",
+      "type": "object"
+    },
+    "Detail": {
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "detail_id": {
+          "title": "Detail Id",
+          "type": "string"
+        },
+        "detail_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Title of the detail as printed.",
+          "title": "Detail Title"
+        },
+        "view_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "View Type"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Mullion, Transom ... when printed or clearly shown.",
+          "title": "Position"
+        },
+        "system": {
+          "anyOf": [
+            {
+              "enum": [
+                "SG",
+                "CC"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "System"
+        },
+        "relations": {
+          "items": {
+            "$ref": "#/$defs/Assembly"
+          },
+          "title": "Relations",
+          "type": "array"
+        },
+        "assembly_constraint_angle": {
+          "description": "Every angle printed in the detail.",
+          "items": {
+            "$ref": "#/$defs/Angle"
+          },
+          "title": "Assembly Constraint Angle",
+          "type": "array"
+        }
+      },
+      "required": [
+        "page",
+        "detail_id",
+        "detail_title",
+        "view_type",
+        "position",
+        "system",
+        "relations",
+        "assembly_constraint_angle"
+      ],
+      "title": "Detail",
       "type": "object"
     },
     "Participant": {
@@ -117,17 +278,18 @@
       "title": "Catalogue",
       "type": "string"
     },
-    "assemblies": {
+    "details": {
+      "description": "By page, then detail: its system, relations and angles.",
       "items": {
-        "$ref": "#/$defs/Assembly"
+        "$ref": "#/$defs/Detail"
       },
-      "title": "Assemblies",
+      "title": "Details",
       "type": "array"
     }
   },
   "required": [
     "catalogue",
-    "assemblies"
+    "details"
   ],
   "title": "AssemblyDB",
   "type": "object"

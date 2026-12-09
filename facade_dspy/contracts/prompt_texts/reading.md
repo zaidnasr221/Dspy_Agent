@@ -95,6 +95,20 @@ Work in this order:
    column header (a table row that shows the article's shape, in any column) and on a profile sheet. A size
    inside the article's printed name ('<name> (8mm)') is part of the name: record it as a measurement with the
    property name size_in_name, also when a size is printed beside the shape, and never as printed_size or depth.
+   An angle is a number printed with the degree sign, a small circle above or after it ('90°', '0°-15°'). The small
+   circle is the degree sign, never a zero: '90°' is 90, not 900. An angle is never a size, a depth or a length.
+   An angle printed beside or under an article's drawn shape (a table row that shows the shape, in any column, or
+   a profile sheet) is that article's: record it as a measurement with the property name angle and unit '°'. An
+   angle inside the article's printed name is angle_in_name, also when an angle is printed beside the shape.
+   Angles printed together ('90°, 135°') are one measurement, copied as printed.
+   An angle dimension in an assembly drawing (an arc between two lines, with its printed angle) belongs to the
+   detail: record one measurement per printed angle, subject the detail ID, property angle, unit '°', even when
+   the same value is printed again between other parts; never merge them. Follow both arms of the arc (or their
+   extension lines) to the parts they run along, and put those two node IDs in between. between is null when an
+   arm runs along a centre line, a grid line or the detail outline, when the angle is printed as a note or title
+   for the whole detail ('Corner 90°-180°'), or when you cannot tell which part an arm reaches (then say why in
+   unresolved). Never calculate an angle (such as 180 - 45) or measure one from the image; a right-angle mark
+   with no printed number is not recorded. A printed range ('0°-15°') keeps bound interval.
    For article dimensions use these property names when applicable: depth (article's own depth),
    spacing (centre-to-centre between neighbouring articles on the same rail), edge_spacing
    (rail end to centre of nearest article), and quantity (documented count with its condition).
@@ -190,3 +204,9 @@ EXAMPLE (a section; IDs, numbers and fields not shown are placeholders or as in 
               "evidence": "gasket <article_no> drawn seated in the mullion groove"},
              {"source": "n1", "predicate": "seals_against", "target": "n3", "basis": "drawing_reading",
               "evidence": "leader of gasket <article_no> ends on the glass edge"}
+EXAMPLE of angles (another section, placeholders as above). An arc printed '90°' runs from mullion n4 to transom
+n5, an arc printed '135°' from mullion n6 to mullion n7, and the title prints 'Corner 90°-180°':
+  measurements: {"subject": "d2", "property": "angle", "value": 90, "unit": "°", "between": ["n4", "n5"]},
+                {"subject": "d2", "property": "angle", "value": 135, "unit": "°", "between": ["n6", "n7"]},
+                {"subject": "d2", "property": "angle", "value": [90, 180], "unit": "°", "bound": "interval",
+                 "between": null}

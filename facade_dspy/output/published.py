@@ -18,11 +18,12 @@ from facade_dspy.output.placement_values import (
     spacing_text as _spacing_text,
 )
 from facade_dspy.knowledge.fields import FINISH_FIELDS, PLACEMENT_FIELDS
+from facade_dspy.catalogue.angles import ANGLE_PROPERTIES
 
 FIELDS = ('depth', 'constraint', *FINISH_FIELDS)  # the published article's own values; constraint is published only
 SIZES = ('depth', 'constraint')
 PLACED = tuple(f for f in PLACEMENT_FIELDS if f != 'quantity')  # other keys named after them ('spacing_rule')
-AS_PRINTED = ('profile_id', 'fastener', 'catalogue', 'system')
+AS_PRINTED = ('profile_id', 'fastener', 'catalogue', 'system', 'detail_id')
 ZERO = re.compile(r'(?<![\w.])0(?:\.0+)?(?![\w.])')
 
 def _join(texts):
@@ -60,6 +61,21 @@ def _summary(placements):
         quantity_basis=counts[0][1] if len(counts) == 1 else None,
     )
 
+def _angle(fact):
+    """An angle in degrees as found: a number, [min, max] with a missing limit null, or text as printed (the angles
+    of one page 'a | b', an approximate angle)."""
+    if not fact or fact.get('value') is None:
+        return None
+    value, bound = fact['value'], fact.get('bound')
+    if isinstance(value, str) or bound == 'approx' or fact.get('condition'):
+        return _text(fact)
+    if isinstance(value, list):
+        return [_degrees(v) for v in value]
+    return {'minimum': [_degrees(value), None], 'maximum': [None, _degrees(value)]}.get(bound, _degrees(value))
+
+def _degrees(value):
+    return int(value) if float(value).is_integer() else round(value, 3)
+
 def _article(article, rows, unit='mm'):
     # The size is the article's constraint only, chosen in source order (table first, engineer); placements
     # carry where a value is placed (page, detail, rail, condition), not a size.
@@ -79,6 +95,7 @@ def _article(article, rows, unit='mm'):
             text
             and not (text in seen and re.search(r'[^\W\d_]', text))
             and key not in ('description', 'model_role')
+            and not (key in ANGLE_PROPERTIES and article.get('constraint_angle'))  # published as constraint_angle
             and not (placements and key.startswith(PLACED))
         ):
             other[key] = section_size(text, unit) or text  # '20 x 16 mm' is {"width": 20, "height": 16}
@@ -101,6 +118,7 @@ def _article(article, rows, unit='mm'):
         profile_role=None,  # the class, set by the classification service
         depth=fields['depth'],
         constraint=fields['constraint'],
+        constraint_angle=_angle(article.get('constraint_angle')),
         **summary,
         material=fields['material'],
         finish=fields['finish'],
@@ -123,10 +141,63 @@ def _assembly(item, ids):
             for p in item['participants']
         ],
         fastener=(fastener.get('article_id') or fastener.get('type')) if item['relation'] == 'fixed' else None,
-        system=item.get('system_part'),
-        page=item['page'],
         note='; '.join(n for n in note if n) or None,
     )
+
+def _detail_angle(angle, ids):
+    return dict(
+        value=_angle(angle),
+        between=[
+            dict(profile_id=p['article'], name=None)
+            if p['article'] in ids
+            else dict(profile_id=None, name=p.get('name') or p['article'])
+            for p in angle['between']
+        ]
+        if angle.get('between')
+        else None,
+    )
+
+def _details(assembly_db, ids):
+    """Each detail with a published relation or an angle, by page: its system, relations and angles. The same
+    printed relation read twice on one page (two views of one joint) is published once, in its first detail."""
+    relations, known = defaultdict(list), list(assembly_db.get('details') or [])
+    for item in _numbered(assembly_db['assemblies'], ids):
+        detail_id = item.get('detail_id') or f"p{item['page']}"
+        relations[detail_id].append(_assembly(item, ids))
+        if all(d['detail_id'] != detail_id for d in known):  # a relation's detail not listed: from it
+            known.append(
+                dict(
+                    detail_id=detail_id,
+                    page=item['page'],
+                    detail_title=item.get('detail_title'),
+                    view_type=item.get('view_type'),
+                    position=None,
+                    system=item.get('system_part'),
+                    angles=[],
+                )
+            )
+    details, seen = [], set()
+    for detail in sorted(known, key=lambda d: d['page']):
+        found = []
+        for relation in relations[detail['detail_id']]:
+            if (key := (detail['page'], json.dumps(relation, sort_keys=True))) not in seen:
+                seen.add(key)
+                found.append(relation)
+        angles = [_detail_angle(a, ids) for a in detail['angles']]
+        if found or angles:
+            details.append(
+                dict(
+                    page=detail['page'],
+                    detail_id=detail['detail_id'],
+                    detail_title=detail.get('detail_title'),
+                    view_type=detail.get('view_type'),
+                    position=detail.get('position'),
+                    system=detail.get('system'),
+                    relations=found,
+                    assembly_constraint_angle=angles,
+                )
+            )
+    return details
 
 def _numbered(assemblies, ids):
     """The data is keyed by profile_id (decided with the technical engineer): a relation is published when at
@@ -171,6 +242,11 @@ def _review(article_db, assembly_db):
         if missing := _fields(item.get('missing_information')):
             message = f"{names}: not printed: {', '.join(missing)}"
             items.append(question('missing_information', message, dict(pdf_page=item['page'])))
+    for detail in assembly_db.get('details') or []:
+        for angle in detail['angles']:
+            names = ' / '.join(p['article'] for p in angle.get('between') or []) or 'the whole detail'
+            message = f"angle {_text(angle)}: {names}"
+            items.append(question('evidence', message, dict(pdf_page=detail['page']), evidence=angle['evidence']))
         if notes := _notes(item.get('missing_information')):
             items.append(question('unresolved', f"{names}: {'; '.join(notes)}", dict(pdf_page=item['page'])))
     unique = {json.dumps(item, sort_keys=True): item for item in items}
@@ -322,11 +398,8 @@ def publish(article_db, assembly_db, table, unit='mm'):
     # A part with no printed article ID is not published, nor any of its values (decided with the technical
     # engineer: every value is keyed by profile_id).
     articles = [_article(a, rows.pop(a['profile_id'], []), unit) for a in numbered]
-    assemblies = [_assembly(item, ids) for item in _numbered(assembly_db['assemblies'], ids)]
-    # The same printed assembly read twice on one page (two views of one joint) is published once.
-    assemblies = list({json.dumps(item, sort_keys=True): item for item in assemblies}.values())
     published = (
         ArticleDB(catalogue=article_db['catalogue'], articles=articles).model_dump(),
-        AssemblyDB(catalogue=assembly_db['catalogue'], assemblies=assemblies).model_dump(),
+        AssemblyDB(catalogue=assembly_db['catalogue'], details=_details(assembly_db, ids)).model_dump(),
     )
     return (*published, _review(article_db, assembly_db) + list(_zeros(published[0]['articles'])))
