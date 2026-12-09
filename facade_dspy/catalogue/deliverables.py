@@ -424,6 +424,7 @@ def _offset_depth(article, rows):
 
 SIZE_PROPERTIES = knowledge('printed_size')['size_properties']
 BESIDE_SHAPE = knowledge('printed_size')['beside_shape']  # the size printed beside the drawn shape (reading.md)
+IN_NAME = knowledge('printed_size')['in_name']  # the size printed inside the printed name (reading.md)
 SIZES = (*SIZE_PROPERTIES, *(n for n in BESIDE_SHAPE if n not in SIZE_PROPERTIES))
 
 def _size_key(fact):
@@ -500,10 +501,11 @@ def _within(key, keys):
     """A size equal to one of keys, inside one of their ranges, or a range holding one of them: the same size as
     printed there (engineer: the table's 8 and a profile sheet's 7-9 agree)."""
 
-    def inside(a, b):
-        return len(b) == 2 and all(b[0] <= n <= b[1] for n in a)
+    return any(key == k or _inside(key, k) or _inside(k, key) for k in keys)
 
-    return any(key == k or inside(key, k) or inside(k, key) for k in keys)
+def _inside(a, b):
+    """Size a lies in the range b."""
+    return len(b) == 2 and all(b[0] <= n <= b[1] for n in a)
 
 # Words beside a size that name no part: units, limits ('min 5 mm'), a diameter, an approximation.
 _NOT_A_NAME = '|'.join(map(re.escape, knowledge('printed_size')['not_a_name']))
@@ -540,7 +542,9 @@ def _printed_constraint(article, rows=()):
     Only a table or a single profile (profile sheet) gives it (engineer); a size read only in an assembly drawing
     stays in other. In each source the size printed beside the drawn shape (beside_shape) comes before any other
     size, such as one in the printed name. The table wins: a profile sheet's size equal to it, inside its range,
-    or a range holding it agrees; another one is a question. Different sizes of one level on two pages give
+    or a range holding it agrees; another one is a question. The same holds in one source for the size in the
+    printed name (size_in_name) against the size beside the shape. Sizes that agree give the range when one of
+    them is a range (engineer: 8 inside 7-9 gives 7-9), else the one size. Different sizes of one level on two pages give
     none, with a question, unless each page prints the same ones; sizes printed on one page are all kept,
     'a | b'. The questions about these sizes are about the constraint: answering 'constraint' fills it."""
     candidates = [(name, value) for name, value in article['other'].items() if name in SIZES]
@@ -572,7 +576,8 @@ def _printed_constraint(article, rows=()):
         for rank in sorted(ranks - {DRAWING}):
             on = sorted({e.get('page') for e in evidence if rank_of(e) == rank}, key=lambda p: (p is None, p or 0))
             entries += [
-                Size(key, rank, on, fact, name in BESIDE_SHAPE, _in_name(fact), text) for key, text in _page_sizes(fact)
+                Size(key, rank, on, fact, name in BESIDE_SHAPE, name in IN_NAME or _in_name(fact), text)
+                for key, text in _page_sizes(fact)
             ]
 
     # In each source, page by page: the size beside the shape, else one not read from a name, else any.
@@ -588,16 +593,22 @@ def _printed_constraint(article, rows=()):
         for claim in c['claims']
         for p in claim['pages']
     }
-    entries = [
+
+    def above(size, page):  # the sizes of a better tier printed on the page at the same source level
+        return [o.key for o in entries if o.rank == size.rank and page in o.pages and tier(o) < tier(size)]
+
+    kept = [
         size
         for size in entries
         if not size.pages
-        or not all(
-            any(o.rank == size.rank and page in o.pages and tier(o) < tier(size) for o in entries)
-            or (tier(size) > 0 and (size.rank, page) in beside_on)
-            for page in size.pages
-        )
+        or not all(above(size, page) or (tier(size) > 0 and (size.rank, page) in beside_on) for page in size.pages)
     ]
+    # a size set aside for a better one on its page (the name's size for the one beside the shape) agrees with it,
+    # or is a question (engineer)
+    set_aside = [size for size in entries if not any(size is k for k in kept)]
+    disputed = [s for s in set_aside if any(above(s, p) and not _within(s.key, above(s, p)) for p in s.pages)]
+    agreeing = [s for s in set_aside if not any(s is d for d in disputed)]
+    entries = kept
 
     # The questions on these sizes are the constraint's, decided here; sizes only assembly drawings print never
     # give it, so they are asked about by no one (engineer).
@@ -638,6 +649,17 @@ def _printed_constraint(article, rows=()):
         for page in claim['pages']
         if page is not None
     )
+    # sizes agreeing with the size taken, from any source but a drawing: a range among them is taken (engineer)
+    ranges = [(size.rank, tier(size), size.key, size.fact.get('evidence') or []) for size in entries + agreeing]
+    ranges += [
+        (lowest, 1, key, [dict(page=p) for p in pages])
+        for c in article['conflicts']
+        if agrees(c)
+        for claim in c['claims']
+        if (key := _size_key(dict(value=claim['value'])))
+        and (pages := [p for p in claim['pages'] if p is not None])
+        and (lowest := min(level.get(p, DRAWING) for p in pages)) != DRAWING
+    ]
     article['conflicts'] = [c for c in article['conflicts'] if not agrees(c)]
     evidence = list(
         {json.dumps(e, sort_keys=True): e for size in top for e in size.fact.get('evidence') or []}.values()
@@ -650,10 +672,14 @@ def _printed_constraint(article, rows=()):
         article['constraint'] = _size_fact(top_keys[0], fact.get('bound') or 'exact', evidence=evidence)
         if isinstance(fact.get('value'), str) and ' | ' in fact['value']:  # one size of sizes printed on one page
             article['constraint'] = dict(value=texts[top_keys[0]], unit=None, evidence=evidence)
+        holders = sorted((r for r in ranges if _inside(top_keys[0], r[2])), key=lambda r: r[:2])
+        if len(top_keys[0]) == 1 and holders:  # the one size lies in a range printed for the article
+            more = [e for e in holders[0][3] if e not in evidence]
+            article['constraint'] = _size_fact(holders[0][2], evidence=evidence + more)
     elif not blocked and same_everywhere:  # sizes printed on one page, or the same ones on each page (rule 7.2)
         article['constraint'] = dict(value=' | '.join(texts[key] for key in top_keys), unit=None, evidence=evidence)
     # A question: a lower source printing another size, or the best level printing different sizes on two pages.
-    others = [size for size in entries if size.rank > best and not _within(size.key, top_keys)]
+    others = [size for size in entries if size.rank > best and not _within(size.key, top_keys)] + disputed
     if others or not same_everywhere:
         pages = defaultdict(set)
         for size in top + others:

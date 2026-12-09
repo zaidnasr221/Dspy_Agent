@@ -94,14 +94,17 @@ def test_a_joined_constraint_keeps_its_printed_limit_once():
     _, article, _ = _publish([_output(22, 'table', rows)], [])
     assert article['constraint'] == 'min 5 mm | 8 mm' and 'printed_size' not in article['other']
 
-def test_one_size_printed_by_the_table_and_the_profile_sheet_agrees():
+def test_one_size_printed_by_the_table_and_the_profile_sheet_agrees_and_another_name_size_is_asked():
     beside = dict(value=8.0, unit='mm', evidence=[*_ref(22), *_ref(58, 'detail', '8 mm')])
     named = dict(value=9.0, unit='mm', evidence=_ref(58, 'detail', 'Inner gasket (9mm)'))
     rows = [(_row('o1', other={'printed_size': beside}), _output(22, 'table', []))]
     rows.append((_row('o2', other={'gasket_size': named}), _output(58, 'profile_2d', [])))
     article = D._merge(rows)
     D._printed_constraint(article, rows)
-    assert article['constraint']['value'] == 8 and article['conflicts'] == []
+    assert article['constraint']['value'] == 8  # the name's 9 is not the size beside the shape: a question
+    assert [(c['field'], {x['value'] for x in c['claims']}) for c in article['conflicts']] == [
+        ('constraint', {'8 mm', '9 mm'})
+    ]
 
 def test_counts_per_a_length_and_other_quantity_are_counts():
     rows = [

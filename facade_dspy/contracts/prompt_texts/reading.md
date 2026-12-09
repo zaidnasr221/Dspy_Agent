@@ -93,8 +93,8 @@ Work in this order:
    A size printed beside or under an article's drawn shape, a number or a range ('20mm', '7-9'), is that
    article's printed_size: record it as a measurement with the property name printed_size, whatever the
    column header (a table row that shows the article's shape, in any column) and on a profile sheet. A size
-   inside the article's printed name ('<name> (8mm)') is part of the name: record it as printed_size only when
-   no size is printed beside the shape, and never as depth.
+   inside the article's printed name ('<name> (8mm)') is part of the name: record it as a measurement with the
+   property name size_in_name, also when a size is printed beside the shape, and never as printed_size or depth.
    For article dimensions use these property names when applicable: depth (article's own depth),
    spacing (centre-to-centre between neighbouring articles on the same rail), edge_spacing
    (rail end to centre of nearest article), and quantity (documented count with its condition).
