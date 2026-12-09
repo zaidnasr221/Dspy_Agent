@@ -101,10 +101,45 @@
               "type": "string"
             },
             {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": "array"
+                  }
+                ]
+              },
+              "propertyNames": {
+                "enum": [
+                  "width",
+                  "height"
+                ]
+              },
+              "type": "object"
+            },
+            {
               "type": "null"
             }
           ],
-          "description": "A size printed on the part that limits its use: 5, [6, 13], 8 (Ø8).",
+          "description": "A size printed on the part that limits its use: 5, [6, 13], 8 (Ø8); a width and a height the page names as {\"width\": 12, \"height\": [6, 10]}; two sizes printed with no names as printed, \"12 x 8 mm\".",
           "title": "Constraint"
         },
         "constraint_angle": {

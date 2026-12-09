@@ -30,7 +30,8 @@ from facade_dspy.catalogue.conflicts import (
 )
 from facade_dspy.catalogue.angles import ANGLE_PROPERTIES, angle_fact, angle_key, angle_values
 from facade_dspy.catalogue.angles import BESIDE_SHAPE as ANGLE_BESIDE, IN_NAME as ANGLE_IN_NAME
-from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span, length_key
+from facade_dspy.catalogue.lengths import LENGTH_FIELDS, Pair, comparison_key, is_repeat_span, length_key, pair_key
+from facade_dspy.catalogue.lengths import pair_text
 from facade_dspy.contracts.schema import validate_deliverables
 from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.knowledge.numbers import parse_length
@@ -175,7 +176,20 @@ def _printed(fact):
 def _one_value(a, b, field):
     """Two readings print one value: the same value in mm or as printed ('16 mm' and 16; 'EPDM' and 'epdm')."""
     same_text = ' '.join(claim_text(a).casefold().split()) == ' '.join(claim_text(b).casefold().split())
-    return same_text or _same(_printed(a), _printed(b), field)
+    if same_text or _same(_printed(a), _printed(b), field):
+        return True
+    # two sizes of a shape ('12 x 8') and the same sizes, either way round, or a range holding them (engineer)
+    keys = (_size_key(a), _size_key(b)) if field in SIZES else (None, None)
+    return None not in keys and any(isinstance(k, Pair) for k in keys) and _agree(*keys)
+
+def _pair_precision(fact):
+    """How precisely a size reads: two sizes named width and height, then two sizes, ranges first; else none."""
+    return _key_precision(_size_key(fact))
+
+def _key_precision(key):
+    if not isinstance(key, Pair):
+        return (0, False, 0)
+    return (1, key.ordered, sum(len(k) == 2 for k in (key.width, key.height)))
 
 def _resolve(field, entries, keep_all=False):
     """The value of one field at one place from its readings (fact, page, source level, shadow), in source order
@@ -195,6 +209,8 @@ def _resolve(field, entries, keep_all=False):
         if found is None:
             groups.append(dict(fact=deepcopy(fact), page=page, pages={rank: set(pages)}, shadow=shadow, any=shadow))
             continue
+        if field in SIZES and _pair_precision(fact) > _pair_precision(found['fact']):  # the more precise is kept
+            found['fact'] = dict(deepcopy(fact), evidence=found['fact'].get('evidence') or [])
         evidence = found['fact'].setdefault('evidence', [])
         evidence.extend(e for e in fact.get('evidence') or [] if e not in evidence)
         found['pages'].setdefault(rank, set()).update(pages)
@@ -432,15 +448,17 @@ IN_NAME = knowledge('printed_size')['in_name']  # the size printed inside the pr
 SIZES = (*SIZE_PROPERTIES, *(n for n in BESIDE_SHAPE if n not in SIZE_PROPERTIES))
 
 def _size_key(fact):
-    """A printed length as (mm,) or (min, max) - '5', '6-7 mm', '5 – 7', [6, 7], 'Ø8' -; None when the value is
-    not a printed length."""
+    """A printed length as (mm,) or (min, max) - '5', '6-7 mm', '5 – 7', [6, 7], 'Ø8' -, or two sizes printed for
+    the two directions of a shape as a Pair ('12 x 8', 'W 12 x H 8'); None when the value is not a printed length."""
     if not fact or fact.get('value') is None:
         return None
     value = fact['value']
     if isinstance(value, str):  # a diameter is its size: 'Ø8' is 8 (engineer)
         value = value.strip().lstrip('Øø⌀').strip()
     found = length_key(value, fact.get('unit'))
-    if found is None or len(found[0]) > 2 or any(n < 0 for n in found[0]):
+    if found is None:
+        return pair_key(value, fact.get('unit'))
+    if len(found[0]) > 2 or any(n < 0 for n in found[0]):
         return None
     return found[0]
 
@@ -448,15 +466,24 @@ def _page_sizes(fact):
     """(size key, size as printed) of one fact: its size, or each size of sizes printed on one page ('min 5 mm |
     8 mm'), each with its printed limit."""
     if (key := _size_key(fact)) is not None:
-        return [(key, _size_text(key, fact.get('bound')))]
+        return [(key, _pair_printed(key, fact) if isinstance(key, Pair) else _size_text(key, fact.get('bound')))]
     value = (fact or {}).get('value')
     if isinstance(value, str) and ' | ' in value:
         parts = [(_size_key(dict(fact, value=part)), part.strip()) for part in value.split(' | ')]
         return parts if all(key for key, _ in parts) else []
     return []
 
+def _pair_printed(key, fact):
+    """Two sizes as text: named width and height in one form, else as printed ('12 x 8 mm', their order unknown)."""
+    if key.ordered or not isinstance(fact.get('value'), str):
+        return pair_text(key)
+    text = ' '.join(fact['value'].split())
+    return text if re.search(r'[a-zA-Z]\s*$', text) else f'{text} mm'
+
 def _size_text(key, bound=None):
     """A size as text, with its printed limit: 'min 5 mm', '6-7 mm'."""
+    if isinstance(key, Pair):
+        return pair_text(key)
     limit = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max '}.get(bound or '', '')
     return limit + '-'.join(f'{n:g}' for n in key) + ' mm'
 
@@ -471,7 +498,9 @@ def _sizes(facts):
     return sizes
 
 def _size_fact(key, bound=None, **extra):
-    """A size key ((value,) or (min, max) in mm) as a fact; a range is an interval."""
+    """A size key ((value,) or (min, max) in mm) as a fact; a range is an interval. Two sizes (a Pair) are text."""
+    if isinstance(key, Pair):
+        return dict(value=pair_text(key), unit=None, bound=None, **extra)
     return dict(
         value=list(key) if len(key) == 2 else key[0], unit='mm', bound='interval' if len(key) == 2 else bound, **extra
     )
@@ -505,10 +534,28 @@ def _within(key, keys):
     """A size equal to one of keys, inside one of their ranges, or a range holding one of them: the same size as
     printed there (engineer: the table's 8 and a profile sheet's 7-9 agree)."""
 
-    return any(key == k or _inside(key, k) or _inside(k, key) for k in keys)
+    return any(_agree(key, k) for k in keys)
+
+def _agree(a, b):
+    """Two printed sizes are one: equal, or one inside the other's range. Two sizes (Pairs) agree direction by
+    direction, either way round when the order of one is unknown; one size agrees with a Pair when it agrees with
+    one of its two sizes (engineer)."""
+
+    def one(x, y):
+        return x == y or _inside(x, y) or _inside(y, x)
+
+    if isinstance(a, Pair) and isinstance(b, Pair):
+        same = one(a.width, b.width) and one(a.height, b.height)
+        return same or (not (a.ordered and b.ordered) and one(a.width, b.height) and one(a.height, b.width))
+    if isinstance(a, Pair) or isinstance(b, Pair):
+        pair, size = (a, b) if isinstance(a, Pair) else (b, a)
+        return one(size, pair.width) or one(size, pair.height)
+    return one(a, b)
 
 def _inside(a, b):
-    """Size a lies in the range b."""
+    """Size a lies in the range b (two Pairs are compared by _agree)."""
+    if isinstance(a, Pair) or isinstance(b, Pair):
+        return False
     return len(b) == 2 and all(b[0] <= n <= b[1] for n in a)
 
 # Words beside a size that name no part: units, limits ('min 5 mm'), a diameter, an approximation.
@@ -542,6 +589,7 @@ def _printed_constraint(article, rows=()):
     "6-7 mm", "Ø8", a bare size read as depth. A depth whose printed text names it a depth stays the depth
     (engineer); 2 x |edge offset| is used only when none is (_offset_depth). Size properties:
     knowledge/printed_size.json; how the size is chosen: _printed_limit."""
+    _width_height(article)
     candidates = [(name, value) for name, value in article['other'].items() if name in SIZES]
     depth, sizes = article.get('depth'), ('constraint', *SIZES)
     if _size_key(depth) is None or not _names_depth(depth):  # a bare size read as depth is a size
@@ -551,6 +599,37 @@ def _printed_constraint(article, rows=()):
         article['depth'] = None
         sizes += ('depth',)  # its questions are the constraint's too; a stated depth keeps its own
     _printed_limit(article, rows, SIZE, candidates, sizes)
+
+PAIRS = (
+    ('printed_width', 'printed_height', 'printed_width_height'),
+    ('width_in_name', 'height_in_name', 'width_height_in_name'),
+)
+
+def _width_height(article):
+    """A width and a height printed for the article on one page (the page names them) are one printed size, two
+    sizes of its shape: printed_width_height (beside the shape) or width_height_in_name (in the printed name)."""
+    for width, height, joined in PAIRS:
+        facts = [article['other'].get(width), article['other'].get(height)]
+        if not all(facts) or any(f.get('bound') in ('minimum', 'maximum', 'approx') for f in facts):
+            continue
+        keys = [_size_key(f) for f in facts]
+        pages = [{e.get('page') for e in f.get('evidence') or []} for f in facts]
+        if not all(isinstance(key, tuple) for key in keys) or not pages[0] & pages[1]:
+            continue
+        evidence = {json.dumps(e, sort_keys=True): e for f in facts for e in f.get('evidence') or []}
+        article['other'][joined] = dict(value=pair_text(Pair(*keys, True)), unit=None, evidence=list(evidence.values()))
+        del article['other'][width], article['other'][height]
+
+def _one_pair(sizes):
+    """At one source level, sizes that agree with two sizes of the shape (a Pair) are that Pair, the most precise
+    one: named width and height first, then ranges (engineer: '12 x 8' and width 12, height 6-10 are one)."""
+    pairs = [size for size in sizes if isinstance(size.key, Pair)]
+
+    def precision(size):
+        return size.key.ordered, sum(len(k) == 2 for k in (size.key.width, size.key.height))
+
+    found = [max((p for p in pairs if _agree(size.key, p.key)), key=precision, default=None) for size in sizes]
+    return [size if pair is None else size._replace(key=pair.key, text=pair.text) for size, pair in zip(sizes, found)]
 
 def _printed_angle(article, rows=()):
     """The angle printed on the part that limits its use (the number with the degree sign): constraint_angle, as
@@ -654,7 +733,7 @@ def _printed_limit(article, rows, kind, candidates, fields):
     if not entries:
         return
     best = min(size.rank for size in entries)
-    top = [size for size in entries if size.rank == best]
+    top = _one_pair([size for size in entries if size.rank == best])
     top_keys = list(dict.fromkeys(size.key for size in top))
     by_page = defaultdict(set)
     for size in top:
@@ -681,9 +760,11 @@ def _printed_limit(article, rows, kind, candidates, fields):
         if page is not None
     )
     # sizes agreeing with the size taken, from any source but a drawing: a range among them is taken (engineer)
-    ranges = [(size.rank, tier(size), size.key, size.fact.get('evidence') or []) for size in entries + agreeing]
+    ranges = [
+        (size.rank, tier(size), size.key, size.fact.get('evidence') or [], size.text) for size in entries + agreeing
+    ]
     ranges += [
-        (lowest, 1, key, [dict(page=p) for p in pages])
+        (lowest, 1, key, [dict(page=p) for p in pages], claim['value'])
         for c in article['conflicts']
         if agrees(c)
         for claim in c['claims']
@@ -701,22 +782,38 @@ def _printed_limit(article, rows, kind, candidates, fields):
     if not blocked and len(top_keys) == 1:  # one size at the best level: it wins
         fact = top[0].fact
         article[kind.field] = kind.fact(top_keys[0], fact.get('bound') or 'exact', evidence=evidence)
-        if isinstance(fact.get('value'), str) and ' | ' in fact['value']:  # one size of sizes printed on one page
-            article[kind.field] = dict(value=texts[top_keys[0]], unit=None, evidence=evidence)
-        holders = sorted((r for r in ranges if _inside(top_keys[0], r[2])), key=lambda r: r[:2])
-        if len(top_keys[0]) == 1 and holders:  # the one size lies in a range printed for the article
+        one = top_keys[0]
+        if isinstance(fact.get('value'), str) and ' | ' in fact['value'] or isinstance(one, Pair):
+            article[kind.field] = dict(value=texts[one], unit=None, evidence=evidence)  # as printed
+        # the one size lies in a range printed for the article, or is one of two sizes of its shape (more precisely
+        # printed elsewhere): those
+        pairs = [r for r in ranges if _key_precision(r[2]) > _key_precision(one) and _agree(one, r[2])]
+        pairs = sorted(sorted(pairs, key=lambda r: r[:2]), key=lambda r: _key_precision(r[2]), reverse=True)
+        holders = pairs[:1] or sorted([r for r in ranges if _inside(one, r[2])], key=lambda r: r[:2])
+        if holders and (pairs or len(one) == 1):
             more = [e for e in holders[0][3] if e not in evidence]
             article[kind.field] = kind.fact(holders[0][2], evidence=evidence + more)
+            if pairs:
+                article[kind.field] = dict(value=holders[0][4], unit=None, evidence=evidence + more)
     elif not blocked and same_everywhere:  # sizes printed on one page, or the same ones on each page (rule 7.2)
         article[kind.field] = dict(value=' | '.join(texts[key] for key in top_keys), unit=None, evidence=evidence)
     # A question: a lower source printing another size, or the best level printing different sizes on two pages.
     others = [size for size in entries if size.rank > best and not _within(size.key, top_keys)] + disputed
     if others or not same_everywhere:
         pages = defaultdict(set)
+        shown = {}  # two sizes of a shape as printed
         for size in top + others:
             pages[size.key].update(p for p in size.pages if p is not None)
+            shown.setdefault(size.key, size.text)
         claims = [
-            (kind.fact(key, evidence=[dict(page=p) for p in sorted(found)]), None) for key, found in pages.items()
+            (
+                dict(
+                    kind.fact(key, evidence=[dict(page=p) for p in sorted(found)]),
+                    **(dict(value=shown[key]) if isinstance(key, Pair) else {}),
+                ),
+                None,
+            )
+            for key, found in pages.items()
         ]
         if conflict := find_conflict(kind.field, claims):
             article['conflicts'].append(conflict)

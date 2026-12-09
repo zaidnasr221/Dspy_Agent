@@ -13,6 +13,8 @@ from facade_dspy.contracts.schema import Record, SystemType
 # A value as found (engineer): a number in mm, [min, max] with a missing limit null, or text as printed (a rule
 # such as 'd', an approximate value, a value with its printed condition).
 Size = int | float | list[int | float | None] | str
+# A size printed for the two directions of a shape, the page naming them: each a number or [min, max] in mm.
+WidthHeight = dict[Literal['width', 'height'], int | float | list[int | float | None]]
 # End-to-centre per rail end, always a range [min, max]; a limit is a number in mm or a printed rule.
 Edge = dict[Literal['x0', 'x1'], list[int | float | str | None] | None]
 Count = int | float | list[int | float | None] | str
@@ -44,7 +46,10 @@ class Article(Record):
     depth: Size | None = Field(
         description="The piece's size along the rail in mm: as printed, else 2 x |edge offset|; null when neither."
     )
-    constraint: Size | None = Field(description='A size printed on the part that limits its use: 5, [6, 13], 8 (Ø8).')
+    constraint: Size | WidthHeight | None = Field(
+        description='A size printed on the part that limits its use: 5, [6, 13], 8 (Ø8); a width and a height the '
+        'page names as {"width": 12, "height": [6, 10]}; two sizes printed with no names as printed, "12 x 8 mm".'
+    )
     constraint_angle: Size | None = Field(
         description='An angle in degrees printed on the part that limits its use, in a table or on a profile sheet: '
         '90, [0, 15], or the angles of one page as text "90° | 135°".'

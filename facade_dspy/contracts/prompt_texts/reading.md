@@ -95,6 +95,13 @@ Work in this order:
    column header (a table row that shows the article's shape, in any column) and on a profile sheet. A size
    inside the article's printed name ('<name> (8mm)') is part of the name: record it as a measurement with the
    property name size_in_name, also when a size is printed beside the shape, and never as printed_size or depth.
+   A shape can print two sizes, one for each direction. When the page names them (W / H, width / height) or draws
+   them as a horizontal and a vertical dimension of the shape, record two measurements: printed_width (the one
+   named width, or the horizontal one on the page) and printed_height (the one named height, or the vertical
+   one); in the printed name, width_in_name and height_in_name. Each is a number or a range. Two sizes printed
+   'a x b' with no names ('12 x 8') are one measurement, printed_size (size_in_name in the name), copied as
+   printed: never decide which is the width. A range ('7-9', '7 to 9') is one size, never a width and a height.
+   Any other form ('12/8') is copied as printed.
    An angle is a number printed with the degree sign, a small circle above or after it ('90°', '0°-15°'). The small
    circle is the degree sign, never a zero: '90°' is 90, not 900. An angle is never a size, a depth or a length.
    An angle printed beside or under an article's drawn shape (a table row that shows the shape, in any column, or
@@ -210,3 +217,8 @@ n5, an arc printed '135°' from mullion n6 to mullion n7, and the title prints '
                 {"subject": "d2", "property": "angle", "value": 135, "unit": "°", "between": ["n6", "n7"]},
                 {"subject": "d2", "property": "angle", "value": [90, 180], "unit": "°", "bound": "interval",
                  "between": null}
+EXAMPLE of two sizes (a profile sheet). Beside gasket n8 a horizontal dimension prints 12 and a vertical one
+6-10; beside gasket n9 the page prints '12 x 8' with no names:
+  measurements: {"subject": "n8", "property": "printed_width", "value": 12, "unit": "mm"},
+                {"subject": "n8", "property": "printed_height", "value": [6, 10], "unit": "mm", "bound": "interval"},
+                {"subject": "n9", "property": "printed_size", "value": "12 x 8", "unit": "mm"}

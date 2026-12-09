@@ -1,6 +1,7 @@
 """Canonical comparison keys for printed length facts."""
 
 import re
+from dataclasses import dataclass
 from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.knowledge.numbers import NUMBER, alternatives, length_units, parse_length
 
@@ -60,3 +61,52 @@ def comparison_key(field, value, unit=None, bound=None):
 def _text_key(value):
     """'Black' and 'black ' are one printed value: the deliverables are lowercase."""
     return ' '.join(str(value).casefold().split())
+
+@dataclass(frozen=True)
+class Pair:
+    """Two sizes printed for the two directions of a shape, each (mm,) or (min, max): width and height when the
+    page names them (ordered), else as printed with their order unknown (kept smaller first, so 'a x b' and
+    'b x a' are one)."""
+
+    width: tuple
+    height: tuple
+    ordered: bool
+
+_LABELS = {role: words for role, words in _SIZES['pair_labels'].items()}
+_LABEL = '|'.join(re.escape(w) for words in _LABELS.values() for w in sorted(words, key=len, reverse=True))
+_SIDE = rf'{NUMBER}(?:\s*[-–—]\s*{NUMBER})?'
+_UNIT = alternatives(length_units())
+_PAIR = re.compile(
+    rf'\s*(?:({_LABEL})\s*[:=.]?\s*)?({_SIDE})\s*({_UNIT})?\s*[x×X*]\s*(?:({_LABEL})\s*[:=.]?\s*)?({_SIDE})\s*({_UNIT})?\s*',
+    re.I,
+)
+
+def _role(word):
+    return next((role for role, words in _LABELS.items() if (word or '').lower() in words), None)
+
+def pair_key(value, unit=None):
+    """Two sizes printed 'a x b' as a Pair in mm ('W 12 x H 8', '12 x 6-10 mm'); None when the value is not one."""
+    found = _PAIR.fullmatch(value) if isinstance(value, str) else None
+    if not found:
+        return None
+    first_label, first, first_unit, second_label, second, second_unit = found.groups()
+    keys = [length_key(first, first_unit or second_unit or unit), length_key(second, second_unit or unit)]
+    if None in keys:
+        return None
+    a, b = (key[0] for key in keys)
+    roles = (_role(first_label), _role(second_label))
+    if roles == ('width', 'height'):
+        return Pair(a, b, True)
+    if roles == ('height', 'width'):
+        return Pair(b, a, True)
+    return Pair(*sorted((a, b)), False)
+
+def pair_text(pair):
+    """A Pair as text: 'width 12 x height 6-10 mm', or 'a x b mm' when its order is unknown."""
+
+    def side(key):
+        return '-'.join(f'{n:g}' for n in key)
+
+    if pair.ordered:
+        return f'width {side(pair.width)} x height {side(pair.height)} mm'
+    return f'{side(pair.width)} x {side(pair.height)} mm'

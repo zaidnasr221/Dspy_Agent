@@ -11,6 +11,7 @@ from facade_dspy.contracts.published_schema import Article, ArticleDB, AssemblyD
 from facade_dspy.output.questions import asked_fields, close, not_printed, question
 from facade_dspy.output.units import in_mm, section_size
 from facade_dspy.output.placement_values import (
+    _range,
     _text,
     _value,
     count_text as _count_text,
@@ -19,6 +20,7 @@ from facade_dspy.output.placement_values import (
 )
 from facade_dspy.knowledge.fields import FINISH_FIELDS, PLACEMENT_FIELDS
 from facade_dspy.catalogue.angles import ANGLE_PROPERTIES
+from facade_dspy.catalogue.lengths import pair_key
 
 FIELDS = ('depth', 'constraint', *FINISH_FIELDS)  # the published article's own values; constraint is published only
 SIZES = ('depth', 'constraint')
@@ -73,6 +75,14 @@ def _angle(fact):
         return [_degrees(v) for v in value]
     return {'minimum': [_degrees(value), None], 'maximum': [None, _degrees(value)]}.get(bound, _degrees(value))
 
+def _size(fact):
+    """A size as found (_value); a width and a height the page names as {"width": .., "height": ..}, each a number
+    or [min, max] in mm. Two sizes whose order is unknown stay text as printed ('12 x 8 mm')."""
+    pair = pair_key(fact['value']) if fact and isinstance(fact.get('value'), str) else None
+    if pair is None or not pair.ordered:
+        return _value(fact)
+    return dict(width=_range(pair.width[0], pair.width[-1]), height=_range(pair.height[0], pair.height[-1]))
+
 def _degrees(value):
     return int(value) if float(value).is_integer() else round(value, 3)
 
@@ -85,7 +95,7 @@ def _article(article, rows, unit='mm'):
     # takes, is a row of its own there): each row is one placement.
     placements = [p for p in (_placement(row, details) for row in rows) if p]
     placements.sort(key=lambda p: (p['page'] is None, p['page'] or 0))  # by page; otherwise as built
-    fields = {field: _value(article.get(field)) if field in SIZES else _text(article.get(field)) for field in FIELDS}
+    fields = {field: _size(article.get(field)) if field in SIZES else _text(article.get(field)) for field in FIELDS}
     other, seen = {}, {_text(article.get(field)) for field in FIELDS}
     for key, value in (article.get('other') or {}).items():
         text = _text(in_mm(key, value, unit))
