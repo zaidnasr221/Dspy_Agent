@@ -100,6 +100,11 @@ Work in this order:
    (rail end to centre of nearest article), and quantity (documented count with its condition).
    Assign the measurement to the relevant article node and quote the evidence. Identify the rail
    if stated or identifiable.
+   These installation values are often printed away from the piece itself; look for them on the whole
+   page: general and fabrication notes (a spacing, an end distance or a count written in words next to a
+   part's name), elevation or panel views showing where pieces sit along a rail, chains of dimensions
+   along a rail, and fixing schedules or legends. Read each where it is printed and assign it to the
+   part it names or points to.
    edge_spacing: value is the printed distance. edge_reference.rail_end is x0 or x1 ({rail_ends}),
    or null when printed for both ends or not shown. measured_from is rail_end, or dimension_line when
    the value runs to a dimension line; then offset is the printed distance between that line and the
