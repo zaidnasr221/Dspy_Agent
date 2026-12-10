@@ -18,7 +18,7 @@ from pydantic import ValidationError
 
 from facade_dspy.catalogue import articles as article_index
 from facade_dspy.catalogue.angles import ANGLE_PROPERTIES, angle_fact, angle_key, angle_values
-from facade_dspy.catalogue.conflicts import find_conflict, is_ditto, place_of
+from facade_dspy.catalogue.conflicts import find_conflict, is_ditto, place_of, value_key
 from facade_dspy.catalogue.source_order import DRAWING, fact_level
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from facade_dspy.knowledge.numbers import parse_length
@@ -129,7 +129,11 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False, sheet
     values = {}
     for fact in usable:
         value, unit = fact.get('value'), fact.get('unit')
-        values.setdefault((comparison_key(field, value, unit, fact.get('bound')), fact.get('per')), fact)
+        # a length in mm; any other value by its printed meaning ('stainless' is 'stainless steel', conflicts.value_key)
+        key = (
+            comparison_key(field, value, unit, fact.get('bound')) if field in LENGTH_FIELDS else value_key(field, fact)
+        )
+        values.setdefault((key, fact.get('per')), fact)
     chosen = usable[0]
     if field in LENGTH_FIELDS and len(usable) > 1:
         key = comparison_key(field, chosen.get('value'), chosen.get('unit'), chosen.get('bound'))
@@ -305,7 +309,7 @@ def _article(record, nodes, index, used, sheets=frozenset()):
             for n in nodes
             if n.get(field)
         ] + list(record.get(field + '_observations') or [])
-        fact, conflicts = _pick(facts, ids, table_first=True, sheets=sheets)
+        fact, conflicts = _pick(facts, ids, field, table_first=True, sheets=sheets)
         if fact is None:
             item['missing_information'].append(field)
         else:

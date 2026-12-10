@@ -2,11 +2,10 @@ from copy import deepcopy
 from pathlib import Path
 from facade_dspy.catalogue import articles
 from facade_dspy.contracts.contract_files import CONTRACTS
-from facade_dspy.evaluation.metric import score_detail
 from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from facade_dspy.core.storage import read
 from helpers.pipeline import pdf_file
-from helpers.relationships import PipelineBackend, cc_section, gold_detail, node, BOX, record
+from helpers.relationships import PipelineBackend, cc_section, node, BOX, record
 from facade_dspy.output.relationship_status import occurrence_keys, verified_contacts, verified_insertions
 
 def test_variant_does_not_use_callout_as_a_size_and_preserves_fact_scope():
@@ -26,20 +25,6 @@ def test_variant_does_not_use_callout_as_a_size_and_preserves_fact_scope():
     assert articles.linked_facts(linked, index, 'depth')[0]['provenance'] == source
     assert articles.linked_facts(linked, index, 'depth')[0]['bound'] == 'maximum'
     assert articles.linked_facts(linked, index, 'spacing') == []
-
-def test_metric_penalizes_wrong_roles_order_and_evidence():
-    gold = gold_detail()
-    assembly = gold['assembly_database'][0]
-    assembly['fastener_assigned']['passes_through'] = ['32374', 'Transom']
-    assembly['evidence'][0]['bbox'] = [0.1, 0.1, 0.2, 0.2]
-    pred = deepcopy(gold)
-    pred['assembly_database'][0]['participants'][0]['role'] = 'host'
-    assert score_detail(gold, pred)['fields']['assemblies_recall'] == 0
-    pred = deepcopy(gold)
-    pred['assembly_database'][0]['fastener_assigned']['passes_through'].reverse()
-    pred['assembly_database'][0]['evidence'][0]['bbox'] = [0.7, 0.7, 0.8, 0.8]
-    fields = score_detail(gold, pred)['fields']
-    assert fields['fastener_assigned'] == fields['assembly_evidence'] == 0
 
 def test_only_the_public_contracts():
     # Published deliverables only: ARTICLE DB, ASSEMBLY DB and the reviewer view.

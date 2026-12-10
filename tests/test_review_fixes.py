@@ -259,3 +259,13 @@ def test_c13_an_empty_per_part_reference_names_no_part():
 
 def test_d1_the_other_predicate_asks_for_the_clarification():
     assert 'relation_clarification' in rules.PREDICATES['other'][0]
+
+def test_g1_one_value_written_two_ways_is_one_value_everywhere():
+    def table(page, material):
+        row = article_row(f'o{page}', material=dict(value=material, evidence=_ref(page)))
+        return row, dict(page=page, view_type='table', detail_id=f't{page}', title='t')
+
+    record = D._merge([table(22, 'Stainless'), table(58, 'Stainless steel')])  # was null, with no question
+    assert record['material']['value'] == 'Stainless' and record['conflicts'] == []
+    record = D._merge([table(22, 'EPDM'), table(58, 'PVC')])  # two values: still null, with the question
+    assert record.get('material') is None and [c['field'] for c in record['conflicts']] == ['material']

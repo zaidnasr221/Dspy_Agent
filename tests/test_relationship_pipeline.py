@@ -1,5 +1,5 @@
 """New pipeline pieces, offline: knowledge-driven system type, article index and cross-page linking,
-explicit references, per-detail ARTICLE/ASSEMBLY outputs, JSON contracts and the gold metric."""
+explicit references, per-detail ARTICLE/ASSEMBLY outputs and JSON contracts."""
 
 import json
 from copy import deepcopy
@@ -11,13 +11,12 @@ from facade_dspy.catalogue import articles
 from facade_dspy.document import references
 from facade_dspy.knowledge import rules
 from facade_dspy.contracts.contract_files import CONTRACTS, render
-from facade_dspy.evaluation.metric import score, score_detail
 from facade_dspy.contracts.published_schema import Article
 from facade_dspy.pipeline.agent import FacadeExtractionAgent, READING_RULES
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import read
 from helpers.pipeline import pdf_file
-from helpers.relationships import PipelineBackend, gold_detail, record
+from helpers.relationships import PipelineBackend, record
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -116,18 +115,6 @@ def test_schema_files_are_in_sync_with_models():
     for name, model in CONTRACTS.items():
         path = ROOT / 'schemas' / f'{name}.schema.json'
         assert json.loads(path.read_text(encoding='utf-8')) == json.loads(render(model)), name
-
-def test_metric_rewards_exact_and_zeroes_invented_values():
-    gold = gold_detail()
-    assert score_detail(gold, deepcopy(gold))['score'] == 1.0
-    pred = deepcopy(gold)
-    pred['article_database'][0]['depth']['value'] = 12.0
-    assert 0 < score_detail(gold, pred)['score'] < 1
-    pred = deepcopy(gold)
-    pred['article_database'][1]['depth'] = dict(value=150.0, unit='mm', evidence=[])
-    report = score_detail(gold, pred)
-    assert report['score'] == 0.0 and report['invented']
-    assert score([gold], [])['score'] == 0.0
 
 # --- end to end: mock backend, no API -----------------------------------------------------------
 

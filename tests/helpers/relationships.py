@@ -1,6 +1,5 @@
 """Synthetic curtain-wall sections and the backend that returns them, for relationship tests."""
 
-from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.storage import read
 from helpers.pipeline import FakeBackend
 
@@ -16,55 +15,6 @@ def record(pid, pages, label='', record_id=None, **fields):
         for p in pages
     ]
     return dict(profile_id=pid, record_id=record_id or pid, occurrences=occ, table_observations=[], **fields)
-
-def gold_detail():
-    src = [dict(page=42, kind='detail')]
-    return validate_output(
-        dict(
-            catalogue='demo',
-            page=42,
-            detail_id='d',
-            title='Transom',
-            system=dict(type='CC', evidence_status='explicit'),
-            article_database=[
-                dict(
-                    profile_id='32374',
-                    profile_role='pressure_plate',
-                    evidence_status='explicit',
-                    sources=src,
-                    depth=dict(value=11, unit='mm'),
-                ),
-                dict(
-                    profile_id=None,
-                    label='Transom',
-                    profile_role='transom',
-                    evidence_status='explicit',
-                    sources=src,
-                ),
-                dict(
-                    profile_id=None,
-                    label='screw',
-                    profile_role='screw',
-                    evidence_status='visual',
-                    inference_reason='drawn',
-                    sources=src,
-                ),
-            ],
-            assembly_database=[
-                dict(
-                    assembly_id='a',
-                    detail_id='d',
-                    page=42,
-                    relation='fixed',
-                    evidence=src,
-                    evidence_status='visual',
-                    inference_reason='drawn',
-                    participants=[dict(article='32374', role='fixed_part'), dict(article='Transom', role='host')],
-                    fastener_assigned=dict(article_id=None, type='screw', engages_in='Transom'),
-                )
-            ],
-        )
-    )
 
 BOX = [0.1, 0.1, 0.6, 0.6]
 

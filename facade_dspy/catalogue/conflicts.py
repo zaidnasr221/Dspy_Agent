@@ -89,6 +89,12 @@ def conflict_text(conflict):
     where = ', '.join(part for part in (rail, end, condition, datum) if part)
     return f"{conflict['field']}{f' ({where})' if where else ''}: {claims}"
 
+def value_key(field, fact):
+    """One printed value, whatever its wording: the same key for '2' and '2 pieces', 'stainless' and 'stainless
+    steel', '16 mm' and '16', 'Black' and 'black' (engineer: the same value everywhere - choosing a value, asking
+    about it, and merging its question)."""
+    return _canonical(field, _numeric_text(claim_text(fact)))
+
 def _canonical(field, value):
     """Same printed meaning, different wording ('2' / '2 pieces', 'stainless' / 'stainless steel')."""
     name = field.split('_')[0] if field else ''

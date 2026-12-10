@@ -27,6 +27,7 @@ from facade_dspy.catalogue.conflicts import (
     is_ditto,
     merge_conflicts,
     place_of,
+    value_key,
 )
 from facade_dspy.catalogue.angles import ANGLE_PROPERTIES, angle_fact, angle_key, angle_values
 from facade_dspy.catalogue.angles import BESIDE_SHAPE as ANGLE_BESIDE, IN_NAME as ANGLE_IN_NAME
@@ -176,7 +177,7 @@ def _printed(fact):
 def _one_value(a, b, field):
     """Two readings print one value: the same value in mm or as printed ('16 mm' and 16; 'EPDM' and 'epdm')."""
     same_text = ' '.join(claim_text(a).casefold().split()) == ' '.join(claim_text(b).casefold().split())
-    if same_text or _same(_printed(a), _printed(b), field):
+    if same_text or _same(_printed(a), _printed(b), field) or value_key(field, a) == value_key(field, b):
         return True
     # two sizes of a shape ('12 x 8') and the same sizes, either way round, or a range holding them (engineer)
     keys = (_size_key(a), _size_key(b)) if field in SIZES else (None, None)

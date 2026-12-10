@@ -200,27 +200,25 @@ def _hide_conflicted_values(row, article, own_fields=()):
             if key in row:
                 row[key] = None
 
-def _record(article, rail, condition, facts):
-    row = dict(
+def _empty_row(article, rail=None, condition=None, **extra):
+    """A row of the table: one article at one rail and condition, no value yet."""
+    return dict(
         profile_id=article['profile_id'],
         profile_role=article['profile_role'],
         detail_id=None,
         rail=rail,
         condition=condition,
         edge_spacing=dict(x0=None, x1=None),
-        spacing=None,
-        spacing_bound=None,
-        quantity=None,
-        quantity_bound=None,
-        quantity_per=None,
-        edge_spacing_rule=None,
-        spacing_rule=None,
-        spacing_span_rule=None,
-        quantity_rule=None,
+        **dict.fromkeys(('spacing', 'spacing_bound', 'quantity', 'quantity_bound', 'quantity_per')),
+        **dict.fromkeys(('edge_spacing_rule', 'spacing_rule', 'spacing_span_rule', 'quantity_rule')),
         conflicts=[],
         pages=[],
         evidence=[],
+        **extra,
     )
+
+def _record(article, rail, condition, facts):
+    row = _empty_row(article, rail, condition)
     by_field = defaultdict(list)
     for fact in facts:
         by_field[field_name(fact['property'])].append(fact)
@@ -718,29 +716,7 @@ def _printed_rows(article_db, records):
             continue
         placements = [p for p in (placement(row) for row in rows[article['profile_id']]) if p]
         for condition, values in printed_values(article, placements).items():
-            printed.append(
-                dict(
-                    profile_id=article['profile_id'],
-                    profile_role=article['profile_role'],
-                    detail_id=None,
-                    rail=None,
-                    condition=condition,
-                    edge_spacing=dict(x0=None, x1=None),
-                    spacing=None,
-                    spacing_bound=None,
-                    quantity=None,
-                    quantity_bound=None,
-                    quantity_per=None,
-                    edge_spacing_rule=None,
-                    spacing_rule=None,
-                    spacing_span_rule=None,
-                    quantity_rule=None,
-                    conflicts=[],
-                    pages=[],
-                    evidence=[],
-                    printed=values,
-                )
-            )
+            printed.append(_empty_row(article, condition=condition, printed=values))
     return printed
 
 def article_table_review_questions(outputs, measurements, piece_layout_pages):
