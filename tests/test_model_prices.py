@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from facade_dspy.backends import model as model_module
 from facade_dspy.backends.budget import Budget
-from facade_dspy.backends.model import openai_prices, resolve_model, side_tool_config
+from facade_dspy.backends.model import model_prices, resolve_model, side_tool_config
 from facade_dspy.backends.openai_api import OpenAIResponses
 from facade_dspy.knowledge import rules
 from facade_dspy.backends.budget import BudgetStopped
@@ -38,13 +38,13 @@ def backend(tmp_path, monkeypatch, model, usage):
     return api
 
 def test_table_lists_the_current_model_with_its_prices():
-    price = openai_prices('gpt-6.1-sol')
+    price = model_prices('openai', 'gpt-6.1-sol')
     assert (price['input_per_million'], price['cached_input_per_million'], price['output_per_million']) == (
         2.0,
         0.10,
         10.0,
     )
-    assert openai_prices('openai/gpt-6.1-sol') == price
+    assert model_prices('openai', 'openai/gpt-6.1-sol') == price
 
 def test_reserve_and_cost_follow_the_table(tmp_path, monkeypatch):
     with_models(
@@ -109,14 +109,14 @@ def test_unlisted_or_non_vision_models_are_refused(tmp_path, monkeypatch):
         },
     )
     with pytest.raises(ValueError, match='model_prices.json'):
-        openai_prices('text-only')
+        model_prices('openai', 'text-only')
 
 def test_side_tools_follow_the_main_run_backend_and_model(tmp_path, monkeypatch):
     with_models(
         monkeypatch,
         {
-            'gpt-6.1-sol': openai_prices('gpt-6.1-sol'),
-            'gpt-6.2-astra': openai_prices('gpt-6.2-astra'),
+            'gpt-6.1-sol': model_prices('openai', 'gpt-6.1-sol'),
+            'gpt-6.2-astra': model_prices('openai', 'gpt-6.2-astra'),
             'claude-sonnet-5-5': model_module.model_prices('anthropic', 'claude-sonnet-5-5'),
             'vision-test': dict(
                 vision=True,

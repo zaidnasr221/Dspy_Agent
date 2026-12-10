@@ -6,29 +6,10 @@ from facade_dspy.catalogue import deliverables as D
 from facade_dspy.catalogue.lengths import pair_key
 from facade_dspy.output.article_table import build_article_table
 from facade_dspy.output.published import publish
-
-def _ref(page, kind='table', text=None):
-    return [dict(page=page, kind=kind, bbox=None, text=text)]
-
-def _output(page, view, rows):
-    return dict(
-        page=page, view_type=view, detail_id=f'd{page}{view}', title='t', article_database=rows, assembly_database=[]
-    )
+from helpers.rows import article_row, detail_output as _output, ref as _ref
 
 def _row(occurrence, **other):
-    return dict(
-        profile_id='G1',
-        profile_role='gasket',
-        label='G1',
-        evidence_status='explicit',
-        sources=[],
-        other=other,
-        missing_information=[],
-        conflicts=[],
-        system=[],
-        occurrence_id=occurrence,
-        role_clarification=None,
-    )
+    return article_row(occurrence, other=other)
 
 def _size(value, page, kind='table', unit='mm', bound=None):
     return dict(value=value, unit=unit, bound=bound, evidence=_ref(page, kind))

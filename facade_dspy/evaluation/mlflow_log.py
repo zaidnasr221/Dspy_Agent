@@ -16,7 +16,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
-from facade_dspy.evaluation.sheet_score import score
+from facade_dspy.evaluation.sheet_score import find_run, score
 from facade_dspy.contracts.published_schema import Article
 
 # the published article's values (contracts/published_schema.py): how many articles print each
@@ -26,21 +26,11 @@ DELIVERABLES = ('article_db', 'assembly_db', 'questions', 'references')
 def _read(path):
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
 
-def find_run(folder):
-    """The run folder holding data/article_db.json: the folder itself (a side tool's --out also mirrors the run
-    it worked on, older, under it), or the latest one under it."""
-    folder = Path(folder)
-    if (folder / 'data' / 'article_db.json').exists():
-        return folder
-    found = sorted(folder.glob('**/data/article_db.json'), key=lambda p: p.stat().st_mtime)
-    if not found:
-        raise SystemExit(f'no data/article_db.json under {folder} (wrong folder, or the run stopped before publishing)')
-    return found[-1].parent.parent
-
 def collect(run, gold=None):
     """(params, metrics, tags) of one run; plain dicts, so they can be checked without MLflow."""
     data = run / 'data'
-    articles = _read(data / 'article_db.json')['articles']
+    article_db = _read(data / 'article_db.json')
+    articles = article_db['articles']
     details = (_read(data / 'assembly_db.json') or {}).get('details', [])
     assemblies = [relation for detail in details for relation in detail['relations']]
     questions = _read(data / 'questions.json') or []
@@ -48,7 +38,7 @@ def collect(run, gold=None):
     model = _read(run / 'model_selection.json') or {}
     pages = coverage.get('complete_proposal_pages') or []
     params = dict(
-        catalogue=_read(data / 'article_db.json').get('catalogue'),
+        catalogue=article_db.get('catalogue'),
         backend=model.get('backend'),
         model=model.get('model'),
         pages=','.join(map(str, pages))[:250],
@@ -74,7 +64,7 @@ def collect(run, gold=None):
     metrics['tokens.output'] = sum(u.get('output_tokens') or 0 for u in usage)
     report = None
     if gold is not None:
-        report = score(gold, _read(data / 'article_db.json'), _read(data / 'assembly_db.json'))
+        report = score(gold, article_db, _read(data / 'assembly_db.json'))
         for name, part in [('articles', report['articles']), *report['fields'].items()]:
             for kind in ('precision', 'recall'):
                 if part[kind] is not None:

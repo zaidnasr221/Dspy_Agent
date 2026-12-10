@@ -25,9 +25,6 @@ def model_prices(provider, model):
         )
     return entry
 
-def openai_prices(model):
-    return model_prices('openai', model)
-
 def prices_for_prompt(entry, prompt_tokens):
     """The prices that apply to a prompt of this many tokens (a long_prompt tier when it is over)."""
     tier = entry.get('long_prompt')

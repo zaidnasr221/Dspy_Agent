@@ -11,6 +11,8 @@
   "page_label_patterns": ["\\bD-\\d+\\b"],
   "_patterns": "Every pattern list is matched with finditer and the whole match is kept, so a pattern may use groups. The local index records a hash of these lists only: editing the _ notes does not refuse an existing index, changing a list does.",
   "page_references": "printed",
+  "_page_reference_words": "A printed reference to a page ('see page 12', 'refer to p. 4', 'continued on sheet 3'): one of the verbs, then one of the nouns, then the number. The phrases of spacing_notation.json reference_markers are references too.",
+  "page_reference_words": {"verbs": ["see", "refer", "refer to", "continued on", "as defined at", "as defined on"], "nouns": ["page", "p.", "pg", "pg.", "sheet"]},
   "_non_article_words": "A label starting with one of these words, then a number ('POSITION 1', 'Detail 3', 'Fig 12'), names a step, a drawing or a page, never an article.",
   "non_article_words": ["position", "pos", "step", "detail", "section", "page", "fig", "figure", "sheet", "view", "note", "scale"],
   "ditto_markers": ["- do -", "do.", "ditto", "〃", "\""],

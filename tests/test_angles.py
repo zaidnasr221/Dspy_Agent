@@ -8,43 +8,16 @@ from facade_dspy.catalogue.angles import angle_key, angle_values
 from facade_dspy.contracts.schema import prune
 from facade_dspy.output.article_table import build_article_table
 from facade_dspy.output.published import publish
-
-def _ref(page, kind='table', text=None):
-    return [dict(page=page, kind=kind, bbox=None, text=text)]
+from helpers.rows import article_row, detail_output, ref as _ref, sized as _sized
 
 def _output(page, view, rows, assemblies=(), angles=()):
-    return dict(
-        page=page,
-        view_type=view,
-        detail_id=f'd{page}{view}',
-        title='t',
-        position=None,
-        system=dict(type='CC' if view != 'table' else None, evidence=[], evidence_status='visual'),
-        article_database=rows,
-        assembly_database=list(assemblies),
-        angles=list(angles),
-    )
+    return detail_output(page, view, rows, assemblies, angles, 'CC' if view != 'table' else None)
 
 def _row(occurrence, profile_id='G1', other=None, label=None):
-    return dict(
-        profile_id=profile_id,
-        profile_role='mullion',
-        label=label or profile_id,
-        evidence_status='explicit',
-        sources=[],
-        other=other or {},
-        missing_information=[],
-        conflicts=[],
-        system=[],
-        occurrence_id=occurrence,
-        role_clarification=None,
-    )
+    return article_row(occurrence, profile_id, 'mullion', label, other)
 
 def _angle(value, page, kind='table', text=None, unit='°', bound=None):
     return dict(value=value, unit=unit, bound=bound, evidence=_ref(page, kind, text))
-
-def _sized(other):
-    return dict(other=other, depth=None, conflicts=[], missing_information=[])
 
 def _table(page):
     return dict(page=page, view_type='table', detail_id=f't{page}', title='t')

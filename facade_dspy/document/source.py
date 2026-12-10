@@ -15,6 +15,7 @@ import pymupdf
 from facade_dspy.core.storage import dump, read, filehash
 from facade_dspy.core.page_numbers import infer_printed_pages, margin_page_number, printed_page_resolver
 from facade_dspy.document.references import PAGE, RELATIVE
+from facade_dspy.knowledge.rules import knowledge
 
 INDEX_VERSION = 'native-images-regions-1'
 
@@ -214,8 +215,13 @@ def index(run, queue):
     dump(run / 'reference_index.json', pages)
     return pages
 
+# An article mentioned in a page's text: the catalogue's article patterns (knowledge/catalogue_conventions.json),
+# or a compact number, with a printed variant size ('<article_no>-<size>').
 ARTICLE_TOKEN = re.compile(
-    r'(?<![\w.-])(?:[A-Z]{1,4}\d{3,8}|\d{3}[ \u00a0]\d{3}|\d{5,8})(?:-\d+(?:\.\d+)?)?(?![\w.-])', re.I
+    r'(?<![\w.-])(?:'
+    + '|'.join(f'(?:{p})' for p in [*knowledge('catalogue_conventions')['article_reference_patterns'], r'\d{5,8}'])
+    + r')(?:-\d+(?:\.\d+)?)?(?![\w.-])',
+    re.I,
 )
 
 def article_mentions(text):

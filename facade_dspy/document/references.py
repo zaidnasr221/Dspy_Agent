@@ -15,12 +15,15 @@ RELATIVE = re.compile(
     r'(?P<where>next|following|previous|preceding)\s+(?:page|sheet)',
     re.I,
 )
-_PAGE_MARKERS = '|'.join(
-    r'\s+'.join(map(re.escape, marker.split())) for marker in knowledge('spacing_notation')['reference_markers']
-)
+_WORDS = knowledge('catalogue_conventions')['page_reference_words']
+_REFERENCES = knowledge('spacing_notation')['reference_markers'] + [
+    f'{verb} {noun}' for verb in _WORDS['verbs'] for noun in _WORDS['nouns']
+]
+# 'see page 12', 'refer to p. 4' (knowledge/catalogue_conventions.json), longest phrase first
 PAGE = re.compile(
-    r'\b(?:' + _PAGE_MARKERS + r'|(?:see|refer(?:\s+to)?|continued\s+on|as\s+defined\s+(?:at|on))'
-    r'\s+(?:page|p\.|pg\.?|sheet))\s*(?P<page>\d{1,4})\b',
+    r'\b(?:'
+    + '|'.join(r'\s+'.join(map(re.escape, phrase.split())) for phrase in sorted(_REFERENCES, key=len, reverse=True))
+    + r')\s*(?P<page>\d{1,4})\b',
     re.I,
 )
 DETAIL = re.compile(

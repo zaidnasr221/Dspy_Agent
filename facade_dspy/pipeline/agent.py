@@ -12,8 +12,8 @@ from datetime import datetime, timezone
 import dspy
 from pydantic import ValidationError
 from dotenv import load_dotenv
-from facade_dspy.core.storage import dump, objecthash, read, result_path, safe_path
-from facade_dspy.core.queue import WorkQueue, digest
+from facade_dspy.core.storage import dump, filehash, objecthash, read, result_path, safe_path
+from facade_dspy.core.queue import WorkQueue
 from facade_dspy.core.reading_contract import contract, write_contract
 from facade_dspy.document.source import acquire, index, make_units, split_unit, drawing_unit, drawing_cut
 from facade_dspy.document.source import prepare_images, catalogue_support
@@ -285,16 +285,13 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
                 return committed
             return _unknown_identity('Identity requires source inspection.')
         jid = 'document:identity'
-        images = [
-            self.run / 'images' / f'p{n:04}.png'
-            for n in sorted({1, min(2, self.source['page_count']), self.source['page_count']})
-        ]
+        images = [self.run / 'images' / f'p{n:04}.png' for n in self._identity_pages()]
         self.queue.register(
             jid,
             'document_identity',
             'document',
             [self.run / 'source.json', self.run / 'model_selection.json', self.contracts['document_identity']] + images,
-            [f'p{n:04}:index' for n in sorted({1, min(2, self.source['page_count']), self.source['page_count']})],
+            [f'p{n:04}:index' for n in self._identity_pages()],
         )
         state = self._resumable_job_state(jid)
         if state == 'completed':
@@ -340,7 +337,7 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
         if self.queue.status(job) not in ('completed', 'needs_review'):
             return params
         spec = self.queue.spec(job)
-        current = {self.queue.ref(path): digest(path) for path in inputs}
+        current = {self.queue.ref(path): filehash(path) for path in inputs}
         if spec.get('inputs') != current or spec.get('dependencies') != sorted(dependencies):
             return params
         kept = spec.get('params') or {}
@@ -386,11 +383,15 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
             for stage, (prompt, model) in stages.items()
         }
 
+    def _identity_pages(self):
+        """The pages the identity is read from: the cover, the next page and the last page."""
+        return sorted({1, min(2, self.source['page_count']), self.source['page_count']})
+
     def _read_identity(self) -> dict:
         """Inspect only the prepared cover/notice images; never trust the filename as identity."""
         folder = self.run / 'identity_inputs'
         folder.mkdir(exist_ok=True)
-        selected = sorted({1, min(2, self.source['page_count']), self.source['page_count']})
+        selected = self._identity_pages()
         for i, n in enumerate(selected):
             shutil.copy2(self.run / 'images' / f'p{n:04}.png', folder / ('source.png' if i == 0 else f'page{n}.png'))
         prompt = IDENTITY_RULES + str(selected)

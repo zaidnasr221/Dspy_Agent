@@ -15,8 +15,7 @@ import json
 import threading
 import traceback
 
-from facade_dspy.core.storage import dump, write_text
-from facade_dspy.core.storage import safe_path
+from facade_dspy.core.storage import dump, filehash, safe_path, write_text
 
 QUEUE_VERSION = '2.0-portable'
 WORKER_VERSION = 'dspy-claude-code-1'  # part of every spec: renaming it would invalidate every saved run
@@ -24,10 +23,6 @@ STORE_VERSION = 1
 
 def stamp():
     return datetime.now(timezone.utc).isoformat()
-
-def digest(path):
-    with Path(path).open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 class WorkQueue:
     def __init__(self, root):
@@ -73,7 +68,7 @@ class WorkQueue:
         return safe_path(self.workspace, relative)
 
     def _unchanged(self, files):
-        return all(self.path(ref).exists() and digest(self.path(ref)) == sha for ref, sha in files.items())
+        return all(self.path(ref).exists() and filehash(self.path(ref)) == sha for ref, sha in files.items())
 
     # --- what a job is ------------------------------------------------------------------------------
 
@@ -113,7 +108,7 @@ class WorkQueue:
             'worker_version': WORKER_VERSION,
             'stage': stage,
             'subject': subject,
-            'inputs': {self.ref(p): digest(p) for p in inputs},
+            'inputs': {self.ref(p): filehash(p) for p in inputs},
             'dependencies': sorted(dependencies),
             'params': params or {},
         }
@@ -197,7 +192,7 @@ class WorkQueue:
             status = result.get('status', 'completed')
             if status not in ('completed', 'needs_review'):
                 raise ValueError('Invalid handler completion state')
-            outputs = {self.ref(p): digest(p) for p in result.get('outputs', [])}
+            outputs = {self.ref(p): filehash(p) for p in result.get('outputs', [])}
             if not self._unchanged(spec['inputs']):
                 raise RuntimeError('Input changed during execution; output not committed')
             kept = json.loads(json.dumps({k: v for k, v in result.items() if k != 'outputs'}, default=str))

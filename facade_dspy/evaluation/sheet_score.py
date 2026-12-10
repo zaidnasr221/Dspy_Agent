@@ -130,13 +130,20 @@ def score(gold, data, assemblies=None):
         part['recall'] = round(part['right'] / part['expected'], 3) if part['expected'] else None
     return report
 
+def find_run(folder):
+    """The run folder holding data/article_db.json: the folder itself (a side tool's --out also mirrors the run
+    it worked on, older, under it), or the latest one under it."""
+    folder = Path(folder)
+    if (folder / 'data' / 'article_db.json').exists():
+        return folder
+    found = sorted(folder.glob('**/data/article_db.json'), key=lambda p: p.stat().st_mtime)
+    if not found:
+        raise SystemExit(f'no data/article_db.json under {folder} (wrong folder, or the run stopped before publishing)')
+    return found[-1].parent.parent
+
 def main(argv=None):
     gold_path, run = argv or sys.argv[1:]
-    run = Path(run)
-    found = sorted(run.glob('**/data/article_db.json'), key=lambda p: p.stat().st_mtime)
-    if not found:
-        sys.exit(f'no data/article_db.json under {run} (wrong folder, or the run stopped before publishing)')
-    data = found[-1]  # the latest run in the folder
+    data = find_run(run) / 'data' / 'article_db.json'
     assembly = data.parent / 'assembly_db.json'
     assemblies = json.loads(assembly.read_text('utf-8')) if assembly.exists() else None
     report = score(

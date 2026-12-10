@@ -36,7 +36,7 @@ from facade_dspy.backends.budget import Budget, BudgetStopped
 from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.edge_spacing import edge_to_centre
 from facade_dspy.knowledge.numbers import NUMBER as PRINTED_NUMBER, names_spacing, printed_number
-from facade_dspy.contracts.schema import validate_output
+from facade_dspy.contracts.schema import RelationType, ViewType, validate_output
 from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.core.storage import dump, read
 from facade_dspy.core.tool_protocol import FRESH_READ, AuthenticationFailure, InsufficientCredits, RateLimitFailure
@@ -56,7 +56,7 @@ STEP_VERSIONS = {'ClassifyDrawing': 1, 'ExtractPieceSpacing': 4, 'ClassifyRelati
 # --- typed outputs -------------------------------------------------------------------------------
 
 class DrawingDecision(BaseModel):
-    view_type: Literal['profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table']
+    view_type: ViewType
     reason: str
     evidence: str = ""
 
@@ -79,7 +79,7 @@ class PieceSpacing(BaseModel):
     evidence: str = Field(description='Printed text or dimension labels quoted exactly; empty if nothing is printed.')
 
 class RelationDecision(BaseModel):
-    relation: Literal['clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other']
+    relation: RelationType
     relation_clarification: str | None = None
     fastener_type: str | None = Field(default=None, description="Only for 'fixed': the fastener shown, e.g. screw.")
     evidence: str

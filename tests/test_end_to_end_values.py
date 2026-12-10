@@ -5,18 +5,13 @@ from facade_dspy.catalogue import assembly
 from facade_dspy.catalogue import deliverables as D
 from facade_dspy.output.article_table import build_article_table
 from facade_dspy.output.published import publish
-
-def _ref(page, kind='table', text=None):
-    return [dict(page=page, kind=kind, bbox=None, text=text)]
+from helpers.rows import article_row, detail_output, ref as _ref
 
 def _output(page, view, rows):
-    detail = f'd{page}{view}'
-    return dict(page=page, view_type=view, detail_id=detail, title='t', article_database=rows, assembly_database=[])
+    return detail_output(page, view, rows)
 
 def _row(occurrence, other=None, conflicts=(), **values):
-    row = dict(profile_id='G1', profile_role='gasket', label='G1', evidence_status='explicit', sources=[])
-    row.update(other=other or {}, missing_information=[], conflicts=list(conflicts), system=[])
-    return dict(row, occurrence_id=occurrence, role_clarification=None, **values)
+    return article_row(occurrence, other=other, conflicts=conflicts, **values)
 
 def _measured(occurrence, prop, value, page, rail=None, **extra):
     return dict(

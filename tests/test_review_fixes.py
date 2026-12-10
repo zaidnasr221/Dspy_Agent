@@ -6,37 +6,10 @@ from facade_dspy.catalogue.lengths import length_key
 from facade_dspy.knowledge import rules
 from facade_dspy.output.article_table import build_article_table
 from facade_dspy.output.published import apply_answers, publish
-
-def _ref(page, kind='table', text=None):
-    return [dict(page=page, kind=kind, bbox=None, text=text)]
+from helpers.rows import article_row, detail_output as _output, ref as _ref
 
 def _row(page, other=None, label='G1', role='gasket', **values):
-    return dict(
-        profile_id='G1',
-        profile_role=role,
-        label=label,
-        evidence_status='explicit',
-        other=other or {},
-        sources=[],
-        missing_information=[],
-        conflicts=[],
-        system=[],
-        occurrence_id=f'o{page}{len(values)}',
-        **values,
-    )
-
-def _output(page, view='table', rows=(), assemblies=(), angles=()):
-    return dict(
-        page=page,
-        view_type=view,
-        detail_id=f'd{page}{view}',
-        title='t',
-        position=None,
-        system=dict(type=None, evidence=[], evidence_status='unresolved'),
-        article_database=list(rows),
-        assembly_database=list(assemblies),
-        angles=list(angles),
-    )
+    return article_row(f'o{page}{len(values)}', role=role, label=label, other=other, **values)
 
 def _edge(value, end, page, kind='table', view='table', reference=True):
     edge = dict(

@@ -12,30 +12,13 @@ from facade_dspy.output.placement_values import _quantity, placement
 from facade_dspy.output.published import _fields, _summary, apply_answers, publish
 from facade_dspy.output.questions import question
 from facade_dspy.output.units import in_mm, section_size
+from helpers.rows import article_row, ref as _ref, sized as _sized
 
-def _ref(page, kind='table', text=None):
-    return [dict(page=page, kind=kind, bbox=None, text=text)]
+def _row(page, other=None, **values):
+    return article_row(f'o{page}{len(values)}', other=other, **values)
 
 def _table(page, detail='t'):
     return dict(page=page, view_type='table', detail_id=detail, title='t')
-
-def _row(page, other=None, **values):
-    return dict(
-        profile_id='G1',
-        profile_role='gasket',
-        label='G1',
-        evidence_status='explicit',
-        other=other or {},
-        sources=[],
-        missing_information=[],
-        conflicts=[],
-        system=[],
-        occurrence_id=f'o{page}{len(values)}',
-        **values,
-    )
-
-def _sized(other, depth=None):
-    return dict(other=other, depth=depth, conflicts=[], missing_information=[])
 
 def test_a_printed_range_of_counts_is_one_count_min_max():
     assert _quantity([2.0, 4.0], 'interval', 'side') == ([2, 4], 'side')

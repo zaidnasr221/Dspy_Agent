@@ -5,7 +5,7 @@ import json
 import os
 
 from facade_dspy.backends.http import HttpBackend
-from facade_dspy.backends.model import openai_prices
+from facade_dspy.backends.model import model_prices
 from facade_dspy.core.storage import dump, filehash, objecthash, read
 from facade_dspy.core.tool_protocol import (
     AuthenticationFailure,
@@ -34,7 +34,7 @@ class OpenAIResponses(HttpBackend):
     def __init__(self, run, budget, model, *, reasoning_effort='medium'):
         self.run, self.budget, self.model = run, budget, model.removeprefix('openai/')
         self.reasoning_effort = reasoning_effort
-        self.prices = openai_prices(self.model)  # refuses a model without prices
+        self.prices = model_prices('openai', self.model)  # refuses a model without prices
         self.key = os.environ.get('OPENAI_API_KEY', '').strip()
         if not self.key:
             raise AuthenticationFailure('Set OPENAI_API_KEY for the OpenAI backend')
