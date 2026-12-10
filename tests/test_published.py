@@ -202,7 +202,7 @@ def test_a_value_printed_under_two_conditions_keeps_both():
         ('DOUBLE GLAZING', [None, 400]),
     ]
 
-def test_a_part_without_an_article_id_appears_by_name_only_beside_a_numbered_part():
+def test_a_part_without_an_article_id_appears_by_name_beside_a_numbered_or_a_named_part():
     articles, assemblies, rows = _databases()
     articles['articles'].append(dict(articles['articles'][0], profile_id=None, label='glass'))
     glass = dict(
@@ -219,8 +219,9 @@ def test_a_part_without_an_article_id_appears_by_name_only_beside_a_numbered_par
     assert [[(p['profile_id'], p['name']) for p in a['participants']] for a in detail['relations']] == [
         [('A1', None), ('A2', None)],
         [('A1', None), (None, 'glass')],
+        [(None, 'glass'), (None, 'tape')],  # class with class: the Relation DB keeps it only when both are named
     ]
-    assert not any('tape' in q['message'] for q in review)  # the relation with no numbered part is dropped
+    assert any('glass / tape' in q['message'] for q in review)
 
 def test_a_part_without_an_article_id_is_published_by_its_read_name_not_an_internal_id():
     articles, assemblies, rows = _databases()

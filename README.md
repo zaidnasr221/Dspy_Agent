@@ -8,10 +8,10 @@ deliverables per catalogue:
   `placements` (per detail, rail and condition: `edge_spacing` per end, `spacing`, `quantity`)
   and everything else printed (`other`, with what a count is per as `quantity_basis`). Values are numbers in mm or `[min, max]`,
   e.g. `{"x0": [100, 150], "x1": [100, 150]}`; a printed rule such as `"d"` stays text.
-- **ASSEMBLY DB** (`assembly_db.json`): one record per detail (page, title, view, position, `system`) with its
+- **RELATION DB** (`relation_db.json`): one record per detail (page, title, view, position, `system`) with its
   relations and its printed angles (`assembly_constraint_angle`, each between two parts or for the whole
-  detail). A part without a printed `profile_id` has no article record; it appears only inside a relation that
-  has a numbered part, or an angle.
+  detail). A part without a printed `profile_id` has no article record; it appears only inside a relation (beside
+  a numbered part, or beside another part named in print) or an angle.
   `relation` is one of `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or
   `other: <clarification>`. `fastener` is given only when `relation = fixed`.
 
@@ -24,7 +24,7 @@ record [docs/adr/0001-classification-data-rules.md](docs/adr/0001-classification
 Both are **proposals for a technical reviewer**. The reviewer checks the deliverables against the PDF, answers
 `data/questions.json` in `answers.json` (in the results folder; the next run or replay applies it), and only
 then are the values accepted. The accepted `article_db.json` and
-`assembly_db.json` are meant to be loaded into a central database that is still being built;
+`relation_db.json` are meant to be loaded into a central database that is still being built;
 until it exists, the reviewed files themselves are the deliverable.
 
 The code is manufacturer-independent: printed wording (markers, units, routing) lives in
@@ -157,7 +157,7 @@ Environment variables (in `.env` or the shell):
 <out>/<run-id>/
   data/
     article_db.json           ARTICLE DB
-    assembly_db.json          ASSEMBLY DB
+    relation_db.json          RELATION DB
     questions.json            for the reviewer: conflicts, missing fields, zero values and open questions
     references.json           every place each profile_id was read
     internal/                 intermediate files: the full records the deliverables are projected from
@@ -181,7 +181,7 @@ The JSON Schemas of the published files are in `schemas/`:
 | Schema | File |
 |---|---|
 | `article_db.schema.json` | `data/article_db.json` |
-| `assembly_db.schema.json` | `data/assembly_db.json` |
+| `relation_db.schema.json` | `data/relation_db.json` |
 
 `python -m facade_dspy.contracts.contract_files` regenerates them from the Pydantic models in
 `facade_dspy/contracts/published_schema.py`; a test

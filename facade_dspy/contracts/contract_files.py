@@ -11,7 +11,7 @@ from facade_dspy.core.code_refs import PROJECT_ROOT
 from facade_dspy.contracts.published_schema import ArticleDB, AssemblyDB
 
 # Only the published deliverables. Internal models (PageResult, DetailOutput, ...) stay in schema.py.
-CONTRACTS = {'article_db': ArticleDB, 'assembly_db': AssemblyDB}
+CONTRACTS = {'article_db': ArticleDB, 'relation_db': AssemblyDB}
 
 def render(model):
     return json.dumps(model.model_json_schema(), indent=2, ensure_ascii=False) + '\n'

@@ -12,7 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 GOLDEN = ROOT / 'tests' / 'golden'
 CATALOGUES = {k: v for k, v in json.loads((GOLDEN / 'catalogues.json').read_text('utf-8')).items() if k != '_'}
-DELIVERABLES = ('article_db', 'assembly_db', 'questions', 'references')
+DELIVERABLES = ('article_db', 'relation_db', 'questions', 'references')
 
 def pdf(name):
     path = ROOT / CATALOGUES[name]['pdf']

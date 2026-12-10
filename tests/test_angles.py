@@ -1,6 +1,6 @@
 """Printed angles (engineer): an article's constraint_angle from a table or a profile sheet, chosen like the
 constraint; and the angles of an assembly drawing, each between the two parts its arms reach or for the whole
-detail, published in assembly_db.json detail by detail (docs/adr/0001)."""
+detail, published in relation_db.json detail by detail (docs/adr/0001)."""
 
 from facade_dspy.catalogue import assembly
 from facade_dspy.catalogue import deliverables as D

@@ -27,7 +27,7 @@ from facade_dspy.output.units import UNIT_PAGES, catalogue_unit, fill_row_units,
 from facade_dspy.output.readings import Collected, Scope, components, read_proposal, review_checks
 
 DITTO = 'Ditto mark needs a source value'
-DELIVERABLE_FILES = ('article_db.json', 'assembly_db.json', 'questions.json', 'references.json')
+DELIVERABLE_FILES = ('article_db.json', 'relation_db.json', 'questions.json', 'references.json')
 
 def intermediate(run, name, rows):
     """Intermediate datasets the deliverables are built from; all_proposals, detail_outputs and the deliverables
@@ -219,7 +219,7 @@ def _write_data(run, scope, found, catalogue, fill=None):
     dataset(run, 'evidence', public([q for q in review if q['category'] == 'evidence']))
     dump(run / 'data/article_db.json', published)
     dataset(run, 'references', references(article_db))
-    dump(run / 'data/assembly_db.json', assemblies)
+    dump(run / 'data/relation_db.json', assemblies)
     # The full internal records the deliverables are projected from, for tracing a value back.
     intermediate(run, 'catalogue_articles', article_db)
     intermediate(run, 'catalogue_assemblies', assembly_db)

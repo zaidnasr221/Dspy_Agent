@@ -213,7 +213,7 @@ def test_output_folder_has_only_the_needed_files(tmp_path):
     data = Path(result.snapshot_directory) / 'data'
     names = {p.name for p in data.iterdir() if p.is_file()}
     # Only the deliverables and the open questions sit in data/; the rest is intermediate.
-    assert names == {'article_db.json', 'assembly_db.json', 'questions.json', 'references.json'}
+    assert names == {'article_db.json', 'relation_db.json', 'questions.json', 'references.json'}
     internal = {p.name for p in (data / 'internal').iterdir() if p.is_file()}
     assert {'detail_outputs.json', 'catalogue_articles.json', 'article_table.json', 'article_index.json'} <= internal
     assert not [n for n in internal if n.endswith(('.csv', '.parquet'))]
@@ -283,7 +283,7 @@ def test_relations_on_a_profile_drawing_are_an_assembly(tmp_path):
     section = next(o for o in read(data / 'internal' / 'detail_outputs.json') if o['page'] == 1)
     assert section['view_type'] == 'profile_2d' and section['assembly_database'] and section['article_database']
     assert not any('is not an assembly' in u for u in section['unresolved'])
-    assert any(d['page'] == 1 and d['relations'] for d in read(data / 'assembly_db.json')['details'])
+    assert any(d['page'] == 1 and d['relations'] for d in read(data / 'relation_db.json')['details'])
 
 def test_views_feed_the_article_or_the_assembly_db():
     assert rules.view_feeds('profile_2d') == 'article' and rules.view_feeds('assembly_isometric') == 'assembly'

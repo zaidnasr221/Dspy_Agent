@@ -6,7 +6,7 @@ A run publishes four files under `<run-id>/data/`. The JSON Schemas of the two d
 | File | For |
 |---|---|
 | `article_db.json` | One record per printed `profile_id`. |
-| `assembly_db.json` | One record per detail, by page: its system, its verified relations with at least one numbered part, and its printed angles. |
+| `relation_db.json` | One record per detail, by page: its system, its relations (ID with ID, ID with name, or name with name when every part is named in print), and its printed angles. |
 | `questions.json` | What the reviewer must answer: conflicts, missing fields, zero values, open model questions. |
 | `references.json` | Every place each `profile_id` was read. |
 
@@ -74,7 +74,7 @@ conclusions from it.
 | `other` | Every other printed value, by name (a value printed under two names, or a main field's value again, is kept once); lengths in mm, a number printed with no unit in the catalogue's unit; a section size width × height as `{"width": 20, "height": 16}`. `alternative` is the article printed as this one's alternative (`A or B`), as printed; `system_variant` the other system or variant a bracketed number belongs to; `note` and `packing_unit` what a legend symbol beside the number says. Values that differ on one page (rows of one table) are joined `a \| b`; values of the same source on two pages are left out, with a question. |
 | `pages` | PDF pages where the article appears. |
 
-## assembly_db.json
+## relation_db.json
 
 ```json
 {

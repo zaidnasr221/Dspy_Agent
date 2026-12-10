@@ -6,7 +6,7 @@ What the code does and why, for anyone reading or changing it.
 |---|---|
 | [architecture.md](architecture.md) | The packages, what each one owns, and how data moves between them. |
 | [pipeline.md](pipeline.md) | One run from the PDF to the published files: stages, checkpoints, budget, replay. |
-| [output-format.md](output-format.md) | The published files (`article_db`, `assembly_db`, `questions`, `references`) and `answers.json`. |
+| [output-format.md](output-format.md) | The published files (`article_db`, `relation_db`, `questions`, `references`) and `answers.json`. |
 | [adr/0001-classification-data-rules.md](adr/0001-classification-data-rules.md) | Decision record: the rules for the Classification-data service (cls-data, 11.25.26). |
 
 Setup, commands and flags are in the repository [README](../README.md).

@@ -13,7 +13,7 @@ flowchart LR
     PIPE --> OUT[output/export]
     OUT --> CAT[catalogue<br/>databases, assembly, deliverables]
     CAT --> PUB[output/published<br/>deliverable format, answers]
-    PUB --> FILES[(data/<br/>article_db, assembly_db,<br/>questions, references)]
+    PUB --> FILES[(data/<br/>article_db, relation_db,<br/>questions, references)]
     KN[knowledge/*.json<br/>printed wording, units, rules] -.-> CON
     KN -.-> CAT
 ```

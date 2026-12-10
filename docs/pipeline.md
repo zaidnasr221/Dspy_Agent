@@ -37,7 +37,7 @@ SHA-256. Running the same command again resumes: finished work is reused and not
 9. **Publish format** (`published.publish`): numbers in mm or `[min, max]`, text where the value is a rule,
    approximate or conditional; zero questions; `references.json`.
 10. **Answers**: `answers.json` from the results folder fills answered fields and closes their questions.
-11. **Write** `data/article_db.json`, `assembly_db.json`, `questions.json`, `references.json`, and the
+11. **Write** `data/article_db.json`, `relation_db.json`, `questions.json`, `references.json`, and the
     intermediate files under `data/internal/`.
 
 ## Checkpoints and reading contracts

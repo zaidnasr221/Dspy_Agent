@@ -37,7 +37,7 @@ def zip_results(run, destination, snapshot=None):
         z.writestr('FILE_MANIFEST.json', json.dumps(manifest, indent=2))
         z.writestr(
             'READ_FIRST.txt',
-            'The results are data/article_db.json, data/assembly_db.json and data/questions.json. All records are proposals requiring engineering review. Read coverage.json, cost_summary.json, reviews/ and failed work attempts before use. Raw image/transcription/model responses are evidence, not engineering approval.\n',
+            'The results are data/article_db.json, data/relation_db.json and data/questions.json. All records are proposals requiring engineering review. Read coverage.json, cost_summary.json, reviews/ and failed work attempts before use. Raw image/transcription/model responses are evidence, not engineering approval.\n',
         )
     with zipfile.ZipFile(destination) as z:
         if z.testzip():

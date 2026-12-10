@@ -16,6 +16,7 @@ from facade_dspy.output.relationship_status import (
 from collections import defaultdict
 
 from facade_dspy.catalogue import articles as article_index
+from facade_dspy.catalogue.scope import unnumbered_roles
 from facade_dspy.core.storage import read
 from facade_dspy.contracts.schema import validate
 from facade_dspy.knowledge import rules
@@ -248,6 +249,11 @@ def _add_entities(region, found):
             questions.append(question(category, article, e['provenance'], article_status=article_status))
     return node_status
 
+def _named(node):
+    """The part is named in print (the reader marks that explicit), or is the infill (glass, panel)."""
+    roles = unnumbered_roles()
+    return node.get('evidence_status') == 'explicit' or node.get('profile_role') in roles or node.get('kind') in roles
+
 def _add_relations(region, node_status, verdicts, review_errors, found):
     value, unit, uid = region.value, region.unit, region.uid
     provenance, key, entity_keys, node_map = (
@@ -274,7 +280,16 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
     seen_edges = set()
     for i, (r, local) in enumerate(zip(all_relations, relation_keys)):
         claim_id = rules.claim_id(i)
-        verdict = 'supported' if i >= len(value['relations']) else decisions.get(claim_id, 'missing')
+        parts = [p['node_id'] for p in r.get('participants') or []] or [r['source'], r['target']]
+        numbered = any(
+            rules.literal_article(node_map.get(i, {}).get('article_id'), node_map.get(i, {}).get('kind', ''))
+            for i in parts
+        )
+        # A relation with no numbered part (class with class) is published when every part is named in print
+        # (or is the infill); it is not sent for verification, so it passes on the static rules alone.
+        named = numbered or all(_named(node_map.get(i, {})) for i in parts)
+        unchecked = 'missing' if numbered else 'not_checked'
+        verdict = 'supported' if i >= len(value['relations']) else decisions.get(claim_id, unchecked)
         rel_status, reasons = relationship_status(
             r,
             node_map[r['source']],
@@ -299,6 +314,9 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
                 reasons.append(side + '_' + node_status[ref])
                 if rel_status in ('proposed', 'disputed'):
                     rel_status = 'unresolved'
+        if not named and rel_status == 'proposed':
+            rel_status = 'unresolved'
+            reasons.append('parts_not_printed')
         predicate = rules.canonical_predicate(r['predicate'])
         if rel_status == 'proposed':
             edge = _relationship_evidence_key(r)
@@ -310,13 +328,8 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
                 reasons.append('duplicate_relationship')
             else:
                 seen_edges.add(edge)
-        parts = [p['node_id'] for p in r.get('participants') or []] or [r['source'], r['target']]
-        numbered = any(
-            rules.literal_article(node_map.get(i, {}).get('article_id'), node_map.get(i, {}).get('kind', ''))
-            for i in parts
-        )
-        # A relation with no numbered part is never published, so it is no question for the reviewer either.
-        if rel_status != 'proposed' and numbered:
+        # A relation whose parts are not printed is never published, so it is no question for the reviewer either.
+        if rel_status != 'proposed' and named:
             message = f"{r['source']} -{r['predicate']}-> {r['target']}: {rel_status} ({', '.join(reasons)})"
             questions.append(question('relationship_validation', message, provenance(r['bbox'])))
         relations.append(

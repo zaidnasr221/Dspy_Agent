@@ -109,5 +109,5 @@ def test_command_runs_on_a_saved_run_and_writes_the_deliverables(tmp_path, monke
     )
     dspy_steps.main()
     out = tmp_path / 'steps'
-    assert read(out / 'data/article_db.json')['articles'] and 'details' in read(out / 'data/assembly_db.json')
+    assert read(out / 'data/article_db.json')['articles'] and 'details' in read(out / 'data/relation_db.json')
     assert isinstance(read(out / 'dspy_steps_log.json'), list)

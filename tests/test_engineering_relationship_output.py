@@ -28,7 +28,7 @@ def test_variant_does_not_use_callout_as_a_size_and_preserves_fact_scope():
 
 def test_only_the_public_contracts():
     # Published deliverables only: ARTICLE DB, ASSEMBLY DB and the reviewer view.
-    assert set(CONTRACTS) == {'article_db', 'assembly_db'}
+    assert set(CONTRACTS) == {'article_db', 'relation_db'}
 
 def test_rich_output_verification_and_replay(tmp_path):
     class Backend(PipelineBackend):

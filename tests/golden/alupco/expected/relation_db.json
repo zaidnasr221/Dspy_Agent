@@ -166,6 +166,23 @@
           "relation": "supported",
           "participants": [
             {
+              "profile_id": null,
+              "name": "setting block",
+              "role": "support"
+            },
+            {
+              "profile_id": null,
+              "name": "glass",
+              "role": "supported_part"
+            }
+          ],
+          "fastener": null,
+          "note": null
+        },
+        {
+          "relation": "supported",
+          "participants": [
+            {
               "profile_id": "32491",
               "name": null,
               "role": "support"
@@ -191,6 +208,23 @@
               "profile_id": null,
               "name": "transom",
               "role": "support"
+            }
+          ],
+          "fastener": null,
+          "note": null
+        },
+        {
+          "relation": "other: visible spacer-to-pane interfaces.",
+          "participants": [
+            {
+              "profile_id": null,
+              "name": "d/g spacer",
+              "role": "source"
+            },
+            {
+              "profile_id": null,
+              "name": "glass",
+              "role": "target"
             }
           ],
           "fastener": null,
@@ -287,6 +321,68 @@
               "profile_id": null,
               "name": "transom profile",
               "role": "support"
+            }
+          ],
+          "fastener": null,
+          "note": null
+        }
+      ],
+      "assembly_constraint_angle": []
+    },
+    {
+      "page": 53,
+      "detail_id": "detail:153a8028b9c9e1efdb598e2132b2a11bebabbbb1a482692e2c983512f00a0be2",
+      "detail_title": "vent and fixed glazing transom section",
+      "view_type": "assembly_section_2d",
+      "position": "transom",
+      "system": "SG",
+      "relations": [
+        {
+          "relation": "other: visible interface.",
+          "participants": [
+            {
+              "profile_id": null,
+              "name": "d/g spacer",
+              "role": "source"
+            },
+            {
+              "profile_id": null,
+              "name": "glass",
+              "role": "target"
+            }
+          ],
+          "fastener": null,
+          "note": null
+        },
+        {
+          "relation": "bonded",
+          "participants": [
+            {
+              "profile_id": null,
+              "name": "structural silicone",
+              "role": "bonded_part"
+            },
+            {
+              "profile_id": null,
+              "name": "glass",
+              "role": "substrate"
+            }
+          ],
+          "fastener": null,
+          "note": null
+        },
+        {
+          "relation": "other: joint contact.",
+          "participants": [
+            {
+              "profile_id": null,
+              "name": "silicone with backing rod",
+              "role": "source"
+            },
+            {
+              "profile_id": null,
+              "name": "transom",
+              "role": "target"
             }
           ],
           "fastener": null,

@@ -67,8 +67,8 @@ class SourceChecks:
         return dict(**review.model_dump(), tool_receipt=reply, review_status='model_checked_not_human_verified')
 
     def candidate_relations(self, record):
-        """Relationships that pass every static rule and have at least one part with a printed article ID (a
-        relation with no numbered part is never published); only these are worth a verification call."""
+        """Relationships that pass every static rule and have at least one part with a printed article ID; only
+        these are worth a verification call (a relation with no numbered part passes on the static rules alone)."""
 
         value = record['extraction']
         nodes = {n['id']: n for n in value['nodes']}

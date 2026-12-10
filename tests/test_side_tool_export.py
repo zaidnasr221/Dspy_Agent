@@ -11,7 +11,7 @@ from facade_dspy.pipeline.agent import FacadeExtractionAgent
 from helpers.golden import pdf as golden_pdf
 
 ROOT = Path(__file__).resolve().parents[1]
-DELIVERABLES = ('article_db', 'assembly_db', 'questions', 'references')
+DELIVERABLES = ('article_db', 'relation_db', 'questions', 'references')
 
 class Rejects:
     """Every step answered with nothing printed: no step is accepted, so nothing is filled."""
@@ -44,7 +44,7 @@ def test_with_no_step_accepted_the_side_tool_gives_the_golden_deliverables(tmp_p
     la026['color'] = next(a for a in expected['article_db']['articles'] if a['profile_id'] == 'LA026')['color']
     assert produced['article_db']['articles'] == expected['article_db']['articles']
     assert any(a['placements'] for a in produced['article_db']['articles'])
-    for name in ('assembly_db', 'references'):
+    for name in ('relation_db', 'references'):
         assert produced[name] == expected[name]
 
 def test_the_side_tool_output_is_a_replay_of_the_run(tmp_path, monkeypatch):

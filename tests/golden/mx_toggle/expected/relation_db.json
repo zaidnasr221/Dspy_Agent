@@ -1,0 +1,157 @@
+{
+  "catalogue": "Curtain wall MX Toggle",
+  "details": [
+    {
+      "page": 22,
+      "detail_id": "detail:4d230b3e2e30119db4f1aed004aff835c37593dce65b50d54f4911249287776c",
+      "detail_title": "insert channel integration and positioning jig",
+      "view_type": "assembly_section_2d",
+      "position": null,
+      "system": "SG",
+      "relations": [
+        {
+          "relation": "insertion",
+          "participants": [
+            {
+              "profile_id": "LA024",
+              "name": null,
+              "role": "inserted_part"
+            },
+            {
+              "profile_id": null,
+              "name": "secondary sealant of the igu",
+              "role": "host"
+            }
+          ],
+          "fastener": null,
+          "note": "before the silicone curing"
+        },
+        {
+          "relation": "other: temporary positioning-tool contact, not a permanent fixing.",
+          "participants": [
+            {
+              "profile_id": "LA024",
+              "name": null,
+              "role": "source"
+            },
+            {
+              "profile_id": null,
+              "name": "jig for positioning insert chanel",
+              "role": "target"
+            }
+          ],
+          "fastener": null,
+          "note": null
+        },
+        {
+          "relation": "other: visible section interface; bond performance not specified.",
+          "participants": [
+            {
+              "profile_id": null,
+              "name": "secondary sealant of the igu",
+              "role": "source"
+            },
+            {
+              "profile_id": null,
+              "name": "glass",
+              "role": "target"
+            }
+          ],
+          "fastener": null,
+          "note": null
+        }
+      ],
+      "assembly_constraint_angle": []
+    },
+    {
+      "page": 23,
+      "detail_id": "detail:52b0f084ea1fe846a70dacc8c6f8d948e1d9b47a69cbfa208d0d67a7ebd813b7",
+      "detail_title": "reducer between toggles on mullion nose",
+      "view_type": "assembly_orthographic",
+      "position": "mullion",
+      "system": "SG",
+      "relations": [
+        {
+          "relation": "insertion",
+          "participants": [
+            {
+              "profile_id": "411406",
+              "name": null,
+              "role": "inserted_part"
+            },
+            {
+              "profile_id": null,
+              "name": "mullion profile",
+              "role": "host"
+            }
+          ],
+          "fastener": null,
+          "note": "between toggles"
+        }
+      ],
+      "assembly_constraint_angle": []
+    },
+    {
+      "page": 24,
+      "detail_id": "detail:3422991a6add1cd525a089250dc647767d852cd50595a397f60d3e54059e5575",
+      "detail_title": "fixed frame — transom wet sealing",
+      "view_type": "assembly_section_2d",
+      "position": "transom",
+      "system": "SG",
+      "relations": [
+        {
+          "relation": "insertion",
+          "participants": [
+            {
+              "profile_id": null,
+              "name": "inner gasket as per glass infill",
+              "role": "inserted_part"
+            },
+            {
+              "profile_id": null,
+              "name": "transom",
+              "role": "host"
+            }
+          ],
+          "fastener": null,
+          "note": null
+        },
+        {
+          "relation": "other: gasket-to-glass sealing interface.",
+          "participants": [
+            {
+              "profile_id": null,
+              "name": "inner gasket as per glass infill",
+              "role": "source"
+            },
+            {
+              "profile_id": null,
+              "name": "glass",
+              "role": "target"
+            }
+          ],
+          "fastener": null,
+          "note": null
+        },
+        {
+          "relation": "bonded",
+          "participants": [
+            {
+              "profile_id": null,
+              "name": "structural silicone tremco or from dow corning or from general electric",
+              "role": "bonded_part"
+            },
+            {
+              "profile_id": null,
+              "name": "glass",
+              "role": "substrate"
+            }
+          ],
+          "fastener": null,
+          "note": null
+        }
+      ],
+      "assembly_constraint_angle": []
+    }
+  ]
+}

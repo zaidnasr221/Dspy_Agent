@@ -177,7 +177,7 @@ def _details(assembly_db, ids):
     """Each detail with a published relation or an angle, by page: its system, relations and angles. The same
     printed relation read twice on one page (two views of one joint) is published once, in its first detail."""
     relations, known = defaultdict(list), list(assembly_db.get('details') or [])
-    for item in _numbered(assembly_db['assemblies'], ids):
+    for item in assembly_db['assemblies']:
         detail_id = item.get('detail_id') or f"p{item['page']}"
         relations[detail_id].append(_assembly(item, ids))
         if all(d['detail_id'] != detail_id for d in known):  # a relation's detail not listed: from it
@@ -215,11 +215,6 @@ def _details(assembly_db, ids):
             )
     return details
 
-def _numbered(assemblies, ids):
-    """The data is keyed by profile_id (decided with the technical engineer): a relation is published when at
-    least one of its parts prints an article ID; a part without one appears by its printed name or kind."""
-    return [item for item in assemblies if any(p['article'] in ids for p in item['participants'])]
-
 def _fields(missing):
     """The fields not printed, without the pipeline's own notes ('fastener not identified', 'rail or unit
     unresolved'): those are not fields the reviewer can fill; they are asked about as they are (_notes)."""
@@ -232,7 +227,6 @@ def _notes(missing):
 def _review(article_db, assembly_db):
     """questions.json entries for what the deliverables leave out: conflicts, missing fields and evidence."""
     items = []
-    ids = {a['profile_id'] for a in article_db['articles'] if a.get('profile_id')}
     for article in (a for a in article_db['articles'] if a.get('profile_id')):  # the published articles
         name = article['profile_id']
         page = min((o['page'] for o in article.get('occurrences') or []), default=None)
@@ -249,7 +243,7 @@ def _review(article_db, assembly_db):
         evidence += [ref for value in article.get('other', {}).values() for ref in value.get('evidence') or []]
         if evidence:
             items.append(question('evidence', str(name), where, evidence=evidence))
-    for item in _numbered(assembly_db['assemblies'], ids):
+    for item in assembly_db['assemblies']:
         names = ' / '.join(p['article'] for p in item['participants'])
         message = f"{item['relation']}: {names}" + (
             f" ({item['inference_reason']})" if item.get('inference_reason') else ''
