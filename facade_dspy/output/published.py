@@ -15,7 +15,6 @@ from facade_dspy.output.placement_values import (
     _text,
     _value,
     count_text as _count_text,
-    placement as _placement,
     spacing_text as _spacing_text,
 )
 from facade_dspy.knowledge.fields import FINISH_FIELDS, PLACEMENT_FIELDS
@@ -26,6 +25,7 @@ FIELDS = ('depth', 'constraint', *FINISH_FIELDS)  # the published article's own 
 SIZES = ('depth', 'constraint')
 PLACED = tuple(f for f in PLACEMENT_FIELDS if f != 'quantity')  # other keys named after them ('spacing_rule')
 AS_PRINTED = ('profile_id', 'fastener', 'catalogue', 'system', 'detail_id')
+NO_DETAIL = dict(page=None, detail=None)
 ZERO = re.compile(r'(?<![\w.])0(?:\.0+)?(?![\w.])')
 
 def _join(texts):
@@ -90,10 +90,16 @@ def _article(article, rows, unit='mm'):
     # The size is the article's constraint only, chosen in source order (table first, engineer); placements
     # carry where a value is placed (page, detail, rail, condition), not a size.
     occurrences = article.get('occurrences') or []
-    details = {o.get('detail_id'): (o.get('page'), o.get('detail_title')) for o in occurrences if o.get('detail_id')}
+    details = {
+        o['detail_id']: dict(page=o.get('page'), detail=o.get('detail_title'))
+        for o in occurrences
+        if o.get('detail_id')
+    }
     # Every value is a row of the article table (a value printed with no rail, or with a rail scope no rail row
     # takes, is a row of its own there): each row is one placement.
-    placements = [p for p in (_placement(row, details) for row in rows) if p]
+    placements = [
+        dict(row['placement'], **details.get(row.get('detail_id'), NO_DETAIL)) for row in rows if row['placement']
+    ]
     placements.sort(key=lambda p: (p['page'] is None, p['page'] or 0))  # by page; otherwise as built
     fields = {field: _size(article.get(field)) if field in SIZES else _text(article.get(field)) for field in FIELDS}
     other, seen = {}, {_text(article.get(field)) for field in FIELDS}

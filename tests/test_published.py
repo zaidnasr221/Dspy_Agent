@@ -1,7 +1,8 @@
 """The two published deliverables: printed values as text, per-rail placements, and conflicts, missing fields
 and evidence moved to questions.json."""
 
-from facade_dspy.output.published import publish
+from facade_dspy.output.placement_values import placement
+from facade_dspy.output.published import publish as _published
 from helpers.conflicts import conflict, texts
 
 REF = dict(page=3, kind='table', bbox=None, text='Description')
@@ -116,10 +117,18 @@ def test_numbers_in_the_deliverables_are_positive():
     assert _text(dict(value=-30, unit='mm')) == '30 mm' and _text(dict(value='-12')) == '12'
     assert _text(dict(value='d/2 - 30')) == 'd/2 - 30'  # a printed rule keeps its sign
 
+def publish(articles, assemblies, rows, unit='mm'):
+    """The deliverables of rail rows written by hand: each row's placement first, as build_article_table sets it."""
+    for row in rows['articles']:
+        row.setdefault('placement', placement(row))
+    return _published(articles, assemblies, rows, unit)
+
 def _table(articles, rows):
     """The article table as build_article_table gives it: the rail rows, then a row per value they do not carry."""
     from facade_dspy.output.article_table import _printed_rows
 
+    for row in rows['articles']:
+        row['placement'] = placement(row)
     return dict(rows, articles=[*rows['articles'], *_printed_rows(articles, rows['articles'])])
 
 def test_a_per_side_count_in_the_placements():
@@ -428,9 +437,9 @@ def test_the_article_table_carries_every_value_so_each_placement_is_a_row():
     article['spacing'] = dict(value=300.0, unit='mm', bound='maximum', condition='SINGLE GLAZING')
     article['places'] = dict(spacing=[dict(value=400.0, unit='mm', bound='maximum', condition='DOUBLE GLAZING')])
     table = build_article_table(articles, [])
-    printed = [row for row in table['articles'] if row.get('printed')]
+    printed = [row for row in table['articles'] if row['placement']]
     # each under its printed condition (the article's own value no longer loses it in an empty row)
-    assert [(row['condition'], row['printed']['spacing']) for row in printed] == [
+    assert [(row['condition'], row['placement']['spacing']) for row in printed] == [
         ('SINGLE GLAZING', [None, 300]),
         ('DOUBLE GLAZING', [None, 400]),
     ]
@@ -439,3 +448,54 @@ def test_the_article_table_carries_every_value_so_each_placement_is_a_row():
         ('SINGLE GLAZING', [None, 300]),
         ('DOUBLE GLAZING', [None, 400]),
     ]
+
+def _placed(articles, assemblies, rows):
+    first = publish(articles, assemblies, _table(articles, rows))[0]['articles'][0]
+    return [{k: v for k, v in p.items() if k not in ('page', 'detail')} for p in first['placements']], first
+
+def test_values_joined_on_one_page_add_no_placement_when_each_is_placed_under_their_condition():
+    articles, assemblies, rows = _databases()
+    articles['articles'][0]['spacing'] = dict(value='max 300 mm | max 400 mm', unit=None, condition='DOUBLE GLAZING')
+    row = rows['articles'][0]
+    row.update(condition='DOUBLE GLAZING', spacing=300.0, spacing_bound='maximum', spacing_rule=None)
+    rows['articles'].append(dict(row, rail='left', spacing=400.0))
+    placements, first = _placed(articles, assemblies, rows)
+    assert [(p['rail'], p['spacing']) for p in placements] == [('top', [None, 300]), ('left', [None, 400])]
+    assert first['spacing'] == 'max 300 mm | max 400 mm'
+    # one of the two not placed: the joined value is a placement of its own under its condition
+    rows['articles'].pop()
+    placements, _ = _placed(articles, assemblies, rows)
+    assert [(p['rail'], p['condition'], p['spacing']) for p in placements] == [
+        ('top', 'DOUBLE GLAZING', [None, 300]),
+        (None, 'DOUBLE GLAZING', 'max 300 mm | max 400 mm'),
+    ]
+
+def test_an_edge_spacing_printed_with_no_rail_is_a_placement_of_its_own_always_a_range():
+    def edge(**fact):
+        articles, assemblies, rows = _databases()
+        articles['articles'][0]['edge_spacing'] = dict(fact, condition='SINGLE GLAZING')
+        placements, _ = _placed(articles, assemblies, rows)
+        assert placements[0]['edge_spacing'] == {'x0': [100, 150], 'x1': [100, 150]}  # the rail row
+        assert [(p['rail'], p['condition']) for p in placements[1:]] == [(None, 'SINGLE GLAZING')]
+        return placements[1]['edge_spacing']
+
+    assert edge(value=[120.0, 180.0], unit='mm') == {'x0': [120, 180], 'x1': [120, 180]}
+    assert edge(value='d/2', unit=None) == {'x0': ['d/2', 'd/2'], 'x1': ['d/2', 'd/2']}
+    # its printed rail end only (as it is today; a rail row's single end holds for both ends)
+    assert edge(value=100.0, unit='mm', edge_reference=dict(rail_end='x1')) == {'x0': None, 'x1': [100, 100]}
+    # the value a rail row carries already is not placed again
+    articles, assemblies, rows = _databases()
+    articles['articles'][0]['edge_spacing'] = dict(value=[100.0, 150.0], unit='mm')
+    assert len(_placed(articles, assemblies, rows)[0]) == 1
+
+def test_counts_joined_on_one_page_add_no_placement_when_each_is_placed_with_what_it_is_per():
+    articles, assemblies, rows = _databases()
+    articles['articles'][0]['quantity'] = dict(
+        value='2 per side | 4 per transom', unit=None, condition='DOUBLE GLAZING'
+    )
+    row = rows['articles'][0]
+    row.update(condition='DOUBLE GLAZING', quantity=2, quantity_per='side', quantity_rule=None)
+    rows['articles'].append(dict(row, rail='left', quantity=4, quantity_per='transom'))
+    placements, first = _placed(articles, assemblies, rows)
+    assert [(p['rail'], p['quantity']) for p in placements] == [('top', 2), ('left', 4)]
+    assert first['quantity'] == '2 per side | 4 per transom'

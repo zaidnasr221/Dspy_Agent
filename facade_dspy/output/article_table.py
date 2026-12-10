@@ -696,6 +696,8 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
             _condition(r['condition']) or '',
         )
     )
+    for row in records:
+        row['placement'] = placement(row)
     records.extend(_printed_rows(article_db, records))
     return dict(
         catalogue=article_db['catalogue'],
@@ -706,7 +708,7 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
 def _printed_rows(article_db, records):
     """A row for each value the rail rows do not carry - printed with no rail, or with a rail scope no rail row
     takes ('each side') - under its printed condition, after the article's rail rows: the table carries every
-    value, so the deliverables are only its rows. 'printed' holds the values in their published form."""
+    value, so the deliverables are only its rows. 'placement' holds each row's values in their published form."""
     rows = defaultdict(list)
     for row in records:
         rows[row['profile_id'] or row['profile_role']].append(row)
@@ -714,9 +716,9 @@ def _printed_rows(article_db, records):
     for article in article_db['articles']:
         if not article['profile_id']:
             continue
-        placements = [p for p in (placement(row) for row in rows[article['profile_id']]) if p]
-        for condition, values in printed_values(article, placements).items():
-            printed.append(_empty_row(article, condition=condition, printed=values))
+        placements = [row['placement'] for row in rows[article['profile_id']] if row['placement']]
+        for value in printed_values(article, placements):
+            printed.append(_empty_row(article, condition=value['condition'], placement=value))
     return printed
 
 def article_table_review_questions(outputs, measurements, piece_layout_pages):

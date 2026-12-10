@@ -154,7 +154,7 @@ def _published():
         pages=[4],
     )
     db = dict(catalogue='C', articles=[article])
-    return publish(db, dict(catalogue='C', assemblies=[]), dict(articles=[row]))[0]
+    return publish(db, dict(catalogue='C', assemblies=[]), dict(articles=[dict(row, placement=placement(row))]))[0]
 
 def test_an_answer_sets_a_value_left_out_and_the_summary_follows_the_placements():
     asked = question('conflict', 'A1: infill: 6 mm (p3) | 8 mm (p8)', {}, about=('A1', ['infill']))

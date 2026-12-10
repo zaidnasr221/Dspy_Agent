@@ -96,10 +96,9 @@ def _quantity(value, bound, per):
         return _range(*value), per
     return _range(*{'min': (value, None), 'max': (None, value)}.get(bound_prefix(bound).strip(), (value,) * 2)), per
 
-def placement(row, details=None):
-    """The published placement of an article-table row: page, detail, rail, condition and its values."""
-    if row.get('printed') is not None:  # a value printed with no rail: already in its published form
-        return _empty(rail=row['rail'], condition=row['condition'], **row['printed'])
+def placement(row):
+    """The published placement of an article-table rail row: its rail, condition and values (computed once, by the
+    article table; the deliverables add its page and detail)."""
     spacing = row.get('spacing_rule')
     if row.get('spacing') is not None:
         spacing = _value(dict(value=row['spacing'], unit='mm', bound=row.get('spacing_bound')))
@@ -114,20 +113,10 @@ def placement(row, details=None):
     )
     if not any(v is not None for v in values.values()):
         return None
-    page, detail = (details or {}).get(row.get('detail_id') or object(), (None, None))
-    return dict(page=page, detail=detail, rail=row.get('rail'), condition=row.get('condition'), **values)
+    return dict(rail=row.get('rail'), condition=row.get('condition'), **values)
 
 def _empty(**values):
-    fields = (
-        'page',
-        'detail',
-        'rail',
-        'condition',
-        'edge_spacing',
-        'spacing',
-        'quantity',
-        'quantity_basis',
-    )
+    fields = ('rail', 'condition', 'edge_spacing', 'spacing', 'quantity', 'quantity_basis')
     return {f: values.get(f) for f in fields}
 
 def _same(left, right):
@@ -170,8 +159,8 @@ def _part(field, placement):
     return ' '.join(text.casefold().split())
 
 def printed_values(article, placements):
-    """{condition: values} of the article's printed values no placement carries - printed with no rail, or
-    with a rail scope no rail row takes ('each side') - each a placement of its own under its printed condition."""
+    """The placements of the article's printed values no placement carries - printed with no rail, or with a
+    rail scope no rail row takes ('each side') - one per printed condition."""
     shown = {json.dumps(p[f]) for p in placements for f in PLACEMENT_FIELDS}
     extra = {}
     printed_facts = [
@@ -214,4 +203,4 @@ def printed_values(article, placements):
             continue
         for name, value in values.items():
             extra.setdefault(condition, {}).setdefault(name, value)
-    return extra
+    return [_empty(condition=condition, **values) for condition, values in extra.items()]

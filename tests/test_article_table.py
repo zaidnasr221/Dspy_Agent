@@ -116,6 +116,14 @@ def test_four_rails_symbols_offsets_and_printed_quantity():
                 edge_spacing_rule=edge_rule,
                 spacing_rule='d',
                 quantity_rule=None,  # only the printed count; none computed from spacing or sides
+                placement=dict(  # the row's values in their published form, as the deliverables carry them
+                    rail=rail,
+                    condition='single glazing',
+                    edge_spacing=dict.fromkeys(('x0', 'x1'), [130, 'd/2 + 30' if rail == 'left' else 180]),
+                    spacing='d',
+                    quantity=[2, None],  # min 2
+                    quantity_basis='side',
+                ),
             )
         )
     assert data == dict(catalogue='Fixture', articles=wanted, symbol_definitions=[])
@@ -149,6 +157,14 @@ def test_exact_edges_and_max_spacing():
         conflicts=[],
         pages=[23],
         evidence=[],
+        placement=dict(
+            rail='transom',
+            condition='single glazing',
+            edge_spacing=dict(x0=[50, 50], x1=[50, 50]),
+            spacing=[None, 300],  # max 300
+            quantity=None,
+            quantity_basis=None,
+        ),
     )
 
 def test_conflicts_conditions_units_and_edge_without_rail_end():
