@@ -67,12 +67,6 @@ def _limit(value):
         return None if value is None else _mm(value)
     return re.sub(r'\s*[+-]\s*0(?:\.0+)?(?:\s*mm)?$', '', value).strip()
 
-def _pair(value):
-    """A published value as an E/C range [min, max]: 130 is [130, 130], a rule 'd/2' is ['d/2', 'd/2']."""
-    if value is None or isinstance(value, list):
-        return value
-    return [value, value]
-
 def _edge(row):
     """End-to-centre (E/C) per rail end, the printed offset added (#117, #179), always a range [min, max]:
     {"x0": [100, 150], "x1": [100, "d/2"]}. A limit is a number in mm or a printed rule; a missing limit is
@@ -119,8 +113,9 @@ def _empty(**values):
     fields = ('rail', 'condition', 'edge_spacing', 'spacing', 'quantity', 'quantity_basis')
     return {f: values.get(f) for f in fields}
 
-def _same(left, right):
-    return ' '.join((left or '').casefold().split()) == ' '.join((right or '').casefold().split())
+def _words(text):
+    """A text compared whatever its letter case and spacing (the deliverables are lowercase)."""
+    return ' '.join((text or '').casefold().split())
 
 def spacing_text(value):
     """One published spacing as text: '300 mm', 'max 300 mm', '300-400 mm', or a printed rule."""
@@ -156,51 +151,44 @@ def _part(field, placement):
         text = count_text(value) + (f' per {basis}' if basis else '')
     else:
         text = spacing_text(value) if field == 'spacing' else json.dumps(value)
-    return ' '.join(text.casefold().split())
+    return _words(text)
+
+def _printed(field, fact):
+    """The published values of one printed fact: an edge at its printed rail end (both when none is printed),
+    always a range; a count with what it is per."""
+    if field == 'quantity':
+        return dict(zip(('quantity', 'quantity_basis'), _quantity(fact['value'], fact.get('bound'), fact.get('per'))))
+    if field != 'edge_spacing':
+        return {field: _value(dict(fact, condition=None))}
+    value = _value(dict(fact, condition=None, bound=None if fact.get('bound') == 'approx' else fact.get('bound')))
+    value = value if value is None or isinstance(value, list) else [value, value]  # 130 is [130, 130], 'd/2' too
+    ends = edge_ends(fact.get('edge_reference'))
+    return {field: {end: value if end in ends else None for end in ('x0', 'x1')}}
 
 def printed_values(article, placements):
     """The placements of the article's printed values no placement carries - printed with no rail, or with a
     rail scope no rail row takes ('each side') - one per printed condition."""
     shown = {json.dumps(p[f]) for p in placements for f in PLACEMENT_FIELDS}
     extra = {}
-    printed_facts = [
-        (f, fact) for f in PLACEMENT_FIELDS for fact in [article.get(f), *(article.get('places') or {}).get(f, [])]
-    ]
-    for f, fact in printed_facts:
-        fact = fact or {}
-        condition = fact.get('condition')
-        if fact.get('value') is None:
-            continue
-        values = {}
-        if f == 'quantity':
-            values['quantity'], values['quantity_basis'] = _quantity(fact['value'], fact.get('bound'), fact.get('per'))
-        else:
-            if f == 'edge_spacing':  # its rail end, or both when none is printed; always a range
-                value = _pair(
-                    _value(
-                        dict(fact, condition=None, bound=None if fact.get('bound') == 'approx' else fact.get('bound'))
-                    )
-                )
-                ends = edge_ends(fact.get('edge_reference'))
-                values[f] = {end: value if end in ends else None for end in ('x0', 'x1')}
-            else:
-                values[f] = _value(dict(fact, condition=None))
-        if json.dumps(values[f]) in shown:  # already carried by a placement
-            continue
-        # values of one page joined 'a | b': not again when each is a placement's under this condition already
-        if isinstance(values[f], str) and ' | ' in values[f]:
-            placed = {_part(f, p) for p in placements if p[f] is not None and _same(p['condition'], condition)}
-            if all(' '.join(part.casefold().split()) in placed for part in values[f].split(' | ')):
+    for f in PLACEMENT_FIELDS:
+        for fact in [article.get(f), *(article.get('places') or {}).get(f, [])]:
+            if not fact or fact.get('value') is None:
                 continue
-        # A placement under this condition already carries the field; a printed count beside a printed rule
-        # ('min 2 per side' and 'As per toggle distribution') is a value of its own.
-        if condition and any(
-            p[f] is not None
-            and isinstance(p[f], str) == isinstance(values[f], str)
-            and _same(p['condition'], condition)
-            for p in placements
-        ):
-            continue
-        for name, value in values.items():
-            extra.setdefault(condition, {}).setdefault(name, value)
+            condition, values = fact.get('condition'), _printed(f, fact)
+            value = values[f]
+            here = [p for p in placements if p[f] is not None and _words(p['condition']) == _words(condition)]
+            joined = isinstance(value, str) and ' | ' in value
+            if (
+                json.dumps(value) in shown  # already carried by a placement
+                # values of one page joined 'a | b': not again when each is a placement's under this condition
+                or joined
+                and {_words(part) for part in value.split(' | ')} <= {_part(f, p) for p in here}
+                # a placement under this condition carries the field already; a printed count beside a printed
+                # rule ('min 2 per side' and 'As per toggle distribution') is a value of its own
+                or condition
+                and any(isinstance(p[f], str) == isinstance(value, str) for p in here)
+            ):
+                continue
+            for name, field_value in values.items():
+                extra.setdefault(condition, {}).setdefault(name, field_value)
     return [_empty(condition=condition, **values) for condition, values in extra.items()]
