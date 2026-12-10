@@ -1,10 +1,12 @@
 """Printed angles (knowledge/printed_angle.json): an angle is never a length, so it has its own reading.
 
 An angle as a key: (degrees,) or (min, max). Several angles printed together ('90°, 135°') are read one by
-one; a decimal comma ('22,5°') stays one number.
+one; a decimal comma ('22,5°') stays one number. A tolerance ('180±10°') or a list of allowed angles that are not
+each one angle ('10° 15° 22° (24°)') stays as printed (engineer): an AsPrinted key.
 """
 
 import re
+from dataclasses import dataclass
 
 from facade_dspy.knowledge.numbers import NUMBER, alternatives, bound_prefix, printed_number
 from facade_dspy.knowledge.rules import knowledge
@@ -20,6 +22,12 @@ _ONE = re.compile(
 )
 # Several angles: ' | ', ';', '/', a comma followed by a space, or a comma right after a degree sign.
 _SEPARATOR = re.compile(r'\s*(?:\||;|/|,(?=\s)|(?<=[°º˚]),)\s*')
+
+@dataclass(frozen=True)
+class AsPrinted:
+    """An angle kept as printed: it agrees only with the same printed text."""
+
+    text: str
 
 def is_degree(unit):
     """A printed unit of an angle (or none)."""
@@ -49,18 +57,35 @@ def angle_values(fact):
     if (key := angle_key(fact['value'], fact.get('unit'))) is not None:
         return [(key, angle_text(key, fact.get('bound')))]
     value = fact['value']
-    if not isinstance(value, str):
+    if not isinstance(value, str) or not is_degree(fact.get('unit')):
         return []
     parts = [part for part in _SEPARATOR.split(value.strip()) if part]
     keys = [angle_key(part, fact.get('unit')) for part in parts]
-    return [(key, angle_text(key)) for key in keys] if len(parts) > 1 and all(keys) else []
+    if len(parts) > 1 and all(keys):
+        return [(key, angle_text(key)) for key in keys]
+    text = _printed(value, fact.get('unit'))
+    return [(AsPrinted(text), text)] if re.search(r'\d', text) else []
+
+def angle_or_printed(value):
+    """A conflict claim's angle: its key, or the angle as printed."""
+    if (key := angle_key(value)) is not None:
+        return key
+    return AsPrinted(_printed(value)) if isinstance(value, str) and re.search(r'\d', value) else None
+
+def _printed(value, unit=None):
+    """An angle as printed, in one spacing, with its degree sign when the unit holds it ('180±10°')."""
+    text = ' '.join(str(value).split())
+    sign = (unit or '').strip()
+    return text if not sign or re.search(rf'(?:{_MARKER})$', text, re.I) else text + sign
 
 def angle_text(key, bound=None):
     """An angle as text, with its printed limit: 'min 90°', '0-15°'."""
     return bound_prefix(bound, approx=False) + '-'.join(f'{n:g}' for n in key) + '°'
 
 def angle_fact(key, bound=None, **extra):
-    """An angle key as a fact in degrees; a range is an interval."""
+    """An angle key as a fact in degrees; a range is an interval; an angle kept as printed is text."""
+    if isinstance(key, AsPrinted):
+        return dict(value=key.text, unit=None, bound=None, **extra)
     return dict(
         value=list(key) if len(key) == 2 else key[0], unit='°', bound='interval' if len(key) == 2 else bound, **extra
     )

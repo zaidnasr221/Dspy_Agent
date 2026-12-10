@@ -4,7 +4,7 @@ detail, published in assembly_db.json detail by detail (docs/adr/0001)."""
 
 from facade_dspy.catalogue import assembly
 from facade_dspy.catalogue import deliverables as D
-from facade_dspy.catalogue.angles import angle_key, angle_values
+from facade_dspy.catalogue.angles import AsPrinted, angle_key, angle_values
 from facade_dspy.contracts.schema import prune
 from facade_dspy.output.article_table import build_article_table
 from facade_dspy.output.published import publish
@@ -152,3 +152,31 @@ def test_assembly_db_lists_each_detail_with_its_system_relations_and_angles():
         'angle 90-180 °: the whole detail',
         'angle 45 °: the whole detail',
     }
+
+def test_a_tolerance_or_a_list_of_allowed_angles_stays_as_printed():
+    # engineer: '180±10°' and '10° 15° 22° (24°)' are not computed; angles that are each one angle are read one by one
+    assert angle_values(dict(value='180±10', unit='°')) == [(AsPrinted('180±10°'), '180±10°')]
+    assert angle_values(dict(value='10° 15°  20° 22° (24°)')) == [
+        (AsPrinted('10° 15° 20° 22° (24°)'), '10° 15° 20° 22° (24°)')
+    ]
+    assert [key for key, _ in angle_values(dict(value='90°, 135°'))] == [(90.0,), (135.0,)]
+    assert angle_values(dict(value='180±10', unit='mm')) == [] and angle_values(dict(value='VARIABLE')) == []
+
+def test_an_angle_kept_as_printed_is_the_constraint_angle_and_agrees_only_with_itself():
+    listed = '10° 15° 20° 22° (24°)'
+    rows = [({}, _table(22)), ({}, dict(page=58, view_type='profile_2d'))]
+    same = _sized({'angle': _angle(listed, 22, unit=None), 'profile_angle': _angle(listed, 58, 'detail', unit=None)})
+    D._printed_angle(same, rows)
+    assert same['constraint_angle']['value'] == listed and same['conflicts'] == []
+    other = _sized({'angle': _angle(listed, 22, unit=None), 'profile_angle': _angle(15.0, 58, 'detail')})
+    D._printed_angle(other, rows)
+    assert other['constraint_angle']['value'] == listed and other['conflicts'][0]['field'] == 'constraint_angle'
+    table = _output(22, 'table', [_row('o1', other={'angle': _angle('180±10', 22)})])
+    article_db, assembly_db = D.build('C', [table])
+    published, _, _ = publish(article_db, assembly_db, build_article_table(article_db, []))
+    assert published['articles'][0]['constraint_angle'] == '180±10°'
+
+def test_a_drawing_angle_with_a_tolerance_is_kept_as_printed():
+    refs = {'o1': 'M1', 'o2': 'T1'}
+    angle = assembly._angle(_drawing_angle('180±10', ['o1', 'o2']), refs, {key: {} for key in refs}, [])
+    assert (angle['value'], angle['unit'], [p['article'] for p in angle['between']]) == ('180±10°', None, ['M1', 'T1'])

@@ -107,10 +107,18 @@ Work in this order:
    Any other form ('12/8') is copied as printed.
    An angle is a number printed with the degree sign, a small circle above or after it ('90°', '0°-15°'). The small
    circle is the degree sign, never a zero: '90°' is 90, not 900. An angle is never a size, a depth or a length.
+   A small circle right after an article number, one a legend or footnote on the page explains, or the 'N°' of a
+   number is not a degree sign: it is never an angle.
    An angle printed beside or under an article's drawn shape (a table row that shows the shape, in any column, or
    a profile sheet) is that article's: record it as a measurement with the property name angle and unit '°'. An
    angle inside the article's printed name is angle_in_name, also when an angle is printed beside the shape.
-   Angles printed together ('90°, 135°') are one measurement, copied as printed.
+   Angles printed together ('90°, 135°') are one measurement, copied as printed. So are a tolerance ('180±10°') and
+   a list of allowed angles ('10° 15° 20° 22° (24°)'): copied as printed, never computed.
+   An angle printed in a column header (also inside a pictogram) is the angle of every article in that column.
+   Two angles printed one above the other on one arc or inside one part ('160°' over '180°') are one range,
+   [160, 180] with bound interval, never two angles. An angle printed as a relation ('0° ≤ A ≤ 5°', 'A max 7°',
+   '≤ 5°'): two printed limits are [min, max] with bound interval, one limit is bound minimum or maximum; take the
+   printed numbers as they are, never correct the signs, and put the letter (A, α) in datum.
    An angle dimension in an assembly drawing (an arc between two lines, with its printed angle) belongs to the
    detail: record one measurement per printed angle, subject the detail ID, property angle, unit '°', even when
    the same value is printed again between other parts; never merge them. Follow both arms of the arc (or their

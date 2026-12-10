@@ -29,7 +29,7 @@ from facade_dspy.catalogue.conflicts import (
     place_of,
     value_key,
 )
-from facade_dspy.catalogue.angles import ANGLE_PROPERTIES, angle_fact, angle_key, angle_values
+from facade_dspy.catalogue.angles import ANGLE_PROPERTIES, angle_fact, angle_or_printed, angle_values
 from facade_dspy.catalogue.angles import BESIDE_SHAPE as ANGLE_BESIDE, IN_NAME as ANGLE_IN_NAME
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, Pair, comparison_key, is_repeat_span, length_key, pair_key
 from facade_dspy.catalogue.lengths import pair_text
@@ -545,8 +545,8 @@ def _agree(a, b):
     return one(a, b)
 
 def _inside(a, b):
-    """Size a lies in the range b (two Pairs are compared by _agree)."""
-    if isinstance(a, Pair) or isinstance(b, Pair):
+    """Size a lies in the range b (two Pairs are compared by _agree; a value kept as printed is in no range)."""
+    if not isinstance(a, tuple) or not isinstance(b, tuple):
         return False
     return len(b) == 2 and all(b[0] <= n <= b[1] for n in a)
 
@@ -648,7 +648,7 @@ class Printed(NamedTuple):
 SIZE = Printed(
     'constraint', tuple(BESIDE_SHAPE), tuple(IN_NAME), _page_sizes, lambda v: _size_key(dict(value=v)), _size_fact
 )
-ANGLE = Printed('constraint_angle', ANGLE_BESIDE, ANGLE_IN_NAME, angle_values, angle_key, angle_fact)
+ANGLE = Printed('constraint_angle', ANGLE_BESIDE, ANGLE_IN_NAME, angle_values, angle_or_printed, angle_fact)
 
 def _printed_limit(article, rows, kind, candidates, fields):
     """kind.field from the candidates (name, fact), in source order (engineer).
