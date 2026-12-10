@@ -6,6 +6,14 @@ import re
 
 NUMBER = r'[+\-−]?\d+(?:(?:,\d{3})+(?:\.\d+)?|(?:\.\d{3})+,\d+|[.,]\d+)?'
 
+# A printed limit, as written before its value: 'min 5 mm', 'max 300', 'approx 2' (one spelling everywhere).
+BOUND_WORDS = {'minimum': 'min', 'min': 'min', 'maximum': 'max', 'max': 'max', 'approx': 'approx'}
+
+def bound_prefix(bound, approx=True):
+    """'min ', 'max ' or 'approx ' for a printed limit; '' for none (or for approx when approx is False)."""
+    word = BOUND_WORDS.get(bound or '')
+    return f'{word} ' if word and (approx or word != 'approx') else ''
+
 def printed_number(value):
     text = str(value).strip().replace('−', '-')
     if ',' in text:

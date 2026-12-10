@@ -37,3 +37,30 @@ def test_a_name_matches_inside_the_printed_name_and_a_page_reference_is_not_a_va
     )
     fields = score(gold, run)['fields']
     assert (fields['names']['recall'], fields['spacing']['recall']) == (1.0, 1.0)
+
+def test_relations_are_scored_and_counts_and_two_sizes_are_compared_whole():
+    gold = dict(
+        pages=[46],
+        articles=[dict(profile_id='G1', quantity='2', constraint={'width': 12, 'height': 8})],
+        relations=[dict(relation='fixed', participants=['G1', 'glass'])],
+    )
+    run = dict(articles=[dict(profile_id='G1', quantity=[2, 4], constraint={'width': 8, 'height': 12}, pages=[46])])
+    assemblies = dict(
+        details=[
+            dict(
+                page=46,
+                relations=[
+                    dict(
+                        relation='fixed',
+                        participants=[dict(profile_id=None, name='Glass'), dict(profile_id='G1', name=None)],
+                    ),
+                    dict(relation='insertion', participants=[dict(profile_id='G1', name=None)]),
+                ],
+            )
+        ]
+    )
+    report = score(gold, run, assemblies)
+    assert report['relations']['fixed'] == dict(right=1, given=1, expected=1, precision=1.0, recall=1.0)
+    assert report['relations']['insertion']['given'] == 1
+    assert report['fields']['quantity']['right'] == 0  # [2, 4] is not 2
+    assert report['fields']['constraint']['right'] == 0  # width and height swapped

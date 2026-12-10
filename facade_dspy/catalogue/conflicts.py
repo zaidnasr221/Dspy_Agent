@@ -1,9 +1,10 @@
 """Render distinct sourced claims in a common review format."""
 
 from collections import defaultdict
+import json
 import re
 
-from facade_dspy.knowledge.numbers import NUMBER, printed_number
+from facade_dspy.knowledge.numbers import BOUND_WORDS, NUMBER, printed_number
 from facade_dspy.knowledge.rules import knowledge, label_words, norm
 from facade_dspy.catalogue.scope import canonical_material, parse_count
 
@@ -31,7 +32,7 @@ def claim_text(fact):
         value = str(value)
     else:
         value = str(value)
-    bound = {'minimum': 'min', 'maximum': 'max', 'min': 'min', 'max': 'max', 'approx': 'approx'}.get(fact.get('bound'))
+    bound = BOUND_WORDS.get(fact.get('bound'))
     value = _numeric_text(' '.join(str(item) for item in (value, fact.get('unit')) if item))
     per = f"per {fact['per']}" if fact.get('per') else None  # '2 per transom' is not '2 per panel'
     return ' '.join(item for item in (bound, value, per) if item)
@@ -79,11 +80,14 @@ def find_conflict(field, facts):
     return dict(field=field, claims=_claims(values)) if len(values) > 1 else None
 
 def conflict_text(conflict):
-    """The review wording, written only where a person reads it: 'field: a (p22) | b (p25, p30)'."""
+    """The review wording, written only where a person reads it: 'field: a (p22) | b (p25, p30)', with where an
+    installation value is printed: 'edge_spacing (top, x0): ...'."""
     claims = ' | '.join(
         f"{claim['value']} ({', '.join(f'p{page}' for page in claim['pages']) or 'p?'})" for claim in conflict['claims']
     )
-    return f"{conflict['field']}: {claims}"
+    condition, rail, datum, end = (list(conflict.get('place') or []) + [None] * 4)[:4]
+    where = ', '.join(part for part in (rail, end, condition, datum) if part)
+    return f"{conflict['field']}{f' ({where})' if where else ''}: {claims}"
 
 def _canonical(field, value):
     """Same printed meaning, different wording ('2' / '2 pieces', 'stainless' / 'stainless steel')."""
@@ -101,25 +105,32 @@ def _canonical(field, value):
     return '-'.join(part for part in match.groups() if part) if match else ' '.join(value.casefold().split())
 
 def merge_conflicts(conflicts, facts=()):
-    """One conflict per field: claims of the same printed meaning ('16 mm', '16') are one claim with all their
-    pages, and the pages of matching facts are added; a field left with one value has no conflict."""
-    fields = defaultdict(lambda: defaultdict(set))
+    """One conflict per field and place (an installation value's rail end or condition is its own question):
+    claims of the same printed meaning ('16 mm', '16') are one claim with all their pages, and the pages of
+    matching facts printed at that place are added; a field left with one value has no conflict."""
+    found = defaultdict(lambda: defaultdict(set))
     shown = defaultdict(dict)
     for conflict in conflicts:
-        field = conflict['field']
+        where = (conflict['field'], tuple(conflict.get('place') or ()))
         for claim in conflict['claims']:
             if not is_ditto(claim['value']):
                 value = _numeric_text(claim['value'])
-                key = _canonical(field, value)
-                shown[field].setdefault(key, value)
-                fields[field][key].update(claim['pages'])
+                key = _canonical(conflict['field'], value)
+                shown[where].setdefault(key, value)
+                found[where][key].update(claim['pages'])
     for field, fact, page in facts:
-        if field in fields and fact.get('value') is not None and not is_ditto(fact['value']):
-            key = _canonical(field, claim_text(fact))
-            if key in fields[field]:
-                fields[field][key].update(claim_pages(fact, page))
+        if fact.get('value') is None or is_ditto(fact['value']):
+            continue
+        key = _canonical(field, claim_text(fact))
+        for (name, place), values in found.items():
+            if name == field and (not place or tuple(place_of(fact)) == place) and key in values:
+                values[key].update(claim_pages(fact, page))
     return [
-        dict(field=field, claims=_claims({shown[field][key]: pages for key, pages in values.items()}))
-        for field, values in sorted(fields.items())
+        dict(
+            field=name,
+            claims=_claims({shown[name, place][key]: pages for key, pages in values.items()}),
+            **(dict(place=list(place)) if place else {}),
+        )
+        for (name, place), values in sorted(found.items(), key=lambda item: (item[0][0], json.dumps(item[0][1])))
         if len(values) > 1
     ]

@@ -7,7 +7,9 @@ values (depth, edge_spacing, spacing, quantity, color), plus any relations. The 
 printed for the article, which the run publishes as constraint, so it is scored as constraint. A field the engineer
 left out is not scored. Only the run's articles seen on those pages are scored. A value matches when its
 numbers agree (units, dashes and wording aside), or, for a symbol such as "d", when the text agrees; a name
-matches when the engineer's words are all in the printed name.
+matches when the engineer's words are all in the printed name. A width and a height are compared by name; a count
+by all its numbers. A relation matches a published one on those pages with the same relation and the same parts
+(each part by its profile_id or printed name, any order): {"relation": "fixed", "participants": ["A1", "glass"]}.
 Precision = right / given by the run; recall = right / given by the engineer.
 """
 
@@ -24,8 +26,10 @@ def _key(field, value):
     numbers = tuple(float(n) for n in re.findall(r'\d+(?:\.\d+)?', text))
     if field == 'names':
         return re.sub(r'(ing|er|s)\b', '', re.sub(r'[^a-z0-9 ]', ' ', text)).split()
+    if isinstance(value, dict):  # a width and a height, by name
+        return tuple(sorted((name, _key(field, side)) for name, side in value.items()))
     if field == 'quantity' and numbers:
-        return ('min' if 'min' in text else 'max' if 'max' in text else '', numbers[0])
+        return ('min' if 'min' in text else 'max' if 'max' in text else '', numbers)
     return tuple(sorted(numbers)) if numbers else ' '.join(text.split())
 
 def _text(value):
@@ -48,6 +52,8 @@ def _given(article, field):
             if value is None
             else [v.strip() for v in value.split(' | ')]
             if isinstance(value, str)
+            else [value]
+            if isinstance(value, dict)
             else [_text(value)]
         )
     places = [p.get(field) for p in article.get('placements') or []]
@@ -65,7 +71,36 @@ def _parts(value):
         return [v.strip() for v in value.split(' | ')]
     return [value]
 
-def score(gold, data):
+def _parts_of(relation):
+    """A relation's parts as a set of names: each by its profile_id, else its printed name."""
+    names = relation.get('participants') or []
+    return frozenset(
+        ' '.join(str(p.get('profile_id') or p.get('name') if isinstance(p, dict) else p).casefold().split())
+        for p in names
+    )
+
+def _relations(gold, assemblies):
+    """Per relation: the published relations on the sample's pages that match the engineer's."""
+    pages = set(gold['pages'])
+    published = [
+        (r['relation'].split(':')[0].strip(), _parts_of(r))
+        for d in (assemblies or {}).get('details') or []
+        if d['page'] in pages
+        for r in d['relations']
+    ]
+    found = {}
+    for kind in {r['relation'] for r in gold.get('relations', [])} | {k for k, _ in published}:
+        wanted = [_parts_of(r) for r in gold.get('relations', []) if r['relation'] == kind]
+        given = [parts for k, parts in published if k == kind]
+        unused, right = list(given), 0
+        for parts in wanted:
+            if parts in unused:
+                unused.remove(parts)
+                right += 1
+        found[kind] = dict(right=right, given=len(given), expected=len(wanted))
+    return found
+
+def score(gold, data, assemblies=None):
     pages = set(gold['pages'])
     run = {a['profile_id']: a for a in data['articles'] if a.get('profile_id') and pages & set(a.get('pages') or [])}
     want = {a['profile_id']: a for a in gold['articles']}
@@ -88,9 +123,7 @@ def score(gold, data):
             if (gold_value is not None or values) and not ok and pid in want:
                 report['misses'].append(dict(profile_id=pid, field=field, expected=gold_value, given=values))
         report['fields'][field] = dict(right=right, given=given, expected=expected)
-    relations = {}
-    for item in gold.get('relations', []):
-        relations.setdefault(item['relation'], dict(right=0, given=0, expected=0))['expected'] += 1
+    relations = _relations(gold, assemblies) if gold.get('relations') else {}
     report['relations'] = relations or 'the sample lists no relations'
     for part in [report['articles'], *report['fields'].values(), *(relations.values())]:
         part['precision'] = round(part['right'] / part['given'], 3) if part['given'] else None
@@ -104,7 +137,11 @@ def main(argv=None):
     if not found:
         sys.exit(f'no data/article_db.json under {run} (wrong folder, or the run stopped before publishing)')
     data = found[-1]  # the latest run in the folder
-    report = score(json.loads(Path(gold_path).read_text(encoding='utf-8')), json.loads(data.read_text('utf-8')))
+    assembly = data.parent / 'assembly_db.json'
+    assemblies = json.loads(assembly.read_text('utf-8')) if assembly.exists() else None
+    report = score(
+        json.loads(Path(gold_path).read_text(encoding='utf-8')), json.loads(data.read_text('utf-8')), assemblies
+    )
     cost = data.parent.parent / 'cost_summary.json'
     if cost.exists():
         report['cost_summary'] = json.loads(cost.read_text(encoding='utf-8'))

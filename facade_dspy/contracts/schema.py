@@ -1,7 +1,6 @@
 """Schemas and structural validator adapted from the existing catalogue worker."""
 
 import math
-import re
 from typing import Literal
 from facade_dspy.core.tool_protocol import ReplyRejected
 from pydantic import BaseModel, ConfigDict, Field
@@ -144,17 +143,20 @@ class PageResult(Record):
     instructions: list[Instruction]
     unresolved: list[str]
 
-def _drawing_patterns():
-    from facade_dspy.knowledge import rules
-
-    return rules.DRAWING_REFERENCE_PATTERNS
-
 def foreign_letters(value):
     """True when a controlled value or unit holds a letter outside English (Arabic, Cyrillic, accented...).
     Symbols are fine: degrees (45°), powers (mm², cm⁴) and the micro sign (µm)."""
     import unicodedata
 
     return any(not ch.isascii() and ch not in 'µμ' and unicodedata.category(ch).startswith('L') for ch in value or '')
+
+def _finite(value):
+    """No NaN or infinity anywhere in the value (JSON accepts them; no catalogue prints them)."""
+    if isinstance(value, float):
+        return math.isfinite(value)
+    if isinstance(value, (list, tuple)):
+        return all(map(_finite, value))
+    return True
 
 def _bad_box(value):
     """True when this item, or anything inside it, carries a bbox that is not on the page."""
@@ -237,6 +239,10 @@ def prune(result):
             else 'its detail is not on this region'
         ),
     )
+    for node in value['nodes']:  # a kind in another language is no kind: the part stays, unclassified
+        if foreign_letters(node.get('kind')):
+            notes.append(f"Part {node.get('id')}: kind {node.get('kind')!r} is not English, kept as unclassified.")
+            node['kind'] = 'unclassified'
     nodes = {n['id'] for n in value['nodes']}
     for relation in value.get('relations') or []:
         # An empty entry in a fastener path or participant list names no part: remove the entry, as validate()
@@ -256,6 +262,9 @@ def prune(result):
     def relation_problem(r):
         if _bad_box(r):
             return 'box is not on the page'
+        words = [r.get('predicate'), *(p.get('role') for p in r.get('participants') or [])]
+        if any(foreign_letters(w) for w in words):  # the rules read them in English
+            return 'its predicate or a role is not English'
         if not r.get('source') or not r.get('target'):  # a relation needs both parts; an empty one names none
             return 'its source or target part is empty'
         path = [
@@ -282,6 +291,9 @@ def prune(result):
                 f"{relation.get('target')}: unit is not English; original reply retained."
             )
             relation['distance_offsets'] = kept
+    for m in value.get('measurements') or []:  # an empty per-part reference names no part: none
+        if m.get('per_node_id') == '':
+            m['per_node_id'] = None
     value['measurements'] = keep(
         'measurement',
         value.get('measurements') or [],
@@ -290,6 +302,10 @@ def prune(result):
             if _bad_box(m)
             else f"unit {m.get('unit')!r} is not English"
             if foreign_letters(m.get('unit'))
+            else f"property {m.get('property')!r} is not English"
+            if foreign_letters(m.get('property'))
+            else 'its value is not a finite number'
+            if not _finite(m.get('value'))
             else f"offset unit {(m.get('edge_reference') or {}).get('offset_unit')!r} is not English"
             if foreign_letters((m.get('edge_reference') or {}).get('offset_unit'))
             else 'its subject ID is used twice'
@@ -346,7 +362,9 @@ def prune(result):
         value['unresolved'] = list(value.get('unresolved') or []) + notes
     return value, notes
 
-def validate(result, n, drawing_patterns=None):
+def validate(result, n):
+    from facade_dspy.knowledge.rules import drawing_reference  # rules reads knowledge; imported when used
+
     obj = PageResult.model_validate(result)
     if obj.pdf_page != n:
         raise ReplyRejected('Wrong source page')
@@ -357,9 +375,8 @@ def validate(result, n, drawing_patterns=None):
     for node in obj.nodes:
         if node.detail_id not in details:
             raise ReplyRejected(f'Unknown detail: {node.detail_id}')
-        # Drawing-ID patterns come from configuration (rules.py); none are hard-coded here.
-        patterns = _drawing_patterns() if drawing_patterns is None else drawing_patterns
-        if node.article_id and any(re.match(p + r'(?:\b|$)', node.article_id.strip(), re.I) for p in patterns):
+        # Drawing-ID patterns come from configuration (knowledge/catalogue_conventions.json).
+        if node.article_id and drawing_reference(node.article_id):
             raise ReplyRejected('Drawing ID used as article')
     for rel in obj.relations:
         if rel.source not in nodes or rel.target not in nodes:
@@ -543,6 +560,9 @@ class ArticleRecord(Record):
     finish: Value | None = None
     color: Value | None = None
     other: dict[str, Value] = Field(default_factory=dict, description='All else found about this article.')
+    places: dict[Literal['edge_spacing', 'spacing', 'quantity'], list[dict]] = Field(
+        default_factory=dict, description='The same field printed at another rail, rail end or condition here.'
+    )
     sources: list[SourceRef] = Field(default_factory=list)
     conflicts: list[Conflict] = Field(default_factory=list)
     evidence_status: EvidenceStatus
@@ -691,7 +711,6 @@ class Occurrence(Record):
     label: str | None = None
     view_type: ViewType | None = None
     detail_title: str | None = None
-    size: dict | None = Field(default=None, description='The one size this detail prints for the article.')
 
 class CatalogueArticle(Record):
     profile_id: str | None = Field(description='Article ID as printed; null only for a part shown without an ID.')

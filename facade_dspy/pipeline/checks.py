@@ -147,7 +147,10 @@ class SourceChecks:
             # The images are copies made for this call (a rerun makes them again, the same): only the claims
             # sent (relations.json, feedback.json) are kept, to trace a verdict.
             for image in folder.glob('*.png'):
-                image.unlink()
+                try:
+                    image.unlink()
+                except OSError:  # held by another program (Windows): left, never the reason a check fails
+                    pass
         check = RelationCheck.model_validate(reply['output'])
         if check.unit_id != unit_id:
             raise ReplyRejected('Relationship check belongs to another region')

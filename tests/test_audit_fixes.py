@@ -47,7 +47,7 @@ def test_installation_values_at_different_places_are_not_a_conflict_and_keep_the
     two = [_limit(2, 'exact', unit=None) | dict(per=per) for per in ('transom', 'panel')]
     two.append(_limit(2, 'minimum', unit=None))
     conflicts = assembly._pick(two, {'s1'}, 'quantity')[1]
-    assert texts(conflicts) == ['quantity: 2 per panel (p3) | 2 per transom (p3) | min 2 (p3)']
+    assert texts(conflicts) == ['quantity (edge top, x0): 2 per panel (p3) | 2 per transom (p3) | min 2 (p3)']
     # The same holds for any other measured value, such as a repeat span printed per rail.
     assert assembly._pick([_limit('m.d', None), _limit('n.d', None, rail='left')], {'s1'}, 'spacing_span')[1] == []
 

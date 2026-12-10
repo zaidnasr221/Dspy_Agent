@@ -9,7 +9,6 @@ itself prints the variant's size, and every linked value keeps its source page.
 import re
 from collections import defaultdict
 from facade_dspy.catalogue.conflicts import is_ditto
-from facade_dspy.catalogue.lengths import comparison_key
 
 from facade_dspy.knowledge import rules
 from facade_dspy.knowledge.numbers import NUMBER, alternatives, length_units, parse_length, printed_number
@@ -107,7 +106,7 @@ def _own_other_fields(record):
     fields.update(
         field_name(cell['header']) for table in record.get('table_observations', []) for cell in property_cells(table)
     )
-    return fields - STANDARD_FIELDS - {'c/c_spacing', 'centre-to-centre_spacing', 'qty'}
+    return fields - STANDARD_FIELDS
 
 def article_base(value):
     """Return the normalized base ID and its printed variant suffix, if any."""
@@ -134,18 +133,13 @@ def build_index(article_database):
             key,
             dict(
                 profile_id=record['profile_id'],
-                names=[],
                 properties={},
                 seen_on=[],
                 variants=[],
                 record_ids=[],
-                conflicts=[],
             ),
         )
         entry['record_ids'].append(record['record_id'])
-        names = [o['label'] for o in record.get('occurrences', [])]
-        names += [f['value'] for t in record.get('table_observations', []) for f in property_cells(t) if f['value']]
-        entry['names'] = list(dict.fromkeys(entry['names'] + [n for n in names if n]))
         entry['seen_on'] = sorted(set(entry['seen_on']) | set(_pages(record)))
         for field in sorted(STANDARD_FIELDS | _own_other_fields(record)):
             for fact in _facts(record, field):
@@ -161,17 +155,6 @@ def build_index(article_database):
     for base, items in variants.items():
         if base in index:
             index[base]['variants'] = sorted({i['key'] for i in items})
-    for entry in index.values():
-        for field, facts in entry['properties'].items():
-            values = {}
-            for fact in facts:
-                value, unit = fact['value'], fact.get('unit')
-                if value is not None:
-                    values.setdefault(comparison_key(field, value, unit, fact.get('bound')), (str(value), unit))
-            if len(values) > 1:
-                entry['conflicts'].append(
-                    dict(field=field, claims=sorted(values.values(), key=lambda v: (v[0], v[1] or '')))
-                )
     return index
 
 def _printed_sizes(record):

@@ -80,7 +80,7 @@ def text_hash(value):
 def knowledge_hashes(names=KNOWLEDGE_INPUTS):
     return {name: text_hash((KNOWLEDGE_DIR / name).read_bytes().decode('utf-8')) for name in names}
 
-def contract(stage, prompt, schema, model_selection, **settings):
+def contract(stage, prompt, schema, model_selection):
     backend = model_selection['backend']
     return dict(
         stage=stage,
@@ -91,7 +91,6 @@ def contract(stage, prompt, schema, model_selection, **settings):
         model=model_selection['model'],
         backend_request_version=BACKEND_REQUEST_VERSIONS[backend],
         knowledge=knowledge_hashes(),
-        **({'settings': settings} if settings else {}),
     )
 
 def write_contract(run, value):

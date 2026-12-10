@@ -37,6 +37,7 @@ Work in this order:
    evidence; never choose between them.
 3. DETAILS. One detail per separate drawing, section or table on the region. An installation or
    assembly sequence (POSITION 1, 2, 3 ... or step views of the same parts) is ONE detail, not one per view.
+   drawing_refs: the drawing or sheet numbers printed for the detail.
    view_type: profile_2d (single article profile drawing), assembly_section_2d (assembled cross-section),
    assembly_isometric (3D view),
    assembly_orthographic (elevation/plan of an assembly) or table. position: Mullion, Transom, Corner,
@@ -79,7 +80,9 @@ Work in this order:
    - Not components: dimensions, sizes ('20.5mm', '5 - 7 mm'), drawing/sheet numbers, position or
      step labels ('POSITION 1'), section marks. Use kind 'dimension', 'drawing_reference' or
      'position' if you must record them, and leave article_id null.
-   - Unknown material, quantity or thread stays null. Never infer screw counts from holes.
+   - callout: the callout or leader text exactly as printed for the part. quantity: a count printed for the part
+     (a parts list '4 pcs'), never counted from the drawing. Unknown material, quantity or screw size stays null.
+     Never infer screw counts from holes.
    - material: when the drawing prints a general material name ('rubber', 'plastic') and a table on the
      supplied pages prints the specific one for the same part ('EPDM', 'PVC'), record the table's.
    - finish and color only when printed; drawing colors never specify a product color or finish.
@@ -219,6 +222,6 @@ n5, an arc printed '135°' from mullion n6 to mullion n7, and the title prints '
                  "between": null}
 EXAMPLE of two sizes (a profile sheet). Beside gasket n8 a horizontal dimension prints 12 and a vertical one
 6-10; beside gasket n9 the page prints '12 x 8' with no names:
-  measurements: {"subject": "n8", "property": "printed_width", "value": 12, "unit": "mm"},
-                {"subject": "n8", "property": "printed_height", "value": [6, 10], "unit": "mm", "bound": "interval"},
-                {"subject": "n9", "property": "printed_size", "value": "12 x 8", "unit": "mm"}
+  measurements: {"subject": "n8", "property": "printed_width", "value": 12, "unit": null},
+                {"subject": "n8", "property": "printed_height", "value": [6, 10], "unit": null, "bound": "interval"},
+                {"subject": "n9", "property": "printed_size", "value": "12 x 8", "unit": null}

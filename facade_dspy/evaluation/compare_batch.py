@@ -42,7 +42,8 @@ def page_records(details, page):
         for article in detail['article_database']:
             literal = article.get('profile_id')
             identity = article_key(literal) if literal else occurrence_name(article, page)
-            occurrences[article['occurrence_id']] = identity
+            if article.get('occurrence_id'):  # no occurrence: no part is found by it
+                occurrences[article['occurrence_id']] = identity
             if literal:
                 articles[identity] += 1
             for field in MEASUREMENTS:

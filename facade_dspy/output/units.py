@@ -56,6 +56,21 @@ def fill_units(measurements, unit, is_length):
             filled += 1
     return filled
 
+def fill_row_units(outputs, unit):
+    """The catalogue's unit for every length the detail outputs carry with none printed (a table cell read as a
+    size or depth), so the deliverables' sizes are in mm like the measurements' (fill_units). Returns how many."""
+    filled = 0
+    for output in outputs:
+        for row in output['article_database']:
+            for key, fact in [('depth', row.get('depth')), *(row.get('other') or {}).items()]:
+                if fact and field_name(key) in LENGTH_FIELDS and not (fact.get('unit') or '').strip():
+                    value = fact.get('value')
+                    printed = isinstance(value, str) and re.search(r'[a-zA-Z]', value)  # '18.5mm': its own unit
+                    if not printed and length_key(value, unit) is not None:  # a number or a range, not a rule
+                        fact['unit'] = unit
+                        filled += 1
+    return filled
+
 def in_mm(key, fact, unit):
     """A length in mm: a printed length unit is converted; a number printed without a unit takes the
     catalogue's unit when its field is a length. Other units (g/m, cm4, degrees), counts and codes stay as printed."""

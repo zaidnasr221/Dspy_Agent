@@ -27,8 +27,11 @@ def _read(path):
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
 
 def find_run(folder):
-    """The run folder holding data/article_db.json: the folder itself, or the latest one under it."""
+    """The run folder holding data/article_db.json: the folder itself (a side tool's --out also mirrors the run
+    it worked on, older, under it), or the latest one under it."""
     folder = Path(folder)
+    if (folder / 'data' / 'article_db.json').exists():
+        return folder
     found = sorted(folder.glob('**/data/article_db.json'), key=lambda p: p.stat().st_mtime)
     if not found:
         raise SystemExit(f'no data/article_db.json under {folder} (wrong folder, or the run stopped before publishing)')
@@ -59,16 +62,19 @@ def collect(run, gold=None):
         metrics[f'questions.{category}'] = count
     for relation, count in Counter(a['relation'].split(':')[0] for a in assemblies).items():
         metrics[f'relations.{relation}'] = count
-    cost = _read(run / 'cost_summary.json') or {}
-    metrics['cost_usd'] = cost.get('reported_cost_usd') or 0
     ledger = _read(run / 'cost_ledger.json') or []
+    cost = _read(run / 'cost_summary.json') or {}
+    metrics['cost_usd'] = cost.get('reported_cost_usd') or sum(e.get('reported_cost_usd') or 0 for e in ledger)
     usage = [e.get('usage') or {} for e in ledger]
-    metrics['model_calls'] = len(ledger)
+    # a call released before generation (a rejected or unsent request) was no model call
+    metrics['model_calls'] = sum(
+        bool(e.get('usage') or e.get('unverified') or e.get('status') == 'reserved') for e in ledger
+    )
     metrics['tokens.input'] = sum(u.get('input_tokens') or 0 for u in usage)
     metrics['tokens.output'] = sum(u.get('output_tokens') or 0 for u in usage)
     report = None
     if gold is not None:
-        report = score(gold, _read(data / 'article_db.json'))
+        report = score(gold, _read(data / 'article_db.json'), _read(data / 'assembly_db.json'))
         for name, part in [('articles', report['articles']), *report['fields'].items()]:
             for kind in ('precision', 'recall'):
                 if part[kind] is not None:

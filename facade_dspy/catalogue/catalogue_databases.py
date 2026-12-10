@@ -2,24 +2,11 @@
 
 from collections import defaultdict
 
+from facade_dspy.catalogue.articles import field_name
 from facade_dspy.knowledge import rules
 from facade_dspy.catalogue.edge_spacing import as_printed, edge_limits
 from facade_dspy.knowledge.fields import ARTICLE_FIELDS
 
-TABLE_FIELDS = {
-    'depth': 'depth',
-    'profile depth': 'depth',
-    'article depth': 'depth',
-    'edge spacing': 'edge_spacing',
-    'c/c spacing': 'spacing',
-    'centre-to-centre spacing': 'spacing',
-    'quantity': 'quantity',
-    'qty': 'quantity',
-    'material': 'material',
-    'finish': 'finish',
-    'color': 'color',
-    'colour': 'color',
-}
 FASTENER_KINDS = rules.FASTENER_KINDS
 
 def _kind(value):
@@ -68,15 +55,15 @@ def article_fields(observations, measurements, tables):
                     )
                 )
     for measurement in measurements:
-        name = rules.norm(measurement['property']).replace(' ', '_')
+        name = field_name(measurement['property'])
         if name == 'edge_spacing':
             fields[name].append(_edge_distance(measurement))
         elif name in fields:
             fields[name].append(measurement)
     for table in tables:
         for cell in table['fields']:
-            name = TABLE_FIELDS.get(rules.norm(cell['header']).replace('_', ' '))
-            if not name or cell['value'] is None:
+            name = field_name(cell['header'])  # its column header, by knowledge/field_aliases.json ('Qty')
+            if name not in fields or cell['value'] is None:
                 continue
             fact = dict(
                 value=cell['value'],
@@ -124,16 +111,13 @@ def _pass_on_counts(by_subject, nodes):
                     dict(count, canonical_subject_id=piece['canonical_id'], passed_on_from=subject)
                 )
 
-def build_databases(components, entities, details, measurements, relations, instructions):
+def build_databases(components, entities, details, measurements, relations):
     detail_by_id = {detail['canonical_id']: detail for detail in details}
     nodes = {node['canonical_id']: node for node in entities}
     by_subject = defaultdict(list)
     for measurement in measurements:
         by_subject[measurement['canonical_subject_id']].append(measurement)
     _pass_on_counts(by_subject, nodes)
-    by_detail = defaultdict(list)
-    for instruction in instructions:
-        by_detail[instruction['canonical_detail_id']].append(instruction)
     by_article = defaultdict(list)
     for node in entities:
         if _kind(node['kind']) in rules.NON_COMPONENT_KINDS or node['entity_class'] in {
@@ -225,8 +209,6 @@ def build_databases(components, entities, details, measurements, relations, inst
                 source_component=source,
                 target_component=target,
                 context=detail_by_id[source['canonical_detail_id']],
-                detail_measurements=by_subject[source['canonical_detail_id']],
-                detail_instructions=by_detail[source['canonical_detail_id']],
             )
         )
     return articles, assemblies

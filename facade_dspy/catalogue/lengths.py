@@ -44,7 +44,7 @@ def length_key(value, unit=None):
         embedded = match[3]
     parsed = [parse_length(part, embedded or unit) for part in parts]
     if all(result is not None for result in parsed):
-        return tuple(result[0] for result in parsed), 'mm'
+        return tuple(sorted(result[0] for result in parsed)), 'mm'  # a range printed '9-7' is 7-9
     return None
 
 def comparison_key(field, value, unit=None, bound=None):

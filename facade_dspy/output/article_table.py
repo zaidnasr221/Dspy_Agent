@@ -7,7 +7,7 @@ import re
 from facade_dspy.catalogue.articles import field_name
 from facade_dspy.catalogue.conflicts import find_conflict, is_ditto, merge_conflicts
 from facade_dspy.output.questions import question
-from facade_dspy.output.placement_values import UNRESOLVED_OFFSET, placement, printed_values
+from facade_dspy.output.placement_values import placement, printed_values
 from facade_dspy.catalogue.lengths import is_repeat_span
 from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.catalogue.edge_spacing import as_printed, edge_ends, edge_limits, edge_to_centre
@@ -72,6 +72,10 @@ def _pages(fact):
     return pages
 
 def _mm(value, unit):
+    """A printed length in mm, or a printed range [min, max] in mm; None when it is not one (a rule)."""
+    if isinstance(value, list):
+        limits = [_mm(v, unit) for v in value] if len(value) == 2 else [None]
+        return None if None in limits else limits
     parsed = parse_length(value, unit)
     return parsed[0] if parsed is not None else None
 
@@ -100,7 +104,6 @@ def _pick(row, name, candidates, key=lambda value, fact: value):
 def _edges(row, facts):
     slots = defaultdict(list)
     expressions = defaultdict(list)
-    approximate_ends = set()
     for fact in facts:
         if fact.get('_offset_conflicts'):
             for conflict in fact['_offset_conflicts']:
@@ -117,16 +120,9 @@ def _edges(row, facts):
             if (fact.get('bound') == 'interval' and isinstance(value, list) and len(value) == 2)
             else [(b, value) for b in (('min', 'max') if bound in ('exact', 'approx') else (bound,)) if b]
         )
-        if bound == 'approx':
-            approximate_ends.update(ends)
         offset = reference.get('offset') if reference.get('measured_from') == 'dimension_line' else None
-        offset_text = (
-            f' {"-" if offset < 0 else "+"} {abs(offset):g}'
-            if type(offset) in (int, float)
-            else UNRESOLVED_OFFSET
-            if reference.get('measured_from') == 'dimension_line'
-            else ''
-        )
+        # a rule keeps its printed offset ('d/2 + 30'); as_printed gives a dimension line with none an offset of 0
+        offset_text = f' {"-" if offset < 0 else "+"} {abs(offset):g}' if type(offset) in (int, float) else ''
         # The edge_spacing calculation; what it cannot resolve stays a printed rule. An interval's
         # two limits are resolved together, as in article_db.
         interval = fact.get('bound') == 'interval' and isinstance(value, list) and len(value) == 2
@@ -155,8 +151,6 @@ def _edges(row, facts):
         rules[end] = end_rules if any(rule is not None for rule in end_rules) else None
     if any(rule is not None for rule in rules.values()):
         row['edge_spacing_rule'] = rules
-    if approximate_ends:
-        row['edge_spacing_bound'] = {end: 'approx' for end in ('x0', 'x1') if end in approximate_ends}
 
 def _quantity(fact):
     value = fact['value']
@@ -206,7 +200,7 @@ def _hide_conflicted_values(row, article, own_fields=()):
             if key in row:
                 row[key] = None
 
-def _record(article, rail, condition, facts, fallback):
+def _record(article, rail, condition, facts):
     row = dict(
         profile_id=article['profile_id'],
         profile_role=article['profile_role'],
@@ -230,11 +224,9 @@ def _record(article, rail, condition, facts, fallback):
     by_field = defaultdict(list)
     for fact in facts:
         by_field[field_name(fact['property'])].append(fact)
+    # An article with no rail or condition facts has an empty row: its values (with their condition and rail end)
+    # are placements of their own (placement_values.printed_values); article_db's edge is already end-to-centre.
     own_fields = {field for field in ('edge_spacing', 'spacing', 'quantity') if by_field[field]}
-    if fallback:
-        for field in FIELDS - {'depth'}:
-            if article.get(field):
-                by_field[field].append(article[field])
     pages = {item['page'] for item in article.get('occurrences', []) if item.get('page') is not None}
     for values in by_field.values():
         for fact in values:
@@ -306,7 +298,7 @@ def _fixation_rows(facts, rails):
         if not matched:
             groups[page, condition, None, _group_condition(fact)].append(fact)
     for (page, _, rail, label), items in groups.items():
-        row = _record(dict(profile_id=None, profile_role='fixation_point'), rail, label, items, False)
+        row = _record(dict(profile_id=None, profile_role='fixation_point'), rail, label, items)
         row['evidence'] = list(dict.fromkeys(f['evidence'] for f in items if f.get('evidence')))
         yield row
 
@@ -394,7 +386,6 @@ def link_edge_offsets(measurements, article_of):
             if rail == 'all_rails':
                 if found and (fact.get('edge_reference') or {}).get('offset') is None:
                     fact = dict(fact, offset_per_rail=True)
-                found = found and None  # several rails' offsets: left as they are
             elif rail is not None:
                 found = [o for o in found if _condition(_rail(o['rail'])) == _condition(rail)]
                 fact = _linked_edge_offset(fact, found)
@@ -569,7 +560,7 @@ def _measurement_facts(article_db, measurements):
                 continue
         if field == 'spacing' and fact.get('datum'):
             value = _mm(fact['value'], fact.get('unit'))
-            if value is not None:
+            if value is not None and not isinstance(value, list):  # a symbol is defined as one number
                 definitions[_page(fact), fact['datum']].append((value, _bound(fact), fact.get('condition')))
         if is_offset_fact(fact):
             offset_facts[subject].append(fact)
@@ -666,7 +657,7 @@ def _source_order(article, rows):
                 by_page[page].add(key)
         tied = len(set(map(frozenset, by_page.values()))) > 1
         for row, level, _, key in entries:
-            if tied and level == best or level > best and key not in top:
+            if tied or (level > best and key not in top):  # a tie of the best level: no source settles it
                 _hide(row, field, end)
 
 def _article_rows(article, groups, conditions, reference_links, definitions, rails, records):
@@ -675,7 +666,7 @@ def _article_rows(article, groups, conditions, reference_links, definitions, rai
     rows = []
     for (detail, rail_key, condition), facts in (groups or {(None, None, None): []}).items():
         rail = next((_rail(fact['rail']) for fact in facts if fact.get('rail')), None) if rail_key else None
-        row = _record(article, rail, conditions.get(condition), facts, not groups)
+        row = _record(article, rail, conditions.get(condition), facts)
         row['detail_id'] = detail
         _resolve_spacing(row, facts, reference_links, definitions)
         if rail is not None:
@@ -782,11 +773,16 @@ def article_table_review_questions(outputs, measurements, piece_layout_pages):
                 'symbolic_depth_is_length',
                 'nonnumeric depth kept as length',
                 {'pdf_page': page},
+                about=(articles[0].get('profile_id'), ['depth']),
                 profile_id=articles[0].get('profile_id'),
             )
         if any(a.get('profile_id') and a['profile_role'] in ('glass', 'infill') for a in articles):
             yield question(
-                'numbered_glass_role', 'numbered article given glass role', {'pdf_page': page}, profile_id=identity
+                'numbered_glass_role',
+                'numbered article given glass role',
+                {'pdf_page': page},
+                about=(identity, ['profile_role']),
+                profile_id=identity,
             )
         if (
             page in piece_layout_pages

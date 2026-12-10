@@ -131,8 +131,11 @@ class WorkQueue:
                 if dep in below:  # an existing job must not get a dependency cycle
                     raise ValueError('Dependency cycle')
             if old:
+                previous = old['status']
                 self._invalidate(job_id)
                 old.update(spec=spec, spec_hash=hashed, stage=stage, subject=subject, updated_at=stamp())
+                if previous in ('pending', 'failed'):  # nothing committed: still to run, or still for --retry-failed
+                    old['status'] = previous
             else:
                 self.jobs[job_id] = dict(
                     stage=stage, subject=subject, status='pending', spec=spec, spec_hash=hashed, attempts=[]

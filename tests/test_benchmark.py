@@ -128,3 +128,27 @@ def test_occurrence_suffix_needs_matching_source_label():
     row = dict(label='Double glazing unit (glassR)', sources=[dict(page=10, kind='detail', text='Double glazing unit')])
     assert occurrence_name(row, 10) == 'double glazing unit'
     assert occurrence_name(row, 11) == 'double glazing unit (glassr)'
+
+def test_a_part_with_no_occurrence_is_named_by_itself_not_by_the_last_article():
+    articles = [
+        dict(profile_id='A100', label='A100', occurrence_id=None, sources=[]),
+        dict(profile_id=None, label='gasket', occurrence_id=None, sources=[]),
+    ]
+    found = page_records(
+        [
+            dict(
+                page=13,
+                system={'type': None},
+                article_database=articles,
+                assembly_database=[
+                    dict(
+                        relation='fixed',
+                        participants=[dict(role='fixed_part', article='A100'), dict(role='host', article='glass')],
+                    )
+                ],
+            )
+        ],
+        13,
+    )
+    [(relation, participants, _)] = found['assemblies']
+    assert ('fixed_part', 'gasket') not in participants

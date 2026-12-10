@@ -5,7 +5,6 @@ instructions - and the reviewer's questions they raise. Changes when the reading
 """
 
 from facade_dspy.output.relationship_status import (
-    literal_article,
     relationship_status,
     disputed_claims,
     _relationship_evidence_key,
@@ -137,7 +136,7 @@ def read_proposal(run, record, units, scope, verdicts, review_errors, found):
     _add_details(region, found)
     node_status = _add_entities(region, found)
     _add_relations(region, node_status, verdicts, review_errors, found)
-    _add_measurements(run, region, found)
+    _add_measurements(region, found)
     _add_tables(region, found)
     _add_instructions(region, found)
 
@@ -184,7 +183,7 @@ def _add_entities(region, found):
     for node in value['nodes']:
         kind = node['kind'].casefold()
         article = node['article_id']
-        literal = literal_article(article, kind)
+        literal = rules.literal_article(article, kind)
         is_grounded = rules.grounded(article, evidence_texts) if literal and can_ground else None
         valid = literal and is_grounded is not False
         article_id_key = rules.article_key(article) if valid else None
@@ -207,17 +206,6 @@ def _add_entities(region, found):
                 if is_grounded is False
                 else 'article_grounding_unavailable'
             )
-        category = (
-            'tool'
-            if any(s in kind for s in ['tool', 'jig'])
-            else 'consumable'
-            if any(s in kind for s in ['consumable', 'sealant', 'adhesive'])
-            else 'fastener'
-            if any(s in kind for s in ['screw', 'bolt', 'fastener'])
-            else 'profile'
-            if any(s in kind for s in ['mullion', 'transom', 'profile'])
-            else 'unknown'
-        )
         cls = (
             'drawing_reference'
             if kind == 'drawing_reference'
@@ -235,14 +223,12 @@ def _add_entities(region, found):
             **node,
             entity_id=scoped(node['id']),
             entity_class=cls,
-            component_category=category,
             component_id=namespace + ':' + article_id_key if valid else None,
             article_status=article_status,
             article_grounded=is_grounded,
             canonical_id=entity_keys[node['id']],
             canonical_detail_id=detail_keys[node['detail_id']],
             canonical_component_id=canonical_id('component', *component_scope, article_id_key) if valid else None,
-            quantity_scope='observed illustration occurrence, not required installed quantity',
             provenance=provenance(node['bbox']),
         )
         entities.append(e)
@@ -264,8 +250,7 @@ def _add_entities(region, found):
 
 def _add_relations(region, node_status, verdicts, review_errors, found):
     value, unit, uid = region.value, region.unit, region.uid
-    scoped, provenance, key, entity_keys, node_map = (
-        region.scoped,
+    provenance, key, entity_keys, node_map = (
         region.provenance,
         region.key,
         region.entity_keys,
@@ -337,8 +322,6 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
         relations.append(
             dict(
                 **r,
-                source_node=scoped(r['source']),
-                target_node=scoped(r['target']),
                 claim_id=claim_id,
                 canonical_predicate=predicate,
                 verification=verdict,
@@ -350,13 +333,11 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
                 canonical_source_id=entity_keys[r['source']],
                 canonical_target_id=entity_keys[r['target']],
                 canonical_fastener_id=entity_keys.get(r.get('fastener_id')),
-                source_article_id=node_map[r['source']]['article_id'],
-                target_article_id=node_map[r['target']]['article_id'],
                 provenance=provenance(r['bbox']),
             )
         )
 
-def _add_measurements(run, region, found):
+def _add_measurements(region, found):
     value = region.value
     provenance, key, entity_keys, detail_keys, node_map = (
         region.provenance,
@@ -370,7 +351,7 @@ def _add_measurements(run, region, found):
     measurement_keys = occurrence_keys(
         all_measurements, lambda m: [m['subject'], m['property'], m['value'], m['unit'], m['datum'], m['condition']]
     )
-    for i, (m, local) in enumerate(zip(all_measurements, measurement_keys)):
+    for m, local in zip(all_measurements, measurement_keys):
         item = dict(m)
         if item['unit'] in ['', 'unknown', '(none)']:
             item['unit'] = None
@@ -390,8 +371,6 @@ def _add_measurements(run, region, found):
         if m.get('between'):  # an angle between two parts of its detail
             item['canonical_between'] = [entity_keys[ref] for ref in m['between']]
         origin = provenance(m['bbox'])
-        if i >= len(value['measurements']):
-            origin['reading_method'] = 'PDF dimension bar and profile contour alignment'
         measurements.append(
             dict(**item, canonical_id=key('measurement', *local), canonical_subject_id=subject_id, provenance=origin)
         )

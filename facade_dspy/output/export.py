@@ -23,7 +23,7 @@ from facade_dspy.contracts.schema import validate
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS
 from facade_dspy.output.article_table import is_offset_fact
 from facade_dspy.output.questions import public, question, tidy
-from facade_dspy.output.units import UNIT_PAGES, catalogue_unit, fill_units
+from facade_dspy.output.units import UNIT_PAGES, catalogue_unit, fill_row_units, fill_units
 from facade_dspy.output.readings import Collected, Scope, components, read_proposal, review_checks
 
 DITTO = 'Ditto mark needs a source value'
@@ -95,9 +95,7 @@ def _catalogue_outputs(run, scope, found):
     found.edge_linked = link_edge_offsets(
         measurements, {n['canonical_id']: n.get('canonical_component_id') or n['canonical_id'] for n in entities}
     )
-    article_database, assembly_database = build_databases(
-        components, entities, details, found.edge_linked, relations, instructions
-    )
+    article_database, assembly_database = build_databases(components, entities, details, found.edge_linked, relations)
     index = article_index.build_index(article_database)
     article_database, link_issues = article_index.link(article_database, index)
     reference_links = cross_references.find(
@@ -131,17 +129,7 @@ def _catalogue_outputs(run, scope, found):
         for r in reference_links
         if r['status'] == 'unresolved'
     )
-    questions.extend(
-        dict(
-            category='assembly_missing_information',
-            message=message,
-            provenance=dict(pdf_page=item['page']),
-            assembly_id=item['assembly_id'],
-        )
-        for output in outputs
-        for item in output['assembly_database']
-        for message in item.get('missing_information', [])
-    )
+    # what each published relation leaves out is asked once, naming its parts (published._review)
     return article_database, assembly_database, index, reference_links, outputs
 
 def _more_questions(found, outputs):
@@ -195,8 +183,12 @@ def _write_data(run, scope, found, catalogue, fill=None):
     dump(run / 'data/internal/detail_outputs.json', outputs)
     # Final deliverables of the classification process (catalogue-wide ARTICLE DB and ASSEMBLY DB).
     catalogue_name = identity.get('document_name') or source.get('file_name') or docid
+    unit = read(run / 'data/internal/catalogue_unit.json')['unit']
+    fill_row_units(outputs, unit)  # a table cell's size without a printed unit is in the catalogue's unit
     try:
-        article_db, assembly_db = deliverables.build(catalogue_name, outputs)
+        dropped = []
+        article_db, assembly_db = deliverables.build(catalogue_name, outputs, dropped)
+        questions.extend(question('deliverable_invalid', why[:500], dict(pdf_page=None)) for why in dropped)
     except ValueError as error:
         article_db, assembly_db = (
             dict(catalogue=catalogue_name, articles=[]),
@@ -208,9 +200,7 @@ def _write_data(run, scope, found, catalogue, fill=None):
     in_scope = [m for m in found.edge_linked if m.get('canonical_subject_id') not in outside]
     table_data = build_article_table(article_db, in_scope, reference_links, transcription)
     questions.extend(article_table_value_questions(table_data))
-    published, assemblies, review = publish(
-        article_db, assembly_db, table_data, read(run / 'data/internal/catalogue_unit.json')['unit']
-    )
+    published, assemblies, review = publish(article_db, assembly_db, table_data, unit)
     questions += [q for q in review if q['category'] != 'evidence']
     # The reviewer's answers (answers.json in the results folder) fill their fields and close their questions.
     if (run / 'answers.json').exists():

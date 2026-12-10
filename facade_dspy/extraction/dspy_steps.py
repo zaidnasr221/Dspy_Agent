@@ -39,15 +39,14 @@ from facade_dspy.knowledge.numbers import NUMBER as PRINTED_NUMBER, names_spacin
 from facade_dspy.contracts.schema import validate_output
 from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.core.storage import dump, read
-from facade_dspy.core.tool_protocol import FRESH_READ, AuthenticationFailure, InsufficientCredits
+from facade_dspy.core.tool_protocol import FRESH_READ, AuthenticationFailure, InsufficientCredits, RateLimitFailure
 from facade_dspy.output.relationship_status import canonical_id
 from facade_dspy.backends.model import add_model_arguments, side_tool_backend
 from facade_dspy.output.publication import published_directory
 
-VIEWS = ('profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table')
 NUMBER = re.compile(r'(?<![\d.,])' + PRINTED_NUMBER)
 # Errors that end the run: BestOfN must not retry or swallow them.
-FATAL = (BudgetStopped, AuthenticationFailure, InsufficientCredits)
+FATAL = (BudgetStopped, AuthenticationFailure, InsufficientCredits, RateLimitFailure)
 # One version per step: bump a step by hand when the code that accepts its answer (its reward, run_step)
 # changes, so only that step's saved answers are read again (a shared version re-read every step).
 # How an accepted answer is applied runs again on every run and needs no bump.
@@ -126,7 +125,7 @@ def _located(inputs, quote):
     return rules.located_quote(quote, inputs.get('source_text'), inputs.get('bbox'))
 
 def drawing_reward(args, pred):
-    return float(pred.decision.view_type in VIEWS and _located(args['detail'], pred.decision.evidence))
+    return float(_located(args['detail'], pred.decision.evidence))  # the view is one of the Literal's
 
 def _printed(value, text):
     # Signs are directions (inward/outward), not printed characters: compare magnitudes.
@@ -340,11 +339,12 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
         if saved is None:
             if calls >= max_calls:
                 return None
-            calls += 1
             folder.mkdir(parents=True, exist_ok=True)
             if page in images and not (folder / 'source.png').exists():
                 shutil.copy2(images[page], folder / 'source.png')
         value, receipts = saved or _step(signature, reward, backend, folder, **inputs)
+        if saved is None:
+            calls += max(1, len(receipts))  # each attempt of the step is a paid call
         resumed = dict(resumed=True) if saved else {}
         log.append(dict(step=signature.__name__, **about, accepted=value is not None, receipts=receipts, **resumed))
         return value
@@ -493,7 +493,8 @@ def main():
             shutil.rmtree(out / 'data', ignore_errors=True)
             shutil.copytree(data, out / 'data')
             dump(out / 'dspy_steps_log.json', log)
-            print(dict(calls=len(log), accepted=sum(item['accepted'] for item in log), out=str(out)))
+            paid = sum(not item.get('resumed') for item in log)
+            print(dict(steps=len(log), new_steps=paid, accepted=sum(item['accepted'] for item in log), out=str(out)))
         finally:
             budget.release_unverified()  # sent without a reply: released, kept as unverified
 

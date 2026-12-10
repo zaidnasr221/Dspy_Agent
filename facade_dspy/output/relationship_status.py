@@ -3,10 +3,6 @@ from collections import Counter, defaultdict
 from facade_dspy.knowledge import rules
 from facade_dspy.core.storage import objecthash
 
-def literal_article(value, kind, profile=None):
-    """Literal component article test (generic rules; 'profile' is accepted for old callers and ignored)."""
-    return rules.literal_article(value, kind)
-
 WHOLE_PAGE = [0, 0, 1, 1]
 
 def box_inside(box, scope, tolerance):
@@ -17,9 +13,7 @@ def box_inside(box, scope, tolerance):
 def no_locator(box):
     return not box or box == WHOLE_PAGE or box[0] == box[2] or box[1] == box[3]
 
-def relationship_status(
-    relation, source, target, disputed, profile=None, scope=None, verification='not_checked', nodes=None
-):
+def relationship_status(relation, source, target, disputed, scope=None, verification='not_checked', nodes=None):
     """Strict graph eligibility. Every relationship stays a proposal; only 'proposed' ones are graph-eligible.
 
     invalid    – self reference, a non-component endpoint, or rejected by relationship verification

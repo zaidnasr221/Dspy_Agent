@@ -122,7 +122,7 @@ def _table(articles, rows):
 
     return dict(rows, articles=[*rows['articles'], *_printed_rows(articles, rows['articles'])])
 
-def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
+def test_a_per_side_count_in_the_placements():
     articles, assemblies, rows = _databases()
     article = articles['articles'][0]
     # a count for 'each side' matches no rail row: its own placement under its printed condition
@@ -132,7 +132,7 @@ def test_an_unprinted_offset_and_a_per_side_count_in_the_placements():
         condition='DOUBLE GLAZING',
         edge_spacing=dict(x0=None, x1=None),
         quantity_rule=None,
-        edge_spacing_rule=dict(x0=['100.0 + offset not printed', None], x1=['100.0 + offset not printed', None]),
+        edge_spacing_rule=None,  # a dimension line with no offset printed is measured as printed (engineer)
     )
     first = publish(articles, assemblies, _table(articles, rows))[0]['articles'][0]
     assert first['placements'] == [
@@ -429,6 +429,13 @@ def test_the_article_table_carries_every_value_so_each_placement_is_a_row():
     article['places'] = dict(spacing=[dict(value=400.0, unit='mm', bound='maximum', condition='DOUBLE GLAZING')])
     table = build_article_table(articles, [])
     printed = [row for row in table['articles'] if row.get('printed')]
-    assert [(row['condition'], row['printed']['spacing']) for row in printed] == [('DOUBLE GLAZING', [None, 400])]
+    # each under its printed condition (the article's own value no longer loses it in an empty row)
+    assert [(row['condition'], row['printed']['spacing']) for row in printed] == [
+        ('SINGLE GLAZING', [None, 300]),
+        ('DOUBLE GLAZING', [None, 400]),
+    ]
     placements = publish(articles, assemblies, table)[0]['articles'][0]['placements']
-    assert len(placements) == len([row for row in table['articles'] if row['profile_id'] == 'A1'])
+    assert [(p['condition'], p['spacing']) for p in placements] == [
+        ('SINGLE GLAZING', [None, 300]),
+        ('DOUBLE GLAZING', [None, 400]),
+    ]

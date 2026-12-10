@@ -10,6 +10,7 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import redirect_stdout, redirect_stderr
 from datetime import datetime, timezone
 import dspy
+from pydantic import ValidationError
 from dotenv import load_dotenv
 from facade_dspy.core.storage import dump, objecthash, read, result_path, safe_path
 from facade_dspy.core.queue import WorkQueue, digest
@@ -25,7 +26,7 @@ from facade_dspy.knowledge.numbers import names_spacing
 from facade_dspy.backends.budget import Budget, BudgetStopped
 from facade_dspy.core.tool_protocol import AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits
 from facade_dspy.core.tool_protocol import MalformedReply, NetworkGuard, RateLimitFailure, ReplyRejected
-from facade_dspy.backends.model import make_backend_factory, resolve_model
+from facade_dspy.backends.model import make_backend_factory, resolve_model, side_tool_config
 from facade_dspy.core.locking import exclusive_lock
 from facade_dspy.output.publication import publish, published_directory
 from facade_dspy.backends.typed_reply import execute_typed
@@ -49,13 +50,6 @@ class StageTimer:
         total = perf_counter() - getattr(self, 'started', perf_counter())
         print(f'[timing] total: {total:.2f}s ({outcome}{", " + error_type if error_type else ""})', flush=True)
 
-class CatalogueSignature(dspy.Signature):
-    """Turn a PDF URL into evidence-backed proposed knowledge and review artifacts."""
-
-    pdf_url: str = dspy.InputField()
-    output_directory: str = dspy.OutputField()
-    coverage: dict = dspy.OutputField()
-
 def existing_bundle(folder, source_sha):
     """(published snapshot, its document.json) of a saved run of the same PDF bytes."""
     folder = published_directory(Path(folder))
@@ -64,10 +58,21 @@ def existing_bundle(folder, source_sha):
         raise ValueError('Saved results belong to a different source PDF')
     return folder, doc
 
+def _unknown_identity(note):
+    """The document's identity when it is not read, with why."""
+    return Identity(
+        manufacturer_brand=None,
+        legal_manufacturer=None,
+        system_id=None,
+        document_name=None,
+        edition=None,
+        copyright_notice=None,
+        evidence_pages=[],
+        unresolved=[note],
+    ).model_dump()
+
 class FacadeExtractionAgent(SourceChecks, dspy.Module):
     """Fixed-stage tool agent: evidence jobs, not an unbounded model-controlled loop."""
-
-    signature = CatalogueSignature
 
     def __init__(
         self,
@@ -278,17 +283,7 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
             committed = self.queue.committed_json('document:identity', path)
             if committed is not None:
                 return committed
-            identity = Identity(
-                manufacturer_brand=None,
-                legal_manufacturer=None,
-                system_id=None,
-                document_name=None,
-                edition=None,
-                copyright_notice=None,
-                evidence_pages=[],
-                unresolved=['Identity requires source inspection.'],
-            ).model_dump()
-            return identity
+            return _unknown_identity('Identity requires source inspection.')
         jid = 'document:identity'
         images = [
             self.run / 'images' / f'p{n:04}.png'
@@ -304,6 +299,9 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
         state = self._resumable_job_state(jid)
         if state == 'completed':
             return self.queue.committed_json(jid, path)
+        if state == 'failed':  # the run's first reading: a failed one is read again by the next run
+            self.queue.retry(jid)
+            state = 'pending'
         if state != 'pending':
             raise ValueError('Identity job requires explicit recovery; inspect the saved failure')
 
@@ -484,6 +482,9 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
                 shutil.copyfile(answers, self.run / 'answers.json')
             if self.replay and not bundle:
                 raise ValueError('Replay requires a matching saved-results folder')
+            if self.replay:  # nothing is read again: the contracts are the replayed readings' (their model)
+                self.model_config = side_tool_config(bundle[0])
+                self.model = self.model_config.model
 
             replay_units = snapshot_plan(bundle[0]) if bundle else None
             if not self.replay and not self.index_only:
@@ -506,18 +507,14 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
             try:
                 self.identity = self.profiling.call('document_identity', self._identity, bundle)
             except BudgetStopped:
-                self.identity = Identity(
-                    manufacturer_brand=None,
-                    legal_manufacturer=None,
-                    system_id=None,
-                    document_name=None,
-                    edition=None,
-                    copyright_notice=None,
-                    evidence_pages=[],
-                    unresolved=['Identity reading is blocked by the authorized budget.'],
-                ).model_dump()
+                self.identity = _unknown_identity('Identity reading is blocked by the authorized budget.')
                 self.units = self.profiling.call('region_planning', make_units, self.run, pages)
                 return self._finish('budget_stopped_during_identity')
+            except (AuthenticationFailure, InsufficientCredits, RateLimitFailure):
+                raise  # the account stops every call: the run stops, and resumes once it is settled
+            except EXPECTED_FAILURES as error:  # one failed call never stops the run: the pages are still read
+                note = f'Identity reading failed ({type(error).__name__}); it is read again by the next run.'
+                self.identity = _unknown_identity(note)
             if replay_units is None:
                 self.units = self.profiling.call('region_planning', make_units, self.run, pages)
             else:
@@ -530,6 +527,13 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
                     raise ValueError('Saved replay scope changed; choose a fresh output directory')
             if self.target_pages:
                 self._prepare_target_scope(pages)
+            elif (self.run / 'catalogue_scope.json').exists() and not (
+                self.replay or self.retry_failed or self.retry_pages or self.index_only
+            ):  # its plan holds only those pages: the rest of the catalogue would never be read
+                raise ValueError(
+                    'This output folder was read for --target-pages; give the same --target-pages, '
+                    'or a fresh --out for the whole catalogue'
+                )
             if not (self.run / 'identity.json').exists():
                 dump(self.run / 'identity.json', self.identity)
             if self.index_only:
@@ -628,14 +632,21 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
 
     def _run_extraction(self, jid, unit):
         """One extraction job. A complete but malformed reply (invalid JSON, schema mismatch) is read
-        again once for the same whole region; if that fails too the job stays failed for --retry-failed.
-        It is never split: only a reply cut short by its size (IncompleteRead) leads to smaller regions."""
+        again once, fresh, for the same whole region (a saved reply that broke the schema is never replayed); if
+        that fails too the job stays failed for --retry-failed. A replay reads nothing again. It is never split:
+        only a reply cut short by its size (IncompleteRead) leads to smaller regions."""
         try:
             self.queue.run(jid, self._extraction_handler(unit))
-        except MalformedReply as exc:
+        except (MalformedReply, ValidationError) as exc:
+            if self.replay:
+                raise
             print(f'[malformed] {unit["unit_id"]}: {str(exc)[:160]}; reading the same region once more', flush=True)
             self.queue.retry(jid)
-            self.queue.run(jid, self._extraction_handler(unit))
+            fresh = FRESH_READ.set(True)
+            try:
+                self.queue.run(jid, self._extraction_handler(unit))
+            finally:
+                FRESH_READ.reset(fresh)
 
     def _split(self, unit):
         """Smaller regions after a reply cut short by its size. A drawing region is cut only through an
@@ -711,7 +722,7 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
     def _extract_units(self, order, pilot):
         reviewed, flagged = set(), set()
         position = 0
-        if self.workers > 1:
+        if self.workers > 1 and not self.target_pages:  # target pages keep their order: support pages first
             # Pilot units keep their sequential source check; everything after them can run in parallel.
             order = [u for u in order if u['unit_id'] in pilot] + [u for u in order if u['unit_id'] not in pilot]
         while position < len(order):
@@ -811,8 +822,8 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
         print('[export] generating outputs:', status, flush=True)
         if hasattr(self, 'budget'):
             self.budget.release_unverified()  # sent without reply: released, kept as unverified
-        costs = self.budget.summary() if hasattr(self, 'budget') else dict(reported_cost_usd=0, model_calls_this_run=0)
-        if self.model_config.backend in ('openai', 'anthropic') and hasattr(self, 'budget'):
+        costs = self.budget.summary() if hasattr(self, 'budget') else dict(reported_cost_usd=0)
+        if hasattr(self, 'budget'):
             costs.update(
                 input_precount_available=True,
                 limit='The input token count and the output cap reserve the maximum at the listed prices. Usage receipts settle each call.',

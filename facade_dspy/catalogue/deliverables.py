@@ -32,9 +32,11 @@ from facade_dspy.catalogue.angles import ANGLE_PROPERTIES, angle_fact, angle_key
 from facade_dspy.catalogue.angles import BESIDE_SHAPE as ANGLE_BESIDE, IN_NAME as ANGLE_IN_NAME
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS, Pair, comparison_key, is_repeat_span, length_key, pair_key
 from facade_dspy.catalogue.lengths import pair_text
-from facade_dspy.contracts.schema import validate_deliverables
+from pydantic import ValidationError
+
+from facade_dspy.contracts.schema import CatalogueArticle, validate_deliverables
 from facade_dspy.knowledge.rules import knowledge
-from facade_dspy.knowledge.numbers import parse_length
+from facade_dspy.knowledge.numbers import bound_prefix, parse_length
 from facade_dspy.catalogue.scope import count_range, non_curtain_wall, page_share, parse_count, unnumbered_roles
 from facade_dspy.knowledge.fields import ARTICLE_FIELDS
 
@@ -65,14 +67,12 @@ def _rank(row):
     return 0 if row['evidence_status'] == 'explicit' else 1
 
 def nonnumeric_depth(fact):
-    """A depth that is not a printed number: a symbol or a rule. A printed number or range is the article's
-    constraint (_printed_constraint)."""
+    """A depth that is not a printed size: a symbol or a rule ('L - 92'). A printed number, range ('6-7'),
+    diameter ('Ø8'), two sizes ('12 x 8') or sizes of one page ('6 mm | 8 mm') is the article's size
+    (_printed_constraint)."""
     if not fact or fact.get('value') is None:
         return False
-    value = fact['value']
-    if isinstance(value, list) and len(value) == 2:
-        return any(parse_length(v, fact.get('unit')) is None for v in value)
-    return type(value) not in (int, float) and parse_length(value, fact.get('unit')) is None
+    return not _page_sizes(fact)
 
 def _append_conflict(record, field, left, right, left_page, right_page):
     """Records the conflict of two values; True when they are printed on different pages (by their evidence: a
@@ -102,7 +102,7 @@ def _printed_role(record, rows):
         for row, output in rows
         if output_level(output) < DRAWING
     ]
-    named = [n for n in named if n[1]]
+    named = sorted((n for n in named if n[1]), key=lambda n: n[0])  # the table first (rule 2.1)
     if not named:
         return None
     rank, chosen, page = named[0]
@@ -110,7 +110,7 @@ def _printed_role(record, rows):
     for other_rank, text, other_page in named[1:]:
         if any(''.join(text.casefold().split()) == ''.join(n.casefold().split()) for n in names):  # case, spaces
             continue
-        if other_page == page:  # names on one page are each printed, not a conflict (engineer: two pages)
+        if other_page == page and other_rank == rank:  # names of one source on one page are each printed (7.2)
             names.append(text)
             continue
         printed = _append_conflict(record, 'printed_role', dict(value=chosen), dict(value=text), page, other_page)
@@ -206,31 +206,38 @@ def _resolve(field, entries, keep_all=False):
     for fact, page, rank, shadow in entries:
         pages = claim_pages(fact, page)
         found = next((g for g in groups if _one_value(g['fact'], fact, field)), None)
+        real = set() if shadow else {rank}  # the levels printing it at this place itself (not as a shadow)
         if found is None:
-            groups.append(dict(fact=deepcopy(fact), page=page, pages={rank: set(pages)}, shadow=shadow, any=shadow))
+            groups.append(dict(fact=deepcopy(fact), page=page, pages={rank: set(pages)}, shadow=shadow, real=real))
             continue
-        if field in SIZES and _pair_precision(fact) > _pair_precision(found['fact']):  # the more precise is kept
+        # the reading printed at this place, or the more precise size, is kept as the value
+        if (found['shadow'] and not shadow) or (
+            field in SIZES and _pair_precision(fact) > _pair_precision(found['fact'])
+        ):
             found['fact'] = dict(deepcopy(fact), evidence=found['fact'].get('evidence') or [])
         evidence = found['fact'].setdefault('evidence', [])
         evidence.extend(e for e in fact.get('evidence') or [] if e not in evidence)
         found['pages'].setdefault(rank, set()).update(pages)
         found['shadow'] = found['shadow'] and shadow
-        found['any'] = found['any'] or shadow
+        found['real'] |= real
     top = [g for g in groups if best in g['pages']]
     lower = [g for g in groups if best not in g['pages']]
     printed_on = {page for g in top for page in g['pages'][best]}
     same_everywhere = len({frozenset(i for i, g in enumerate(top) if p in g['pages'][best]) for p in printed_on}) <= 1
-    if top and any(g['any'] for g in top):
-        value = None  # the value printed with no rail end holds here (or a question decides it)
+    printed_here = [g for g in top if best in g['real']]
+    if not printed_here:
+        value = None  # only the value printed with no rail end is printed here: it holds (or a question decides)
     elif len(top) == 1:
         value = top[0]['fact']
     elif same_everywhere or keep_all:
         evidence = [e for g in top for e in g['fact'].get('evidence') or []]
-        # the values are printed at one place: the joined value keeps it (condition, rail, datum, rail end)
+        # the values are printed at one place: the joined value keeps it (condition, rail, datum, rail end), as the
+        # reading printed at this place gives it (a no-end value read here as a shadow has no rail end)
         keys = ('condition', 'rail', 'datum', 'edge_reference') if field == 'edge_spacing' else ('condition',)
-        where = {k: top[0]['fact'].get(k) for k in keys if k in top[0]['fact']}
+        base, own = printed_here[0]['fact'], [g for g in top if not g['shadow']]
+        where = {k: base.get(k) for k in keys if k in base}
         value = dict(
-            {k: v for k, v in where.items() if v is not None and all(g['fact'].get(k) == v for g in top)},
+            {k: v for k, v in where.items() if v is not None and all(g['fact'].get(k) == v for g in own)},
             value=' | '.join(claim_text(g['fact']).replace(' – ', '-') for g in top),
             unit=None,
             evidence=list({json.dumps(e, sort_keys=True): e for e in evidence}.values()),
@@ -307,7 +314,8 @@ def _merge(rows):
 
     def take(field, fact, page, rank):  # one reading of an article field, as printed
         if (
-            is_ditto(fact.get('value'))
+            fact.get('value') is None  # nothing printed (an edge left unresolved): no reading
+            or is_ditto(fact.get('value'))
             or (field == 'depth' and nonnumeric_depth(fact))
             or (field == 'spacing' and is_repeat_span(fact.get('value')))
         ):
@@ -325,13 +333,14 @@ def _merge(rows):
     for row, output in rows:
         level, resolved = output_level(output), []  # resolved: the detail's conflicts read as values
         for field in FIELDS:
-            value = row.get(field)
-            if not value:
-                continue
-            found, read = _row_readings(row, field, value, level, levels)
-            resolved += read
-            for fact, rank in found:
-                take(field, fact, output['page'], rank)
+            # the row's value, and the same field printed at its other places in this detail
+            for value in [row.get(field), *(row.get('places') or {}).get(field, [])]:
+                if not value:
+                    continue
+                found, read = _row_readings(row, field, value, level, levels)
+                resolved += read
+                for fact, rank in found:
+                    take(field, fact, output['page'], rank)
         extras = list(row.get('other', {}).items())
         if nonnumeric_depth(row.get('depth')):
             extras.append(('length', row['depth']))
@@ -356,12 +365,6 @@ def _merge(rows):
                 label=row['label'],
                 view_type=output.get('view_type'),
                 detail_title=output.get('title'),
-                size=_one_size(
-                    [
-                        None if _names_depth(row.get('depth') or {}) else row.get('depth'),
-                        *(row.get('other', {}).get(n) for n in SIZES),
-                    ]
-                ),
             )
         )
         record['sources'] += [s for s in row['sources'] if s not in record['sources']]
@@ -378,8 +381,9 @@ def _merge(rows):
             value, conflict = _resolve(
                 field, [(*e, False) for e in entries] + [(*e, True) for e in shadows], keep_all=drawn
             )
-            if conflict:
-                record['conflicts'].append(conflict)
+            if conflict:  # an installation value is asked about at its place (rail, end, condition)
+                place = list(_place(entries[0][0])) if field in PLACED and entries else None
+                record['conflicts'].append(dict(conflict, **(dict(place=place) if place and any(place) else {})))
             # a value for both ends differs at one end, printed there by the same or a higher source (2.1)
             if any(not _one_value(s[0], e[0], field) and e[2] <= s[2] for s in shadows for e in entries):
                 disputed[_place(shadows[0][0])[:3]].add(_place(entries[0][0])[3])
@@ -391,7 +395,8 @@ def _merge(rows):
                 value = None  # printed for both ends, another value at each end: none, with the questions
             elif ends:  # another value at one end: this value holds for the other end only
                 other = 'x1' if 'x0' in ends else 'x0'
-                value = dict(value, edge_reference=dict(value.get('edge_reference') or {}, rail_end=other))
+                reference = value.get('edge_reference') or dict(measured_from='rail_end')
+                value = dict(value, edge_reference=dict(reference, rail_end=other))
             if i == 0:
                 record[field] = value
             elif value is not None:
@@ -484,18 +489,7 @@ def _size_text(key, bound=None):
     """A size as text, with its printed limit: 'min 5 mm', '6-7 mm'."""
     if isinstance(key, Pair):
         return pair_text(key)
-    limit = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max '}.get(bound or '', '')
-    return limit + '-'.join(f'{n:g}' for n in key) + ' mm'
-
-def _sizes(facts):
-    sizes = {}
-    for fact in facts:
-        if (key := _size_key(fact)) is not None:
-            kept = sizes.setdefault(key, dict(fact=fact, evidence=[]))
-            for item in fact.get('evidence', []):
-                if item not in kept['evidence']:
-                    kept['evidence'].append(item)
-    return sizes
+    return bound_prefix(bound, approx=False) + '-'.join(f'{n:g}' for n in key) + ' mm'
 
 def _size_fact(key, bound=None, **extra):
     """A size key ((value,) or (min, max) in mm) as a fact; a range is an interval. Two sizes (a Pair) are text."""
@@ -505,15 +499,12 @@ def _size_fact(key, bound=None, **extra):
         value=list(key) if len(key) == 2 else key[0], unit='mm', bound='interval' if len(key) == 2 else bound, **extra
     )
 
-def _one_size(facts):
-    """The size a detail prints for an article, when it prints exactly one."""
-    sizes = _sizes(facts)
-    return _size_fact(next(iter(sizes))) if len(sizes) == 1 else None
-
 def _size_conflicts_once(article):
     """The same sizes read under several names (constraint, shape, shape_size) are one conflict."""
 
-    def claimed(conflict):
+    def claimed(conflict):  # only the size fields: a spacing or a count conflict is never a size's
+        if conflict['field'] not in ('constraint', 'depth', *SIZES):
+            return None
         keys = [_size_key(dict(value=c['value'])) for c in conflict['claims']]
         return frozenset(keys) if all(keys) else None
 
@@ -592,7 +583,11 @@ def _printed_constraint(article, rows=()):
     _width_height(article)
     candidates = [(name, value) for name, value in article['other'].items() if name in SIZES]
     depth, sizes = article.get('depth'), ('constraint', *SIZES)
-    if _size_key(depth) is None or not _names_depth(depth):  # a bare size read as depth is a size
+    # a depth printed as a depth ('Depth 50 mm') stays the depth, also when its readings disagree (left null)
+    stated = _names_depth(depth) if depth else any(_names_depth(row.get('depth') or {}) for row, _ in rows)
+    if depth is None and stated:
+        pass
+    elif _size_key(depth) is None or not _names_depth(depth):  # a bare size read as depth is a size
         if depth and _size_key(depth) is None and isinstance(depth.get('value'), str):  # sizes of one page, 'a | b'
             article['other'].setdefault('size', depth)  # kept as printed, never lost
         candidates.append(('depth', depth))
@@ -613,7 +608,7 @@ def _width_height(article):
         if not all(facts) or any(f.get('bound') in ('minimum', 'maximum', 'approx') for f in facts):
             continue
         keys = [_size_key(f) for f in facts]
-        pages = [{e.get('page') for e in f.get('evidence') or []} for f in facts]
+        pages = [{e.get('page') for e in f.get('evidence') or []} - {None} for f in facts]  # a known page
         if not all(isinstance(key, tuple) for key in keys) or not pages[0] & pages[1]:
             continue
         evidence = {json.dumps(e, sort_keys=True): e for f in facts for e in f.get('evidence') or []}
@@ -987,6 +982,8 @@ def numbered_role_questions(article_db):
                 category='numbered_article_role',
                 message=message,
                 provenance=dict(pdf_page=pages[0] if pages else None, pages=pages),
+                # an answer to profile_role closes it (output/questions.py ABOUT)
+                _about=dict(profile_id=article['profile_id'], fields=['profile_role']),
             )
         )
     return questions
@@ -1003,8 +1000,9 @@ def printed_name(article):
     head = ' '.join(head.split()).strip(' -:*†‡')
     return head if re.search(r'[^\W\d_]{3}', head) else None  # a size alone ('9 mm') is not a name
 
-def build(catalogue, outputs):
-    """(article_db, assembly_db) for one catalogue, validated against the deliverable contract."""
+def build(catalogue, outputs, issues=None):
+    """(article_db, assembly_db) for one catalogue, validated against the deliverable contract. An article that
+    breaks the contract is left out with its relations, never the whole catalogue: why, in issues (a list)."""
     outside = _out_of_scope_outputs(outputs)
     aliases = _compact_ids(outputs)
     grouped, order, in_scope = {}, [], defaultdict(bool)
@@ -1040,6 +1038,16 @@ def build(catalogue, outputs):
             extra, core = article['other'].get(field), article.get(field)
             if extra and core and extra['value'] == core['value']:
                 del article['other'][field]
+    dropped = set()
+    for article in list(articles):
+        try:
+            CatalogueArticle.model_validate(article)
+        except ValidationError as error:
+            articles.remove(article)
+            dropped |= {article.get('profile_id'), article.get('label')} - {None}
+            if issues is not None:
+                why = ' '.join(str(error).split())
+                issues.append(f"{article.get('profile_id') or article.get('label')}: left out, {why}")
     labels = {a['label'] for a in articles}
     assemblies = []
     for output in outputs:
@@ -1050,13 +1058,18 @@ def build(catalogue, outputs):
             fastener = item.get('fastener_assigned')
             if fastener and fastener.get('article_id') in aliases:
                 fastener['article_id'] = aliases[fastener['article_id']]
+            if dropped & {p['article'] for p in item['participants']}:
+                continue  # a relation of an article left out
             assemblies.append(dict(item, catalogue=catalogue, detail_title=output.get('title')))
     # Each detail with relations or angles: where it is, its system and the angles printed in it.
     details = []
     for output in outputs:
         angles = deepcopy(output.get('angles') or [])
-        for part in (p for angle in angles for p in angle.get('between') or []):
-            part['article'] = aliases.get(part['article'], part['article'])
+        for angle in angles:
+            for part in angle.get('between') or []:
+                part['article'] = aliases.get(part['article'], part['article'])
+            if dropped & {p['article'] for p in angle.get('between') or []}:
+                angle['between'] = None  # a part left out: the angle is kept for the detail
         if output['assembly_database'] or angles:
             details.append(
                 dict(

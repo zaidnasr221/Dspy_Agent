@@ -6,7 +6,7 @@ one; a decimal comma ('22,5°') stays one number.
 
 import re
 
-from facade_dspy.knowledge.numbers import NUMBER, alternatives, printed_number
+from facade_dspy.knowledge.numbers import NUMBER, alternatives, bound_prefix, printed_number
 from facade_dspy.knowledge.rules import knowledge
 
 PRINTED = knowledge('printed_angle')
@@ -57,8 +57,7 @@ def angle_values(fact):
 
 def angle_text(key, bound=None):
     """An angle as text, with its printed limit: 'min 90°', '0-15°'."""
-    limit = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max '}.get(bound or '', '')
-    return limit + '-'.join(f'{n:g}' for n in key) + '°'
+    return bound_prefix(bound, approx=False) + '-'.join(f'{n:g}' for n in key) + '°'
 
 def angle_fact(key, bound=None, **extra):
     """An angle key as a fact in degrees; a range is an interval."""

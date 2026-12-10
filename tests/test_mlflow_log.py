@@ -35,3 +35,14 @@ def test_a_run_is_logged_to_mlflow(tmp_path, monkeypatch):
     run_id = log(_run(tmp_path).parent, experiment='test')
     logged = mlflow.get_run(run_id)
     assert logged.data.metrics['cost_usd'] == 1.5 and logged.data.tags['run_id'] == 'abc123'
+
+def test_a_side_tool_folder_is_its_own_run_and_released_calls_are_no_calls(tmp_path):
+    out = tmp_path / 'steps'
+    shutil.copytree(GOLDEN, out / 'data')
+    shutil.copytree(GOLDEN, out / 'run' / 'abc' / 'data')  # the run it worked on, mirrored
+    usage = dict(input_tokens=10, output_tokens=5)
+    ledger = [dict(usage=usage, reported_cost_usd=0.25), dict(status='settled', usage=None, reported_cost_usd=0)]
+    (out / 'cost_ledger.json').write_text(json.dumps(ledger), encoding='utf-8')
+    assert find_run(out) == out
+    _, metrics, _, _ = collect(out)
+    assert (metrics['cost_usd'], metrics['model_calls']) == (0.25, 1)

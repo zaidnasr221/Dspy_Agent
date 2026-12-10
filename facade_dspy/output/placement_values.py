@@ -4,12 +4,11 @@ placement of each table row. Shared by the article table (which values it carrie
 import json
 import re
 
-from facade_dspy.knowledge.numbers import parse_length
+from facade_dspy.catalogue.edge_spacing import edge_ends
+from facade_dspy.knowledge.numbers import bound_prefix, parse_length
 from facade_dspy.knowledge.fields import PLACEMENT_FIELDS
 
-BOUND = {'minimum': 'min ', 'min': 'min ', 'maximum': 'max ', 'max': 'max ', 'approx': 'approx '}
 RANGE = re.compile(r'(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?')
-UNRESOLVED_OFFSET = ' + offset not printed'  # an internal rule; never published
 
 def _number(value):
     """A number of the deliverable: always positive (#179); signed values are used only inside a calculation.
@@ -28,7 +27,7 @@ def _text(fact):
         return None
     value = fact['value']
     text = '-'.join(map(_number, value)) if isinstance(value, list) else _number(value)
-    text = BOUND.get(fact.get('bound'), '') + text + (' ' + fact['unit'] if fact.get('unit') else '')
+    text = bound_prefix(fact.get('bound')) + text + (' ' + fact['unit'] if fact.get('unit') else '')
     return text + (f" ({fact['condition']})" if fact.get('condition') else '')
 
 def _mm(value):
@@ -46,7 +45,7 @@ def _value(fact):
     approximate value or a value printed with its condition stays text as printed."""
     if not fact or fact.get('value') is None:
         return None
-    bound = BOUND.get(fact.get('bound'), '').strip()
+    bound = bound_prefix(fact.get('bound')).strip()
     values = fact['value'] if isinstance(fact['value'], list) else [fact['value']]
     unit = (fact.get('unit') or '').strip().lower()
     span = isinstance(fact['value'], str) and RANGE.fullmatch(fact['value'].strip())
@@ -82,9 +81,7 @@ def _edge(row):
     ends = {}
     for end in ('x0', 'x1'):
         low, high = numbers.get(end) or (None, None)
-        rule_low, rule_high = (
-            None if r is None or UNRESOLVED_OFFSET in r else r for r in rules.get(end) or (None, None)
-        )
+        rule_low, rule_high = rules.get(end) or (None, None)
         low, high = (low if low is not None else rule_low), (high if high is not None else rule_high)
         ends[end] = None if low is None and high is None else [_limit(low), _limit(high)]
     if ends['x0'] is None and ends['x1'] is None:
@@ -94,10 +91,10 @@ def _edge(row):
 def _quantity(value, bound, per):
     """A printed count and its basis ('2' per 'transom'); a rule or an approximate count stays text."""
     if value is None or isinstance(value, str) or bound == 'approx':
-        return (None if value is None else BOUND.get(bound, '') + _number(value)), per
+        return (None if value is None else bound_prefix(bound) + _number(value)), per
     if isinstance(value, list):  # a printed range of counts ('2-4 per side'): [min, max]
         return _range(*value), per
-    return _range(*{'min': (value, None), 'max': (None, value)}.get(BOUND.get(bound, '').strip(), (value,) * 2)), per
+    return _range(*{'min': (value, None), 'max': (None, value)}.get(bound_prefix(bound).strip(), (value,) * 2)), per
 
 def placement(row, details=None):
     """The published placement of an article-table row: page, detail, rail, condition and its values."""
@@ -189,13 +186,14 @@ def printed_values(article, placements):
         if f == 'quantity':
             values['quantity'], values['quantity_basis'] = _quantity(fact['value'], fact.get('bound'), fact.get('per'))
         else:
-            if f == 'edge_spacing':  # no end printed: both ends; always a range, an approximate value its number
+            if f == 'edge_spacing':  # its rail end, or both when none is printed; always a range
                 value = _pair(
                     _value(
                         dict(fact, condition=None, bound=None if fact.get('bound') == 'approx' else fact.get('bound'))
                     )
                 )
-                values[f] = {'x0': value, 'x1': value}
+                ends = edge_ends(fact.get('edge_reference'))
+                values[f] = {end: value if end in ends else None for end in ('x0', 'x1')}
             else:
                 values[f] = _value(dict(fact, condition=None))
         if json.dumps(values[f]) in shown:  # already carried by a placement

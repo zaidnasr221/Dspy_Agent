@@ -6,5 +6,12 @@
   "size_designation": "printed_size",
   "printed_range": "printed_size",
   "printed_range_beside_shape": "printed_size",
-  "dimension_across_profile": "printed_size"
+  "dimension_across_profile": "printed_size",
+  "profile_depth": "depth",
+  "article_depth": "depth",
+  "c_c_spacing": "spacing",
+  "centre_to_centre_spacing": "spacing",
+  "center_to_center_spacing": "spacing",
+  "qty": "quantity",
+  "colour": "color"
 }

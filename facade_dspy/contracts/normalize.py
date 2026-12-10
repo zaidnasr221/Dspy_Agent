@@ -1,73 +1,23 @@
-"""Representation repairs only. Original model JSON is always retained separately."""
+"""Representation repairs only. Original model JSON is always retained separately.
+
+The reply reaching here is already a valid PageResult (backends.typed_reply, then VisualResult): only what the
+schema cannot say is repaired - a table whose rows and columns differ in width, and a reference that names no
+part or detail of the region. A reference written as a part's ID, article number or label in another letter
+case is that part; any other is kept as an unresolved reference (a placeholder part, never a part identity) in
+a review bucket, so its relation or measurement is asked about.
+"""
 
 import json
 import re
-from facade_dspy.contracts.schema import Detail, Measurement, Node, Relation
 
 # Review bucket normalize() adds for references to a detail that is not on the region; not page content.
 UNASSIGNED_DETAIL = 'unassigned_references'
+_BOX = [0, 0, 1, 1]
 
 def normalize(parsed):
     data = json.loads(json.dumps(parsed))
     notes = []
-    extras = []
-    # Optional schema fields are kept as returned; derived from schema.py so the two never drift.
-    optional = {
-        kind: {name for name, field in model.model_fields.items() if not field.is_required()}
-        for kind, model in (('detail', Detail), ('node', Node), ('relation', Relation), ('measurement', Measurement))
-    }
-    box = [0, 0, 1, 1]
-    shapes = {
-        'detail': dict(id=None, title='Unclassified detail', drawing_refs=[], bbox=box),
-        'node': dict.fromkeys(('id', 'detail_id', 'article_id', 'kind', 'label', 'material', 'quantity', 'callout'))
-        | dict(kind='unclassified', label='Unlabelled item', bbox=box),
-        'relation': dict(source=None, predicate='unresolved_relation', target=None, basis='inference', condition=None)
-        | dict(bbox=box, evidence=None),
-        'measurement': dict(
-            subject=None, property='unclassified', value=None, unit=None, datum=None, condition=None, bbox=box
-        ),
-        'table': dict(id=None, title='Unclassified table', columns=[], units=[], rows=[], footnotes=[], bbox=box),
-        'instruction': dict(
-            detail_id=None, sequence=None, text='Unclassified instruction', condition=None, article_refs=[], bbox=box
-        ),
-        'row': dict(cells=[], bbox=box),
-    }
-
-    def shape(obj, kind, path):
-        if not isinstance(obj, dict):
-            extras.append({'path': path, 'unstructured_value': obj})
-            obj = {}
-        defaults = shapes[kind]
-        for key in list(obj):
-            if key not in defaults and key not in optional.get(kind, ()):
-                extras.append({'path': path, 'field': key, 'value': obj.pop(key)})
-        for key, default in defaults.items():
-            if key not in obj:
-                obj[key] = json.loads(json.dumps(default))
-                notes.append(f'{path}.{key}: missing field represented as unknown/empty; no value inferred.')
-        if obj.get('bbox') is None:
-            obj['bbox'] = [0, 0, 1, 1]
-            notes.append(f'{path}: unknown region uses whole-page locator.')
-        return obj
-
-    lists = {
-        'details': 'detail',
-        'nodes': 'node',
-        'relations': 'relation',
-        'measurements': 'measurement',
-        'tables': 'table',
-        'instructions': 'instruction',
-    }
-    for key, kind in lists.items():
-        data[key] = [shape(obj, kind, f'{key}[{i}]') for i, obj in enumerate(data.get(key) or [])]
-    data.setdefault('unresolved', [])
-    data.setdefault('page_kind', 'unclassified')
-    allowed = {'pdf_page', 'page_kind', 'unresolved'} | set(lists)
-    for key in list(data):
-        if key not in allowed:
-            extras.append({'path': 'page', 'field': key, 'value': data.pop(key)})
     for t in data['tables']:
-        t['rows'] = [shape(row, 'row', f'table {t["id"]} row {i + 1}') for i, row in enumerate(t['rows'])]
         width = max([len(t['columns'])] + [len(row['cells']) for row in t['rows']])
         if len(t['columns']) != width or any(len(row['cells']) != width for row in t['rows']):
             notes.append(
@@ -77,28 +27,10 @@ def normalize(parsed):
         t['units'] = (t['units'] + [None] * width)[:width]
         for row in t['rows']:
             row['cells'] = [None if x is None else str(x) for x in row['cells']] + [None] * (width - len(row['cells']))
-    for node in data['nodes']:
-        if node['article_id'] is not None:
-            node['article_id'] = str(node['article_id'])
-        if node['callout'] is not None:
-            node['callout'] = str(node['callout'])
-        if node['quantity'] is not None and not isinstance(node['quantity'], (int, float)):
-            extras.append({'path': node['id'], 'field': 'quantity', 'value': node['quantity']})
-            node['quantity'] = None
-            notes.append(f'{node["id"]}: nonnumeric quantity retained in unmapped source fields, not guessed.')
-    for r in data['relations']:
-        if r['basis'] not in ['explicit_text', 'drawing_reading', 'inference']:
-            extras.append({'path': 'relation', 'field': 'basis', 'value': r['basis']})
-            r['basis'] = 'inference'
-    for m in data['measurements']:
-        v = m['value']
-        if isinstance(v, dict) or (isinstance(v, list) and not all(isinstance(x, (int, float)) for x in v)):
-            m['value'] = json.dumps(v, ensure_ascii=False)
-            notes.append(f'Measurement {m["property"]}: structured value preserved as literal JSON text.')
     dids = {d['id'] for d in data['details']}
     unassigned = UNASSIGNED_DETAIL
 
-    def detail(ref, box):
+    def detail(ref):
         if ref in dids:
             return ref
         matches = [x for x in dids if str(x).casefold() == str(ref).casefold()]
@@ -106,12 +38,12 @@ def normalize(parsed):
             return matches[0]
         if unassigned not in dids:
             title = 'Unassigned source references — review bucket, not a separate drawing'
-            data['details'].append(dict(id=unassigned, title=title, drawing_refs=[], bbox=[0, 0, 1, 1]))
+            data['details'].append(dict(id=unassigned, title=title, drawing_refs=[], bbox=list(_BOX)))
             dids.add(unassigned)
         return unassigned
 
     for node in data['nodes']:
-        node['detail_id'] = detail(node['detail_id'], node['bbox'])
+        node['detail_id'] = detail(node['detail_id'])
     descriptions = {}
 
     def resolve(ref, box, allow_detail=False):
@@ -123,7 +55,7 @@ def normalize(parsed):
             x
             for x in data['nodes']
             if text.casefold()
-            in [str(x['id']).casefold(), str(x.get('article_id') or '').casefold(), x['label'].casefold()]
+            in [str(x['id']).casefold(), str(x.get('article_id') or '').casefold(), (x.get('label') or '').casefold()]
         ]
         if len(direct) == 1:
             return direct[0]['id']
@@ -134,9 +66,19 @@ def normalize(parsed):
             ident += 'x'
         named_dids = [d for d in dids if d != unassigned]
         explicit = [d for d in named_dids if re.search(r'(?<!\w)' + re.escape(d) + r'(?!\w)', text, re.I)]
-        target = explicit[0] if len(explicit) == 1 else named_dids[0] if len(named_dids) == 1 else detail(None, box)
+        target = explicit[0] if len(explicit) == 1 else named_dids[0] if len(named_dids) == 1 else detail(None)
         data['nodes'].append(
-            dict(shapes['node'], id=ident, detail_id=target, kind='unresolved_reference', label=text, bbox=box)
+            dict(
+                id=ident,
+                detail_id=target,
+                article_id=None,
+                kind='unresolved_reference',
+                label=text,
+                material=None,
+                quantity=None,
+                callout=None,
+                bbox=box,
+            )
         )
         descriptions[text] = ident
         notes.append(
@@ -150,11 +92,7 @@ def normalize(parsed):
     for m in data['measurements']:
         m['subject'] = resolve(m['subject'], m['bbox'], True)
     for ins in data['instructions']:
-        ins['detail_id'] = detail(ins['detail_id'], ins['bbox'])
+        ins['detail_id'] = detail(ins['detail_id'])
     if notes:
         data['unresolved'].append('Representation review: ' + ' '.join(notes))
-    if extras:
-        data['unresolved'].append(
-            'Additional model fields preserved in metadata; review unmapped fields before engineering use.'
-        )
-    return data, {'notes': notes, 'unmapped_fields': extras}
+    return data, {'notes': notes, 'unmapped_fields': []}

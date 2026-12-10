@@ -186,9 +186,8 @@ def _other_places(facts, chosen, field):
     return found
 
 def _installation_place(fact):
-    rail = frozenset(rules.label_words(fact.get('rail')).split())
-    end = (fact.get('edge_reference') or {}).get('rail_end')
-    return rail, end, rules.label_words(fact.get('condition')), rules.label_words(fact.get('datum'))
+    """Where an installation value is printed, as the deliverables compare it (conflicts.place_of)."""
+    return tuple(place_of(fact))
 
 def _same_place(left, right):
     """The same place as printed: rail, rail end, condition and datum all equal. A part the catalogue does
@@ -256,6 +255,7 @@ def _article(record, nodes, index, used, sheets=frozenset()):
         sources=[],
         conflicts=[],
         other={},
+        places={},
         missing_information=[],
     )
     for field in FIELDS:
@@ -265,7 +265,8 @@ def _article(record, nodes, index, used, sheets=frozenset()):
         if field == 'spacing':
             facts = [fact for fact in facts if not is_repeat_span(fact.get('value'))]
         if field == 'quantity':
-            # A stated quantity rule takes precedence over the count seen in a drawing.
+            # A count is a measurement of the part: a quantity drawn or a table cell's (read in other, 'Qty') is
+            # kept in the internal record only.
             facts = [f for f in facts if 'canonical_subject_id' in f]
         if field in ('edge_spacing', 'spacing'):
             facts = _merge_bounds(facts)
@@ -291,9 +292,13 @@ def _article(record, nodes, index, used, sheets=frozenset()):
                 item['missing_information'].append('quantity reference occurrence unresolved')
         item['conflicts'] += [dict(c, field=field) for c in conflicts]
         if field in article_index.INSTALLATION_FIELDS:
-            # 'other' holds plain values: the place and the 'per' are in the name.
-            for name, other in _other_places(facts, fact, field).items():
-                item['other'][name] = _value(other)
+            # the value printed at another place (rail, rail end, condition): a reading of the field there, compared
+            # with the other details' readings at that place (deliverables._places)
+            for other in _other_places(facts, fact, field).values():
+                placed = _edge(other) if field == 'edge_spacing' else _value(other, rail=other.get('rail'))
+                if field == 'quantity':
+                    placed['per'] = other.get('per')
+                item['places'].setdefault(field, []).append(placed)
     for field in ('material', 'finish', 'color'):
         facts = [
             dict(value=n[field], provenance=n['provenance'], occurrence_id=n['canonical_id'])

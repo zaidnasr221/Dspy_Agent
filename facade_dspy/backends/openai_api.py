@@ -18,6 +18,16 @@ from facade_dspy.core.tool_protocol import (
 )
 from facade_dspy.contracts.prompts import IDENTITY_RULES, READING_RULES, RELATION_RULES, REVIEW_RULES
 
+def _texts(response):
+    """The text parts of a reply's messages."""
+    return [
+        part['text']
+        for item in response.get('output', [])
+        if item['type'] == 'message'
+        for part in item.get('content', [])
+        if part['type'] == 'output_text'
+    ]
+
 class OpenAIResponses(HttpBackend):
     name, url, count_endpoint = 'OpenAI', 'https://api.openai.com/v1/responses', '/input_tokens'
 
@@ -28,6 +38,10 @@ class OpenAIResponses(HttpBackend):
         self.key = os.environ.get('OPENAI_API_KEY', '').strip()
         if not self.key:
             raise AuthenticationFailure('Set OPENAI_API_KEY for the OpenAI backend')
+
+    def timeout(self, endpoint, payload):
+        # Replies are not streamed, so the wait grows with the output cap (as for Anthropic); counting is quick.
+        return 60 if endpoint == self.count_endpoint else max(300, 120 + payload.get('max_output_tokens', 0) // 40)
 
     def headers(self):
         return {'Authorization': 'Bearer ' + self.key, 'Content-Type': 'application/json'}
@@ -40,15 +54,9 @@ class OpenAIResponses(HttpBackend):
             return RateLimitFailure('OpenAI rate limit: ' + message)
         return None
 
-    def _completed(self, task, raw):
+    def _completed(self, raw):
         response = read(raw)
-        outputs = [
-            part['text']
-            for item in response.get('output', [])
-            if item['type'] == 'message'
-            for part in item.get('content', [])
-            if part['type'] == 'output_text'
-        ]
+        outputs = _texts(response)
         if response.get('status') != 'completed' or not outputs:
             return None
         try:
@@ -66,7 +74,7 @@ class OpenAIResponses(HttpBackend):
             reasoning_effort=self.reasoning_effort,
         )
 
-    def saved_reply(self, task, request_hash):
+    def saved_reply(self, request_hash):
         """A complete reply already paid for this exact request (same prompt, images, model, settings).
         Recorded in tool_cache with the raw file's hash; replies paid before that index existed are
         found through the budget ledger, which records each request's hash and attempt."""
@@ -80,12 +88,12 @@ class OpenAIResponses(HttpBackend):
                 or filehash(raw) != saved.get('raw_sha256')
             ):
                 raise ToolFailure('Saved OpenAI reply changed; no request sent')
-            return self._completed(task, raw)
+            return self._completed(raw)
         ledger = self.run / 'cost_ledger.json'
         for row in reversed(read(ledger) if ledger.exists() else []):
             raw = self.run / 'raw_responses' / (row['attempt_id'] + '.json')
             if row.get('request_hash') == request_hash and row.get('status') == 'settled' and raw.exists():
-                reply = self._completed(task, raw)
+                reply = self._completed(raw)
                 if reply is not None:
                     return reply
         return None
@@ -126,7 +134,7 @@ class OpenAIResponses(HttpBackend):
             'coverage_check': 2000,
         }[task]
         request_hash = objecthash(base)
-        saved = None if FRESH_READ.get() else self.saved_reply(task, request_hash)
+        saved = None if FRESH_READ.get() else self.saved_reply(request_hash)
         if saved is not None:
             return saved  # the same request was paid before: replay its reply at no cost
         count = self.request('/input_tokens', {k: base[k] for k in ('model', 'input', 'text')})['input_tokens']
@@ -164,13 +172,7 @@ class OpenAIResponses(HttpBackend):
             if (details or {}).get('reason') == 'max_output_tokens':
                 raise IncompleteRead(f'OpenAI {task} incomplete: {details}')  # cut short by size
             raise ToolFailure(f'OpenAI {task} not completed: {details}')
-        outputs = [
-            part['text']
-            for item in response.get('output', [])
-            if item['type'] == 'message'
-            for part in item.get('content', [])
-            if part['type'] == 'output_text'
-        ]
+        outputs = _texts(response)
         if not outputs:
             raise ToolFailure('OpenAI completed without JSON output')
         try:

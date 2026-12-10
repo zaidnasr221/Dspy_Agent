@@ -20,6 +20,7 @@ def knowledge(name):
 
 # Drawing/sheet numbers are not article IDs. Conventions live in knowledge/catalogue_conventions.json.
 DRAWING_REFERENCE_PATTERNS = tuple(knowledge('catalogue_conventions')['drawing_reference_patterns'])
+NON_ARTICLE_WORDS = '|'.join(re.escape(w) for w in knowledge('catalogue_conventions')['non_article_words'])
 
 ARTICLE_PATTERNS = (
     r'[A-Za-z][A-Za-z0-9_.-]{2,24}',  # EM070, ALU-50-123
@@ -74,7 +75,8 @@ PREDICATES = {
     ),
     'moves_relative_to': ('SOURCE is explicitly allowed to move relative to TARGET in service.', ('movement',)),
     'other': (
-        'An explicitly shown or specified relationship not covered above. Explain exactly what connects the parts in evidence.',
+        'An explicitly shown or specified relationship not covered above. Say exactly what connects the parts in '
+        'relation_clarification.',
         (),
     ),
     'fastened_by': (
@@ -185,6 +187,8 @@ def literal_article(value, kind=''):
     if not re.search(r'\d', text) or drawing_reference(text) or measurement(text) or contains_measurement(text):
         return False
     if not re.search(r'[A-Za-z]|\d{3}', text):  # a letter or three digits in a row: '45-45', '6-7', '2/2' are not IDs
+        return False
+    if re.match(rf'(?i)(?:{NON_ARTICLE_WORDS})\.?\s+\d', text):  # 'POSITION 1', 'Detail 3': a step or a drawing
         return False
     if any(k in (kind or '').casefold() for k in TOOL_KIND_KEYWORDS) and _fullmatch_any(TOOL_ARTICLE_PATTERNS, text):
         return True

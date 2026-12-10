@@ -1,9 +1,9 @@
 PIECE LAYOUT (this page prints spacings, edge distances or counts along rails). On a piece_layout page:
    For each rail and each article placed along it record Measurement rows with rail and condition. Use the drawing's
    section heading, such as the glazing type, as the condition.
-   Every edge_spacing, spacing and spacing_span measurement must have rail set to the side or member the
-   dimension runs along (horizontal or vertical edge, or the member name). Never leave rail empty:
-   horizontal and vertical rails often print different limits, and a value without its rail cannot be used.
+   Set rail on every edge_spacing, spacing and spacing_span measurement to the side or member the dimension
+   runs along (horizontal or vertical edge, or the member name), as printed or drawn: horizontal and vertical
+   rails often print different limits. When you cannot tell the rail, leave it null and say why in unresolved.
    For a dimension chain along a rail, record each printed segment verbatim as its own measurement
    in order: edge segment from the end or axis, then the spacings between pieces. Preserve each
    segment's bound, including approximate values. Never add segments together. Record a segment

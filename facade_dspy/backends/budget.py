@@ -54,7 +54,7 @@ class Budget:
                             status='reserved',
                             reserved_usd=amount,
                             preflight=preflight,
-                            cost_mode=preflight.get('backend', 'Claude Code')
+                            cost_mode=preflight.get('backend', 'model')
                             + ' client-side estimate; not a guaranteed provider billing ceiling',
                         )
                     )
@@ -165,7 +165,5 @@ class Budget:
             largest_overrun_usd=self.largest_overrun(rows),
             committed_estimate_usd=spent + held,
             headroom_usd=self.cap - spent - held,
-            full_cli_precount_available=False,
             provider_hard_cost_guarantee=False,
-            limit='CLI caps can be exceeded within a request and estimates may differ from billing. Strict pre-counting requires the existing direct API path.',
         )

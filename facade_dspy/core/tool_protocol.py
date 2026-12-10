@@ -1,4 +1,4 @@
-"""Shared failures and secret redaction for independent CLI adapters."""
+"""Shared failures and secret redaction for the model backends."""
 
 import os
 import re
@@ -11,7 +11,7 @@ class ReplyRejected(ValueError):
     the region is left for review. Any other ValueError is a bug and stops the run."""
 
 class NetworkFailure(ToolFailure):
-    """The backend call did not reach the provider or got no complete reply (see NETWORK_ERRORS)."""
+    """The backend call did not reach the provider or got no complete reply."""
 
 def network_errors():
     """What only the network raises during a backend call; a local file or encoding error is a bug."""

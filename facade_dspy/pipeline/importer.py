@@ -54,7 +54,7 @@ def copy_receipt(folder, run, receipt):
         if receipt.get(key)
     ]
 
-def import_regions(run, folder, source, queue, units, profile=None):
+def import_regions(run, folder, source, queue, units):
 
     for unit in units:
         if not unit['imported']:

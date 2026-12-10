@@ -11,6 +11,8 @@
   "page_label_patterns": ["\\bD-\\d+\\b"],
   "_patterns": "Every pattern list is matched with finditer and the whole match is kept, so a pattern may use groups. The local index records a hash of these lists only: editing the _ notes does not refuse an existing index, changing a list does.",
   "page_references": "printed",
+  "_non_article_words": "A label starting with one of these words, then a number ('POSITION 1', 'Detail 3', 'Fig 12'), names a step, a drawing or a page, never an article.",
+  "non_article_words": ["position", "pos", "step", "detail", "section", "page", "fig", "figure", "sheet", "view", "note", "scale"],
   "ditto_markers": ["- do -", "do.", "ditto", "〃", "\""],
   "_profile_section_headings": "Headings that open a section of profile drawings, read in a page's header or title: the reader classifies such a page as profile_drawings. Any catalogue: add a heading here, never in a prompt.",
   "profile_section_headings": ["Profiles", "Profile drawings", "Profile system", "Profile sections"]

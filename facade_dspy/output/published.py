@@ -252,13 +252,13 @@ def _review(article_db, assembly_db):
         if missing := _fields(item.get('missing_information')):
             message = f"{names}: not printed: {', '.join(missing)}"
             items.append(question('missing_information', message, dict(pdf_page=item['page'])))
+        if notes := _notes(item.get('missing_information')):
+            items.append(question('unresolved', f"{names}: {'; '.join(notes)}", dict(pdf_page=item['page'])))
     for detail in assembly_db.get('details') or []:
         for angle in detail['angles']:
             names = ' / '.join(p['article'] for p in angle.get('between') or []) or 'the whole detail'
             message = f"angle {_text(angle)}: {names}"
             items.append(question('evidence', message, dict(pdf_page=detail['page']), evidence=angle['evidence']))
-        if notes := _notes(item.get('missing_information')):
-            items.append(question('unresolved', f"{names}: {'; '.join(notes)}", dict(pdf_page=item['page'])))
     unique = {json.dumps(item, sort_keys=True): item for item in items}
     return list(unique.values())
 
@@ -371,6 +371,7 @@ def apply_answers(published, questions, answers):
         return published, [*questions, question('invalid_answer', 'answers.json: must be a list of answers', {})]
     for answer in answers:
         pid = answer.get('profile_id') if isinstance(answer, dict) else None
+        pid = pid if isinstance(pid, str) else None  # a profile_id that is no text names no article
         kept = deepcopy(articles.get(pid))
         try:
             notes = []  # what the answer leaves to ask

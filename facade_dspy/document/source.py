@@ -569,6 +569,12 @@ def split_unit(unit, cut=None):
 
 def prepare_images(run, unit, folder):
     folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.iterdir():  # every file in the folder is sent: a support page of an earlier run is not
+        if old.is_file():
+            try:
+                old.unlink()
+            except OSError:  # held by another program (Windows): it is written over, or left as it is
+                pass
     n = unit['pdf_page']
     shutil.copy2(run / 'images' / f'p{n:04}.png', folder / 'source.png')
     with pymupdf.open(run / 'source.pdf') as pdf:
