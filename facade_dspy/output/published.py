@@ -24,7 +24,7 @@ from facade_dspy.catalogue.lengths import pair_key
 FIELDS = ('depth', 'constraint', *FINISH_FIELDS)  # the published article's own values; constraint is published only
 SIZES = ('depth', 'constraint')
 PLACED = tuple(f for f in PLACEMENT_FIELDS if f != 'quantity')  # other keys named after them ('spacing_rule')
-AS_PRINTED = ('profile_id', 'fastener', 'catalogue', 'system', 'detail_id')
+AS_PRINTED = ('profile_id', 'fastener', 'catalogue', 'system', 'detail_id', 'alternative')
 NO_DETAIL = dict(page=None, detail=None)
 ZERO = re.compile(r'(?<![\w.])0(?:\.0+)?(?![\w.])')
 
@@ -270,8 +270,8 @@ def _review(article_db, assembly_db):
 
 def lowercase(value, key=None):
     """Every text of a deliverable in lowercase, so the same word is never two values. An article ID stays
-    exactly as printed (profile_id, and a fastener that can be one), as do the catalogue name and the system code
-    (SG / CC)."""
+    exactly as printed (profile_id, a fastener that can be one, and the article printed as an alternative), as do
+    the catalogue name and the system code (SG / CC)."""
     if isinstance(value, dict):
         return {k: lowercase(v, k) for k, v in value.items()}
     if isinstance(value, list):

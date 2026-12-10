@@ -52,9 +52,24 @@ Work in this order:
 4. COMPONENTS (nodes). One node per physical part shown or listed: profile, gasket, isolator,
    spacer, setting block, bracket, cleat, anchor, fastener, glass, sealant, tool, accessory.
    - article_id: only a number printed for that part (in a callout, leader label or table row).
-     Copy it exactly as printed, with a mark printed beside it ('*', '†'): a marked number is another part.
-     The one exception: a mark that refers to a note printed with the same mark for that part ('* Black
-     anodized ...') is the note's reference, not part of the number: copy the number without it.
+     Copy it exactly as printed, with a mark printed beside it: a marked number is another part. The one
+     exception: a symbol before or after the number ('*', '†', '■', '●', '◆', '□', '○', '✱', '°') that a legend or
+     footnote on the page explains ('* Black anodized ...', '□ Aluminium') is the legend's reference, not part of
+     the number: copy the number without it and record what the legend says, a material or finish it names in
+     material or finish, a color in color, anything else (only for coating, an approval) as a measurement of the
+     part with property note (a packing quantity or length: packing_unit), value as printed.
+     Brackets around a number mean what the page's legend says. When the legend says they mark another system
+     or variant, the bracketed number is its own part: record it, with a measurement of it with property
+     system_variant, value that system or variant as printed. Without such a legend, a number in brackets right
+     after a part's name is that part's number ('<printed name> (<article_no>)'); brackets holding a size, a
+     length, an angle or a color hold that value, never a part's number.
+     'A or B' printed for one part: two parts, each its own node, each with a measurement with property
+     alternative, value the other's number as printed; an alternative is not a relationship. 'A & B' or 'A + B'
+     in one label: two parts, each its own node. '(not shown)' after a part: record the part (the bbox of its
+     label) but never relate it from the drawing.
+     Text inside a drawn shape is that shape's (its number or name), unless it names another part, by that
+     part's own number or a part word unlike the shape (sleeve, connector, insert, steel tube), with an outline of
+     its own around it (hatched, dashed or drawn inside): then it is that inner part's.
      Never invent, complete, or reuse a number from another part.
      Follow each leader line to its end. {leader_rule} Where labels or lines are close together, match
      each label to its own line. A number too small or blurred to read every character, or a line whose end
@@ -79,7 +94,9 @@ Work in this order:
      fasteners, with null article_id. Do not create a fastener from a fixing hole alone.
    - Not components: dimensions, sizes ('20.5mm', '5 - 7 mm'), drawing/sheet numbers, position or
      step labels ('POSITION 1'), section marks. Use kind 'dimension', 'drawing_reference' or
-     'position' if you must record them, and leave article_id null.
+     'position' if you must record them, and leave article_id null. A number in a circle or balloon ('①', '1')
+     is a step or callout number, never an article number; when a list on the page maps it to a part, use that
+     part's number and name.
    - callout: the callout or leader text exactly as printed for the part. quantity: a count printed for the part
      (a parts list '4 pcs'), never counted from the drawing. Unknown material, quantity or screw size stays null.
      Never infer screw counts from holes.

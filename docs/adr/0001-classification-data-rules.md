@@ -39,6 +39,7 @@ reviewed.
 | 3.2 A part with no printed ID has no article record; it may appear in a relation by its printed name. | Relations with at least one numbered part are published; the unnumbered part shows its printed name, else the drawn kind ("glass"). |
 | 3.3 A base ID drawn with a size links to the one variant printed for that size ("A100" + 11.5 → "A100-11.5"). | `articles.link` / `linked_id`: the part is published under the matched variant's ID. |
 | 3.4 No variant or several match: linked to the base ID, with a question; never dropped. | `article_variant_unresolved` / `variant not identified` question. |
+| 3.5 How an article number is printed (2026-12-10). | A symbol beside the number that a legend or footnote on the page explains is not part of it: its meaning goes to material, finish, color, or `other.note` / `other.packing_unit`; an unexplained mark makes another part (as before). Brackets mean what the legend says: another system or variant is its own part with `other.system_variant` (published); without a legend, a number in brackets after a name is that part's. `A or B`: two parts, each with `other.alternative` (the other's number, as printed), never a relation; `A & B`: two parts; `(not shown)`: never related from the drawing. Text inside a shape is that shape's, unless it names another part with an outline of its own. A circled number is a step, never an article; a phone, fax, P.O. box, DIN / ISO, document or test report number is never an article (`non_article_words`). |
 
 ### 4. Role and system type
 
