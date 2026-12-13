@@ -123,13 +123,25 @@ Work in this order:
    column header (a table row that shows the article's shape, in any column) and on a profile sheet. A size
    inside the article's printed name ('<name> (8mm)') is part of the name: record it as a measurement with the
    property name size_in_name, also when a size is printed beside the shape, and never as printed_size or depth.
-   A shape can print two sizes, one for each direction. When the page names them (W / H, width / height) or draws
-   them as a horizontal and a vertical dimension of the shape, record two measurements: printed_width (the one
-   named width, or the horizontal one on the page) and printed_height (the one named height, or the vertical
-   one); in the printed name, width_in_name and height_in_name. Each is a number or a range. Two sizes printed
+   A size printed under an article's pictogram or legend icon ('<article_no> / 6 mm') is beside its shape too.
+   A table column headed by a letter or a size word with a unit ('x / mm', 'X (mm)', 'a (mm)', or the unit in a
+   header above), the letter marked on the article's own drawing on the page, holds the printed_size of the
+   article in the same row. Not when the column describes something outside the part (the infill, the glass or
+   glazing thickness, an opening, a vent width): keep that value under its column name, never printed_size.
+   When a merged header spans a size column and an article-number column, the size is the article's under that
+   header, never the nearest column's. Two shapes drawn in one cell: each takes its own size.
+   Sizes the page marks with letters other than width and height ('x', 'y', 'A', 'B', 'C'), and several sizes
+   dimensioned around one shape: each is a printed_size, the letter in condition, all of them recorded.
+   A shape can print two sizes, one for each direction. Only when the page names them (W / H, width / height), or
+   both are on the same shape, one horizontal and one vertical, record two measurements: printed_width (the one
+   named width, or the horizontal one) and printed_height (the one named height, or the vertical one); in the
+   printed name, width_in_name and height_in_name. Each is a number or a range. Two sizes printed
    'a x b' with no names ('12 x 8') are one measurement, printed_size (size_in_name in the name), copied as
    printed: never decide which is the width. A range ('7-9', '7 to 9') is one size, never a width and a height.
-   Any other form ('12/8') is copied as printed.
+   Any other form ('12/8') is copied as printed. A tolerance ('15.5 +0.5', '12 ±0.2') is copied as printed.
+   A length is never a size: a bar or cut length ('(4 m)', 'l = 120 mm', 'L=50mm', '<n> mm long') is the
+   property length, also inside a printed name, never size_in_name or printed_size. A size after 'for' or
+   'suitable for', or after another part's number, inside a name is that other part's, never this part's.
    An angle is a number printed with the degree sign, a small circle above or after it ('90°', '0°-15°'). The small
    circle is the degree sign, never a zero: '90°' is 90, not 900. An angle is never a size, a depth or a length.
    A small circle right after an article number, one a legend or footnote on the page explains, or the 'N°' of a
