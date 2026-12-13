@@ -171,7 +171,9 @@ Work in this order:
    Two angles printed one above the other on one arc or inside one part ('160°' over '180°') are one range,
    [160, 180] with bound interval, never two angles. An angle printed as a relation ('0° ≤ A ≤ 5°', 'A max 7°',
    '≤ 5°'): two printed limits are [min, max] with bound interval, one limit is bound minimum or maximum; take the
-   printed numbers as they are, never correct the signs, and put the letter (A, α) in datum.
+   printed numbers as they are, never correct the signs, and put the letter (A, α) in datum, with its printed
+   definition when the page gives one ('Cap rake angle = A' gives datum 'A (cap rake angle)').
+   A word printed on an angle arc instead of a number ('VARIABLE') is that angle, value as printed, unit null.
    An angle dimension in an assembly drawing (an arc between two lines, with its printed angle) belongs to the
    detail: record one measurement per printed angle, subject the detail ID, property angle, unit '°', even when
    the same value is printed again between other parts; never merge them. Follow both arms of the arc (or their

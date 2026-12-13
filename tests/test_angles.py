@@ -180,3 +180,10 @@ def test_a_drawing_angle_with_a_tolerance_is_kept_as_printed():
     refs = {'o1': 'M1', 'o2': 'T1'}
     angle = assembly._angle(_drawing_angle('180±10', ['o1', 'o2']), refs, {key: {} for key in refs}, [])
     assert (angle['value'], angle['unit'], [p['article'] for p in angle['between']]) == ('180±10°', None, ['M1', 'T1'])
+
+def test_a_word_printed_on_an_angle_arc_is_published_as_printed():
+    from facade_dspy.catalogue.assembly import _angle
+    from facade_dspy.output.published import _angle as published
+
+    printed = dict(value='VARIABLE', unit=None, bound=None, canonical_between=None, provenance=dict(pdf_page=1))
+    assert published(_angle(dict(printed, evidence='VARIABLE'), {}, {}, [])) == 'VARIABLE'
