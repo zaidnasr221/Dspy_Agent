@@ -27,7 +27,13 @@ RAIL_MATCHERS = [
 ]
 MEMBER_MATCHERS = [(pattern, rail) for pattern, rail in RAIL_MATCHERS if rail in NOTATION['member_rails']]
 FIELDS = set(MEASURED_FIELDS)
-BOUNDS = {'minimum': 'min', 'maximum': 'max', 'exact': 'exact', 'approx': 'approx'}
+BOUNDS = {
+    'minimum': 'min',
+    'maximum': 'max',
+    'exact': 'exact',
+    'approx': 'approx',
+    'interval': 'exact',
+}  # one value read as an interval
 
 def _cue(key):
     patterns = []

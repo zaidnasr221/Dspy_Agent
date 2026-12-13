@@ -277,3 +277,9 @@ def test_a_dimension_line_with_no_offset_printed_on_its_rail_is_the_end_to_centr
     assert db == [100] and rows['top']['edge_spacing']['x0'] == [100, 100]
     db, _ = _db_and_table([edge, measurement('toggle offset', 30, 'top', evidence='toggle offset 30')])
     assert db == [130]  # an offset printed on the same rail is still added
+
+def test_an_edge_range_printed_high_to_low_is_the_same_range():
+    from facade_dspy.catalogue.catalogue_databases import _edge_distance
+
+    high_to_low = _edge_distance(dict(value=[150.0, 100.0], unit='mm', edge_reference=None))
+    assert high_to_low['value'] == _edge_distance(dict(value=[100.0, 150.0], unit='mm', edge_reference=None))['value']

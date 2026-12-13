@@ -433,16 +433,17 @@ def _offset_depth(article, rows):
         return
     depths = {}
     for row, output in sorted(rows, key=lambda pair: output_level(pair[1])):
-        edge = row.get('edge_spacing') or {}
-        reference = edge.get('edge_reference') or {}
-        raw = reference.get('offset')
-        if type(raw) not in (int, float):
-            continue
-        parsed = parse_length(abs(raw), reference.get('offset_unit') or edge.get('unit') or 'mm')
-        if parsed is None:
-            continue
-        evidence = depths.setdefault(round(2 * parsed[0], 6), (output['page'], [], output_level(output)))[1]
-        evidence.extend(e for e in edge.get('evidence', []) if e not in evidence)
+        # the offset printed with the row's edge value or at another place of it (the other rail end)
+        for edge in [row.get('edge_spacing') or {}, *(row.get('places') or {}).get('edge_spacing', [])]:
+            reference = edge.get('edge_reference') or {}
+            raw = reference.get('offset')
+            if type(raw) not in (int, float):
+                continue
+            parsed = parse_length(abs(raw), reference.get('offset_unit') or edge.get('unit') or 'mm')
+            if parsed is None:
+                continue
+            evidence = depths.setdefault(round(2 * parsed[0], 6), (output['page'], [], output_level(output)))[1]
+            evidence.extend(e for e in edge.get('evidence', []) if e not in evidence)
     ranks = [rank for _, _, rank in depths.values()]
     if depths and ranks.count(ranks[0]) == 1:  # two depths from the same source level: none (engineer)
         value, (_, evidence, _) = next(iter(depths.items()))
@@ -890,7 +891,9 @@ def _quantity_text(article):
         rules.append(rule)
         article['quantity'] = counts and _normalised('quantity', counts)
     elif core and (count := isinstance(core.get('value'), str) and _count(core['value'])):
-        article['quantity'] = dict(core, value=count[0], bound=count[1] or core.get('bound'), per=count[2])
+        article['quantity'] = dict(
+            core, value=count[0], bound=count[1] or core.get('bound'), per=count[2] or core.get('per')
+        )
     places = (article.get('places') or {}).get('quantity') or []
     if any(_is_rule(fact.get('value')) for fact in places):
         rules += [fact for fact in places if _is_rule(fact.get('value'))]
@@ -899,7 +902,11 @@ def _quantity_text(article):
     count = extra and _count(extra.get('value'))
     if count and article.get('quantity') is None:
         article['quantity'] = dict(
-            extra, value=count[0], bound=count[1] or extra.get('bound'), per=count[2], per_article=None
+            extra,
+            value=count[0],
+            bound=count[1] or extra.get('bound'),
+            per=count[2] or extra.get('per'),
+            per_article=None,
         )
         article['quantity']['per_occurrence_id'] = None
     elif extra and not count and not joined_counts(extra.get('value')):
@@ -935,13 +942,13 @@ def _length_rule(article):
         )
     if not candidates:
         return
-    rule = deepcopy(candidates[0][1])
+    rule, moved = deepcopy(candidates[0][1]), set()
     for name, fact in candidates:
         if fact['value'] == rule['value']:
             rule['evidence'] += [e for e in fact.get('evidence', []) if e not in rule['evidence']]
             del other[name]
+            moved.add(name)  # its questions are the length_rule's; a name left in other keeps its own
     other['length_rule'] = rule
-    moved = {name for name, _ in candidates}
     article['conflicts'] = [dict(c, field='length_rule') if c['field'] in moved else c for c in article['conflicts']]
 
 def _numbered_role(article, rows):

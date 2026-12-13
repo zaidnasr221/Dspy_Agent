@@ -7,7 +7,7 @@ import re
 from collections import defaultdict
 
 from facade_dspy.catalogue.conflicts import conflict_text
-from facade_dspy.contracts.published_schema import Article, ArticleDB, AssemblyDB, Placement
+from facade_dspy.contracts.published_schema import Article, ArticleDB, AssemblyDB
 from facade_dspy.output.questions import asked_fields, close, not_printed, question
 from facade_dspy.output.units import in_mm, section_size
 from facade_dspy.output.placement_values import (
@@ -296,7 +296,7 @@ def _zeros(articles):
                 yield question('zero_value', message, where, about=(article['profile_id'], [field]), field=field)
 
 ARTICLE_FIELDS = set(Article.model_fields) - {'profile_id', 'placements', 'other', 'pages'}
-PLACEMENT_FIELDS = set(Placement.model_fields) - {'page', 'rail'}
+ANSWERED_PLACES = ('edge_spacing', 'spacing', 'quantity')  # a placement's values; never its detail or condition
 
 def _fold(value):
     """A rail is matched as the published deliverables print it: in lowercase."""
@@ -327,11 +327,11 @@ def _answer(article, answer, asked=(), notes=None):
     notes = [] if notes is None else notes  # what the answer leaves to ask
     if not isinstance(answer, dict) or not {'profile_id', 'field', 'value'} <= set(answer):
         return 'an answer needs profile_id, field and value'
-    field, value = answer['field'], answer['value']
+    field, value = answer['field'], _positive(answer['value'])
     if article is None:
         return f"no published article {answer['profile_id']}"
     if answer.get('page') is not None or answer.get('rail') is not None:
-        if field not in PLACEMENT_FIELDS:
+        if field not in ANSWERED_PLACES:
             return f'{field} is not a placement field'
         where = [
             p
@@ -354,12 +354,20 @@ def _answer(article, answer, asked=(), notes=None):
                     article['other']['quantity_basis'] = summary['quantity_basis']
     elif field in ARTICLE_FIELDS:
         article[field] = value
+    elif value is None:
+        return f'{field}: an other value needs a value'
     elif field in article['other'] or field in asked:
         article['other'][field] = value if isinstance(value, (str, dict)) else json.dumps(value)
     else:
         return f'{field} is not a field of the article'
     Article.model_validate(article)  # a value of the wrong shape is refused here
     return None
+
+def _positive(value):
+    """Every published number is positive (ADR 1.3), an answered one too."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, list)):
+        return value
+    return [_positive(v) for v in value] if isinstance(value, list) else abs(value)
 
 def apply_answers(published, questions, answers):
     """The reviewer's answers (answers.json: profile_id, field, value, and page/rail for one placement) fill

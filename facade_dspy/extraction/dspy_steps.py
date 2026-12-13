@@ -344,7 +344,9 @@ def complete(outputs, backend, workdir, images, page_text=None, max_calls=50, pa
                 shutil.copy2(images[page], folder / 'source.png')
         value, receipts = saved or _step(signature, reward, backend, folder, **inputs)
         if saved is None:
-            calls += max(1, len(receipts))  # each attempt of the step is a paid call
+            calls += max(
+                1, sum('error' not in r for r in receipts)
+            )  # each attempt is a paid call; a failure note is not
         resumed = dict(resumed=True) if saved else {}
         log.append(dict(step=signature.__name__, **about, accepted=value is not None, receipts=receipts, **resumed))
         return value

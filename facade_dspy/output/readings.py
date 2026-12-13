@@ -426,8 +426,8 @@ def _add_tables(region, found):
             )
             for col, cell in zip(t['columns'], row['cells']):
                 if cell and col in id_columns:
-                    found, drawing_refs, leftover = rules.table_articles(cell)
-                    for ref in found:
+                    ids, drawing_refs, leftover = rules.table_articles(cell)
+                    for ref in ids:
                         registry[rules.article_key(ref)].append(
                             dict(
                                 kind='table_reference',

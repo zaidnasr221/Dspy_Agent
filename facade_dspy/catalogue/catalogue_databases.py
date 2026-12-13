@@ -19,15 +19,12 @@ def _edge_distance(measurement):
     value = measurement['value']
     reference = measurement.get('edge_reference') or {}
     values = value if isinstance(value, list) else [value]
+    if len(values) == 2 and all(type(v) in (int, float) for v in values):
+        values = sorted(values)  # a range printed high to low ('150-100') is the same range
     results = None
     # An offset linked from elsewhere that conflicts, or several rails' offsets for one value: unresolved.
     ambiguous = measurement.get('_offset_conflicts') or measurement.get('offset_per_rail')
-    if (
-        not ambiguous
-        and len(values) in (1, 2)
-        and all(type(v) in (int, float) for v in values)
-        and values == sorted(values)
-    ):
+    if not ambiguous and len(values) in (1, 2) and all(type(v) in (int, float) for v in values):
         results = edge_limits(values, measurement.get('unit'), as_printed(reference))
     distance = None if results is None else sorted(r['value'] for r in results)
     if distance is not None and not isinstance(value, list):

@@ -500,3 +500,20 @@ def test_counts_joined_on_one_page_add_no_placement_when_each_is_placed_with_wha
     placements, first = _placed(articles, assemblies, rows)
     assert [(p['rail'], p['quantity']) for p in placements] == [('top', 2), ('left', 4)]
     assert first['quantity'] == '2 per side | 4 per transom'
+
+def test_an_answered_number_is_positive_and_a_placement_answer_never_rewrites_its_condition():
+    from facade_dspy.output.published import apply_answers
+
+    published = publish(*_databases())[0]
+    page = published['articles'][0]['placements'][0]['page']
+    answers = [
+        dict(profile_id='A1', field='constraint', value=-5),
+        dict(profile_id='A1', field='condition', value='other glazing', page=page),
+    ]
+    published, left = apply_answers(published, [], answers)
+    assert published['articles'][0]['constraint'] == 5 and [q['category'] for q in left] == ['invalid_answer']
+
+def test_a_limit_printed_in_a_placed_value_is_kept():
+    from facade_dspy.output.placement_values import _value
+
+    assert _value(dict(value='max 300 mm')) == [None, 300] and _value(dict(value='min 10 mm')) == [10, None]

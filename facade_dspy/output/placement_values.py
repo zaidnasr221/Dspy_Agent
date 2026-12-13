@@ -55,6 +55,8 @@ def _value(fact):
         parse_length(str(v).strip().lstrip('Øø⌀').strip(), unit or None)
         for v in (abs(v) if isinstance(v, (int, float)) else v for v in values)
     ]
+    if not bound and len(parsed) == 1 and parsed[0] and parsed[0][1]:  # a limit printed in the text: 'max 300 mm'
+        bound = bound_prefix(parsed[0][1]).strip()
     if fact.get('condition') or bound == 'approx' or len(values) > 2 or any(p is None for p in parsed):
         return _text(fact)
     if len(parsed) == 2:

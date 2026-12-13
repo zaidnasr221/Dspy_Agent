@@ -491,8 +491,14 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
             print('[local_index] completed:', len(pages), 'pages', flush=True)
             bundle = existing_bundle(self.reuse, source_sha) if self.reuse else None
             answers = Path(self.reuse or self.run) / 'answers.json'
-            if answers.exists() and not (self.run / 'answers.json').exists():  # the reviewer's answers go along
-                shutil.copyfile(answers, self.run / 'answers.json')
+            copy = self.run / 'answers.json'
+            # the reviewer's answers go along, the latest ones: answers edited in the reused folder are taken again
+            if (
+                answers.exists()
+                and answers.resolve() != copy.resolve()
+                and (not copy.exists() or filehash(answers) != filehash(copy))
+            ):
+                shutil.copyfile(answers, copy)
             if self.replay and not bundle:
                 raise ValueError('Replay requires a matching saved-results folder')
             if self.replay:  # nothing is read again: the contracts are the replayed readings' (their model)
