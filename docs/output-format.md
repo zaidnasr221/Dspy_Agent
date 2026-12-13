@@ -111,7 +111,8 @@ conclusions from it.
 - `system`: `CC` when the detail shows a pressure plate or cover cap, else `SG`.
 - `relation`: `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or `other: <clarification>`.
 - A part without a printed ID appears only inside a relation or an angle, by its printed name (or the drawn kind,
-  e.g. "glass"). A relation is published when at least one part has an ID. The same relation read twice on one
+  e.g. "glass"). A relation is published when at least one part has an ID, or when every part is named in print
+  (or is the infill). The same relation read twice on one
   page (two views of one joint) is published once, in its first detail.
 - `fastener` only for `fixed`.
 - `assembly_constraint_angle`: every angle printed in the drawing, in degrees (a number, `[min, max]`, or text as

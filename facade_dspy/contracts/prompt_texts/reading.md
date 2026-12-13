@@ -166,7 +166,8 @@ Work in this order:
    for the whole detail ('Corner 90°-180°'), or when you cannot tell which part an arm reaches (then say why in
    unresolved). Never calculate an angle (such as 180 - 45) or measure one from the image; a right-angle mark
    with no printed number is not recorded. A printed range ('0°-15°') keeps bound interval.
-   For article dimensions use these property names when applicable: depth (article's own depth),
+   For article dimensions use these property names when applicable: depth (only when the page prints the
+   word depth or deep for that value; any other depth or size of the part is printed_size),
    spacing (centre-to-centre between neighbouring articles on the same rail), edge_spacing
    (rail end to centre of nearest article), and quantity (documented count with its condition).
    Assign the measurement to the relevant article node and quote the evidence. Identify the rail
