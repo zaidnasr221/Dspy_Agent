@@ -285,6 +285,29 @@ def test_relations_on_a_profile_drawing_are_an_assembly(tmp_path):
     assert not any('is not an assembly' in u for u in section['unresolved'])
     assert any(d['page'] == 1 and d['relations'] for d in read(data / 'relation_db.json')['details'])
 
+def test_a_table_publishes_only_the_relations_it_prints(tmp_path):
+    """A table feeds the Article DB; a relation it prints (a row pairing parts, 'used with') is published too,
+    one read from its drawing is not."""
+
+    class TableBackend(PipelineBackend):
+        def execute(self, task, prompt, schema, folder):
+            reply = super().execute(task, prompt, schema, folder)
+            if task == 'extraction' and reply['output']['extraction']['pdf_page'] == 1:
+                page = reply['output']['extraction']
+                page['details'][0]['view_type'] = 'table'
+                page['relations'][0]['basis'] = 'explicit_text'
+            return reply
+
+    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
+    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: TableBackend([]))(
+        pdf_url=pdf.as_uri()
+    )
+    section = next(
+        o for o in read(Path(result.snapshot_directory) / 'data/internal/detail_outputs.json') if o['page'] == 1
+    )
+    assert [a['assembly_id'] for a in section['assembly_database']] == ['r1']
+    assert any('is not an assembly' in u for u in section['unresolved'])  # the drawn ones stay out
+
 def test_views_feed_the_article_or_the_assembly_db():
     assert rules.view_feeds('profile_2d') == 'article' and rules.view_feeds('assembly_isometric') == 'assembly'
 

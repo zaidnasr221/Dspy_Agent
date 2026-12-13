@@ -23,6 +23,13 @@ Work in this order:
    printed under or beside a drawing belong to that main article, never to a part drawn with it. A part drawn
    with it (inside it, on it, or dashed beside it) is its own node with its own number, related to the main
    article as drawn; a printed note such as 'assembly with <article_no>' is a relationship (basis explicit_text).
+   A table pairing parts (a row naming an article and the article or articles used with it: a transom and its
+   connector, a cleat and its mullions), and a part printed for another ('<name> for <article_no>', '<article_no>
+   (zu <article_no>)', an end cap with the list of parts it fits) state relationships: predicate other,
+   relation_clarification 'used with', basis explicit_text, the row's printed condition if any, each part its
+   own node. A compatibility matrix (marks such as ● or x against systems or thicknesses) states no
+   relationship: record for each article a measurement with property applicability, value the headers of its
+   marked columns joined ' | '.
 1. TRANSCRIBE. Put every readable label in source_text with its bbox: article numbers, callout texts,
    leader labels, table headers and cells, notes. Copy characters exactly (keep spaces: '<article no with spaces>').
    Do not add anything you cannot read. This transcription is used to check your article IDs.

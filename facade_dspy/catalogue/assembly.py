@@ -597,12 +597,13 @@ def detail_outputs(
         assemblies, pending = [], []
         # A profile drawing shows the article with the parts fitted to it (a cleat inside, a gasket on it, a
         # printed "assembly with ..."): its verified relations are an assembly, like any section. Only a table
-        # feeds the Article DB alone. knowledge/system_profiles.json still routes profile_2d to 'article': it is a
-        # reading-contract input, so it changes only together with a re-read.
+        # feeds the Article DB alone, but for the relations it prints (a table pairing parts: 'used with'). knowledge/
+        # system_profiles.json still routes profile_2d to 'article': it is a reading-contract input, so it changes
+        # only together with a re-read.
         view = detail.get('view_type')
         feeds = 'assembly' if view == 'profile_2d' else rules.view_feeds(view)
         for claim in claims:
-            if feeds == 'article':
+            if feeds == 'article' and claim['basis'] != 'explicit_text':
                 # Step 6: a single-article drawing or a table feeds the Article DB only.
                 unresolved.append(
                     f"{claim['claim_id']}: relationship on a {detail.get('view_type')} view is not an assembly"
