@@ -105,7 +105,7 @@ def _merge_bounds(facts):
             )
     return merged + [fact for fact in facts if id(fact) not in used]
 
-def _pick(facts, occurrence_ids, field=None, page=None, table_first=False, sheets=frozenset()):
+def _pick(facts, occurrence_ids, field=None, table_first=False, sheets=frozenset()):
     """Facts printed for this occurrence first, then the rest; returns (chosen, conflicting values).
     table_first: an article's own fields (depth, material, finish, color...) follow the source order (rule 2.1,
     source_order.py): its article table first, then a profile sheet (sheets: occurrences drawn alone, profile_2d);
@@ -147,7 +147,7 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False, sheet
     if len(values) < 2:
         return chosen, []
     if field is None or field in OWN_FIELDS:
-        conflict = find_conflict(field, [(fact, page) for fact in usable])
+        conflict = find_conflict(field, [(fact, None) for fact in usable])  # pages from each fact
         return chosen, [conflict] if conflict else []
     # An installation or other measured value belongs to a place (rail, rail end, condition, datum): values at
     # different places are each that place's value, not a conflict.
@@ -159,7 +159,7 @@ def _pick(facts, occurrence_ids, field=None, page=None, table_first=False, sheet
             len({(comparison_key(field, o.get('value'), o.get('unit'), o.get('bound')), o.get('per')) for o in group})
             < 2
         )
-        conflict = None if same else find_conflict(field, [(other, page) for other in group])  # 150 mm = 15 cm
+        conflict = None if same else find_conflict(field, [(other, None) for other in group])  # 150 mm = 15 cm
         conflict = conflict and dict(conflict, place=place_of(fact))  # read back at its place (deliverables)
         if conflict and conflict not in conflicts:
             conflicts.append(conflict)
