@@ -81,6 +81,14 @@ Work in this order:
      ('<printed name> <article_no>'); the number alone only when no name is printed for it.
    - profile_role: the part's name exactly as printed (its label, description or table entry, e.g.
      'IGU Toggle'); null when nothing printed names it. Never name a part from its drawn shape alone.
+     A column whose header is only a pictogram names nothing: its parts' profile_role stays null.
+     Without the part's own article number ('<article_no> <name>' gives '<name>'). A name printed in several
+     languages: the English one; with no English, the first one as printed. Never translate a name.
+     Text naming another part ('<name> for <other article_no>') stays in the name as printed; a size or an
+     angle after 'for' belongs to that other part, never this part's size_in_name or angle_in_name.
+     A material, finish or color inside the name ('<name> white PVC') stays in the name and is also
+     recorded in material, finish or color. Labels stacked for two parts ('<name A> / <name B> <article_no>')
+     name the part each label or its leader points at, each its own node.
    - A part without an article number: label it with its printed name if the page prints one
      ('Mullion', 'Transom', 'Friction stay'). Otherwise use the plainest generic name from this list,
      without position words: 'glass', 'mullion profile', 'transom profile', 'frame profile',
