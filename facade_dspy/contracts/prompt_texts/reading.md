@@ -181,11 +181,26 @@ Work in this order:
    or null when printed for both ends or not shown. measured_from is rail_end, or dimension_line when
    the value runs to a dimension line; then offset is the printed distance between that line and the
    piece (positive inward from the rail end, negative outward), with offset_unit. Value and offset are
-   reported as printed, side by side: never add them.
+   reported as printed, side by side: never add them. When the page dimensions both the piece's start and its
+   centre from the rail end, the one to the centre is edge_spacing, measured_from rail_end.
+   A dimension printed in brackets in a layout ('(200)') is a reference dimension: copy it as printed, never add
+   it to others, and use it as an edge_spacing only when no other distance is printed at that end.
+   Dimensions of holes, slots, notches or drilling describe machining of the profile, never a placement of a
+   piece, unless a piece is drawn at that place.
+   Numbers of a worked example ('Example', 'Beispiel') and the pane sizes it draws ('1200x1600') are no
+   values of a part.
    Preserve a printed bound as exact, minimum, maximum, interval or approx. An approximate marker
    ({approximate_markers}) qualifies a numeric value; keep the number and set bound to approx.
    For a count per part, subject is the counted part, per is the printed denominator (e.g. cleat),
    and per_node_id is that part's local ID when identified. Do not put a part count on the detail.
+   A packing unit ('VE = 20', 'VE = 100 m', a pack, box or roll and its length) is never a quantity: record it
+   as property packing_unit, value as printed. A count printed per piece ('2 pcs') stays a quantity.
+   Counts printed for size conditions ('W < 950: 1', '950 < W < 1500: 2'): each count is a quantity with its
+   condition as printed.
+   A table that selects a spacing or a count by conditions (rows or columns of a size, a wind load): each
+   printed spacing is a spacing of the article, each printed count a quantity, with the condition it is
+   printed for (the column or range and the table's load, as printed); a value spanning several columns
+   holds for that range.
    Leave an uncertain end, direction, value or unit null.
    Copy symbolic values verbatim as strings; never calculate a symbolic expression. For a printed
    repeat span (a count multiplied by a spacing) use property spacing_span instead of spacing. Put a
