@@ -278,10 +278,9 @@ def ocr_rows(engine, png):
     """OCR one PNG image: a list of (box of 4 points, text, confidence), the shape the evidence code reads."""
     result = engine(png)
     texts = getattr(result, 'txts', None)
-    if not texts:
-        return []
-    boxes = result.boxes.tolist() if getattr(result, 'boxes', None) is not None else [None] * len(texts)
-    return [(box, text, float(score)) for box, text, score in zip(boxes, texts, result.scores)]
+    if not texts or getattr(result, 'boxes', None) is None:
+        return []  # a line without a box cannot be placed on the page
+    return [(box, text, float(score)) for box, text, score in zip(result.boxes.tolist(), texts, result.scores)]
 
 def _ocr_lines(found, width, height):
     """The OCR rows read with confidence, as text lines with a page-relative bbox (like native_lines)."""

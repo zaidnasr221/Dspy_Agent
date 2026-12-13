@@ -78,23 +78,21 @@ def add_model_arguments(parser, side_tool=False):
     parser.add_argument('--backend', choices=tuple(DEFAULT_MODELS), help=backend)
     parser.add_argument('--model', help=model)
 
-def make_backend_factory(config, reasoning_effort=None):
+def make_backend_factory(config):
     """Keep the existing (run, budget) factory injection contract."""
 
     def factory(run, budget):
         if config.backend == 'openai':
             from facade_dspy.backends.openai_api import OpenAIResponses
 
-            return OpenAIResponses(
-                run, budget, config.model, **({'reasoning_effort': reasoning_effort} if reasoning_effort else {})
-            )
+            return OpenAIResponses(run, budget, config.model)
         from facade_dspy.backends.anthropic_api import AnthropicMessages
 
         return AnthropicMessages(run, budget, config.model)
 
     return factory
 
-def side_tool_backend(args, run, out, budget, reasoning_effort=None):
+def side_tool_backend(args, run, out, budget):
     """The backend a side tool calls, built exactly like the main pipeline's."""
     config = side_tool_config(run, args.backend, args.model)
-    return make_backend_factory(config, reasoning_effort=reasoning_effort)(out, budget)
+    return make_backend_factory(config)(out, budget)

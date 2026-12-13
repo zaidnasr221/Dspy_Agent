@@ -154,9 +154,7 @@ def test_side_tools_build_the_backend_like_the_pipeline(tmp_path, monkeypatch):
     parser = argparse.ArgumentParser()
     add_model_arguments(parser, side_tool=True)
     monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
-    built = side_tool_backend(
-        parser.parse_args([]), None, tmp_path, Budget(tmp_path, 1, 0.5), reasoning_effort='medium'
-    )
+    built = side_tool_backend(parser.parse_args([]), None, tmp_path, Budget(tmp_path, 1, 0.5))
     assert isinstance(built, OpenAIResponses) and built.reasoning_effort == 'medium'
     run = tmp_path / 'run'
     run.mkdir()

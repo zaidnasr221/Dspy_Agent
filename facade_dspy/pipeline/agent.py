@@ -346,7 +346,7 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
         """A verification already paid for keeps the --relation-feedback setting it ran with: toggling the
         flag on a later run must not discard its verdicts and buy them again. The new setting applies to
         regions verified from now on, including one whose inputs changed and is verified again anyway."""
-        if self.queue.status(job) not in ('completed', 'needs_review'):
+        if self.queue.status(job) != 'completed':
             return params
         spec = self.queue.spec(job)
         current = {self.queue.ref(path): filehash(path) for path in inputs}
@@ -482,7 +482,7 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
         self.queue.recover()
         try:
             source_sha = self.source['source_sha256']
-            if self.profiling.call('checkpoint_audit', self.queue.audit, preserve=True):
+            if self.profiling.call('checkpoint_audit', self.queue.audit):
                 raise ValueError('Checkpoint inputs/outputs changed; preserve this run and inspect it before resuming')
             if self.retry_failed or self.retry_pages:
                 self._retry_requested()

@@ -73,7 +73,7 @@ class WorkQueue:
     # --- what a job is ------------------------------------------------------------------------------
 
     def status(self, job_id):
-        """The job's status (pending, running, completed, needs_review, failed, stale), None if unknown."""
+        """The job's status (pending, running, completed, failed, stale), None if unknown."""
         job = self.jobs.get(job_id)
         return job['status'] if job else None
 
@@ -195,7 +195,7 @@ class WorkQueue:
         try:
             result = handler(spec)
             status = result.get('status', 'completed')
-            if status not in ('completed', 'needs_review'):
+            if status != 'completed':
                 raise ValueError('Invalid handler completion state')
             outputs = {self.ref(p): filehash(p) for p in result.get('outputs', [])}
             if not self._unchanged(spec['inputs']):
@@ -264,14 +264,14 @@ class WorkQueue:
             found.update(error_type=error.get('type'), error_message=(error.get('message') or '')[:500])
         return found
 
-    def audit(self, *, preserve=False):
-        """Committed jobs whose inputs, outputs or dependencies changed since their commit (returned); with
-        preserve=False they are invalidated."""
+    def audit(self):
+        """Committed jobs whose inputs, outputs or dependencies changed since their commit. Nothing is
+        invalidated: the caller stops so the run can be inspected before resuming."""
         changed = []
         with self.lock:
             jobs = list(self.jobs.items())
         for j, job in jobs:
-            if job['status'] not in ('completed', 'needs_review'):
+            if job['status'] != 'completed':
                 continue
             dependencies = job.get('dependency_specs', {})
             if (
@@ -281,11 +281,6 @@ class WorkQueue:
                 or any(self.status(dep) != 'completed' for dep in dependencies)
             ):
                 changed.append(j)
-        if not preserve:
-            with self.lock:
-                for j in changed:
-                    self._invalidate(j)
-                self._save()
         return changed
 
     def snapshot(self):

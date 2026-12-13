@@ -41,9 +41,9 @@ ROLE_BY_PREDICATE = {
     'moves_relative_to': ('moving_part', 'reference_part'),
 }
 
-def _ref(provenance, kind='detail', text=None, page=None):
+def _ref(provenance, kind='detail', text=None):
     box = (provenance or {}).get('bbox')
-    return dict(page=page or provenance['pdf_page'], kind=kind, bbox=box if box and len(box) == 4 else None, text=text)
+    return dict(page=provenance['pdf_page'], kind=kind, bbox=box if box and len(box) == 4 else None, text=text)
 
 def _fact_ref(fact):
     if fact.get('provenance'):

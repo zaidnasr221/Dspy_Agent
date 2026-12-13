@@ -39,7 +39,7 @@ def test_a_run_written_by_the_sqlite_queue_is_refused_and_never_read_again(tmp_p
 
 def test_a_committed_output_is_reused_only_while_its_inputs_and_outputs_are_unchanged(tmp_path):
     """The job store's audit (merged from two tests of that same check): a run folder moved elsewhere
-    still audits clean; a changed output or input is found; preserve=True keeps the commit on disk."""
+    still audits clean; a changed output or input is found; the commit stays on disk."""
     import shutil
 
     from facade_dspy.core.queue import WorkQueue
@@ -62,7 +62,7 @@ def test_a_committed_output_is_reused_only_while_its_inputs_and_outputs_are_unch
     assert WorkQueue(moved / 'work').audit() == ['a']  # a changed output
     dump(original / 'input.json', {'a': 2})
     kept = WorkQueue(original / 'work')
-    assert kept.audit(preserve=True) == ['a']  # a changed input
+    assert kept.audit() == ['a']  # a changed input
     assert kept.status('a') == 'completed' and WorkQueue(original / 'work').status('a') == 'completed'
 
 # A run stopped with Ctrl-C (or killed, or refused by a bad key) resumes in the same --out folder.
