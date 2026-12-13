@@ -140,8 +140,8 @@ Work in this order:
    printed: never decide which is the width. A range ('7-9', '7 to 9') is one size, never a width and a height.
    Any other form ('12/8') is copied as printed. A tolerance ('15.5 +0.5', '12 ±0.2') is copied as printed.
    A length is never a size: a bar or cut length ('(4 m)', 'l = 120 mm', 'L=50mm', '<n> mm long') is the
-   property length, also inside a printed name, never size_in_name or printed_size. A size after 'for' or
-   'suitable for', or after another part's number, inside a name is that other part's, never this part's.
+   property length, also inside a printed name, never size_in_name or printed_size. A size or an angle after
+   'for' or 'suitable for', or after another part's number, inside a name is that other part's, never this part's.
    An angle is a number printed with the degree sign, a small circle above or after it ('90°', '0°-15°'). The small
    circle is the degree sign, never a zero: '90°' is 90, not 900. An angle is never a size, a depth or a length.
    A small circle right after an article number, one a legend or footnote on the page explains, or the 'N°' of a
@@ -152,6 +152,8 @@ Work in this order:
    Angles printed together ('90°, 135°') are one measurement, copied as printed. So are a tolerance ('180±10°') and
    a list of allowed angles ('10° 15° 20° 22° (24°)'): copied as printed, never computed.
    An angle printed in a column header (also inside a pictogram) is the angle of every article in that column.
+   A table column of angles for its rows ('Opening angle max.') holds the angle of the article in each row,
+   with the limit its header prints as bound (maximum, minimum).
    Two angles printed one above the other on one arc or inside one part ('160°' over '180°') are one range,
    [160, 180] with bound interval, never two angles. An angle printed as a relation ('0° ≤ A ≤ 5°', 'A max 7°',
    '≤ 5°'): two printed limits are [min, max] with bound interval, one limit is bound minimum or maximum; take the
