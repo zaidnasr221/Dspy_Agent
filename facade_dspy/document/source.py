@@ -428,7 +428,7 @@ def catalogue_support(run, pages, targets):
             if target + step in by_page:
                 explicit[target + step] = dict(pdf_page=target + step, articles=[], reason='printed_reference')
         for match in PAGE.finditer(text):
-            physical = printed(int(match['page']), target)
+            physical = printed(match['page'], target)
             if physical in by_page and physical != target:
                 explicit[physical] = dict(pdf_page=physical, articles=[], reason='printed_reference')
         for candidate in support_pages(rows, target, article_mentions(text)):

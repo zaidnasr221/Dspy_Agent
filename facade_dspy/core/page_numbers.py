@@ -1,15 +1,20 @@
 """Parse physical catalogue page selections."""
 
 import argparse
+import re
 from bisect import bisect_left
 from collections import defaultdict
 
+# A printed page label: a number ('45'), a section page ('44.1') or a lettered one ('D-15'). Only a plain number
+# takes part in the offset arithmetic; the others are matched as printed.
+LABEL = r'\d{1,4}(?:\.\d{1,3})?|[A-Za-z]{1,3}-\d{1,4}'
+
 def margin_page_number(lines):
-    """Read a standalone numeric label in the top or bottom margin."""
+    """Read a standalone page label in the top or bottom margin."""
     labels = {
         line['text'].strip()
         for line in lines
-        if line['text'].strip().isdecimal() and (line['bbox'][3] <= 0.06 or line['bbox'][1] >= 0.94)
+        if re.fullmatch(LABEL, line['text'].strip()) and (line['bbox'][3] <= 0.06 or line['bbox'][1] >= 0.94)
     }
     return next(iter(labels)) if len(labels) == 1 else None
 
@@ -60,12 +65,15 @@ def infer_printed_pages(index):
 def printed_page_resolver(index):
     """Resolve duplicate labels within the referring page's local offset run."""
     targets = defaultdict(list)
+    exact = defaultdict(list)  # labels that are not plain numbers ('44.1', 'D-15'), as printed
     sections = {}
     section = 0
     previous_offset = None
     for row in sorted(index, key=lambda item: item['pdf_page']):
         label = str(row.get('printed_page') or '').strip()
         if not label.isdecimal():
+            if label:
+                exact[label.casefold()].append(row['pdf_page'])
             continue
         page = row['pdf_page']
         offset = page - int(label)
@@ -76,7 +84,12 @@ def printed_page_resolver(index):
         targets[int(label)].append(page)
 
     def resolve(label, from_page):
-        pages = targets.get(label, ())
+        """label: a printed page label as text or a number."""
+        text = str(label).strip()
+        if not text.isdecimal():
+            pages = exact.get(text.casefold(), ())
+            return pages[0] if len(pages) == 1 else None
+        pages = targets.get(int(text), ())
         if len(pages) == 1:
             return pages[0]
         origin = sections.get(from_page)

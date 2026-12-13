@@ -45,10 +45,14 @@ Work in this order:
 3. DETAILS. One detail per separate drawing, section or table on the region. An installation or
    assembly sequence (POSITION 1, 2, 3 ... or step views of the same parts) is ONE detail, not one per view.
    drawing_refs: the drawing or sheet numbers printed for the detail.
+   title: the detail's printed title, with its section mark or circled detail number when printed ('A - A',
+   'VIEW A', 'Detail A', '7.1'); a title printed in several languages: the English one, else the first as
+   printed. A zoom circle enlarging part of a drawing is the same detail, never a detail of its own.
    view_type: profile_2d (single article profile drawing), assembly_section_2d (assembled cross-section),
    assembly_isometric (3D view),
    assembly_orthographic (elevation/plan of an assembly) or table. position: Mullion, Transom, Corner,
-   Sill, Head ... only when printed or clearly shown.
+   Sill, Head ... only when printed or clearly shown; on a key plan (a small elevation marking where the section
+   is cut), the name printed at the mark. A mark with no printed name gives no position.
    system_type, from the parts drawn or printed in THIS detail:
    - CC when it shows any of: {cc_decided_by};
    - otherwise SG when it shows any of: {sg_decided_by};

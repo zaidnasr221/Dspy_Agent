@@ -57,3 +57,13 @@ def test_repeated_printed_pages_resolve_only_in_the_referring_section():
     facts = [dict(evidence='See page 1', provenance={'pdf_page': p}) for p in (11, 21, 15)]
     links = find([], [], [], [], [], facts, index)
     assert [link['target_pages'] for link in links] == [[10], [20], []]
+
+def test_section_and_lettered_page_labels_are_read_and_matched_as_printed():
+    from facade_dspy.document.references import find
+
+    assert margin_page_number([{'text': '44.1', 'bbox': [0, 0.95, 0.1, 0.97]}]) == '44.1'
+    assert margin_page_number([{'text': 'D-15', 'bbox': [0, 0.95, 0.1, 0.97]}]) == 'D-15'
+    assert margin_page_number([{'text': '11.2018', 'bbox': [0, 0.95, 0.1, 0.97]}]) is None  # a date, no page
+    index = [dict(pdf_page=p, printed_page=n) for p, n in [(50, '44'), (51, '44.1'), (52, 'D-15')]]
+    facts = [dict(evidence=text, provenance={'pdf_page': 60}) for text in ('See page 44.1', 'see page D-15')]
+    assert [link['target_pages'] for link in find([], [], [], [], [], facts, index)] == [[51], [52]]

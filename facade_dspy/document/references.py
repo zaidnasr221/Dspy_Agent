@@ -7,7 +7,7 @@ that points to a page or detail present in the document is 'resolved'; otherwise
 
 import re
 
-from facade_dspy.core.page_numbers import printed_page_resolver
+from facade_dspy.core.page_numbers import LABEL, printed_page_resolver
 from facade_dspy.knowledge.rules import knowledge
 
 RELATIVE = re.compile(
@@ -23,7 +23,7 @@ _REFERENCES = knowledge('spacing_notation')['reference_markers'] + [
 PAGE = re.compile(
     r'\b(?:'
     + '|'.join(r'\s+'.join(map(re.escape, phrase.split())) for phrase in sorted(_REFERENCES, key=len, reverse=True))
-    + r')\s*(?P<page>\d{1,4})\b',
+    + rf')\s*(?P<page>{LABEL})\b',
     re.I,
 )
 DETAIL = re.compile(
@@ -68,12 +68,12 @@ def find(details, instructions, questions, source_text, relations, measurements,
             target = page + step
             found.append((m.group(0), 'page', [target] if target in pdf_pages else []))
         for m in PAGE.finditer(text):
-            number = int(m['page'])
+            label = m['page']
             target = (
-                printed(number, page)
-                if knowledge('catalogue_conventions')['page_references'] == 'printed'
-                else number
-                if number in pdf_pages
+                printed(label, page)
+                if knowledge('catalogue_conventions')['page_references'] == 'printed' or not label.isdecimal()
+                else int(label)
+                if int(label) in pdf_pages
                 else None
             )
             found.append((m.group(0).strip(), 'page', [target] if target else []))

@@ -50,6 +50,7 @@ reviewed.
 | 4.1.1 How a printed name is read (2026-12-13). | A name printed in several languages: the English one; with no English, the first as printed; never translated. Without the part's own number. A pictogram-only column header names nothing (`null`). Text naming another part ('for <number>') stays in the name; a size or angle after it is not this part's. A material, finish or color in the name stays there and is also recorded in its field. Stacked labels name the part each one points at. |
 | 4.1 `profile_role`: the class mapped from CWC-MASTER-CLS.xlsx (postprocessing). | **Postponed** (see below). |
 | 4.2 `system_type` per detail: CC if a pressure plate or cover cap is present, else SG. | The model reads CC from the parts (`knowledge/system_profiles.json`); an assembly detail without CC parts is SG; views that are not an assembly (table, single component) are `null`. |
+| 4.2.1 Detail metadata (2026-12-13). | The title keeps its section mark or circled number ('A - A: ...'); in several languages the English one. A zoom circle is the same detail (engineer). The key plan's mark gives the position only by its printed name. Page labels such as '44.1' or 'D-15' are read and matched as printed (a plain number keeps the offset inference). |
 | 4.3 bar / piece / parameter is cancelled (cancels step 8 of #117); spacing is not limited to pieces. | Removed from the schema, code and prompts. |
 
 ### 5. Values
