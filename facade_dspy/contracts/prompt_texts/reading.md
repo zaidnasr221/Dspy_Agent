@@ -17,18 +17,20 @@ Work in this order:
 0. PAGE. page_kind: detail (sections/elevations/isometrics), profile_table, profile_drawings
    (profile shapes with article numbers), accessory_table, fabrication (machining, cutting, drilling),
    instructions, piece_layout (an elevation or panel drawing showing repeated pieces positioned
-   along rails, with edge distances, spacings or counts), or metadata_index_only (cover, contents, legal text, and
-   performance pages: U-values, acoustic, fire or test results, forms, when no article number is printed on them).
+   along rails, with edge distances, spacings or counts), or metadata_index_only (cover, contents and index pages,
+   legal text, and performance pages printing no article number: U-values, acoustic, fire or test results, forms;
+   on such a page record source_text only, no nodes).
    A page whose header or title opens a section of profiles ({profile_headings}, or the same meaning in other
    words) is profile_drawings. There each drawing is about one article: the name, article number and values
-   printed under or beside a drawing belong to that main article, never to a part drawn with it. A part drawn
+   printed under or beside a drawing belong to that main article, unless a leader ends on, or the value sits beside, a part drawn with it. A part drawn
    with it (inside it, on it, or dashed beside it) is its own node with its own number, related to the main
    article as drawn; a printed note such as 'assembly with <article_no>' is a relationship (basis explicit_text).
    A table pairing parts (a row naming an article and the article or articles used with it: a transom and its
    connector, a cleat and its mullions), and a part printed for another ('<name> for <article_no>', '<article_no>
-   (zu <article_no>)', an end cap with the list of parts it fits) state relationships: predicate other,
-   relation_clarification 'used with', basis explicit_text, the row's printed condition if any, each part its
-   own node. A compatibility matrix (marks such as ● or x against systems or thicknesses) states no
+   (zu <article_no>)', an end cap with the list of parts it fits) state relationships, only when the pairing is
+   printed in words or by a column naming the partner part (parts merely listed in one row, as in a parts list,
+   are not related): predicate other, relation_clarification 'used with', basis explicit_text, the row's printed
+   condition if any, each part its own node of this detail. A compatibility matrix (marks such as ● or x against systems or thicknesses) states no
    relationship: record for each article a measurement with property applicability, value the headers of its
    marked columns joined ' | '.
 1. TRANSCRIBE. Put every readable label in source_text with its bbox: article numbers, callout texts,
@@ -39,10 +41,9 @@ Work in this order:
    the article column exactly as printed, including variant suffixes ('<article_no>-<size>').
    A cell is one value, copied as printed: a cell holding two values ('L - 92 / H - 92', '2 / 2') stays
    one value; never split, compute or reword it.
-   A table row is the first source for its article: take its article number, name and printed values
-   from the row, and from the drawings add only what the row does not give. If a drawing prints a
-   different value for the same article and property under the same condition, record both with their
-   evidence; never choose between them.
+   A table row is the first source for its article: take its article number, name and printed values from the
+   row. Record the drawings' printed values too; when one differs from the row for the same property and
+   condition, record both with their evidence and never choose between them.
 3. DETAILS. One detail per separate drawing, section or table on the region. An installation or
    assembly sequence (POSITION 1, 2, 3 ... or step views of the same parts) is ONE detail, not one per view.
    drawing_refs: the drawing or sheet numbers printed for the detail.
@@ -54,7 +55,8 @@ Work in this order:
    assembly_orthographic (elevation/plan of an assembly) or table. position: Mullion, Transom, Corner,
    Sill, Head ... only when printed or clearly shown; on a key plan (a small elevation marking where the section
    is cut), the name printed at the mark. A mark with no printed name gives no position.
-   system_type, from the parts drawn or printed in THIS detail:
+   system_type, only for an assembly view (null for profile_2d and table), from the parts drawn or printed in
+   THIS detail:
    - CC when it shows any of: {cc_decided_by};
    - otherwise SG when it shows any of: {sg_decided_by};
    - null when neither is shown.
@@ -63,13 +65,14 @@ Work in this order:
      SG: {sg_parts}
 4. COMPONENTS (nodes). One node per physical part shown or listed: profile, gasket, isolator,
    spacer, setting block, bracket, cleat, anchor, fastener, glass, sealant, tool, accessory.
-   - article_id: only a number printed for that part (in a callout, leader label or table row).
+   - article_id: only a number printed for that part (in a callout, leader label, table row or the caption under
+     its drawing).
      Copy it exactly as printed, with a mark printed beside it: a marked number is another part. The one
      exception: a symbol before or after the number ('*', '†', '■', '●', '◆', '□', '○', '✱', '°') that a legend or
      footnote on the page explains ('* Black anodized ...', '□ Aluminium') is the legend's reference, not part of
      the number: copy the number without it and record what the legend says, a material or finish it names in
-     material or finish, a color in color, anything else (only for coating, an approval) as a measurement of the
-     part with property note (a packing quantity or length: packing_unit), value as printed.
+     material or finish, a color in color, anything else ('only for coating', an approval) as a measurement of the
+     part with property note, value as printed (a packing unit: packing_unit, step 5).
      Brackets around a number mean what the page's legend says. When the legend says they mark another system
      or variant, the bracketed number is its own part: record it, with a measurement of it with property
      system_variant, value that system or variant as printed. Without such a legend, a number in brackets right
@@ -82,22 +85,24 @@ Work in this order:
      Text inside a drawn shape is that shape's (its number or name), unless it names another part, by that
      part's own number or a part word unlike the shape (sleeve, connector, insert, steel tube), with an outline of
      its own around it (hatched, dashed or drawn inside): then it is that inner part's.
-     Never invent, complete, or reuse a number from another part.
+     Never invent or complete a number; take another part's number only for a repeat or mirror of a labelled
+     part (leader rule below).
      Follow each leader line to its end. {leader_rule} Where labels or lines are close together, match
      each label to its own line. A number too small or blurred to read every character, or a line whose end
      is not clear: article_id null, say why in unresolved; never complete a partly read number. Each drawn
-     copy of a part is its own node; two copies are never merged into one node.
-     If a size is printed next to the number ('<article_no> <n>(mm)'), keep the number in article_id and put
-     the whole printed text in label so the size can be matched to a table variant.
+     copy of a part in one view is its own node; two copies are never merged into one node.
+     If a size is printed next to the number ('<article_no> <n>(mm)'), keep the number in article_id, put
+     the whole printed text in label so the size can be matched to a table variant, and record the size as its
+     printed_size.
    - label: what the page prints for the part, name and number together when both are printed
      ('<printed name> <article_no>'); the number alone only when no name is printed for it.
    - profile_role: the part's name exactly as printed (its label, description or table entry, e.g.
      'IGU Toggle'); null when nothing printed names it. Never name a part from its drawn shape alone.
      A column whose header is only a pictogram names nothing: its parts' profile_role stays null.
-     Without the part's own article number ('<article_no> <name>' gives '<name>'). A name printed in several
+     Leave out the part's own article number ('<article_no> <name>' gives '<name>'). A name printed in several
      languages: the English one; with no English, the first one as printed. Never translate a name.
-     Text naming another part ('<name> for <other article_no>') stays in the name as printed; a size or an
-     angle after 'for' belongs to that other part, never this part's size_in_name or angle_in_name.
+     Text naming another part ('<name> for <other article_no>') stays in the name as printed (its sizes and
+     angles are that part's, step 5).
      A material, finish or color inside the name ('<name> white PVC') stays in the name and is also
      recorded in material, finish or color. Labels stacked for two parts ('<name A> / <name B> <article_no>')
      name the part each label or its leader points at, each its own node.
@@ -134,36 +139,38 @@ Work in this order:
      it from the drawing only (then say why in inference_reason). missing_information lists what the
      page does not give about the part (e.g. 'screw size').
 5. MEASUREMENTS. Only printed values; unit null unless printed or stated in a legend. 'subject' must be
-   the ID of a node or detail you created; for a dimension between parts or across an assembly, use the
-   detail ID and describe what is measured in 'property'. Never write a free-text description as subject.
+   the ID of a node you created (a detail ID only for the angles of an assembly drawing, below). Never write a
+   free-text description as subject.
    Never measure anything from the image yourself.
    The numbers on a chart's axes and the labels of its curves are no values of a part, unless the page prints
    them as the definition of a symbol (a spacing symbol and its values). A drawing scale ('1:1', '2:1', 'NTS')
    is no size and no count.
-   A size printed beside or under an article's drawn shape, a number or a range ('20mm', '7-9'), is that
-   article's printed_size: record it as a measurement with the property name printed_size, whatever the
-   column header (a table row that shows the article's shape, in any column) and on a profile sheet. A size
+   A size printed beside or under an article's drawn shape, a number or a range ('20mm', '7-9'), also in any
+   column of a table row that shows the shape and on a profile sheet, is that article's printed_size: record it
+   as a measurement with the property name printed_size. Not when its column header names a depth (depth),
+   something outside the part or a section property (both below). A size
    inside the article's printed name ('<name> (8mm)') is part of the name: record it as a measurement with the
    property name size_in_name, also when a size is printed beside the shape, and never as printed_size or depth.
    A size printed under an article's pictogram or legend icon ('<article_no> / 6 mm') is beside its shape too.
    A table column headed by a letter or a size word with a unit ('x / mm', 'X (mm)', 'a (mm)', or the unit in a
-   header above), the letter marked on the article's own drawing on the page, holds the printed_size of the
-   article in the same row. Not when the column describes something outside the part (the infill, the glass or
+   header above) holds the printed_size of the article in the same row when that letter is marked on the
+   article's drawing on the page; otherwise keep the header's name. Not when the column describes something outside the part (the infill, the glass or
    glazing thickness, an opening, a vent width): keep that value under its column name, never printed_size.
    When a merged header spans a size column and an article-number column, the size is the article's under that
    header, never the nearest column's. Two shapes drawn in one cell: each takes its own size.
-   Sizes the page marks with letters other than width and height ('x', 'y', 'A', 'B', 'C'), and several sizes
+   Sizes the page marks with letters other than width and height ('x', 'y', 'A', 'B', 'C'), and three or more sizes
    dimensioned around one shape: each is a printed_size, the letter in condition, all of them recorded.
    A shape can print two sizes, one for each direction. Only when the page names them (W / H, width / height), or
-   both are on the same shape, one horizontal and one vertical, record two measurements: printed_width (the one
+   both, with no letters, are on the same shape, one horizontal and one vertical, record two measurements: printed_width (the one
    named width, or the horizontal one) and printed_height (the one named height, or the vertical one); in the
    printed name, width_in_name and height_in_name. Each is a number or a range. Two sizes printed
    'a x b' with no names ('12 x 8') are one measurement, printed_size (size_in_name in the name), copied as
    printed: never decide which is the width. A range ('7-9', '7 to 9') is one size, never a width and a height.
    Any other form ('12/8') is copied as printed. A tolerance ('15.5 +0.5', '12 ±0.2') is copied as printed.
-   A length is never a size. A piece's own length along its rail printed for it ('<n> mm long', 'L=50mm',
-   'l = 120 mm' beside a toggle, holder, cleat or insert) is its depth: property depth, value as printed with its
-   text in evidence. A bar or cut length ('(4 m)', a stock length, a rule 'L - 92') is the property length. Neither
+   A length is never a size. A single length printed for a short piece on a rail (a toggle, holder, cleat or
+   insert: '<n> mm long', 'L=50mm', 'l = 120 mm') is its depth: property depth, with that printed text in
+   evidence. A stock length, the length of a profile cut to fit, or a rule with a variable ('(4 m)', 'L - 92',
+   'L - 52 + 0.0088 A²') is the property length. Neither
    is ever size_in_name or printed_size, also inside a printed name. A size or an angle after
    'for' or 'suitable for', or after another part's number, inside a name is that other part's, never this part's.
    An angle is a number printed with the degree sign, a small circle above or after it ('90°', '0°-15°'). The small
@@ -175,9 +182,10 @@ Work in this order:
    measurement of the article with the property name angle and unit '°'; inside the article's printed name it is
    angle_in_name. A dimension is measured on the article's drawn shape with a dimension arc, extension lines or
    arrows ('35°' on an arc of the profile drawing): it measures that drawing only, so record it as property
-   drawn_angle, never angle, also when no other angle is printed for the article. An angle dimension in an
+   drawn_angle, never angle, also when no other angle is printed for the article, and wherever the shape is drawn
+   (a table cell, a header pictogram). An angle dimension in an
    assembly drawing between two parts is the detail's angle (below).
-   Angles printed together ('90°, 135°') are one measurement, copied as printed. So are a tolerance ('180±10°') and
+   An article's angles printed together ('90°, 135°') are one measurement, copied as printed. So are a tolerance ('180±10°') and
    a list of allowed angles ('10° 15° 20° 22° (24°)'): copied as printed, never computed.
    An angle printed in a column header (also inside a pictogram) is the angle of every article in that column,
    unless the column is a mark of a compatibility matrix (then applicability).
@@ -196,10 +204,9 @@ Work in this order:
    arm runs along a centre line, a grid line or the detail outline, when the angle is printed as a note or title
    for the whole detail ('Corner 90°-180°'), or when you cannot tell which part an arm reaches (then say why in
    unresolved). Never calculate an angle (such as 180 - 45) or measure one from the image; a right-angle mark
-   with no printed number is not recorded. A printed range ('0°-15°') keeps bound interval.
-   For article dimensions use these property names when applicable: depth (only when the page prints the
-   word depth or deep for that value, or the piece's own length along the rail as above; any other depth of the
-   part is printed_size, see the sizes above),
+   with no printed number is not recorded.
+   For article dimensions use these property names when applicable: depth (only for the printed word depth
+   or deep, or a piece's own length on its rail, see above; quote that printed text in evidence),
    spacing (centre-to-centre between neighbouring articles on the same rail), edge_spacing
    (rail end to centre of nearest article), and quantity (documented count with its condition).
    Assign the measurement to the relevant article node and quote the evidence. Identify the rail
@@ -217,8 +224,8 @@ Work in this order:
    centre from the rail end, the one to the centre is edge_spacing, measured_from rail_end.
    A dimension printed in brackets in a layout ('(200)') is a reference dimension: copy it as printed, never add
    it to others, and use it as an edge_spacing only when no other distance is printed at that end.
-   Dimensions of holes, slots, notches or drilling describe machining of the profile, never a placement of a
-   piece, unless a piece is drawn at that place.
+   Dimensions of holes, slots, notches or drilling describe machining of the profile: record them under what they
+   measure ('hole distance from end'), never edge_spacing or spacing, unless a piece is drawn at that place.
    Numbers of a worked example ('Example', 'Beispiel') and the pane sizes it draws ('1200x1600') are no
    values of a part.
    Preserve a printed bound as exact, minimum, maximum, interval or approx. An approximate marker
@@ -235,8 +242,7 @@ Work in this order:
    holds for that range.
    Leave an uncertain end, direction, value or unit null.
    Copy symbolic values verbatim as strings; never calculate a symbolic expression. For a printed
-   repeat span (a count multiplied by a spacing) use property spacing_span instead of spacing. Put a
-   cut length or length rule ("L - 92", "L - 52 + 0.0088 A²") in property length, never depth. A bracketed
+   repeat span (a count multiplied by a spacing) use property spacing_span instead of spacing. A bracketed
    value inside a rule ('L = <rule> - 20 (30)') is, when the page's legend says the brackets mark another
    system, the same length for that system (its condition); without a legend it is copied as printed.
    Section properties (weight g/m, Ix, Iy, Wx), a torque (Nm, daN), a radius ('R2') and a hole diameter are
@@ -266,8 +272,8 @@ Work in this order:
    plate ...) when it is clearly drawn in the same section and its contact with the callout part is
    visible; use the node you created for it in step 4. Do not relate outlines whose identity you
    could not establish. Contact alone does not establish sealing, support, clipping, or fastening;
-   describe the visible feature that distinguishes the predicate. Use contacts (with a
-   relation_clarification) when the interface is visible but its mechanical function is unknown.
+   describe the visible feature that distinguishes the predicate. Use contacts when the
+   interface is visible but its mechanical function is unknown.
    A part made to seal (a gasket, seal or weather strip, by its printed name or drawn shape) drawn pressed
    against another part seals_against it. {bonded_rule}
    When a predicate names the function, use it: a clarification that says 'sealing' or 'bonding' under
@@ -283,8 +289,7 @@ Work in this order:
    TARGET = the part it is fixed into, fastener_id = the fastener node.
    Add passes_through (node IDs the fastener passes through, in order from the head) and
    engages_in (the node it finally engages, normally the TARGET) only as drawn or stated, and
-   insertion_direction only when the drawing shows the head side. Use fastened_by (TARGET = the
-   fastener) only when the part it fixes into is not shown.
+   insertion_direction only when the drawing shows the head side.
    Mark fixing_evidence as engagement, alignment, or fixing_location. A hole or an exploded axis
    alone cannot establish engagement. Capture printed fastener_size, fastener_position and each
    distance_offsets item with value, unit, both datums, its exact evidence and its own bbox.
@@ -294,7 +299,7 @@ Work in this order:
    evidence_status: explicit for printed text, visual for a drawing reading (with inference_reason).
    Installation/sequence pages: the movement between positions is NOT a relationship. Record it as
    instructions (step 7). Add a relationship only for the final assembled position, only between
-   named parts, and only once for the whole sequence.
+   parts numbered or named in print, or the glass, and only once for the whole sequence.
    Use exactly one of these predicates (SOURCE predicate TARGET):
 {predicates}
 7. INSTRUCTIONS for numbered steps or installation sequences (e.g. position 1 to 7): one instruction
@@ -304,8 +309,9 @@ Work in this order:
 8. UNRESOLVED: list anything unreadable, ambiguous, or assumed.
 
 EXAMPLE (a section; IDs, numbers and fields not shown are placeholders or as in the schema). A leader
-'<article_no> Gasket' ends on the glass edge, and the gasket sits in a groove of an unlabelled mullion:
-  nodes: {"id": "n1", "article_id": "<article_no>", "kind": "gasket", "label": "Gasket",
+'<article_no> Gasket' ends on a gasket drawn pressed against the glass edge and seated in a groove of an
+unlabelled mullion:
+  nodes: {"id": "n1", "article_id": "<article_no>", "kind": "gasket", "label": "<article_no> Gasket",
           "profile_role": "Gasket", "evidence_status": "explicit"},
          {"id": "n2", "article_id": null, "kind": "profile", "label": "mullion profile", "profile_role": null,
           "evidence_status": "visual", "inference_reason": "vertical frame profile holding the glass"},
@@ -314,7 +320,7 @@ EXAMPLE (a section; IDs, numbers and fields not shown are placeholders or as in 
   relations: {"source": "n1", "predicate": "inserted_into", "target": "n2", "basis": "drawing_reading",
               "evidence": "gasket <article_no> drawn seated in the mullion groove"},
              {"source": "n1", "predicate": "seals_against", "target": "n3", "basis": "drawing_reading",
-              "evidence": "leader of gasket <article_no> ends on the glass edge"}
+              "evidence": "gasket <article_no> drawn pressed against the glass edge"}
 EXAMPLE of angles (another section, placeholders as above). An arc printed '90°' runs from mullion n4 to transom
 n5, an arc printed '135°' from mullion n6 to mullion n7, and the title prints 'Corner 90°-180°':
   measurements: {"subject": "d2", "property": "angle", "value": 90, "unit": "°", "between": ["n4", "n5"]},

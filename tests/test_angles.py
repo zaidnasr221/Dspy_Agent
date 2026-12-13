@@ -187,3 +187,17 @@ def test_a_word_printed_on_an_angle_arc_is_published_as_printed():
 
     printed = dict(value='VARIABLE', unit=None, bound=None, canonical_between=None, provenance=dict(pdf_page=1))
     assert published(_angle(dict(printed, evidence='VARIABLE'), {}, {}, [])) == 'VARIABLE'
+
+def test_angles_measured_on_drawings_are_all_kept_never_a_conflict():
+    from facade_dspy.catalogue.deliverables import _merge
+
+    def row(page, value):
+        drawn = dict(value=value, unit='°', evidence=[dict(page=page, kind='table')])
+        record = dict(profile_id='C1', profile_role='cover cap', label='C1', evidence_status='explicit', sources=[])
+        record.update(
+            other=dict(drawn_angle=drawn), missing_information=[], conflicts=[], system=[], occurrence_id=f'o{page}'
+        )
+        return record, dict(page=page, view_type='table', detail_id=f't{page}', title='t')
+
+    record = _merge([row(22, 35), row(58, 20)])
+    assert record['conflicts'] == [] and ' | ' in str(record['other']['drawn_angle']['value'])

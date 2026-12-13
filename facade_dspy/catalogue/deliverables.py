@@ -405,8 +405,12 @@ def _merge(rows):
         if not readings[field]:
             record['missing_information'].append(field)
     for name, entries in extras_of.items():
-        # sizes and angles of drawings only: kept, 'a | b'
-        drawn = (name in SIZES or name in ANGLE_PROPERTIES) and all(e[2] == DRAWING for e in entries)
+        # sizes and angles of drawings only, and an angle measured on a drawing (drawn_angle): kept, 'a | b'
+        drawn = (
+            name == 'drawn_angle'
+            or (name in SIZES or name in ANGLE_PROPERTIES)
+            and all(e[2] == DRAWING for e in entries)
+        )
         value, conflict = _resolve(name, [(*e, False) for e in entries], keep_all=drawn)
         if conflict:
             record['conflicts'].append(conflict)

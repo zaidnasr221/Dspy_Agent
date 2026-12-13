@@ -74,11 +74,6 @@ PREDICATES = {
         ('clamped',),
     ),
     'moves_relative_to': ('SOURCE is explicitly allowed to move relative to TARGET in service.', ('movement',)),
-    'other': (
-        'An explicitly shown or specified relationship not covered above. Say exactly what connects the parts in '
-        'relation_clarification.',
-        (),
-    ),
     'fastened_by': (
         'SOURCE is held by fastener TARGET (screw, bolt, rivet, anchor); only when the part it is fixed into is not '
         'shown.',
@@ -117,9 +112,10 @@ PREDICATES = {
         ('thermally_separates', 'separates'),
     ),
     'spaces': ('Spacer SOURCE keeps TARGET panes or parts apart.', ('spacer_for',)),
-    'alternative_to': (
-        'SOURCE may be used instead of TARGET (explicitly stated).',
-        ('alternative_of', 'replaces_as_alternative'),
+    'other': (
+        'An explicitly shown or specified relationship not covered above. Say exactly what connects the parts in '
+        'relation_clarification.',
+        (),
     ),
 }
 # The assembly relation each predicate gives (any other predicate gives 'other'): the model names only the predicate.
