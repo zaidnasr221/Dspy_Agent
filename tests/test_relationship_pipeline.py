@@ -23,8 +23,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # --- knowledge and system type ----------------------------------------------------------------
 
 def test_the_system_type_is_the_readers_and_never_computed_from_part_names():
-    # CC: a pressure plate or a cover cap in the detail; SG: glass bonded by silicone (reading rules).
-    assert 'CC when it shows any of: pressure plate' in READING_RULES and 'otherwise SG when' in READING_RULES
+    # CC: a pressure plate or a cover cap in the detail (reading rules); an assembly view without one is SG (export).
+    assert (
+        'CC when THIS detail shows any of\n   pressure plate' in READING_RULES
+        and 'the export records SG' in READING_RULES
+    )
     assert not hasattr(rules, 'family') and not hasattr(rules, 'detail_system')
 
 def test_assembly_issues():

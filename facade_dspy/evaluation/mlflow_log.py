@@ -21,6 +21,11 @@ from facade_dspy.contracts.published_schema import Article
 
 # the published article's values (contracts/published_schema.py): how many articles print each
 MAIN = tuple(f for f in Article.model_fields if f not in ('profile_id', 'placements', 'other', 'pages'))
+
+def _relations(data):
+    """The relation deliverable; a run made before the rename has assembly_db.json."""
+    return _read(data / 'relation_db.json') or _read(data / 'assembly_db.json')
+
 DELIVERABLES = ('article_db', 'relation_db', 'questions', 'references')
 
 def _read(path):
@@ -31,7 +36,7 @@ def collect(run, gold=None):
     data = run / 'data'
     article_db = _read(data / 'article_db.json')
     articles = article_db['articles']
-    details = (_read(data / 'relation_db.json') or {}).get('details', [])
+    details = (_relations(data) or {}).get('details', [])
     assemblies = [relation for detail in details for relation in detail['relations']]
     questions = _read(data / 'questions.json') or []
     coverage = _read(run / 'coverage.json') or {}
@@ -64,7 +69,7 @@ def collect(run, gold=None):
     metrics['tokens.output'] = sum(u.get('output_tokens') or 0 for u in usage)
     report = None
     if gold is not None:
-        report = score(gold, article_db, _read(data / 'relation_db.json'))
+        report = score(gold, article_db, _relations(data))
         for name, part in [('articles', report['articles']), *report['fields'].items()]:
             for kind in ('precision', 'recall'):
                 if part[kind] is not None:

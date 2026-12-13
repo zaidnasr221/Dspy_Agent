@@ -96,7 +96,8 @@ def test_no_part_classes_remain_and_the_system_parts_only_guide_the_model():
     assert set(profiles) == {'_doc', 'systems', 'view_routing'} and not hasattr(rules, 'classes')
     for system in profiles['systems'].values():  # printed wording, never a class key
         assert all('_' not in part for part in system['decided_by'] + system['typical_parts'])
-        assert ', '.join(system['decided_by']) in READING_RULES and ', '.join(system['typical_parts']) in READING_RULES
+    cc = profiles['systems']['CC']  # the reader names CC only; an assembly view without it is SG (export)
+    assert ', '.join(cc['decided_by']) in READING_RULES and ', '.join(cc['typical_parts']) in READING_RULES
 
 def test_piece_layout_rules_go_only_to_pages_printing_spacing_words():
     from facade_dspy.knowledge.numbers import names_spacing

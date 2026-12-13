@@ -55,14 +55,9 @@ Work in this order:
    assembly_orthographic (elevation/plan of an assembly) or table. position: Mullion, Transom, Corner,
    Sill, Head ... only when printed or clearly shown; on a key plan (a small elevation marking where the section
    is cut), the name printed at the mark. A mark with no printed name gives no position.
-   system_type, only for an assembly view (null for profile_2d and table), from the parts drawn or printed in
-   THIS detail:
-   - CC when it shows any of: {cc_decided_by};
-   - otherwise SG when it shows any of: {sg_decided_by};
-   - null when neither is shown.
-   Typical parts (a guide for recognising parts, never a reason to add one that is not drawn):
-     CC: {cc_parts}
-     SG: {sg_parts}
+   system_type, only for an assembly view (null for profile_2d and table): CC when THIS detail shows any of
+   {cc_decided_by}; otherwise null (the export records SG). Typical CC parts, a guide for recognising parts and
+   never a reason to add one that is not drawn: {cc_parts}.
 4. COMPONENTS (nodes). One node per physical part shown or listed: profile, gasket, isolator,
    spacer, setting block, bracket, cleat, anchor, fastener, glass, sealant, tool, accessory.
    - article_id: only a number printed for that part (in a callout, leader label, table row or the caption under
@@ -75,7 +70,8 @@ Work in this order:
      part with property note, value as printed (a packing unit: packing_unit, step 5).
      Brackets around a number mean what the page's legend says. When the legend says they mark another system
      or variant, the bracketed number is its own part: record it, with a measurement of it with property
-     system_variant, value that system or variant as printed. Without such a legend, a number in brackets right
+     system_variant, value that system or variant as printed; a bracketed value inside a length rule
+     ('L = <rule> - 20 (30)') is then the same length for that system (its condition). Without such a legend, a number in brackets right
      after a part's name is that part's number ('<printed name> (<article_no>)'); brackets holding a size, a
      length, an angle or a color hold that value, never a part's number.
      'A or B' printed for one part: two parts, each its own node, each with a measurement with property
@@ -121,7 +117,8 @@ Work in this order:
      step labels ('POSITION 1'), section marks. Use kind 'dimension', 'drawing_reference' or
      'position' if you must record them, and leave article_id null. A number in a circle or balloon ('①', '1')
      is a step or callout number, never an article number; when a list on the page maps it to a part, use that
-     part's number and name.
+     part's number and name. A phone, fax or P.O. box number, a standard (DIN, ISO, EN), a document or a test
+     report number is never an article number.
    - callout: the callout or leader text exactly as printed for the part. quantity: a count printed for the part
      (a parts list '4 pcs'), never counted from the drawing. Unknown material, quantity or screw size stays null.
      Never infer screw counts from holes.
@@ -242,9 +239,7 @@ Work in this order:
    holds for that range.
    Leave an uncertain end, direction, value or unit null.
    Copy symbolic values verbatim as strings; never calculate a symbolic expression. For a printed
-   repeat span (a count multiplied by a spacing) use property spacing_span instead of spacing. A bracketed
-   value inside a rule ('L = <rule> - 20 (30)') is, when the page's legend says the brackets mark another
-   system, the same length for that system (its condition); without a legend it is copied as printed.
+   repeat span (a count multiplied by a spacing) use property spacing_span instead of spacing.
    Section properties (weight g/m, Ix, Iy, Wx), a torque (Nm, daN), a radius ('R2') and a hole diameter are
    each their own property with their printed unit, never printed_size. A screw or bolt designation
    ('ST 5.5 x 13', 'M8x80', a head type) is copied as printed in label and as property designation, never

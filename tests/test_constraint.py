@@ -208,6 +208,12 @@ def test_a_piece_length_along_its_rail_is_its_depth():
         piece['depth'] = dict(_size(value, 22), evidence=[dict(page=22, kind='detail', bbox=None, text=text)])
         _printed_constraint(piece)
         assert piece['depth']['value'] == value and 'constraint' not in piece
+    gasket = _article()  # 'long' naming a side is no depth: the bare size is the constraint
+    gasket['depth'] = dict(
+        _size(9, 22), evidence=[dict(page=22, kind='detail', bbox=None, text='Long side gasket 9 mm')]
+    )
+    _printed_constraint(gasket)
+    assert gasket['depth'] is None and gasket['constraint']['value'] == 9
 
 def test_sizes_read_as_depth_on_one_page_are_kept_as_printed():
     article = _article()

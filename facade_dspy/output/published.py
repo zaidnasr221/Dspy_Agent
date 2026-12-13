@@ -199,7 +199,7 @@ def _details(assembly_db, ids):
             if (key := (detail['page'], json.dumps(relation, sort_keys=True))) not in seen:
                 seen.add(key)
                 found.append(relation)
-        angles = [_detail_angle(a, ids) for a in detail['angles']]
+        angles = [_detail_angle(a, ids) for a in detail['angles'] if a.get('value') is not None]  # a letter alone: none
         if found or angles:
             details.append(
                 dict(

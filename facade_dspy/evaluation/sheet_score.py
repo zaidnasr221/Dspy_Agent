@@ -145,6 +145,8 @@ def main(argv=None):
     gold_path, run = argv or sys.argv[1:]
     data = find_run(run) / 'data' / 'article_db.json'
     assembly = data.parent / 'relation_db.json'
+    if not assembly.exists():  # a run made before the rename
+        assembly = data.parent / 'assembly_db.json'
     assemblies = json.loads(assembly.read_text('utf-8')) if assembly.exists() else None
     report = score(
         json.loads(Path(gold_path).read_text(encoding='utf-8')), json.loads(data.read_text('utf-8')), assemblies

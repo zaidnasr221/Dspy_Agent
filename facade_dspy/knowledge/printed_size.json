@@ -25,5 +25,5 @@
   "_length_properties": "Other properties that hold a printed length. These, the size properties, depth, edge_spacing and spacing are lengths: a number printed without a unit takes the catalogue's unit, and every published length is in mm.",
   "length_properties": ["width", "length", "height", "thickness"],
   "_depth_markers": "A depth read by the reader is a stated depth (kept as the depth) only when its printed text names it so, as a depth or as the piece's length along its rail ('100 mm long', 'L=50mm', engineer 2026-12-13); a bare size by the label ('JM001 9 mm', '32375 (16mm)') is the article's constraint.",
-  "depth_markers": ["depth", "deep", "long", "l=", "l ="]
+  "depth_markers": ["depth", "deep", "mm long", "cm long", "m long", "l=", "l ="]
 }

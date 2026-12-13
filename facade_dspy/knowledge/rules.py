@@ -238,7 +238,9 @@ def canonical_predicate(predicate):
 
 def predicate_guide():
     """Prompt text: allowed predicates with direction and meaning."""
-    return '\n'.join(f'- {name}: {definition}' for name, (definition, _) in PREDICATES.items())
+    # supported_by is supports read the other way: offered once, so the reader never picks a direction; saved
+    # readings that use it still read
+    return '\n'.join(f'- {name}: {d}' for name, (d, _) in PREDICATES.items() if name != 'supported_by')
 
 def grounding_text(value):
     """Comparable form for checking that an ID appears in transcribed text (spacing/case-insensitive)."""

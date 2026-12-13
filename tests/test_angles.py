@@ -201,3 +201,12 @@ def test_angles_measured_on_drawings_are_all_kept_never_a_conflict():
 
     record = _merge([row(22, 35), row(58, 20)])
     assert record['conflicts'] == [] and ' | ' in str(record['other']['drawn_angle']['value'])
+
+def test_a_detail_angle_without_a_value_is_left_out_and_never_stops_the_export():
+    from facade_dspy.output.published import publish
+
+    angle = dict(value=None, between=None, evidence=[dict(page=1, kind='detail')])
+    detail = dict(page=1, detail_id='d', detail_title='t', view_type='assembly_section_2d', position=None)
+    relations = dict(catalogue='c', assemblies=[], details=[dict(detail, system='SG', angles=[angle])])
+    published = publish(dict(catalogue='c', articles=[]), relations, dict(articles=[]))[1]
+    assert all(not d['assembly_constraint_angle'] for d in published['details'])

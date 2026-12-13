@@ -27,3 +27,18 @@ def test_the_alternative_article_is_published_as_printed_and_a_note_in_lowercase
         'only for coating',
         'system b',
     )
+
+def test_a_pack_column_is_a_packing_unit_and_a_plain_quantity_column_stays_a_quantity():
+    from facade_dspy.catalogue.articles import field_name
+
+    assert field_name('Qty/VE') == 'packing_unit' and field_name('VE') == 'packing_unit'
+    assert field_name('Qty') == 'quantity' and field_name('Packing') != 'packing_unit'
+    assert field_name('Pcs/VE') == 'packing_unit' and field_name('Weight/pack') != 'packing_unit'
+    assert field_name('Bars/pack (6 m)') != 'packing_unit' and field_name('pack_size') != 'packing_unit'
+
+def test_the_reader_is_offered_supports_but_not_its_inverse():
+    from facade_dspy.knowledge import rules
+
+    guide = rules.predicate_guide()
+    assert '- supports:' in guide and 'supported_by' not in guide
+    assert rules.canonical_predicate('supported_by') == 'supported_by'  # saved readings still read

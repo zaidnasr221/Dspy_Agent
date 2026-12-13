@@ -26,7 +26,6 @@ def _shared(text):
         .replace('{bonded_rule}', BONDED_RULE)
         .replace('{untrusted_rule}', UNTRUSTED_RULE)
         .replace('{cc_decided_by}', ', '.join(systems['CC']['decided_by']))
-        .replace('{sg_decided_by}', ', '.join(systems['SG']['decided_by']))
     )
 
 def render_reading_rules():
@@ -39,7 +38,6 @@ def render_reading_rules():
         _shared(_READING_RULES_TEMPLATE)
         .replace('{predicates}', rules.predicate_guide())
         .replace('{cc_parts}', ', '.join(systems['CC']['typical_parts']))
-        .replace('{sg_parts}', ', '.join(systems['SG']['typical_parts']))
         .replace(
             '{rail_ends}',
             '; '.join(f'{rail} ' + ', '.join(f'{k} = {v}' for k, v in e.items()) for rail, e in ends.items()),

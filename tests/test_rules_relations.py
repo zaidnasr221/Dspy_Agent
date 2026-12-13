@@ -69,7 +69,7 @@ def test_grounding_is_spacing_insensitive():
     assert not rules.grounded('99999', ['Glazing gasket 235456'])
 
 def test_prompts_carry_the_controlled_vocabulary_and_evidence_rule():
-    for name in rules.PREDICATES:
+    for name in set(rules.PREDICATES) - {'supported_by'}:  # supports read the other way: not offered
         assert name in READING_RULES and name in RELATION_RULES
     assert 'evidence' in READING_RULES and 'TRANSCRIBE' in READING_RULES
     assert 'MANUFACTURER' not in READING_RULES
@@ -252,7 +252,7 @@ def test_shared_rules_are_the_same_in_every_prompt_that_checks_them():
 
     for prompt in (prompts.READING_RULES, prompts.REVIEW_RULES, prompts.RELATION_RULES):
         assert prompts.BONDED_RULE in prompt and prompts.UNTRUSTED_RULE in prompt
+    systems = rules.knowledge('system_profiles')['systems']
     for prompt in (prompts.READING_RULES, prompts.REVIEW_RULES):
-        assert prompts.LEADER_RULE in prompt
-        for system in rules.knowledge('system_profiles')['systems'].values():
-            assert ', '.join(system['decided_by']) in prompt
+        assert prompts.LEADER_RULE in prompt and ', '.join(systems['CC']['decided_by']) in prompt
+    assert 'SG is set after reading' in prompts.REVIEW_RULES  # the reader and the reviewer name CC only

@@ -43,6 +43,11 @@ def size_mm(number, unit):
     return parse_length(number, _UNIT_WORDS.get(unit.lower(), unit))[0]
 
 def field_name(text):
+    words = set(re.findall(r'[^\W\d_]+', rules.norm(text)))
+    packing = set(rules.knowledge('catalogue_conventions')['packing_words'])
+    counts = {'qty', 'quantity', 'per', *rules.knowledge('scope_rules')['count_unit_words']}
+    if words & packing and not words - packing - counts:
+        return 'packing_unit'  # a count per pack ('Qty/VE'), never a quantity; 'Weight/pack' keeps its name
     name = re.sub(r'[\W_]+', '_', rules.norm(text)).strip('_')
     aliases = rules.knowledge('field_aliases')
     while name in aliases and name != aliases[name]:
