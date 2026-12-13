@@ -82,28 +82,30 @@ def article_fields(observations, measurements, tables):
         fields[name] = next(iter(values.values())) if len(values) == 1 else None
     return fields
 
+SPACED = ('spacing', 'edge_spacing')
+
 def _pass_on_counts(by_subject, nodes):
     """A count printed for unnumbered points ('for each side minimum 2 fixation points') is the count of the
     numbered pieces placed at those points: the ones of the same detail set out by a spacing or an edge
     distance. A piece laid along the rail (no spacing) is not counted, nor one with a count of its own; the count
     keeps its bound and its per."""
     placed = {
-        subject
-        for subject, found in by_subject.items()
-        if any(rules.norm(m['property']).replace(' ', '_') in ('spacing', 'edge_spacing') for m in found)
+        subject for subject, found in by_subject.items() if any(field_name(m['property']) in SPACED for m in found)
     }
+    # the pieces with a count of their own, before any count is passed on: every point's count reaches them all
+    counted = {s for s, found in by_subject.items() if any(field_name(m['property']) == 'quantity' for m in found)}
     for subject, found in list(by_subject.items()):
         point = nodes.get(subject)
         if not point or point.get('article_id'):
             continue
-        counts = [m for m in found if rules.norm(m['property']) == 'quantity' and m.get('per')]
+        counts = [m for m in found if field_name(m['property']) == 'quantity' and m.get('per')]
         pieces = [
             n
             for n in nodes.values()
             if n['canonical_id'] in placed
             and n.get('article_id')
             and n['canonical_detail_id'] == point['canonical_detail_id']
-            and not any(rules.norm(m['property']) == 'quantity' for m in by_subject.get(n['canonical_id'], []))
+            and n['canonical_id'] not in counted
         ]
         for count in counts:
             for piece in pieces:

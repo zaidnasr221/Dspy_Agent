@@ -522,6 +522,7 @@ class Value(Record):
     bound: Literal['exact', 'minimum', 'maximum', 'interval', 'approx'] | None = None
     condition: str | None = None
     datum: str | None = None
+    rail: str | None = None  # the rail it is printed for: one place among the article's placements
     evidence: list[SourceRef] = Field(default_factory=list)
 
 class EdgeSpacing(Value):
@@ -537,8 +538,6 @@ class EdgeSpacing(Value):
 
 class Spacing(Value):
     """Centre-to-centre distance between neighbouring articles on the same rail."""
-
-    rail: str | None = None
 
 class Quantity(Value):
     per: str | None = None

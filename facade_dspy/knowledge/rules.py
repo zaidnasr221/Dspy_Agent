@@ -22,11 +22,14 @@ def knowledge(name):
 DRAWING_REFERENCE_PATTERNS = tuple(knowledge('catalogue_conventions')['drawing_reference_patterns'])
 NON_ARTICLE_WORDS = '|'.join(re.escape(w) for w in knowledge('catalogue_conventions')['non_article_words'])
 
+# A number printed in groups of three digits after a space: '12 345', '123 456', '12 345 678' (ADR 2.2).
+SPACED_ID = r'(?:\d{1,3}(?:[  ]\d{3}){2,}|\d{2,3}[  ]?\d{3})'
+
 ARTICLE_PATTERNS = (
     r'[A-Za-z][A-Za-z0-9_.-]{2,24}',  # EM070, ALU-50-123
     r'\d{1,3}[A-Za-z]{1,4}\d{1,6}',
     r'[A-Za-z][A-Za-z0-9_.-]*(?:[  ][A-Za-z0-9_.-]+){1,3}',  # ALU 1234
-    r'\d{3}[  ]?\d{3}(?:-\d+(?:\.\d+)?)?',  # spaced article IDs with optional variant suffix
+    SPACED_ID + r'(?:-\d+(?:\.\d+)?)?',  # spaced article IDs ('12 345', '123 456') with optional variant suffix
     r'\d{5,10}(?:-\d+(?:\.\d+)?)?',  # compact article IDs with optional variant suffix
     r'\d{2,}(?:[.\-/]\d+){1,4}(?:[.\-][A-Za-z0-9-]+)?',  # 030.6400.--
 )
@@ -52,12 +55,12 @@ ARTICLE_COLUMN_EXCLUDE_PATTERNS = (r'drawing',)
 
 # Most complete pattern first: a variant ID is never split into an ID plus a 'dimension'.
 TABLE_ARTICLE_TOKEN_PATTERNS = (
-    r'\d{3}[  ]?\d{3}-\d+(?:\.\d+)?',
+    SPACED_ID + r'-\d+(?:\.\d+)?',
     r'\d{5,10}-\d+(?:\.\d+)?',
     r'\d{3,}[.\-/]\d{3,}(?:[.\-/][0-9A-Za-z-]+)*',
     r'\d{1,3}[A-Za-z]{1,4}\d{1,6}',
     r'[A-Z]{1,4}\d{3,8}',
-    r'\d{3}[  ]?\d{3}',
+    SPACED_ID,
     r'\d{5,10}',
 )
 
@@ -223,7 +226,7 @@ def table_articles(cell):
                 return ' '
             return match.group(0)
 
-        rest = re.sub(_bounded(pattern), take, rest)
+        rest = re.sub(_bounded(pattern + f'[{FOOTNOTE_MARKS}]*'), take, rest)  # 'A100*' keeps its mark (ADR 2.2)
     for pattern in MEASUREMENT_PATTERNS:
         rest = re.sub(r'(?<![A-Za-z0-9.])(?:' + pattern + r')(?![A-Za-z0-9])', ' ', rest, flags=re.I)
     leftover = re.sub(r'[\s,;/|+&()-]+', ' ', rest).strip()

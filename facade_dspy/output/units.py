@@ -20,6 +20,7 @@ from facade_dspy.knowledge.rules import knowledge
 from facade_dspy.output.placement_values import _mm, _number
 
 UNIT_PAGES = knowledge('catalogue_unit')['pages']
+RANGE = re.compile(r'(\d+(?:[.,]\d+)?)\s*[-–—]\s*(\d+(?:[.,]\d+)?)\s*([a-zA-Z]+)?')
 SECTION = re.compile(r'(\d+(?:\.\d+)?)\s*[xX×*]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?')
 
 def catalogue_unit(page_texts):
@@ -80,11 +81,14 @@ def in_mm(key, fact, unit):
     if printed and printed not in length_units() or not printed and field_name(key) not in LENGTH_FIELDS:
         return fact
     values = fact['value'] if isinstance(fact['value'], list) else [fact['value']]
-    parsed = [parse_length(_number(v), printed or unit) for v in values]
+    if isinstance(fact['value'], str) and (span := RANGE.fullmatch(fact['value'].strip())):  # '12-15 cm'
+        values, printed = [span[1], span[2]], (span[3] or printed).lower()
+    # a value printing its own unit ('6 m') is read in it; a bare number in the printed or catalogue unit
+    parsed = [parse_length(_number(v), printed or (None if re.search(r'[^\W\d_]', str(v)) else unit)) for v in values]
     if any(p is None for p in parsed):
         return fact
     mm = [round(p[0], 3) for p in parsed]
-    return dict(fact, value=mm if isinstance(fact['value'], list) else mm[0], unit='mm')
+    return dict(fact, value=mm if len(values) > 1 or isinstance(fact['value'], list) else mm[0], unit='mm')
 
 def section_size(text, unit='mm'):
     """A section size printed width x height ('20 x 16', '20x16 mm') as {"width": .., "height": ..} in mm."""

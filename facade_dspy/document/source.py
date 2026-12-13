@@ -138,14 +138,16 @@ def index(run, queue):
                 lines = []
                 for group in groups.values():
                     group.sort(key=lambda a: a[0])
+                    # words come in unrotated coordinates; the page (and its image) is shown rotated
+                    boxes = [pymupdf.Rect(a[:4]) * page.rotation_matrix for a in group]
                     lines.append(
                         dict(
                             text=' '.join(a[4] for a in group),
                             bbox=[
-                                max(0, min(a[0] for a in group) / w),
-                                max(0, min(a[1] for a in group) / h),
-                                min(1, max(a[2] for a in group) / w),
-                                min(1, max(a[3] for a in group) / h),
+                                max(0, min(r.x0 for r in boxes) / w),
+                                max(0, min(r.y0 for r in boxes) / h),
+                                min(1, max(r.x1 for r in boxes) / w),
+                                min(1, max(r.y1 for r in boxes) / h),
                             ],
                         )
                     )

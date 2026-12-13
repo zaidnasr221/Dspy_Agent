@@ -279,9 +279,8 @@ def _article(record, nodes, index, used, sheets=frozenset()):
         if fact is None:
             item['missing_information'].append(field)
             continue
-        item[field] = _edge(fact) if field == 'edge_spacing' else _value(fact)
+        item[field] = _edge(fact) if field == 'edge_spacing' else _value(fact, rail=fact.get('rail'))
         if field == 'spacing':
-            item[field]['rail'] = fact.get('rail')
             if not fact.get('rail') or not fact.get('unit'):
                 item['missing_information'].append('spacing rail or unit unresolved')
         if field == 'edge_spacing' and fact.get('value') is None:
@@ -331,9 +330,10 @@ def _article(record, nodes, index, used, sheets=frozenset()):
         facts = article_index.linked_facts(record, index, field)
         fact, conflicts = _pick(facts, ids, field, table_first=True, sheets=sheets)
         if fact is not None:
-            item['other'][field] = _value(fact)
+            item['other'][field] = _value(fact, rail=fact.get('rail'))
             item['conflicts'] += [dict(c, field=field) for c in conflicts]
-            item['other'].update({name: _value(other) for name, other in _other_places(facts, fact, field).items()})
+            places = _other_places(facts, fact, field).items()
+            item['other'].update({name: _value(other, rail=other.get('rail')) for name, other in places})
     for n in nodes:
         item['sources'].append(_ref(n['provenance'], 'detail', n.get('callout') or n.get('label')))
     for t in record.get('table_observations', []):

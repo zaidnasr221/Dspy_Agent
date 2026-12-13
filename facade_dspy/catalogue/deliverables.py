@@ -428,7 +428,8 @@ def _offset_depth(article, rows):
     a depth of 0 (published with a question); no printed offset gives no depth. Different results keep the
     depth of the first source (table, profile sheet, detail, rest) and are a conflict; two from the same source
     level give no depth."""
-    if article.get('depth'):  # a depth stated in print is used as it is (engineer)
+    # a depth stated in print is used as it is, also when its readings disagree (left null with the question)
+    if article.get('depth') or any(_names_depth(row.get('depth') or {}) for row, _ in rows):
         return
     depths = {}
     for row, output in sorted(rows, key=lambda pair: output_level(pair[1])):
@@ -586,19 +587,27 @@ def _printed_constraint(article, rows=()):
     (engineer); 2 x |edge offset| is used only when none is (_offset_depth). Size properties:
     knowledge/printed_size.json; how the size is chosen: _printed_limit."""
     _width_height(article)
-    candidates = [(name, value) for name, value in article['other'].items() if name in SIZES]
+    candidates = [(name, _printed_bound(value)) for name, value in article['other'].items() if name in SIZES]
     depth, sizes = article.get('depth'), ('constraint', *SIZES)
     # a depth printed as a depth ('Depth 50 mm') stays the depth, also when its readings disagree (left null)
     stated = _names_depth(depth) if depth else any(_names_depth(row.get('depth') or {}) for row, _ in rows)
     if depth is None and stated:
         pass
-    elif _size_key(depth) is None or not _names_depth(depth):  # a bare size read as depth is a size
+    elif not depth or not _names_depth(depth):  # a bare size read as depth is a size; a stated depth keeps 'a | b'
         if depth and _size_key(depth) is None and isinstance(depth.get('value'), str):  # sizes of one page, 'a | b'
             article['other'].setdefault('size', depth)  # kept as printed, never lost
         candidates.append(('depth', depth))
         article['depth'] = None
         sizes += ('depth',)  # its questions are the constraint's too; a stated depth keeps its own
     _printed_limit(article, rows, SIZE, candidates, sizes)
+
+def _printed_bound(fact):
+    """A size whose text prints its limit ('max 300 mm', 'approx 5 mm') with no bound read: that bound."""
+    value = (fact or {}).get('value')
+    if not fact or fact.get('bound') or not isinstance(value, str):
+        return fact
+    found = parse_length(value.strip().lstrip('Øø⌀').strip(), fact.get('unit'))
+    return dict(fact, bound=found[1]) if found and found[1] else fact
 
 PAIRS = (
     ('printed_width', 'printed_height', 'printed_width_height'),
