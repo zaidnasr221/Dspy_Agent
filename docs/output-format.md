@@ -63,7 +63,7 @@ conclusions from it.
 | `profile_id` | The article ID exactly as printed (a string). A part with no printed ID has no record. A variant keeps its printed size in its ID (`235 918-18.5`: the article printed for that size, rule 3.3); this is the printed ID, not a size field. |
 | `printed_role` | The name printed in the article table, else on a single-component (profile) page; never a drawing label. `null` when neither prints one. Names printed on one page are joined `a \| b`. |
 | `profile_role` | The class of the part: `null` here, set by the classification service. |
-| `depth` | The piece's size along the rail: a depth printed as a depth ("Depth 50 mm"), else 2 × \|edge offset\| (a printed offset only), else `null`. |
+| `depth` | The piece's size along the rail: a depth printed as a depth ("Depth 50 mm") or as the piece's length along the rail ("100 mm long", "L=50mm"), else 2 × \|edge offset\| (a printed offset only), else `null`. |
 | `constraint` | A size printed on the part that limits its use: `5`, `[6, 7]`, `Ø8` → `8`. From the article table, else a single-component (profile) page; never from an assembly drawing alone (that size stays in `other`). The size printed beside the drawn shape (`7-9` beside a gasket) comes first; the size in the name (`(8mm)`) only when none is printed beside it. A profile page's size inside the table's range agrees with it; another size is a question. Sizes printed on one page (rows of one table) are all kept, `"14.5 mm \| 20.5 mm"`. Two sizes of the shape: a width and a height the page names (W / H, or a horizontal and a vertical dimension) are `{"width": 12, "height": [6, 10]}`; two sizes printed `12 x 8` with no names stay as printed, `"12 x 8 mm"`. The same two sizes either way round, or a size or range agreeing with one of them, raise no question, and the more precise reading is kept. |
 | `constraint_angle` | An angle printed on the part that limits its use, in degrees: `90`, `[0, 15]`, or the angles of one page as text `"90° \| 135°"`; a tolerance or a list of allowed angles as printed, `"180±10°"`, `"10° 15° 22° (24°)"`. Chosen like `constraint`: from the article table, else a profile page, never from an assembly drawing alone; the angle beside the drawn shape first, the angle in the name agrees with it or is a question; a value inside an agreeing range gives the range. |
 | `edge_spacing` | End-to-centre (E/C) from a rail end to the centre of the nearest piece, the offset of a dimension line added. Per end, always a range `[min, max]`; a limit is a number in mm or a printed rule (`[100, "d/2"]`); an end printed alone holds for both. One value, or the list of the different values of the placements. |
@@ -112,7 +112,7 @@ conclusions from it.
 - `relation`: `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or `other: <clarification>`.
 - A part without a printed ID appears only inside a relation or an angle, by its printed name (or the drawn kind,
   e.g. "glass"). A relation is published when at least one part has an ID, or when every part is named in print
-  (or is the infill). The same relation read twice on one
+  (or is the infill) and the relation is not a drawn `other` / bare contact. The same relation read twice on one
   page (two views of one joint) is published once, in its first detail.
 - `fastener` only for `fixed`.
 - `assembly_constraint_angle`: every angle printed in the drawing, in degrees (a number, `[min, max]`, or text as

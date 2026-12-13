@@ -202,6 +202,13 @@ def test_a_depth_printed_as_a_depth_is_kept_and_a_bare_size_is_a_constraint():
     _printed_constraint(bare)
     assert bare['depth'] is None and bare['constraint']['value'] == 9
 
+def test_a_piece_length_along_its_rail_is_its_depth():
+    for text, value in (('100mm long Glass holder <no>', 100), ('IGU Toggle (<no>), L=50mm +Screw', 50)):
+        piece = _article()
+        piece['depth'] = dict(_size(value, 22), evidence=[dict(page=22, kind='detail', bbox=None, text=text)])
+        _printed_constraint(piece)
+        assert piece['depth']['value'] == value and 'constraint' not in piece
+
 def test_sizes_read_as_depth_on_one_page_are_kept_as_printed():
     article = _article()
     article['depth'] = dict(value='6 mm | 8 mm', unit=None, evidence=[dict(page=22, kind='table', bbox=None)])

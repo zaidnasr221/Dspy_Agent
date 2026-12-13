@@ -702,7 +702,7 @@ def validate_output(value):
 
 # ---------------------------------------------------------------------------------------------
 # Catalogue deliverables (classification process): ARTICLE DB = one record per article across the
-# whole catalogue; ASSEMBLY DB = every verified relation. Field order follows the deliverables list.
+# whole catalogue; RELATION DB = every published relation. Field order follows the deliverables list.
 
 class Occurrence(Record):
     page: int

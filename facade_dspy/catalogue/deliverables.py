@@ -3,7 +3,7 @@
 ARTICLE DB : one record per article (profile_id) across the whole catalogue, with
              profile_id, profile_role, depth, edge_spacing, spacing, quantity, material, finish,
              color and all else found ('other'); every value keeps its evidence.
-ASSEMBLY DB: every verified relation (clamped, bonded, fixed, supported, movement, insertion,
+RELATION DB: every published relation (verified, or name with name on the static rules: clamped, bonded, fixed, supported, movement, insertion,
              other + clarification) with fastener_assigned for 'fixed' only, and each detail with
              relations or angles, with the angles printed in it.
 

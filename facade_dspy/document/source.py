@@ -281,23 +281,21 @@ def ocr_rows(engine, png):
     boxes = result.boxes.tolist() if getattr(result, 'boxes', None) is not None else [None] * len(texts)
     return [(box, text, float(score)) for box, text, score in zip(boxes, texts, result.scores)]
 
-def _ocr_margin_label(found, width, height):
-
-    return margin_page_number(
-        [
-            dict(
-                text=text,
-                bbox=[
-                    min(p[0] for p in box) / width,
-                    min(p[1] for p in box) / height,
-                    max(p[0] for p in box) / width,
-                    max(p[1] for p in box) / height,
-                ],
-            )
-            for box, text, confidence in found or []
-            if confidence >= 0.60
-        ]
-    )
+def _ocr_lines(found, width, height):
+    """The OCR rows read with confidence, as text lines with a page-relative bbox (like native_lines)."""
+    return [
+        dict(
+            text=text,
+            bbox=[
+                min(p[0] for p in box) / width,
+                min(p[1] for p in box) / height,
+                max(p[0] for p in box) / width,
+                max(p[1] for p in box) / height,
+            ],
+        )
+        for box, text, confidence in found or []
+        if confidence >= 0.60
+    ]
 
 def enrich_printed_page_index(run, pages):
     """Read page labels from native margins or cached OCR evidence, then infer missing labels."""
@@ -311,7 +309,10 @@ def enrich_printed_page_index(run, pages):
         if page.get('printed_page') is not None and page.get('printed_page_source') != 'inferred':
             continue
         path = run / 'search_ocr_v1' / f"p{page['pdf_page']:04}.json"
-        if path.is_file() and (printed := read(path).get('printed_page')) is not None:
+        cached = read(path) if path.is_file() else {}
+        # the page label from the saved OCR lines, so a new label rule needs no new OCR (older caches: as saved)
+        printed = margin_page_number(cached['lines']) if 'lines' in cached else cached.get('printed_page')
+        if printed is not None:
             page.update(printed_page=printed, printed_page_source='ocr')
     return infer_printed_pages(rows)
 
@@ -327,7 +328,7 @@ def _ocr_settings():
         engine = 'rapidocr-' + version('rapidocr')
     except Exception:
         engine = 'rapidocr-unknown'
-    return f'{engine}_px{OCR_ZOOM_PIXELS}_c{OCR_MIN_CONFIDENCE}_v1'
+    return f'{engine}_px{OCR_ZOOM_PIXELS}_c{OCR_MIN_CONFIDENCE}_v2'
 
 def _shared_ocr_dir(run):
     """Search OCR shared by every run of the same PDF bytes (outside run folders, never committed)."""
@@ -346,10 +347,12 @@ def _ocr_page(pdf_path, number):
         zoom = OCR_ZOOM_PIXELS / max(page.rect.width, page.rect.height)
         image = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
         found = ocr_rows(_OCR_ENGINE, image.tobytes('png'))
+    lines = _ocr_lines(found, image.width, image.height)
     return {
         'text': '\n'.join(row[1] for row in (found or []) if row[2] >= OCR_MIN_CONFIDENCE),
         'method': 'ocr',
-        'printed_page': _ocr_margin_label(found, image.width, image.height),
+        'lines': lines,
+        'printed_page': margin_page_number(lines),
     }
 
 def ocr_workers():

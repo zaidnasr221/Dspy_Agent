@@ -24,7 +24,7 @@ from facade_dspy.catalogue.lengths import pair_key
 FIELDS = ('depth', 'constraint', *FINISH_FIELDS)  # the published article's own values; constraint is published only
 SIZES = ('depth', 'constraint')
 PLACED = tuple(f for f in PLACEMENT_FIELDS if f != 'quantity')  # other keys named after them ('spacing_rule')
-AS_PRINTED = ('profile_id', 'fastener', 'catalogue', 'system', 'detail_id', 'alternative')
+AS_PRINTED = ('profile_id', 'fastener', 'catalogue', 'system', 'detail_id', 'alternative', 'designation')
 NO_DETAIL = dict(page=None, detail=None)
 ZERO = re.compile(r'(?<![\w.])0(?:\.0+)?(?![\w.])')
 

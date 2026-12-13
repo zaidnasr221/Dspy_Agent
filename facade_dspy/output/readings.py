@@ -250,9 +250,10 @@ def _add_entities(region, found):
     return node_status
 
 def _named(node):
-    """The part is named in print (the reader marks that explicit), or is the infill (glass, panel)."""
+    """The part is named in print (the reader marks that explicit), or is the infill (scope_rules unnumbered_roles)."""
     roles = unnumbered_roles()
-    return node.get('evidence_status') == 'explicit' or node.get('profile_role') in roles or node.get('kind') in roles
+    kinds = {rules.norm(node.get('profile_role') or ''), rules.norm(node.get('kind') or '')}
+    return node.get('evidence_status') == 'explicit' or bool(kinds & roles)
 
 def _add_relations(region, node_status, verdicts, review_errors, found):
     value, unit, uid = region.value, region.unit, region.uid
@@ -286,8 +287,10 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
             for i in parts
         )
         # A relation with no numbered part (class with class) is published when every part is named in print
-        # (or is the infill); it is not sent for verification, so it passes on the static rules alone.
-        named = numbered or all(_named(node_map.get(i, {})) for i in parts)
+        # (or is the infill); it is not sent for verification, so it passes on the static rules alone. Without a
+        # verifier, a drawn 'other' or bare 'contacts' between names says too little: only a printed one passes.
+        weak = r['basis'] != 'explicit_text' and rules.canonical_predicate(r['predicate']) in ('other', 'contacts')
+        named = numbered or (not weak and all(_named(node_map.get(i, {})) for i in parts))
         unchecked = 'missing' if numbered else 'not_checked'
         verdict = 'supported' if i >= len(value['relations']) else decisions.get(claim_id, unchecked)
         rel_status, reasons = relationship_status(

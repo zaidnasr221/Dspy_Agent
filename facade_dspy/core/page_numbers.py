@@ -10,13 +10,16 @@ from collections import defaultdict
 LABEL = r'\d{1,4}(?:\.\d{1,3})?|[A-Za-z]{1,3}-\d{1,4}'
 
 def margin_page_number(lines):
-    """Read a standalone page label in the top or bottom margin."""
+    """Read a standalone page label in the top or bottom margin: the one plain number there, else the one label
+    of another form ('44.1', 'D-15') when it stands alone (a date or version beside a number is no page)."""
     labels = {
         line['text'].strip()
         for line in lines
         if re.fullmatch(LABEL, line['text'].strip()) and (line['bbox'][3] <= 0.06 or line['bbox'][1] >= 0.94)
     }
-    return next(iter(labels)) if len(labels) == 1 else None
+    numbers = {label for label in labels if label.isdecimal()}
+    found = numbers or labels
+    return next(iter(found)) if len(found) == 1 else None
 
 def infer_printed_pages(index):
     """Fill gaps between independently read labels with matching offsets."""
@@ -49,7 +52,8 @@ def infer_printed_pages(index):
             row.update(printed_page=None, printed_page_source=None)
     known = sorted(observations)
     for row in rows:
-        if row.get('printed_page') is not None:
+        # a label of another form ('2.0') between two plain numbers of one offset run is no page label
+        if str(row.get('printed_page') or '').strip().isdecimal():
             continue
         physical = row['pdf_page']
         i = bisect_left(known, physical)

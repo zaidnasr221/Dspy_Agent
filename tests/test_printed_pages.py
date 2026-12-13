@@ -67,3 +67,18 @@ def test_section_and_lettered_page_labels_are_read_and_matched_as_printed():
     index = [dict(pdf_page=p, printed_page=n) for p, n in [(50, '44'), (51, '44.1'), (52, 'D-15')]]
     facts = [dict(evidence=text, provenance={'pdf_page': 60}) for text in ('See page 44.1', 'see page D-15')]
     assert [link['target_pages'] for link in find([], [], [], [], [], facts, index)] == [[51], [52]]
+
+def test_a_date_or_version_in_the_margin_never_hides_or_replaces_a_page_number():
+    def margin(*texts):
+        return [{'text': text, 'bbox': [0, 0.95, 0.1, 0.97]} for text in texts]
+
+    assert margin_page_number(margin('45', '03.24')) == '45' and margin_page_number(margin('45', 'A-1')) == '45'
+    index = [dict(pdf_page=p, printed_page=n) for p, n in [(10, '8'), (11, '9'), (12, '2.0'), (13, '11')]]
+    assert [row['printed_page'] for row in infer_printed_pages(index)] == ['8', '9', '10', '11']
+    index = [dict(pdf_page=p, printed_page=n) for p, n in [(50, '44'), (51, '44.1'), (52, '45')]]
+    assert [row['printed_page'] for row in infer_printed_pages(index)] == ['44', '44.1', '45']
+
+def test_the_page_label_is_read_again_from_saved_ocr_lines(tmp_path):
+    lines = [{'text': '45', 'bbox': [0, 0.95, 0.1, 0.97]}, {'text': '03.24', 'bbox': [0.8, 0.95, 0.9, 0.97]}]
+    dump(tmp_path / 'search_ocr_v1/p0001.json', {'method': 'ocr', 'lines': lines, 'printed_page': None})
+    assert enrich_printed_page_index(tmp_path, [{'pdf_page': 1, 'printed_page': None}])[0]['printed_page'] == '45'

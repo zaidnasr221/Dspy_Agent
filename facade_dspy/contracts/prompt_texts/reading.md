@@ -161,8 +161,10 @@ Work in this order:
    'a x b' with no names ('12 x 8') are one measurement, printed_size (size_in_name in the name), copied as
    printed: never decide which is the width. A range ('7-9', '7 to 9') is one size, never a width and a height.
    Any other form ('12/8') is copied as printed. A tolerance ('15.5 +0.5', '12 ±0.2') is copied as printed.
-   A length is never a size: a bar or cut length ('(4 m)', 'l = 120 mm', 'L=50mm', '<n> mm long') is the
-   property length, also inside a printed name, never size_in_name or printed_size. A size or an angle after
+   A length is never a size. A piece's own length along its rail printed for it ('<n> mm long', 'L=50mm',
+   'l = 120 mm' beside a toggle, holder, cleat or insert) is its depth: property depth, value as printed with its
+   text in evidence. A bar or cut length ('(4 m)', a stock length, a rule 'L - 92') is the property length. Neither
+   is ever size_in_name or printed_size, also inside a printed name. A size or an angle after
    'for' or 'suitable for', or after another part's number, inside a name is that other part's, never this part's.
    An angle is a number printed with the degree sign, a small circle above or after it ('90°', '0°-15°'). The small
    circle is the degree sign, never a zero: '90°' is 90, not 900. An angle is never a size, a depth or a length.
@@ -177,7 +179,8 @@ Work in this order:
    assembly drawing between two parts is the detail's angle (below).
    Angles printed together ('90°, 135°') are one measurement, copied as printed. So are a tolerance ('180±10°') and
    a list of allowed angles ('10° 15° 20° 22° (24°)'): copied as printed, never computed.
-   An angle printed in a column header (also inside a pictogram) is the angle of every article in that column.
+   An angle printed in a column header (also inside a pictogram) is the angle of every article in that column,
+   unless the column is a mark of a compatibility matrix (then applicability).
    A table column of angles for its rows ('Opening angle max.') holds the angle of the article in each row,
    with the limit its header prints as bound (maximum, minimum).
    Two angles printed one above the other on one arc or inside one part ('160°' over '180°') are one range,
@@ -195,7 +198,8 @@ Work in this order:
    unresolved). Never calculate an angle (such as 180 - 45) or measure one from the image; a right-angle mark
    with no printed number is not recorded. A printed range ('0°-15°') keeps bound interval.
    For article dimensions use these property names when applicable: depth (only when the page prints the
-   word depth or deep for that value; any other depth or size of the part is printed_size),
+   word depth or deep for that value, or the piece's own length along the rail as above; any other depth of the
+   part is printed_size, see the sizes above),
    spacing (centre-to-centre between neighbouring articles on the same rail), edge_spacing
    (rail end to centre of nearest article), and quantity (documented count with its condition).
    Assign the measurement to the relevant article node and quote the evidence. Identify the rail

@@ -42,23 +42,6 @@
           ],
           "fastener": null,
           "note": null
-        },
-        {
-          "relation": "other: visible section interface; bond performance not specified.",
-          "participants": [
-            {
-              "profile_id": null,
-              "name": "secondary sealant of the igu",
-              "role": "source"
-            },
-            {
-              "profile_id": null,
-              "name": "glass",
-              "role": "target"
-            }
-          ],
-          "fastener": null,
-          "note": null
         }
       ],
       "assembly_constraint_angle": []

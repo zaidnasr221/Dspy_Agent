@@ -214,23 +214,6 @@
           "note": null
         },
         {
-          "relation": "other: visible spacer-to-pane interfaces.",
-          "participants": [
-            {
-              "profile_id": null,
-              "name": "d/g spacer",
-              "role": "source"
-            },
-            {
-              "profile_id": null,
-              "name": "glass",
-              "role": "target"
-            }
-          ],
-          "fastener": null,
-          "note": null
-        },
-        {
           "relation": "insertion",
           "participants": [
             {
@@ -338,23 +321,6 @@
       "system": "SG",
       "relations": [
         {
-          "relation": "other: visible interface.",
-          "participants": [
-            {
-              "profile_id": null,
-              "name": "d/g spacer",
-              "role": "source"
-            },
-            {
-              "profile_id": null,
-              "name": "glass",
-              "role": "target"
-            }
-          ],
-          "fastener": null,
-          "note": null
-        },
-        {
           "relation": "bonded",
           "participants": [
             {
@@ -366,23 +332,6 @@
               "profile_id": null,
               "name": "glass",
               "role": "substrate"
-            }
-          ],
-          "fastener": null,
-          "note": null
-        },
-        {
-          "relation": "other: joint contact.",
-          "participants": [
-            {
-              "profile_id": null,
-              "name": "silicone with backing rod",
-              "role": "source"
-            },
-            {
-              "profile_id": null,
-              "name": "transom",
-              "role": "target"
             }
           ],
           "fastener": null,
