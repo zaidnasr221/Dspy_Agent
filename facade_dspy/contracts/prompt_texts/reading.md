@@ -111,6 +111,13 @@ Work in this order:
    - material: when the drawing prints a general material name ('rubber', 'plastic') and a table on the
      supplied pages prints the specific one for the same part ('EPDM', 'PVC'), record the table's.
    - finish and color only when printed; drawing colors never specify a product color or finish.
+     A RAL code ('RAL 9005') is a color. Colors printed under a row of numbers ('<no> black / <no> red') are
+     each the color of the number above it, copied as printed, never translated. A material word in a box
+     beside a number ('INOX') is that part's material. A note for the whole page ('Alloy used: <alloy>') is
+     the material of every aluminium profile on that page. A recommended color ('<color> Recommendation') is
+     not the part's color: record it as property recommended_color. A hardness ('55 - 70 Shore') is property
+     hardness. A third-party product keeps its printed material name in material and its maker as property
+     manufacturer.
    - evidence_status: explicit when the part is named or numbered in print, visual when you identified
      it from the drawing only (then say why in inference_reason). missing_information lists what the
      page does not give about the part (e.g. 'screw size').
