@@ -36,7 +36,7 @@ def test_headers_clean_and_aliases_collapse_without_losing_distinct_dimensions()
         'height': dict(value=26, unit='mm', evidence=[]),
     }
     adb, _ = deliverables.build('test', [value])
-    assert set(adb['articles'][0]['other']) == {'printed_size', 'width', 'height'}
+    assert set(adb['articles'][0]['other']) == {'printed_size', 'printed_width', 'printed_height'}  # read by their words
 
 def test_symbolic_depth_kept_as_length_and_reported_for_review():
     from facade_dspy.output.article_table import article_table_review_questions

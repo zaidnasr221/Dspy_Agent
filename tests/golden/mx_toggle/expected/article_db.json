@@ -730,8 +730,7 @@
       "other": {
         "infill_mm": "30 mm | 31 mm",
         "glass_holder": "la025",
-        "glass_support": "la027",
-        "nominal_size": "6 mm"
+        "glass_support": "la027"
       },
       "pages": [
         22,

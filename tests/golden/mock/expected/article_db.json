@@ -6,7 +6,7 @@
       "printed_role": null,
       "profile_role": null,
       "depth": null,
-      "constraint": null,
+      "constraint": 52,
       "constraint_angle": null,
       "edge_spacing": null,
       "spacing": null,
@@ -16,8 +16,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "value": "52",
-        "width": "52 mm"
+        "value": "52"
       },
       "pages": [
         1,

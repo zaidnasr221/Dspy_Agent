@@ -271,7 +271,7 @@ def _row_readings(row, name, fact, level, levels):
             return conflict['place'] == place_of(fact)
         return any(text(c) == taken for c in conflict['claims'])
 
-    here = [c for c in row.get('conflicts') or [] if field_name(c['field']) == name and at_value(c)]
+    here = [c for c in row.get('conflicts') or [] if other_name(c['field']) == name and at_value(c)]
     readings = []  # in the order the detail printed them
     for claim in (claim for conflict in here for claim in conflict['claims']):
         if text(claim) == taken:
@@ -346,7 +346,7 @@ def _merge(rows):
         if nonnumeric_depth(row.get('depth')):
             extras.append(('length', row['depth']))
         for name, value in extras:
-            name = field_name(name)
+            name = other_name(name)
             found, read = _row_readings(row, name, value, level, levels)
             resolved += read
             for fact, rank in found:
@@ -356,7 +356,8 @@ def _merge(rows):
                     observed.append((name, fact, output['page']))
                     extras_of[name].append((fact, output['page'], rank))
         # the detail's own conflicts read as its values above are decided there; any other stays a question
-        record['conflicts'] += [c for c in row.get('conflicts') or [] if not any(c is r for r in resolved)]
+        left = [c for c in row.get('conflicts') or [] if not any(c is r for r in resolved)]
+        record['conflicts'] += [dict(c, field=other_name(c['field'])) for c in left]
         record['systems'] = sorted(set(record['systems']) | set(row.get('system') or []))
         record['occurrences'].append(
             dict(
@@ -458,6 +459,18 @@ SIZE_PROPERTIES = knowledge('printed_size')['size_properties']
 BESIDE_SHAPE = knowledge('printed_size')['beside_shape']  # the size printed beside the drawn shape (reading.md)
 IN_NAME = knowledge('printed_size')['in_name']  # the size printed inside the printed name (reading.md)
 SIZES = (*SIZE_PROPERTIES, *(n for n in BESIDE_SHAPE if n not in SIZE_PROPERTIES))
+SIZE_WORDS = knowledge('printed_size')['size_words']
+WHOLE_PART_WORDS = {word for word, _ in SIZE_WORDS} | set(knowledge('printed_size')['whole_part_words'])
+
+def other_name(text):
+    """The name of a value read for an article (field_name), a size read under another name by its words
+    (knowledge/printed_size.json size_words): 'nominal_gasket_size' is nominal_size, 'section_height'
+    printed_height, so it gives the constraint (engineer)."""
+    name = field_name(text)
+    words = name.split('_')
+    if name in SIZES or name in IN_NAME or set(words) - WHOLE_PART_WORDS:  # a size of a piece, a part or a gap
+        return name
+    return next((size for word, size in SIZE_WORDS if word in words), name)
 
 def _size_key(fact):
     """A printed length as (mm,) or (min, max) - '5', '6-7 mm', '5 – 7', [6, 7], 'Ø8' -, or two sizes printed for
@@ -602,6 +615,18 @@ def _printed_constraint(article, rows=()):
         sizes += ('depth',)  # its questions are the constraint's too; a stated depth keeps its own
     _printed_limit(article, rows, SIZE, candidates, sizes)
 
+def _sizes_taken(article):
+    """A size left in other that is the constraint, or inside its range, says nothing more: dropped (engineer
+    2026-12-13: a nominal 6 mm beside the range 5-7 mm). Another size stays in other."""
+    key = _size_key(article.get('constraint'))
+    if key is None:
+        return
+    for name in [n for n in article['other'] if n in SIZES]:
+        extra = article['other'][name]
+        found = _size_key(extra)
+        if extra.get('value') == article['constraint'].get('value') or found is not None and _agree(found, key):
+            del article['other'][name]
+
 def _printed_bound(fact):
     """A size whose text prints its limit ('max 300 mm', 'approx 5 mm') with no bound read: that bound."""
     value = (fact or {}).get('value')
@@ -658,17 +683,18 @@ class Printed(NamedTuple):
     values: object  # fact -> [(key, text)]
     key: object  # a conflict claim's text -> key, or None
     fact: object  # (key, bound=None, **extra) -> fact
+    drawn: bool  # an assembly drawing alone gives it
 
 SIZE = Printed(
-    'constraint', tuple(BESIDE_SHAPE), tuple(IN_NAME), _page_sizes, lambda v: _size_key(dict(value=v)), _size_fact
+    'constraint', tuple(BESIDE_SHAPE), tuple(IN_NAME), _page_sizes, lambda v: _size_key(dict(value=v)), _size_fact, True
 )
-ANGLE = Printed('constraint_angle', ANGLE_BESIDE, ANGLE_IN_NAME, angle_values, angle_or_printed, angle_fact)
+ANGLE = Printed('constraint_angle', ANGLE_BESIDE, ANGLE_IN_NAME, angle_values, angle_or_printed, angle_fact, False)
 
 def _printed_limit(article, rows, kind, candidates, fields):
     """kind.field from the candidates (name, fact), in source order (engineer).
 
-    Only a table or a single profile (profile sheet) gives it (engineer); a value read only in an assembly drawing
-    stays in other. In each source the value printed beside the drawn shape (kind.beside) comes before any other,
+    A table or a single profile (profile sheet) gives it; an assembly drawing gives a size (kind.drawn) only when
+    neither prints one, an angle never (engineer 2026-12-13). In each source the value printed beside the drawn shape (kind.beside) comes before any other,
     such as one in the printed name. The table wins: a profile sheet's value equal to it, inside its range, or a
     range holding it agrees; another one is a question. The same holds in one source for the value in the
     printed name (kind.in_name) against the value beside the shape. Values that agree give the range when one of
@@ -689,16 +715,18 @@ def _printed_limit(article, rows, kind, candidates, fields):
             continue
         evidence = fact.get('evidence') or [{}]
         ranks = {rank_of(e) for e in evidence}
-        if ranks == {DRAWING}:  # an assembly drawing never gives the constraint: the size stays in other
-            if name == 'depth':
-                article['other'].setdefault('size', fact)
+        if ranks == {DRAWING} and not kind.drawn:  # an assembly drawing alone gives no angle: it stays in other
             continue
-        for rank in sorted(ranks - {DRAWING}):
+        # an assembly drawing gives the size only when no table or profile sheet prints one (engineer 2026-12-13)
+        for rank in sorted(ranks - {DRAWING} or ranks):
             on = sorted({e.get('page') for e in evidence if rank_of(e) == rank}, key=lambda p: (p is None, p or 0))
             entries += [
                 Size(key, rank, on, fact, name in kind.beside, name in kind.in_name or _in_name(fact), text)
                 for key, text in kind.values(fact)
             ]
+
+    if any(size.rank != DRAWING for size in entries):  # a drawing's size, beside a better one, raises no question
+        entries = [size for size in entries if size.rank != DRAWING]
 
     # In each source, page by page: the size beside the shape, else one not read from a name, else any.
     def tier(size):
@@ -1055,6 +1083,7 @@ def build(catalogue, outputs, issues=None):
         _printed_angle(article, grouped[key])
         _offset_depth(article, grouped[key])
         _size_conflicts_once(article)
+        _sizes_taken(article)
         for field in FIELDS:
             extra, core = article['other'].get(field), article.get(field)
             if extra and core and extra['value'] == core['value']:

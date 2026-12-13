@@ -88,15 +88,18 @@ def test_a_range_read_as_depth_and_another_printed_size_are_a_conflict():
     assert 'constraint' not in gasket and gasket['depth'] is None
     assert texts(gasket['conflicts']) == ['constraint: 6 – 7 mm (p22) | 6 mm (p58)']
 
-def test_an_assembly_drawing_never_gives_the_constraint():
+def test_an_assembly_drawing_gives_the_constraint_only_when_nothing_else_prints_one():
     article = _article(size=_size(5, 22), nominal_size=_size(6, 30))
     pages = [({}, dict(page=30, view_type='table')), ({}, dict(page=22, view_type='assembly_section_2d'))]
-    _printed_constraint(article, pages)  # the drawing's size stays in other, with no question (engineer)
+    _printed_constraint(article, pages)  # the table's size wins, with no question about the drawing's (engineer)
     assert article['constraint']['value'] == 6 and texts(article['conflicts']) == []
-    drawing_only = _article()
-    drawing_only['depth'] = _size(9, 22)
-    _printed_constraint(drawing_only, pages)
-    assert 'constraint' not in drawing_only and drawing_only['other']['size']['value'] == 9
+    drawing_only = _article(size=_size(14.5, 22))
+    _printed_constraint(drawing_only, pages)  # engineer 2026-12-13: the drawing's size is the constraint
+    assert drawing_only['constraint']['value'] == 14.5
+    bare_depth = _article()
+    bare_depth['depth'] = _size(9, 22)
+    _printed_constraint(bare_depth, pages)
+    assert bare_depth['constraint']['value'] == 9 and bare_depth['depth'] is None
 
 def test_a_depth_conflict_becomes_a_constraint_conflict_and_the_first_source_is_kept():
     gasket = _article()
@@ -238,3 +241,24 @@ def test_values_of_one_page_printed_on_two_lines_are_kept_too():
     found = find_conflict('glass_holder', [(dict(value='LA025'), 22), (dict(value='LA026\n(Black)'), 22)])
     record = _merge([_row(22, dict(glass_holder=dict(value='LA025', evidence=[dict(page=22)])), [found])])
     assert record['other']['glass_holder']['value'] == 'LA025 | LA026\n(Black)' and record['conflicts'] == []
+
+def test_sizes_named_in_other_ways_are_read_by_their_words():
+    from facade_dspy.catalogue.deliverables import other_name
+
+    assert other_name('Nominal gasket size') == 'nominal_size'
+    assert other_name('section_height') == 'printed_height' and other_name('vertical_dimension') == 'printed_height'
+    assert other_name('Width') == 'printed_width' and other_name('thickness') == 'size'
+    assert other_name('gasket_size') == 'gasket_size' and other_name('width_in_name') == 'width_in_name'
+    assert other_name('glass_thickness') == 'glass_thickness' and other_name('hole_diameter') == 'hole_diameter'
+    assert other_name('edge_spacing') == 'edge_spacing' and other_name('length') == 'length'
+    assert other_name('overall_section_height') == 'printed_height' and other_name('leg_thickness') == 'leg_thickness'
+    assert other_name('glazing_joint_width') == 'glazing_joint_width'
+
+def test_a_size_in_other_agreeing_with_the_constraint_is_dropped():
+    from facade_dspy.catalogue.deliverables import _sizes_taken
+
+    article = dict(
+        constraint=dict(value=[5, 7], unit='mm'), other=dict(nominal_size=dict(value='6 mm'), size=dict(value='9 mm'))
+    )
+    _sizes_taken(article)  # engineer 2026-12-13: a nominal 6 mm inside 5-7 mm says nothing more
+    assert article['other'] == dict(size=dict(value='9 mm'))

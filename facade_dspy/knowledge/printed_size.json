@@ -24,6 +24,9 @@
   "not_a_name": ["mm", "cm", "m", "in", "min", "max", "minimum", "maximum", "dia", "diameter", "approx", "nominal", "thk"],
   "_length_properties": "Other properties that hold a printed length. These, the size properties, depth, edge_spacing and spacing are lengths: a number printed without a unit takes the catalogue's unit, and every published length is in mm.",
   "length_properties": ["width", "length", "height", "thickness"],
+  "_size_words": "Another name the reader gave a size of the whole part, read by its words (engineer 2026-12-13: a gasket size, a shape's size, its width, height or thickness are the constraint). The first size word found gives the size property: 'nominal_gasket_size' is nominal_size, 'section_height' and 'vertical_dimension' printed_height. Its other words must all be whole_part_words: a size of one piece of the shape ('leg_thickness', 'nose_width'), of another part ('glazing_thickness') or of a gap ('glazing_joint_width') keeps its name in other. A name already a size property keeps it.",
+  "size_words": [["nominal", "nominal_size"], ["width", "printed_width"], ["horizontal", "printed_width"], ["height", "printed_height"], ["vertical", "printed_height"], ["thickness", "size"], ["size", "size"], ["shape", "size"]],
+  "whole_part_words": ["overall", "total", "section", "cross", "profile", "nominal", "printed", "dimension", "drawing", "outer", "outside", "external", "gasket", "seal", "fastener", "screw", "annotation", "range", "or"],
   "_depth_markers": "A depth read by the reader is a stated depth (kept as the depth) only when its printed text names it so, as a depth or as the piece's length along its rail ('100 mm long', 'L=50mm', engineer 2026-12-13); a bare size by the label ('JM001 9 mm', '32375 (16mm)') is the article's constraint.",
   "depth_markers": ["depth", "deep", "mm long", "cm long", "m long", "l=", "l ="]
 }
