@@ -17,7 +17,8 @@ Work in this order:
 0. PAGE. page_kind: detail (sections/elevations/isometrics), profile_table, profile_drawings
    (profile shapes with article numbers), accessory_table, fabrication (machining, cutting, drilling),
    instructions, piece_layout (an elevation or panel drawing showing repeated pieces positioned
-   along rails, with edge distances, spacings or counts), or metadata_index_only (cover, contents, legal text only).
+   along rails, with edge distances, spacings or counts), or metadata_index_only (cover, contents, legal text, and
+   performance pages: U-values, acoustic, fire or test results, forms, when no article number is printed on them).
    A page whose header or title opens a section of profiles ({profile_headings}, or the same meaning in other
    words) is profile_drawings. There each drawing is about one article: the name, article number and values
    printed under or beside a drawing belong to that main article, never to a part drawn with it. A part drawn
@@ -136,6 +137,9 @@ Work in this order:
    the ID of a node or detail you created; for a dimension between parts or across an assembly, use the
    detail ID and describe what is measured in 'property'. Never write a free-text description as subject.
    Never measure anything from the image yourself.
+   The numbers on a chart's axes and the labels of its curves are no values of a part, unless the page prints
+   them as the definition of a symbol (a spacing symbol and its values). A drawing scale ('1:1', '2:1', 'NTS')
+   is no size and no count.
    A size printed beside or under an article's drawn shape, a number or a range ('20mm', '7-9'), is that
    article's printed_size: record it as a measurement with the property name printed_size, whatever the
    column header (a table row that shows the article's shape, in any column) and on a profile sheet. A size
