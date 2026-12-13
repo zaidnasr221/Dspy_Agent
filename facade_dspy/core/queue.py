@@ -89,6 +89,11 @@ class WorkQueue:
         with self.lock:
             return sorted((j, job['subject']) for j, job in self.jobs.items() if job['status'] == 'failed')
 
+    def completed(self, suffix):
+        """Whether a job whose id ends with suffix ('...:extract') is completed."""
+        with self.lock:
+            return any(j.endswith(suffix) and job['status'] == 'completed' for j, job in self.jobs.items())
+
     def descendants(self, job_id):
         found, pending = set(), [job_id]
         while pending:

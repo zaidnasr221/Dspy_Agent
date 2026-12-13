@@ -296,7 +296,9 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
         state = self._resumable_job_state(jid)
         if state == 'completed':
             return self.queue.committed_json(jid, path)
-        if state == 'failed':  # the run's first reading: a failed one is read again by the next run
+        if state == 'failed':  # the run's first reading: a failed one is read again by the next run,
+            if path.exists() and self.queue.completed(':extract'):  # unless regions were read with that identity:
+                return read(path)  # a new one would make them stale (paid readings lost)
             self.queue.retry(jid)
             state = 'pending'
         if state != 'pending':
@@ -320,7 +322,17 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
             match = re.match(r'p(\d+)(?::|$)', subject or '')
             return int(match[1]) if match else None
 
-        chosen = [jid for jid, subject in failed if self.retry_failed or page(subject) in self.retry_pages]
+        # a region split after a reply cut short is read through its smaller regions: never again whole
+        parents = (
+            {u['parent'] for u in read(self.run / 'units.json') if u['parent']}
+            if (self.run / 'units.json').exists()
+            else set()
+        )
+        chosen = [
+            jid
+            for jid, subject in failed
+            if (self.retry_failed or page(subject) in self.retry_pages) and jid.removesuffix(':extract') not in parents
+        ]
         for jid in chosen:
             self.queue.retry(jid)
         self.retried = set(chosen)
@@ -526,6 +538,11 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
                 by_id = {u['unit_id']: u for u in self.units}
                 if any(by_id.get(u['unit_id']) != u for u in replay_units):
                     raise ValueError('Saved replay scope changed; choose a fresh output directory')
+            scope_file = self.run / 'catalogue_scope.json'
+            if not self.target_pages and scope_file.exists() and (self.replay or self.retry_failed or self.retry_pages):
+                self.target_pages = read(scope_file)[
+                    'target_pages'
+                ]  # the folder's own scope keeps its readings current
             if self.target_pages:
                 self._prepare_target_scope(pages)
             elif (self.run / 'catalogue_scope.json').exists() and not (
@@ -620,7 +637,7 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
     def _extraction_handler(self, u):
         def extract(spec):
             # --fresh-read: a retried region is read again instead of replaying its saved (paid) reply.
-            fresh = FRESH_READ.set(self.fresh_read and u['unit_id'] + ':extract' in self.retried)
+            fresh = FRESH_READ.set(FRESH_READ.get() or (self.fresh_read and u['unit_id'] + ':extract' in self.retried))
             try:
                 record = self.profiling.call('region_extraction', self.read_region, unit_id=u['unit_id'])
             finally:
@@ -710,7 +727,7 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
                         continue
                     if kind == 'stop':
                         stop = stop or value
-                    elif kind == 'split' and value:
+                    elif kind == 'split' and (value := [c for c in value if c not in self.units]):
                         self.units.extend(value)
                         dump(self.run / 'units.json', self.units)
                         pending[0:0] = value
@@ -729,7 +746,7 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
         while position < len(order):
             unit = order[position]
             position += 1
-            if self.workers > 1 and unit['unit_id'] not in pilot and (self.target_pages or pilot.issubset(reviewed)):
+            if self.workers > 1 and unit['unit_id'] not in pilot and pilot.issubset(reviewed):  # pilot reviewed first
                 return self._extract_parallel(order[position - 1 :])
             jid = self._seed(unit)
             if not self.target_pages and unit['unit_id'] not in pilot and not pilot.issubset(reviewed):
@@ -749,7 +766,7 @@ class FacadeExtractionAgent(SourceChecks, dspy.Module):
                 except (AuthenticationFailure, InsufficientCredits, RateLimitFailure):
                     raise
                 except IncompleteRead:
-                    children = self._split(unit)
+                    children = [c for c in self._split(unit) if c['unit_id'] not in {u['unit_id'] for u in self.units}]
                     if children:
                         self.units.extend(children)
                         dump(self.run / 'units.json', self.units)
