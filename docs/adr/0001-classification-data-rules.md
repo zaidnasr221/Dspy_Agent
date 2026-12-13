@@ -76,6 +76,7 @@ reviewed.
 | 6.1 Stored as printed; a conflict follows 2.1. | Like every field: the higher source wins with a question, the same level is `null` with a question, names printed on one page are joined `epdm \| rubber`. Case is not a difference ("EPDM" = "epdm"). |
 | 6.1.1 How material, finish and color are read (2026-12-13). | A RAL code is a color. Colors printed under a row of numbers belong to the number above, as printed (never translated). A material word in a box beside a number is its material. A page-wide note ('Alloy used: ...') is the material of every aluminium profile on the page. A recommended color is `other.recommended_color`, a hardness `other.hardness`, a third-party maker `other.manufacturer`. A legend symbol or footnote mark beside a number gives that part's material, finish or color (3.5); one inside the name stays there and is also recorded (4.1.1). |
 | 6.2 Equivalent names mapped to MaterialDB (postprocessing). | **Postponed** (see below). |
+| 6.3 Other printed values (2026-12-13). | Length rules, also with an angle variable, are copied as printed; a bracketed value in a rule is another system's length (its condition) when the legend says so. Section properties (g/m, Ix, Iy, Wx), torque, radius and hole diameter are `other` by their own name and unit, never a size; a screw designation ('ST 5.5 x 13') is `other.designation`, as printed. |
 
 ### 7. Conflicts and questions
 

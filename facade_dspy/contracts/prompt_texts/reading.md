@@ -211,7 +211,13 @@ Work in this order:
    Leave an uncertain end, direction, value or unit null.
    Copy symbolic values verbatim as strings; never calculate a symbolic expression. For a printed
    repeat span (a count multiplied by a spacing) use property spacing_span instead of spacing. Put a
-   cut length or length rule ("L - 92") in property length, never depth.
+   cut length or length rule ("L - 92", "L - 52 + 0.0088 A²") in property length, never depth. A bracketed
+   value inside a rule ('L = <rule> - 20 (30)') is, when the page's legend says the brackets mark another
+   system, the same length for that system (its condition); without a legend it is copied as printed.
+   Section properties (weight g/m, Ix, Iy, Wx), a torque (Nm, daN), a radius ('R2') and a hole diameter are
+   each their own property with their printed unit, never printed_size. A screw or bolt designation
+   ('ST 5.5 x 13', 'M8x80', a head type) is copied as printed in label and as property designation, never
+   split into sizes.
    A printed count of fixation points ('minimum 2 fixation points per side') belongs to the part drawn at
    those fixation points in the same arrangement: record it as a quantity of that article, with the
    arrangement's condition and the printed rail scope. Use a fixation_point node only when no numbered part
