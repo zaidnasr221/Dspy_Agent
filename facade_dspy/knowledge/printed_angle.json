@@ -1,6 +1,6 @@
 {
-  "_doc": "Properties that hold an angle printed for an article or a detail (the number with the degree sign, the small circle above or after it). An article's angle printed beside its drawn shape in a table or on a profile sheet, or in its printed name, is its constraint_angle (deliverables); an angle printed in an assembly drawing is the detail's assembly_constraint_angle, between the two parts its arms reach or for the whole detail. Never a length.",
-  "_beside_shape": "The angle printed beside the drawn shape (a table row showing the shape, whatever the column header, or a profile sheet): reading.md names it angle. It comes before the angle in the printed name.",
+  "_doc": "Properties that hold an angle printed for an article or a detail (the number with the degree sign, the small circle above or after it). An article's angle written as text for it (a table cell, a note, beside its number, or in its printed name) is its constraint_angle (deliverables); an angle measured on its drawn shape with a dimension arc is drawn_angle (reading.md), kept in other, never the constraint_angle (engineer, 2026-12-13); an angle printed in an assembly drawing is the detail's assembly_constraint_angle, between the two parts its arms reach or for the whole detail. Never a length.",
+  "_beside_shape": "The angle written as text for the article (a table cell, a note, beside its number): reading.md names it angle. It comes before the angle in the printed name.",
   "beside_shape": ["angle"],
   "_in_name": "The angle printed inside the article's printed name: reading.md names it angle_in_name.",
   "in_name": ["angle_in_name"],

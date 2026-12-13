@@ -168,9 +168,13 @@ Work in this order:
    circle is the degree sign, never a zero: '90°' is 90, not 900. An angle is never a size, a depth or a length.
    A small circle right after an article number, one a legend or footnote on the page explains, or the 'N°' of a
    number is not a degree sign: it is never an angle.
-   An angle printed beside or under an article's drawn shape (a table row that shows the shape, in any column, or
-   a profile sheet) is that article's: record it as a measurement with the property name angle and unit '°'. An
-   angle inside the article's printed name is angle_in_name, also when an angle is printed beside the shape.
+   An article's angle is a specification or a dimension. A specification is written as text for the part, wherever
+   it is printed: in a table cell, a note, beside its number or name ('<article_no> (40° - 45°)'). Record it as a
+   measurement of the article with the property name angle and unit '°'; inside the article's printed name it is
+   angle_in_name. A dimension is measured on the article's drawn shape with a dimension arc, extension lines or
+   arrows ('35°' on an arc of the profile drawing): it measures that drawing only, so record it as property
+   drawn_angle, never angle, also when no other angle is printed for the article. An angle dimension in an
+   assembly drawing between two parts is the detail's angle (below).
    Angles printed together ('90°, 135°') are one measurement, copied as printed. So are a tolerance ('180±10°') and
    a list of allowed angles ('10° 15° 20° 22° (24°)'): copied as printed, never computed.
    An angle printed in a column header (also inside a pictogram) is the angle of every article in that column.
