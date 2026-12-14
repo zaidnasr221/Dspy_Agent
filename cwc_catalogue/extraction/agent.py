@@ -88,12 +88,12 @@ class CatalogueAgent(SourceChecks):
         backend=None,
         target_pages=None,
         relation_feedback=False,
-        workers=1,
+        workers=8,
         retry_failed=False,
         retry_pages=None,
         fresh_read=False,
     ):
-        self.workers = max(1, int(workers or 1))
+        self.workers = max(1, int(workers or 8))
         load_dotenv(PROJECT_ROOT / '.env', override=False)
         self.model_config = resolve_model(backend, model)
         self.out = Path(out)
