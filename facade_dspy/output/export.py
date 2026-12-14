@@ -19,7 +19,6 @@ from facade_dspy.document import references as cross_references
 from facade_dspy.catalogue import deliverables
 from facade_dspy.catalogue.conflicts import is_ditto
 from facade_dspy.core.storage import read, dump
-from facade_dspy.contracts.schema import validate
 from facade_dspy.catalogue.lengths import LENGTH_FIELDS
 from facade_dspy.output.article_table import is_offset_fact
 from facade_dspy.output.questions import public, question, tidy
@@ -30,7 +29,7 @@ DITTO = 'Ditto mark needs a source value'
 DELIVERABLE_FILES = ('article_db.json', 'relation_db.json', 'questions.json', 'references.json')
 
 def intermediate(run, name, rows):
-    """Intermediate datasets the deliverables are built from; all_proposals, detail_outputs and the deliverables
+    """Intermediate datasets the deliverables are built from; the proposals, detail_outputs and the deliverables
     already carry their content, so they are written only for tests and debugging (FACADE_INTERMEDIATE_FILES=1)."""
     if os.environ.get('FACADE_INTERMEDIATE_FILES') == '1':
         dump(run / 'data/internal' / f'{name}.json', rows)
@@ -268,75 +267,7 @@ def _coverage(run, units, records, source, status):
         coverage['target_pages'] = scope['target_pages']
         coverage['remaining_target_pages'] = sorted(set(scope['target_pages']) - set(complete))
         coverage['support_pages'] = scope['support']
-    return coverage, complete, metadata_pages, leaves
-
-def _write_full_pages(run, scope, records, complete, metadata_pages, leaves):
-    source, docid = scope.source, scope.docid
-    # Export a legacy-compatible full-page view only when EVERY leaf region is complete.
-    # A single recovered region can never create a completed full-page result.
-    for n in complete:
-        merged = dict(
-            pdf_page=n,
-            page_kind='metadata_index_only' if n in metadata_pages else 'complete_region_proposals',
-            details=[],
-            nodes=[],
-            relations=[],
-            measurements=[],
-            tables=[],
-            instructions=[],
-            unresolved=[],
-        )
-        page_units = [u for u in leaves if u['pdf_page'] == n]
-        for i, u in enumerate(page_units):
-            value = json.loads(json.dumps(records[u['unit_id']]['extraction']))
-            prefix = f'u{i}_'
-            dmap = {d['id']: prefix + d['id'] for d in value['details']}
-            nmap = {e['id']: prefix + e['id'] for e in value['nodes']}
-            for d in value['details']:
-                d['id'] = dmap[d['id']]
-            for e in value['nodes']:
-                e['id'] = nmap[e['id']]
-                e['detail_id'] = dmap[e['detail_id']]
-            for r in value['relations']:
-                r['source'], r['target'] = nmap[r['source']], nmap[r['target']]
-                if r.get('fastener_id') is not None:
-                    r['fastener_id'] = nmap.get(r['fastener_id'])
-                if r.get('engages_in') is not None:
-                    r['engages_in'] = nmap.get(r['engages_in'])
-                if r.get('passes_through'):
-                    r['passes_through'] = [nmap[x] for x in r['passes_through'] if x in nmap]
-                for participant in r.get('participants') or []:
-                    participant['node_id'] = nmap[participant['node_id']]
-            for m in value['measurements']:
-                m['subject'] = nmap.get(m['subject'], dmap.get(m['subject']))
-                if m.get('per_node_id'):
-                    m['per_node_id'] = nmap[m['per_node_id']]
-                if m.get('between'):
-                    m['between'] = [nmap[x] for x in m['between']]
-            for t in value['tables']:
-                t['id'] = prefix + t['id']
-            for instruction in value['instructions']:
-                instruction['detail_id'] = dmap[instruction['detail_id']]
-            for key in ['details', 'nodes', 'relations', 'measurements', 'tables', 'instructions', 'unresolved']:
-                merged[key].extend(value[key])
-        validate(merged, n)
-        merged['_metadata'] = dict(
-            source_document_id=docid,
-            source_sha256=source['source_sha256'],
-            review_status='proposed',
-            full_page_scope_basis='all planned leaf regions have validated proposals',
-            unit_ids=[u['unit_id'] for u in page_units],
-        )
-        dump(run / 'full/pages' / f'p{n:04}.json', merged)
-    dump(
-        run / 'full/summary.json',
-        dict(
-            document_id=docid,
-            processed_content_pages=len(set(complete) - metadata_pages),
-            metadata_only_pages=sorted(metadata_pages),
-            review_status='proposed_not_engineer_verified',
-        ),
-    )
+    return coverage
 
 def export(run, units, identity, status, costs, fill=None):
     source = read(run / 'source.json')
@@ -350,7 +281,7 @@ def export(run, units, identity, status, costs, fill=None):
     catalogue = _catalogue_outputs(run, scope, found)
     _more_questions(found, catalogue[4])
     _write_data(run, scope, found, catalogue, fill)
-    coverage, complete, metadata_pages, leaves = _coverage(run, units, found.records, source, status)
+    coverage = _coverage(run, units, found.records, source, status)
     dump(run / 'coverage.json', coverage)
     dump(run / 'cost_summary.json', costs)
     dump(
@@ -364,6 +295,4 @@ def export(run, units, identity, status, costs, fill=None):
             replay_manifest_version=1,
         ),
     )
-    dataset(run, 'all_proposals', list(found.records.values()))
-    _write_full_pages(run, scope, found.records, complete, metadata_pages, leaves)
     return coverage

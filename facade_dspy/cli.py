@@ -55,7 +55,7 @@ def build_parser():
     )
     add_model_arguments(parser)
     parser.add_argument(
-        '--reuse', help='Existing results folder with document.json and full/pages/*.json; source hash must match'
+        '--reuse', help='Existing results folder (its published snapshot is read); source hash must match'
     )
     parser.add_argument(
         '--replay', action='store_true', help='Reuse saved records only; never launch either model backend'

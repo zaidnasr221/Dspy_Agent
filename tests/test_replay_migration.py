@@ -105,16 +105,6 @@ def test_full_page_placeholder_evidence_is_ineligible():
     status, reasons = relationship_status(edge, endpoint, endpoint, False, scope=[0, 0, 1, 1])
     assert status == 'unresolved' and 'no_evidence_locator' in reasons
 
-def test_benchmark_rejects_drawing_references_as_articles():
-    from facade_dspy.evaluation.benchmark import evaluate
-    from helpers.benchmark import inputs
-
-    truth, prediction = inputs()
-    truth['cases'][0]['expected']['nodes'][0]['article_id'] = 'K1013900'
-    prediction['extraction']['nodes'][0]['article_id'] = 'K1013900'
-    with pytest.raises(ValueError, match='Drawing ID'):
-        evaluate(truth, [prediction])
-
 def test_review_dispute_is_scoped_and_settled_errors_do_not_stop(tmp_path):
     """A review error about a relationship the verifier already rejected excludes only that relationship."""
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)

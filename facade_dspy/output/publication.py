@@ -13,7 +13,7 @@ def copy_file(source, target):
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, target)
 
-def mirror_legacy_paths(snapshot, run, previous):
+def mirror_legacy_paths(snapshot, run):
     """Keep legacy root paths available for callers that predate snapshots."""
     for name in (
         'coverage.json',
@@ -21,15 +21,9 @@ def mirror_legacy_paths(snapshot, run, previous):
         'document.json',
     ):
         mirror_file(snapshot / name, run / name)
-    for name in ('data', 'full'):
-        for source in (snapshot / name).rglob('*'):
-            if source.is_file():
-                mirror_file(source, run / source.relative_to(snapshot))
-    if previous != run.resolve():
-        for old in (previous / 'full/pages').glob('*.json'):
-            relative = old.relative_to(previous)
-            if not (snapshot / relative).exists():
-                (run / relative).unlink(missing_ok=True)
+    for source in (snapshot / 'data').rglob('*'):
+        if source.is_file():
+            mirror_file(source, run / source.relative_to(snapshot))
 
 # Snapshots kept after a successful publish: the current one and the one before it, so a tool still
 # reading the previous generation (dspy_steps, --reuse) is not cut off mid-read. Older ones are deleted.
@@ -150,7 +144,7 @@ def publish(run, queue, units, identity, status, costs, fill=None):
     )
     dump(run / 'publication.json', {'version': 1, 'snapshot': snapshot.relative_to(run).as_posix()})
     try:
-        mirror_legacy_paths(snapshot, run, previous)
+        mirror_legacy_paths(snapshot, run)
     except OSError as exc:
         print(f'[publication] Snapshot published. Legacy path refresh failed: {exc}', flush=True)
     prune_snapshots(run, snapshot, previous)

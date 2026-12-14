@@ -100,12 +100,10 @@ def test_project_dotenv_is_loaded_without_overriding_the_environment_or_starting
     assert os.environ['OPENAI_API_KEY'] == 'existing-offline-fixture'  # the environment wins over .env
 
 def test_every_entry_point_answers_help():
-    """The pipeline exposes --backend/--model; the evaluation tools start."""
+    """The pipeline exposes --backend/--model."""
     project = Path(__file__).parents[1]
     commands = [
         (['-m', 'facade_dspy', '--help'], '--backend'),
-        (['-m', 'facade_dspy.evaluation.benchmark', '--help'], 'usage:'),
-        (['-m', 'facade_dspy.evaluation.compare_batch', '--help'], 'usage:'),
     ]
     for argv, expected in commands:
         result = subprocess.run(

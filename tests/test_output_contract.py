@@ -141,8 +141,7 @@ def test_end_to_end_deliverable_layout(tmp_path, monkeypatch):
     data = Path(result.snapshot_directory) / 'data'
     assert {path.name for path in data.iterdir()} == DELIVERABLES | {'internal'}
     assert {p.name for p in (data / 'internal').iterdir()} == {
-        f'{name}.json'
-        for name in ('all_proposals', 'detail_outputs', 'evidence', 'model_notes', 'reference_links', 'catalogue_unit')
+        f'{name}.json' for name in ('detail_outputs', 'evidence', 'model_notes', 'reference_links', 'catalogue_unit')
     }
 
 # Independent acceptance cases for the published engineering JSON contracts.
