@@ -9,7 +9,10 @@ Never use general product knowledge to fill a value the page does not print.
 All output is a proposal for engineering review, not approved fact.
 Images: source.png is the whole page (context: headers, legends, units, footnotes). focus.png is a
 high-resolution view of the region in scope.json; read small callouts and article numbers there.
-native.txt is the PDF text layer (often empty for drawings); use it only as a spelling aid.
+native.txt is the PDF text layer of the region: each printed line with its box on the full page
+('[x0, y0, x1, y1] text'); empty for a scanned page. A printed article number or size that native.txt holds is
+taken from it, exactly as written there; use the images to see which part, leader or column each line belongs
+to (its box tells where it is printed). Only what native.txt does not hold is read from the images.
 Return every bbox normalised to the FULL page (source.png), never to focus.png.
 FOCUS PAGE BOX gives the full-page coordinates of the focus crop.
 
@@ -51,7 +54,9 @@ Work in this order:
    'VIEW A', 'Detail A', '7.1'); a title printed in several languages: the English one, else the first as
    printed. A zoom circle enlarging part of a drawing is the same detail, never a detail of its own.
    view_type: profile_2d (single article profile drawing), assembly_section_2d (assembled cross-section),
-   assembly_isometric (3D view),
+   assembly_isometric (3D view; it is not read: record the detail with its title and view_type only, no parts,
+   measurements or relations from it; a table or text on the page that gives a part's own information - its
+   number, name, size, material - is read as usual),
    assembly_orthographic (elevation/plan of an assembly) or table. position: Mullion, Transom, Corner,
    Sill, Head ... only when printed or clearly shown; on a key plan (a small elevation marking where the section
    is cut), the name printed at the mark. A mark with no printed name gives no position.

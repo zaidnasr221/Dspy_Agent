@@ -506,6 +506,19 @@ def make_units(run, pages):
     dump(path, units)
     return units
 
+def region_text(record, box):
+    """The PDF text layer of the region: each line printed in it with its box on the full page
+    ('[x0, y0, x1, y1] text'), so the reader takes printed article numbers and sizes from the text and uses
+    the image to see which part each belongs to. A page with no text layer (a scan) gives nothing."""
+    x0, y0, x1, y1 = box
+    lines = [
+        line
+        for line in record.get('native_lines') or []
+        if x0 <= (line['bbox'][0] + line['bbox'][2]) / 2 <= x1 and y0 <= (line['bbox'][1] + line['bbox'][3]) / 2 <= y1
+    ]
+    lines.sort(key=lambda line: (round(line['bbox'][1], 2), line['bbox'][0]))
+    return ''.join(f'[{", ".join(f"{v:.3f}" for v in line["bbox"])}] {line["text"]}\n' for line in lines)
+
 def drawing_unit(unit):
     """A region of a page read whole (a drawing page), or a part cut from one."""
     return unit['unit_id'].split(':')[1] == 'full'
@@ -604,6 +617,6 @@ def prepare_images(run, unit, folder):
         )
         page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), clip=clip, alpha=False).save(folder / 'focus.png')
     record = read(run / 'index' / f'p{n:04}.json')
-    (folder / 'native.txt').write_text(record['native_text'], encoding='utf-8')
+    (folder / 'native.txt').write_text(region_text(record, b), encoding='utf-8')
     dump(folder / 'scope.json', unit)
     return b
