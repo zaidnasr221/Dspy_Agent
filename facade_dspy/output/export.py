@@ -195,7 +195,6 @@ def _write_data(run, scope, found, catalogue, fill=None):
             dict(catalogue=catalogue_name, assemblies=[]),
         )
         questions.append(question('deliverable_invalid', str(error)[:500], dict(pdf_page=None)))
-    questions.extend(deliverables.numbered_role_questions(article_db))
     outside = deliverables.out_of_scope_ids(outputs)
     in_scope = [m for m in found.edge_linked if m.get('canonical_subject_id') not in outside]
     table_data = build_article_table(article_db, in_scope, reference_links, transcription)

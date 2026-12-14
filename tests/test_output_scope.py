@@ -116,31 +116,3 @@ def test_symbol_definitions_come_from_used_and_referenced_pages_verbatim():
     assert item['printed_values'] == ['d = 250mm', 'd = 300mm']  # page 11 is neither used nor referenced
     assert item['formulas'] == ['P = F / (d . x / 2)'] and item['related_notes'] == ['F is the maximum load per holder']
     assert 'n' not in [entry['symbol'] for entry in symbol_definitions(rows, links, spans)]
-
-def test_numbered_article_never_keeps_the_infill_role():
-    first = validate_output(detail())
-    glass = deepcopy(first)
-    glass.update(page=2, detail_id='d2', assembly_database=[])
-    numbered = first['article_database'][1]
-    glass['article_database'][1]['profile_role'] = 'glass'
-    # Read as a part elsewhere: that role wins, even when the glass reading comes first.
-    article = next(
-        a
-        for a in deliverables.build('test', [glass, first])[0]['articles']
-        if a['profile_id'] == numbered['profile_id']
-    )
-    assert article['profile_role'] == numbered['profile_role']
-    assert article['other']['model_role']['value'] == 'glass'
-    assert not [c for c in article['conflicts'] if c['field'] == 'profile_role']
-    # Only ever read as the infill: 'other' and an open question for the engineer.
-    adb = deliverables.build('test', [glass])[0]
-    article = next(a for a in adb['articles'] if a['profile_id'] == numbered['profile_id'])
-    assert article['profile_role'] == 'other' and 'glass' in article['role_clarification']
-    questions = deliverables.numbered_role_questions(adb)
-    assert [q['category'] for q in questions] == ['numbered_article_role']
-    assert numbered['profile_id'] in questions[0]['message'] and questions[0]['provenance']['pdf_page'] == 2
-    # Unnumbered glass stays glass.
-    pane = deepcopy(first)
-    pane['article_database'][2].update(profile_role='glass', label='glass')
-    article = next(a for a in deliverables.build('test', [pane])[0]['articles'] if a['label'] == 'glass')
-    assert article['profile_role'] == 'glass' and 'model_role' not in article['other']

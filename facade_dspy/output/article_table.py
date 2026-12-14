@@ -760,14 +760,6 @@ def article_table_review_questions(outputs, measurements, piece_layout_pages):
                 about=(articles[0].get('profile_id'), ['depth']),
                 profile_id=articles[0].get('profile_id'),
             )
-        if any(a.get('profile_id') and a['profile_role'] in ('glass', 'infill') for a in articles):
-            yield question(
-                'numbered_glass_role',
-                'numbered article given glass role',
-                {'pdf_page': page},
-                about=(identity, ['profile_role']),
-                profile_id=identity,
-            )
         if (
             page in piece_layout_pages
             and any((a.get('occurrence_id'), page) in placed for a in articles)

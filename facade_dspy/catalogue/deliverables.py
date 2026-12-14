@@ -914,10 +914,8 @@ def _quantity_text(article):
         counts, rule = _split_rules(core)
         rules.append(rule)
         article['quantity'] = counts and _normalised('quantity', counts)
-    elif core and (count := isinstance(core.get('value'), str) and _count(core['value'])):
-        article['quantity'] = dict(
-            core, value=count[0], bound=count[1] or core.get('bound'), per=count[2] or core.get('per')
-        )
+    elif core:
+        article['quantity'] = _normalised('quantity', core)
     places = (article.get('places') or {}).get('quantity') or []
     if any(_is_rule(fact.get('value')) for fact in places):
         rules += [fact for fact in places if _is_rule(fact.get('value'))]
@@ -931,8 +929,8 @@ def _quantity_text(article):
             bound=count[1] or extra.get('bound'),
             per=count[2] or extra.get('per'),
             per_article=None,
+            per_occurrence_id=None,
         )
-        article['quantity']['per_occurrence_id'] = None
     elif extra and not count and not joined_counts(extra.get('value')):
         rules.append(extra)
     if rules:
@@ -975,64 +973,6 @@ def _length_rule(article):
     other['length_rule'] = rule
     article['conflicts'] = [dict(c, field='length_rule') if c['field'] in moved else c for c in article['conflicts']]
 
-def _numbered_role(article, rows):
-    """A part with a printed article number is never the infill itself (glass, panel...).
-
-    Its role comes from the details where it is read as a part; when none exists it is
-    'other'. Any infill reading is kept in other.model_role for the engineer to confirm or classify."""
-    banned = unnumbered_roles()
-    if not article['profile_id']:
-        return
-    ordered = sorted(rows, key=lambda pair: _rank(pair[0]))
-    read = [row['profile_role'] for row, _ in ordered if row['profile_role'] in banned]
-    if not read:
-        return
-    read_as = read[0]
-    evidence = [_detail_ref(output) for row, output in ordered if row['profile_role'] == read_as]
-    parts = {row['profile_role'] for row, _ in rows} - set(banned) - {'other'}
-    if article['profile_role'] in banned:
-        article['profile_role'] = 'other'
-    if article['profile_role'] == 'other' and len(parts) <= 1:  # a tie between parts keeps its own clarification
-        article['role_clarification'] = (
-            f"numbered article read as '{read_as}'; a printed article is a part "
-            f"used with the {read_as}, not the {read_as} itself - class to be confirmed"
-        )
-    article['other']['model_role'] = dict(
-        value=read_as, condition='numbered article cannot be the infill itself', evidence=evidence
-    )
-    if len(parts) <= 1:
-        # The infill reading is the only disagreement, and it is kept in model_role instead.
-        article['conflicts'] = [c for c in article['conflicts'] if c['field'] != 'profile_role']
-
-def numbered_role_questions(article_db):
-    """One open question per numbered article whose model role was the infill itself."""
-    questions = []
-    for article in article_db.get('articles', []):
-        read = (article.get('other') or {}).get('model_role')
-        if (
-            not article.get('profile_id')
-            or not read
-            or read.get('condition') != 'numbered article cannot be the infill itself'
-        ):
-            continue
-        pages = sorted({e['page'] for e in read.get('evidence', []) if e.get('page') is not None})
-        kept = article['profile_role']
-        message = (
-            f"{article['profile_id']} ({article.get('label')}): read as '{read['value']}', but a numbered "
-            f"article is a part, not the {read['value']} itself. "
-            + (f"Using '{kept}' from its other details; confirm." if kept != 'other' else 'Which class is it?')
-        )
-        questions.append(
-            dict(
-                category='numbered_article_role',
-                message=message,
-                provenance=dict(pdf_page=pages[0] if pages else None, pages=pages),
-                # an answer to profile_role closes it (output/questions.py ABOUT)
-                _about=dict(profile_id=article['profile_id'], fields=['profile_role']),
-            )
-        )
-    return questions
-
 def printed_name(article):
     """The name the catalogue prints for a part: its label without its article ID, sizes or notes
     ('Insert (A100), L=120mm' -> 'Insert'). None when the label is only its ID, or when the name
@@ -1072,7 +1012,6 @@ def build(catalogue, outputs, issues=None):
             article['conflicts'] = [c for c in article['conflicts'] if c['field'] not in ('scope', 'model_role')]
         else:
             article['conflicts'] = [c for c in article['conflicts'] if c['field'] != 'model_role']
-        _numbered_role(article, grouped[key])
         _quantity_text(article)
         _length_rule(article)
         _printed_constraint(article, grouped[key])

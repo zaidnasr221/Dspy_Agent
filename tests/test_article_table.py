@@ -296,7 +296,7 @@ def test_notation_matches_alternative_offset_end_and_count_wording():
     assert row['edge_spacing'] == {'x0': [150, 150], 'x1': [150, 150]}
     assert (row['quantity'], row['quantity_per']) == (4, 'side')
 
-def test_article_table_review_checks_numbered_glass_and_piece_layout_rails_without_edits():
+def test_article_table_review_checks_piece_layout_rails_without_edits():
     from facade_dspy.output.article_table import article_table_review_questions
 
     parts = [
@@ -313,13 +313,12 @@ def test_article_table_review_checks_numbered_glass_and_piece_layout_rails_witho
     outputs = [dict(page=23, article_database=parts)]
     unrailed = measurement('spacing', 120, rail=None, canonical_subject_id='entity:b')
     questions = list(article_table_review_questions(outputs, [measurement('spacing', 120), unrailed], {23}))
+    # a numbered part read as glass raises no question: classes are set by the classification service
     assert [(q['profile_id'], q['message']) for q in questions] == [
-        ('TEST-GLASS', 'numbered article given glass role'),
-        ('TEST-INFILL', 'numbered article given glass role'),
-        ('TEST-PIECE', 'no rail recorded on piece_layout page'),
+        ('TEST-PIECE', 'no rail recorded on piece_layout page')
     ]
     assert [p['profile_role'] for p in parts] == ['glass', 'infill', 'toggle', 'toggle']
-    assert len(list(article_table_review_questions(outputs, [], set()))) == 2
+    assert list(article_table_review_questions(outputs, [], set())) == []
 
 def test_quantity_count_markers_are_data_driven(monkeypatch):
     from facade_dspy.output import article_table
