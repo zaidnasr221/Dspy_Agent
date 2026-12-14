@@ -45,7 +45,7 @@ def test_a1_each_relation_is_asked_about_and_angles_alone_do_not_stop_the_review
         dict(detail_id='d4', page=4, detail_title='t', view_type=None, position=None, system=None, angles=[angle])
     ]
     _, _, review = _publish(article_db, dict(catalogue='C', assemblies=[], details=details))  # no relation
-    assert [q['message'] for q in review if q['message'].startswith('angle')] == ['angle 90 °: the whole detail']
+    assert not [q for q in review if q['message'].startswith('angle')]  # a printed angle is no question
     assemblies = [_relation('fastener not identified'), _relation('fastener engagement part not stated')]
     _, _, review = _publish(article_db, dict(catalogue='C', assemblies=assemblies, details=[]))
     assert sorted(q['message'] for q in review if q['category'] == 'unresolved') == [

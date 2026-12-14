@@ -176,7 +176,6 @@ def _write_data(run, scope, found, catalogue):
         intermediate(run, name, data)
     intermediate(run, 'article_database', article_database)
     intermediate(run, 'article_index', index)
-    dump(run / 'data/internal/reference_links.json', reference_links)
     dump(run / 'data/internal/detail_outputs.json', outputs)
     # Final deliverables of the classification process (catalogue-wide ARTICLE DB and ASSEMBLY DB).
     catalogue_name = identity.get('document_name') or source.get('file_name') or docid
@@ -197,7 +196,7 @@ def _write_data(run, scope, found, catalogue):
     table_data = build_article_table(article_db, in_scope, reference_links, transcription)
     questions.extend(article_table_value_questions(table_data))
     published, assemblies, review = publish(article_db, assembly_db, table_data, unit)
-    questions += [q for q in review if q['category'] != 'evidence']
+    questions += review
     # The reviewer's answers (answers.json in the results folder) fill their fields and close their questions.
     if (run / 'answers.json').exists():
         try:
@@ -206,13 +205,10 @@ def _write_data(run, scope, found, catalogue):
             answers, questions = [], [*questions, question('invalid_answer', f'answers.json: {error}', {})]
         published, questions = apply_answers(published, questions, answers)
     # Every question listed once and in order (page, then category), the review's and the answers' included.
-    questions, model_notes = tidy(questions)
-    dump(run / 'data/internal/model_notes.json', model_notes)
+    questions = tidy(questions)
     # Every text in lowercase so one word is never two values; each profile_id stays as printed.
     published, assemblies = lowercase(published), lowercase(assemblies)
-    # questions.json holds what the reviewer must answer; the source of each value is in internal/evidence.json.
-    dataset(run, 'questions', public(questions))
-    dataset(run, 'evidence', public([q for q in review if q['category'] == 'evidence']))
+    dataset(run, 'questions', public(questions))  # what the reviewer must answer
     dump(run / 'data/article_db.json', published)
     dataset(run, 'references', references(article_db))
     dump(run / 'data/relation_db.json', assemblies)

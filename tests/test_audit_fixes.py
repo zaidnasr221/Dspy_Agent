@@ -15,7 +15,7 @@ def test_questions_naming_different_articles_are_all_kept_and_identical_ones_onc
             provenance={'pdf_page': 23},
         )
 
-    kept, _ = tidy_questions([question('LA024'), question('LA027'), question(None), question('LA024')])
+    kept = tidy_questions([question('LA024'), question('LA027'), question(None), question('LA024')])
     assert [q['profile_id'] for q in kept] == ['LA024', 'LA027', None]
 
 def _limit(value, bound, unit='mm', rail='top edge', end='x0', page=3):

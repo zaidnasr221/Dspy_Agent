@@ -152,8 +152,6 @@ def test_end_to_end_detail_outputs_without_api(tmp_path):
     # the glass prints no number: its clamp is never verified or published
     # 'clamped' has an unnumbered part beside a numbered one: it is verified and kept.
     assert {a['relation'] for a in section['assembly_database']} == {'fixed', 'insertion', 'clamped'}
-    links = read(snap / 'data/internal/reference_links.json')
-    assert any(l['target_pages'] == [2] and l['status'] == 'resolved' for l in links)
     index = read(snap / 'data/internal/article_index.json')
     assert index['235918']['variants'] == ['235918-11.4', '235918-14.5']
 

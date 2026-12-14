@@ -75,8 +75,7 @@ def test_questions_drop_boilerplate_and_duplicates_and_sort_by_page():
         dict(category='x', message='same', provenance=p(9)),
         dict(category='a', message='first', provenance=p(2)),
     ]
-    kept, notes = tidy_questions(questions)
-    assert [q['message'] for q in kept] == ['first', 'same'] and len(notes) == 1
+    assert [q['message'] for q in tidy_questions(questions)] == ['first', 'same']  # the boilerplate note dropped
 
 def test_empty_unknown_reply_keys_are_dropped_but_valued_ones_still_fail():
     import pytest

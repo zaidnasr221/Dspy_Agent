@@ -288,7 +288,7 @@ def test_the_questions_the_answers_add_are_listed_once_in_order():
 
     bad = [dict(profile_id='A1', field='nothing', value=1)] * 2
     _, left = apply_answers(_published(), [question('conflict', 'A1: x', dict(pdf_page=9))], bad)
-    tidied, _ = tidy(left)
+    tidied = tidy(left)
     assert [q['category'] for q in tidied] == ['conflict', 'invalid_answer']  # by page; the same answer once
 
 def test_one_table_printed_again_on_another_page_is_no_conflict():

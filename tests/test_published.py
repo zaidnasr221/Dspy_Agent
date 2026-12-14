@@ -107,9 +107,8 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
     assert {(q['category'], q['message']) for q in review} >= {
         ('conflict', 'A1: material: EPDM (p3) | Rubber (p5)'),
         ('missing_information', 'A1: not printed: depth'),
-        ('evidence', 'A1'),
-        ('evidence', 'fixed: A1 / A2'),
     }
+    assert 'evidence' not in {q['category'] for q in review}  # where each value was read is in references.json
 
 def test_numbers_in_the_deliverables_are_positive():
     from cwc_catalogue.output.published import _text
@@ -221,7 +220,6 @@ def test_a_part_without_an_article_id_appears_by_name_beside_a_numbered_or_a_nam
         [('A1', None), (None, 'glass')],
         [(None, 'glass'), (None, 'tape')],  # class with class: the Relation DB keeps it only when both are named
     ]
-    assert any('glass / tape' in q['message'] for q in review)
 
 def test_a_part_without_an_article_id_is_published_by_its_read_name_not_an_internal_id():
     articles, assemblies, rows = _databases()

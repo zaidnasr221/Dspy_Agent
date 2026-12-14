@@ -55,12 +55,11 @@ def public(questions):
     return [{k: v for k, v in item.items() if k != ABOUT} for item in questions]
 
 def tidy(questions):
-    """Open questions only: boilerplate model notes go to data/internal/model_notes.json,
-    identical questions (all fields equal) on the same page are listed once, ordered by page then category."""
-    notes, kept, seen = [], [], set()
+    """Open questions only: boilerplate model notes are dropped, identical questions (all fields equal) on the
+    same page are listed once, ordered by page then category."""
+    kept, seen = [], set()
     for item in questions:
         if item.get('category') == 'source_or_model_question' and boilerplate(item.get('message')):
-            notes.append(item)
             continue
         page = _page(item)
         # Every field but the provenance tells questions apart: many share one message and name their
@@ -70,7 +69,7 @@ def tidy(questions):
             continue
         seen.add((fields, page))
         kept.append(item)
-    return sorted(kept, key=lambda q: (_page(q) if isinstance(_page(q), int) else 10**9, str(q.get('category')))), notes
+    return sorted(kept, key=lambda q: (_page(q) if isinstance(_page(q), int) else 10**9, str(q.get('category'))))
 
 def _page(item):
     return (item.get('provenance') or {}).get('pdf_page') if isinstance(item.get('provenance'), dict) else None

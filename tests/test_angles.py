@@ -147,11 +147,7 @@ def test_assembly_db_lists_each_detail_with_its_system_relations_and_angles():
         dict(value=[90, 180], between=None),
     ]
     assert published['details'][1]['assembly_constraint_angle'] == [dict(value=45, between=None)]
-    assert {q['message'] for q in review if q['message'].startswith('angle')} == {
-        'angle 90 °: M1 / glass',
-        'angle 90-180 °: the whole detail',
-        'angle 45 °: the whole detail',
-    }
+    assert not [q for q in review if q['message'].startswith('angle')]  # printed angles are output, not asked
 
 def test_a_tolerance_or_a_list_of_allowed_angles_stays_as_printed():
     # engineer: '180±10°' and '10° 15° 22° (24°)' are not computed; angles that are each one angle are read one by one

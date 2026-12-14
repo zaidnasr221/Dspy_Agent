@@ -225,7 +225,7 @@ def _notes(missing):
     return [m for m in missing or [] if not re.fullmatch(r'\w+', m) and not m.startswith('variant not identified')]
 
 def _review(article_db, assembly_db):
-    """questions.json entries for what the deliverables leave out: conflicts, missing fields and evidence."""
+    """questions.json entries for what the deliverables leave out: conflicts and missing fields."""
     items = []
     for article in (a for a in article_db['articles'] if a.get('profile_id')):  # the published articles
         name = article['profile_id']
@@ -239,26 +239,13 @@ def _review(article_db, assembly_db):
             items.append(not_printed(name, missing, where))
         if notes := _notes(article.get('missing_information')):
             items.append(question('unresolved', f"{name}: {'; '.join(notes)}", where))
-        evidence = [ref for value in article.values() if isinstance(value, dict) for ref in value.get('evidence') or []]
-        evidence += [ref for value in article.get('other', {}).values() for ref in value.get('evidence') or []]
-        if evidence:
-            items.append(question('evidence', str(name), where, evidence=evidence))
     for item in assembly_db['assemblies']:
         names = ' / '.join(p['article'] for p in item['participants'])
-        message = f"{item['relation']}: {names}" + (
-            f" ({item['inference_reason']})" if item.get('inference_reason') else ''
-        )
-        items.append(question('evidence', message, dict(pdf_page=item['page']), evidence=item['evidence']))
         if missing := _fields(item.get('missing_information')):
             message = f"{names}: not printed: {', '.join(missing)}"
             items.append(question('missing_information', message, dict(pdf_page=item['page'])))
         if notes := _notes(item.get('missing_information')):
             items.append(question('unresolved', f"{names}: {'; '.join(notes)}", dict(pdf_page=item['page'])))
-    for detail in assembly_db.get('details') or []:
-        for angle in detail['angles']:
-            names = ' / '.join(p['article'] for p in angle.get('between') or []) or 'the whole detail'
-            message = f"angle {_text(angle)}: {names}"
-            items.append(question('evidence', message, dict(pdf_page=detail['page']), evidence=angle['evidence']))
     unique = {json.dumps(item, sort_keys=True): item for item in items}
     return list(unique.values())
 
