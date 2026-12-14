@@ -54,9 +54,12 @@ Work in this order:
    'VIEW A', 'Detail A', '7.1'); a title printed in several languages: the English one, else the first as
    printed. A zoom circle enlarging part of a drawing is the same detail, never a detail of its own.
    view_type: profile_2d (single article profile drawing), assembly_section_2d (assembled cross-section),
-   assembly_isometric (3D view; it is not read: record the detail with its title and view_type only, no parts,
-   measurements or relations from it; a table or text on the page that gives a part's own information - its
-   number, name, size, material - is read as usual),
+   assembly_isometric (3D view: the parts are drawn with their depth, in slanted lines, as solid pieces; it is
+   not read: record the detail with its title, bbox and view_type only, no parts, measurements or relations from
+   it; a table or text on the page that gives a part's own information - its number, name, size, material - is
+   read as usual). A 2D drawing is flat: profiles or a cut section in horizontal and vertical lines, often hatched,
+   with straight dimension lines. One page may hold both: decide for each detail by its own drawing, and when
+   unsure call it 2D (a 3D view read by mistake costs less than a 2D section lost),
    assembly_orthographic (elevation/plan of an assembly) or table. position: Mullion, Transom, Corner,
    Sill, Head ... only when printed or clearly shown; on a key plan (a small elevation marking where the section
    is cut), the name printed at the mark. A mark with no printed name gives no position.

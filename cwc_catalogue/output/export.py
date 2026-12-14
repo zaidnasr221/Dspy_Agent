@@ -17,6 +17,7 @@ from cwc_catalogue.catalogue import articles as article_index
 from cwc_catalogue.catalogue import assembly as detail_assembly
 from cwc_catalogue.document import references as cross_references
 from cwc_catalogue.catalogue import deliverables
+from cwc_catalogue.document import views as drawn_views
 from cwc_catalogue.catalogue.conflicts import is_ditto
 from cwc_catalogue.core.storage import read, dump
 from cwc_catalogue.catalogue.lengths import LENGTH_FIELDS
@@ -277,8 +278,21 @@ def export(run, units, identity, status, costs):
     _review_findings(run, found.questions)
     catalogue = _catalogue_outputs(run, scope, found)
     _more_questions(found, catalogue[4])
+    # 3D views are not read (reading.md); one drawn almost without slanted lines may be a 2D drawing lost
+    not_read = drawn_views.views_not_read(run, found.records)
+    found.questions.extend(
+        question(
+            'view_not_read_looks_flat',
+            f"'{view['title']}' was taken for a 3D view and not read, but the PDF draws it with almost no slanted "
+            'line: if it is a 2D drawing, its parts and relations are missing',
+            dict(pdf_page=view['page'], bbox=view['bbox']),
+        )
+        for view in not_read
+        if drawn_views.flat(view)
+    )
     _write_data(run, scope, found, catalogue)
     coverage = _coverage(run, units, found.records, source, status)
+    coverage['views_not_read'] = not_read  # the 3D views recorded and not read, to check
     dump(run / 'coverage.json', coverage)
     dump(run / 'cost_summary.json', costs)
     dump(
