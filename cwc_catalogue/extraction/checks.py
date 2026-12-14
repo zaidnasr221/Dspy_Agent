@@ -2,7 +2,6 @@
 
 import json
 
-from dspy.utils.exceptions import DSPyError
 from pydantic import ValidationError
 
 from cwc_catalogue.backends.budget import BudgetStopped
@@ -18,11 +17,11 @@ from cwc_catalogue.output.relationship_status import box_inside, box_overlap, no
 from cwc_catalogue.output.relationship_status import relationship_status, unresolved_errors
 
 # What a model call is expected to fail with: a backend failure (ToolFailure and its kinds, a network error
-# of the call included: NetworkGuard), a reply that does not fit the schema (ValidationError, DSPyError) or a
+# of the call included: NetworkGuard), a reply that does not fit the schema (ValidationError) or a
 # reply a check refuses on purpose (ReplyRejected). The region is then left for review. Anything else - a
 # KeyError, TypeError, a plain ValueError (a bad unpack) or OSError (a missing file, an encoding error) from
 # our own code - is a bug: it stops the run with its traceback instead of passing for a skipped page.
-EXPECTED_FAILURES = (ToolFailure, ValidationError, ReplyRejected, DSPyError)
+EXPECTED_FAILURES = (ToolFailure, ValidationError, ReplyRejected)
 
 def relation_feedback_items(candidates, verdicts):
     """Limit the follow-up to uncertain or unanswered claims."""
@@ -207,14 +206,14 @@ class SourceChecks:
             return None  # completed, or failed/stale: relations stay unverified, no blind paid retry
 
         def verify(spec):
-            check = self.profiling.call('relationship_verification', self.verify_relations, unit_id=uid)
+            check = self.profiling.call('relationship_verification', self._verify_relations, unit_id=uid)
             receipts = [check['tool_receipt']]
             if self.relation_feedback:
                 feedback = relation_feedback_items(self.candidate_relations(record), check['verdicts'])
                 if feedback:
                     try:
                         revised = self.profiling.call(
-                            'relationship_feedback', self.verify_relations, unit_id=uid, feedback=feedback
+                            'relationship_feedback', self._verify_relations, unit_id=uid, feedback=feedback
                         )
                     except (AuthenticationFailure, InsufficientCredits, RateLimitFailure):
                         raise

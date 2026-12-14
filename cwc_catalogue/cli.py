@@ -46,7 +46,7 @@ def zip_results(run, destination, snapshot=None):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description='DSPy PDF extraction agent using the OpenAI or Anthropic API as its visual tool'
+        description='PDF extraction agent using the OpenAI or Anthropic API as its visual tool'
     )
     parser.add_argument('pdf_url', help='HTTP(S) PDF URL, file:// URL, or local PDF path')
     parser.add_argument('--out', default='runs')

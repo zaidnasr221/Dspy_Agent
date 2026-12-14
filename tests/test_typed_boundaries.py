@@ -1,4 +1,3 @@
-from cwc_catalogue.knowledge import rules
 from cwc_catalogue.backends.typed_reply import execute_typed
 from pydantic import BaseModel, ConfigDict, ValidationError
 import pytest
@@ -6,13 +5,6 @@ import pytest
 class Identity(BaseModel):
     manufacturer: str
     system_name: str
-
-def test_located_quote_requires_transcription_inside_detail():
-    spans = [dict(text='max 300 mm', bbox=[0.2, 0.2, 0.3, 0.3])]
-    assert rules.located_quote('300 mm', spans, [0.1, 0.1, 0.5, 0.5])
-    assert not rules.located_quote('400 mm', spans, [0.1, 0.1, 0.5, 0.5])
-    assert not rules.located_quote('300 mm', spans, [0.6, 0.6, 0.9, 0.9])
-    assert not rules.located_quote('300 mm', [dict(text='300 mm')], [0, 0, 1, 1])
 
 def test_typed_boundary_preserves_backend_receipt_and_task(tmp_path):
     class Backend:

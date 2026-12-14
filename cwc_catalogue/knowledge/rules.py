@@ -320,24 +320,3 @@ def assembly_issues(relation, nodes):
     if len(path) != len(set(path)):
         issues.append('repeated_part_in_fastener_path')
     return issues
-
-def located_quote(quote, spans, detail_bbox):
-    """A literal quote with a nonempty transcription box wholly inside this detail."""
-    if not quote or not detail_bbox or len(detail_bbox) != 4:
-        return False
-    a, b, c, d = detail_bbox
-    for span in spans or []:
-        box = span.get('bbox')
-        if not box or len(box) != 4:
-            continue
-        x0, y0, x1, y1 = box
-        if 0 <= a <= x0 < x1 <= c <= 1 and 0 <= b <= y0 < y1 <= d <= 1 and norm(quote) in norm(span.get('text') or ''):
-            return True
-    return False
-
-def printed_unit(unit, quote):
-    """Match a complete unit symbol; m is not evidence for cm or mm (or vice versa): any letter next
-    to it means another unit."""
-    if not unit or not unit.strip():
-        return False
-    return bool(re.search(r'(?<![^\W\d_])' + re.escape(unit.strip()) + r'(?![^\W\d_])', quote or '', re.I))

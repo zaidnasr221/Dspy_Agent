@@ -9,7 +9,6 @@ import threading
 import subprocess
 import os
 import pytest
-import dspy
 from cwc_catalogue.extraction.agent import CatalogueAgent, existing_bundle
 from cwc_catalogue.core.storage import dump, read, filehash
 from cwc_catalogue.contracts.schema import validate
@@ -43,12 +42,11 @@ def serve_pdf(pdf):
         server.server_close()
         thread.join()
 
-def test_url_to_dspy_tool_checks_and_formats(tmp_path):
+def test_url_to_agent_checks_and_formats(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     calls = []
     with serve_pdf(pdf) as url:
         agent = CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend(calls))
-        assert isinstance(agent, dspy.Module) and isinstance(agent.read_region, dspy.Tool)
         result = agent(pdf_url=url)
         run = Path(result.output_directory)
         assert result.coverage['complete_proposal_pages'] == [1, 2]

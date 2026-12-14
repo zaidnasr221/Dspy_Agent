@@ -7,7 +7,7 @@ name = "cwc-catalogue"
 version = "0.1.0"
 description = "Evidence-backed extraction and mapping of curtain-wall catalogue PDFs with the OpenAI or Anthropic vision APIs"
 requires-python = ">=3.14"
-dependencies = ["dspy==3.5.0", "pydantic>=2.11,<3", "pymupdf>=1.26,<2", "python-dotenv>=1.2,<2", "jsonschema>=4.23,<5"]
+dependencies = ["pydantic>=2.11,<3", "pymupdf>=1.26,<2", "python-dotenv>=1.2,<2"]
 
 [project.optional-dependencies]
 # rapidocr-onnxruntime stops at Python 3.12; rapidocr 3 is its maintained successor and supports 3.14.

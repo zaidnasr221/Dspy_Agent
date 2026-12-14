@@ -56,22 +56,6 @@ def test_shipped_knowledge_and_prompts_have_no_arabic():
         assert not arabic.search(getattr(agent, name)), name
         assert 'Arabic' not in getattr(agent, name), name
 
-@pytest.mark.parametrize(
-    'unit, quote, printed',
-    [
-        ('m', '150 mm', False),  # metre is not evidence inside millimetre
-        ('m', '15 cm', False),
-        ('m', 'length 3 m', True),
-        ('mm', '150mm', True),
-        ('mm', '150 mm.', True),
-        ('m', '5 µm', False),  # a non-ASCII letter next to it is another unit (the old Latin-only check said True)
-        ('m', '2 m²', False),  # m is not evidence for m² (another unit)
-        ('m²', '2 m²', True),
-    ],
-)
-def test_a_unit_is_printed_only_as_a_whole_symbol(unit, quote, printed):
-    assert rules.printed_unit(unit, quote) is printed
-
 def test_labels_are_compared_in_lower_case_with_single_spaces():
     assert rules.label_words('Corner  Mullion_profile') == 'corner mullion profile'
 

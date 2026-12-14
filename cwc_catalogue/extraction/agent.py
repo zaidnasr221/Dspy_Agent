@@ -1,6 +1,7 @@
-"""Bounded DSPy agent: deterministic checks control the selected visual backend."""
+"""Bounded agent: deterministic checks control the selected visual backend."""
 
 from pathlib import Path
+from types import SimpleNamespace
 from cwc_catalogue.core.code_refs import PROJECT_ROOT
 import json
 import re
@@ -9,7 +10,6 @@ import traceback
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import redirect_stdout, redirect_stderr
 from datetime import datetime, timezone
-import dspy
 from pydantic import ValidationError
 from dotenv import load_dotenv
 from cwc_catalogue.core.storage import dump, filehash, objecthash, read, result_path, safe_path
@@ -71,7 +71,7 @@ def _unknown_identity(note):
         unresolved=[note],
     ).model_dump()
 
-class CatalogueAgent(SourceChecks, dspy.Module):
+class CatalogueAgent(SourceChecks):
     """Fixed-stage tool agent: evidence jobs, not an unbounded model-controlled loop."""
 
     def __init__(
@@ -93,7 +93,6 @@ class CatalogueAgent(SourceChecks, dspy.Module):
         retry_pages=None,
         fresh_read=False,
     ):
-        super().__init__()
         self.workers = max(1, int(workers or 1))
         load_dotenv(PROJECT_ROOT / '.env', override=False)
         self.model_config = resolve_model(backend, model)
@@ -128,26 +127,6 @@ class CatalogueAgent(SourceChecks, dspy.Module):
         self.queue = None
         self.run = None
         self.profiling = StageTimer()
-        self.inspect_document = dspy.Tool(
-            self._read_identity,
-            name='inspect_document',
-            desc='Read the PDF cover and notice images to propose manufacturer, system and edition identity.',
-        )
-        self.read_region = dspy.Tool(
-            self._read_visual,
-            name='read_region',
-            desc='Read the registered PDF region with the selected visual backend and return schema-validated proposals.',
-        )
-        self.review_source = dspy.Tool(
-            self._review_visual,
-            name='verify_region',
-            desc='Compare a proposed region against its source image; report questions/errors, never engineering approval.',
-        )
-        self.verify_relations = dspy.Tool(
-            self._verify_relations,
-            name='verify_relationships',
-            desc='Confirm or reject each statically valid relationship in a region against its source images.',
-        )
 
     def _support_inputs(self, unit, folder):
         candidates = self.support_plan.get(str(unit['pdf_page']), [])
@@ -302,7 +281,7 @@ class CatalogueAgent(SourceChecks, dspy.Module):
             raise ValueError('Identity job requires explicit recovery; inspect the saved failure')
 
         def inspect(spec):
-            value = self.inspect_document()
+            value = self._read_identity()
             dump(path, value['identity'])
             receipt = self.run / 'identity_tool_receipt.json'
             dump(receipt, value['tool_receipt'])
@@ -443,7 +422,7 @@ class CatalogueAgent(SourceChecks, dspy.Module):
         )
         return jid
 
-    def forward(self, pdf_url: str):
+    def __call__(self, pdf_url: str):
         self.out.mkdir(parents=True, exist_ok=True)
         # Third-party notices must not become fatal native stderr records in Windows PowerShell 5.1.
         with (
@@ -642,7 +621,7 @@ class CatalogueAgent(SourceChecks, dspy.Module):
             # --fresh-read: a retried region is read again instead of replaying its saved (paid) reply.
             fresh = FRESH_READ.set(FRESH_READ.get() or (self.fresh_read and u['unit_id'] + ':extract' in self.retried))
             try:
-                record = self.profiling.call('region_extraction', self.read_region, unit_id=u['unit_id'])
+                record = self.profiling.call('region_extraction', self._read_visual, unit_id=u['unit_id'])
             finally:
                 FRESH_READ.reset(fresh)
             target = result_path(self.run, u)
@@ -807,7 +786,7 @@ class CatalogueAgent(SourceChecks, dspy.Module):
 
                         def check_source(spec):
                             review = self.profiling.call(
-                                'source_verification', self.review_source, unit_id=unit['unit_id']
+                                'source_verification', self._review_visual, unit_id=unit['unit_id']
                             )
                             dump(target, review)
                             return self._job_result([target], [review['tool_receipt']])
@@ -859,4 +838,4 @@ class CatalogueAgent(SourceChecks, dspy.Module):
             status,
             costs,
         )
-        return dspy.Prediction(output_directory=str(self.run), snapshot_directory=str(snapshot), coverage=coverage)
+        return SimpleNamespace(output_directory=str(self.run), snapshot_directory=str(snapshot), coverage=coverage)
