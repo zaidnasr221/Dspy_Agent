@@ -1,8 +1,8 @@
 """The two published deliverables: printed values as text, per-rail placements, and conflicts, missing fields
 and evidence moved to questions.json."""
 
-from facade_dspy.output.placement_values import placement
-from facade_dspy.output.published import publish as _published
+from cwc_catalogue.output.placement_values import placement
+from cwc_catalogue.output.published import publish as _published
 from helpers.conflicts import conflict, texts
 
 REF = dict(page=3, kind='table', bbox=None, text='Description')
@@ -112,7 +112,7 @@ def test_the_deliverables_hold_printed_values_and_the_review_holds_the_rest():
     }
 
 def test_numbers_in_the_deliverables_are_positive():
-    from facade_dspy.output.published import _text
+    from cwc_catalogue.output.published import _text
 
     assert _text(dict(value=-30, unit='mm')) == '30 mm' and _text(dict(value='-12')) == '12'
     assert _text(dict(value='d/2 - 30')) == 'd/2 - 30'  # a printed rule keeps its sign
@@ -125,7 +125,7 @@ def publish(articles, assemblies, rows, unit='mm'):
 
 def _table(articles, rows):
     """The article table as build_article_table gives it: the rail rows, then a row per value they do not carry."""
-    from facade_dspy.output.article_table import _printed_rows
+    from cwc_catalogue.output.article_table import _printed_rows
 
     for row in rows['articles']:
         row['placement'] = placement(row)
@@ -180,7 +180,7 @@ def test_a_count_is_published_only_as_printed():
     assert [p['quantity'] for p in placements] == [None, None, [2, None]]
 
 def test_a_value_printed_under_two_conditions_keeps_both():
-    from facade_dspy.catalogue.deliverables import _merge
+    from cwc_catalogue.catalogue.deliverables import _merge
 
     def read(condition, value, page):
         spacing = dict(value=value, unit='mm', bound='maximum', condition=condition, evidence=[])
@@ -241,7 +241,7 @@ def test_an_article_number_is_published_with_its_footnote_mark():
     assert published[0]['profile_id'] == 'A1*'
 
 def test_the_printed_role_is_the_table_then_the_profile_sheet_name_never_a_drawing_label():
-    from facade_dspy.catalogue.deliverables import _printed_role
+    from cwc_catalogue.catalogue.deliverables import _printed_role
 
     def row(description, role='Transom'):
         return dict(other=dict(description=dict(value=description)) if description else {}, profile_role=role)
@@ -289,7 +289,7 @@ def test_a_calculated_zero_is_kept_and_asked_about():
     assert {q['field'] for q in review if q['category'] == 'zero_value'} == {'depth', 'edge_spacing'}
 
 def test_every_place_a_profile_id_was_read_is_a_reference():
-    from facade_dspy.output.published import references
+    from cwc_catalogue.output.published import references
 
     articles, _, _ = _databases()
     articles['articles'][0]['occurrences'] = [
@@ -301,8 +301,8 @@ def test_every_place_a_profile_id_was_read_is_a_reference():
     assert found['profile_id'] == 'A1' and [r['page'] for r in found['references']] == [3, 4]
 
 def test_values_are_numbers_or_ranges_and_rules_approximations_and_conditions_stay_text():
-    from facade_dspy.output.published import _value
-    from facade_dspy.output.placement_values import _edge
+    from cwc_catalogue.output.published import _value
+    from cwc_catalogue.output.placement_values import _edge
 
     assert _value(dict(value=[6, 13], unit='mm', bound='interval')) == [6, 13]
     assert _value(dict(value='Ø8', unit='mm')) == 8
@@ -318,8 +318,8 @@ def test_values_are_numbers_or_ranges_and_rules_approximations_and_conditions_st
     assert _edge(single_and_rule) == dict(x0=[130, 130], x1=[100, 'd/2'])  # a zero offset leaves the rule
 
 def test_an_answer_fills_its_field_and_closes_its_question():
-    from facade_dspy.output.published import apply_answers
-    from facade_dspy.output.questions import not_printed, public, question
+    from cwc_catalogue.output.published import apply_answers
+    from cwc_catalogue.output.questions import not_printed, public, question
 
     published = publish(*_databases())[0]
     questions = [
@@ -339,8 +339,8 @@ def test_an_answer_fills_its_field_and_closes_its_question():
     assert public(left)[0] == dict(category='missing_information', message='A1: not printed: color', provenance={})
 
 def test_the_article_gives_every_main_field_first_one_value_or_the_different_ones():
-    from facade_dspy.output.published import _summary
-    from facade_dspy.output.placement_values import _empty
+    from cwc_catalogue.output.published import _summary
+    from cwc_catalogue.output.placement_values import _empty
 
     top = _empty(rail='top', edge_spacing=dict(x0=[100, 150], x1=[100, 150]), spacing=[None, 300])
     left = _empty(rail='left', edge_spacing=dict(x0=[100, 150], x1=[100, 150]), spacing=[None, 400])
@@ -371,7 +371,7 @@ def test_the_article_gives_every_main_field_first_one_value_or_the_different_one
     ]
 
 def test_an_answer_that_cannot_be_applied_is_a_question_and_the_others_are_applied():
-    from facade_dspy.output.published import apply_answers
+    from cwc_catalogue.output.published import apply_answers
 
     published = publish(*_databases())[0]
     answers = [
@@ -387,7 +387,7 @@ def test_an_answer_that_cannot_be_applied_is_a_question_and_the_others_are_appli
     assert [q['category'] for q in left] == ['invalid_answer'] * 5
 
 def test_an_answer_closes_only_the_questions_about_its_own_field_whatever_their_message():
-    from facade_dspy.output.questions import close, question
+    from cwc_catalogue.output.questions import close, question
 
     answer = dict(profile_id='A1', field='depth', value=60)
     depth = question('conflict', 'any wording', {}, about=('A1', ['depth']))
@@ -397,8 +397,8 @@ def test_an_answer_closes_only_the_questions_about_its_own_field_whatever_their_
     assert close([depth, rule, other, free], answer) == [rule, other, free]
 
 def test_a_zero_is_asked_about_once_and_text_ranges_and_marks_are_published_as_found():
-    from facade_dspy.output.placement_values import _number
-    from facade_dspy.output.published import _value, _zeros
+    from cwc_catalogue.output.placement_values import _number
+    from cwc_catalogue.output.published import _value, _zeros
 
     zero = dict(x0=[0, 0], x1=[0, 0])
     article = dict(profile_id='A1', pages=[3], depth=None, other={}, placements=[dict(edge_spacing=zero)] * 2)
@@ -416,7 +416,7 @@ def test_a_section_size_is_width_and_height_in_mm():
     assert other['note'] == '2 x d'  # not two sizes: kept as printed
 
 def test_every_text_is_lowercase_but_an_article_id():
-    from facade_dspy.output.published import lowercase
+    from cwc_catalogue.output.published import lowercase
 
     published = dict(catalogue='MX Toggle', articles=[dict(profile_id='SG011', printed_role='Central Gasket')])
     published['articles'][0]['other'] = dict(section=dict(width=20, height=16), finish='Anodised')
@@ -431,7 +431,7 @@ def test_every_text_is_lowercase_but_an_article_id():
 
 def test_the_article_table_carries_every_value_so_each_placement_is_a_row():
     # #406: a value printed under another condition, which no rail row carries, is a row of the table itself
-    from facade_dspy.output.article_table import build_article_table
+    from cwc_catalogue.output.article_table import build_article_table
 
     articles, assemblies, _ = _databases()
     article = articles['articles'][0]
@@ -502,7 +502,7 @@ def test_counts_joined_on_one_page_add_no_placement_when_each_is_placed_with_wha
     assert first['quantity'] == '2 per side | 4 per transom'
 
 def test_an_answered_number_is_positive_and_a_placement_answer_never_rewrites_its_condition():
-    from facade_dspy.output.published import apply_answers
+    from cwc_catalogue.output.published import apply_answers
 
     published = publish(*_databases())[0]
     page = published['articles'][0]['placements'][0]['page']
@@ -514,6 +514,6 @@ def test_an_answered_number_is_positive_and_a_placement_answer_never_rewrites_it
     assert published['articles'][0]['constraint'] == 5 and [q['category'] for q in left] == ['invalid_answer']
 
 def test_a_limit_printed_in_a_placed_value_is_kept():
-    from facade_dspy.output.placement_values import _value
+    from cwc_catalogue.output.placement_values import _value
 
     assert _value(dict(value='max 300 mm')) == [None, 300] and _value(dict(value='min 10 mm')) == [10, None]

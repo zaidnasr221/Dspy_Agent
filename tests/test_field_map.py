@@ -12,14 +12,14 @@ class Backend:
         self.calls = []
 
     def execute(self, task, prompt, schema, folder):
-        from facade_dspy.core.storage import read
+        from cwc_catalogue.core.storage import read
 
         self.calls.append(task)
         names = read(folder / 'names.json')
         return dict(output=dict(mappings=[dict(name=n['name'], target='color', reason='t') for n in names]))
 
 def test_the_reply_targets_are_the_fields_a_name_may_go_to():
-    from facade_dspy.contracts.schema import FieldTarget
+    from cwc_catalogue.contracts.schema import FieldTarget
 
     assert set(get_args(FieldTarget)) == {
         'material',
@@ -35,7 +35,7 @@ def test_the_reply_targets_are_the_fields_a_name_may_go_to():
     }
 
 def test_names_no_field_takes_are_asked_with_a_few_values():
-    from facade_dspy.extraction.field_map import unknown_names
+    from cwc_catalogue.extraction.field_map import unknown_names
 
     outputs = _outputs(
         seal_colour_text=dict(value='Black'), width=dict(value=26, unit='mm'), ix=dict(value=1, unit='cm4')
@@ -45,7 +45,7 @@ def test_names_no_field_takes_are_asked_with_a_few_values():
     assert names[1]['examples'] == [dict(value='Black', unit=None, part='gasket')]
 
 def test_an_answered_name_is_not_asked_again_and_the_review_sheet_is_written(tmp_path):
-    from facade_dspy.extraction.field_map import propose, write_review
+    from cwc_catalogue.extraction.field_map import propose, write_review
 
     backend, outputs = Backend(), _outputs(seal_colour_text=dict(value='Black'))
     saved = propose(outputs, backend, tmp_path / 'request', {})

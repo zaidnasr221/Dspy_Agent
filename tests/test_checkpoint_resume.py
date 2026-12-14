@@ -1,10 +1,10 @@
 from pathlib import Path
 import pytest
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from facade_dspy.core.storage import read
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
-from facade_dspy.core.queue import WorkQueue
-from facade_dspy.core.tool_protocol import AuthenticationFailure
+from cwc_catalogue.core.queue import WorkQueue
+from cwc_catalogue.core.tool_protocol import AuthenticationFailure
 import threading
 import time
 
@@ -29,7 +29,7 @@ def test_extraction_checkpoints_depend_on_the_reading_contract_and_resume_makes_
 
 def test_a_run_written_by_the_sqlite_queue_is_refused_and_never_read_again(tmp_path):
     """Its readings are kept: replay them with --replay --reuse, or read again in a new --out (#216)."""
-    from facade_dspy.core.queue import WorkQueue
+    from cwc_catalogue.core.queue import WorkQueue
 
     work = tmp_path / 'work'
     work.mkdir()
@@ -42,8 +42,8 @@ def test_a_committed_output_is_reused_only_while_its_inputs_and_outputs_are_unch
     still audits clean; a changed output or input is found; the commit stays on disk."""
     import shutil
 
-    from facade_dspy.core.queue import WorkQueue
-    from facade_dspy.core.storage import dump
+    from cwc_catalogue.core.queue import WorkQueue
+    from cwc_catalogue.core.storage import dump
 
     original = tmp_path / 'original'
     dump(original / 'input.json', {'a': 1})

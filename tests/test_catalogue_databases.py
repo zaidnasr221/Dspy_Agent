@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from facade_dspy.catalogue.catalogue_databases import _edge_distance
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from facade_dspy.core.storage import read
+from cwc_catalogue.catalogue.catalogue_databases import _edge_distance
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
 
 @pytest.mark.parametrize(

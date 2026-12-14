@@ -3,8 +3,8 @@
 import socket
 import pytest
 import pymupdf
-from facade_dspy.core.storage import read
-from facade_dspy.core.tool_protocol import IncompleteRead
+from cwc_catalogue.core.storage import read
+from cwc_catalogue.core.tool_protocol import IncompleteRead
 
 @pytest.fixture(autouse=True)
 def no_external_network(monkeypatch):

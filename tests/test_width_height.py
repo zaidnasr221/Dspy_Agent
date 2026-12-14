@@ -2,10 +2,10 @@
 {"width": .., "height": ..}; two sizes printed 'a x b' with no names stay as printed. The same two sizes either
 way round, or a range holding one, agree with no question (docs/adr/0001)."""
 
-from facade_dspy.catalogue import deliverables as D
-from facade_dspy.catalogue.lengths import pair_key
-from facade_dspy.output.article_table import build_article_table
-from facade_dspy.output.published import publish
+from cwc_catalogue.catalogue import deliverables as D
+from cwc_catalogue.catalogue.lengths import pair_key
+from cwc_catalogue.output.article_table import build_article_table
+from cwc_catalogue.output.published import publish
 from helpers.rows import article_row, detail_output as _output, ref as _ref
 
 def _row(occurrence, **other):

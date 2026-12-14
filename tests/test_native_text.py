@@ -1,7 +1,7 @@
 """The PDF text layer given to the reader: the region's lines with their boxes."""
 
 def test_the_reader_gets_the_region_s_text_lines_with_their_boxes():
-    from facade_dspy.document.source import region_text
+    from cwc_catalogue.document.source import region_text
 
     record = dict(
         native_lines=[

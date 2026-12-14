@@ -1,4 +1,4 @@
-# facade_dspy documentation
+# cwc_catalogue documentation
 
 What the code does and why, for anyone reading or changing it.
 
@@ -16,6 +16,6 @@ Setup, commands and flags are in the repository [README](../README.md).
 - **Extraction, not classification.** Every value is printed in the catalogue or computed from printed values
   (E/C, depth, unit conversion). Nothing is guessed; what is not printed is `null` and may become a question.
 - **Generic.** No code is written for one catalogue. Printed wording (markers, units, size names, routing) lives
-  in `facade_dspy/knowledge/*.json`.
+  in `cwc_catalogue/knowledge/*.json`.
 - **Proposals for a reviewer.** The published files are checked by a technical reviewer, who answers
   `questions.json` in `answers.json`; the next run applies the answers.

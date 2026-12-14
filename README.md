@@ -1,4 +1,4 @@
-# Facade catalogue extraction with DSPy
+# cwc_catalogue: curtain-wall catalogue extraction and mapping
 
 Reads curtain-wall catalogue PDFs (drawings, tables and callouts) and produces two
 deliverables per catalogue:
@@ -28,7 +28,7 @@ then are the values accepted. The accepted `article_db.json` and
 until it exists, the reviewed files themselves are the deliverable.
 
 The code is manufacturer-independent: printed wording (markers, units, routing) lives in
-`facade_dspy/knowledge/*.json`, not in Python. Parts are never classified from their names.
+`cwc_catalogue/knowledge/*.json`, not in Python. Parts are never classified from their names.
 
 ## Setup
 
@@ -41,7 +41,7 @@ Copy-Item .env.example .env   # then set OPENAI_API_KEY (or ANTHROPIC_API_KEY)
 ```
 
 - `ocr` is required for `--target-pages` (catalogue dependency search).
-- The install adds a `facade-extract` command (same as `python -m facade_dspy`), and
+- The install adds a `cwc-catalogue` command (same as `python -m cwc_catalogue`), and
   `.\run.ps1 <args>` runs the main pipeline with the local `.venv`.
 - The default backend (`openai`) needs only the API key; see *Backends*.
 
@@ -54,11 +54,11 @@ for that output folder (all reruns of it together, read from its `cost_ledger.js
 
 ```powershell
 # selected pages (physical PDF page numbers or ranges, not printed page numbers)
-.\.venv\Scripts\python.exe -m facade_dspy "data/<catalogue>.pdf" `
+.\.venv\Scripts\python.exe -m cwc_catalogue "data/<catalogue>.pdf" `
     --target-pages 51,62 --budget-usd 3 --out runs/<name>
 
 # a whole catalogue: leave out --target-pages; --workers reads regions in parallel after the pilot
-.\.venv\Scripts\python.exe -m facade_dspy "data/<catalogue>.pdf" `
+.\.venv\Scripts\python.exe -m cwc_catalogue "data/<catalogue>.pdf" `
     --budget-usd 20 --workers 8 --out runs/<name>
 ```
 
@@ -78,7 +78,7 @@ the same PDF always lands in the same folder.
 | `--export-zip <path>` | Also write a data-only ZIP of the results. |
 | `--backend`, `--model` | See *Backends*. |
 
-`python -m facade_dspy --help` lists every flag.
+`python -m cwc_catalogue --help` lists every flag.
 
 **Resuming.** Running the same command on the same `--out` resumes: completed work is reused
 from its checkpoints and saved replies and is not paid again. A run folder is bound to one
@@ -96,7 +96,7 @@ continues. `cost_summary.json` shows what was spent.
 **Propose fields for the names left in other (after a main run, for review only)**
 
 ```powershell
-.\.venv\Scripts\python.exe -m facade_dspy.extraction.field_map runs/<name>/<run-id> --budget-usd 1
+.\.venv\Scripts\python.exe -m cwc_catalogue.extraction.field_map runs/<name>/<run-id> --budget-usd 1
 ```
 
 Sends the names left in `other` that no field takes to the model (text only, one call per 150 names) and writes
@@ -127,7 +127,7 @@ usage page.
 Each call reserves its exact maximum cost (counted input plus the output cap at the table price).
 
 Direct-API prices (input, cached input, cache write, output per million tokens, the input limit
-and any long-prompt tier) are in `facade_dspy/knowledge/model_prices.json`, one entry per model
+and any long-prompt tier) are in `cwc_catalogue/knowledge/model_prices.json`, one entry per model
 with its provider. Any vision model listed there can be used with `--model` on its own backend;
 an unlisted model is refused, so the budget is never computed with wrong prices.
 
@@ -176,8 +176,8 @@ The JSON Schemas of the published files are in `schemas/`:
 | `article_db.schema.json` | `data/article_db.json` |
 | `relation_db.schema.json` | `data/relation_db.json` |
 
-`python -m facade_dspy.contracts.contract_files` regenerates them from the Pydantic models in
-`facade_dspy/contracts/published_schema.py`; a test
+`python -m cwc_catalogue.contracts.contract_files` regenerates them from the Pydantic models in
+`cwc_catalogue/contracts/published_schema.py`; a test
 fails if they drift.
 
 ## Rules worth knowing
@@ -227,7 +227,7 @@ fails if they drift.
   a new `--out` to read again. When code changes **what a stage produces** without changing its
   prompt or schema (parsing, pruning, validation, normalisation, verdict rules), bump that stage in
   `STAGE_VERSIONS`, or a backend's request in `BACKEND_REQUEST_VERSIONS`, in
-  `facade_dspy/core/reading_contract.py`; nothing checks this for you, so say in the commit why a
+  `cwc_catalogue/core/reading_contract.py`; nothing checks this for you, so say in the commit why a
   stage version was or was not bumped. `tests/test_checkpoint_compatibility.py` checks that the saved golden
   runs still load and resume without a model call and give the same published files.
 - Every resume checks all four stage contracts (identity, extraction, review, relation check), even

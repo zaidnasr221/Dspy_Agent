@@ -4,15 +4,15 @@ import os
 import dotenv
 import dotenv.main
 import pytest
-from facade_dspy.pipeline import agent as program
+from cwc_catalogue.pipeline import agent as program
 import re
 from pathlib import Path
-from facade_dspy.pipeline import agent
-from facade_dspy.contracts import prompts
+from cwc_catalogue.pipeline import agent
+from cwc_catalogue.contracts import prompts
 from socket import gaierror
 from urllib.error import URLError
-from facade_dspy.cli import page_numbers
-from facade_dspy.backends.openai_api import OpenAIResponses
+from cwc_catalogue.cli import page_numbers
+from cwc_catalogue.backends.openai_api import OpenAIResponses
 
 def test_real_dotenv_is_blocked_through_all_loaders(tmp_path, monkeypatch):
     # Point the guard at a .env that exists, so find_dotenv returns it on every machine.
@@ -78,7 +78,7 @@ def test_responses_retries_dns_but_does_not_repeat_ambiguous_generation(monkeypa
             raise URLError(gaierror('DNS lookup failed'))
         return {'status': 'completed'}
 
-    monkeypatch.setattr('facade_dspy.backends.http.sleep', lambda delay: None)
+    monkeypatch.setattr('cwc_catalogue.backends.http.sleep', lambda delay: None)
     monkeypatch.setattr(backend, '_send', send_after_dns_failure)
     assert backend.request('', {}) == {'status': 'completed'}
     assert len(calls) == 2

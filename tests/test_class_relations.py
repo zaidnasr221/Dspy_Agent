@@ -2,7 +2,7 @@
 
 from types import SimpleNamespace
 
-from facade_dspy.output.readings import Collected, _add_relations
+from cwc_catalogue.output.readings import Collected, _add_relations
 
 BOX = [0.1, 0.1, 0.2, 0.2]
 

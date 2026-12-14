@@ -1,4 +1,4 @@
-from facade_dspy.evaluation.sheet_score import score
+from cwc_catalogue.evaluation.sheet_score import score
 
 def test_values_match_by_their_numbers_and_unlisted_fields_are_not_scored():
     gold = dict(

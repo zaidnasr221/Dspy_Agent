@@ -1,6 +1,6 @@
 from copy import deepcopy
-from facade_dspy.catalogue import deliverables, articles
-from facade_dspy.contracts.schema import validate_output, validate_deliverables
+from cwc_catalogue.catalogue import deliverables, articles
+from cwc_catalogue.contracts.schema import validate_output, validate_deliverables
 from helpers.contracts import detail
 
 def test_any_article_can_have_spacing():
@@ -36,10 +36,14 @@ def test_headers_clean_and_aliases_collapse_without_losing_distinct_dimensions()
         'height': dict(value=26, unit='mm', evidence=[]),
     }
     adb, _ = deliverables.build('test', [value])
-    assert set(adb['articles'][0]['other']) == {'printed_size', 'printed_width', 'printed_height'}  # read by their words
+    assert set(adb['articles'][0]['other']) == {
+        'printed_size',
+        'printed_width',
+        'printed_height',
+    }  # read by their words
 
 def test_symbolic_depth_kept_as_length_and_reported_for_review():
-    from facade_dspy.output.article_table import article_table_review_questions
+    from cwc_catalogue.output.article_table import article_table_review_questions
 
     output = validate_output(detail())
     part = output['article_database'][0]
@@ -52,13 +56,13 @@ def test_symbolic_depth_kept_as_length_and_reported_for_review():
     assert any(q['category'] == 'symbolic_depth_is_length' for q in article_table_review_questions([output], [], ()))
 
 def test_unresolved_measurements_do_not_conflict():
-    from facade_dspy.catalogue.conflicts import find_conflict
+    from cwc_catalogue.catalogue.conflicts import find_conflict
 
     pair = [(dict(value=None, bound='minimum'), 2), (dict(value=None, bound='maximum'), 2)]
     assert find_conflict('edge_spacing', pair) is None
 
 def test_conflicts_merge_equivalent_values_and_all_source_pages():
-    from facade_dspy.catalogue.conflicts import find_conflict, merge_conflicts
+    from cwc_catalogue.catalogue.conflicts import find_conflict, merge_conflicts
     from helpers.conflicts import conflict, texts
 
     assert find_conflict('size', [(dict(value='14.5mm'), 2), (dict(value=14.5, unit='MM'), 4)]) is None

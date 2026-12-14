@@ -5,10 +5,10 @@ import re
 
 import pytest
 
-from facade_dspy.contracts.schema import prune, validate
-from facade_dspy.knowledge import rules
-from facade_dspy.knowledge.numbers import parse_length
-from facade_dspy.pipeline import agent
+from cwc_catalogue.contracts.schema import prune, validate
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.knowledge.numbers import parse_length
+from cwc_catalogue.pipeline import agent
 from helpers.pipeline import page_result
 
 def test_a_stray_non_english_printed_word_does_not_reject_the_page():
@@ -94,8 +94,8 @@ def test_a_region_with_symbol_units_completes(tmp_path):
     measurement reaches the output with its unit."""
     from pathlib import Path
 
-    from facade_dspy.core.storage import read
-    from facade_dspy.pipeline.agent import FacadeExtractionAgent
+    from cwc_catalogue.core.storage import read
+    from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
     from helpers.pipeline import FakeBackend, pdf_file
 
     class SymbolUnits(FakeBackend):

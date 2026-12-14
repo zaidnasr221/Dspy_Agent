@@ -1,5 +1,5 @@
-from facade_dspy.knowledge import rules
-from facade_dspy.backends.typed_reply import execute_typed
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.backends.typed_reply import execute_typed
 from pydantic import BaseModel, ConfigDict, ValidationError
 import pytest
 

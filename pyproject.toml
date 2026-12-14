@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "facade-dspy"
+name = "cwc-catalogue"
 version = "0.1.0"
-description = "Evidence-backed PDF extraction with DSPy and the OpenAI or Anthropic vision APIs"
+description = "Evidence-backed extraction and mapping of curtain-wall catalogue PDFs with the OpenAI or Anthropic vision APIs"
 requires-python = ">=3.14"
 dependencies = ["dspy==3.5.0", "pydantic>=2.11,<3", "pymupdf>=1.26,<2", "python-dotenv>=1.2,<2", "jsonschema>=4.23,<5"]
 
@@ -16,13 +16,13 @@ test = ["pytest>=8,<10"]
 tracking = ["mlflow>=3,<4"]
 
 [project.scripts]
-facade-extract = "facade_dspy.cli:main"
+cwc-catalogue = "cwc_catalogue.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["facade_dspy*"]
+include = ["cwc_catalogue*"]
 
 [tool.setuptools.package-data]
-facade_dspy = ["knowledge/*.json", "contracts/prompt_texts/*.md"]
+cwc_catalogue = ["knowledge/*.json", "contracts/prompt_texts/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

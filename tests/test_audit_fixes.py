@@ -2,8 +2,8 @@
 
 import pytest
 
-from facade_dspy.catalogue import assembly
-from facade_dspy.output.questions import tidy as tidy_questions
+from cwc_catalogue.catalogue import assembly
+from cwc_catalogue.output.questions import tidy as tidy_questions
 from helpers.conflicts import texts
 
 def test_questions_naming_different_articles_are_all_kept_and_identical_ones_once():
@@ -52,7 +52,7 @@ def test_installation_values_at_different_places_are_not_a_conflict_and_keep_the
     assert assembly._pick([_limit('m.d', None), _limit('n.d', None, rail='left')], {'s1'}, 'spacing_span')[1] == []
 
 def test_a_negative_edge_value_is_published_positive_with_no_mark():
-    from facade_dspy.output import article_table
+    from cwc_catalogue.output import article_table
 
     row = dict(edge_spacing=dict(x0=None, x1=None), conflicts=[])
     fact = dict(
@@ -66,7 +66,7 @@ def test_a_negative_edge_value_is_published_positive_with_no_mark():
     assert row['edge_spacing']['x0'] == [20.0, 20.0] and 'edge_spacing_abs_corrected' not in row
 
 def test_a_value_printed_for_another_condition_is_kept_under_its_place():
-    from facade_dspy.contracts.schema import Value
+    from cwc_catalogue.contracts.schema import Value
 
     def count(value, condition, per='panel'):
         return dict(
@@ -89,7 +89,7 @@ def test_a_value_printed_for_another_condition_is_kept_under_its_place():
 def test_a_bare_in_followed_by_a_word_is_not_an_inch_size():
     import re
 
-    from facade_dspy.catalogue.articles import SIZE_VALUE, size_mm
+    from cwc_catalogue.catalogue.articles import SIZE_VALUE, size_mm
 
     def sizes(text):
         return [size_mm(n, u) for n, u in re.findall(SIZE_VALUE, text, re.I)]
@@ -102,8 +102,8 @@ def test_a_bare_in_followed_by_a_word_is_not_an_inch_size():
 def test_toggling_relation_feedback_keeps_a_paid_verification(tmp_path):
     from types import SimpleNamespace
 
-    from facade_dspy.core.queue import WorkQueue
-    from facade_dspy.pipeline.agent import FacadeExtractionAgent
+    from cwc_catalogue.core.queue import WorkQueue
+    from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
 
     queue = WorkQueue(tmp_path / 'work')
     source = tmp_path / 'region.json'
@@ -127,7 +127,7 @@ def test_toggling_relation_feedback_keeps_a_paid_verification(tmp_path):
     assert setting(feedback) == feedback  # verified again anyway: it takes the new setting
 
 def test_no_reservation_is_left_reserved_for_good(tmp_path):
-    from facade_dspy.backends.budget import Budget
+    from cwc_catalogue.backends.budget import Budget
 
     budget = Budget(tmp_path, cap=1.0, reserve=0.2)
     lost = budget.reserve('a', dict(backend='test'))  # its process is killed before the call is settled
@@ -156,7 +156,7 @@ def test_a_limit_read_twice_in_two_units_is_one_limit_of_the_range_in_mm():
 def test_a_change_that_cannot_be_saved_is_not_kept_and_the_job_fails_cleanly(tmp_path):
     from pathlib import Path
 
-    from facade_dspy.core.queue import WorkQueue
+    from cwc_catalogue.core.queue import WorkQueue
 
     queue = WorkQueue(tmp_path / 'work')
     queue.register('a', 'test', 'a', [], [])

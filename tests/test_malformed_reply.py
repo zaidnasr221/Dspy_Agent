@@ -6,11 +6,11 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from facade_dspy.backends.budget import Budget
-from facade_dspy.core.storage import read
-from facade_dspy.core.tool_protocol import IncompleteRead, MalformedReply, ToolFailure
-from facade_dspy.document.source import band_split, drawing_cut, split_unit
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.backends.budget import Budget
+from cwc_catalogue.core.storage import read
+from cwc_catalogue.core.tool_protocol import IncompleteRead, MalformedReply, ToolFailure
+from cwc_catalogue.document.source import band_split, drawing_cut, split_unit
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
 from helpers.pipeline import FakeBackend, pdf_file
 
 class Malformed(FakeBackend):
@@ -113,7 +113,7 @@ def test_anthropic_reply_without_json_is_malformed(tmp_path, monkeypatch):
         api.execute('extraction', 'read', {}, folder)
 
 def openai_backend(tmp_path, monkeypatch, response):
-    from facade_dspy.backends.openai_api import OpenAIResponses
+    from cwc_catalogue.backends.openai_api import OpenAIResponses
 
     monkeypatch.setenv('OPENAI_API_KEY', 'offline-test-key')
     api = OpenAIResponses(tmp_path, Budget(tmp_path, 5, 0.5), 'gpt-6.1-sol')

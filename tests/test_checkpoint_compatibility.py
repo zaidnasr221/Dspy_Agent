@@ -7,7 +7,7 @@ import shutil
 
 import pytest
 
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
 from helpers.golden import CATALOGUES, DELIVERABLES, GOLDEN, expected, pdf
 
 class NoCalls:

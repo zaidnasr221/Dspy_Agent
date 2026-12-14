@@ -10,11 +10,11 @@ from urllib.error import HTTPError, URLError
 
 import pytest
 
-from facade_dspy.backends.anthropic_api import AnthropicMessages
-from facade_dspy.backends.budget import Budget
-from facade_dspy.backends.openai_api import OpenAIResponses
-from facade_dspy.core.storage import read
-from facade_dspy.core.tool_protocol import (
+from cwc_catalogue.backends.anthropic_api import AnthropicMessages
+from cwc_catalogue.backends.budget import Budget
+from cwc_catalogue.backends.openai_api import OpenAIResponses
+from cwc_catalogue.core.storage import read
+from cwc_catalogue.core.tool_protocol import (
     AuthenticationFailure,
     InsufficientCredits,
     ProviderRejected,
@@ -29,7 +29,7 @@ BACKENDS = {
 def patch_urlopen(monkeypatch, urlopen):
     """Wherever the backends look up urlopen and sleep."""
     for name, module in list(sys.modules.items()):
-        if name.startswith('facade_dspy.backends.') and hasattr(module, 'urlopen'):
+        if name.startswith('cwc_catalogue.backends.') and hasattr(module, 'urlopen'):
             monkeypatch.setattr(module, 'urlopen', urlopen)
             monkeypatch.setattr(module, 'sleep', lambda delay: None)
 

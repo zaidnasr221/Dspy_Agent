@@ -1,12 +1,12 @@
 """Output-side scope and wording rules (knowledge/scope_rules.json): no page is re-read for these."""
 
 from copy import deepcopy
-from facade_dspy.catalogue import deliverables
-from facade_dspy.catalogue.conflicts import merge_conflicts
+from cwc_catalogue.catalogue import deliverables
+from cwc_catalogue.catalogue.conflicts import merge_conflicts
 from helpers.conflicts import conflict, texts
-from facade_dspy.catalogue.scope import parse_count, non_curtain_wall, canonical_material
-from facade_dspy.contracts.schema import validate_output
-from facade_dspy.output.questions import tidy as tidy_questions
+from cwc_catalogue.catalogue.scope import parse_count, non_curtain_wall, canonical_material
+from cwc_catalogue.contracts.schema import validate_output
+from cwc_catalogue.output.questions import tidy as tidy_questions
 from helpers.contracts import detail
 
 def test_count_text_parsing():
@@ -81,7 +81,7 @@ def test_questions_drop_boilerplate_and_duplicates_and_sort_by_page():
 def test_empty_unknown_reply_keys_are_dropped_but_valued_ones_still_fail():
     import pytest
     from pydantic import BaseModel, ConfigDict, ValidationError
-    from facade_dspy.backends.typed_reply import drop_empty_extra_keys
+    from cwc_catalogue.backends.typed_reply import drop_empty_extra_keys
 
     class Node(BaseModel):
         model_config = ConfigDict(extra='forbid')
@@ -97,7 +97,7 @@ def test_empty_unknown_reply_keys_are_dropped_but_valued_ones_still_fail():
         Reply.model_validate(drop_empty_extra_keys(Reply, {'nodes': [{'id': 'n1', 'surprise': 'value'}]}))
 
 def test_symbol_definitions_come_from_used_and_referenced_pages_verbatim():
-    from facade_dspy.output.article_table import symbol_definitions
+    from cwc_catalogue.output.article_table import symbol_definitions
 
     rows = [dict(spacing_rule='d', spacing_span_rule='n.d', edge_spacing_rule=None, pages=[23])]
     links = [dict(from_page=23, target_pages=[10], status='resolved')]

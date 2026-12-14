@@ -6,9 +6,9 @@ import socket
 import subprocess
 import sys
 import pytest
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from facade_dspy.backends.budget import Budget
-from facade_dspy.core.storage import read
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.backends.budget import Budget
+from cwc_catalogue.core.storage import read
 from helpers.pipeline import pdf_file
 from helpers.pipeline import FakeBackend
 
@@ -25,7 +25,7 @@ def offline(monkeypatch):
         monkeypatch.delenv(name)
 
 def test_central_selection_and_environment_precedence(monkeypatch):
-    from facade_dspy.backends.model import resolve_model
+    from cwc_catalogue.backends.model import resolve_model
 
     assert resolve_model().backend == 'openai'
     assert resolve_model().model == 'gpt-6.2-astra'
@@ -49,7 +49,7 @@ def test_central_selection_and_environment_precedence(monkeypatch):
     ],
 )
 def test_billing_stops_run_and_next_invocation_resumes(tmp_path, task, stage):
-    from facade_dspy.core.tool_protocol import InsufficientCredits
+    from cwc_catalogue.core.tool_protocol import InsufficientCredits
 
     class OutOfCredits(FakeBackend):
         def execute(self, name, prompt, schema, folder):
@@ -82,10 +82,10 @@ def test_billing_stops_run_and_next_invocation_resumes(tmp_path, task, stage):
 
 def test_project_dotenv_is_loaded_without_overriding_the_environment_or_starting_a_backend(tmp_path, monkeypatch):
     """One path: the agent loads the project's .env at start (merged from two tests of that same load)."""
-    import facade_dspy.pipeline.agent as program
+    import cwc_catalogue.pipeline.agent as program
 
     project = tmp_path / 'project'
-    (project / 'facade_dspy').mkdir(parents=True)
+    (project / 'cwc_catalogue').mkdir(parents=True)
     (project / '.env').write_text('OPENAI_API_KEY=offline-openai-fixture-not-a-real-key\n', encoding='utf-8')
     monkeypatch.setattr(program, 'PROJECT_ROOT', project)
     assert program.PROJECT_ROOT.resolve().is_relative_to(tmp_path.resolve())
@@ -103,7 +103,7 @@ def test_every_entry_point_answers_help():
     """The pipeline exposes --backend/--model."""
     project = Path(__file__).parents[1]
     commands = [
-        (['-m', 'facade_dspy', '--help'], '--backend'),
+        (['-m', 'cwc_catalogue', '--help'], '--backend'),
     ]
     for argv, expected in commands:
         result = subprocess.run(

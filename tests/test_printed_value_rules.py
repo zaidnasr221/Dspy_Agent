@@ -1,17 +1,17 @@
 """The engineer's rules on printed values found by the code review: ranges, source order, rail ends, depth from
 an offset, lengths in mm, quantity rules, answers, letter case and the sheet score."""
 
-from facade_dspy.catalogue import deliverables as D
-from facade_dspy.catalogue.articles import field_name
-from facade_dspy.catalogue.assembly import _edge
-from facade_dspy.catalogue.catalogue_databases import _edge_distance
-from facade_dspy.catalogue.lengths import comparison_key
-from facade_dspy.evaluation.sheet_score import _given
-from facade_dspy.output.article_table import _quantity as table_quantity, link_edge_offsets
-from facade_dspy.output.placement_values import _quantity, placement
-from facade_dspy.output.published import _fields, _summary, apply_answers, publish
-from facade_dspy.output.questions import question
-from facade_dspy.output.units import in_mm, section_size
+from cwc_catalogue.catalogue import deliverables as D
+from cwc_catalogue.catalogue.articles import field_name
+from cwc_catalogue.catalogue.assembly import _edge
+from cwc_catalogue.catalogue.catalogue_databases import _edge_distance
+from cwc_catalogue.catalogue.lengths import comparison_key
+from cwc_catalogue.evaluation.sheet_score import _given
+from cwc_catalogue.output.article_table import _quantity as table_quantity, link_edge_offsets
+from cwc_catalogue.output.placement_values import _quantity, placement
+from cwc_catalogue.output.published import _fields, _summary, apply_answers, publish
+from cwc_catalogue.output.questions import question
+from cwc_catalogue.output.units import in_mm, section_size
 from helpers.rows import article_row, ref as _ref, sized as _sized
 
 def _row(page, other=None, **values):
@@ -284,7 +284,7 @@ def test_a_placement_answer_keeps_an_earlier_answer_for_another_field():
     assert (article['spacing'], article['quantity']) == (500, 2)
 
 def test_the_questions_the_answers_add_are_listed_once_in_order():
-    from facade_dspy.output.questions import tidy
+    from cwc_catalogue.output.questions import tidy
 
     bad = [dict(profile_id='A1', field='nothing', value=1)] * 2
     _, left = apply_answers(_published(), [question('conflict', 'A1: x', dict(pdf_page=9))], bad)

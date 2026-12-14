@@ -3,10 +3,10 @@
 from pathlib import Path
 import pytest
 
-from facade_dspy.knowledge import rules
-from facade_dspy.output.relationship_status import relationship_status
-from facade_dspy.pipeline.agent import FacadeExtractionAgent, READING_RULES, RELATION_RULES
-from facade_dspy.core.storage import read
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.output.relationship_status import relationship_status
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent, READING_RULES, RELATION_RULES
+from cwc_catalogue.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
 
 @pytest.mark.parametrize(
@@ -196,7 +196,7 @@ def test_unsupported_verdict_removes_relationship_from_graph(tmp_path):
     assert calls.count('relation_check') == 2
 
 def test_simple_brand_keeps_previous_component_keys(tmp_path):
-    from facade_dspy.output.relationship_status import canonical_id
+    from cwc_catalogue.output.relationship_status import canonical_id
 
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     run = Path(
@@ -210,15 +210,15 @@ def test_simple_brand_keeps_previous_component_keys(tmp_path):
     assert components['A100']['component_id'] == 'demo:demo:facade:A100'
 
 def test_printed_cells_stay_as_printed():
-    from facade_dspy.catalogue.conflicts import _canonical
-    from facade_dspy.catalogue.scope import parse_count
+    from cwc_catalogue.catalogue.conflicts import _canonical
+    from cwc_catalogue.catalogue.scope import parse_count
 
     assert parse_count('2 / 2') is None and parse_count('3 / m') == (3, None, 'm')  # two counts, not '2 per 2'
     assert rules.article_key('*35411') != rules.article_key('35411') and rules.literal_article('*35411', 'profile')
     assert _canonical('printed_size', '7 – 9 mm') == _canonical('printed_size', '7-9')
 
 def test_an_article_column_is_found_by_its_cells_whatever_its_header():
-    from facade_dspy.catalogue.articles import article_columns, property_cells
+    from cwc_catalogue.catalogue.articles import article_columns, property_cells
 
     rows = [['K 485', 'Ext frame transom', '1', 'W', '45-45'], ['K 40', 'Bottom rail', '2', 'W/2 - 154', '90-90']]
     table = dict(columns=['SECTIONS', '', 'Pc', 'Measure', 'Cut'], rows=[dict(cells=r) for r in rows])
@@ -230,7 +230,7 @@ def test_an_article_column_is_found_by_its_cells_whatever_its_header():
     assert [c['header'] for c in property_cells(row)] == ['', 'Pc', 'Measure', 'Cut']
 
 def test_a_name_the_page_does_not_print_is_dropped():
-    from facade_dspy.output.readings import _printed_roles
+    from cwc_catalogue.output.readings import _printed_roles
 
     roles = ['Transom', 'Glass holder', 'Tube 13x13', 'Cover cap']
     nodes = [dict(profile_role=r, label=label) for r, label in zip(roles, ['x', '32496', 'x', 'Cover cap 32372'])]
@@ -239,7 +239,7 @@ def test_a_name_the_page_does_not_print_is_dropped():
     assert [n['profile_role'] for n in nodes] == ['Transom', None, 'Tube 13x13', 'Cover cap']
 
 def test_support_pages_prefer_a_parts_table():
-    from facade_dspy.document.source import support_pages
+    from cwc_catalogue.document.source import support_pages
 
     pages = [
         dict(pdf_page=5, text='Section A100'),
@@ -248,7 +248,7 @@ def test_support_pages_prefer_a_parts_table():
     assert [p['pdf_page'] for p in support_pages(pages, 4, {'A100'}, limit=1)] == [30]
 
 def test_shared_rules_are_the_same_in_every_prompt_that_checks_them():
-    from facade_dspy.contracts import prompts
+    from cwc_catalogue.contracts import prompts
 
     for prompt in (prompts.READING_RULES, prompts.REVIEW_RULES, prompts.RELATION_RULES):
         assert prompts.BONDED_RULE in prompt and prompts.UNTRUSTED_RULE in prompt

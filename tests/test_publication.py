@@ -3,12 +3,12 @@
 from pathlib import Path
 import zipfile
 import pytest
-from facade_dspy.cli import zip_results
-from facade_dspy.pipeline.agent import FacadeExtractionAgent, result_path
-from facade_dspy.core.storage import dump, read
+from cwc_catalogue.cli import zip_results
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent, result_path
+from cwc_catalogue.core.storage import dump, read
 from helpers.pipeline import FakeBackend, page_result, pdf_file
 import shutil
-from facade_dspy.output import publication
+from cwc_catalogue.output import publication
 
 class GraphFixture(FakeBackend):
     def execute(self, task, prompt, schema, folder):
@@ -95,7 +95,7 @@ def test_live_publication_ignores_identity_without_a_commit(tmp_path):
     assert read(run / 'work' / 'progress.json')['by_stage']['document_identity'] == {'completed': 1}
 
 def test_failed_export_preserves_last_snapshot(tmp_path, monkeypatch):
-    from facade_dspy.output import export as exports
+    from cwc_catalogue.output import export as exports
 
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
     agent = FacadeExtractionAgent(out=tmp_path / 'runs', index_only=True)

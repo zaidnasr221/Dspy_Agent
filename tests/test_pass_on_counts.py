@@ -3,7 +3,7 @@ pieces set out at those points in the same detail. Any catalogue."""
 
 from collections import defaultdict
 
-from facade_dspy.catalogue.catalogue_databases import _pass_on_counts
+from cwc_catalogue.catalogue.catalogue_databases import _pass_on_counts
 
 def node(ident, detail, article=None):
     return dict(canonical_id=ident, canonical_detail_id=detail, article_id=article)

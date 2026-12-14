@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from facade_dspy.contracts import schema
-from facade_dspy.core.storage import read
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.contracts import schema
+from cwc_catalogue.core.storage import read
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
 from helpers.pipeline import FakeBackend, page_result, pdf_file
 
 # --- 1. budget stop in the pipeline ------------------------------------------------------------

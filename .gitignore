@@ -31,5 +31,5 @@ cleanup_refactor.ps1
 cleanup_unused.ps1
 
 # Source package, not generated run output.
-!/facade_dspy/output/
+!/cwc_catalogue/output/
 .cache/

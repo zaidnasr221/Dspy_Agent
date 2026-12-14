@@ -9,10 +9,10 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from facade_dspy.core.storage import dump, read
-from facade_dspy.document.source import index_conventions, matches
-from facade_dspy.knowledge import rules
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.core.storage import dump, read
+from cwc_catalogue.document.source import index_conventions, matches
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
 
 def catalogue(path, body, footer):
     doc = pymupdf.open()

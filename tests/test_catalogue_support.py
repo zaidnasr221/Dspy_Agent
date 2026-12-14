@@ -1,4 +1,4 @@
-from facade_dspy.document.source import article_mentions, support_pages
+from cwc_catalogue.document.source import article_mentions, support_pages
 
 def test_support_search_matches_printed_article_tokens_and_keeps_original_pages():
     text = 'Cleat 32380 and gasket 237 583'
@@ -12,7 +12,7 @@ def test_support_search_matches_printed_article_tokens_and_keeps_original_pages(
     assert [page['pdf_page'] for page in support_pages(pages, 51, article_mentions(text))] == [49, 28]
 
 def test_scoped_variant_uses_the_occurrence_that_prints_the_size():
-    from facade_dspy.catalogue import articles
+    from cwc_catalogue.catalogue import articles
 
     base = {
         'profile_id': '235918',
@@ -36,8 +36,8 @@ def test_scoped_variant_uses_the_occurrence_that_prints_the_size():
     assert articles.linked_facts(unknown, index, 'depth') == []
 
 def test_target_page_reads_support_image_and_records_original_scope(tmp_path, monkeypatch):
-    from facade_dspy.pipeline.agent import FacadeExtractionAgent
-    from facade_dspy.core.storage import read
+    from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+    from cwc_catalogue.core.storage import read
     from helpers.pipeline import pdf_file
     from helpers.relationships import PipelineBackend
 
@@ -49,7 +49,7 @@ def test_target_page_reads_support_image_and_records_original_scope(tmp_path, mo
             return super().execute(task, prompt, schema, folder)
 
     monkeypatch.setattr(
-        'facade_dspy.pipeline.agent.catalogue_support',
+        'cwc_catalogue.pipeline.agent.catalogue_support',
         lambda *_: {'1': [{'pdf_page': 2, 'articles': ['PP100'], 'reason': 'article_match'}]},
     )
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
@@ -63,7 +63,7 @@ def test_target_page_reads_support_image_and_records_original_scope(tmp_path, mo
     assert result.coverage['complete_proposal_pages'] == [1, 2]
 
 def test_repeated_base_id_table_rows_keep_the_target_variant_size():
-    from facade_dspy.catalogue import articles
+    from cwc_catalogue.catalogue import articles
 
     def row(size, y):
         return dict(
@@ -85,7 +85,7 @@ def test_repeated_base_id_table_rows_keep_the_target_variant_size():
     assert articles.linked_facts(unresolved, index, 'shape_annotation') == []
 
 def test_number_header_identifies_article_only_in_parts_table():
-    from facade_dspy.catalogue.articles import article_column
+    from cwc_catalogue.catalogue.articles import article_column
 
     assert article_column('Number', ['Shape annotation', 'Description', 'Number', 'Material'])
     assert not article_column('Number', ['Number', 'Drawing', 'Scale'])

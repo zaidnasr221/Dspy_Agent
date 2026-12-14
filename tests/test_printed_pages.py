@@ -1,6 +1,6 @@
-from facade_dspy.core.page_numbers import infer_printed_pages, margin_page_number
-from facade_dspy.document.source import enrich_printed_page_index
-from facade_dspy.core.storage import dump
+from cwc_catalogue.core.page_numbers import infer_printed_pages, margin_page_number
+from cwc_catalogue.document.source import enrich_printed_page_index
+from cwc_catalogue.core.storage import dump
 
 def test_read_standalone_margin_labels_from_native_and_search_ocr(tmp_path):
     lines = [{'text': '17', 'bbox': [0, 0.95, 0.1, 0.97]}, {'text': '999', 'bbox': [0, 0.3, 0.1, 0.4]}]
@@ -51,7 +51,7 @@ def test_margin_year_and_isolated_out_of_order_read_are_rejected():
     assert rows[1]['printed_page_source'] == rows[3]['printed_page_source'] == 'inferred'
 
 def test_repeated_printed_pages_resolve_only_in_the_referring_section():
-    from facade_dspy.document.references import find
+    from cwc_catalogue.document.references import find
 
     index = [dict(pdf_page=p, printed_page=n) for p, n in [(10, 1), (11, 2), (20, 1), (21, 2)]]
     facts = [dict(evidence='See page 1', provenance={'pdf_page': p}) for p in (11, 21, 15)]
@@ -59,7 +59,7 @@ def test_repeated_printed_pages_resolve_only_in_the_referring_section():
     assert [link['target_pages'] for link in links] == [[10], [20], []]
 
 def test_section_and_lettered_page_labels_are_read_and_matched_as_printed():
-    from facade_dspy.document.references import find
+    from cwc_catalogue.document.references import find
 
     assert margin_page_number([{'text': '44.1', 'bbox': [0, 0.95, 0.1, 0.97]}]) == '44.1'
     assert margin_page_number([{'text': 'D-15', 'bbox': [0, 0.95, 0.1, 0.97]}]) == 'D-15'

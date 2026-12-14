@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
 
 def _choose(pages):
     units = [dict(unit_id=f"p{p['pdf_page']}", pdf_page=p['pdf_page'], parent=None, imported=False) for p in pages]

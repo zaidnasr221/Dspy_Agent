@@ -1,6 +1,6 @@
 """Files are written atomically and no temporary file stays behind."""
 
-from facade_dspy.core.storage import read, write_text
+from cwc_catalogue.core.storage import read, write_text
 
 def test_a_file_is_replaced_whole_and_no_temporary_file_stays(tmp_path):
     path = tmp_path / 'work' / 'jobs.json'

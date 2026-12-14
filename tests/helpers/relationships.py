@@ -1,6 +1,6 @@
 """Synthetic curtain-wall sections and the backend that returns them, for relationship tests."""
 
-from facade_dspy.core.storage import read
+from cwc_catalogue.core.storage import read
 from helpers.pipeline import FakeBackend
 
 def record(pid, pages, label='', record_id=None, **fields):

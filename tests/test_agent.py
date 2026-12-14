@@ -10,12 +10,12 @@ import subprocess
 import os
 import pytest
 import dspy
-from facade_dspy.pipeline.agent import FacadeExtractionAgent, existing_bundle
-from facade_dspy.core.storage import dump, read, filehash
-from facade_dspy.contracts.schema import validate
-from facade_dspy.document.source import acquire
-from facade_dspy.backends.budget import Budget, BudgetStopped
-from facade_dspy.cli import zip_results
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent, existing_bundle
+from cwc_catalogue.core.storage import dump, read, filehash
+from cwc_catalogue.contracts.schema import validate
+from cwc_catalogue.document.source import acquire
+from cwc_catalogue.backends.budget import Budget, BudgetStopped
+from cwc_catalogue.cli import zip_results
 from helpers.pipeline import FakeBackend, no_external_network, page_result, pdf_file  # noqa: F401  (autouse fixture)
 
 @contextmanager
@@ -153,8 +153,8 @@ def guarded(sock,address):
         raise AssertionError('External network/model calls are forbidden in tests')
     return connect(sock,address)
 socket.socket.connect=guarded
-sys.argv=['facade_dspy',*sys.argv[1:]]
-runpy.run_module('facade_dspy',run_name='__main__')'''
+sys.argv=['cwc_catalogue',*sys.argv[1:]]
+runpy.run_module('cwc_catalogue',run_name='__main__')'''
 
 def test_cli_url_index_only_never_requires_a_model(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
@@ -198,7 +198,7 @@ def test_windows_powershell_stop_does_not_abort_on_layout_notice(tmp_path):
     command = (
         "$ErrorActionPreference='Stop'\n& "
         + quote(sys.executable)
-        + " -u -B -m facade_dspy "
+        + " -u -B -m cwc_catalogue "
         + quote(pdf)
         + " --index-only --out "
         + quote(out)
@@ -221,7 +221,7 @@ def test_windows_powershell_stop_does_not_abort_on_layout_notice(tmp_path):
     assert 'local_index' in (out / 'pipeline.log').read_text(encoding='utf-8')
 
 def test_local_failure_has_traceback_and_stage_log(tmp_path, monkeypatch, capsys):
-    import facade_dspy.pipeline.agent as program
+    import cwc_catalogue.pipeline.agent as program
 
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
 

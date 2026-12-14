@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from facade_dspy.catalogue import articles
-from facade_dspy.document import references
-from facade_dspy.knowledge import rules
-from facade_dspy.contracts.contract_files import CONTRACTS, render
-from facade_dspy.contracts.published_schema import Article
-from facade_dspy.pipeline.agent import FacadeExtractionAgent, READING_RULES
-from facade_dspy.contracts.schema import validate_output
-from facade_dspy.core.storage import read
+from cwc_catalogue.catalogue import articles
+from cwc_catalogue.document import references
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.contracts.contract_files import CONTRACTS, render
+from cwc_catalogue.contracts.published_schema import Article
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent, READING_RULES
+from cwc_catalogue.contracts.schema import validate_output
+from cwc_catalogue.core.storage import read
 from helpers.pipeline import pdf_file
 from helpers.relationships import PipelineBackend, record
 
@@ -46,10 +46,10 @@ def test_assembly_issues():
     assert rules.assembly_issues(dict(predicate='fixed_to', source='p', target='m', fastener_id='s'), nodes) == []
 
 def test_drawing_reference_conventions_are_data():
-    conventions = json.loads((ROOT / 'facade_dspy/knowledge/catalogue_conventions.json').read_text(encoding='utf-8'))
+    conventions = json.loads((ROOT / 'cwc_catalogue/knowledge/catalogue_conventions.json').read_text(encoding='utf-8'))
     assert rules.DRAWING_REFERENCE_PATTERNS == tuple(conventions['drawing_reference_patterns'])
-    assert 'K\\d{7}' not in (ROOT / 'facade_dspy/knowledge/rules.py').read_text(encoding='utf-8')
-    assert 'geff' not in (ROOT / 'facade_dspy/contracts/schema.py').read_text(encoding='utf-8')
+    assert 'K\\d{7}' not in (ROOT / 'cwc_catalogue/knowledge/rules.py').read_text(encoding='utf-8')
+    assert 'geff' not in (ROOT / 'cwc_catalogue/contracts/schema.py').read_text(encoding='utf-8')
 
 # --- article index and cross-page links ---------------------------------------------------------
 
@@ -172,7 +172,7 @@ def test_schemas_folder_has_only_the_published_contracts():
     )
 
 def test_prompts_carry_the_output_contract():
-    from facade_dspy.pipeline.agent import RELATION_RULES, REVIEW_RULES
+    from cwc_catalogue.pipeline.agent import RELATION_RULES, REVIEW_RULES
 
     for word in (
         'system_type',
@@ -194,7 +194,7 @@ def test_prompts_carry_the_output_contract():
         assert 'ALUPCO' not in prompt and 'Technal' not in prompt and 'K\\d{7}' not in prompt
 
 def test_fixed_to_with_fastener_is_one_fixing_relationship():
-    from facade_dspy.output.relationship_status import relationship_status
+    from cwc_catalogue.output.relationship_status import relationship_status
 
     nodes = dict(p=dict(kind='part', label='Pressure plate'), t=dict(kind='part', label='Transom'))
     rel = dict(
@@ -315,7 +315,7 @@ def test_views_feed_the_article_or_the_assembly_db():
     assert rules.view_feeds('profile_2d') == 'article' and rules.view_feeds('assembly_isometric') == 'assembly'
 
 def test_deliverables_keep_spacing_on_any_article_and_reject_fastener_on_non_fixed():
-    from facade_dspy.contracts.schema import validate_deliverables
+    from cwc_catalogue.contracts.schema import validate_deliverables
 
     art = dict(
         profile_id='A',
@@ -340,7 +340,7 @@ def test_deliverables_keep_spacing_on_any_article_and_reject_fastener_on_non_fix
         validate_deliverables(dict(catalogue='c', articles=[art]), dict(catalogue='c', assemblies=[asm]))
 
 def test_tools_read_old_and_new_result_layouts(tmp_path):
-    from facade_dspy.core.storage import dump, intermediate
+    from cwc_catalogue.core.storage import dump, intermediate
 
     old, new = tmp_path / 'old', tmp_path / 'new'
     dump(old / 'data/detail_outputs.json', [])
@@ -349,7 +349,7 @@ def test_tools_read_old_and_new_result_layouts(tmp_path):
     assert intermediate(new, 'detail_outputs') == new / 'data/internal/detail_outputs.json'
 
 def test_an_error_on_a_relation_with_no_numbered_part_does_not_stop_the_document():
-    from facade_dspy.output.relationship_status import unresolved_errors
+    from cwc_catalogue.output.relationship_status import unresolved_errors
 
     nodes = {'a': dict(article_id=None, kind='glass'), 'b': dict(article_id=None, kind='tape')}
     relations = [dict(source='b', predicate='bonded_to', target='a', bbox=[0, 0, 1, 1])]
@@ -359,7 +359,7 @@ def test_an_error_on_a_relation_with_no_numbered_part_does_not_stop_the_document
     assert unresolved_errors([finding], relations, nodes, {}) == [finding]
 
 def test_only_relations_with_a_numbered_part_are_sent_for_verification():
-    from facade_dspy.pipeline.agent import FacadeExtractionAgent
+    from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
 
     box = [0.1, 0.1, 0.2, 0.2]
     node = dict(detail_id='d', kind='profile', label='x', material=None, quantity=None, callout=None, bbox=box)

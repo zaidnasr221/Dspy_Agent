@@ -6,7 +6,7 @@ import numpy
 import pymupdf
 import pytest
 
-from facade_dspy.document import source
+from cwc_catalogue.document import source
 
 class Output:
     """The shape rapidocr 3 returns: parallel boxes (n x 4 x 2), texts and scores."""

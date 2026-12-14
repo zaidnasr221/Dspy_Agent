@@ -7,12 +7,12 @@ from urllib.error import HTTPError
 
 import pytest
 
-from facade_dspy.backends import http
-from facade_dspy.backends.anthropic_api import AnthropicMessages, parse_json, usage_cost
-from facade_dspy.backends.budget import Budget
-from facade_dspy.backends.model import model_prices, resolve_model
-from facade_dspy.core.storage import read
-from facade_dspy.core.tool_protocol import (
+from cwc_catalogue.backends import http
+from cwc_catalogue.backends.anthropic_api import AnthropicMessages, parse_json, usage_cost
+from cwc_catalogue.backends.budget import Budget
+from cwc_catalogue.backends.model import model_prices, resolve_model
+from cwc_catalogue.core.storage import read
+from cwc_catalogue.core.tool_protocol import (
     AuthenticationFailure,
     IncompleteRead,
     InsufficientCredits,
@@ -139,7 +139,7 @@ def _raise(error):
 
 @pytest.mark.parametrize('code', [400, 404, 413, 500])
 def test_an_error_status_releases_the_reservation(tmp_path, monkeypatch, code):
-    from facade_dspy.core.tool_protocol import ProviderRejected
+    from cwc_catalogue.core.tool_protocol import ProviderRejected
 
     body = io.BytesIO(b'{"error": {"type": "invalid_request_error"}}')
     with pytest.raises(ProviderRejected):
@@ -175,7 +175,7 @@ def test_the_reply_timeout_grows_with_the_output_cap(tmp_path, monkeypatch):
     assert waits == {'count_tokens': 60, 'messages': 120 + 32000 // 40}  # 920 s for the 32000-token cap
 
 def test_a_refusal_has_its_own_error_and_is_not_paid_again(tmp_path, monkeypatch):
-    from facade_dspy.core.tool_protocol import FRESH_READ, ModelRefusal
+    from cwc_catalogue.core.tool_protocol import FRESH_READ, ModelRefusal
 
     sent = []
     api, folder = backend(tmp_path, monkeypatch, sent, answer=reply(text='I cannot help with that.', stop='refusal'))
@@ -197,7 +197,7 @@ def test_the_run_releases_what_a_timed_out_call_held(tmp_path):
     """Agent level: a call sent without reply holds its reservation until the end of the run, then it is
     released and reported as unverified in cost_summary.json."""
     from pathlib import Path
-    from facade_dspy.pipeline.agent import FacadeExtractionAgent
+    from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
     from helpers.pipeline import FakeBackend, pdf_file
 
     class TimesOutOnPage2(FakeBackend):

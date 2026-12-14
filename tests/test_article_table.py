@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from facade_dspy.output.article_table import build_article_table
+from cwc_catalogue.output.article_table import build_article_table
 from helpers.conflicts import texts
 
 @pytest.mark.parametrize(
@@ -16,7 +16,7 @@ from helpers.conflicts import texts
     ],
 )
 def test_length_conflicts_keep_distinct_values_and_merge_equivalent_evidence(left, right, equivalent):
-    from facade_dspy.catalogue.assembly import _pick
+    from cwc_catalogue.catalogue.assembly import _pick
 
     facts = [
         dict(value=v, unit=u, provenance=dict(pdf_page=page), source_header='Shape')
@@ -27,7 +27,7 @@ def test_length_conflicts_keep_distinct_values_and_merge_equivalent_evidence(lef
     assert [e['page'] for e in chosen['equivalent_evidence']] == ([1, 2] if equivalent else [1])
 
 def test_aliased_size_headers_keep_variant_candidates():
-    from facade_dspy.catalogue.articles import for_occurrence
+    from cwc_catalogue.catalogue.articles import for_occurrence
 
     occurrence = dict(label='Profile', canonical_id='entity:part')
 
@@ -209,7 +209,7 @@ def test_article_table_keeps_occurrence_page_without_measurements():
     ],
 )
 def test_spacing_definition_follows_document_reference(condition, expected):
-    from facade_dspy.document.references import find
+    from cwc_catalogue.document.references import find
 
     facts = [
         measurement('spacing', 'd', condition=condition, evidence='d as defined at page 8'),
@@ -227,7 +227,7 @@ def test_spacing_definition_follows_document_reference(condition, expected):
     assert result['pages'] == [8, 23]
 
 def test_printed_reference_resolves_to_different_physical_page():
-    from facade_dspy.document.references import find
+    from cwc_catalogue.document.references import find
 
     facts = [measurement('spacing', 'd', evidence='d as defined at page 8; see page 8')]
     links = find([], [], [], [], [], facts, [{'pdf_page': 8}, {'pdf_page': 10, 'printed_page': '8'}, {'pdf_page': 23}])
@@ -297,7 +297,7 @@ def test_notation_matches_alternative_offset_end_and_count_wording():
     assert (row['quantity'], row['quantity_per']) == (4, 'side')
 
 def test_article_table_review_checks_piece_layout_rails_without_edits():
-    from facade_dspy.output.article_table import article_table_review_questions
+    from cwc_catalogue.output.article_table import article_table_review_questions
 
     parts = [
         dict(profile_id='TEST-GLASS', profile_role='glass', label='Pad'),
@@ -321,7 +321,7 @@ def test_article_table_review_checks_piece_layout_rails_without_edits():
     assert list(article_table_review_questions(outputs, [], set())) == []
 
 def test_quantity_count_markers_are_data_driven(monkeypatch):
-    from facade_dspy.output import article_table
+    from cwc_catalogue.output import article_table
 
     assert article_table._quantity({'value': '4pcs'}) == 4
     assert article_table._quantity({'value': 'x 5'}) == 5
@@ -333,7 +333,7 @@ def test_quantity_count_markers_are_data_driven(monkeypatch):
 @pytest.mark.parametrize('span', ['n.d', 'm.d', '2d', '3 x d', 'n×d'])
 @pytest.mark.parametrize('limit', [150, 'd/2'])
 def test_repeat_span_is_separate_and_no_quantity_is_computed(span, limit):
-    from facade_dspy.output.placement_values import _edge
+    from cwc_catalogue.output.placement_values import _edge
 
     data = project(
         [
@@ -418,7 +418,7 @@ def test_printed_count_forms_and_scope(value, per):
     assert (row['quantity'], row['quantity_per']) == (2, per)
 
 def test_missing_rail_does_not_drop_shared_count_or_values_without_rail_end():
-    from facade_dspy.output.article_table import article_table_value_questions
+    from cwc_catalogue.output.article_table import article_table_value_questions
 
     data = project([measurement('quantity', 2, rail=None, evidence='For each side minimum two fixation points')])
     (fixation,) = [r for r in data['articles'] if r['profile_role'] == 'fixation_point']
@@ -430,10 +430,10 @@ def test_missing_rail_does_not_drop_shared_count_or_values_without_rail_end():
     assert any(c['field'].startswith('edge_spacing_x0_min') for c in data['articles'][0]['conflicts'])
 
 def test_shared_numeric_parser_distinguishes_grouping_decimals_and_units():
-    from facade_dspy.catalogue.conflicts import claim_text
-    from facade_dspy.catalogue.lengths import length_key
-    from facade_dspy.knowledge.numbers import cued_lengths, parse_length
-    from facade_dspy.output.article_table import _mm
+    from cwc_catalogue.catalogue.conflicts import claim_text
+    from cwc_catalogue.catalogue.lengths import length_key
+    from cwc_catalogue.knowledge.numbers import cued_lengths, parse_length
+    from cwc_catalogue.output.article_table import _mm
 
     for text, value in [
         ('1,200 mm', 1200),
@@ -456,7 +456,7 @@ def test_shared_numeric_parser_distinguishes_grouping_decimals_and_units():
     assert cued_lengths('screws every 300mm') == [('spacing', 300, None)]
 
 def test_bare_do_is_not_a_ditto_mark():
-    from facade_dspy.catalogue.conflicts import is_ditto
+    from cwc_catalogue.catalogue.conflicts import is_ditto
 
     assert not is_ditto('DO')
     assert is_ditto('do.') and is_ditto('- do -')
@@ -484,6 +484,6 @@ def test_unnumbered_articles_are_left_out_of_the_table(monkeypatch):
     ],
 )
 def test_length_comparison_defaults_bounds(field, left, right, expected):
-    from facade_dspy.catalogue.deliverables import _same
+    from cwc_catalogue.catalogue.deliverables import _same
 
     assert _same(left, right, field) is expected

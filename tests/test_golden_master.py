@@ -21,7 +21,7 @@ def test_replay_gives_the_same_deliverables(name, tmp_path):
     shutil.copytree(GOLDEN / name / 'run', reuse)  # the saved run is never written to
     [run] = reuse.iterdir()
     out = tmp_path / 'out'
-    command = [sys.executable, '-m', 'facade_dspy', str(pdf), '--replay', '--reuse', str(run)]
+    command = [sys.executable, '-m', 'cwc_catalogue', str(pdf), '--replay', '--reuse', str(run)]
     command += ['--budget-usd', '0', '--out', str(out)]
     done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
     assert done.returncode == 0, done.stderr[-3000:]

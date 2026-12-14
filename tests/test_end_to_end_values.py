@@ -1,10 +1,10 @@
 """From the details' rows to the published article: deliverables.build, the article table and publish, for the
 rules of source order, places, joined values and questions (docs/adr/0001)."""
 
-from facade_dspy.catalogue import assembly
-from facade_dspy.catalogue import deliverables as D
-from facade_dspy.output.article_table import build_article_table
-from facade_dspy.output.published import publish
+from cwc_catalogue.catalogue import assembly
+from cwc_catalogue.catalogue import deliverables as D
+from cwc_catalogue.output.article_table import build_article_table
+from cwc_catalogue.output.published import publish
 from helpers.rows import article_row, detail_output, ref as _ref
 
 def _output(page, view, rows):

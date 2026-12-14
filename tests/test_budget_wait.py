@@ -3,7 +3,7 @@ settle at their real cost, and fails only when it cannot fit even then."""
 
 import pytest
 
-from facade_dspy.backends.budget import Budget, BudgetStopped
+from cwc_catalogue.backends.budget import Budget, BudgetStopped
 
 def budget(tmp_path, cap=2.0):
     shared = Budget(tmp_path, cap, 0.5)

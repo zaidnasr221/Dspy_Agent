@@ -2,10 +2,10 @@ from pathlib import Path
 
 import pymupdf
 
-from facade_dspy.knowledge import rules
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from facade_dspy.document.source import content_box
-from facade_dspy.core.storage import read
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.document.source import content_box
+from cwc_catalogue.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
 
 def test_grounding_requires_a_complete_article_token():

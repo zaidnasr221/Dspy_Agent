@@ -1,11 +1,11 @@
 """The whole-code review of 2026-12-09 (A1-A4, B1-B20): each finding as the case that showed it."""
 
-from facade_dspy.catalogue import deliverables as D
-from facade_dspy.catalogue.conflicts import conflict_text
-from facade_dspy.catalogue.lengths import length_key
-from facade_dspy.knowledge import rules
-from facade_dspy.output.article_table import build_article_table
-from facade_dspy.output.published import apply_answers, publish
+from cwc_catalogue.catalogue import deliverables as D
+from cwc_catalogue.catalogue.conflicts import conflict_text
+from cwc_catalogue.catalogue.lengths import length_key
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.output.article_table import build_article_table
+from cwc_catalogue.output.published import apply_answers, publish
 from helpers.rows import article_row, detail_output as _output, ref as _ref
 
 def _row(page, other=None, label='G1', role='gasket', **values):
@@ -167,7 +167,7 @@ def test_b18_a_step_a_drawing_or_a_page_label_is_no_article():
     assert all(map(rules.literal_article, ['ALU 1234', 'EM070', 'VE 116']))
 
 def test_b19_a_column_named_another_way_is_the_field():
-    from facade_dspy.catalogue.articles import field_name
+    from cwc_catalogue.catalogue.articles import field_name
 
     assert [field_name(h) for h in ('Qty', 'Colour', 'Profile depth', 'C/C spacing')] == [
         'quantity',
@@ -183,7 +183,7 @@ def test_b20_an_answer_with_a_list_for_its_profile_id_is_a_question_not_a_crash(
     assert [q['category'] for q in questions] == ['invalid_answer']
 
 def test_b12_a_table_size_without_a_unit_is_in_the_catalogue_unit():
-    from facade_dspy.output.units import fill_row_units
+    from cwc_catalogue.output.units import fill_row_units
 
     outputs = [_output(3, rows=[_row(3, other={'printed_size': dict(value='5', unit=None, evidence=_ref(3))})])]
     assert fill_row_units(outputs, 'cm') == 1
@@ -201,7 +201,7 @@ def _page():
     return page_result(7)
 
 def test_c1_a_reference_by_article_number_is_the_part_and_an_unknown_one_is_kept_for_review():
-    from facade_dspy.contracts.normalize import normalize
+    from cwc_catalogue.contracts.normalize import normalize
 
     page = _page()
     page['relations'][0].update(source='A100', target='ghost')  # the connector by its number; no ghost part
@@ -211,7 +211,7 @@ def test_c1_a_reference_by_article_number_is_the_part_and_an_unknown_one_is_kept
     assert (ghost['kind'], ghost['label'], ghost['article_id']) == ('unresolved_reference', 'ghost', None)
 
 def test_c5_a_word_in_another_language_drops_its_item_not_the_region():
-    from facade_dspy.contracts.schema import prune, validate
+    from cwc_catalogue.contracts.schema import prune, validate
 
     page = _page()
     box = page['nodes'][0]['bbox']
@@ -228,7 +228,7 @@ def test_c5_a_word_in_another_language_drops_its_item_not_the_region():
     validate(value, 7)  # the region stays
 
 def test_c6_a_failed_job_with_a_new_spec_stays_failed_for_retry(tmp_path):
-    from facade_dspy.core.queue import WorkQueue
+    from cwc_catalogue.core.queue import WorkQueue
 
     queue = WorkQueue(tmp_path / 'work')
     (tmp_path / 'work').mkdir(exist_ok=True)
@@ -238,8 +238,8 @@ def test_c6_a_failed_job_with_a_new_spec_stays_failed_for_retry(tmp_path):
     assert queue.failed_jobs() == [('j', 'p0001')]
 
 def test_c8_an_openai_reply_may_take_as_long_as_its_output_cap(tmp_path, monkeypatch):
-    from facade_dspy.backends.budget import Budget
-    from facade_dspy.backends.openai_api import OpenAIResponses
+    from cwc_catalogue.backends.budget import Budget
+    from cwc_catalogue.backends.openai_api import OpenAIResponses
 
     monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
     backend = OpenAIResponses(tmp_path, Budget(tmp_path, 5, 0.5), 'gpt-6.1-sol')
@@ -247,7 +247,7 @@ def test_c8_an_openai_reply_may_take_as_long_as_its_output_cap(tmp_path, monkeyp
     assert backend.timeout('/input_tokens', {}) == 60
 
 def test_c13_an_empty_per_part_reference_names_no_part():
-    from facade_dspy.contracts.schema import prune
+    from cwc_catalogue.contracts.schema import prune
 
     page = _page()
     box = page['nodes'][0]['bbox']

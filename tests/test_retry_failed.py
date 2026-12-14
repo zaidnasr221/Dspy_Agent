@@ -2,12 +2,12 @@
 
 import pytest
 
-from facade_dspy.backends.budget import Budget
-from facade_dspy.backends.openai_api import OpenAIResponses
-from facade_dspy.core.tool_protocol import ToolFailure
-from facade_dspy.contracts.schema import prune, validate
-from facade_dspy.core.storage import read
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.backends.budget import Budget
+from cwc_catalogue.backends.openai_api import OpenAIResponses
+from cwc_catalogue.core.tool_protocol import ToolFailure
+from cwc_catalogue.contracts.schema import prune, validate
+from cwc_catalogue.core.storage import read
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
 from helpers.pipeline import FakeBackend, page_result, pdf_file
 
 # ---------- --retry-failed / --retry-pages ----------
@@ -217,7 +217,7 @@ def test_a_reply_with_every_box_off_the_page_fails_and_stays_retryable(tmp_path)
 
 class SeesFreshRead(FakeBackend):
     def execute(self, task, prompt, schema, folder):
-        from facade_dspy.core.tool_protocol import FRESH_READ
+        from cwc_catalogue.core.tool_protocol import FRESH_READ
 
         if task == 'extraction':
             self.calls.append((read(folder / 'scope.json')['pdf_page'], FRESH_READ.get()))
@@ -235,7 +235,7 @@ def test_fresh_read_needs_a_retry():
         FacadeExtractionAgent(out='unused', budget_usd=1, fresh_read=True)
 
 def test_fresh_read_pays_again_instead_of_replaying_the_saved_reply(tmp_path, monkeypatch):
-    from facade_dspy.core.tool_protocol import FRESH_READ
+    from cwc_catalogue.core.tool_protocol import FRESH_READ
 
     sent = []
     backend = openai_backend(tmp_path, monkeypatch, sent)
@@ -262,8 +262,8 @@ def test_openai_error_status_releases_the_reservation(tmp_path, monkeypatch, cod
     """Same gap as the Anthropic backend (#176): an error status from the provider bills nothing."""
     import io
     from urllib.error import HTTPError
-    from facade_dspy.backends import http
-    from facade_dspy.core.tool_protocol import ProviderRejected
+    from cwc_catalogue.backends import http
+    from cwc_catalogue.core.tool_protocol import ProviderRejected
 
     monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
     backend = OpenAIResponses(tmp_path, Budget(tmp_path, 5, 0.5), 'gpt-6.1-sol')

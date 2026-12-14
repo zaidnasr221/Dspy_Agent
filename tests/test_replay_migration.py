@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from facade_dspy.core.storage import dump, read
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.core.storage import dump, read
 from helpers.pipeline import FakeBackend, pdf_file
 
 class NamedReviewError(FakeBackend):
@@ -85,7 +85,7 @@ def test_resume_and_replay_keep_results_and_relationship_checks(tmp_path):
     )
 
 def test_alupco_system_and_numeric_first_ids():
-    from facade_dspy.knowledge import rules
+    from cwc_catalogue.knowledge import rules
 
     assert (
         rules.identity_keys({'manufacturer_brand': 'ALUPCO', 'system_id': '50SG'})
@@ -98,7 +98,7 @@ def test_alupco_system_and_numeric_first_ids():
     assert not rules.literal_article('P001', 'position')
 
 def test_full_page_placeholder_evidence_is_ineligible():
-    from facade_dspy.output.relationship_status import relationship_status
+    from cwc_catalogue.output.relationship_status import relationship_status
 
     edge = dict(source='a', target='b', predicate='fixed_to', basis='drawing_reading', bbox=[0, 0, 1, 1])
     endpoint = dict(kind='profile', detail_id='detail', bbox=[0.1, 0.1, 0.2, 0.2])
@@ -132,7 +132,7 @@ def test_unattributed_review_error_disputes_no_relationship_but_still_stops(tmp_
     assert any(q['category'] == 'model_source_check' for q in questions)
 
 def test_finding_claims_need_both_endpoints():
-    from facade_dspy.output.relationship_status import finding_claims
+    from cwc_catalogue.output.relationship_status import finding_claims
 
     nodes = {
         'l50SG03': dict(id='l50SG03', article_id='50SG03'),
@@ -152,7 +152,7 @@ def test_finding_claims_need_both_endpoints():
     assert finding_claims(finding('Gasket 50SG03 article number looks misread.'), rels, nodes) == set()
 
 def test_only_a_relationship_finding_can_clear_a_pilot_error():
-    from facade_dspy.output.relationship_status import finding_claims, unresolved_errors
+    from cwc_catalogue.output.relationship_status import finding_claims, unresolved_errors
 
     nodes = {'a': dict(id='a', article_id='235 918'), 'b': dict(id='b', article_id='V100')}
     box = [0.1, 0.1, 0.2, 0.2]
@@ -170,8 +170,8 @@ def test_only_a_relationship_finding_can_clear_a_pilot_error():
     assert unresolved_errors([exact], rels, nodes, {'r1': 'unsupported'}) == []
 
 def test_pilot_uses_only_committed_relationship_verdicts(tmp_path):
-    from facade_dspy.core.storage import objecthash
-    from facade_dspy.core.tool_protocol import IncompleteRead
+    from cwc_catalogue.core.storage import objecthash
+    from cwc_catalogue.core.tool_protocol import IncompleteRead
 
     class OrphanVerdict(NamedReviewError):
         def execute(self, task, prompt, schema, folder):
@@ -226,7 +226,7 @@ def test_duplicate_graph_edges_keep_candidate_and_distinct_conditions(tmp_path, 
         assert sum('duplicate_relationship' in r['status_reasons'] for r in rels) == 2
 
 def test_non_component_kind_uses_normalized_spelling():
-    from facade_dspy.output.relationship_status import relationship_status
+    from cwc_catalogue.output.relationship_status import relationship_status
 
     edge = dict(source='a', target='b', predicate='fixed_to', basis='drawing_reading', evidence='leader')
     status, reasons = relationship_status(edge, dict(kind='profile'), dict(kind=' Drawing reference '), False)

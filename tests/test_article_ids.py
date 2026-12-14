@@ -1,9 +1,9 @@
 """Article numbers as printed: what is never one, and the article printed as an alternative."""
 
-from facade_dspy.catalogue import deliverables as D
-from facade_dspy.knowledge import rules
-from facade_dspy.output.article_table import build_article_table
-from facade_dspy.output.published import lowercase, publish
+from cwc_catalogue.catalogue import deliverables as D
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.output.article_table import build_article_table
+from cwc_catalogue.output.published import lowercase, publish
 from helpers.rows import article_row, detail_output, ref
 
 def test_a_phone_number_a_standard_or_a_document_number_is_never_an_article():
@@ -29,7 +29,7 @@ def test_the_alternative_article_is_published_as_printed_and_a_note_in_lowercase
     )
 
 def test_a_pack_column_is_a_packing_unit_and_a_plain_quantity_column_stays_a_quantity():
-    from facade_dspy.catalogue.articles import field_name
+    from cwc_catalogue.catalogue.articles import field_name
 
     assert field_name('Qty/VE') == 'packing_unit' and field_name('VE') == 'packing_unit'
     assert field_name('Qty') == 'quantity' and field_name('Packing') != 'packing_unit'
@@ -37,7 +37,7 @@ def test_a_pack_column_is_a_packing_unit_and_a_plain_quantity_column_stays_a_qua
     assert field_name('Bars/pack (6 m)') != 'packing_unit' and field_name('pack_size') != 'packing_unit'
 
 def test_the_reader_is_offered_supports_but_not_its_inverse():
-    from facade_dspy.knowledge import rules
+    from cwc_catalogue.knowledge import rules
 
     guide = rules.predicate_guide()
     assert '- supports:' in guide and 'supported_by' not in guide

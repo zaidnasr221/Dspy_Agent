@@ -1,0 +1,133 @@
+"""Replay published regions and their committed reviews."""
+
+from cwc_catalogue.core.storage import dump, read, objecthash, filehash, safe_path
+from cwc_catalogue.contracts.schema import validate, VisualReview, RelationCheck
+from cwc_catalogue.output.publication import copy_file
+from cwc_catalogue.core.storage import result_path
+
+def snapshot_plan(folder):
+    manifest_path = folder / 'replay_manifest.json'
+    if manifest_path.is_file():
+        manifest = read(manifest_path)
+        if manifest.get('version') != 1 or not {'units.json', 'document.json'} <= manifest['files'].keys():
+            raise ValueError('Invalid replay manifest')
+        files = {
+            p.relative_to(folder).as_posix()
+            for directory in ('proposals', 'reviews', 'verifications', 'imported_originals', 'raw_responses')
+            for p in (folder / directory).rglob('*')
+            if p.is_file()
+        }
+        if not files <= manifest['files'].keys():
+            raise ValueError('Replay evidence is outside the snapshot manifest')
+        for ref, sha in manifest['files'].items():
+            path = safe_path(folder, ref)
+            if not path.is_file() or filehash(path) != sha:
+                raise ValueError(f'Snapshot replay integrity check failed: {ref}')
+    else:
+        raise ValueError('Published replay manifest is missing')
+    units = read(folder / 'units.json')
+    ids = {u['unit_id'] for u in units}
+    if len(ids) != len(units):
+        raise ValueError('Duplicate replay unit IDs')
+    parents = {u['parent'] for u in units if u['parent']}
+    names = {objecthash(uid)[:24] + '.json' for uid in ids - parents}
+    proposals = {p.name for p in (folder / 'proposals').glob('*.json')}
+    reviews = {p.name for p in (folder / 'reviews').glob('*.json')} | {
+        p.name for p in (folder / 'verifications').glob('*.json')
+    }
+    if not reviews <= proposals <= names:
+        raise ValueError('Snapshot review or proposal is missing its source region')
+    return [dict(u, imported=objecthash(u['unit_id'])[:24] + '.json' in proposals) for u in units]
+
+def copy_evidence(source, target):
+    if target.exists():
+        if filehash(source) != filehash(target):
+            raise ValueError(f'Replay evidence changed: {target.name}; choose a fresh output directory')
+    else:
+        copy_file(source, target)
+    return target
+
+def copy_receipt(folder, run, receipt):
+    return [
+        copy_evidence(safe_path(folder, receipt[key]), safe_path(run, receipt[key]))
+        for key in ('raw_response', 'read_validation')
+        if receipt.get(key)
+    ]
+
+def import_regions(run, folder, source, queue, units):
+
+    for unit in units:
+        if not unit['imported']:
+            continue
+        uid = unit['unit_id']
+        jid = uid + ':extract'
+        target = result_path(run, unit)
+        original = folder / 'proposals' / target.name
+        record = read(original)
+        if (
+            dict(record['unit'], imported=True) != unit
+            or record['metadata']['source_sha256'] != source['source_sha256']
+        ):
+            raise ValueError(f'Replay proposal provenance changed for {uid}')
+        validate(record['extraction'], unit['pdf_page'])
+        archive = copy_evidence(original, run / 'imported_originals' / 'regions' / target.name)
+        metadata = record['metadata']
+        evidence = copy_receipt(folder, run, metadata.get('tool_receipt', {}))
+        metadata.update(
+            original_proposal=archive.relative_to(run).as_posix(),
+            original_proposal_sha256=filehash(archive),
+            replayed_from_snapshot=True,
+        )
+        record['unit'] = unit
+        if queue.committed_json(jid, target) is None:
+
+            def save(spec):
+                dump(target, record)
+                return {
+                    'outputs': [target, archive, *evidence],
+                    'new_api_cost_usd': 0,
+                    'method': 'replay_snapshot_region',
+                }
+
+            queue.run(jid, save)
+        for directory, stage, model, job_stage in (
+            ('reviews', 'source_review', VisualReview, 'selected_source_verification'),
+            ('verifications', 'relation_check', RelationCheck, 'relationship_verification'),
+        ):
+            review_source = folder / directory / target.name
+            if not review_source.is_file():
+                continue
+            review = read(review_source)
+            fields = {key: review[key] for key in model.model_fields}
+            if model.model_validate(fields).unit_id != uid:
+                raise ValueError(f'Replay review belongs to another region: {uid}')
+            review_archive = copy_evidence(review_source, run / 'imported_originals' / directory / target.name)
+            review_evidence = copy_receipt(folder, run, review.get('tool_receipt', {}))
+            review_target = run / directory / target.name
+            review_job = uid + ':' + stage
+            queue.register(
+                review_job,
+                job_stage,
+                uid,
+                [target, review_archive, *review_evidence],
+                [jid],
+                {'review_status': 'replayed_model_check_not_human_approval'},
+            )
+            if queue.committed_json(review_job, review_target) is None:
+
+                def save_review(
+                    spec,
+                    review=review,
+                    review_target=review_target,
+                    review_archive=review_archive,
+                    review_evidence=review_evidence,
+                    stage=stage,
+                ):
+                    dump(review_target, review)
+                    return {
+                        'outputs': [review_target, review_archive, *review_evidence],
+                        'new_api_cost_usd': 0,
+                        'method': 'replay_snapshot_' + ('review' if stage == 'source_review' else stage),
+                    }
+
+                queue.run(review_job, save_review)

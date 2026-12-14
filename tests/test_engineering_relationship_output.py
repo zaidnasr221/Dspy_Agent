@@ -1,12 +1,12 @@
 from copy import deepcopy
 from pathlib import Path
-from facade_dspy.catalogue import articles
-from facade_dspy.contracts.contract_files import CONTRACTS
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from facade_dspy.core.storage import read
+from cwc_catalogue.catalogue import articles
+from cwc_catalogue.contracts.contract_files import CONTRACTS
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.core.storage import read
 from helpers.pipeline import pdf_file
 from helpers.relationships import PipelineBackend, cc_section, node, BOX, record
-from facade_dspy.output.relationship_status import occurrence_keys, verified_contacts, verified_insertions
+from cwc_catalogue.output.relationship_status import occurrence_keys, verified_contacts, verified_insertions
 
 def test_variant_does_not_use_callout_as_a_size_and_preserves_fact_scope():
     base = record('235918', [42], label='235918')

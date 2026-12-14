@@ -1,5 +1,5 @@
 def test_export_only_knowledge_preserves_existing_run_without_model_calls(tmp_path):
-    from facade_dspy.pipeline.agent import FacadeExtractionAgent
+    from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
     from helpers.pipeline import FakeBackend, pdf_file
 
     source = pdf_file(tmp_path / 'source.pdf', pages=2)

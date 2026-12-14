@@ -1,11 +1,11 @@
 """Values the whole-code review found published wrong: rails of counts and other values, stated depths, limits
 printed in a size's text, counts passed on from points, spaced and marked article numbers, lengths in other."""
 
-from facade_dspy.catalogue import articles, assembly, deliverables
-from facade_dspy.catalogue.catalogue_databases import article_fields
-from facade_dspy.contracts.schema import ArticleRecord
-from facade_dspy.knowledge import rules
-from facade_dspy.output.units import in_mm
+from cwc_catalogue.catalogue import articles, assembly, deliverables
+from cwc_catalogue.catalogue.catalogue_databases import article_fields
+from cwc_catalogue.contracts.schema import ArticleRecord
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.output.units import in_mm
 from helpers.rows import article_row, ref, sized
 
 OCCURRENCE = dict(

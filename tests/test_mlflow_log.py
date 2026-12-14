@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from facade_dspy.evaluation.mlflow_log import collect, find_run, log
+from cwc_catalogue.evaluation.mlflow_log import collect, find_run, log
 
 GOLDEN = Path(__file__).resolve().parent / 'golden' / 'mx_toggle' / 'expected'
 

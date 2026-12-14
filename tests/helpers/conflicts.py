@@ -2,7 +2,7 @@
 
 import re
 
-from facade_dspy.catalogue.conflicts import conflict_text
+from cwc_catalogue.catalogue.conflicts import conflict_text
 
 def conflict(line):
     """'field: a (p22) | b (p25, p30)' as a conflict record."""

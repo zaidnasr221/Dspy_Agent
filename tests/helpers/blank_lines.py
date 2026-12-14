@@ -12,7 +12,7 @@ import tokenize
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FOLDERS = ('facade_dspy', 'tests')
+FOLDERS = ('cwc_catalogue', 'tests')
 
 def one_blank_line(source):
     """The source with each pair of blank lines before a top-level statement or comment made one."""

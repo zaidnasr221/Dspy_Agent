@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from facade_dspy.core.storage import read
-from facade_dspy.core.tool_protocol import ReplyRejected, ToolFailure
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.core.storage import read
+from cwc_catalogue.core.tool_protocol import ReplyRejected, ToolFailure
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
 from helpers.pipeline import FakeBackend, pdf_file
 
 class FailsOnPage(FakeBackend):

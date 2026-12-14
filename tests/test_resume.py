@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-import facade_dspy.pipeline.agent as agent_module
-from facade_dspy.core.storage import read
-from facade_dspy.core.tool_protocol import FRESH_READ, IncompleteRead, ToolFailure
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
+import cwc_catalogue.pipeline.agent as agent_module
+from cwc_catalogue.core.storage import read
+from cwc_catalogue.core.tool_protocol import FRESH_READ, IncompleteRead, ToolFailure
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
 from helpers.pipeline import FakeBackend, pdf_file
 
 def _support(monkeypatch):

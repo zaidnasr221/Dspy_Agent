@@ -8,10 +8,10 @@ embedded text, so the strings below are what a visual reader returns. Offline on
 from pathlib import Path
 import pytest
 
-from facade_dspy.knowledge import rules
-from facade_dspy.output.relationship_status import relationship_status
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from facade_dspy.core.storage import read
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.output.relationship_status import relationship_status
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
 
 ALUPCO = dict(

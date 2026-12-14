@@ -2,12 +2,12 @@
 
 from pathlib import Path
 
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from facade_dspy.core.storage import read
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.core.storage import read
 from helpers.pipeline import pdf_file
 from helpers.relationships import PipelineBackend
-from facade_dspy.document.source import catalogue_support
-from facade_dspy.core.storage import dump
+from cwc_catalogue.document.source import catalogue_support
+from cwc_catalogue.core.storage import dump
 
 def test_supported_fixing_keeps_unknown_engagement_path_as_question(tmp_path):
     class PartialPathBackend(PipelineBackend):

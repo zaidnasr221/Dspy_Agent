@@ -1,11 +1,11 @@
 """#179: one edge_spacing calculation for article_db, article_table and assembly."""
 
 import pytest
-from facade_dspy.catalogue.assembly import _edge
-from facade_dspy.catalogue.catalogue_databases import _edge_distance
-from facade_dspy.catalogue.edge_spacing import edge_ends, edge_to_centre
-from facade_dspy.output.units import catalogue_unit
-from facade_dspy.output.article_table import _edges, link_edge_offsets
+from cwc_catalogue.catalogue.assembly import _edge
+from cwc_catalogue.catalogue.catalogue_databases import _edge_distance
+from cwc_catalogue.catalogue.edge_spacing import edge_ends, edge_to_centre
+from cwc_catalogue.output.units import catalogue_unit
+from cwc_catalogue.output.article_table import _edges, link_edge_offsets
 from test_article_table import measurement, project
 from helpers.conflicts import conflict, texts
 
@@ -87,8 +87,8 @@ def test_catalogue_unit_is_read_from_the_first_pages_else_mm():
     assert catalogue_unit({}) == ('mm', None)
 
 def test_export_fills_a_missing_length_unit_from_the_catalogue_note(tmp_path):
-    from facade_dspy.core.storage import dump, read
-    from facade_dspy.output.export import _apply_catalogue_unit
+    from cwc_catalogue.core.storage import dump, read
+    from cwc_catalogue.output.export import _apply_catalogue_unit
 
     dump(tmp_path / 'index' / 'p0002.json', dict(native_text='All dimensions in cm'))
     measurements = [
@@ -134,8 +134,8 @@ def test_linking_does_not_change_its_inputs():
     assert edge['edge_reference'] == EDGE_FROM_RAIL_END
 
 def test_a_scanned_catalogue_unit_is_read_from_its_search_ocr(tmp_path):
-    from facade_dspy.core.storage import dump, read
-    from facade_dspy.output.export import _apply_catalogue_unit
+    from cwc_catalogue.core.storage import dump, read
+    from cwc_catalogue.output.export import _apply_catalogue_unit
 
     dump(tmp_path / 'index' / 'p0001.json', dict(native_text=''))
     dump(tmp_path / 'search_ocr_v1' / 'p0001.json', dict(text='NOTE: ALL DIMENSIONS IN INCH', method='rapidocr'))
@@ -149,8 +149,8 @@ def test_a_negative_result_takes_its_absolute_value_with_no_question():
     assert (corrected['value'], corrected['calculation_status']) == (7, 'end_to_centre')
 
 def test_a_separate_offset_without_a_unit_takes_the_catalogue_unit_and_is_marked(tmp_path):
-    from facade_dspy.core.storage import dump
-    from facade_dspy.output.export import _apply_catalogue_unit
+    from cwc_catalogue.core.storage import dump
+    from cwc_catalogue.output.export import _apply_catalogue_unit
 
     dump(tmp_path / 'index' / 'p0001.json', dict(native_text='All dimensions in inch'))
     edge = measurement(
@@ -192,7 +192,7 @@ def _limit(bound, value, rail='top', end='x0', condition=None, subject='entity:a
     )
 
 def test_a_minimum_and_a_maximum_for_the_same_place_are_one_range():
-    from facade_dspy.catalogue.assembly import _merge_bounds
+    from cwc_catalogue.catalogue.assembly import _merge_bounds
 
     [merged] = _merge_bounds([_limit('minimum', 100), _limit('maximum', 150)])
     assert (merged['value'], merged['bound']) == ([100, 150], 'interval')
@@ -211,12 +211,12 @@ def test_a_minimum_and_a_maximum_for_the_same_place_are_one_range():
     ],
 )
 def test_limits_of_different_places_or_unclear_pairs_are_not_merged(facts):
-    from facade_dspy.catalogue.assembly import _merge_bounds
+    from cwc_catalogue.catalogue.assembly import _merge_bounds
 
     assert sorted(map(id, _merge_bounds(facts))) == sorted(map(id, facts))
 
 def test_a_conflict_between_rails_does_not_hide_the_value_a_row_computed_for_its_own_rail():
-    from facade_dspy.output.article_table import _hide_conflicted_values
+    from cwc_catalogue.output.article_table import _hide_conflicted_values
 
     article = dict(
         edge_spacing=dict(value=[100, 150], evidence=[]),
@@ -244,7 +244,7 @@ def test_a_dimension_line_with_no_offset_printed_on_its_rail_is_the_end_to_centr
     assert db == [130]  # an offset printed on the same rail is still added
 
 def test_an_edge_range_printed_high_to_low_is_the_same_range():
-    from facade_dspy.catalogue.catalogue_databases import _edge_distance
+    from cwc_catalogue.catalogue.catalogue_databases import _edge_distance
 
     high_to_low = _edge_distance(dict(value=[150.0, 100.0], unit='mm', edge_reference=None))
     assert high_to_low['value'] == _edge_distance(dict(value=[100.0, 150.0], unit='mm', edge_reference=None))['value']

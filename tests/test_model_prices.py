@@ -4,12 +4,12 @@ import json
 import re
 from pathlib import Path
 import pytest
-from facade_dspy.backends import model as model_module
-from facade_dspy.backends.budget import Budget
-from facade_dspy.backends.model import model_prices, resolve_model, side_tool_config
-from facade_dspy.backends.openai_api import OpenAIResponses
-from facade_dspy.knowledge import rules
-from facade_dspy.backends.budget import BudgetStopped
+from cwc_catalogue.backends import model as model_module
+from cwc_catalogue.backends.budget import Budget
+from cwc_catalogue.backends.model import model_prices, resolve_model, side_tool_config
+from cwc_catalogue.backends.openai_api import OpenAIResponses
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.backends.budget import BudgetStopped
 
 PACKAGE = Path(model_module.__file__).resolve().parents[1]
 
@@ -147,9 +147,9 @@ def test_side_tools_follow_the_main_run_backend_and_model(tmp_path, monkeypatch)
 
 def test_side_tools_build_the_backend_like_the_pipeline(tmp_path, monkeypatch):
     import argparse
-    from facade_dspy.backends.model import side_tool_backend
-    from facade_dspy.backends.model import add_model_arguments
-    from facade_dspy.backends.anthropic_api import AnthropicMessages
+    from cwc_catalogue.backends.model import side_tool_backend
+    from cwc_catalogue.backends.model import add_model_arguments
+    from cwc_catalogue.backends.anthropic_api import AnthropicMessages
 
     parser = argparse.ArgumentParser()
     add_model_arguments(parser, side_tool=True)

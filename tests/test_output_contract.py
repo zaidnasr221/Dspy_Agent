@@ -1,17 +1,17 @@
 """Output contract (ARTICLE / ASSEMBLY databases) and the new Stage 1 relation fields."""
 
 import pytest
-from facade_dspy.knowledge import rules
-from facade_dspy.contracts.schema import PageResult, validate, validate_output
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.contracts.schema import PageResult, validate, validate_output
 from helpers.contracts import BOX, SRC, detail
 from pathlib import Path
-from facade_dspy.pipeline.agent import FacadeExtractionAgent
-from facade_dspy.contracts.schema import CatalogueArticle, CatalogueAssembly
+from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.contracts.schema import CatalogueArticle, CatalogueAssembly
 from helpers.pipeline import FakeBackend, pdf_file
-from facade_dspy.catalogue.assembly import _edge
-from facade_dspy.catalogue.catalogue_databases import _edge_distance
-from facade_dspy.output.relationship_status import relationship_status
-from facade_dspy.contracts.schema import EdgeSpacing, Measurement, Relation
+from cwc_catalogue.catalogue.assembly import _edge
+from cwc_catalogue.catalogue.catalogue_databases import _edge_distance
+from cwc_catalogue.output.relationship_status import relationship_status
+from cwc_catalogue.contracts.schema import EdgeSpacing, Measurement, Relation
 
 def test_valid_detail_output_passes():
     out = validate_output(detail())
@@ -89,7 +89,7 @@ def test_stage1_relation_fastener_path_must_reference_nodes():
     with pytest.raises(ValueError, match='fastener path'):
         validate(page(predicate='fixed_to', engages_in='missing'), 1)
     # A missing clarification never fails the region; it keeps the relationship out of the graph.
-    from facade_dspy.output.relationship_status import relationship_status
+    from cwc_catalogue.output.relationship_status import relationship_status
 
     relation = validate(page(predicate='contacts'), 1)['relations'][0]
     node = dict(kind='part', bbox=BOX, detail_id='d')

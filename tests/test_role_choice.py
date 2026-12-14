@@ -1,11 +1,11 @@
 """An article's profile_role is the name the catalogue prints for it, never a class from its words."""
 
-from facade_dspy.knowledge import rules
-from facade_dspy.pipeline.agent import REVIEW_RULES
-from facade_dspy.pipeline.agent import READING_RULES
-from facade_dspy.contracts.schema import PageResult
-from facade_dspy.pipeline import agent
-from facade_dspy.contracts import prompts
+from cwc_catalogue.knowledge import rules
+from cwc_catalogue.pipeline.agent import REVIEW_RULES
+from cwc_catalogue.pipeline.agent import READING_RULES
+from cwc_catalogue.contracts.schema import PageResult
+from cwc_catalogue.pipeline import agent
+from cwc_catalogue.contracts import prompts
 
 def _node(**fields):
     return dict(
@@ -31,7 +31,7 @@ def _record(profile_id='A1', rows=(), **fields):
     return dict(profile_id=profile_id, table_observations=tables, measurements=[], linked=[], **fields)
 
 def _item(record, node):
-    from facade_dspy.catalogue.assembly import _article
+    from cwc_catalogue.catalogue.assembly import _article
 
     return _article(record, [node], {}, set())
 
@@ -100,6 +100,6 @@ def test_no_part_classes_remain_and_the_system_parts_only_guide_the_model():
     assert ', '.join(cc['decided_by']) in READING_RULES and ', '.join(cc['typical_parts']) in READING_RULES
 
 def test_piece_layout_rules_go_only_to_pages_printing_spacing_words():
-    from facade_dspy.knowledge.numbers import names_spacing
+    from cwc_catalogue.knowledge.numbers import names_spacing
 
     assert names_spacing('Toggles 300 c/c') and names_spacing('2 per side') and not names_spacing('Mullion section')

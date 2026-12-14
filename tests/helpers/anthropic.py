@@ -1,7 +1,7 @@
 """An Anthropic backend with a faked request, for backend tests."""
 
-from facade_dspy.backends.anthropic_api import AnthropicMessages
-from facade_dspy.backends.budget import Budget
+from cwc_catalogue.backends.anthropic_api import AnthropicMessages
+from cwc_catalogue.backends.budget import Budget
 
 def reply(text='{"ok": true}', stop='end_turn', usage=None):
     return {

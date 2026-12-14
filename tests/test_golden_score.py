@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from facade_dspy.evaluation.sheet_score import score
+from cwc_catalogue.evaluation.sheet_score import score
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT.parent / 'sample catalogue data extraction' / 'ground_truth_mx_toggle_p22_23.json'
