@@ -81,8 +81,7 @@ the same PDF always lands in the same folder.
 `python -m facade_dspy --help` lists every flag.
 
 **Resuming.** Running the same command on the same `--out` resumes: completed work is reused
-from its checkpoints and saved replies and is not paid again. This holds for the main pipeline
-and for `dspy_steps`. A run folder is bound to one
+from its checkpoints and saved replies and is not paid again. A run folder is bound to one
 backend and model.
 
 **Cost.** With the default `gpt-6.1-sol` (reasoning `low`), a full 110-page catalogue cost
@@ -104,20 +103,6 @@ Sends the names left in `other` that no field takes to the model (text only, one
 `field_mapping/field_map_proposals.json` and `field_mapping/field_map_review.csv` (proposed field, reason,
 values, an empty `approved` column) in the results folder. It changes no output; a rerun asks only new names.
 
-**Fill missing fields with DSPy (after a main run)**
-
-```powershell
-.\.venv\Scripts\python.exe -m facade_dspy.extraction.dspy_steps runs/<name>/<run-id> `
-    --out runs/<name>_dspy --budget-usd 1 --max-calls 50
-```
-
-A rerun on the same `--out` reuses accepted steps (only while the prompt, schema, backend and model are
-unchanged) and tries rejected or failed steps again. `--max-calls` counts paid calls only, so with more
-gaps than `--max-calls` each rerun moves on to the next ones.
-
-Completes missing drawing classification, spacing (on pages that print spacing words) and relation type. A value
-is accepted only when the number is printed in a quote located on the page. Each finished step
-is saved as it completes; rerunning with the same `--out` only runs the rest.
 
 The saved run is replayed (no reading call) and the steps fill its details before the deliverables are built,
 so `--out/data` is published by the main export: placements, catalogue unit, `answers.json`, questions and
@@ -137,8 +122,7 @@ cost is reserved and the output is capped (`max_output_tokens` / `max_tokens`), 
 provider releases the reservation. A request that was sent but got no reply (a timeout) keeps its
 reservation until the end of the run, then it is released and listed in `cost_summary.json` as
 `unverified_calls` / `unverified_reserved_usd`: its real cost is unknown, so check it on the provider's
-usage page. The side tool `dspy_steps` does the same at the end of its run, even one
-that stops on an error; a `dspy_steps` rerun in the same `--out` also releases what a killed run left held.
+usage page.
 
 Each call reserves its exact maximum cost (counted input plus the output cap at the table price).
 
@@ -147,9 +131,8 @@ and any long-prompt tier) are in `facade_dspy/knowledge/model_prices.json`, one 
 with its provider. Any vision model listed there can be used with `--model` on its own backend;
 an unlisted model is refused, so the budget is never computed with wrong prices.
 
-The side tool `extraction.dspy_steps` uses the backend and
-model of the run they read (its `model_selection.json`), or the defaults when they read a PDF
-directly. Override with `--backend` / `--model`.
+The side tool `extraction.field_map` uses the backend and
+model of the run it reads (its `model_selection.json`). Override with `--backend` / `--model`.
 
 Environment variables (in `.env` or the shell):
 
@@ -220,7 +203,7 @@ fails if they drift.
 - `spacing` and `edge_spacing` are kept for any article they are printed for.
 - `edge_spacing` is end-to-centre (E/C) in mm, computed in one place
   (`catalogue/edge_spacing.py:edge_to_centre`) for `article_db.json`, the
-  assembly view and `dspy_steps`. Measured to a dimension line, the printed offset is added with its
+  assembly view. Measured to a dimension line, the printed offset is added with its
   sign (positive inward); value and offset are each converted to mm. With no offset printed on that side,
   the printed value is the E/C. No rail end shown, or one end printed alone: the value applies to both x0 and x1. Inputs keep their signs; a negative result is illogical, so it is published as
   its absolute value with no mark (an interval's limits too, re-ordered lowest first).

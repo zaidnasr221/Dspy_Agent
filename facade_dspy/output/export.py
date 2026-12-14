@@ -149,13 +149,10 @@ def _more_questions(found, outputs):
             where = fact['provenance']
             questions.append(question('unresolved_ditto', DITTO, where, field=fact['property'], mark=fact['value']))
 
-def _write_data(run, scope, found, catalogue, fill=None):
-    """Datasets, the two deliverables and the questions for the reviewer. fill: a step that completes the
-    detail outputs before the deliverables are built (the dspy_steps side tool); the main run has none."""
+def _write_data(run, scope, found, catalogue):
+    """Datasets, the two deliverables and the questions for the reviewer."""
     identity, source, docid = scope.identity, scope.source, scope.docid
     article_database, assembly_database, index, reference_links, outputs = catalogue
-    if fill is not None:
-        outputs = fill(outputs)
     questions, measurements, relations, transcription = (
         found.questions,
         found.measurements,
@@ -269,7 +266,7 @@ def _coverage(run, units, records, source, status):
         coverage['support_pages'] = scope['support']
     return coverage
 
-def export(run, units, identity, status, costs, fill=None):
+def export(run, units, identity, status, costs):
     source = read(run / 'source.json')
     scope = Scope(source, identity)
     verdicts, review_errors = review_checks(run)
@@ -280,7 +277,7 @@ def export(run, units, identity, status, costs, fill=None):
     _review_findings(run, found.questions)
     catalogue = _catalogue_outputs(run, scope, found)
     _more_questions(found, catalogue[4])
-    _write_data(run, scope, found, catalogue, fill)
+    _write_data(run, scope, found, catalogue)
     coverage = _coverage(run, units, found.records, source, status)
     dump(run / 'coverage.json', coverage)
     dump(run / 'cost_summary.json', costs)

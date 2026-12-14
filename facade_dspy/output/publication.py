@@ -26,7 +26,7 @@ def mirror_legacy_paths(snapshot, run):
             mirror_file(source, run / source.relative_to(snapshot))
 
 # Snapshots kept after a successful publish: the current one and the one before it, so a tool still
-# reading the previous generation (dspy_steps, --reuse) is not cut off mid-read. Older ones are deleted.
+# reading the previous generation (a side tool, --reuse) is not cut off mid-read. Older ones are deleted.
 KEEP_SNAPSHOTS = 2
 
 def snapshot_time(folder):
@@ -73,7 +73,7 @@ def missing_regions(run, missing):
         missing = [item for item in missing if item['pdf_page'] in pages]
     return sorted(missing, key=lambda item: (item['pdf_page'], item['unit_id']))
 
-def publish(run, queue, units, identity, status, costs, fill=None):
+def publish(run, queue, units, identity, status, costs):
     """Stage outputs under the controller's run lock, then advance one pointer."""
 
     previous = published_directory(run)
@@ -132,7 +132,7 @@ def publish(run, queue, units, identity, status, costs, fill=None):
     ):
         if (run / name).is_file():
             copy_file(run / name, snapshot / name)
-    coverage = export(snapshot, units, identity, status, costs, fill)
+    coverage = export(snapshot, units, identity, status, costs)
     coverage['missing_regions'] = missing_regions(run, missing)
     dump(snapshot / 'coverage.json', coverage)
     files = [snapshot / name for name in ('document.json', 'units.json') if (snapshot / name).is_file()]

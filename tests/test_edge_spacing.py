@@ -1,11 +1,10 @@
-"""#179: one edge_spacing calculation for article_db, article_table, assembly and dspy_steps."""
+"""#179: one edge_spacing calculation for article_db, article_table and assembly."""
 
 import pytest
 from facade_dspy.catalogue.assembly import _edge
 from facade_dspy.catalogue.catalogue_databases import _edge_distance
 from facade_dspy.catalogue.edge_spacing import edge_ends, edge_to_centre
 from facade_dspy.output.units import catalogue_unit
-from facade_dspy.extraction import dspy_steps
 from facade_dspy.output.article_table import _edges, link_edge_offsets
 from test_article_table import measurement, project
 from helpers.conflicts import conflict, texts
@@ -86,28 +85,6 @@ def test_catalogue_unit_is_read_from_the_first_pages_else_mm():
     assert catalogue_unit({1: 'Cover', 9: 'all dimensions in cm'}) == ('mm', None)  # beyond the first pages
     assert catalogue_unit({1: 'dimensions in mmx'}) == ('mm', None)  # not a unit
     assert catalogue_unit({}) == ('mm', None)
-
-def _reading(evidence='E/C 50 mm to axis, axis +1.2 cm', **edge):
-    return dspy_steps.PieceSpacing(
-        edge_spacing=dspy_steps.EdgeReading(measured_from='dimension_line', **edge), evidence=evidence
-    )
-
-def _piece(text):
-    return dict(piece=dict(page_text=text, bbox=[0, 0, 1, 1], source_text=[dict(text=text, bbox=[0.1, 0.1, 0.9, 0.9])]))
-
-def test_dspy_reader_keeps_the_offset_unit_and_accepts_a_negative_result_made_positive():
-    pred = type('Pred', (), {})()
-    pred.reading = _reading(printed_value=50, unit='mm', offset=1.2, offset_unit='cm')
-    assert dspy_steps.spacing_reward(_piece('E/C 50 mm to axis, axis +1.2 cm'), pred) == 1.0
-    edge = pred.reading.edge_spacing
-    assert edge_to_centre(edge.printed_value, edge.unit, dspy_steps._edge_reference(edge))['value'] == 62
-    pred.reading = _reading(printed_value=50, unit='mm', offset=1.2, offset_unit='in')  # 'in' is not printed
-    assert dspy_steps.spacing_reward(_piece('E/C 50 mm to axis, axis +1.2 cm'), pred) == 0.0
-    # A negative E/C is no longer rejected: it is made positive (70) and flagged for review.
-    pred.reading = _reading('50 mm -120 mm', printed_value=50, unit='mm', offset=-120, offset_unit='mm')
-    assert dspy_steps.spacing_reward(_piece('50 mm -120 mm'), pred) == 1.0
-    edge = pred.reading.edge_spacing
-    assert edge_to_centre(edge.printed_value, edge.unit, dspy_steps._edge_reference(edge))['value'] == 70
 
 def test_export_fills_a_missing_length_unit_from_the_catalogue_note(tmp_path):
     from facade_dspy.core.storage import dump, read
@@ -198,18 +175,6 @@ def test_an_interval_with_a_negative_limit_takes_absolute_values_in_both_outputs
     positive = measurement('edge_spacing', [30, 40], 'top', bound='interval', edge_reference=reference)
     db, rows = _db_and_table([positive])
     assert db == [[5, 15]] and rows['top']['edge_spacing']['x0'] == [5, 15]
-
-def test_a_negative_printed_edge_value_is_treated_the_same_in_dspy_and_article_db():
-    pred = type('Pred', (), {})()
-    pred.reading = dspy_steps.PieceSpacing(
-        edge_spacing=dspy_steps.EdgeReading(printed_value=-50, unit='mm', measured_from='rail_end'), evidence='-50 mm'
-    )
-    assert dspy_steps.spacing_reward(_piece('-50 mm'), pred) == 1.0
-    edge = pred.reading.edge_spacing
-    dspy_value = edge_to_centre(edge.printed_value, edge.unit, dspy_steps._edge_reference(edge))
-    db = _edge_distance(_fact(-50, 'mm', 'x0', None, None) | dict(edge_reference=dict(measured_from='rail_end')))
-    assert dspy_value['value'] == db['value'] == 50 and set(dspy_value) == {'value', 'offset_applied'}
-    assert db['calculation_status'] == 'end_to_centre'
 
 def _limit(bound, value, rail='top', end='x0', condition=None, subject='entity:a', page=1):
     return dict(
