@@ -1,11 +1,11 @@
 from types import SimpleNamespace
 
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 
 def _choose(pages):
     units = [dict(unit_id=f"p{p['pdf_page']}", pdf_page=p['pdf_page'], parent=None, imported=False) for p in pages]
     agent = SimpleNamespace(units=units, target_pages=(), pilot_pages=())
-    return FacadeExtractionAgent._extraction_order(agent, pages)[1]
+    return CatalogueAgent._extraction_order(agent, pages)[1]
 
 def _page(number, text, tables=(), references=()):
     return dict(pdf_page=number, native_text=text, table_candidates=list(tables), reference_candidates=list(references))

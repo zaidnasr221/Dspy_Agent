@@ -4,7 +4,7 @@ from pathlib import Path
 import zipfile
 import pytest
 from cwc_catalogue.cli import zip_results
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent, result_path
+from cwc_catalogue.extraction.agent import CatalogueAgent, result_path
 from cwc_catalogue.core.storage import dump, read
 from helpers.pipeline import FakeBackend, page_result, pdf_file
 import shutil
@@ -29,9 +29,7 @@ class GraphFixture(FakeBackend):
 
 def test_graph_keys_connect_across_regions_and_keep_source_ids(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
-    agent = FacadeExtractionAgent(
-        out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda run, budget: GraphFixture([])
-    )
+    agent = CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda run, budget: GraphFixture([]))
     run = Path(agent(pdf_url=pdf.as_uri()).output_directory)
     data = run / 'data'
     entities = {row['canonical_id']: row for row in read(data / 'internal' / 'entities.json')}
@@ -56,7 +54,7 @@ def test_graph_keys_connect_across_regions_and_keep_source_ids(tmp_path):
 
 def test_publication_excludes_uncommitted_proposals(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
-    agent = FacadeExtractionAgent(out=tmp_path / 'runs', index_only=True)
+    agent = CatalogueAgent(out=tmp_path / 'runs', index_only=True)
     first = agent(pdf_url=pdf.as_uri())
     run = Path(first.output_directory)
     unit = read(run / 'units.json')[0]
@@ -82,12 +80,12 @@ def test_publication_excludes_uncommitted_proposals(tmp_path):
 def test_live_publication_ignores_identity_without_a_commit(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     out = tmp_path / 'runs'
-    indexed = FacadeExtractionAgent(out=out, index_only=True)(pdf_url=pdf.as_uri())
+    indexed = CatalogueAgent(out=out, index_only=True)(pdf_url=pdf.as_uri())
     run = Path(indexed.output_directory)
     identity = run / 'identity.json'
     dump(identity, dict(read(identity), manufacturer_brand='Uncommitted brand'))
     calls = []
-    agent = FacadeExtractionAgent(out=out, budget_usd=10, backend_factory=lambda run, budget: FakeBackend(calls))
+    agent = CatalogueAgent(out=out, budget_usd=10, backend_factory=lambda run, budget: FakeBackend(calls))
     result = agent(pdf_url=pdf.as_uri())
     assert calls.count('identity') == 1
     assert read(Path(result.snapshot_directory) / 'document.json')['manufacturer_brand'] == 'Demo'
@@ -98,7 +96,7 @@ def test_failed_export_preserves_last_snapshot(tmp_path, monkeypatch):
     from cwc_catalogue.output import export as exports
 
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
-    agent = FacadeExtractionAgent(out=tmp_path / 'runs', index_only=True)
+    agent = CatalogueAgent(out=tmp_path / 'runs', index_only=True)
     first = agent(pdf_url=pdf.as_uri())
     run = Path(first.output_directory)
     pointer = (run / 'publication.json').read_bytes()
@@ -125,7 +123,7 @@ def resumed(tmp_path, times):
     calls, results = [], []
     for _ in range(times):
         results.append(
-            FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: FakeBackend(calls))(
+            CatalogueAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: FakeBackend(calls))(
                 pdf_url=pdf.as_uri()
             )
         )

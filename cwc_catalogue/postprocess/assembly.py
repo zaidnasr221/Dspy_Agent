@@ -16,14 +16,14 @@ from collections import Counter
 
 from pydantic import ValidationError
 
-from cwc_catalogue.catalogue import articles as article_index
-from cwc_catalogue.catalogue.angles import ANGLE_PROPERTIES, angle_fact, angle_key, angle_values
-from cwc_catalogue.catalogue.conflicts import find_conflict, is_ditto, place_of, value_key
-from cwc_catalogue.catalogue.source_order import DRAWING, fact_level
-from cwc_catalogue.catalogue.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
+from cwc_catalogue.postprocess import articles as article_index
+from cwc_catalogue.postprocess.angles import ANGLE_PROPERTIES, angle_fact, angle_key, angle_values
+from cwc_catalogue.postprocess.conflicts import find_conflict, is_ditto, place_of, value_key
+from cwc_catalogue.postprocess.source_order import DRAWING, fact_level
+from cwc_catalogue.postprocess.lengths import LENGTH_FIELDS, comparison_key, is_repeat_span
 from cwc_catalogue.knowledge.numbers import parse_length
 from cwc_catalogue.knowledge import rules
-from cwc_catalogue.catalogue.catalogue_databases import article_fields
+from cwc_catalogue.postprocess.catalogue_databases import article_fields
 from cwc_catalogue.core.storage import objecthash
 from cwc_catalogue.contracts.schema import ArticleRecord, AssemblyRecord, validate_output
 from cwc_catalogue.knowledge.fields import MEASURED_FIELDS, OWN_FIELDS

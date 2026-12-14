@@ -7,7 +7,7 @@ the message; the record is internal and is left out of questions.json.
 
 import json
 
-from cwc_catalogue.catalogue.scope import boilerplate
+from cwc_catalogue.postprocess.scope import boilerplate
 
 ABOUT = '_about'
 

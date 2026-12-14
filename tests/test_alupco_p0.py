@@ -10,7 +10,7 @@ import pytest
 
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.output.relationship_status import relationship_status
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from cwc_catalogue.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
 
@@ -249,7 +249,7 @@ class Page15(FakeBackend):
 def test_page15_export(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     run = Path(
-        FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda run, budget: Page15([]))(
+        CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda run, budget: Page15([]))(
             pdf_url=pdf.as_uri()
         ).output_directory
     )

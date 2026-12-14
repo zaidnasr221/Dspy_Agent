@@ -18,9 +18,9 @@ import re
 from collections import defaultdict
 from typing import NamedTuple
 from copy import deepcopy
-from cwc_catalogue.catalogue.articles import field_name
-from cwc_catalogue.catalogue.source_order import DRAWING, TABLE, output_level, page_levels
-from cwc_catalogue.catalogue.conflicts import (
+from cwc_catalogue.postprocess.articles import field_name
+from cwc_catalogue.postprocess.source_order import DRAWING, TABLE, output_level, page_levels
+from cwc_catalogue.postprocess.conflicts import (
     claim_pages,
     claim_text,
     find_conflict,
@@ -29,16 +29,16 @@ from cwc_catalogue.catalogue.conflicts import (
     place_of,
     value_key,
 )
-from cwc_catalogue.catalogue.angles import ANGLE_PROPERTIES, angle_fact, angle_or_printed, angle_values
-from cwc_catalogue.catalogue.angles import BESIDE_SHAPE as ANGLE_BESIDE, IN_NAME as ANGLE_IN_NAME
-from cwc_catalogue.catalogue.lengths import LENGTH_FIELDS, Pair, comparison_key, is_repeat_span, length_key, pair_key
-from cwc_catalogue.catalogue.lengths import pair_text
+from cwc_catalogue.postprocess.angles import ANGLE_PROPERTIES, angle_fact, angle_or_printed, angle_values
+from cwc_catalogue.postprocess.angles import BESIDE_SHAPE as ANGLE_BESIDE, IN_NAME as ANGLE_IN_NAME
+from cwc_catalogue.postprocess.lengths import LENGTH_FIELDS, Pair, comparison_key, is_repeat_span, length_key, pair_key
+from cwc_catalogue.postprocess.lengths import pair_text
 from pydantic import ValidationError
 
 from cwc_catalogue.contracts.schema import CatalogueArticle, validate_deliverables
 from cwc_catalogue.knowledge.rules import knowledge
 from cwc_catalogue.knowledge.numbers import bound_prefix, parse_length
-from cwc_catalogue.catalogue.scope import count_range, non_curtain_wall, page_share, parse_count, unnumbered_roles
+from cwc_catalogue.postprocess.scope import count_range, non_curtain_wall, page_share, parse_count, unnumbered_roles
 from cwc_catalogue.knowledge.fields import ARTICLE_FIELDS
 
 FIELDS = ARTICLE_FIELDS

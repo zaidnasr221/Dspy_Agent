@@ -1,9 +1,9 @@
 """#179: one edge_spacing calculation for article_db, article_table and assembly."""
 
 import pytest
-from cwc_catalogue.catalogue.assembly import _edge
-from cwc_catalogue.catalogue.catalogue_databases import _edge_distance
-from cwc_catalogue.catalogue.edge_spacing import edge_ends, edge_to_centre
+from cwc_catalogue.postprocess.assembly import _edge
+from cwc_catalogue.postprocess.catalogue_databases import _edge_distance
+from cwc_catalogue.postprocess.edge_spacing import edge_ends, edge_to_centre
 from cwc_catalogue.output.units import catalogue_unit
 from cwc_catalogue.output.article_table import _edges, link_edge_offsets
 from test_article_table import measurement, project
@@ -192,7 +192,7 @@ def _limit(bound, value, rail='top', end='x0', condition=None, subject='entity:a
     )
 
 def test_a_minimum_and_a_maximum_for_the_same_place_are_one_range():
-    from cwc_catalogue.catalogue.assembly import _merge_bounds
+    from cwc_catalogue.postprocess.assembly import _merge_bounds
 
     [merged] = _merge_bounds([_limit('minimum', 100), _limit('maximum', 150)])
     assert (merged['value'], merged['bound']) == ([100, 150], 'interval')
@@ -211,7 +211,7 @@ def test_a_minimum_and_a_maximum_for_the_same_place_are_one_range():
     ],
 )
 def test_limits_of_different_places_or_unclear_pairs_are_not_merged(facts):
-    from cwc_catalogue.catalogue.assembly import _merge_bounds
+    from cwc_catalogue.postprocess.assembly import _merge_bounds
 
     assert sorted(map(id, _merge_bounds(facts))) == sorted(map(id, facts))
 
@@ -244,7 +244,7 @@ def test_a_dimension_line_with_no_offset_printed_on_its_rail_is_the_end_to_centr
     assert db == [130]  # an offset printed on the same rail is still added
 
 def test_an_edge_range_printed_high_to_low_is_the_same_range():
-    from cwc_catalogue.catalogue.catalogue_databases import _edge_distance
+    from cwc_catalogue.postprocess.catalogue_databases import _edge_distance
 
     high_to_low = _edge_distance(dict(value=[150.0, 100.0], unit='mm', edge_reference=None))
     assert high_to_low['value'] == _edge_distance(dict(value=[100.0, 150.0], unit='mm', edge_reference=None))['value']

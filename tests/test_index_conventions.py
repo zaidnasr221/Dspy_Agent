@@ -12,7 +12,7 @@ import pytest
 from cwc_catalogue.core.storage import dump, read
 from cwc_catalogue.document.source import index_conventions, matches
 from cwc_catalogue.knowledge import rules
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 
 def catalogue(path, body, footer):
     doc = pymupdf.open()
@@ -25,7 +25,7 @@ def catalogue(path, body, footer):
     return path
 
 def indexed(tmp_path, pdf):
-    result = FacadeExtractionAgent(out=tmp_path / 'runs', index_only=True)(pdf_url=pdf.as_uri())
+    result = CatalogueAgent(out=tmp_path / 'runs', index_only=True)(pdf_url=pdf.as_uri())
     return read(Path(result.output_directory) / 'index' / 'p0001.json')
 
 def kinds(record):

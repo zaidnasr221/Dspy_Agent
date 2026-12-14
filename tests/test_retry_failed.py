@@ -7,7 +7,7 @@ from cwc_catalogue.backends.openai_api import OpenAIResponses
 from cwc_catalogue.core.tool_protocol import ToolFailure
 from cwc_catalogue.contracts.schema import prune, validate
 from cwc_catalogue.core.storage import read
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from helpers.pipeline import FakeBackend, page_result, pdf_file
 
 # ---------- --retry-failed / --retry-pages ----------
@@ -33,7 +33,7 @@ def run(tmp_path, backend, **options):
     pdf = tmp_path / 'fixture.pdf'
     if not pdf.exists():
         pdf_file(pdf, pages=4)
-    return FacadeExtractionAgent(
+    return CatalogueAgent(
         out=tmp_path / 'run', budget_usd=1, pilot_pages=[1], backend_factory=lambda *_: backend, **options
     )(pdf_url=pdf.as_uri())
 
@@ -61,7 +61,7 @@ def test_failed_pages_are_skipped_until_asked_then_read_in_the_same_folder(tmp_p
 
 def test_retry_is_refused_without_a_model_run(tmp_path):
     with pytest.raises(ValueError, match='needs a model run'):
-        FacadeExtractionAgent(out=tmp_path / 'run', replay=True, retry_failed=True)
+        CatalogueAgent(out=tmp_path / 'run', replay=True, retry_failed=True)
 
 # ---------- OpenAI saved replies ----------
 
@@ -182,7 +182,7 @@ class MessyPage(FakeBackend):
 def test_a_messy_page_completes_through_the_pipeline_with_its_good_parts(tmp_path):
     """Agent-level: removing the prune step from the pipeline makes this region fail."""
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: MessyPage([]))(
+    result = CatalogueAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: MessyPage([]))(
         pdf_url=pdf.as_uri()
     )
     assert result.coverage['complete_proposal_pages'] == [1, 2]
@@ -232,7 +232,7 @@ def test_fresh_read_applies_only_to_the_retried_regions(tmp_path, fresh):
 
 def test_fresh_read_needs_a_retry():
     with pytest.raises(ValueError, match='--fresh-read'):
-        FacadeExtractionAgent(out='unused', budget_usd=1, fresh_read=True)
+        CatalogueAgent(out='unused', budget_usd=1, fresh_read=True)
 
 def test_fresh_read_pays_again_instead_of_replaying_the_saved_reply(tmp_path, monkeypatch):
     from cwc_catalogue.core.tool_protocol import FRESH_READ
@@ -346,9 +346,9 @@ def test_prune_runs_before_the_drawing_reference_repair(tmp_path):
     from pathlib import Path
 
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(
-        out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: DrawingNumberOffPage([])
-    )(pdf_url=pdf.as_uri())
+    result = CatalogueAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: DrawingNumberOffPage([]))(
+        pdf_url=pdf.as_uri()
+    )
     proposal = read(next((Path(result.output_directory) / 'proposals').glob('*.json')))
     assert 'dwg' not in {n['id'] for n in proposal['extraction']['nodes']}
     assert all('K1234567' not in d['drawing_refs'] for d in proposal['extraction']['details'])

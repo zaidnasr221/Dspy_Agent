@@ -16,7 +16,7 @@ from helpers.conflicts import texts
     ],
 )
 def test_length_conflicts_keep_distinct_values_and_merge_equivalent_evidence(left, right, equivalent):
-    from cwc_catalogue.catalogue.assembly import _pick
+    from cwc_catalogue.postprocess.assembly import _pick
 
     facts = [
         dict(value=v, unit=u, provenance=dict(pdf_page=page), source_header='Shape')
@@ -27,7 +27,7 @@ def test_length_conflicts_keep_distinct_values_and_merge_equivalent_evidence(lef
     assert [e['page'] for e in chosen['equivalent_evidence']] == ([1, 2] if equivalent else [1])
 
 def test_aliased_size_headers_keep_variant_candidates():
-    from cwc_catalogue.catalogue.articles import for_occurrence
+    from cwc_catalogue.postprocess.articles import for_occurrence
 
     occurrence = dict(label='Profile', canonical_id='entity:part')
 
@@ -430,8 +430,8 @@ def test_missing_rail_does_not_drop_shared_count_or_values_without_rail_end():
     assert any(c['field'].startswith('edge_spacing_x0_min') for c in data['articles'][0]['conflicts'])
 
 def test_shared_numeric_parser_distinguishes_grouping_decimals_and_units():
-    from cwc_catalogue.catalogue.conflicts import claim_text
-    from cwc_catalogue.catalogue.lengths import length_key
+    from cwc_catalogue.postprocess.conflicts import claim_text
+    from cwc_catalogue.postprocess.lengths import length_key
     from cwc_catalogue.knowledge.numbers import cued_lengths, parse_length
     from cwc_catalogue.output.article_table import _mm
 
@@ -456,7 +456,7 @@ def test_shared_numeric_parser_distinguishes_grouping_decimals_and_units():
     assert cued_lengths('screws every 300mm') == [('spacing', 300, None)]
 
 def test_bare_do_is_not_a_ditto_mark():
-    from cwc_catalogue.catalogue.conflicts import is_ditto
+    from cwc_catalogue.postprocess.conflicts import is_ditto
 
     assert not is_ditto('DO')
     assert is_ditto('do.') and is_ditto('- do -')
@@ -484,6 +484,6 @@ def test_unnumbered_articles_are_left_out_of_the_table(monkeypatch):
     ],
 )
 def test_length_comparison_defaults_bounds(field, left, right, expected):
-    from cwc_catalogue.catalogue.deliverables import _same
+    from cwc_catalogue.postprocess.deliverables import _same
 
     assert _same(left, right, field) is expected

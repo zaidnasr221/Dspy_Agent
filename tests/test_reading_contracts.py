@@ -9,8 +9,8 @@ import pytest
 
 from cwc_catalogue.core import code_refs, reading_contract
 from cwc_catalogue.core.storage import read
-from cwc_catalogue.pipeline import agent
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction import agent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from helpers.pipeline import FakeBackend, pdf_file
 
 STAGES = ('document_identity', 'region_extraction', 'selected_source_verification', 'relationship_verification')
@@ -19,7 +19,7 @@ def first_run(tmp_path):
     calls, pdf = [], pdf_file(tmp_path / 'fixture.pdf', pages=2)
 
     def run():
-        return FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: FakeBackend(calls))(
+        return CatalogueAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: FakeBackend(calls))(
             pdf_url=pdf.as_uri()
         )
 
@@ -41,7 +41,7 @@ def edited_package(tmp_path, monkeypatch, edits):
     return copy
 
 COMMENTS = {
-    'pipeline/agent.py': lambda b: b + b'\n# a comment\n',
+    'extraction/agent.py': lambda b: b + b'\n# a comment\n',
     'knowledge/rules.py': lambda b: b + b'\n# a comment\n',
     'backends/anthropic_api.py': lambda b: b + b'\n# an unused backend changed\n',
     'core/queue.py': lambda b: b + b'\n# a comment\n',

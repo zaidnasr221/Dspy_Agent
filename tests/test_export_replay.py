@@ -1,12 +1,12 @@
 def test_export_only_knowledge_preserves_existing_run_without_model_calls(tmp_path):
-    from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+    from cwc_catalogue.extraction.agent import CatalogueAgent
     from helpers.pipeline import FakeBackend, pdf_file
 
     source = pdf_file(tmp_path / 'source.pdf', pages=2)
     calls = []
 
     def run():
-        return FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: FakeBackend(calls))(
+        return CatalogueAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: FakeBackend(calls))(
             pdf_url=source.as_uri()
         )
 

@@ -1,4 +1,4 @@
-from cwc_catalogue.catalogue.source_order import DRAWING, PROFILE_SHEET, TABLE, fact_level, output_level, page_levels
+from cwc_catalogue.postprocess.source_order import DRAWING, PROFILE_SHEET, TABLE, fact_level, output_level, page_levels
 
 def test_one_source_order_at_each_granularity():
     # rule 2.1: a table, then a profile sheet, then a drawing - for a fact, a detail output and a page

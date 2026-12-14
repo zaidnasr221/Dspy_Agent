@@ -96,7 +96,7 @@ continues. `cost_summary.json` shows what was spent.
 **Propose fields for the names left in other (after a main run, for review only)**
 
 ```powershell
-.\.venv\Scripts\python.exe -m cwc_catalogue.extraction.field_map runs/<name>/<run-id> --budget-usd 1
+.\.venv\Scripts\python.exe -m cwc_catalogue.tools.field_map runs/<name>/<run-id> --budget-usd 1
 ```
 
 Sends the names left in `other` that no field takes to the model (text only, one call per 150 names) and writes
@@ -202,7 +202,7 @@ fails if they drift.
   (the article table's placements too); relationships come from the drawing.
 - `spacing` and `edge_spacing` are kept for any article they are printed for.
 - `edge_spacing` is end-to-centre (E/C) in mm, computed in one place
-  (`catalogue/edge_spacing.py:edge_to_centre`) for `article_db.json`, the
+  (`postprocess/edge_spacing.py:edge_to_centre`) for `article_db.json`, the
   assembly view. Measured to a dimension line, the printed offset is added with its
   sign (positive inward); value and offset are each converted to mm. With no offset printed on that side,
   the printed value is the E/C. No rail end shown, or one end printed alone: the value applies to both x0 and x1. Inputs keep their signs; a negative result is illogical, so it is published as

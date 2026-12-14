@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from cwc_catalogue.core.storage import dump, read
 from helpers.pipeline import FakeBackend, pdf_file
 
@@ -24,16 +24,14 @@ class NamedReviewError(FakeBackend):
 
 def test_replay_preserves_disputed_committed_region_and_review(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(
-        out=tmp_path / 'live', budget_usd=1, backend_factory=lambda r, b: NamedReviewError([])
-    )(pdf_url=pdf.as_uri())
+    result = CatalogueAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda r, b: NamedReviewError([]))(
+        pdf_url=pdf.as_uri()
+    )
     # The verifier supported the relationship the review rejects: a real conflict, so the pilot still stops.
     assert result.coverage['status'] == 'pilot_source_check_found_errors'
     original = Path(result.snapshot_directory)
     assert read(original / 'data/internal/relationships.json')[0]['relationship_status'] == 'disputed'
-    replay = FacadeExtractionAgent(out=tmp_path / 'replay', reuse=result.output_directory, replay=True)(
-        pdf_url=pdf.as_uri()
-    )
+    replay = CatalogueAgent(out=tmp_path / 'replay', reuse=result.output_directory, replay=True)(pdf_url=pdf.as_uri())
     snapshot = Path(replay.snapshot_directory)
     assert replay.coverage['completed_region_proposals'] == 2
     assert replay.coverage['complete_proposal_pages'] == [1, 2]  # both pilot pages, each one whole-page region
@@ -45,12 +43,12 @@ def test_replay_preserves_disputed_committed_region_and_review(tmp_path):
     assert all(not row['graph_eligible'] for row in read(snapshot / 'data/internal/relationships.json'))
     dump(source_reviews[0], dict(read(source_reviews[0]), findings=[]))
     with pytest.raises(ValueError, match='Snapshot replay integrity'):
-        FacadeExtractionAgent(out=tmp_path / 'replay_tampered', reuse=result.output_directory, replay=True)(
+        CatalogueAgent(out=tmp_path / 'replay_tampered', reuse=result.output_directory, replay=True)(
             pdf_url=pdf.as_uri()
         )
     (original / 'replay_manifest.json').unlink()
     with pytest.raises(ValueError, match='manifest is missing'):
-        FacadeExtractionAgent(out=tmp_path / 'replay_missing_manifest', reuse=result.output_directory, replay=True)(
+        CatalogueAgent(out=tmp_path / 'replay_missing_manifest', reuse=result.output_directory, replay=True)(
             pdf_url=pdf.as_uri()
         )
 
@@ -59,9 +57,9 @@ def test_resume_and_replay_keep_results_and_relationship_checks(tmp_path):
     calls = []
 
     def run():
-        return FacadeExtractionAgent(
-            out=tmp_path / 'live', budget_usd=1, backend_factory=lambda r, b: FakeBackend(calls)
-        )(pdf_url=pdf.as_uri())
+        return CatalogueAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda r, b: FakeBackend(calls))(
+            pdf_url=pdf.as_uri()
+        )
 
     original = run()
     assert not (Path(original.output_directory) / 'manufacturer_profile.json').exists()
@@ -70,9 +68,7 @@ def test_resume_and_replay_keep_results_and_relationship_checks(tmp_path):
     assert calls == before  # no model call on resume
     snapshot = Path(resumed.snapshot_directory)
     assert list((snapshot / 'verifications').glob('*.json'))
-    replay = FacadeExtractionAgent(out=tmp_path / 'replay', reuse=resumed.output_directory, replay=True)(
-        pdf_url=pdf.as_uri()
-    )
+    replay = CatalogueAgent(out=tmp_path / 'replay', reuse=resumed.output_directory, replay=True)(pdf_url=pdf.as_uri())
     replayed = Path(replay.snapshot_directory)
     assert calls == before
     assert replay.coverage['complete_proposal_pages'] == [1, 2]
@@ -109,7 +105,7 @@ def test_review_dispute_is_scoped_and_settled_errors_do_not_stop(tmp_path):
     """A review error about a relationship the verifier already rejected excludes only that relationship."""
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
     calls = []
-    result = FacadeExtractionAgent(
+    result = CatalogueAgent(
         out=tmp_path / 'live',
         budget_usd=1,
         backend_factory=lambda r, b: NamedReviewError(calls, 'relation_unsupported'),
@@ -122,7 +118,7 @@ def test_review_dispute_is_scoped_and_settled_errors_do_not_stop(tmp_path):
 
 def test_unattributed_review_error_disputes_no_relationship_but_still_stops(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(
+    result = CatalogueAgent(
         out=tmp_path / 'live', budget_usd=1, backend_factory=lambda r, b: FakeBackend([], 'review_error')
     )(pdf_url=pdf.as_uri())
     assert result.coverage['status'] == 'pilot_source_check_found_errors'  # critical: names no relationship
@@ -193,7 +189,7 @@ def test_pilot_uses_only_committed_relationship_verdicts(tmp_path):
             return reply
 
     pdf = pdf_file(tmp_path / 'fixture.pdf')
-    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda r, b: OrphanVerdict([]))(
+    result = CatalogueAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda r, b: OrphanVerdict([]))(
         pdf_url=pdf.as_uri()
     )
     assert result.coverage['status'] == 'pilot_source_check_found_errors'
@@ -211,7 +207,7 @@ def test_duplicate_graph_edges_keep_candidate_and_distinct_conditions(tmp_path, 
             return reply
 
     pdf = pdf_file(tmp_path / 'fixture.pdf')
-    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda r, b: Duplicate([]))(
+    result = CatalogueAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda r, b: Duplicate([]))(
         pdf_url=pdf.as_uri()
     )
     data = Path(result.snapshot_directory) / 'data'

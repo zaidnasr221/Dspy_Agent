@@ -3,7 +3,7 @@ from pathlib import Path
 import pymupdf
 
 from cwc_catalogue.knowledge import rules
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from cwc_catalogue.document.source import content_box
 from cwc_catalogue.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
@@ -57,13 +57,11 @@ def test_distinct_claims_with_the_same_endpoints_keep_separate_verdicts_on_repla
             return reply
 
     pdf = pdf_file(tmp_path / 'fixture.pdf')
-    result = FacadeExtractionAgent(
-        out=tmp_path / 'live', budget_usd=1, backend_factory=lambda r, b: VariantBackend([])
-    )(pdf_url=pdf.as_uri())
+    result = CatalogueAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda r, b: VariantBackend([]))(
+        pdf_url=pdf.as_uri()
+    )
     live = read(Path(result.snapshot_directory) / 'data/internal/relationships.json')
     assert {row['relationship_status'] for row in live if row['condition'] == 'Fixture only'} == {'invalid'}
     assert {row['relationship_status'] for row in live if row['condition'] == 'Alternate assembly'} == {'proposed'}
-    replay = FacadeExtractionAgent(out=tmp_path / 'replay', reuse=result.output_directory, replay=True)(
-        pdf_url=pdf.as_uri()
-    )
+    replay = CatalogueAgent(out=tmp_path / 'replay', reuse=result.output_directory, replay=True)(pdf_url=pdf.as_uri())
     assert read(Path(replay.snapshot_directory) / 'data/internal/relationships.json') == live

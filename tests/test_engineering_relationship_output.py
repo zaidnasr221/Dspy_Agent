@@ -1,8 +1,8 @@
 from copy import deepcopy
 from pathlib import Path
-from cwc_catalogue.catalogue import articles
+from cwc_catalogue.postprocess import articles
 from cwc_catalogue.contracts.contract_files import CONTRACTS
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from cwc_catalogue.core.storage import read
 from helpers.pipeline import pdf_file
 from helpers.relationships import PipelineBackend, cc_section, node, BOX, record
@@ -93,7 +93,7 @@ def test_rich_output_verification_and_replay(tmp_path):
             return reply
 
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: Backend([]))(
+    result = CatalogueAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: Backend([]))(
         pdf_url=pdf.as_uri()
     )
     snapshot = Path(result.snapshot_directory)
@@ -129,7 +129,7 @@ def test_rich_output_verification_and_replay(tmp_path):
     def forbidden(*_):
         raise AssertionError('Replay attempted a backend call')
 
-    replay = FacadeExtractionAgent(out=tmp_path / 'replay', reuse=snapshot, replay=True, backend_factory=forbidden)(
+    replay = CatalogueAgent(out=tmp_path / 'replay', reuse=snapshot, replay=True, backend_factory=forbidden)(
         pdf_url=pdf.as_uri()
     )
     assert read(Path(replay.snapshot_directory) / 'data/internal/detail_outputs.json') == outputs

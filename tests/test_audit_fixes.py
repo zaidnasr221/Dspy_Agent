@@ -2,7 +2,7 @@
 
 import pytest
 
-from cwc_catalogue.catalogue import assembly
+from cwc_catalogue.postprocess import assembly
 from cwc_catalogue.output.questions import tidy as tidy_questions
 from helpers.conflicts import texts
 
@@ -89,7 +89,7 @@ def test_a_value_printed_for_another_condition_is_kept_under_its_place():
 def test_a_bare_in_followed_by_a_word_is_not_an_inch_size():
     import re
 
-    from cwc_catalogue.catalogue.articles import SIZE_VALUE, size_mm
+    from cwc_catalogue.postprocess.articles import SIZE_VALUE, size_mm
 
     def sizes(text):
         return [size_mm(n, u) for n, u in re.findall(SIZE_VALUE, text, re.I)]
@@ -103,7 +103,7 @@ def test_toggling_relation_feedback_keeps_a_paid_verification(tmp_path):
     from types import SimpleNamespace
 
     from cwc_catalogue.core.queue import WorkQueue
-    from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+    from cwc_catalogue.extraction.agent import CatalogueAgent
 
     queue = WorkQueue(tmp_path / 'work')
     source = tmp_path / 'region.json'
@@ -114,7 +114,7 @@ def test_toggling_relation_feedback_keeps_a_paid_verification(tmp_path):
     feedback = dict(base, relation_feedback=True)
 
     def setting(params):
-        return FacadeExtractionAgent._kept_feedback_setting(agent, 'u:relation_check', params, [source], [])
+        return CatalogueAgent._kept_feedback_setting(agent, 'u:relation_check', params, [source], [])
 
     assert setting(feedback) == feedback  # not run yet: the new setting applies
     queue.run('u:relation_check', lambda spec: {'outputs': []})

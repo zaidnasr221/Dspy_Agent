@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-import cwc_catalogue.pipeline.agent as agent_module
+import cwc_catalogue.extraction.agent as agent_module
 from cwc_catalogue.core.storage import read
 from cwc_catalogue.core.tool_protocol import FRESH_READ, IncompleteRead, ToolFailure
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from helpers.pipeline import FakeBackend, pdf_file
 
 def _support(monkeypatch):
@@ -28,9 +28,9 @@ class Failing(FakeBackend):
 def test_a_failed_identity_is_not_read_again_once_regions_were_read_with_it(tmp_path):
     pdf, calls, fails = pdf_file(tmp_path / 'f.pdf'), [], {'identity'}
     run = dict(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Failing(calls, fails))
-    first = FacadeExtractionAgent(**run)(pdf_url=pdf.as_uri())
+    first = CatalogueAgent(**run)(pdf_url=pdf.as_uri())
     fails.clear()
-    second = FacadeExtractionAgent(**run)(pdf_url=pdf.as_uri())
+    second = CatalogueAgent(**run)(pdf_url=pdf.as_uri())
     assert first.coverage['complete_proposal_pages'] and (
         second.coverage['complete_proposal_pages'] == first.coverage['complete_proposal_pages']
     )
@@ -47,7 +47,7 @@ def test_a_malformed_reply_is_read_again_fresh(tmp_path):
             return super().execute(task, prompt, schema, folder)
 
     pdf = pdf_file(tmp_path / 'f.pdf')
-    FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Malformed([]))(
+    CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Malformed([]))(
         pdf_url=pdf.as_uri()
     )
     assert True in seen
@@ -62,9 +62,9 @@ def test_a_split_region_is_never_read_whole_again_nor_split_twice(tmp_path):
 
     pdf, calls = pdf_file(tmp_path / 'f.pdf'), []
     run = dict(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: CutShort(calls))
-    FacadeExtractionAgent(**run)(pdf_url=pdf.as_uri())
+    CatalogueAgent(**run)(pdf_url=pdf.as_uri())
     calls.clear()
-    result = FacadeExtractionAgent(retry_failed=True, **run)(pdf_url=pdf.as_uri())
+    result = CatalogueAgent(retry_failed=True, **run)(pdf_url=pdf.as_uri())
     ids = [u['unit_id'] for u in read(Path(result.output_directory) / 'units.json')]
     assert len(ids) == len(set(ids)) and 'cut short' not in calls
 
@@ -73,7 +73,7 @@ def test_a_target_run_reviews_its_pilot_with_one_worker_or_several(tmp_path, mon
     reviews = []
     for workers in (1, 2):
         pdf, calls = pdf_file(tmp_path / f'f{workers}.pdf', pages=3), []
-        result = FacadeExtractionAgent(
+        result = CatalogueAgent(
             out=tmp_path / f'runs{workers}',
             budget_usd=10,
             target_pages=[2, 3],
@@ -88,7 +88,7 @@ def test_retrying_a_target_folder_without_its_targets_keeps_its_readings(tmp_pat
     _support(monkeypatch)
     pdf, calls, fails = pdf_file(tmp_path / 'f.pdf', pages=3), [], {'extraction'}
     run = dict(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Failing(calls, fails, page=3))
-    FacadeExtractionAgent(target_pages=[2, 3], **run)(pdf_url=pdf.as_uri())
+    CatalogueAgent(target_pages=[2, 3], **run)(pdf_url=pdf.as_uri())
     fails.clear()
-    result = FacadeExtractionAgent(retry_failed=True, **run)(pdf_url=pdf.as_uri())
+    result = CatalogueAgent(retry_failed=True, **run)(pdf_url=pdf.as_uri())
     assert {2, 3} <= set(result.coverage['complete_proposal_pages'])

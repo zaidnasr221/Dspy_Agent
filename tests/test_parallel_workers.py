@@ -2,7 +2,7 @@
 
 import threading
 from pathlib import Path
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from cwc_catalogue.backends.budget import Budget, BudgetStopped
 from cwc_catalogue.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file, no_external_network  # noqa: F401  (fixture)
@@ -23,7 +23,7 @@ def _run(tmp_path, name, workers, calls):
         if not (tmp_path / 'fixture.pdf').exists()
         else tmp_path / 'fixture.pdf'
     )
-    agent = FacadeExtractionAgent(
+    agent = CatalogueAgent(
         out=tmp_path / name, budget_usd=10, workers=workers, backend_factory=lambda r, b: FakeBackend(calls)
     )
     return agent, agent(pdf_url=pdf.as_uri())

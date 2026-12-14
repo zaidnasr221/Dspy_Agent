@@ -5,7 +5,7 @@ takes the names in other that no field takes (the knowledge maps the names it kn
 articles.field_name, deliverables.other_name), and asks the model, in one text call per 150 names, which
 field each belongs to, or other. The answers are written for the reviewer and the engineer:
 
-    python -m cwc_catalogue.extraction.field_map <results folder> --budget-usd 1
+    python -m cwc_catalogue.tools.field_map <results folder> --budget-usd 1
     -> <results folder>/field_mapping/field_map_proposals.json  {name: {target, reason, examples}}
     -> <results folder>/field_mapping/field_map_review.csv      one row per name, an empty 'approved' column
 
@@ -17,8 +17,8 @@ import csv
 from collections import defaultdict
 from pathlib import Path
 
-from cwc_catalogue.catalogue.angles import ANGLE_PROPERTIES
-from cwc_catalogue.catalogue.deliverables import IN_NAME, SIZES, other_name
+from cwc_catalogue.postprocess.angles import ANGLE_PROPERTIES
+from cwc_catalogue.postprocess.deliverables import IN_NAME, SIZES, other_name
 from cwc_catalogue.core.storage import dump, read
 from cwc_catalogue.knowledge.fields import ARTICLE_FIELDS
 

@@ -34,7 +34,7 @@ def relation_feedback_items(candidates, verdicts):
     }
 
 class SourceChecks:
-    """Mixed into FacadeExtractionAgent: uses its queue, backend, run folder and contracts."""
+    """Mixed into CatalogueAgent: uses its queue, backend, run folder and contracts."""
 
     def _review_visual(self, unit_id: str) -> dict:
         unit = next(u for u in self.units if u['unit_id'] == unit_id)

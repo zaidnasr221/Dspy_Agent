@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from cwc_catalogue.catalogue.catalogue_databases import _edge_distance
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.postprocess.catalogue_databases import _edge_distance
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from cwc_catalogue.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
 
@@ -70,7 +70,7 @@ class CatalogueBackend(FakeBackend):
 def test_article_and_assembly_databases_publish_and_replay(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
     calls = []
-    run = FacadeExtractionAgent(
+    run = CatalogueAgent(
         out=tmp_path / 'live',
         budget_usd=1,
         backend_factory=lambda *_: CatalogueBackend(calls),
@@ -98,7 +98,7 @@ def test_article_and_assembly_databases_publish_and_replay(tmp_path):
     def forbidden(*_):
         raise AssertionError('Replay attempted to instantiate a backend')
 
-    replay = FacadeExtractionAgent(
+    replay = CatalogueAgent(
         out=tmp_path / 'replay',
         reuse=snapshot,
         replay=True,

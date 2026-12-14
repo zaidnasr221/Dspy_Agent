@@ -15,8 +15,8 @@ from cwc_catalogue.output.relationship_status import (
 )
 from collections import defaultdict
 
-from cwc_catalogue.catalogue import articles as article_index
-from cwc_catalogue.catalogue.scope import unnumbered_roles
+from cwc_catalogue.postprocess import articles as article_index
+from cwc_catalogue.postprocess.scope import unnumbered_roles
 from cwc_catalogue.core.storage import read
 from cwc_catalogue.contracts.schema import validate
 from cwc_catalogue.knowledge import rules

@@ -5,7 +5,7 @@ import pytest
 
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.output.relationship_status import relationship_status
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent, READING_RULES, RELATION_RULES
+from cwc_catalogue.extraction.agent import CatalogueAgent, READING_RULES, RELATION_RULES
 from cwc_catalogue.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
 
@@ -156,7 +156,7 @@ class Mixed(FakeBackend):
 def test_export_keeps_ids_and_never_promotes_unresolved_relations(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     run = Path(
-        FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Mixed([]))(
+        CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Mixed([]))(
             pdf_url=pdf.as_uri()
         ).output_directory
     )
@@ -183,7 +183,7 @@ def test_unsupported_verdict_removes_relationship_from_graph(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     calls = []
     run = Path(
-        FacadeExtractionAgent(
+        CatalogueAgent(
             out=tmp_path / 'runs',
             budget_usd=10,
             backend_factory=lambda r, b: FakeBackend(calls, 'relation_unsupported'),
@@ -200,7 +200,7 @@ def test_simple_brand_keeps_previous_component_keys(tmp_path):
 
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     run = Path(
-        FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend([]))(
+        CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend([]))(
             pdf_url=pdf.as_uri()
         ).output_directory
     )
@@ -210,15 +210,15 @@ def test_simple_brand_keeps_previous_component_keys(tmp_path):
     assert components['A100']['component_id'] == 'demo:demo:facade:A100'
 
 def test_printed_cells_stay_as_printed():
-    from cwc_catalogue.catalogue.conflicts import _canonical
-    from cwc_catalogue.catalogue.scope import parse_count
+    from cwc_catalogue.postprocess.conflicts import _canonical
+    from cwc_catalogue.postprocess.scope import parse_count
 
     assert parse_count('2 / 2') is None and parse_count('3 / m') == (3, None, 'm')  # two counts, not '2 per 2'
     assert rules.article_key('*35411') != rules.article_key('35411') and rules.literal_article('*35411', 'profile')
     assert _canonical('printed_size', '7 – 9 mm') == _canonical('printed_size', '7-9')
 
 def test_an_article_column_is_found_by_its_cells_whatever_its_header():
-    from cwc_catalogue.catalogue.articles import article_columns, property_cells
+    from cwc_catalogue.postprocess.articles import article_columns, property_cells
 
     rows = [['K 485', 'Ext frame transom', '1', 'W', '45-45'], ['K 40', 'Bottom rail', '2', 'W/2 - 154', '90-90']]
     table = dict(columns=['SECTIONS', '', 'Pc', 'Measure', 'Cut'], rows=[dict(cells=r) for r in rows])

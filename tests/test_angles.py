@@ -2,9 +2,9 @@
 constraint; and the angles of an assembly drawing, each between the two parts its arms reach or for the whole
 detail, published in relation_db.json detail by detail (docs/adr/0001)."""
 
-from cwc_catalogue.catalogue import assembly
-from cwc_catalogue.catalogue import deliverables as D
-from cwc_catalogue.catalogue.angles import AsPrinted, angle_key, angle_values
+from cwc_catalogue.postprocess import assembly
+from cwc_catalogue.postprocess import deliverables as D
+from cwc_catalogue.postprocess.angles import AsPrinted, angle_key, angle_values
 from cwc_catalogue.contracts.schema import prune
 from cwc_catalogue.output.article_table import build_article_table
 from cwc_catalogue.output.published import publish
@@ -182,14 +182,14 @@ def test_a_drawing_angle_with_a_tolerance_is_kept_as_printed():
     assert (angle['value'], angle['unit'], [p['article'] for p in angle['between']]) == ('180±10°', None, ['M1', 'T1'])
 
 def test_a_word_printed_on_an_angle_arc_is_published_as_printed():
-    from cwc_catalogue.catalogue.assembly import _angle
+    from cwc_catalogue.postprocess.assembly import _angle
     from cwc_catalogue.output.published import _angle as published
 
     printed = dict(value='VARIABLE', unit=None, bound=None, canonical_between=None, provenance=dict(pdf_page=1))
     assert published(_angle(dict(printed, evidence='VARIABLE'), {}, {}, [])) == 'VARIABLE'
 
 def test_an_angle_measured_on_the_drawing_is_never_published():
-    from cwc_catalogue.catalogue.catalogue_databases import published
+    from cwc_catalogue.postprocess.catalogue_databases import published
 
     drawn = dict(property='drawn_angle', value=35, unit='°')
     spec = dict(property='angle', value='40° - 45°', unit='°')

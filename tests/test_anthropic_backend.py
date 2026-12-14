@@ -197,7 +197,7 @@ def test_the_run_releases_what_a_timed_out_call_held(tmp_path):
     """Agent level: a call sent without reply holds its reservation until the end of the run, then it is
     released and reported as unverified in cost_summary.json."""
     from pathlib import Path
-    from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+    from cwc_catalogue.extraction.agent import CatalogueAgent
     from helpers.pipeline import FakeBackend, pdf_file
 
     class TimesOutOnPage2(FakeBackend):
@@ -213,7 +213,7 @@ def test_the_run_releases_what_a_timed_out_call_held(tmp_path):
             return super().execute(task, prompt, schema, folder)
 
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(
+    result = CatalogueAgent(
         out=tmp_path / 'run',
         budget_usd=1,
         reserve_usd=0.1,

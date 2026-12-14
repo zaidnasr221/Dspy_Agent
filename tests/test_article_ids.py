@@ -1,6 +1,6 @@
 """Article numbers as printed: what is never one, and the article printed as an alternative."""
 
-from cwc_catalogue.catalogue import deliverables as D
+from cwc_catalogue.postprocess import deliverables as D
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.output.article_table import build_article_table
 from cwc_catalogue.output.published import lowercase, publish
@@ -29,7 +29,7 @@ def test_the_alternative_article_is_published_as_printed_and_a_note_in_lowercase
     )
 
 def test_a_pack_column_is_a_packing_unit_and_a_plain_quantity_column_stays_a_quantity():
-    from cwc_catalogue.catalogue.articles import field_name
+    from cwc_catalogue.postprocess.articles import field_name
 
     assert field_name('Qty/VE') == 'packing_unit' and field_name('VE') == 'packing_unit'
     assert field_name('Qty') == 'quantity' and field_name('Packing') != 'packing_unit'

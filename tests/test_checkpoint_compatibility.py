@@ -7,7 +7,7 @@ import shutil
 
 import pytest
 
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from helpers.golden import CATALOGUES, DELIVERABLES, GOLDEN, expected, pdf
 
 class NoCalls:
@@ -20,7 +20,7 @@ def test_a_saved_run_resumes_without_reading_again(name, tmp_path):
     shutil.copytree(GOLDEN / name / 'run', tmp_path / 'saved')  # the saved run is never written to
     [run] = (tmp_path / 'saved').iterdir()
     for _ in range(2):  # taken up, then resumed in the same --out
-        result = FacadeExtractionAgent(
+        result = CatalogueAgent(
             out=tmp_path / 'out', budget_usd=1, reuse=str(run), backend_factory=lambda *_: NoCalls()
         )(pdf_url=source.as_uri())
     assert result.coverage['status'] == 'processing_finished_with_coverage_report'

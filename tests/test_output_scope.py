@@ -1,10 +1,10 @@
 """Output-side scope and wording rules (knowledge/scope_rules.json): no page is re-read for these."""
 
 from copy import deepcopy
-from cwc_catalogue.catalogue import deliverables
-from cwc_catalogue.catalogue.conflicts import merge_conflicts
+from cwc_catalogue.postprocess import deliverables
+from cwc_catalogue.postprocess.conflicts import merge_conflicts
 from helpers.conflicts import conflict, texts
-from cwc_catalogue.catalogue.scope import parse_count, non_curtain_wall, canonical_material
+from cwc_catalogue.postprocess.scope import parse_count, non_curtain_wall, canonical_material
 from cwc_catalogue.contracts.schema import validate_output
 from cwc_catalogue.output.questions import tidy as tidy_questions
 from helpers.contracts import detail

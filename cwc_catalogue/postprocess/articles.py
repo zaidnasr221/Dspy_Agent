@@ -8,7 +8,7 @@ itself prints the variant's size, and every linked value keeps its source page.
 
 import re
 from collections import defaultdict
-from cwc_catalogue.catalogue.conflicts import is_ditto
+from cwc_catalogue.postprocess.conflicts import is_ditto
 
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.knowledge.numbers import NUMBER, alternatives, length_units, parse_length, printed_number

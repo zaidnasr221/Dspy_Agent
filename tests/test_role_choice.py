@@ -1,10 +1,10 @@
 """An article's profile_role is the name the catalogue prints for it, never a class from its words."""
 
 from cwc_catalogue.knowledge import rules
-from cwc_catalogue.pipeline.agent import REVIEW_RULES
-from cwc_catalogue.pipeline.agent import READING_RULES
+from cwc_catalogue.extraction.agent import REVIEW_RULES
+from cwc_catalogue.extraction.agent import READING_RULES
 from cwc_catalogue.contracts.schema import PageResult
-from cwc_catalogue.pipeline import agent
+from cwc_catalogue.extraction import agent
 from cwc_catalogue.contracts import prompts
 
 def _node(**fields):
@@ -31,7 +31,7 @@ def _record(profile_id='A1', rows=(), **fields):
     return dict(profile_id=profile_id, table_observations=tables, measurements=[], linked=[], **fields)
 
 def _item(record, node):
-    from cwc_catalogue.catalogue.assembly import _article
+    from cwc_catalogue.postprocess.assembly import _article
 
     return _article(record, [node], {}, set())
 

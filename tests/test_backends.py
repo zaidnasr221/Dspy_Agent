@@ -6,7 +6,7 @@ import socket
 import subprocess
 import sys
 import pytest
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from cwc_catalogue.backends.budget import Budget
 from cwc_catalogue.core.storage import read
 from helpers.pipeline import pdf_file
@@ -58,7 +58,7 @@ def test_billing_stops_run_and_next_invocation_resumes(tmp_path, task, stage):
             return super().execute(name, prompt, schema, folder)
 
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    first = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: OutOfCredits([]))
+    first = CatalogueAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: OutOfCredits([]))
     with pytest.raises(InsufficientCredits):
         first(pdf_url=pdf.as_uri())
     run = first.run
@@ -70,7 +70,7 @@ def test_billing_stops_run_and_next_invocation_resumes(tmp_path, task, stage):
     assert not any(j['status'] == 'running' for j in jobs)
     assert Budget(run, 1, 0.5).summary()['outstanding_reservations_usd'] == 0
 
-    resumed = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: FakeBackend([]))
+    resumed = CatalogueAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: FakeBackend([]))
     result = resumed(pdf_url=pdf.as_uri())
     assert result.coverage['complete_proposal_pages'] == [1, 2]
     after = read(run / 'work' / 'attempts.json')
@@ -82,7 +82,7 @@ def test_billing_stops_run_and_next_invocation_resumes(tmp_path, task, stage):
 
 def test_project_dotenv_is_loaded_without_overriding_the_environment_or_starting_a_backend(tmp_path, monkeypatch):
     """One path: the agent loads the project's .env at start (merged from two tests of that same load)."""
-    import cwc_catalogue.pipeline.agent as program
+    import cwc_catalogue.extraction.agent as program
 
     project = tmp_path / 'project'
     (project / 'cwc_catalogue').mkdir(parents=True)
@@ -91,12 +91,12 @@ def test_project_dotenv_is_loaded_without_overriding_the_environment_or_starting
     assert program.PROJECT_ROOT.resolve().is_relative_to(tmp_path.resolve())
     monkeypatch.delenv('OPENAI_API_KEY', raising=False)
     monkeypatch.delenv('PYTHON_DOTENV_DISABLED', raising=False)
-    agent = program.FacadeExtractionAgent(index_only=True)
+    agent = program.CatalogueAgent(index_only=True)
     assert agent.model_config.backend == 'openai'
     assert agent.model == 'gpt-6.2-astra' and agent.backend is None  # no live backend is built
     assert os.environ.get('OPENAI_API_KEY') == 'offline-openai-fixture-not-a-real-key'
     monkeypatch.setenv('OPENAI_API_KEY', 'existing-offline-fixture')
-    program.FacadeExtractionAgent(index_only=True)
+    program.CatalogueAgent(index_only=True)
     assert os.environ['OPENAI_API_KEY'] == 'existing-offline-fixture'  # the environment wins over .env
 
 def test_every_entry_point_answers_help():

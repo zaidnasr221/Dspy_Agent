@@ -13,8 +13,8 @@ changing it re-exports a run without reading it again.
 
 import re
 
-from cwc_catalogue.catalogue.articles import field_name
-from cwc_catalogue.catalogue.lengths import LENGTH_FIELDS, length_key
+from cwc_catalogue.postprocess.articles import field_name
+from cwc_catalogue.postprocess.lengths import LENGTH_FIELDS, length_key
 from cwc_catalogue.knowledge.numbers import alternatives, length_units, parse_length
 from cwc_catalogue.knowledge.rules import knowledge
 from cwc_catalogue.output.placement_values import _mm, _number

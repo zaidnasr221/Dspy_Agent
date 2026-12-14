@@ -2,9 +2,9 @@
 
 from collections import defaultdict
 
-from cwc_catalogue.catalogue.articles import field_name
+from cwc_catalogue.postprocess.articles import field_name
 from cwc_catalogue.knowledge import rules
-from cwc_catalogue.catalogue.edge_spacing import as_printed, edge_limits
+from cwc_catalogue.postprocess.edge_spacing import as_printed, edge_limits
 from cwc_catalogue.knowledge.fields import ARTICLE_FIELDS
 
 FASTENER_KINDS = rules.FASTENER_KINDS

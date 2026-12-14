@@ -1,11 +1,11 @@
 """The engineer's rules on printed values found by the code review: ranges, source order, rail ends, depth from
 an offset, lengths in mm, quantity rules, answers, letter case and the sheet score."""
 
-from cwc_catalogue.catalogue import deliverables as D
-from cwc_catalogue.catalogue.articles import field_name
-from cwc_catalogue.catalogue.assembly import _edge
-from cwc_catalogue.catalogue.catalogue_databases import _edge_distance
-from cwc_catalogue.catalogue.lengths import comparison_key
+from cwc_catalogue.postprocess import deliverables as D
+from cwc_catalogue.postprocess.articles import field_name
+from cwc_catalogue.postprocess.assembly import _edge
+from cwc_catalogue.postprocess.catalogue_databases import _edge_distance
+from cwc_catalogue.postprocess.lengths import comparison_key
 from cwc_catalogue.evaluation.sheet_score import _given
 from cwc_catalogue.output.article_table import _quantity as table_quantity, link_edge_offsets
 from cwc_catalogue.output.placement_values import _quantity, placement

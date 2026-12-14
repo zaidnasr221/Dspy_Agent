@@ -1,5 +1,5 @@
 from copy import deepcopy
-from cwc_catalogue.catalogue import deliverables, articles
+from cwc_catalogue.postprocess import deliverables, articles
 from cwc_catalogue.contracts.schema import validate_output, validate_deliverables
 from helpers.contracts import detail
 
@@ -56,13 +56,13 @@ def test_symbolic_depth_kept_as_length_and_reported_for_review():
     assert any(q['category'] == 'symbolic_depth_is_length' for q in article_table_review_questions([output], [], ()))
 
 def test_unresolved_measurements_do_not_conflict():
-    from cwc_catalogue.catalogue.conflicts import find_conflict
+    from cwc_catalogue.postprocess.conflicts import find_conflict
 
     pair = [(dict(value=None, bound='minimum'), 2), (dict(value=None, bound='maximum'), 2)]
     assert find_conflict('edge_spacing', pair) is None
 
 def test_conflicts_merge_equivalent_values_and_all_source_pages():
-    from cwc_catalogue.catalogue.conflicts import find_conflict, merge_conflicts
+    from cwc_catalogue.postprocess.conflicts import find_conflict, merge_conflicts
     from helpers.conflicts import conflict, texts
 
     assert find_conflict('size', [(dict(value='14.5mm'), 2), (dict(value=14.5, unit='MM'), 4)]) is None

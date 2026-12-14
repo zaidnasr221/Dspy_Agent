@@ -1,8 +1,8 @@
 """Profile sheets: a page that draws one article alone (profile_2d) with its name, size and weight is read
 second only to the article's table, before the drawings the article appears in. Any catalogue."""
 
-from cwc_catalogue.catalogue.assembly import _pick
-from cwc_catalogue.catalogue.deliverables import _merge, printed_name
+from cwc_catalogue.postprocess.assembly import _pick
+from cwc_catalogue.postprocess.deliverables import _merge, printed_name
 
 def fact(value, subject, table=False):
     return dict(

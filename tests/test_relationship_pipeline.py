@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from cwc_catalogue.catalogue import articles
+from cwc_catalogue.postprocess import articles
 from cwc_catalogue.document import references
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.contracts.contract_files import CONTRACTS, render
 from cwc_catalogue.contracts.published_schema import Article
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent, READING_RULES
+from cwc_catalogue.extraction.agent import CatalogueAgent, READING_RULES
 from cwc_catalogue.contracts.schema import validate_output
 from cwc_catalogue.core.storage import read
 from helpers.pipeline import pdf_file
@@ -124,9 +124,9 @@ def test_schema_files_are_in_sync_with_models():
 def test_end_to_end_detail_outputs_without_api(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
     calls = []
-    result = FacadeExtractionAgent(
-        out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: PipelineBackend(calls)
-    )(pdf_url=pdf.as_uri())
+    result = CatalogueAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: PipelineBackend(calls))(
+        pdf_url=pdf.as_uri()
+    )
     snap = Path(result.snapshot_directory)
     outputs = read(snap / 'data/internal/detail_outputs.json')
     section = next(o for o in outputs if o['page'] == 1)
@@ -161,7 +161,7 @@ def test_end_to_end_detail_outputs_without_api(tmp_path):
     def forbidden(*_):
         raise AssertionError('replay used a backend')
 
-    replay = FacadeExtractionAgent(out=tmp_path / 'replay', reuse=snap, replay=True, backend_factory=forbidden)(
+    replay = CatalogueAgent(out=tmp_path / 'replay', reuse=snap, replay=True, backend_factory=forbidden)(
         pdf_url=pdf.as_uri()
     )
     assert read(Path(replay.snapshot_directory) / 'data/internal/detail_outputs.json') == outputs
@@ -172,7 +172,7 @@ def test_schemas_folder_has_only_the_published_contracts():
     )
 
 def test_prompts_carry_the_output_contract():
-    from cwc_catalogue.pipeline.agent import RELATION_RULES, REVIEW_RULES
+    from cwc_catalogue.extraction.agent import RELATION_RULES, REVIEW_RULES
 
     for word in (
         'system_type',
@@ -210,7 +210,7 @@ def test_fixed_to_with_fastener_is_one_fixing_relationship():
 
 def test_output_folder_has_only_the_needed_files(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: PipelineBackend([]))(
+    result = CatalogueAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: PipelineBackend([]))(
         pdf_url=pdf.as_uri()
     )
     data = Path(result.snapshot_directory) / 'data'
@@ -239,7 +239,7 @@ def test_output_folder_has_only_the_needed_files(tmp_path):
 
 def test_catalogue_deliverables_follow_the_process(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: PipelineBackend([]))(
+    result = CatalogueAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: PipelineBackend([]))(
         pdf_url=pdf.as_uri()
     )
     data = Path(result.snapshot_directory) / 'data'
@@ -279,7 +279,7 @@ def test_relations_on_a_profile_drawing_are_an_assembly(tmp_path):
             return reply
 
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: ProfileBackend([]))(
+    result = CatalogueAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: ProfileBackend([]))(
         pdf_url=pdf.as_uri()
     )
     data = Path(result.snapshot_directory) / 'data'
@@ -302,7 +302,7 @@ def test_a_table_publishes_only_the_relations_it_prints(tmp_path):
             return reply
 
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: TableBackend([]))(
+    result = CatalogueAgent(out=tmp_path / 'live', budget_usd=1, backend_factory=lambda *_: TableBackend([]))(
         pdf_url=pdf.as_uri()
     )
     section = next(
@@ -359,7 +359,7 @@ def test_an_error_on_a_relation_with_no_numbered_part_does_not_stop_the_document
     assert unresolved_errors([finding], relations, nodes, {}) == [finding]
 
 def test_only_relations_with_a_numbered_part_are_sent_for_verification():
-    from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+    from cwc_catalogue.extraction.agent import CatalogueAgent
 
     box = [0.1, 0.1, 0.2, 0.2]
     node = dict(detail_id='d', kind='profile', label='x', material=None, quantity=None, callout=None, bbox=box)
@@ -376,5 +376,5 @@ def test_only_relations_with_a_numbered_part_are_sent_for_verification():
         dict(rel, source='g', target='h'),
     ]
     record = dict(extraction=dict(nodes=nodes, relations=relations), unit=dict(bbox=[0, 0, 1, 1]))
-    sent = FacadeExtractionAgent.candidate_relations(None, record)
+    sent = CatalogueAgent.candidate_relations(None, record)
     assert [(r['source'], r['target']) for _, r in sent] == [('a', 'b'), ('g', 'b')]

@@ -10,7 +10,7 @@ from cwc_catalogue.backends.budget import Budget
 from cwc_catalogue.core.storage import read
 from cwc_catalogue.core.tool_protocol import IncompleteRead, MalformedReply, ToolFailure
 from cwc_catalogue.document.source import band_split, drawing_cut, split_unit
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from helpers.pipeline import FakeBackend, pdf_file
 
 class Malformed(FakeBackend):
@@ -45,9 +45,7 @@ def unit_ids(result):
 )
 def test_invalid_json_rereads_the_same_region_once_and_never_splits(tmp_path, bad, reads, coverage):
     pdf, calls = pdf_file(tmp_path / 'fixture.pdf'), []
-    agent = FacadeExtractionAgent(
-        out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Malformed(calls, bad)
-    )
+    agent = CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Malformed(calls, bad))
     result = agent(pdf_url=pdf.as_uri())
     assert unit_ids(result) == ['p0001:full', 'p0002:full']  # no :1 / :2 children
     assert calls.count('extraction') == reads
@@ -96,7 +94,7 @@ def test_one_drawing_over_the_whole_middle_is_not_cut(tmp_path):
 def test_truncated_drawing_is_split_between_its_details(tmp_path):
     pdf = drawing_pdf(tmp_path / 'fixture.pdf', [(0.1, 0.4), (0.6, 0.9)], pages=2)
     calls = []
-    agent = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Truncating(calls))
+    agent = CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Truncating(calls))
     result = agent(pdf_url=pdf.as_uri())
     units = {u['unit_id']: u for u in read(Path(result.output_directory) / 'units.json')}
     assert sorted(units) == ['p0001:full', 'p0001:full:1', 'p0001:full:2', 'p0002:full']
@@ -186,7 +184,7 @@ def test_region_without_content_is_never_cut(tmp_path):
 )
 def test_a_truncated_drawing_that_cannot_be_cut_is_not_split(tmp_path, make):
     calls = []
-    agent = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Truncating(calls))
+    agent = CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Truncating(calls))
     result = agent(pdf_url=make(tmp_path / 'fixture.pdf').as_uri())
     assert unit_ids(result) == ['p0001:full', 'p0002:full'] and calls.count('truncated') == 1
 

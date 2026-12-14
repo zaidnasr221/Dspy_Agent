@@ -31,8 +31,8 @@ from cwc_catalogue.core.locking import exclusive_lock
 from cwc_catalogue.output.publication import publish, published_directory
 from cwc_catalogue.backends.typed_reply import execute_typed
 from time import perf_counter
-from cwc_catalogue.pipeline.importer import import_regions, snapshot_plan
-from cwc_catalogue.pipeline.checks import EXPECTED_FAILURES, SourceChecks
+from cwc_catalogue.extraction.importer import import_regions, snapshot_plan
+from cwc_catalogue.extraction.checks import EXPECTED_FAILURES, SourceChecks
 
 class StageTimer:
     def start(self):
@@ -71,7 +71,7 @@ def _unknown_identity(note):
         unresolved=[note],
     ).model_dump()
 
-class FacadeExtractionAgent(SourceChecks, dspy.Module):
+class CatalogueAgent(SourceChecks, dspy.Module):
     """Fixed-stage tool agent: evidence jobs, not an unbounded model-controlled loop."""
 
     def __init__(

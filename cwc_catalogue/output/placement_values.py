@@ -4,7 +4,7 @@ placement of each table row. Shared by the article table (which values it carrie
 import json
 import re
 
-from cwc_catalogue.catalogue.edge_spacing import edge_ends
+from cwc_catalogue.postprocess.edge_spacing import edge_ends
 from cwc_catalogue.knowledge.numbers import bound_prefix, parse_length
 from cwc_catalogue.knowledge.fields import PLACEMENT_FIELDS
 

@@ -6,7 +6,7 @@ import re
 
 from cwc_catalogue.knowledge.numbers import BOUND_WORDS, NUMBER, printed_number
 from cwc_catalogue.knowledge.rules import knowledge, label_words, norm
-from cwc_catalogue.catalogue.scope import canonical_material, parse_count
+from cwc_catalogue.postprocess.scope import canonical_material, parse_count
 
 def is_ditto(value):
     return isinstance(value, str) and norm(value) in {

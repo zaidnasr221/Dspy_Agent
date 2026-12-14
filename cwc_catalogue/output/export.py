@@ -12,15 +12,15 @@ from cwc_catalogue.output.article_table import (
 import json
 import os
 
-from cwc_catalogue.catalogue.catalogue_databases import build_databases
-from cwc_catalogue.catalogue import articles as article_index
-from cwc_catalogue.catalogue import assembly as detail_assembly
+from cwc_catalogue.postprocess.catalogue_databases import build_databases
+from cwc_catalogue.postprocess import articles as article_index
+from cwc_catalogue.postprocess import assembly as detail_assembly
 from cwc_catalogue.document import references as cross_references
-from cwc_catalogue.catalogue import deliverables
+from cwc_catalogue.postprocess import deliverables
 from cwc_catalogue.document import views as drawn_views
-from cwc_catalogue.catalogue.conflicts import is_ditto
+from cwc_catalogue.postprocess.conflicts import is_ditto
 from cwc_catalogue.core.storage import read, dump
-from cwc_catalogue.catalogue.lengths import LENGTH_FIELDS
+from cwc_catalogue.postprocess.lengths import LENGTH_FIELDS
 from cwc_catalogue.output.article_table import is_offset_fact
 from cwc_catalogue.output.questions import public, question, tidy
 from cwc_catalogue.output.units import UNIT_PAGES, catalogue_unit, fill_row_units, fill_units

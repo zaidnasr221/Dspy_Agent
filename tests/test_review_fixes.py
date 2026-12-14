@@ -1,8 +1,8 @@
 """The whole-code review of 2026-12-09 (A1-A4, B1-B20): each finding as the case that showed it."""
 
-from cwc_catalogue.catalogue import deliverables as D
-from cwc_catalogue.catalogue.conflicts import conflict_text
-from cwc_catalogue.catalogue.lengths import length_key
+from cwc_catalogue.postprocess import deliverables as D
+from cwc_catalogue.postprocess.conflicts import conflict_text
+from cwc_catalogue.postprocess.lengths import length_key
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.output.article_table import build_article_table
 from cwc_catalogue.output.published import apply_answers, publish
@@ -167,7 +167,7 @@ def test_b18_a_step_a_drawing_or_a_page_label_is_no_article():
     assert all(map(rules.literal_article, ['ALU 1234', 'EM070', 'VE 116']))
 
 def test_b19_a_column_named_another_way_is_the_field():
-    from cwc_catalogue.catalogue.articles import field_name
+    from cwc_catalogue.postprocess.articles import field_name
 
     assert [field_name(h) for h in ('Qty', 'Colour', 'Profile depth', 'C/C spacing')] == [
         'quantity',

@@ -4,17 +4,17 @@ from collections import defaultdict
 import json
 import re
 
-from cwc_catalogue.catalogue.articles import field_name
-from cwc_catalogue.catalogue.conflicts import find_conflict, is_ditto, merge_conflicts
+from cwc_catalogue.postprocess.articles import field_name
+from cwc_catalogue.postprocess.conflicts import find_conflict, is_ditto, merge_conflicts
 from cwc_catalogue.output.questions import question
 from cwc_catalogue.output.placement_values import placement, printed_values
-from cwc_catalogue.catalogue.lengths import is_repeat_span
+from cwc_catalogue.postprocess.lengths import is_repeat_span
 from cwc_catalogue.knowledge.rules import knowledge
-from cwc_catalogue.catalogue.edge_spacing import as_printed, edge_ends, edge_limits, edge_to_centre
+from cwc_catalogue.postprocess.edge_spacing import as_printed, edge_ends, edge_limits, edge_to_centre
 from cwc_catalogue.knowledge.numbers import count_token, cued_lengths, length_units, parse_length, printed_count
-from cwc_catalogue.catalogue.deliverables import joined_counts, nonnumeric_depth
-from cwc_catalogue.catalogue.source_order import output_level
-from cwc_catalogue.catalogue.scope import count_range
+from cwc_catalogue.postprocess.deliverables import joined_counts, nonnumeric_depth
+from cwc_catalogue.postprocess.source_order import output_level
+from cwc_catalogue.postprocess.scope import count_range
 from cwc_catalogue.knowledge.fields import MEASURED_FIELDS
 
 NOTATION = knowledge('spacing_notation')

@@ -8,7 +8,7 @@ import pytest
 
 from cwc_catalogue.core.storage import read
 from cwc_catalogue.core.tool_protocol import ReplyRejected, ToolFailure
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from helpers.pipeline import FakeBackend, pdf_file
 
 class FailsOnPage(FakeBackend):
@@ -47,9 +47,9 @@ def run(tmp_path, error, page=2, pdf=None, **options):
         backends.append(FailsOnPage(calls, page, error))
         return backends[-1]
 
-    result = FacadeExtractionAgent(
-        out=tmp_path / 'runs', budget_usd=1, pilot_pages=[1], backend_factory=factory, **options
-    )(pdf_url=pdf.as_uri())
+    result = CatalogueAgent(out=tmp_path / 'runs', budget_usd=1, pilot_pages=[1], backend_factory=factory, **options)(
+        pdf_url=pdf.as_uri()
+    )
     return result, backends[-1]
 
 @pytest.mark.parametrize('workers', [1, 2])

@@ -1,6 +1,6 @@
 from pathlib import Path
 import pytest
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from cwc_catalogue.core.storage import read
 from helpers.pipeline import FakeBackend, pdf_file
 from cwc_catalogue.core.queue import WorkQueue
@@ -13,7 +13,7 @@ def test_extraction_checkpoints_depend_on_the_reading_contract_and_resume_makes_
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=2)
 
     def run():
-        return FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: FakeBackend(calls))(
+        return CatalogueAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: FakeBackend(calls))(
             pdf_url=pdf.as_uri()
         )
 
@@ -85,9 +85,7 @@ def run(tmp_path, backend):
     pdf = tmp_path / 'fixture.pdf'
     if not pdf.exists():  # the same PDF bytes for both runs, so both use the same run folder
         pdf_file(pdf, pages=2)
-    return FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: backend)(
-        pdf_url=pdf.as_uri()
-    )
+    return CatalogueAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: backend)(pdf_url=pdf.as_uri())
 
 def work(tmp_path):
     folders = list((tmp_path / 'run').glob('*/work'))
@@ -165,7 +163,7 @@ class Overlap(FakeBackend):
 
 def test_two_workers_one_commits_while_the_other_runs(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=3)
-    result = FacadeExtractionAgent(
+    result = CatalogueAgent(
         out=tmp_path / 'run',
         budget_usd=1,
         workers=2,

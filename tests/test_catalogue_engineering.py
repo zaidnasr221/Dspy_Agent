@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from cwc_catalogue.core.storage import read
 from helpers.pipeline import pdf_file
 from helpers.relationships import PipelineBackend
@@ -19,7 +19,7 @@ def test_supported_fixing_keeps_unknown_engagement_path_as_question(tmp_path):
             return result
 
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
-    run = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: PartialPathBackend([]))(
+    run = CatalogueAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: PartialPathBackend([]))(
         pdf_url=pdf.as_uri()
     )
     data = Path(run.snapshot_directory) / 'data'
@@ -71,7 +71,7 @@ def test_printed_piece_values_reach_catalogue_database(tmp_path):
             return result
 
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
-    run = FacadeExtractionAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: PrintedBackend([]))(
+    run = CatalogueAgent(out=tmp_path / 'run', budget_usd=1, backend_factory=lambda *_: PrintedBackend([]))(
         pdf_url=pdf.as_uri()
     )
     rows = read(Path(run.snapshot_directory) / 'data/internal/catalogue_articles.json')['articles']
@@ -89,7 +89,7 @@ def test_printed_piece_values_reach_catalogue_database(tmp_path):
 
 def test_table_rows_and_callouts_share_catalogue_article_and_pages(tmp_path):
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
-    run = FacadeExtractionAgent(
+    run = CatalogueAgent(
         out=tmp_path / 'run',
         budget_usd=1,
         backend_factory=lambda *_: PipelineBackend([]),
@@ -103,7 +103,7 @@ def test_table_rows_and_callouts_share_catalogue_article_and_pages(tmp_path):
 
 def test_every_relation_takes_the_system_type_the_reader_gave_its_detail(tmp_path):
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)
-    run = FacadeExtractionAgent(
+    run = CatalogueAgent(
         out=tmp_path / 'run',
         budget_usd=1,
         backend_factory=lambda *_: PipelineBackend([]),

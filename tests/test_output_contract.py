@@ -5,11 +5,11 @@ from cwc_catalogue.knowledge import rules
 from cwc_catalogue.contracts.schema import PageResult, validate, validate_output
 from helpers.contracts import BOX, SRC, detail
 from pathlib import Path
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from cwc_catalogue.contracts.schema import CatalogueArticle, CatalogueAssembly
 from helpers.pipeline import FakeBackend, pdf_file
-from cwc_catalogue.catalogue.assembly import _edge
-from cwc_catalogue.catalogue.catalogue_databases import _edge_distance
+from cwc_catalogue.postprocess.assembly import _edge
+from cwc_catalogue.postprocess.catalogue_databases import _edge_distance
 from cwc_catalogue.output.relationship_status import relationship_status
 from cwc_catalogue.contracts.schema import EdgeSpacing, Measurement, Relation
 
@@ -133,7 +133,7 @@ def test_database_field_contract():
 def test_end_to_end_deliverable_layout(tmp_path, monkeypatch):
     monkeypatch.delenv('FACADE_INTERMEDIATE_FILES')  # a normal run: no intermediate datasets
     source = pdf_file(tmp_path / 'fixture.pdf', pages=2)
-    result = FacadeExtractionAgent(
+    result = CatalogueAgent(
         out=tmp_path / 'run',
         budget_usd=1,
         backend_factory=lambda *_: FakeBackend([]),

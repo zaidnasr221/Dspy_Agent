@@ -6,7 +6,7 @@ import json
 import re
 from collections import defaultdict
 
-from cwc_catalogue.catalogue.conflicts import conflict_text
+from cwc_catalogue.postprocess.conflicts import conflict_text
 from cwc_catalogue.contracts.published_schema import Article, ArticleDB, AssemblyDB
 from cwc_catalogue.output.questions import asked_fields, close, not_printed, question
 from cwc_catalogue.output.units import in_mm, section_size
@@ -18,8 +18,8 @@ from cwc_catalogue.output.placement_values import (
     spacing_text as _spacing_text,
 )
 from cwc_catalogue.knowledge.fields import FINISH_FIELDS, PLACEMENT_FIELDS
-from cwc_catalogue.catalogue.angles import ANGLE_PROPERTIES
-from cwc_catalogue.catalogue.lengths import pair_key
+from cwc_catalogue.postprocess.angles import ANGLE_PROPERTIES
+from cwc_catalogue.postprocess.lengths import pair_key
 
 FIELDS = ('depth', 'constraint', *FINISH_FIELDS)  # the published article's own values; constraint is published only
 SIZES = ('depth', 'constraint')

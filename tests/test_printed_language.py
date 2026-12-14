@@ -8,7 +8,7 @@ import pytest
 from cwc_catalogue.contracts.schema import prune, validate
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.knowledge.numbers import parse_length
-from cwc_catalogue.pipeline import agent
+from cwc_catalogue.extraction import agent
 from helpers.pipeline import page_result
 
 def test_a_stray_non_english_printed_word_does_not_reject_the_page():
@@ -95,7 +95,7 @@ def test_a_region_with_symbol_units_completes(tmp_path):
     from pathlib import Path
 
     from cwc_catalogue.core.storage import read
-    from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+    from cwc_catalogue.extraction.agent import CatalogueAgent
     from helpers.pipeline import FakeBackend, pdf_file
 
     class SymbolUnits(FakeBackend):
@@ -107,7 +107,7 @@ def test_a_region_with_symbol_units_completes(tmp_path):
                 measurements.append(dict(measurements[0], property='volume', value=12, unit='cm³'))
             return reply
 
-    result = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: SymbolUnits([]))(
+    result = CatalogueAgent(out=tmp_path / 'runs', budget_usd=1, backend_factory=lambda *_: SymbolUnits([]))(
         pdf_url=pdf_file(tmp_path / 'f.pdf').as_uri()
     )
     assert result.coverage['status'] == 'processing_finished_with_coverage_report'

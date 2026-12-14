@@ -10,7 +10,7 @@ import subprocess
 import os
 import pytest
 import dspy
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent, existing_bundle
+from cwc_catalogue.extraction.agent import CatalogueAgent, existing_bundle
 from cwc_catalogue.core.storage import dump, read, filehash
 from cwc_catalogue.contracts.schema import validate
 from cwc_catalogue.document.source import acquire
@@ -47,9 +47,7 @@ def test_url_to_dspy_tool_checks_and_formats(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     calls = []
     with serve_pdf(pdf) as url:
-        agent = FacadeExtractionAgent(
-            out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend(calls)
-        )
+        agent = CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend(calls))
         assert isinstance(agent, dspy.Module) and isinstance(agent.read_region, dspy.Tool)
         result = agent(pdf_url=url)
         run = Path(result.output_directory)
@@ -72,7 +70,7 @@ def test_url_to_dspy_tool_checks_and_formats(tmp_path):
 def test_pilot_error_blocks_scaling(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=3)
     calls = []
-    agent = FacadeExtractionAgent(
+    agent = CatalogueAgent(
         out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend(calls, 'review_error')
     )
     result = agent(pdf_url=pdf.as_uri())
@@ -82,7 +80,7 @@ def test_pilot_error_blocks_scaling(tmp_path):
     assert result.coverage['remaining_pages'] == [3]
     # A run of chosen target pages is a test: its review errors go to questions.json and every page is read.
     calls = []
-    agent = FacadeExtractionAgent(
+    agent = CatalogueAgent(
         out=tmp_path / 'targets',
         budget_usd=10,
         target_pages=(1, 2, 3),
@@ -94,7 +92,7 @@ def test_pilot_error_blocks_scaling(tmp_path):
 def test_pilot_error_on_one_page_goes_to_questions(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=3)
     calls = []
-    agent = FacadeExtractionAgent(
+    agent = CatalogueAgent(
         out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend(calls, 'review_error_p1')
     )
     result = agent(pdf_url=pdf.as_uri())
@@ -104,7 +102,7 @@ def test_pilot_error_on_one_page_goes_to_questions(tmp_path):
 def test_truncated_region_is_split_never_promoted_to_page(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     calls = []
-    agent = FacadeExtractionAgent(
+    agent = CatalogueAgent(
         out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend(calls, 'truncate_once')
     )
     result = agent(pdf_url=pdf.as_uri())
@@ -221,7 +219,7 @@ def test_windows_powershell_stop_does_not_abort_on_layout_notice(tmp_path):
     assert 'local_index' in (out / 'pipeline.log').read_text(encoding='utf-8')
 
 def test_local_failure_has_traceback_and_stage_log(tmp_path, monkeypatch, capsys):
-    import cwc_catalogue.pipeline.agent as program
+    import cwc_catalogue.extraction.agent as program
 
     pdf = pdf_file(tmp_path / 'fixture.pdf', pages=1)
 
@@ -232,7 +230,7 @@ def test_local_failure_has_traceback_and_stage_log(tmp_path, monkeypatch, capsys
     monkeypatch.setattr(program, 'index', broken_index)
     out = tmp_path / 'runs'
     with pytest.raises(RuntimeError, match='Injected local indexing failure'):
-        FacadeExtractionAgent(out=out, index_only=True)(pdf_url=pdf.as_uri())
+        CatalogueAgent(out=out, index_only=True)(pdf_url=pdf.as_uri())
     text = (out / 'pipeline.log').read_text(encoding='utf-8')
     assert 'Third-party diagnostic' in text and 'Traceback' in text
     assert 'Injected local indexing failure' in text and 'local_index' in text

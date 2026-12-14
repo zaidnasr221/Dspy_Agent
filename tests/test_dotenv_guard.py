@@ -4,10 +4,10 @@ import os
 import dotenv
 import dotenv.main
 import pytest
-from cwc_catalogue.pipeline import agent as program
+from cwc_catalogue.extraction import agent as program
 import re
 from pathlib import Path
-from cwc_catalogue.pipeline import agent
+from cwc_catalogue.extraction import agent
 from cwc_catalogue.contracts import prompts
 from socket import gaierror
 from urllib.error import URLError

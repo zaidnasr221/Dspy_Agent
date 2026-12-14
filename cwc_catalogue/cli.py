@@ -7,7 +7,7 @@ import zipfile
 from urllib.parse import urlsplit
 from contextlib import redirect_stdout
 import sys
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from cwc_catalogue.core.storage import filehash
 from cwc_catalogue.backends.model import add_model_arguments
 from cwc_catalogue.core.page_numbers import page_numbers
@@ -101,7 +101,7 @@ def main(argv=None):
     url = args.pdf_url
     if urlsplit(url).scheme not in ['http', 'https', 'file'] and Path(url).is_file():
         url = Path(url).resolve().as_uri()
-    program = FacadeExtractionAgent(
+    program = CatalogueAgent(
         out=args.out,
         budget_usd=args.budget_usd,
         model=args.model,

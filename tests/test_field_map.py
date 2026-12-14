@@ -1,4 +1,4 @@
-"""The field-mapping side tool (extraction/field_map.py): proposals for review, never part of an output."""
+"""The field-mapping side tool (tools/field_map.py): proposals for review, never part of an output."""
 
 import csv
 from typing import get_args
@@ -35,7 +35,7 @@ def test_the_reply_targets_are_the_fields_a_name_may_go_to():
     }
 
 def test_names_no_field_takes_are_asked_with_a_few_values():
-    from cwc_catalogue.extraction.field_map import unknown_names
+    from cwc_catalogue.tools.field_map import unknown_names
 
     outputs = _outputs(
         seal_colour_text=dict(value='Black'), width=dict(value=26, unit='mm'), ix=dict(value=1, unit='cm4')
@@ -45,7 +45,7 @@ def test_names_no_field_takes_are_asked_with_a_few_values():
     assert names[1]['examples'] == [dict(value='Black', unit=None, part='gasket')]
 
 def test_an_answered_name_is_not_asked_again_and_the_review_sheet_is_written(tmp_path):
-    from cwc_catalogue.extraction.field_map import propose, write_review
+    from cwc_catalogue.tools.field_map import propose, write_review
 
     backend, outputs = Backend(), _outputs(seal_colour_text=dict(value='Black'))
     saved = propose(outputs, backend, tmp_path / 'request', {})

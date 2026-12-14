@@ -8,7 +8,7 @@ import pytest
 
 from cwc_catalogue.contracts import schema
 from cwc_catalogue.core.storage import read
-from cwc_catalogue.pipeline.agent import FacadeExtractionAgent
+from cwc_catalogue.extraction.agent import CatalogueAgent
 from helpers.pipeline import FakeBackend, page_result, pdf_file
 
 # --- 1. budget stop in the pipeline ------------------------------------------------------------
@@ -32,7 +32,7 @@ def test_run_stops_on_its_budget_keeps_finished_pages_and_resumes(tmp_path):
     pdf, calls = pdf_file(tmp_path / 'fixture.pdf'), []
     factory = lambda run, budget: PayingBackend(calls, budget)
     # identity + page 1 (extraction, review, relation check) = 4 calls of 0.10; the 5th does not fit.
-    first = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=0.45, reserve_usd=0.1, backend_factory=factory)
+    first = CatalogueAgent(out=tmp_path / 'runs', budget_usd=0.45, reserve_usd=0.1, backend_factory=factory)
     result = first(pdf_url=pdf.as_uri())
     run = Path(result.output_directory)
     assert result.coverage['status'] == 'budget_stopped'
@@ -42,7 +42,7 @@ def test_run_stops_on_its_budget_keeps_finished_pages_and_resumes(tmp_path):
     assert spent['reported_cost_usd'] == pytest.approx(0.4) and spent['committed_estimate_usd'] <= 0.45
     # Same folder, larger cumulative budget: only page 2 is read; nothing done before is paid again.
     calls.clear()
-    again = FacadeExtractionAgent(out=tmp_path / 'runs', budget_usd=1, reserve_usd=0.1, backend_factory=factory)
+    again = CatalogueAgent(out=tmp_path / 'runs', budget_usd=1, reserve_usd=0.1, backend_factory=factory)
     result = again(pdf_url=pdf.as_uri())
     assert result.coverage['complete_proposal_pages'] == [1, 2]
     assert sorted(calls) == ['extraction', 'relation_check', 'review']
