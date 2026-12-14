@@ -60,4 +60,5 @@ READING_RULES, PIECE_LAYOUT_RULES = render_reading_rules()
 _REVIEW_TEMPLATE = _text('review') + '\n'
 REVIEW_RULES = _shared(_REVIEW_TEMPLATE)
 IDENTITY_RULES = _text('identity') + ' '  # the page numbers follow
+FIELD_MAPPING_RULES = _text('field_mapping') + '\n'
 RELATION_RULES = _shared(_text('relation') + '\n') + rules.predicate_guide() + '\n'

@@ -94,6 +94,16 @@ still works. Set `--budget-usd` to about `0.15 × pages` (sol) or `0.8 × pages`
 (`budget_stopped`) when the next call would not fit, and a rerun with a higher budget
 continues. `cost_summary.json` shows what was spent.
 
+**Propose fields for the names left in other (after a main run, for review only)**
+
+```powershell
+.\.venv\Scripts\python.exe -m facade_dspy.extraction.field_map runs/<name>/<run-id> --budget-usd 1
+```
+
+Sends the names left in `other` that no field takes to the model (text only, one call per 150 names) and writes
+`field_mapping/field_map_proposals.json` and `field_mapping/field_map_review.csv` (proposed field, reason,
+values, an empty `approved` column) in the results folder. It changes no output; a rerun asks only new names.
+
 **Fill missing fields with DSPy (after a main run)**
 
 ```powershell

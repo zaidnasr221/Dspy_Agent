@@ -28,7 +28,14 @@ API = 'https://api.anthropic.com/v1/messages'
 VERSION = '2023-06-01'
 # Claude 5.5 models think by default and thinking counts against max_tokens, so the caps leave room for it;
 # the reservation uses the cap, the cost settles from the reply's usage.
-MAX_OUTPUT = {'identity': 8000, 'extraction': 32000, 'relation_check': 16000, 'review': 16000, 'coverage_check': 8000}
+MAX_OUTPUT = {
+    'identity': 8000,
+    'extraction': 32000,
+    'relation_check': 16000,
+    'review': 16000,
+    'coverage_check': 8000,
+    'field_mapping': 16000,
+}
 EFFORT = 'low'  # output_config.effort: keeps thinking short; the reading is guided by the prompt
 
 class AnthropicMessages(HttpBackend):

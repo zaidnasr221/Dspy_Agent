@@ -492,6 +492,20 @@ class RelationCheck(Record):
     unit_id: str
     verdicts: list[RelationVerdict]
 
+FieldTarget = Literal[
+    'material', 'finish', 'color', 'depth', 'size', 'printed_width', 'printed_height', 'nominal_size', 'angle', 'other'
+]
+
+class FieldChoice(Record):
+    name: str
+    target: FieldTarget
+    reason: str
+
+class FieldMapping(Record):
+    """The field each name left in other belongs to (catalogue/field_map.py)."""
+
+    mappings: list[FieldChoice]
+
 # ---------------------------------------------------------------------------------------------
 # Output contract: ARTICLE DATABASE and ASSEMBLY DATABASE (one file per detail or per catalogue).
 # Every value carries its evidence; unknown values stay null and are listed in missing_information.

@@ -132,6 +132,7 @@ class OpenAIResponses(HttpBackend):
             'relation_check': 8000,
             'review': 6000 if self.reasoning_effort == 'medium' else 4000,  # replies seen: under 2000
             'coverage_check': 2000,
+            'field_mapping': 8000,
         }[task]
         request_hash = objecthash(base)
         saved = None if FRESH_READ.get() else self.saved_reply(request_hash)
