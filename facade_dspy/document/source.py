@@ -453,7 +453,7 @@ def band_split(tables, low=0.3, high=0.7):
     return edges[0] if edges else 0.5
 
 BAND_MIN_NATIVE_CHARS = 1500
-FOCUS_PIXELS = 3200
+FOCUS_PIXELS = 2500
 
 def band_page(page):
     """Split only pages with detected tables and a dense native text layer (long tables, price lists)."""
@@ -595,7 +595,9 @@ def prepare_images(run, unit, folder):
             b = content_box(page)  # whole-page unit: zoom into the drawn area, margins dropped
         clip = pymupdf.Rect(b[0] * w, b[1] * h, b[2] * w, b[3] * h)
         # source.png (~2000 px) gives page context; focus.png is the high-resolution reading image
-        # (longest side ~3200 px) so small callouts and article numbers are legible. Max 4x page scale.
+        # (longest side ~2500 px; the models downscale larger images anyway: Claude 4.7+ to a 2576 px long edge
+        # and 4784 visual tokens, OpenAI detail 'high' to 2500 patches) so small callouts stay legible. Max 4x page
+        # scale.
         scale = max(
             FOCUS_PIXELS / max(w, h),
             min(FOCUS_PIXELS / max(clip.width, clip.height, 1e-6), 4 * FOCUS_PIXELS / max(w, h)),

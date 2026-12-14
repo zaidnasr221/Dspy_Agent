@@ -84,8 +84,8 @@ def build_parser():
     parser.add_argument(
         '--workers',
         type=int,
-        default=4,
-        help='Read this many regions at once after the pilot (1-8, default 4); budget and queue stay exact',
+        default=8,
+        help='Read this many regions at once after the pilot (1-8, default 8); budget and queue stay exact',
     )
     parser.add_argument('--export-zip', help='Create a data-only results ZIP at this new path')
     return parser
