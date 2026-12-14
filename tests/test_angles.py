@@ -188,19 +188,12 @@ def test_a_word_printed_on_an_angle_arc_is_published_as_printed():
     printed = dict(value='VARIABLE', unit=None, bound=None, canonical_between=None, provenance=dict(pdf_page=1))
     assert published(_angle(dict(printed, evidence='VARIABLE'), {}, {}, [])) == 'VARIABLE'
 
-def test_angles_measured_on_drawings_are_all_kept_never_a_conflict():
-    from facade_dspy.catalogue.deliverables import _merge
+def test_an_angle_measured_on_the_drawing_is_never_published():
+    from facade_dspy.catalogue.catalogue_databases import published
 
-    def row(page, value):
-        drawn = dict(value=value, unit='°', evidence=[dict(page=page, kind='table')])
-        record = dict(profile_id='C1', profile_role='cover cap', label='C1', evidence_status='explicit', sources=[])
-        record.update(
-            other=dict(drawn_angle=drawn), missing_information=[], conflicts=[], system=[], occurrence_id=f'o{page}'
-        )
-        return record, dict(page=page, view_type='table', detail_id=f't{page}', title='t')
-
-    record = _merge([row(22, 35), row(58, 20)])
-    assert record['conflicts'] == [] and ' | ' in str(record['other']['drawn_angle']['value'])
+    drawn = dict(property='drawn_angle', value=35, unit='°')
+    spec = dict(property='angle', value='40° - 45°', unit='°')
+    assert published([drawn, spec]) == [spec]  # engineer 2026-12-14: not even in other
 
 def test_a_detail_angle_without_a_value_is_left_out_and_never_stops_the_export():
     from facade_dspy.output.published import publish

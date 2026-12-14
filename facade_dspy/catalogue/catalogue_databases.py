@@ -110,7 +110,15 @@ def _pass_on_counts(by_subject, nodes):
                     dict(count, canonical_subject_id=piece['canonical_id'], passed_on_from=subject)
                 )
 
+NOT_PUBLISHED = set(rules.knowledge('printed_angle')['not_published'])
+
+def published(measurements):
+    """The measurements an output may hold: an angle measured on the drawing (drawn_angle) is read only to keep
+    it out of the constraint angle, and is never published (engineer 2026-12-14)."""
+    return [m for m in measurements if field_name(m['property']) not in NOT_PUBLISHED]
+
 def build_databases(components, entities, details, measurements, relations):
+    measurements = published(measurements)
     detail_by_id = {detail['canonical_id']: detail for detail in details}
     nodes = {node['canonical_id']: node for node in entities}
     by_subject = defaultdict(list)
