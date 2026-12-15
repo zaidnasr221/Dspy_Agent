@@ -353,12 +353,13 @@ def test_the_article_gives_every_main_field_first_one_value_or_the_different_one
     assert _summary([]) == dict(edge_spacing=None, spacing=None, quantity=None, quantity_basis=None)
     article = publish(*_databases())[0]['articles'][0]
     assert 'quantity_basis' not in article
-    assert list(article)[:12] == [
+    assert list(article)[:13] == [
         'profile_id',
         'printed_role',
         'profile_role',
         'depth',
         'constraint',
+        'infill_constraint',
         'constraint_angle',
         'edge_spacing',
         'spacing',

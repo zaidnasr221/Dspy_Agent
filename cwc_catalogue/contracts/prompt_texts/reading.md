@@ -33,7 +33,9 @@ Work in this order:
    (zu <article_no>)', an end cap with the list of parts it fits) state relationships, only when the pairing is
    printed in words or by a column naming the partner part (parts merely listed in one row, as in a parts list,
    are not related): predicate other, relation_clarification 'used with', basis explicit_text, the row's printed
-   condition if any, each part its own node of this detail. A compatibility matrix (marks such as ● or x against systems or thicknesses) states no
+   condition if any, each part its own node of this detail. A selection table by infill or glass thickness (a
+   row per thickness naming the bead, gaskets or adaptor for it) pairs the parts of each row: they are used
+   together, condition the row's infill as printed ('infill 9 (44.2)'). A compatibility matrix (marks such as ● or x against systems or thicknesses) states no
    relationship: record for each article a measurement with property applicability, value the headers of its
    marked columns joined ' | '.
 1. TRANSCRIBE. Put every readable label in source_text with its bbox: article numbers, callout texts,

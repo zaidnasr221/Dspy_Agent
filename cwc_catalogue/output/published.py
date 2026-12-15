@@ -20,6 +20,8 @@ from cwc_catalogue.output.placement_values import (
 from cwc_catalogue.knowledge.fields import FINISH_FIELDS, PLACEMENT_FIELDS
 from cwc_catalogue.postprocess.angles import ANGLE_PROPERTIES
 from cwc_catalogue.postprocess.lengths import pair_key
+from cwc_catalogue.knowledge.numbers import length_units, parse_length
+from cwc_catalogue.knowledge.rules import knowledge
 
 FIELDS = ('depth', 'constraint', *FINISH_FIELDS)  # the published article's own values; constraint is published only
 SIZES = ('depth', 'constraint')
@@ -83,6 +85,31 @@ def _size(fact):
         return _value(fact)
     return dict(width=_range(pair.width[0], pair.width[-1]), height=_range(pair.height[0], pair.height[-1]))
 
+INFILL = knowledge('printed_size')['infill_names']
+
+def _infill(key):
+    """An other key naming the infill the article is used with (printed_size.json infill_names): the name starts
+    with it ('infill_mm'); a rule that only mentions it ('length_edge_as_per_infill_dim') is not."""
+    return key.casefold().startswith(tuple(INFILL))
+
+def _infill_values(facts, unit):
+    """The infill values as printed, each once: a plain number in mm, anything else ('9 (44.2)', '6mm glass or
+    composite sh.') as text."""
+    found = {}
+    for fact in facts:
+        value = fact.get('value')
+        for part in value if isinstance(value, list) else str(value).split(' | '):
+            text = ' '.join(str(part).split())
+            # the column's unit joined to a text cell ('9 (44.2) mm') is not printed in it: a text not ending in a number
+            last = text.rsplit(' ', 1)
+            if len(last) == 2 and last[1].casefold() in length_units() and not re.search(r'\d$', last[0]):
+                text = last[0]
+            parsed = parse_length(text, fact.get('unit') or unit) if text else None
+            number = parsed[0] if parsed and parsed[1] is None else None
+            if text:
+                found.setdefault(text.casefold(), text if number is None else _degrees(round(number, 3)))
+    return list(found.values()) or None
+
 def _degrees(value):
     return int(value) if float(value).is_integer() else round(value, 3)
 
@@ -113,6 +140,7 @@ def _article(article, rows, unit='mm'):
             and key not in ('description', 'model_role')
             and not (key in ANGLE_PROPERTIES and article.get('constraint_angle'))  # published as constraint_angle
             and not (placements and key.startswith(PLACED))
+            and not _infill(key)  # published as infill_constraint
         ):
             other[key] = section_size(text, unit) or text  # '20 x 16 mm' is {"width": 20, "height": 16}
             seen.add(text)
@@ -134,6 +162,8 @@ def _article(article, rows, unit='mm'):
         profile_role=None,  # the class, set by the classification service
         depth=fields['depth'],
         constraint=fields['constraint'],
+        # the infill (glass) the article is used with, as printed (engineer 2026-12-15)
+        infill_constraint=_infill_values([v for k, v in (article.get('other') or {}).items() if _infill(k)], unit),
         constraint_angle=_angle(article.get('constraint_angle')),
         **summary,
         material=fields['material'],

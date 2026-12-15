@@ -50,6 +50,10 @@ class Article(Record):
         description='A size printed on the part that limits its use: 5, [6, 13], 8 (Ø8); a width and a height the '
         'page names as {"width": 12, "height": [6, 10]}; two sizes printed with no names as printed, "12 x 8 mm".'
     )
+    infill_constraint: list[int | float | str] | None = Field(
+        description='The infill (glass or panel) thicknesses the part is used with, from a selection table, each as '
+        'printed: 6, 34.76, "9 (44.2)"; null when no such table names the part.'
+    )
     constraint_angle: Size | None = Field(
         description='An angle in degrees printed on the part that limits its use, in a table or on a profile sheet: '
         '90, [0, 15], or the angles of one page as text "90° | 135°".'
