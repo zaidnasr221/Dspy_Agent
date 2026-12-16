@@ -14,7 +14,6 @@
   "center_to_center_spacing": "spacing",
   "qty": "quantity",
   "colour": "color",
-  "weight": "mass_per_length",
   "weight_g_m": "mass_per_length",
   "weight_kg_m": "mass_per_length",
   "weight_per_length": "mass_per_length",

@@ -142,3 +142,53 @@ def test_a_printed_pairing_in_a_table_is_used_with():
     assert _used_with(printed, table) and not _used_with(printed, drawing)
     assert _used_with(dict(basis='drawing_reading', relation_clarification='Used with'), drawing)
     assert not _used_with(dict(basis='drawing_reading', relation_clarification='pivot'), table)
+
+def test_a_name_size_in_a_table_comes_before_a_size_only_an_assembly_drawing_prints():
+    named = dict(_fact(8, 3, 'mm'), evidence=ref(3, 'detail', 'Inner gasket 8mm'))
+    table = detail_output(3, rows=[article_row('o1', other=dict(size_in_name=named))])
+    drawn = dict(_fact(7, 30, 'mm'), evidence=ref(30, 'detail'))
+    drawing = detail_output(30, view='assembly_section_2d', rows=[article_row('o2', other=dict(printed_size=drawn))])
+    articles, _ = _build(table, drawing)
+    assert articles['G1']['constraint']['value'] == 8
+
+def test_one_partner_printed_beside_an_article_is_no_composite():
+    rows = [
+        article_row('o1', profile_id='G7', other=dict(profile=_fact('A1', 3))),
+        article_row('o2', profile_id='A1', role='other'),
+    ]
+    _, assemblies = _build(detail_output(3, rows=rows))
+    assert not [a for a in assemblies['assemblies'] if a['relation'] == 'composed']
+
+def test_a_weight_per_piece_is_no_mass_per_length():
+    row = article_row('o1', other=dict(weight=_fact('12 g/pc', 3)))
+    articles, _ = _build(detail_output(3, rows=[row]))
+    assert 'weight' in articles['G1']['other'] and 'mass_per_length' not in articles['G1']['other']
+
+def test_the_parts_of_a_composite_are_not_also_used_with_it():
+    rows = [
+        article_row('o1', profile_id='K10', role='other', other=dict(profile=_fact('A1 | A2', 3))),
+        article_row('o2', profile_id='A1', role='other'),
+        article_row('o3', profile_id='A2', role='other'),
+    ]
+    pair = dict(
+        assembly_id='r1',
+        detail_id='d3table',
+        page=3,
+        relation='used_with',
+        participants=[dict(article='K10', role='source'), dict(article='A1', role='target')],
+        evidence=ref(3),
+        evidence_status='explicit',
+    )
+    _, assemblies = _build(detail_output(3, rows=rows, assemblies=[pair]))
+    assert [a['relation'] for a in assemblies['assemblies']] == ['composed']
+
+def test_a_one_word_name_inside_another_is_another_name():
+    from cwc_catalogue.postprocess.deliverables import _printed_role
+
+    def row(description):
+        return dict(other=dict(description=dict(value=description)), profile_role='other')
+
+    record = dict(conflicts=[])
+    first, second = dict(page=3, view_type='table'), dict(page=5, view_type='table')
+    assert _printed_role(record, [(row('Cap'), first), (row('Cover cap'), second)]) == 'Cap'
+    assert [c['field'] for c in record['conflicts']] == ['printed_role']

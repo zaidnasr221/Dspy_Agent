@@ -113,10 +113,13 @@ def _printed_role(record, rows):
     def bare(text):  # case and spaces apart
         return ''.join(text.casefold().split())
 
+    def part_of(short, full):  # the same name, or a name of two words or more inside another ('Clamp block')
+        return bare(short) == bare(full) or (len(short.split()) >= 2 and bare(short) in bare(full))
+
     for other_rank, text, other_page in named[1:]:
-        if any(bare(text) in bare(n) for n in names):  # the same name, or a part of one taken ('Clamp block')
+        if any(part_of(text, n) for n in names):
             continue
-        longer = next((i for i, n in enumerate(names) if bare(n) in bare(text)), None)
+        longer = next((i for i, n in enumerate(names) if part_of(n, text)), None)
         if longer is not None:  # the full name of one taken ('14mm Clamp block for 2 sided structural'): it
             names[longer] = text
             continue
@@ -365,6 +368,8 @@ def _merge(rows):
             extras.append(('length', row['depth']))
         for printed, value in extras:
             name = other_name(printed, _role_text(row))
+            if name == 'weight' and _per_length(value):  # '284 g/m': a weight per length (review 2026-12-16)
+                name = 'mass_per_length'
             if name in SIZES and field_name(printed) not in SIZES and isinstance(value, dict):
                 # a size kept under the name it was printed with ('thickness'): shown beside it when the article has
                 # several sizes ('3 mm (thickness) | 8 mm')
@@ -447,6 +452,14 @@ def _merge(rows):
         record['evidence_status'] = 'explicit'
     record['conflicts'] = merge_conflicts(record['conflicts'], observed)
     return record
+
+def _per_length(fact):
+    """A weight printed per length ('284 g/m', unit 'kg/m'), not per piece ('12 g/pc')."""
+    fact = fact if isinstance(fact, dict) else {}
+    return (
+        re.search(r'(?<![^\W\d_])k?g\s*/\s*m(?:tr|etre|eter)?\b', f"{fact.get('value')} {fact.get('unit') or ''}", re.I)
+        is not None
+    )
 
 def _specific_materials(readings):
     """A general material word ('rubber') read beside a material it covers ('EPDM') is that material: its readings
@@ -826,11 +839,12 @@ def _printed_limit(article, rows, kind, candidates, fields):
                 for key, text in kind.values(fact)
             ]
 
-    # a size printed in the article's name gives the constraint only when no other size is printed for it, and is
-    # never asked about beside one (engineer 2026-12-16)
-    printed = [size for size in entries if size.beside or not size.named]
+    # a size printed in the article's name gives the constraint only when no table or profile sheet prints another
+    # size for it, and is never asked about beside one (engineer 2026-12-16); it still comes before a size only an
+    # assembly drawing prints, as any size a table or profile sheet prints does (2.1)
+    printed = [size for size in entries if (size.beside or not size.named) and size.rank != DRAWING]
     if kind is SIZE and printed:
-        entries = printed
+        entries = [size for size in entries if size.beside or not size.named]
     if any(size.rank != DRAWING for size in entries):  # a drawing's size, beside a better one, raises no question
         entries = [size for size in entries if size.rank != DRAWING]
     entries = _one_size_each(entries)
@@ -1040,8 +1054,8 @@ def _infills_used_with(articles, assemblies):
 
 def _composed(outputs, aliases, numbered):
     """{id(output): 'composed' relations}: a composite article read with the articles it is made of
-    (scope_rules.json component_names: 'K10' read with 'profile: A1 | A2'), each printed as an article of the
-    catalogue (review 2026-12-16). One relation per composite article, in the first detail that reads it."""
+    (scope_rules.json component_names: 'K10' read with 'profile: A1 | A2'), two or more, each printed as an article
+    of the catalogue (review 2026-12-16). One relation per composite article, in the first detail that reads it."""
     found = {}  # composite article -> (its first output, its row there, its parts, evidence)
     for output in outputs:
         for row in output['article_database']:
@@ -1061,6 +1075,8 @@ def _composed(outputs, aliases, numbered):
                 first[3].extend(e for e in evidence if e not in first[3])
     relations = defaultdict(list)
     for whole, (output, row, parts, evidence) in found.items():
+        if len(parts) < 2:  # made of two articles or more: one partner printed beside it is what it is used with
+            continue
         relations[id(output)].append(
             dict(
                 assembly_id=f"composed:{output['detail_id']}:{whole}",
@@ -1224,12 +1240,20 @@ def build(catalogue, outputs, issues=None):
     labels = {a['label'] for a in articles}
     numbered = {a['profile_id'] for a in articles if a.get('profile_id')}
     composed = _composed(outputs, aliases, numbered)
+    groups = [
+        (r['participants'][0]['article'], {p['article'] for p in r['participants']})
+        for items in composed.values()
+        for r in items
+    ]
     assemblies = []
     for output in outputs:
         for item in [*output['assembly_database'], *composed.get(id(output), [])]:
             item = deepcopy(item)
             for participant in item['participants']:
                 participant['article'] = aliases.get(participant['article'], participant['article'])
+            parts = {p['article'] for p in item['participants']}
+            if item['relation'] == 'used_with' and any(whole in parts and parts <= group for whole, group in groups):
+                continue  # the parts of a composite article are its 'composed' relation, not used with it too
             fastener = item.get('fastener_assigned')
             if fastener and fastener.get('article_id') in aliases:
                 fastener['article_id'] = aliases[fastener['article_id']]
