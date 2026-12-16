@@ -190,9 +190,14 @@ def test_values_differing_on_one_page_are_all_kept_and_only_two_pages_are_a_conf
     record = _merge(rows)
     assert record['other']['infill_mm']['value'] == '28 mm | 30 mm' and record['conflicts'] == []
     rows.append(_row(58, dict(infill_mm=dict(infill, value='32 mm', evidence=[dict(page=58, kind='table')]))))
-    record = _merge(rows)  # the same level on another page prints another value: none, with the question
-    assert 'infill_mm' not in record['other'] and texts(record['conflicts']) == [
-        'infill_mm: 28 mm (p22) | 30 mm (p22) | 32 mm (p58)'
+    record = _merge(rows)  # infills add up across pages: the part's infill_constraint, never a conflict (5.4.11)
+    assert record['other']['infill_mm']['value'] == '28 mm | 30 mm | 32 mm' and record['conflicts'] == []
+    width = dict(value='12 mm', unit=None, evidence=[dict(page=58, kind='table')])
+    rows = [rows[0], _row(58, dict(infill_mm=infill, hole_width=width))]
+    rows[0][0]['other']['hole_width'] = dict(width, value='10 mm', evidence=[dict(page=22, kind='table')])
+    record = _merge(rows)  # another value of the same level on another page: none, with the question
+    assert 'hole_width' not in record['other'] and texts(record['conflicts']) == [
+        'hole_width: 10 mm (p22) | 12 mm (p58)'
     ]
 
 def test_a_depth_printed_as_a_depth_is_kept_and_a_bare_size_is_a_constraint():
@@ -245,7 +250,8 @@ def test_values_of_one_page_printed_on_two_lines_are_kept_too():
 def test_sizes_named_in_other_ways_are_read_by_their_words():
     from cwc_catalogue.postprocess.deliverables import other_name
 
-    assert other_name('Nominal gasket size') == 'nominal_size'
+    assert other_name('Nominal gasket size', 'Inner gasket') == 'nominal_size'  # the gasket's own size
+    assert other_name('Nominal gasket size', 'Glazing adaptor') == 'nominal_gasket_size'  # another part's
     assert other_name('section_height') == 'printed_height' and other_name('vertical_dimension') == 'printed_height'
     assert other_name('Width') == 'printed_width' and other_name('thickness') == 'size'
     assert other_name('gasket_size') == 'gasket_size' and other_name('width_in_name') == 'width_in_name'

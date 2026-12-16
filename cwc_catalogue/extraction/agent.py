@@ -93,7 +93,7 @@ class CatalogueAgent(SourceChecks):
         retry_pages=None,
         fresh_read=False,
     ):
-        self.workers = max(1, int(workers or 8))
+        self.workers = max(1, int(8 if workers is None else workers))
         load_dotenv(PROJECT_ROOT / '.env', override=False)
         self.model_config = resolve_model(backend, model)
         self.out = Path(out)
@@ -153,7 +153,9 @@ class CatalogueAgent(SourceChecks):
         """The piece-layout rules, for a page whose text (native or OCR) prints a spacing, edge-distance,
         bound or count word, and for a page with no text to check."""
         search = self.run / 'search_ocr_v1' / f'p{unit["pdf_page"]:04}.json'
-        text = (folder / 'native.txt').read_text(encoding='utf-8') + (read(search)['text'] if search.exists() else '')
+        # the whole page's text, not the region's (native.txt holds the region's lines only)
+        page = read(self.run / 'index' / f'p{unit["pdf_page"]:04}.json').get('native_text') or ''
+        text = page + (read(search)['text'] if search.exists() else '')
         return PIECE_LAYOUT_RULES if not text.strip() or names_spacing(text) else ''
 
     def _read_visual(self, unit_id: str) -> dict:

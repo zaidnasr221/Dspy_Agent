@@ -10,6 +10,8 @@
   "non_curtain_wall_page_share": 0.5,
   "_unnumbered_roles_comment": "Roles for what fills the opening (supplied by others, never a catalogue article). A part with a printed article number is a part that works WITH it, so it never keeps one of these roles.",
   "unnumbered_roles": ["glass", "infill"],
+  "_packing_words": "Words that make a header or property a packing unit (pieces per pack), never a quantity, when it names nothing else than a count: 'Qty/VE', 'Pcs/VE', 'Pack'; 'Weight/pack' keeps its own name. Used only when the outputs are built (articles.field_name), so it stays out of the reading contract.",
+  "packing_words": ["ve", "pack", "pck"],
   "count_unit_words": ["pcs", "pc", "pieces", "piece", "no", "no.", "nos", "nos.", "off", "units", "unit"],
   "count_per_words": ["per", "/", "each", "for each", "for every", "every"],
   "count_minimum_words": ["min", "min.", "minimum", "at least"],

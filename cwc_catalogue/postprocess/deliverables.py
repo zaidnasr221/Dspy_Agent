@@ -239,7 +239,12 @@ def _resolve(field, entries, keep_all=False):
         where = {k: base.get(k) for k in keys if k in base}
         value = dict(
             {k: v for k, v in where.items() if v is not None and all(g['fact'].get(k) == v for g in own)},
-            value=' | '.join(claim_text(g['fact']).replace(' – ', '-') for g in top),
+            # a size kept under the name it was printed with says it ('3 mm (thickness) | 8 mm')
+            value=' | '.join(
+                claim_text(g['fact']).replace(' – ', '-')
+                + (f" ({g['fact']['size_name']})" if len(top) > 1 and g['fact'].get('size_name') else '')
+                for g in top
+            ),
             unit=None,
             evidence=list({json.dumps(e, sort_keys=True): e for e in evidence}.values()),
         )
@@ -271,7 +276,7 @@ def _row_readings(row, name, fact, level, levels):
             return conflict['place'] == place_of(fact)
         return any(text(c) == taken for c in conflict['claims'])
 
-    here = [c for c in row.get('conflicts') or [] if other_name(c['field']) == name and at_value(c)]
+    here = [c for c in row.get('conflicts') or [] if other_name(c['field'], _role_text(row)) == name and at_value(c)]
     readings = []  # in the order the detail printed them
     for claim in (claim for conflict in here for claim in conflict['claims']):
         if text(claim) == taken:
@@ -345,8 +350,12 @@ def _merge(rows):
         extras = list(row.get('other', {}).items())
         if nonnumeric_depth(row.get('depth')):
             extras.append(('length', row['depth']))
-        for name, value in extras:
-            name = other_name(name)
+        for printed, value in extras:
+            name = other_name(printed, _role_text(row))
+            if name in SIZES and field_name(printed) not in SIZES and isinstance(value, dict):
+                # a size kept under the name it was printed with ('thickness'): shown beside it when the article has
+                # several sizes ('3 mm (thickness) | 8 mm')
+                value = dict(value, size_name=field_name(printed).replace('_', ' '))
             found, read = _row_readings(row, name, value, level, levels)
             resolved += read
             for fact, rank in found:
@@ -357,7 +366,7 @@ def _merge(rows):
                     extras_of[name].append((fact, output['page'], rank))
         # the detail's own conflicts read as its values above are decided there; any other stays a question
         left = [c for c in row.get('conflicts') or [] if not any(c is r for r in resolved)]
-        record['conflicts'] += [dict(c, field=other_name(c['field'])) for c in left]
+        record['conflicts'] += [dict(c, field=other_name(c['field'], _role_text(row))) for c in left]
         record['systems'] = sorted(set(record['systems']) | set(row.get('system') or []))
         record['occurrences'].append(
             dict(
@@ -408,10 +417,15 @@ def _merge(rows):
     for name, entries in extras_of.items():
         # sizes and angles of drawings only: kept, 'a | b'
         drawn = (name in SIZES or name in ANGLE_PROPERTIES) and all(e[2] == DRAWING for e in entries)
+        if all(infill_name(name, e[0]) for e in entries):
+            # the infills the part is used with: every row and page adds one, never a conflict (ADR 5.4.11)
+            best = min(e[2] for e in entries)
+            entries, drawn = [(fact, page, best) for fact, page, _ in entries], True
         value, conflict = _resolve(name, [(*e, False) for e in entries], keep_all=drawn)
         if conflict:
             record['conflicts'].append(conflict)
         if value is not None:
+            value.pop('size_name', None)  # shown in the joined sizes only; not a field of a value
             record['other'][name] = value
     record['printed_role'] = _printed_role(record, rows)
     if any(r['evidence_status'] == 'explicit' for r, _ in rows):
@@ -457,16 +471,31 @@ IN_NAME = knowledge('printed_size')['in_name']  # the size printed inside the pr
 SIZES = (*SIZE_PROPERTIES, *(n for n in BESIDE_SHAPE if n not in SIZE_PROPERTIES))
 SIZE_WORDS = knowledge('printed_size')['size_words']
 WHOLE_PART_WORDS = {word for word, _ in SIZE_WORDS} | set(knowledge('printed_size')['whole_part_words'])
+PART_WORDS = set(knowledge('printed_size')['part_words'])
+INFILL_NAMES = tuple(knowledge('printed_size')['infill_names'])
 
-def other_name(text):
+def other_name(text, role=None):
     """The name of a value read for an article (field_name), a size read under another name by its words
     (knowledge/printed_size.json size_words): 'nominal_gasket_size' is nominal_size, 'section_height'
-    printed_height, so it gives the constraint (engineer)."""
+    printed_height, so it gives the constraint (engineer). A word naming a kind of part (part_words: 'gasket',
+    'screw') is the article itself only when its printed name (role) holds it: a gasket's thickness printed on an
+    adaptor's row is the gasket's, and keeps its name."""
     name = field_name(text)
     words = name.split('_')
-    if name in SIZES or name in IN_NAME or set(words) - WHOLE_PART_WORDS:  # a size of a piece, a part or a gap
+    own = WHOLE_PART_WORDS | {w for w in PART_WORDS if w in (role or '').casefold()}
+    if name in SIZES or name in IN_NAME or set(words) - own:  # a size of a piece, a part or a gap
         return name
     return next((size for word, size in SIZE_WORDS if word in words), name)
+
+# the name a size was printed with, shown after it ('3 mm (thickness)'): words of size names only, never a condition
+SIZE_NAME = re.compile(r'\s*\((?:%s)(?: (?:%s))*\)$' % (('|'.join(sorted(WHOLE_PART_WORDS | PART_WORDS)),) * 2), re.I)
+
+def infill_name(name, fact=None):
+    """A name for the infill (the glass or panel) the article is used with (printed_size.json infill_names: the name
+    starts with one), holding a number: 'infill_mm: 6'; 'infill_type: glass' names no thickness and stays in other."""
+    if not str(name).casefold().startswith(INFILL_NAMES):
+        return False
+    return fact is None or any(ch.isdigit() for ch in str((fact or {}).get('value')))
 
 def _size_key(fact):
     """A printed length as (mm,) or (min, max) - '5', '6-7 mm', '5 – 7', [6, 7], 'Ø8' -, or two sizes printed for
@@ -475,7 +504,7 @@ def _size_key(fact):
         return None
     value = fact['value']
     if isinstance(value, str):  # a diameter is its size: 'Ø8' is 8 (engineer)
-        value = value.strip().lstrip('Øø⌀').strip()
+        value = SIZE_NAME.sub('', value.strip().lstrip('Øø⌀').strip())
     found = length_key(value, fact.get('unit'))
     if found is None:
         return pair_key(value, fact.get('unit'))

@@ -2,7 +2,7 @@
 
 Not part of the pipeline: nothing it writes changes an output. It reads a finished run's detail outputs,
 takes the names in other that no field takes (the knowledge maps the names it knows by their words:
-articles.field_name, deliverables.other_name), and asks the model, in one text call per 150 names, which
+articles.field_name, deliverables.other_name), and asks the model, in one text call per 80 names, which
 field each belongs to, or other. The answers are written for the reviewer and the engineer:
 
     python -m cwc_catalogue.tools.field_map <results folder> --budget-usd 1
@@ -18,13 +18,29 @@ from collections import defaultdict
 from pathlib import Path
 
 from cwc_catalogue.postprocess.angles import ANGLE_PROPERTIES
-from cwc_catalogue.postprocess.deliverables import IN_NAME, SIZES, other_name
+from cwc_catalogue.postprocess.deliverables import IN_NAME, SIZES, infill_name, other_name
 from cwc_catalogue.core.storage import dump, read
 from cwc_catalogue.knowledge.fields import ARTICLE_FIELDS
 
-KNOWN = {*ARTICLE_FIELDS, *SIZES, *IN_NAME, *ANGLE_PROPERTIES}
+# names the outputs already handle by name: the fields, sizes and angles, and the other values they publish as
+# they are (a rule, what a count is per, a packing unit); infill names are handled by their value (infill_name)
+KNOWN = {
+    *ARTICLE_FIELDS,
+    *SIZES,
+    *IN_NAME,
+    *ANGLE_PROPERTIES,
+    'length_rule',
+    'quantity_rule',
+    'quantity_basis',
+    'packing_unit',
+    'alternative',
+    'system_variant',
+    'applicability',
+    'designation',
+    'note',
+}
 EXAMPLES = 3
-BATCH = 150
+BATCH = 80  # names per call: their answers with reasons fit the output cap
 
 def unknown_names(outputs, answered=()):
     """The names in the articles' other that no field takes and that are not answered yet, each with a few
@@ -33,8 +49,8 @@ def unknown_names(outputs, answered=()):
     for output in outputs:
         for row in output['article_database']:
             for key, value in (row.get('other') or {}).items():
-                name = other_name(key)
-                if name in KNOWN or name in answered:
+                name = other_name(key, row.get('profile_role'))
+                if name in KNOWN or name in answered or infill_name(name, value if isinstance(value, dict) else None):
                     continue
                 if len(found[name]) < EXAMPLES:
                     fact = value if isinstance(value, dict) else dict(value=value)

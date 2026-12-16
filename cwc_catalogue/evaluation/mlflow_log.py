@@ -7,6 +7,8 @@
 A run folder is the folder given to --out (its latest run is taken) or the run itself. Nothing is read again and no
 model is called: the published files, the cost ledger and, with --ground-truth, the score against the engineer's
 sample are logged. The MLflow store is ./mlflow.db (files in ./mlruns) unless MLFLOW_TRACKING_URI says otherwise.
+Runs logged before the package was renamed are under the experiment facade_dspy: pass --experiment facade_dspy
+to add to them; new runs go to cwc_catalogue.
 """
 
 import argparse

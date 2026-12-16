@@ -44,7 +44,7 @@ def size_mm(number, unit):
 
 def field_name(text):
     words = set(re.findall(r'[^\W\d_]+', rules.norm(text)))
-    packing = set(rules.knowledge('catalogue_conventions')['packing_words'])
+    packing = set(rules.knowledge('scope_rules')['packing_words'])
     counts = {'qty', 'quantity', 'per', *rules.knowledge('scope_rules')['count_unit_words']}
     if words & packing and not words - packing - counts:
         return 'packing_unit'  # a count per pack ('Qty/VE'), never a quantity; 'Weight/pack' keeps its name

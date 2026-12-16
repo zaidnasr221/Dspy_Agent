@@ -131,7 +131,7 @@ and any long-prompt tier) are in `cwc_catalogue/knowledge/model_prices.json`, on
 with its provider. Any vision model listed there can be used with `--model` on its own backend;
 an unlisted model is refused, so the budget is never computed with wrong prices.
 
-The side tool `extraction.field_map` uses the backend and
+The side tool `tools.field_map` uses the backend and
 model of the run it reads (its `model_selection.json`). Override with `--backend` / `--model`.
 
 Environment variables (in `.env` or the shell):

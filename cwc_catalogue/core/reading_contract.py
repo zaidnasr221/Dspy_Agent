@@ -32,7 +32,9 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # or reviewed (engineering decision).
 # region_extraction 16, selected_source_verification 5: the system type is CC (a pressure plate or a cover
 # cap) or SG (glass bonded by silicone), as read; no semi-SG and no per-relation system_part.
-# region_extraction 17: the CC, semi-SG and SG parts come from knowledge/system_profiles.json (decided_by, typical_parts).
+# region_extraction 17: the CC and SG parts come from knowledge/system_profiles.json (decided_by, typical_parts).
+# 2026-12-16 (prompt and schema change, so a new contract by their hashes): the system type may also be semi-SG,
+# a CC part with structural silicone (engineer).
 # region_extraction 18, selected_source_verification 6: a callout number goes to the part its leader ends on;
 # a number not read in full is left null.
 # region_extraction 19: a mark printed beside an article number ('*', '†') is part of it.

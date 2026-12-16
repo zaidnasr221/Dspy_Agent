@@ -5,13 +5,13 @@
 ```mermaid
 flowchart LR
     PDF[Catalogue PDF] --> SRC[document/source<br/>render, native text, OCR index]
-    SRC --> PIPE[pipeline/agent<br/>identity, regions, pilot]
+    SRC --> PIPE[extraction/agent<br/>identity, regions, pilot]
     PIPE -->|prompt + images| BE[backends<br/>OpenAI / Anthropic]
     BE -->|JSON reading| CON[contracts<br/>schema, normalize, validate]
     CON --> PIPE
-    PIPE --> CHK[pipeline/checks<br/>source review, relation check]
+    PIPE --> CHK[extraction/checks<br/>source review, relation check]
     PIPE --> OUT[output/export]
-    OUT --> CAT[catalogue<br/>databases, assembly, deliverables]
+    OUT --> CAT[postprocess<br/>databases, assembly, deliverables]
     CAT --> PUB[output/published<br/>deliverable format, answers]
     PUB --> FILES[(data/<br/>article_db, relation_db,<br/>questions, references)]
     KN[knowledge/*.json<br/>printed wording, units, rules] -.-> CON

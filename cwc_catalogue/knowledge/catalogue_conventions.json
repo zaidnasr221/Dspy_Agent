@@ -14,8 +14,6 @@
   "_page_reference_words": "A printed reference to a page ('see page 12', 'refer to p. 4', 'continued on sheet 3'): one of the verbs, then one of the nouns, then the number. The phrases of spacing_notation.json reference_markers are references too.",
   "page_reference_words": {"verbs": ["see", "refer", "refer to", "continued on", "as defined at", "as defined on"], "nouns": ["page", "p.", "pg", "pg.", "sheet"]},
   "_non_article_words": "A label starting with one of these words, then a number ('POSITION 1', 'Detail 3', 'Fig 12'), names a step, a drawing or a page, never an article; nor does a phone or fax number, a P.O. box, a standard (DIN, ISO), a document or a test report number.",
-  "_packing_words": "Words that make a header or property a packing unit (pieces per pack), never a quantity, when it names nothing else than a count: 'Qty/VE', 'Pcs/VE', 'Pack'; 'Weight/pack' keeps its own name.",
-  "packing_words": ["ve", "pack", "pck"],
   "non_article_words": ["position", "pos", "step", "detail", "section", "page", "fig", "figure", "sheet", "view", "note", "scale", "tel", "fax", "p.o. box", "din", "iso", "document", "test report"],
   "ditto_markers": ["- do -", "do.", "ditto", "〃", "\""],
   "_profile_section_headings": "Headings that open a section of profile drawings, read in a page's header or title: the reader classifies such a page as profile_drawings. Any catalogue: add a heading here, never in a prompt.",
