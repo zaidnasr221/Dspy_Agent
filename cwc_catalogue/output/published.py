@@ -282,7 +282,7 @@ def _review(article_db, assembly_db):
 def lowercase(value, key=None):
     """Every text of a deliverable in lowercase, so the same word is never two values. An article ID stays
     exactly as printed (profile_id, a fastener that can be one, and the article printed as an alternative), as do
-    the catalogue name and the system code (SG / CC)."""
+    the catalogue name and the system code (SG / CC / semi-SG)."""
     if isinstance(value, dict):
         return {k: lowercase(v, k) for k, v in value.items()}
     if isinstance(value, list):

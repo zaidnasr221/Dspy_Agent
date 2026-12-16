@@ -10,7 +10,7 @@ class Record(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
 # Generic vocabularies (manufacturer independent). 'other' is always allowed with a clarification.
-SystemType = Literal['SG', 'CC']
+SystemType = Literal['SG', 'CC', 'semi-SG']
 ProfileRole = str  # the part's name as printed; no fixed classes
 RelationType = Literal['clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other']
 EvidenceStatus = Literal['explicit', 'visual', 'unresolved']

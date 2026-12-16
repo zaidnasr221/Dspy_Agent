@@ -1,5 +1,5 @@
 {
-  "_doc": "Guides the model's system_type decision (CC or SG) from the parts printed or drawn in a detail; the reading rules show it to the model. The code never computes a system from it.",
+  "_doc": "Guides the model's system_type decision (CC, SG or semi-SG) from the parts printed or drawn in a detail; the reading rules show it to the model. The code never computes a system from it. semi-SG: a detail showing a CC part (decided_by of CC) and structural silicone (decided_by of semi-SG) together; only structural silicone counts, never a weather-seal silicone (engineer 2026-12-16).",
   "systems": {
     "CC": {
       "decided_by": [
@@ -28,12 +28,29 @@
         "glass support"
       ]
     },
+    "semi-SG": {
+      "decided_by": [
+        "structural silicone",
+        "structural sealant",
+        "structural bond"
+      ],
+      "typical_parts": [
+        "mullion",
+        "transom",
+        "pressure plate",
+        "cover cap",
+        "structural silicone",
+        "inner gasket",
+        "outer gasket",
+        "glass",
+        "screw"
+      ]
+    },
     "SG": {
       "decided_by": [
         "structural silicone",
         "structural sealant",
-        "structural bond",
-        "silicone"
+        "structural bond"
       ],
       "typical_parts": [
         "mullion",

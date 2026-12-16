@@ -10,7 +10,7 @@ Check, in this order:
    another page prints it, since the article is completed from its other pages after reading - report
    that as a 'question' at most);
 4. each detail's system_type follows from its parts: CC when an assembly view shows any of: {cc_decided_by};
-   otherwise null (SG is set after reading; null is right for a table or a single profile view);
+   semi-SG when it shows one of those and also {semi_sg_decided_by}; otherwise null (SG is set after reading; null is right for a table or a single profile view);
 5. every value (depth, spacing, edge_spacing, quantity, bound, offset) is printed on the page and
    attached to the right part, rail or datum; verify the reference part for a per-part quantity.
    An edge_reference offset carries a sign the reader adds for its direction (positive inward from

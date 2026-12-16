@@ -66,7 +66,8 @@ Work in this order:
    Sill, Head ... only when printed or clearly shown; on a key plan (a small elevation marking where the section
    is cut), the name printed at the mark. A mark with no printed name gives no position.
    system_type, only for an assembly view (null for profile_2d and table): CC when THIS detail shows any of
-   {cc_decided_by}; otherwise null (the export records SG). Typical CC parts, a guide for recognising parts and
+   {cc_decided_by}; semi-SG when it shows one of those and also {semi_sg_decided_by} (a weather-seal silicone
+   is not structural and does not count); otherwise null (the export records SG). Typical CC parts, a guide for recognising parts and
    never a reason to add one that is not drawn: {cc_parts}.
 4. COMPONENTS (nodes). One node per physical part shown or listed: profile, gasket, isolator,
    spacer, setting block, bracket, cleat, anchor, fastener, glass, sealant, tool, accessory.

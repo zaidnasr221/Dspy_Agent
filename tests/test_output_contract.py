@@ -34,10 +34,14 @@ def test_other_needs_clarification_and_visual_needs_reason():
     with pytest.raises(ValueError, match='inference_reason'):
         validate_output(bad)
 
-def test_semi_sg_is_not_a_system_type_and_unknown_article_rejected():
-    bad = detail(system=dict(type='semi-SG', evidence=['toggle', 'pressure plate'], evidence_status='explicit'))
+def test_the_system_type_is_cc_sg_or_semi_sg_and_unknown_article_rejected():
+    ok = detail(
+        system=dict(type='semi-SG', evidence=['pressure plate', 'structural silicone'], evidence_status='visual')
+    )
+    validate_output(ok)  # a CC part with structural silicone (engineer 2026-12-16)
+    bad = detail(system=dict(type='unitised', evidence=['toggle'], evidence_status='explicit'))
     with pytest.raises(ValueError):
-        validate_output(bad)  # the system type is CC or SG
+        validate_output(bad)  # the system type is CC, SG or semi-SG
     bad = detail()
     bad['assembly_database'][0]['participants'][1]['article'] = 'NOT_IN_DATABASE'
     with pytest.raises(ValueError, match='unknown article'):

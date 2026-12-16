@@ -4,7 +4,7 @@ Built deterministically from the committed, verified extraction (no model call):
 - articles: every part shown in the detail, with depth / edge_spacing / spacing / quantity /
   material / finish / color and all else found, taken from the detail first and then from linked
   records on other pages (tables, profile sheets), always with the source page;
-- system: CC or SG as the model read it from the parts of the detail (never computed here);
+- system: CC, semi-SG or SG as the model read it from the parts of the detail (never computed here);
 - angles: every angle printed in the drawing, between the two parts its arms reach or for the whole detail;
 - assemblies: only graph-eligible (verified, undisputed) relationships, typed as
   clamped / bonded / fixed / supported / movement / insertion / other, with fastener_assigned only
@@ -568,7 +568,8 @@ def detail_outputs(
         did = detail['canonical_id']
         nodes = [e for e in entities if e['canonical_detail_id'] == did]
         claims = [claim for claim in assembly_database if claim['context']['canonical_id'] == did]
-        # The system type is the model's reading of the detail's parts (CC: pressure plate or cover cap); it is never
+        # The system type is the model's reading of the detail's parts (CC: pressure plate or cover cap; semi-SG: one
+        # of them with structural silicone); it is never
         # computed from part names. An assembly detail without them is SG (engineer); other views keep null.
         assembly_view = rules.view_feeds(detail.get('view_type')) == 'assembly'
         system_type = (detail.get('system_type') or 'SG') if assembly_view else None

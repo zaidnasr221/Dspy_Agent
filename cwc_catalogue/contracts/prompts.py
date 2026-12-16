@@ -19,13 +19,14 @@ _READING_RULES_TEMPLATE = _text('reading') + '\n'
 _PIECE_LAYOUT_TEMPLATE = '\n' + _text('piece_layout') + '\n'
 
 def _shared(text):
-    """The shared rules and the CC/SG deciding parts, filled in the same way in every prompt."""
+    """The shared rules and the CC / semi-SG deciding parts, filled in the same way in every prompt."""
     systems = rules.knowledge('system_profiles')['systems']
     return (
         text.replace('{leader_rule}', LEADER_RULE)
         .replace('{bonded_rule}', BONDED_RULE)
         .replace('{untrusted_rule}', UNTRUSTED_RULE)
         .replace('{cc_decided_by}', ', '.join(systems['CC']['decided_by']))
+        .replace('{semi_sg_decided_by}', ', '.join(systems['semi-SG']['decided_by']))
     )
 
 def render_reading_rules():

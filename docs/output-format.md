@@ -110,7 +110,7 @@ conclusions from it.
 ```
 
 - One record per detail with a published relation or a printed angle, by page.
-- `system`: `CC` when the detail shows a pressure plate or cover cap, else `SG`.
+- `system`: `CC` when the detail shows a pressure plate or cover cap; `semi-SG` when it also shows structural silicone; else `SG`.
 - `relation`: `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion` or `other: <clarification>`.
 - A part without a printed ID appears only inside a relation or an angle, by its printed name (or the drawn kind,
   e.g. "glass"). A relation is published when at least one part has an ID, or when every part is named in print
