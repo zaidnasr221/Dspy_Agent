@@ -61,17 +61,17 @@
           "note": null
         },
         {
-          "relation": "other: glazing gasket contact against glass.",
+          "relation": "sealed",
           "participants": [
             {
               "profile_id": "237583",
               "name": null,
-              "role": "source"
+              "role": "seal"
             },
             {
               "profile_id": null,
               "name": "glass",
-              "role": "target"
+              "role": "sealed_part"
             }
           ],
           "fastener": null,
@@ -95,17 +95,17 @@
           "note": null
         },
         {
-          "relation": "other: inner glazing gasket contact.",
+          "relation": "sealed",
           "participants": [
             {
               "profile_id": "235545",
               "name": null,
-              "role": "source"
+              "role": "seal"
             },
             {
               "profile_id": null,
               "name": "glass",
-              "role": "target"
+              "role": "sealed_part"
             }
           ],
           "fastener": null,
@@ -129,17 +129,17 @@
           "note": null
         },
         {
-          "relation": "other: inner glazing gasket contact.",
+          "relation": "sealed",
           "participants": [
             {
               "profile_id": "235546",
               "name": null,
-              "role": "source"
+              "role": "seal"
             },
             {
               "profile_id": null,
               "name": "glass",
-              "role": "target"
+              "role": "sealed_part"
             }
           ],
           "fastener": null,

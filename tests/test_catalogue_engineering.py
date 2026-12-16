@@ -99,7 +99,7 @@ def test_table_rows_and_callouts_share_catalogue_article_and_pages(tmp_path):
     plate = next(a for a in articles if a['profile_id'] == 'PP100')
     assert {o['page'] for o in plate['occurrences']} == {1, 2}
     assert plate['other']['description']['value'] == 'Pressure plate'
-    assert any(a['profile_id'] == '235 918-11.4' for a in articles)
+    assert any(a['profile_id'] == '235918-11.4' for a in articles)  # a space between digits is no part of it
 
 def test_every_relation_takes_the_system_type_the_reader_gave_its_detail(tmp_path):
     pdf = pdf_file(tmp_path / 'source.pdf', pages=2)

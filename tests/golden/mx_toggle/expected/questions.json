@@ -1078,13 +1078,6 @@
     }
   },
   {
-    "category": "conflict",
-    "message": "SG011: printed_role: Central gasket (p25) | Central gasket for wet finishing (p58)",
-    "provenance": {
-      "pdf_page": 25
-    }
-  },
-  {
     "category": "missing_information",
     "message": "SG011: not printed: depth, edge_spacing, spacing, quantity, material, finish, color",
     "provenance": {

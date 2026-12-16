@@ -7,7 +7,7 @@ Built deterministically from the committed, verified extraction (no model call):
 - system: CC, semi-SG or SG as the model read it from the parts of the detail (never computed here);
 - angles: every angle printed in the drawing, between the two parts its arms reach or for the whole detail;
 - assemblies: only graph-eligible (verified, undisputed) relationships, typed as
-  clamped / bonded / fixed / supported / movement / insertion / other, with fastener_assigned only
+  clamped / bonded / fixed / supported / movement / insertion / sealed / other, with fastener_assigned only
   for 'fixed'. Everything that cannot be stated with evidence goes to missing_information/unresolved.
 """
 
@@ -39,6 +39,7 @@ ROLE_BY_PREDICATE = {
     'inserted_into': ('inserted_part', 'host'),
     'clipped_into': ('inserted_part', 'host'),
     'moves_relative_to': ('moving_part', 'reference_part'),
+    'seals_against': ('seal', 'sealed_part'),
 }
 
 def _ref(provenance, kind='detail', text=None):

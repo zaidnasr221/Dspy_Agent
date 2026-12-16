@@ -47,8 +47,8 @@
       "color": null,
       "placements": [],
       "other": {
-        "inner_gasket": "jm132\n5 mm",
-        "glass_holder": "la026\n(black)",
+        "inner_gasket": "jm132 5 mm",
+        "glass_holder": "la026 (black)",
         "glass_support": "la027",
         "length": "h - 22 | l - 22",
         "quantity_rule": "as per sgu infills (profiles)",
@@ -83,7 +83,7 @@
       "other": {
         "quantity_dimensions": "shadow box perimiter",
         "glass_configuration": "shadowbox (sp0070)",
-        "glass_holder": "la025 | la026\n(black)",
+        "glass_holder": "la025 | la026 (black)",
         "glass_support": "la027",
         "length_rule": "shadow box perimiter (for shadow box infill)"
       },
@@ -96,7 +96,7 @@
     },
     {
       "profile_id": "SG011",
-      "printed_role": "central gasket",
+      "printed_role": "central gasket for wet finishing",
       "profile_role": null,
       "depth": null,
       "constraint": null,
@@ -398,7 +398,7 @@
         }
       ],
       "other": {
-        "inner_gasket": "jm001\n9 mm | jm010\n6-7 mm | jm132\n5 mm",
+        "inner_gasket": "jm001 9 mm | jm010 6-7 mm | jm132 5 mm",
         "glass_support": "la027",
         "length": "50 mm",
         "quantity_rule": "as per toggle distribution (piece articles for double glazing fixation)",
@@ -455,8 +455,8 @@
       ],
       "other": {
         "glass_configuration": "shadowbox (sp0070)",
-        "inner_gasket": "jm001\n9 mm | jm010\n6-7 mm | jm132\n5 mm",
-        "glass_holder": "la025 | la026\n(black)",
+        "inner_gasket": "jm001 9 mm | jm010 6-7 mm | jm132 5 mm",
+        "glass_holder": "la025 | la026 (black)",
         "quantity_basis": "panel"
       },
       "pages": [
@@ -559,7 +559,7 @@
       ],
       "other": {
         "glass_configuration": "shadowbox (sp0070)",
-        "inner_gasket": "jm132\n5 mm",
+        "inner_gasket": "jm132 5 mm",
         "glass_support": "la027",
         "length": "50 mm",
         "quantity_rule": "as per toggle distribution (piece articles for single glazing fixation)",

@@ -12,7 +12,9 @@ class Record(BaseModel):
 # Generic vocabularies (manufacturer independent). 'other' is always allowed with a clarification.
 SystemType = Literal['SG', 'CC', 'semi-SG']
 ProfileRole = str  # the part's name as printed; no fixed classes
-RelationType = Literal['clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'other']
+RelationType = Literal[
+    'clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'sealed', 'composed', 'other'
+]
 EvidenceStatus = Literal['explicit', 'visual', 'unresolved']
 InsertionDirection = Literal['exterior_to_interior', 'interior_to_exterior', 'top_down', 'bottom_up', 'side', 'other']
 ViewType = Literal['profile_2d', 'assembly_section_2d', 'assembly_isometric', 'assembly_orthographic', 'table']

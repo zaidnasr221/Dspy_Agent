@@ -253,7 +253,14 @@ def test_the_printed_role_is_the_table_then_the_profile_sheet_name_never_a_drawi
     assert texts(record['conflicts']) == ['printed_role: Transom 50 (p3) | Rail (p8)']
     tied = dict(conflicts=[])
     other_table = dict(page=5, view_type='table')
-    assert _printed_role(tied, [(row('Transom 50'), table), (row('Rail'), other_table)]) is None  # same level
+    # same level, another name: the first is kept and the other is asked about (review 2026-12-16)
+    assert _printed_role(tied, [(row('Transom 50'), table), (row('Rail'), other_table)]) == 'Transom 50'
+    assert texts(tied['conflicts']) == ['printed_role: Transom 50 (p3) | Rail (p5)']
+    part = dict(conflicts=[])  # a name holding another one is its full name: no question
+    assert _printed_role(part, [(row('Clamp block'), table), (row('9mm Clamp block for 2 sides'), other_table)]) == (
+        '9mm Clamp block for 2 sides'
+    )
+    assert part['conflicts'] == []
     one_page = dict(conflicts=[])  # two names on one page are both printed, not a conflict
     assert _printed_role(one_page, [(row('Transom 50'), table), (row('Rail'), table)]) == 'Transom 50 | Rail'
     assert texts(one_page['conflicts']) == []

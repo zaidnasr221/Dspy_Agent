@@ -81,7 +81,7 @@ def test_conflicts_merge_equivalent_values_and_all_source_pages():
 def test_material_follows_the_source_order_like_every_field():
     # engineer: two pages at one source level are null with a question; the same word in two cases is one value
     first = validate_output(detail())
-    first['article_database'][0]['material'] = dict(value='EPDM', evidence=[])
+    first['article_database'][0]['material'] = dict(value='PVC', evidence=[])
     second = deepcopy(first)
     second.update(page=43, detail_id='d2', assembly_database=[])
     second['article_database'][0]['material'] = dict(value='Rubber', evidence=[])
@@ -96,4 +96,4 @@ def test_material_follows_the_source_order_like_every_field():
     table = deepcopy(first)
     table.update(view_type='table')
     article = deliverables.build('test', [second, table])[0]['articles'][0]
-    assert article['material']['value'] == 'EPDM' and any(c['field'] == 'material' for c in article['conflicts'])
+    assert article['material']['value'] == 'PVC' and any(c['field'] == 'material' for c in article['conflicts'])

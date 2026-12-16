@@ -99,6 +99,22 @@ def canonical_material(text):
     return _material_map().get(norm(text), norm(text))
 
 @lru_cache(maxsize=None)
+def material_kinds():
+    """{general material: the specific materials it covers}, all canonical (scope_rules.json material_kinds)."""
+    return {
+        canonical_material(kind): frozenset(canonical_material(m) for m in materials)
+        for kind, materials in _rules().get('material_kinds', {}).items()
+    }
+
+def not_article_values():
+    """Names of columns that hold no value of the article (the page a table points to)."""
+    return frozenset(_rules().get('not_article_values', ()))
+
+def component_names():
+    """Names under which the articles a composite article is made of are recorded."""
+    return frozenset(_rules().get('component_names', ()))
+
+@lru_cache(maxsize=None)
 def _boilerplate():
     return re.compile('|'.join(_rules()['boilerplate_question_patterns']), re.I)
 

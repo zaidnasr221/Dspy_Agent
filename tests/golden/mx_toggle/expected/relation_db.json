@@ -100,17 +100,17 @@
           "note": null
         },
         {
-          "relation": "other: gasket-to-glass sealing interface.",
+          "relation": "sealed",
           "participants": [
             {
               "profile_id": null,
               "name": "inner gasket as per glass infill",
-              "role": "source"
+              "role": "seal"
             },
             {
               "profile_id": null,
               "name": "glass",
-              "role": "target"
+              "role": "sealed_part"
             }
           ],
           "fastener": null,

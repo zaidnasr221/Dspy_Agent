@@ -243,12 +243,12 @@ def test_catalogue_deliverables_follow_the_process(tmp_path):
     data = Path(result.snapshot_directory) / 'data'
     published = read(data / 'article_db.json')['articles']
     assert list(published[0]) == list(Article.model_fields)
-    assert {a['profile_id'] for a in published} >= {'PP100', 'CC200', '235 918-14.5'}
+    assert {a['profile_id'] for a in published} >= {'PP100', 'CC200', '235918-14.5'}
     # The process rules, on the full records the deliverables are projected from.
     article_db = read(data / 'internal/catalogue_articles.json')
     assembly_db = read(data / 'internal/catalogue_assemblies.json')
     ids = [a['profile_id'] for a in article_db['articles'] if a['profile_id']]
-    assert len(ids) == len(set(ids)) and {'PP100', 'CC200', '235 918-14.5'} <= set(ids)
+    assert len(ids) == len(set(ids)) and {'PP100', 'CC200', '235918-14.5'} <= set(ids)
     by_id = {a['profile_id'] or a['label']: a for a in article_db['articles']}
     assert by_id['screw']['edge_spacing']['value'] == 45 and by_id['screw']['depth']['value'] == 10  # 2 x |-5|
     assert {a['relation'] for a in assembly_db['assemblies']} <= {

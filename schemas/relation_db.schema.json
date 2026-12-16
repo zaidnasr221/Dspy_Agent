@@ -96,7 +96,7 @@
       "additionalProperties": false,
       "properties": {
         "relation": {
-          "description": "clamped, bonded, fixed, supported, movement, insertion or \"other: ...\".",
+          "description": "clamped, bonded, fixed, supported, movement, insertion, sealed, composed or \"other: ...\".",
           "title": "Relation",
           "type": "string"
         },

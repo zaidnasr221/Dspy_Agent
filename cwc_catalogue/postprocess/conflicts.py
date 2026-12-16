@@ -31,7 +31,7 @@ def claim_text(fact):
     elif isinstance(value, float):
         value = str(value)
     else:
-        value = str(value)
+        value = ' '.join(str(value).split())  # a table cell's line breaks are spaces
     bound = BOUND_WORDS.get(fact.get('bound'))
     value = _numeric_text(' '.join(str(item) for item in (value, fact.get('unit')) if item))
     per = f"per {fact['per']}" if fact.get('per') else None  # '2 per transom' is not '2 per panel'

@@ -126,7 +126,7 @@ RELATION_OF = {
     **dict.fromkeys(('fixed_to', 'fastened_by'), 'fixed'),
     **dict.fromkeys(('inserted_into', 'clipped_into'), 'insertion'),
     **dict.fromkeys(('supports', 'supported_by'), 'supported'),
-    **{'clamped_by': 'clamped', 'bonded_to': 'bonded', 'moves_relative_to': 'movement'},
+    **{'clamped_by': 'clamped', 'bonded_to': 'bonded', 'moves_relative_to': 'movement', 'seals_against': 'sealed'},
 }
 OBSERVED_BASES = ('explicit_text', 'drawing_reading')
 SCOPE_TOLERANCE = 0.02

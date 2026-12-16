@@ -20,6 +20,7 @@ from cwc_catalogue.output.placement_values import (
 from cwc_catalogue.knowledge.fields import FINISH_FIELDS, PLACEMENT_FIELDS
 from cwc_catalogue.postprocess.angles import ANGLE_PROPERTIES
 from cwc_catalogue.postprocess.lengths import pair_key
+from cwc_catalogue.postprocess.scope import not_article_values
 from cwc_catalogue.postprocess.deliverables import infill_name
 from cwc_catalogue.knowledge.numbers import length_units, parse_length
 
@@ -114,6 +115,11 @@ def _infill_values(facts, unit):
 def _degrees(value):
     return int(value) if float(value).is_integer() else round(value, 3)
 
+def _line(fact):
+    """A value as printed (_text), on one line: a table cell's line breaks are spaces (review 2026-12-16)."""
+    text = _text(fact)
+    return ' '.join(text.split()) if isinstance(text, str) else text
+
 def _article(article, rows, unit='mm'):
     # The size is the article's constraint only, chosen in source order (table first, engineer); placements
     # carry where a value is placed (page, detail, rail, condition), not a size.
@@ -129,16 +135,17 @@ def _article(article, rows, unit='mm'):
         dict(row['placement'], **details.get(row.get('detail_id'), NO_DETAIL)) for row in rows if row['placement']
     ]
     placements.sort(key=lambda p: (p['page'] is None, p['page'] or 0))  # by page; otherwise as built
-    fields = {field: _size(article.get(field)) if field in SIZES else _text(article.get(field)) for field in FIELDS}
-    other, seen = {}, {_text(article.get(field)) for field in FIELDS}
+    fields = {field: _size(article.get(field)) if field in SIZES else _line(article.get(field)) for field in FIELDS}
+    other, seen = {}, {_line(article.get(field)) for field in FIELDS}
     for key, value in (article.get('other') or {}).items():
-        text = _text(in_mm(key, value, unit))
+        text = _line(in_mm(key, value, unit))
         # One printed value read under two names ('mass_per_length', 'weight_per_length') is kept once; a
         # bare number or a mark ('36', '●') can be different columns' values, so it is never merged.
         if (
             text
             and not (text in seen and re.search(r'[^\W\d_]', text))
             and key not in ('description', 'model_role')
+            and key not in not_article_values()  # the catalogue page a table points to: not the article's
             and not (key in ANGLE_PROPERTIES and article.get('constraint_angle'))  # published as constraint_angle
             and not (placements and key.startswith(PLACED))
             and not infill_name(key, value)  # published as infill_constraint

@@ -3,14 +3,14 @@
 ARTICLE DB : one record per article (profile_id) across the whole catalogue, with
              profile_id, profile_role, depth, edge_spacing, spacing, quantity, material, finish,
              color and all else found ('other'); every value keeps its evidence.
-RELATION DB: every published relation (verified, or name with name on the static rules: clamped, bonded, fixed, supported, movement, insertion,
-             other + clarification) with fastener_assigned for 'fixed' only, and each detail with
-             relations or angles, with the angles printed in it.
+RELATION DB: every published relation (verified, or name with name on the static rules: clamped, bonded, fixed,
+             supported, movement, insertion, sealed, composed, other + clarification) with fastener_assigned
+             for 'fixed' only, and each detail with relations or angles, with the angles printed in it.
 
 Built only from validated per-detail outputs, so nothing here is new extraction: it is the
 merge of what each detail proved. Disagreeing values are never averaged or chosen silently:
-every other value is listed in 'conflicts' with its page; the article's role is left unresolved
-on a conflict, and the article table hides any other conflicted value.
+every other value is listed in 'conflicts' with its page; the article's printed role keeps the first
+source's name on a conflict, and the article table hides any other conflicted value.
 """
 
 import json
@@ -38,7 +38,8 @@ from pydantic import ValidationError
 from cwc_catalogue.contracts.schema import CatalogueArticle, validate_deliverables
 from cwc_catalogue.knowledge.rules import knowledge
 from cwc_catalogue.knowledge.numbers import bound_prefix, parse_length
-from cwc_catalogue.postprocess.scope import count_range, non_curtain_wall, page_share, parse_count, unnumbered_roles
+from cwc_catalogue.postprocess.scope import canonical_material, component_names, count_range, material_kinds
+from cwc_catalogue.postprocess.scope import non_curtain_wall, page_share, parse_count, unnumbered_roles
 from cwc_catalogue.knowledge.fields import ARTICLE_FIELDS
 
 FIELDS = ARTICLE_FIELDS
@@ -96,8 +97,8 @@ def _role_text(row):
     return text if re.search(r'[^\W\d_]{3}', text) else None
 
 def _printed_role(record, rows):
-    """printed_role: from the table, then the profile sheet; a drawing's label is never one. A different name
-    from a lower source is a conflict; from the same source, the name is null with the conflict."""
+    """printed_role: from the table, then the profile sheet; a drawing's label is never one. A name holding another
+    is its full name (no question); another name is a conflict, and the first source's first name is kept."""
     named = [
         (output_level(output), _role_text(row), output['page'])
         for row, output in rows
@@ -107,16 +108,24 @@ def _printed_role(record, rows):
     if not named:
         return None
     rank, chosen, page = named[0]
-    names, tied = [chosen], False
+    names = [chosen]
+
+    def bare(text):  # case and spaces apart
+        return ''.join(text.casefold().split())
+
     for other_rank, text, other_page in named[1:]:
-        if any(''.join(text.casefold().split()) == ''.join(n.casefold().split()) for n in names):  # case, spaces
+        if any(bare(text) in bare(n) for n in names):  # the same name, or a part of one taken ('Clamp block')
+            continue
+        longer = next((i for i, n in enumerate(names) if bare(n) in bare(text)), None)
+        if longer is not None:  # the full name of one taken ('14mm Clamp block for 2 sided structural'): it
+            names[longer] = text
             continue
         if other_page == page and other_rank == rank:  # names of one source on one page are each printed (7.2)
             names.append(text)
             continue
-        printed = _append_conflict(record, 'printed_role', dict(value=chosen), dict(value=text), page, other_page)
-        tied = tied or printed and other_rank == rank
-    return None if tied else ' | '.join(names)
+        # another name: the first source's first one is kept (review 2026-12-16), the other is a question
+        _append_conflict(record, 'printed_role', dict(value=chosen), dict(value=text), page, other_page)
+    return ' | '.join(names)
 
 PLACED = ('edge_spacing', 'spacing', 'quantity')  # installation values: one per place (rule 7.1)
 
@@ -180,8 +189,11 @@ def _one_value(a, b, field):
     if same_text or _same(_printed(a), _printed(b), field) or value_key(field, a) == value_key(field, b):
         return True
     # two sizes of a shape ('12 x 8') and the same sizes, either way round, or a range holding them (engineer)
-    keys = (_size_key(a), _size_key(b)) if field in SIZES else (None, None)
-    return None not in keys and any(isinstance(k, Pair) for k in keys) and _agree(*keys)
+    keys = (_size_key(a), _size_key(b)) if field in SIZES or field in LENGTH_FIELDS else (None, None)
+    same_bound = (a.get('bound') or 'exact') == (b.get('bound') or 'exact')
+    if None not in keys and same_bound and _close(*keys):  # one size printed with another precision (19.49, 19.5)
+        return True
+    return field in SIZES and None not in keys and any(isinstance(k, Pair) for k in keys) and _agree(*keys)
 
 def _pair_precision(fact):
     """How precisely a size reads: two sizes named width and height, then two sizes, ranges first; else none."""
@@ -359,7 +371,8 @@ def _merge(rows):
             found, read = _row_readings(row, name, value, level, levels)
             resolved += read
             for fact, rank in found:
-                if name in PLACED:  # an installation value printed as another value ('Quantity' column)
+                # a value read under the name of an article field ('material', a 'Quantity' column) is that field's
+                if name in FIELDS:
                     take(name, fact, output['page'], rank)
                 elif not is_ditto(fact.get('value')):
                     observed.append((name, fact, output['page']))
@@ -384,6 +397,7 @@ def _merge(rows):
         ]
     # Each field in source order (rule 2.1), at each place it is printed (7.1): the article's own value is the one
     # at the place of its first reading; a value at another rail, end or condition is kept there.
+    readings['material'] = _specific_materials(readings['material'])
     for field in FIELDS:
         groups = _places(readings[field]) if field in PLACED else [(readings[field], [])]
         results, disputed = [], defaultdict(set)
@@ -432,6 +446,13 @@ def _merge(rows):
         record['evidence_status'] = 'explicit'
     record['conflicts'] = merge_conflicts(record['conflicts'], observed)
     return record
+
+def _specific_materials(readings):
+    """A general material word ('rubber') read beside a material it covers ('EPDM') is that material: its readings
+    are left out, so the specific one is the value and no question is raised (scope_rules.json material_kinds)."""
+    names = {canonical_material(str(fact.get('value'))) for fact, _, _ in readings}
+    covered = {kind for kind, specific in material_kinds().items() if names & specific}
+    return [r for r in readings if canonical_material(str(r[0].get('value'))) not in covered]
 
 def _offset_depth(article, rows):
     """depth, when none is stated in print: 2 x |edge offset| (engineer), from the offsets printed with the
@@ -578,7 +599,7 @@ def _agree(a, b):
     one of its two sizes (engineer)."""
 
     def one(x, y):
-        return x == y or _inside(x, y) or _inside(y, x)
+        return x == y or _close(x, y) or _inside(x, y) or _inside(y, x)
 
     if isinstance(a, Pair) and isinstance(b, Pair):
         same = one(a.width, b.width) and one(a.height, b.height)
@@ -587,6 +608,27 @@ def _agree(a, b):
         pair, size = (a, b) if isinstance(a, Pair) else (b, a)
         return one(size, pair.width) or one(size, pair.height)
     return one(a, b)
+
+SAME_SIZE = float(knowledge('printed_size')['same_size_mm'])
+
+def _close(a, b):
+    """Two sizes printed with another precision (19.49 and 19.5) are one size (printed_size.json same_size_mm)."""
+    return (
+        isinstance(a, tuple)
+        and isinstance(b, tuple)
+        and not isinstance(a, Pair)
+        and not isinstance(b, Pair)
+        and len(a) == len(b)
+        and all(abs(x - y) <= SAME_SIZE + 1e-6 for x, y in zip(a, b))
+    )
+
+def _one_size_each(entries):
+    """Sizes printed with another precision are one: each takes the key of the first of them, best source first."""
+    kept = []
+    for size in sorted(entries, key=lambda s: s.rank):
+        if not any(size.key == k or _close(size.key, k) for k in kept):
+            kept.append(size.key)
+    return [size._replace(key=next((k for k in kept if _close(size.key, k)), size.key)) for size in entries]
 
 def _inside(a, b):
     """Size a lies in the range b (two Pairs are compared by _agree; a value kept as printed is in no range)."""
@@ -626,6 +668,8 @@ def _printed_constraint(article, rows=()):
     (engineer); 2 x |edge offset| is used only when none is (_offset_depth). Size properties:
     knowledge/printed_size.json; how the size is chosen: _printed_limit."""
     _width_height(article)
+    if _name_size(article, rows):
+        return
     candidates = [(name, _printed_bound(value)) for name, value in article['other'].items() if name in SIZES]
     depth, sizes = article.get('depth'), ('constraint', *SIZES)
     # a depth printed as a depth ('Depth 50 mm') stays the depth, also when its readings disagree (left null)
@@ -639,6 +683,49 @@ def _printed_constraint(article, rows=()):
         article['depth'] = None
         sizes += ('depth',)  # its questions are the constraint's too; a stated depth keeps its own
     _printed_limit(article, rows, SIZE, candidates, sizes)
+
+# one size in mm printed in a name ('Cover cap 12.5mm for transoms'), not one of several sizes ('66x66x6.3mm') or a
+# range ('7-9 mm')
+NAME_SIZE = re.compile(r'(?<![\w.,×*/-])(\d+(?:[.,]\d+)?)\s*mm\b(?!\s*[x×*/-]\s*\d)', re.I)
+
+def _name_size(article, rows=()):
+    """The size printed in the article's printed name ('Mullion 95mm', 'Cover cap 12.5mm for transoms') is its
+    constraint when the other sizes read for it disagree with it, or none is (engineer 2026-12-16): they stay in
+    other under their own names, a depth not printed as a depth as 'size', and no size question is asked. Sizes
+    that agree with it (8 inside 7-9) are chosen as before (_printed_limit). True when the name decides."""
+    name = article.get('printed_role') or ''
+    matches = list(NAME_SIZE.finditer(name))
+    found = {parse_length(m[1].replace(',', '.'), 'mm')[0] for m in matches}
+    before = [name[: m.start()].rstrip()[-1:] for m in matches]
+    # a length along the rail ('l=16.5 mm', '100 mm long') is no constraint (printed_size.json depth_markers)
+    marked = any(_names_depth(dict(evidence=[dict(text=name[max(0, m.start() - 4) : m.end() + 6])])) for m in matches)
+    if len(found) != 1 or marked or any(c in 'x×X*' for c in before if c):
+        return False
+    size = found.pop()
+    depth = article.get('depth')
+    stated = depth and _names_depth(depth) or any(_names_depth(row.get('depth') or {}) for row, _ in rows)
+    sizes = [fact for name, fact in article['other'].items() if name in SIZES] + ([depth] if not stated else [])
+    keys = [key for fact in sizes if fact and (key := _size_key(fact)) is not None]
+    if keys and all(_agree(key, (size,)) for key in keys):
+        return False
+    evidence = [
+        dict(
+            page=output['page'],
+            kind='table' if output_level(output) == TABLE else 'profile_drawing',
+            bbox=None,
+            text=name,
+        )
+        for row, output in rows
+        if output_level(output) < DRAWING and (_role_text(row) or '').casefold() in name.casefold()
+    ]
+    article['constraint'] = dict(value=size, unit='mm', bound='exact', evidence=evidence[:1] or [])
+    if depth and not stated:
+        article['depth'] = None
+        if (key := _size_key(depth)) is None or not _agree(key, (size,)):
+            article['other'].setdefault('size', depth)  # kept as printed, never lost
+    sizes = ('constraint', 'depth', *SIZES)
+    article['conflicts'] = [c for c in article['conflicts'] if c['field'] not in sizes]
+    return True
 
 def _sizes_taken(article):
     """A size left in other that is the constraint, or inside its range, says nothing more: dropped (engineer
@@ -752,6 +839,7 @@ def _printed_limit(article, rows, kind, candidates, fields):
 
     if any(size.rank != DRAWING for size in entries):  # a drawing's size, beside a better one, raises no question
         entries = [size for size in entries if size.rank != DRAWING]
+    entries = _one_size_each(entries)
 
     # In each source, page by page: the size beside the shape, else one not read from a name, else any.
     def tier(size):
@@ -916,10 +1004,57 @@ def _out_of_scope_row(row, output):
     return row
 
 def _compact_ids(outputs):
-    """'VE 116' is the article 'VE116' when the joined form is printed elsewhere in the document."""
+    """'VE 116' is the article 'VE116' when the joined form is printed elsewhere in the document; a space between
+    two digits ('100 200-4.5') is never part of an article number (review 2026-12-16): '100200-4.5'."""
     ids = {row['profile_id'] for output in outputs for row in output['article_database'] if row['profile_id']}
     joined = {re.sub(r'\s+', '', i): i for i in ids if not re.search(r'\s', i)}
-    return {i: joined[re.sub(r'\s+', '', i)] for i in ids if re.search(r'\s', i) and re.sub(r'\s+', '', i) in joined}
+    aliases = {}
+    for i in (i for i in ids if re.search(r'\s', i)):
+        if (whole := re.sub(r'\s+', '', i)) in joined:
+            aliases[i] = joined[whole]
+        elif (digits := re.sub(r'(?<=\d)\s+(?=\d)', '', i)) != i:
+            aliases[i] = digits
+    return aliases
+
+def _composed(outputs, aliases, numbered):
+    """{id(output): 'composed' relations}: a composite article read with the articles it is made of
+    (scope_rules.json component_names: 'K10' read with 'profile: A1 | A2'), each printed as an article of the
+    catalogue (review 2026-12-16). One relation per composite article, in the first detail that reads it."""
+    found = {}  # composite article -> (its first output, its row there, its parts, evidence)
+    for output in outputs:
+        for row in output['article_database']:
+            whole = aliases.get(row['profile_id'], row['profile_id'])
+            if whole not in numbered:
+                continue
+            for name, fact in (row.get('other') or {}).items():
+                if field_name(name) not in component_names() or not isinstance((fact or {}).get('value'), str):
+                    continue
+                parts = [p.strip() for p in re.split(r'\s*(?:[|,;+&/]|\band\b)\s*', fact['value']) if p.strip()]
+                parts = [aliases.get(p, p) for p in parts]
+                if not parts or any(p not in numbered or p == whole for p in parts):
+                    continue
+                first = found.setdefault(whole, (output, row, [], []))
+                first[2].extend(p for p in parts if p not in first[2])
+                evidence = fact.get('evidence') or [dict(page=output['page'], kind='table', bbox=None, text=None)]
+                first[3].extend(e for e in evidence if e not in first[3])
+    relations = defaultdict(list)
+    for whole, (output, row, parts, evidence) in found.items():
+        relations[id(output)].append(
+            dict(
+                assembly_id=f"composed:{output['detail_id']}:{whole}",
+                detail_id=output['detail_id'],
+                page=output['page'],
+                view_type=output.get('view_type'),
+                relation='composed',
+                participants=[
+                    dict(article=whole, role='composite', occurrence_id=row.get('occurrence_id'), name=None),
+                    *(dict(article=p, role='component', occurrence_id=None, name=None) for p in parts),
+                ],
+                evidence=evidence,
+                evidence_status='explicit',
+            )
+        )
+    return relations
 
 def _count(value):
     """A printed count as (value, bound, per): '2 per transom', 'min 2', a range '2-4 per side' or [2, 4] ([2, 4],
@@ -1048,6 +1183,8 @@ def build(catalogue, outputs, issues=None):
         _offset_depth(article, grouped[key])
         _size_conflicts_once(article)
         _sizes_taken(article)
+        # the description is the printed role's source: its question is the printed role's (review 2026-12-16)
+        article['conflicts'] = [c for c in article['conflicts'] if c['field'] != 'description']
         for field in FIELDS:
             extra, core = article['other'].get(field), article.get(field)
             if extra and core and extra['value'] == core['value']:
@@ -1063,9 +1200,11 @@ def build(catalogue, outputs, issues=None):
                 why = ' '.join(str(error).split())
                 issues.append(f"{article.get('profile_id') or article.get('label')}: left out, {why}")
     labels = {a['label'] for a in articles}
+    numbered = {a['profile_id'] for a in articles if a.get('profile_id')}
+    composed = _composed(outputs, aliases, numbered)
     assemblies = []
     for output in outputs:
-        for item in output['assembly_database']:
+        for item in [*output['assembly_database'], *composed.get(id(output), [])]:
             item = deepcopy(item)
             for participant in item['participants']:
                 participant['article'] = aliases.get(participant['article'], participant['article'])
@@ -1084,7 +1223,7 @@ def build(catalogue, outputs, issues=None):
                 part['article'] = aliases.get(part['article'], part['article'])
             if dropped & {p['article'] for p in angle.get('between') or []}:
                 angle['between'] = None  # a part left out: the angle is kept for the detail
-        if output['assembly_database'] or angles:
+        if output['assembly_database'] or composed.get(id(output)) or angles:
             details.append(
                 dict(
                     detail_id=output['detail_id'],

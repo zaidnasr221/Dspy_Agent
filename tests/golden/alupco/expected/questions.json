@@ -1,20 +1,6 @@
 [
   {
     "category": "conflict",
-    "message": "235546: material: EPDM (p49, p62) | Rubber (p53)",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "237583: material: EPDM (p49, p62) | Rubber (p53)",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "conflict",
     "message": "235918: material: PVC (p49) | Polyamide (p49, p51, p62)",
     "provenance": {
       "pdf_page": 49
@@ -23,20 +9,6 @@
   {
     "category": "conflict",
     "message": "235918: constraint: 14.5 mm (p49, p62) | 20.5 mm (p49) | 18.5 mm (p62)",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "235547: material: EPDM (p49, p62) | Rubber (p53)",
-    "provenance": {
-      "pdf_page": 49
-    }
-  },
-  {
-    "category": "conflict",
-    "message": "270152: material: EPDM (p49, p62) | Rubber (p53)",
     "provenance": {
       "pdf_page": 49
     }

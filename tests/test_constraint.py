@@ -245,7 +245,8 @@ def test_values_of_one_page_printed_on_two_lines_are_kept_too():
 
     found = find_conflict('glass_holder', [(dict(value='LA025'), 22), (dict(value='LA026\n(Black)'), 22)])
     record = _merge([_row(22, dict(glass_holder=dict(value='LA025', evidence=[dict(page=22)])), [found])])
-    assert record['other']['glass_holder']['value'] == 'LA025 | LA026\n(Black)' and record['conflicts'] == []
+    # a conflict's text is on one line (review 2026-12-16): the value read back from it too
+    assert record['other']['glass_holder']['value'] == 'LA025 | LA026 (Black)' and record['conflicts'] == []
 
 def test_sizes_named_in_other_ways_are_read_by_their_words():
     from cwc_catalogue.postprocess.deliverables import other_name
