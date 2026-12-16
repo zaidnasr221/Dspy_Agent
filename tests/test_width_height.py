@@ -65,4 +65,4 @@ def test_the_name_size_agrees_with_one_of_the_two_sizes_beside_the_shape():
     row = _row('o1', printed_size=_size('12 x 8', 22), size_in_name=_size(8.0, 22, 'detail'))
     assert _publish(_output(22, 'table', [row])) == ('12 x 8 mm', [])
     other = _row('o1', printed_size=_size('12 x 8', 22), size_in_name=_size(9.0, 22, 'detail'))
-    assert _publish(_output(22, 'table', [other]))[1] == ['G1: constraint: 12 x 8 mm (p22) | 9 mm (p22)']
+    assert _publish(_output(22, 'table', [other])) == ('12 x 8 mm', [])  # a name's size is never asked about

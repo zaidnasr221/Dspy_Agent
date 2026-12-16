@@ -667,9 +667,8 @@ def _printed_constraint(article, rows=()):
     "6-7 mm", "Ø8", a bare size read as depth. A depth whose printed text names it a depth stays the depth
     (engineer); 2 x |edge offset| is used only when none is (_offset_depth). Size properties:
     knowledge/printed_size.json; how the size is chosen: _printed_limit."""
+    _shape_pair(article)
     _width_height(article)
-    if _name_size(article, rows):
-        return
     candidates = [(name, _printed_bound(value)) for name, value in article['other'].items() if name in SIZES]
     depth, sizes = article.get('depth'), ('constraint', *SIZES)
     # a depth printed as a depth ('Depth 50 mm') stays the depth, also when its readings disagree (left null)
@@ -679,53 +678,42 @@ def _printed_constraint(article, rows=()):
     elif not depth or not _names_depth(depth):  # a bare size read as depth is a size; a stated depth keeps 'a | b'
         if depth and _size_key(depth) is None and isinstance(depth.get('value'), str):  # sizes of one page, 'a | b'
             article['other'].setdefault('size', depth)  # kept as printed, never lost
+        elif depth and _in_name(depth):  # a size read from the printed name: kept, if another one is taken
+            article['other'].setdefault('size_in_name', depth)
         candidates.append(('depth', depth))
         article['depth'] = None
         sizes += ('depth',)  # its questions are the constraint's too; a stated depth keeps its own
     _printed_limit(article, rows, SIZE, candidates, sizes)
 
-# one size in mm printed in a name ('Cover cap 12.5mm for transoms'), not one of several sizes ('66x66x6.3mm') or a
-# range ('7-9 mm')
-NAME_SIZE = re.compile(r'(?<![\w.,×*/-])(\d+(?:[.,]\d+)?)\s*mm\b(?!\s*[x×*/-]\s*\d)', re.I)
+# the lengths a text lists ('Profile section; 50, 12.5'), not an angle ('10°')
+LISTED_LENGTH = re.compile(r'(?<!\d)(?<!\d[.,])(\d+(?:[.,]\d+)?)(?!\d|[.,]\d|\s*°)')
 
-def _name_size(article, rows=()):
-    """The size printed in the article's printed name ('Mullion 95mm', 'Cover cap 12.5mm for transoms') is its
-    constraint when the other sizes read for it disagree with it, or none is (engineer 2026-12-16): they stay in
-    other under their own names, a depth not printed as a depth as 'size', and no size question is asked. Sizes
-    that agree with it (8 inside 7-9) are chosen as before (_printed_limit). True when the name decides."""
-    name = article.get('printed_role') or ''
-    matches = list(NAME_SIZE.finditer(name))
-    found = {parse_length(m[1].replace(',', '.'), 'mm')[0] for m in matches}
-    before = [name[: m.start()].rstrip()[-1:] for m in matches]
-    # a length along the rail ('l=16.5 mm', '100 mm long') is no constraint (printed_size.json depth_markers)
-    marked = any(_names_depth(dict(evidence=[dict(text=name[max(0, m.start() - 4) : m.end() + 6])])) for m in matches)
-    if len(found) != 1 or marked or any(c in 'x×X*' for c in before if c):
-        return False
-    size = found.pop()
-    depth = article.get('depth')
-    stated = depth and _names_depth(depth) or any(_names_depth(row.get('depth') or {}) for row, _ in rows)
-    sizes = [fact for name, fact in article['other'].items() if name in SIZES] + ([depth] if not stated else [])
-    keys = [key for fact in sizes if fact and (key := _size_key(fact)) is not None]
-    if keys and all(_agree(key, (size,)) for key in keys):
-        return False
-    evidence = [
-        dict(
-            page=output['page'],
-            kind='table' if output_level(output) == TABLE else 'profile_drawing',
-            bbox=None,
-            text=name,
-        )
-        for row, output in rows
-        if output_level(output) < DRAWING and (_role_text(row) or '').casefold() in name.casefold()
-    ]
-    article['constraint'] = dict(value=size, unit='mm', bound='exact', evidence=evidence[:1] or [])
-    if depth and not stated:
-        article['depth'] = None
-        if (key := _size_key(depth)) is None or not _agree(key, (size,)):
-            article['other'].setdefault('size', depth)  # kept as printed, never lost
-    sizes = ('constraint', 'depth', *SIZES)
-    article['conflicts'] = [c for c in article['conflicts'] if c['field'] not in sizes]
-    return True
+def _shape_pair(article):
+    """One named direction of the shape (printed_width, or printed_height) and a text beside the shape listing two
+    sizes, one of them that one ('Profile section; 50, 12.5' beside width 50): the other is the other direction,
+    so the constraint is the two sizes {"width", "height"} (engineer 2026-12-16: a constraint is one size or
+    two). Joined by _width_height; a listing of three or more sizes gives no direction."""
+    other = article['other']
+    width, height = other.get('printed_width'), other.get('printed_height')
+    if bool(width) == bool(height):
+        return
+    named = width or height
+    key = _size_key(named)
+    if not isinstance(key, tuple) or len(key) != 1:
+        return
+    found = set()
+    for name in BESIDE_SHAPE:
+        fact = other.get(name)
+        if not fact or not isinstance(fact.get('value'), str) or fact is named:
+            continue
+        sizes = [float(m[1].replace(',', '.')) for m in LISTED_LENGTH.finditer(fact['value'])]
+        if len(sizes) == 2 and any(_close((s,), key) for s in sizes):
+            rest = [s for s in sizes if not _close((s,), key)] or sizes[1:]
+            found.add(rest[0])
+    if len(found) != 1:
+        return
+    pages = [e for e in named.get('evidence') or [] if e.get('page') is not None][:1]
+    other['printed_height' if width else 'printed_width'] = dict(value=found.pop(), unit='mm', evidence=pages)
 
 def _sizes_taken(article):
     """A size left in other that is the constraint, or inside its range, says nothing more: dropped (engineer
@@ -808,8 +796,8 @@ def _printed_limit(article, rows, kind, candidates, fields):
     A table or a single profile (profile sheet) gives it; an assembly drawing gives a size (kind.drawn) only when
     neither prints one, an angle never (engineer 2026-12-13). In each source the value printed beside the drawn shape (kind.beside) comes before any other,
     such as one in the printed name. The table wins: a profile sheet's value equal to it, inside its range, or a
-    range holding it agrees; another one is a question. The same holds in one source for the value in the
-    printed name (kind.in_name) against the value beside the shape. Values that agree give the range when one of
+    range holding it agrees; another one is a question. A size in the printed name (kind.in_name) is taken only
+    when no other size is printed, and never asked about (2026-12-16). Values that agree give the range when one of
     them is a range (engineer: 8 inside 7-9 gives 7-9), else the one value. Different values of one level on two
     pages give none, with a question, unless each page prints the same ones; values printed on one page are all
     kept, 'a | b'. The questions about them (fields) are kind.field's: answering it fills it."""
@@ -837,6 +825,11 @@ def _printed_limit(article, rows, kind, candidates, fields):
                 for key, text in kind.values(fact)
             ]
 
+    # a size printed in the article's name gives the constraint only when no other size is printed for it, and is
+    # never asked about beside one (engineer 2026-12-16)
+    printed = [size for size in entries if size.beside or not size.named]
+    if kind is SIZE and printed:
+        entries = printed
     if any(size.rank != DRAWING for size in entries):  # a drawing's size, beside a better one, raises no question
         entries = [size for size in entries if size.rank != DRAWING]
     entries = _one_size_each(entries)

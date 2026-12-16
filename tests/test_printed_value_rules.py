@@ -198,7 +198,7 @@ def test_the_size_beside_the_shape_is_the_constraint_and_the_name_size_only_with
     assert (article['constraint']['value'], article['depth'], article['conflicts']) == ([7, 9], None, [])
     named_only = _sized({'gasket_size': dict(in_name)})
     D._printed_constraint(named_only, [({}, _table(49))])
-    assert named_only['constraint']['value'] == 8
+    assert named_only['constraint']['value'] == 8  # no other size printed: the name's
     # older readings name the size beside the shape their own way; a section number is no size
     assert {field_name(n) for n in ('shape', 'shape range', 'section_size', 'size_range')} <= set(D.BESIDE_SHAPE)
     assert field_name('Section No.') not in D.SIZES
@@ -218,16 +218,16 @@ def test_the_table_wins_and_a_profile_sheet_size_inside_its_range_agrees():
         {'value': '9 mm', 'pages': [58]},
     ]
 
-def test_the_name_size_against_the_size_beside_the_shape_agrees_or_is_a_question():
+def test_the_name_size_beside_a_printed_size_is_no_question():
     beside = dict(value=[7.0, 9.0], unit='mm', evidence=_ref(49, 'table', 'Gasket size'))
     inside = _sized({'printed_size': beside, 'size_in_name': dict(value=8.0, unit='mm', evidence=_ref(49))})
     D._printed_constraint(inside, [({}, _table(49))])
     assert (inside['constraint']['value'], inside['conflicts']) == ([7, 9], [])
     outside = _sized({'printed_size': beside, 'size_in_name': dict(value=12.0, unit='mm', evidence=_ref(49))})
     D._printed_constraint(outside, [({}, _table(49))])
-    assert outside['constraint']['value'] == [7, 9]  # the size beside the shape is kept, with the question
-    assert {c['value'] for c in outside['conflicts'][0]['claims']} == {'7 – 9 mm', '12 mm'}
-    assert outside['conflicts'][0]['field'] == 'constraint'
+    # the size beside the shape is kept; the name's size stays in other, never asked about (engineer 2026-12-16)
+    assert (outside['constraint']['value'], outside['conflicts']) == ([7, 9], [])
+    assert outside['other']['size_in_name']['value'] == 12
     only = _sized({'size_in_name': dict(value=8.0, unit='mm', evidence=_ref(49))})
     D._printed_constraint(only, [({}, _table(49))])
     assert only['constraint']['value'] == 8  # no size beside the shape: the name's size
@@ -247,8 +247,8 @@ def test_sizes_that_agree_give_the_range_and_one_size_alone_stays_one_size():
     D._printed_constraint(same, rows)
     assert same['constraint']['value'] == 8
     named = _sized({'printed_size': dict(table), 'size_in_name': dict(value=[7.0, 9.0], unit='mm', evidence=_ref(22))})
-    D._printed_constraint(named, rows)  # the name's range holds the size beside the shape
-    assert named['constraint']['value'] == [7, 9] and named['conflicts'] == []
+    D._printed_constraint(named, rows)  # the name's range gives nothing: the size beside the shape alone
+    assert named['constraint']['value'] == 8 and named['conflicts'] == []
 
 def test_through_merge_a_table_size_inside_a_profile_sheet_range_gives_the_range():
     profile = dict(page=58, view_type='profile_2d', detail_id='p', title='t')

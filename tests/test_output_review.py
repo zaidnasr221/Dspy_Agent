@@ -1,5 +1,5 @@
 """Review of a replayed run's outputs (2026-12-16): values read under a field's name, general and specific
-materials, the size printed in a name, printed names that hold one another, sizes printed with another
+materials, two sizes beside the shape, printed names that hold one another, sizes printed with another
 precision, article numbers with spaces, column names that are no value, sealing and composite relations."""
 
 from cwc_catalogue.knowledge import rules
@@ -30,14 +30,24 @@ def test_a_general_material_beside_a_specific_one_is_that_one():
     two = _build(table, detail_output(5, rows=[article_row('o2', material=_fact('PVC', 5))]))[0]
     assert two['G1']['material'] is None  # two specific materials of one level: a question, as before
 
-def test_the_size_in_the_printed_name_is_the_constraint_and_the_others_stay_in_other():
-    other = dict(description=_fact('Mullion 95mm', 3), width=_fact(50, 3, 'mm'))
-    articles, _ = _build(detail_output(3, rows=[article_row('o1', role='mullion', other=other)]))
-    article = articles['G1']
-    assert article['constraint']['value'] == 95 and article['other']['printed_width']['value'] == 50
-    assert not [c for c in article['conflicts'] if c['field'] == 'constraint']
-    assert deliverables._name_size(dict(printed_role='Corner cleat 66x66x6.3mm', other={}, conflicts=[])) is False
-    assert deliverables._name_size(dict(printed_role='Gasket 7-9 mm', other={}, conflicts=[])) is False
+def test_two_sizes_beside_the_shape_are_the_constraint_never_the_name_size():
+    # a named width and a text beside the shape listing it with one more size: width x height (engineer 2026-12-16)
+    other = dict(
+        description=_fact('Cover cap 12.5mm for transoms', 3),
+        width=_fact(50, 3, 'mm'),
+        shape=_fact('Profile section; 50, 12.5', 3),
+    )
+    depth = dict(_fact(12.5, 3, 'mm'), evidence=ref(3, 'detail', 'Cover cap 12.5mm for transoms'))
+    articles, _ = _build(detail_output(3, rows=[article_row('o1', role='cover cap', other=other, depth=depth)]))
+    assert articles['G1']['constraint']['value'] == 'width 50 x height 12.5 mm'
+    named = dict(description=_fact('Mullion 95mm', 3), width=_fact(50, 3, 'mm'))
+    depth = dict(_fact(95, 3, 'mm'), evidence=ref(3, 'detail', 'Mullion 95mm'))
+    articles, _ = _build(detail_output(3, rows=[article_row('o1', role='mullion', other=named, depth=depth)]))
+    assert articles['G1']['constraint']['value'] == 50  # the name's 95 is no size of the shape
+    assert articles['G1']['other']['size_in_name']['value'] == 95 and not articles['G1']['conflicts']
+    listed = dict(width=_fact(12.8, 3, 'mm'), shape=_fact('Profile section; 12.8, 6, 11.2, 10°', 3))
+    articles, _ = _build(detail_output(3, rows=[article_row('o1', other=listed)]))
+    assert articles['G1']['constraint']['value'] == 12.8  # three sizes listed: no direction for any
 
 def test_the_description_question_is_the_printed_role_question():
     first = detail_output(3, rows=[article_row('o1', other=dict(description=_fact('Clamp block', 3)))])
