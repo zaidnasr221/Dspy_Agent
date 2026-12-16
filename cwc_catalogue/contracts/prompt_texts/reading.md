@@ -13,6 +13,13 @@ native.txt is the PDF text layer of the region: each printed line with its box o
 ('[x0, y0, x1, y1] text'); empty for a scanned page. A printed article number or size that native.txt holds is
 taken from it, exactly as written there; use the images to see which part, leader or column each line belongs
 to (its box tells where it is printed). Only what native.txt does not hold is read from the images.
+tables.json, when present, holds the ruled tables of the region read from the PDF's lines and words: per table
+its box on the full page, header (one text per column: the header rows above it joined, as printed) and rows
+(cells as printed, a merged cell repeated in each row and column it covers; section: the title printed across
+the table above the row). Use each column's header as printed for the property name, never a name of your own
+('col_b', 'group 2'), and take the cells from it as written; use the images to see what each row and column
+shows (a pictogram, a section drawing, a letter marked on a drawing). A column it lacks or a cell it leaves
+empty is read from the images.
 Return every bbox normalised to the FULL page (source.png), never to focus.png.
 FOCUS PAGE BOX gives the full-page coordinates of the focus crop.
 

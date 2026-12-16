@@ -64,7 +64,9 @@ STAGE_VERSIONS = {
 # openai 3: reasoning effort medium by default, larger extraction output cap.
 # anthropic 2: larger max_tokens for default thinking, output_config.effort low.
 # openai 4, anthropic 3: the reading image (focus.png) is 2500 px on its longest side, was 3200 (2026-12-14).
-BACKEND_REQUEST_VERSIONS = {'openai': 4, 'anthropic': 3}
+# openai 5, anthropic 4: the ruled tables of a region read from the PDF's lines and words go beside it
+# (tables.json, document/tables.py; 2026-12-16). Bump again when document/tables.py changes what it sends.
+BACKEND_REQUEST_VERSIONS = {'openai': 5, 'anthropic': 4}
 # Knowledge files that shape a reading or the checks applied to it (the same set the source-hash
 # checkpoints used); model prices do not change a reading.
 KNOWLEDGE_INPUTS = (

@@ -15,6 +15,7 @@ import pymupdf
 from cwc_catalogue.core.storage import dump, read, filehash
 from cwc_catalogue.core.page_numbers import infer_printed_pages, margin_page_number, printed_page_resolver
 from cwc_catalogue.document.references import PAGE, RELATIVE
+from cwc_catalogue.document.tables import region_tables
 from cwc_catalogue.knowledge.rules import knowledge
 
 INDEX_VERSION = 'native-images-regions-1'
@@ -616,6 +617,9 @@ def prepare_images(run, unit, folder):
             min(FOCUS_PIXELS / max(clip.width, clip.height, 1e-6), 4 * FOCUS_PIXELS / max(w, h)),
         )
         page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), clip=clip, alpha=False).save(folder / 'focus.png')
+        # the ruled tables of the region read from the PDF's lines and words (none for a scan): sent beside it
+        if found := region_tables(page, b):
+            dump(folder / 'tables.json', found)
     record = read(run / 'index' / f'p{n:04}.json')
     (folder / 'native.txt').write_text(region_text(record, b), encoding='utf-8')
     dump(folder / 'scope.json', unit)
