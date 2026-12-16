@@ -1,6 +1,7 @@
 """Review of a replayed run's outputs (2026-12-16): values read under a field's name, general and specific
 materials, two sizes beside the shape, printed names that hold one another, sizes printed with another
-precision, article numbers with spaces, column names that are no value, sealing and composite relations."""
+precision, article numbers with spaces, column names that are no value, sealing, composite and used-with
+relations, blank cells and marked columns."""
 
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.output.published import publish
@@ -94,3 +95,50 @@ def test_a_composite_article_is_composed_of_the_articles_read_with_it():
     unknown = article_row('o1', profile_id='K10', role='other', other=dict(profile=_fact('A1 | Z9', 3)))
     _, assemblies = _build(detail_output(3, rows=[unknown, rows[1]]))
     assert not [a for a in assemblies['assemblies'] if a['relation'] == 'composed']  # Z9 is no article here
+
+def test_a_cell_printing_nothing_gives_no_value_and_no_lone_unit():
+    row = article_row('o1', other=dict(ix=_fact('', 3, 'cm⁴'), wy=_fact('-', 3, 'cm³'), weight=_fact('284 g/m', 3)))
+    articles, assemblies = deliverables.build('test', [detail_output(3, rows=[row])])
+    published_db, _, _ = publish(articles, assemblies, dict(articles=[]))
+    assert published_db['articles'][0]['other'] == {'mass_per_length': '284 g/m'}
+
+def test_one_number_printed_with_another_precision_is_one_value():
+    first = detail_output(3, rows=[article_row('o1', other=dict(ix=_fact('1785.6 cm⁴', 3)))])
+    second = detail_output(3, view='profile_2d', rows=[article_row('o2', other=dict(ix=_fact('1785.60 cm⁴', 3)))])
+    articles, _ = _build(first, second)
+    assert articles['G1']['other']['ix']['value'] == '1785.6 cm⁴'
+
+def test_marked_columns_are_the_applicability():
+    other = dict(thermal_mullion=_fact('●', 3), non_thermal_transom=_fact('yes', 3), weight=_fact('284 g/m', 3))
+    articles, assemblies = deliverables.build('test', [detail_output(3, rows=[article_row('o1', other=other)])])
+    published_db, _, _ = publish(articles, assemblies, dict(articles=[]))
+    assert published_db['articles'][0]['other'] == {
+        'mass_per_length': '284 g/m',
+        'applicability': 'thermal mullion | non thermal transom',
+    }
+
+def test_parts_used_together_for_an_infill_take_it_as_their_infill_constraint():
+    rows = [article_row('o1', profile_id='A1'), article_row('o2', profile_id='A2')]
+    pair = dict(
+        assembly_id='r1',
+        detail_id='d3table',
+        page=3,
+        relation='used_with',
+        participants=[dict(article='A1', role='source'), dict(article='A2', role='target')],
+        conditions=['4 mm infill'],
+        evidence=ref(3),
+        evidence_status='explicit',
+    )
+    articles, assemblies = deliverables.build('test', [detail_output(3, rows=rows, assemblies=[pair])])
+    published_db, relations, _ = publish(articles, assemblies, dict(articles=[]))
+    assert [a['infill_constraint'] for a in published_db['articles']] == [[4], [4]]
+    assert relations['details'][0]['relations'][0]['relation'] == 'used_with'
+
+def test_a_printed_pairing_in_a_table_is_used_with():
+    from cwc_catalogue.postprocess.catalogue_databases import _used_with
+
+    table, drawing = dict(view_type='table'), dict(view_type='assembly_section_2d')
+    printed = dict(basis='explicit_text', relation_clarification='Transom specified for the mullion')
+    assert _used_with(printed, table) and not _used_with(printed, drawing)
+    assert _used_with(dict(basis='drawing_reading', relation_clarification='Used with'), drawing)
+    assert not _used_with(dict(basis='drawing_reading', relation_clarification='pivot'), table)

@@ -13,7 +13,7 @@ class Record(BaseModel):
 SystemType = Literal['SG', 'CC', 'semi-SG']
 ProfileRole = str  # the part's name as printed; no fixed classes
 RelationType = Literal[
-    'clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'sealed', 'composed', 'other'
+    'clamped', 'bonded', 'fixed', 'supported', 'movement', 'insertion', 'sealed', 'composed', 'used_with', 'other'
 ]
 EvidenceStatus = Literal['explicit', 'visual', 'unresolved']
 InsertionDirection = Literal['exterior_to_interior', 'interior_to_exterior', 'top_down', 'bottom_up', 'side', 'other']

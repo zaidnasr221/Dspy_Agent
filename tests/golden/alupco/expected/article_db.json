@@ -20,8 +20,8 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "suppliers": "available with pvc, polyamide and gasket suppliers"
+        "suppliers": "available with pvc, polyamide and gasket suppliers",
+        "applicability": "non thermal break mullion acces"
       },
       "pages": [
         49,
@@ -48,10 +48,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●",
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "non thermal break mullion acces | non thermal break transom acces | thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49,
@@ -76,10 +73,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●",
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "non thermal break mullion acces | non thermal break transom acces | thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49,
@@ -146,10 +140,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●",
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "non thermal break mullion acces | non thermal break transom acces | thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         51,
@@ -173,9 +164,8 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_transom_acces": "●",
-        "thermal_break_transom_acces": "●",
-        "suppliers": "available with alupco"
+        "suppliers": "available with alupco",
+        "applicability": "non thermal break transom acces | thermal break transom acces"
       },
       "pages": [
         51,
@@ -198,8 +188,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●"
+        "applicability": "non thermal break mullion acces | non thermal break transom acces"
       },
       "pages": [
         51,
@@ -223,12 +212,9 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●",
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●",
         "suppliers": "available with pvc, polyamide and gasket suppliers",
-        "size_in_name": "14.5 mm"
+        "size_in_name": "14.5 mm",
+        "applicability": "non thermal break mullion acces | non thermal break transom acces | thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49,
@@ -255,8 +241,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●"
+        "applicability": "non thermal break mullion acces | non thermal break transom acces"
       },
       "pages": [
         49,
@@ -280,10 +265,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●",
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "non thermal break mullion acces | non thermal break transom acces | thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49
@@ -308,8 +290,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49,
@@ -332,10 +313,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●",
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "non thermal break mullion acces | non thermal break transom acces | thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49,
@@ -359,8 +337,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●"
+        "applicability": "non thermal break mullion acces | non thermal break transom acces"
       },
       "pages": [
         49,
@@ -384,10 +361,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●",
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "non thermal break mullion acces | non thermal break transom acces | thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49
@@ -409,11 +383,8 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●",
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●",
-        "suppliers": "available with alupco"
+        "suppliers": "available with alupco",
+        "applicability": "non thermal break mullion acces | non thermal break transom acces | thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49
@@ -435,10 +406,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●",
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "non thermal break mullion acces | non thermal break transom acces | thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49
@@ -460,8 +428,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_transom_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "non thermal break transom acces | thermal break transom acces"
       },
       "pages": [
         49
@@ -483,8 +450,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●"
+        "applicability": "non thermal break mullion acces | non thermal break transom acces"
       },
       "pages": [
         49
@@ -506,8 +472,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49,
@@ -530,8 +495,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49,
@@ -554,8 +518,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49,
@@ -578,10 +541,7 @@
       "color": null,
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●",
-        "thermal_break_mullion_acces": "●",
-        "thermal_break_transom_acces": "●"
+        "applicability": "non thermal break mullion acces | non thermal break transom acces | thermal break mullion acces | thermal break transom acces"
       },
       "pages": [
         49
@@ -603,9 +563,8 @@
       "color": "black",
       "placements": [],
       "other": {
-        "non_thermal_break_mullion_acces": "●",
-        "non_thermal_break_transom_acces": "●",
-        "note": "die not ordered"
+        "note": "die not ordered",
+        "applicability": "non thermal break mullion acces | non thermal break transom acces"
       },
       "pages": [
         53,

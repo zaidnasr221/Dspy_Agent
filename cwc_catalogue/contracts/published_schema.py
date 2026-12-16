@@ -87,7 +87,7 @@ class Participant(Record):
 
 class Assembly(Record):
     relation: str = Field(
-        description='clamped, bonded, fixed, supported, movement, insertion, sealed, composed or "other: ...".'
+        description='clamped, bonded, fixed, supported, movement, insertion, sealed, composed, used_with or "other: ...".'
     )
     participants: list[Participant]
     fastener: str | None = Field(description="Fastener article or type; only for 'fixed'.")

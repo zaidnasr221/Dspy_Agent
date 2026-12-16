@@ -81,6 +81,14 @@ def article_fields(observations, measurements, tables):
 
 SPACED = ('spacing', 'edge_spacing')
 
+def _used_with(claim, detail):
+    """Parts printed as used together (ADR 3.6): an 'other' relation the reader names 'used with', or any 'other'
+    relation printed in words in a table (a table pairing parts: the reading rule records nothing else there),
+    whatever words the reader added to it (review 2026-12-16)."""
+    words = ' '.join(str(claim.get('relation_clarification') or '').casefold().split())
+    printed_table = claim.get('basis') == 'explicit_text' and detail.get('view_type') == 'table'
+    return words.startswith('used with') or printed_table
+
 def _pass_on_counts(by_subject, nodes):
     """A count printed for unnumbered points ('for each side minimum 2 fixation points') is the count of the
     numbered pieces placed at those points: the ones of the same detail set out by a spacing or an edge
@@ -186,6 +194,8 @@ def build_databases(components, entities, details, measurements, relations):
     for claim in relations:
         source, target = (nodes[claim[f'canonical_{side}_id']] for side in ('source', 'target'))
         relation = rules.RELATION_OF.get(claim['canonical_predicate'], 'other')
+        if relation == 'other' and _used_with(claim, detail_by_id.get(source['canonical_detail_id']) or {}):
+            relation = 'used_with'
         fastener = nodes.get(claim.get('canonical_fastener_id'))
         if relation == 'fixed' and fastener is None:
             endpoints = [target] if claim['canonical_predicate'] == 'fastened_by' else [source, target]

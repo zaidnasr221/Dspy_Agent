@@ -110,6 +110,18 @@ def not_article_values():
     """Names of columns that hold no value of the article (the page a table points to)."""
     return frozenset(_rules().get('not_article_values', ()))
 
+def is_blank(value):
+    """A value printing nothing ('', '-', 'n/a'): scope_rules.json blank_values."""
+    return isinstance(value, str) and ' '.join(value.split()).casefold() in _blank_values()
+
+@lru_cache(maxsize=None)
+def _blank_values():
+    return frozenset(v.casefold() for v in _rules().get('blank_values', ()))
+
+def applicability_marks():
+    """The marks of a compatibility matrix: scope_rules.json applicability_marks."""
+    return frozenset(m.casefold() for m in _rules().get('applicability_marks', ()))
+
 def component_names():
     """Names under which the articles a composite article is made of are recorded."""
     return frozenset(_rules().get('component_names', ()))

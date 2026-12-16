@@ -12,8 +12,8 @@ deliverables per catalogue:
   relations and its printed angles (`assembly_constraint_angle`, each between two parts or for the whole
   detail). A part without a printed `profile_id` has no article record; it appears only inside a relation (beside
   a numbered part, or beside another part named in print) or an angle.
-  `relation` is one of `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion`, `sealed`, `composed`
-  or `other: <clarification>`. `fastener` is given only when `relation = fixed`.
+  `relation` is one of `clamped`, `bonded`, `fixed`, `supported`, `movement`, `insertion`, `sealed`, `composed`,
+  `used_with` or `other: <clarification>`. `fastener` is given only when `relation = fixed`.
 
 Conflicts, missing fields and the evidence of each value are not in the deliverables: they are in
 `data/questions.json` for the reviewer. `data/references.json` lists every place each `profile_id` was read.

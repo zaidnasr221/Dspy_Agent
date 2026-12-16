@@ -4,7 +4,7 @@ ARTICLE DB : one record per article (profile_id) across the whole catalogue, wit
              profile_id, profile_role, depth, edge_spacing, spacing, quantity, material, finish,
              color and all else found ('other'); every value keeps its evidence.
 RELATION DB: every published relation (verified, or name with name on the static rules: clamped, bonded, fixed,
-             supported, movement, insertion, sealed, composed, other + clarification) with fastener_assigned
+             supported, movement, insertion, sealed, composed, used_with, other + clarification) with fastener_assigned
              for 'fixed' only, and each detail with relations or angles, with the angles printed in it.
 
 Built only from validated per-detail outputs, so nothing here is new extraction: it is the
@@ -39,7 +39,7 @@ from cwc_catalogue.contracts.schema import CatalogueArticle, validate_deliverabl
 from cwc_catalogue.knowledge.rules import knowledge
 from cwc_catalogue.knowledge.numbers import bound_prefix, parse_length
 from cwc_catalogue.postprocess.scope import canonical_material, component_names, count_range, material_kinds
-from cwc_catalogue.postprocess.scope import non_curtain_wall, page_share, parse_count, unnumbered_roles
+from cwc_catalogue.postprocess.scope import is_blank, non_curtain_wall, page_share, parse_count, unnumbered_roles
 from cwc_catalogue.knowledge.fields import ARTICLE_FIELDS
 
 FIELDS = ARTICLE_FIELDS
@@ -334,6 +334,7 @@ def _merge(rows):
         if (
             fact.get('value') is None  # nothing printed (an edge left unresolved): no reading
             or is_ditto(fact.get('value'))
+            or is_blank(fact.get('value'))  # a cell printing nothing: no reading
             or (field == 'depth' and nonnumeric_depth(fact))
             or (field == 'spacing' and is_repeat_span(fact.get('value')))
         ):
@@ -374,7 +375,7 @@ def _merge(rows):
                 # a value read under the name of an article field ('material', a 'Quantity' column) is that field's
                 if name in FIELDS:
                     take(name, fact, output['page'], rank)
-                elif not is_ditto(fact.get('value')):
+                elif not is_ditto(fact.get('value')) and not is_blank(fact.get('value')):
                     observed.append((name, fact, output['page']))
                     extras_of[name].append((fact, output['page'], rank))
         # the detail's own conflicts read as its values above are decided there; any other stays a question
@@ -1009,6 +1010,34 @@ def _compact_ids(outputs):
             aliases[i] = digits
     return aliases
 
+INFILL_WORDS = re.compile(
+    r'(?<![^\W\d_])(?:%s)(?![^\W\d_])' % '|'.join(n.replace('_', r'[\s_]+') for n in INFILL_NAMES), re.I
+)
+
+def _infills_used_with(articles, assemblies):
+    """Parts used together for an infill ('used_with', condition '4 mm infill', 'infill 9 (44.2)'): that infill is
+    an infill_constraint of each numbered part (ADR 5.4.11), kept in other.infill_used_with, every infill once
+    (review 2026-12-16)."""
+    by_id = {a['profile_id']: a for a in articles if a.get('profile_id')}
+    for item in assemblies:
+        if item['relation'] != 'used_with':
+            continue
+        for condition in item.get('conditions') or []:
+            if not INFILL_WORDS.search(condition) or not re.search(r'\d', condition):
+                continue
+            infill = ' '.join(INFILL_WORDS.sub(' ', condition).split()).strip(' :,;-')
+            for participant in item['participants']:
+                article = by_id.get(participant['article'])
+                if article is None or not infill:
+                    continue
+                fact = article['other'].setdefault('infill_used_with', dict(value='', unit=None, evidence=[]))
+                values = [v for v in fact['value'].split(' | ') if v]
+                if infill not in values:
+                    fact['value'] = ' | '.join([*values, infill])
+                source = dict(page=item['page'], kind='table', bbox=None, text=condition)
+                if source not in fact['evidence']:
+                    fact['evidence'].append(source)
+
 def _composed(outputs, aliases, numbered):
     """{id(output): 'composed' relations}: a composite article read with the articles it is made of
     (scope_rules.json component_names: 'K10' read with 'profile: A1 | A2'), each printed as an article of the
@@ -1228,6 +1257,7 @@ def build(catalogue, outputs, issues=None):
                     angles=angles,
                 )
             )
+    _infills_used_with(articles, assemblies)
     # A participant without a printed ID is named by its label; keep it resolvable in the Article DB.
     missing = (
         {p['article'] for a in assemblies for p in a['participants']}

@@ -20,7 +20,7 @@ from cwc_catalogue.output.placement_values import (
 from cwc_catalogue.knowledge.fields import FINISH_FIELDS, PLACEMENT_FIELDS
 from cwc_catalogue.postprocess.angles import ANGLE_PROPERTIES
 from cwc_catalogue.postprocess.lengths import pair_key
-from cwc_catalogue.postprocess.scope import not_article_values
+from cwc_catalogue.postprocess.scope import applicability_marks, not_article_values
 from cwc_catalogue.postprocess.deliverables import infill_name
 from cwc_catalogue.knowledge.numbers import length_units, parse_length
 
@@ -137,7 +137,13 @@ def _article(article, rows, unit='mm'):
     placements.sort(key=lambda p: (p['page'] is None, p['page'] or 0))  # by page; otherwise as built
     fields = {field: _size(article.get(field)) if field in SIZES else _line(article.get(field)) for field in FIELDS}
     other, seen = {}, {_line(article.get(field)) for field in FIELDS}
+    # the marked columns of a compatibility matrix are the article's applicability (ADR 3.6), not values of their own
+    marked = [
+        k for k, v in (article.get('other') or {}).items() if (_line(v) or '').casefold() in applicability_marks()
+    ]
     for key, value in (article.get('other') or {}).items():
+        if key in marked:
+            continue
         text = _line(in_mm(key, value, unit))
         # One printed value read under two names ('mass_per_length', 'weight_per_length') is kept once; a
         # bare number or a mark ('36', '●') can be different columns' values, so it is never merged.
@@ -152,6 +158,8 @@ def _article(article, rows, unit='mm'):
         ):
             other[key] = section_size(text, unit) or text  # '20 x 16 mm' is {"width": 20, "height": 16}
             seen.add(text)
+    if marked and 'applicability' not in other:
+        other['applicability'] = ' | '.join(k.replace('_', ' ') for k in marked)
     # A quantity rule printed in a detail ('as per grids') is not a count (engineer): it is other.quantity_rule.
     rules = [other.get('quantity_rule'), *(row.get('quantity_rule') for row in rows)]
     if any(rules):

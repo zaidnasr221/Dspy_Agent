@@ -31,6 +31,10 @@
   "_not_article_values": "Names the reader gave a column that is no value of the article (the catalogue page a table points to): left out of other.",
   "not_article_values": ["page", "pages", "page_no", "page_number", "page_ref", "see_page"],
   "_component_names": "Names under which a reader records the articles a composite article is made of ('K10', profile: 'A1 | A2'): each one printed as an article of the catalogue is a 'composed' relation (review 2026-12-16).",
+  "_blank_values": "A cell or value printing nothing ('', '-', 'n/a'): no value is read from it, so its column's unit alone ('cm4') is never published (review 2026-12-16).",
+  "blank_values": ["", "-", "--", "---", "—", "–", "n/a", "na", "not applicable"],
+  "_applicability_marks": "Marks of a compatibility matrix (a column per system or side): an article's marked columns are its other.applicability (ADR 3.6), never values of their own (review 2026-12-16).",
+  "applicability_marks": ["●", "•", "x", "✓", "✔", "yes"],
   "component_names": ["profile", "profiles", "components", "component", "parts", "consists_of", "composed_of", "made_of", "assembled_from"],
   "all_sides_patterns": [
     "\\b(?:each|every|all|both)\\s+(?:panel\\s+)?(?:sides?|edges?)\\b",
@@ -42,6 +46,7 @@
     "not approved fact",
     "no dimension unit is printed",
     "repeated .*header .*truncated",
-    "header is truncated"
+    "header is truncated",
+    "no (?:assembly )?relationships? (?:is |are )?(?:encoded|recorded|read)"
   ]
 }

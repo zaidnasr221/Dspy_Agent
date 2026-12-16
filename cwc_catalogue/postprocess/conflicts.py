@@ -14,7 +14,7 @@ def is_ditto(value):
     }
 
 def _numeric_text(value):
-    match = re.fullmatch(rf'({NUMBER})\s*([a-zA-Z][a-zA-Z/²³]*|"|°)?', value.strip())  # '265.0 g/m' is '265 g/m'
+    match = re.fullmatch(rf'({NUMBER})\s*([a-zA-Z][a-zA-Z/²³⁴]*|"|°)?', value.strip())  # '265.0 g/m' is '265 g/m'
     if not match:
         return value
     number = format(printed_number(match[1]), 'f')
