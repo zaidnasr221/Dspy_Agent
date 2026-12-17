@@ -68,7 +68,11 @@ Work in this order:
    it; a table or text on the page that gives a part's own information - its number, name, size, material - is
    read as usual). A 2D drawing is flat: profiles or a cut section in horizontal and vertical lines, often hatched,
    with straight dimension lines. One page may hold both: decide for each detail by its own drawing, and when
-   unsure call it 2D (a 3D view read by mistake costs less than a 2D section lost),
+   unsure call it 2D (a 3D view read by mistake costs less than a 2D section lost). Easy to mistake: parallel
+   slanted lines filling a closed cut shape are hatching, not depth (2D); a straight front face with slanted
+   lines running back from its corners is 3D (oblique); parts drawn apart along one slanted line, each with its
+   depth, are one 3D exploded view, not 2D profiles; a small 3D sketch inside a 2D detail (or the reverse) is
+   left out alone and the rest is read by its own drawing,
    assembly_orthographic (elevation/plan of an assembly) or table. position: Mullion, Transom, Corner,
    Sill, Head ... only when printed or clearly shown; on a key plan (a small elevation marking where the section
    is cut), the name printed at the mark. A mark with no printed name gives no position.
