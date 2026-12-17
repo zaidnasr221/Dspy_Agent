@@ -55,8 +55,10 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # region_extraction 24, selected_source_verification 9, relationship_verification 10: a reply key the schema
 # does not know, holding no value, is dropped from the reply the stage keeps (it was dropped only while
 # checking, so the stage rejected the reply); the call no longer goes through DSPy (#404).
+# document_identity 2: the identity is read from the first five pages and the last page, was the cover, the
+# next page and the last page (2026-12-17).
 STAGE_VERSIONS = {
-    'document_identity': 1,
+    'document_identity': 2,
     'region_extraction': 24,
     'selected_source_verification': 9,
     'relationship_verification': 10,

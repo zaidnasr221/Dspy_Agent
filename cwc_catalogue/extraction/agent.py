@@ -374,8 +374,10 @@ class CatalogueAgent(SourceChecks):
         }
 
     def _identity_pages(self):
-        """The pages the identity is read from: the cover, the next page and the last page."""
-        return sorted({1, min(2, self.source['page_count']), self.source['page_count']})
+        """The pages the identity is read from: the first five (the brand or company may be printed after a cover that
+        is a picture alone) and the last page."""
+        count = self.source['page_count']
+        return sorted({*range(1, min(5, count) + 1), count})
 
     def _read_identity(self) -> dict:
         """Inspect only the prepared cover/notice images; never trust the filename as identity."""
