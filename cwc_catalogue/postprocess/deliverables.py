@@ -1038,20 +1038,25 @@ def _infills_used_with(articles, assemblies):
         if item['relation'] != 'used_with':
             continue
         for condition in item.get('conditions') or []:
-            if not INFILL_WORDS.search(condition) or not re.search(r'\d', condition):
+            if not isinstance(condition, str) or not INFILL_WORDS.search(condition) or not re.search(r'\d', condition):
                 continue
             infill = ' '.join(INFILL_WORDS.sub(' ', condition).split()).strip(' :,;-')
             for participant in item['participants']:
                 article = by_id.get(participant['article'])
                 if article is None or not infill:
                     continue
-                fact = article['other'].setdefault('infill_used_with', dict(value='', unit=None, evidence=[]))
-                values = [v for v in fact['value'].split(' | ') if v]
+                fact = article['other'].get('infill_used_with')
+                if not isinstance(fact, dict):  # a value read under that name is kept as the first infill
+                    fact = dict(value='' if fact is None else fact, unit=None, evidence=[])
+                    article['other']['infill_used_with'] = fact
+                previous = '' if fact.get('value') is None else str(fact['value'])
+                values = [v for v in previous.split(' | ') if v]
                 if infill not in values:
                     fact['value'] = ' | '.join([*values, infill])
                 source = dict(page=item['page'], kind='table', bbox=None, text=condition)
-                if source not in fact['evidence']:
-                    fact['evidence'].append(source)
+                evidence = fact.setdefault('evidence', [])
+                if source not in evidence:
+                    evidence.append(source)
 
 def _composed(outputs, aliases, numbered):
     """{id(output): 'composed' relations}: a composite article read with the articles it is made of

@@ -76,3 +76,67 @@ def test_the_region_gets_its_tables_beside_its_images(tmp_path):
     prepare_images(run, dict(unit, unit_id='p0001:r2', bbox=[0, 0.6, 1, 1]), folder)
     assert not (folder / 'tables.json').exists()  # no table in that region: no file
     doc.close()
+
+def _upright_on_screen(rotation, rows, double=False):
+    """A page stored with /Rotate rotation whose ruled table reads upright on screen (drawn in screen coordinates):
+    landscape pages are often stored this way. double: every vertical rule stroked twice, a hair apart."""
+    doc = pymupdf.open()
+    turned = rotation in (90, 270)
+    page = doc.new_page(width=842 if turned else 595, height=595 if turned else 842)
+    page.set_rotation(rotation)
+
+    def at(x, y):  # screen point -> stored point
+        return pymupdf.Point(x, y) * page.derotation_matrix
+
+    x0, y0, width, height = 60, 80, 90, 18
+    for c in range(len(rows[0]) + 1):
+        page.draw_line(at(x0 + c * width, y0 + 0.9), at(x0 + c * width, y0 + len(rows) * height))
+        if double:
+            page.draw_line(at(x0 + c * width + 0.1, y0 + 1.1), at(x0 + c * width + 0.1, y0 + len(rows) * height))
+    for r in range(len(rows) + 1):
+        page.draw_line(at(x0, y0 + r * height), at(x0 + len(rows[0]) * width, y0 + r * height))
+    for r, row in enumerate(rows):
+        for c, text in enumerate(row):
+            page.insert_text(at(x0 + c * width + 4, y0 + r * height + 12), text, fontsize=8, rotate=rotation)
+    return doc, page
+
+ROWS = [['Name', 'Art.-Nr.', 'Depth'], ['Mullion', '322250', '50 mm'], ['Transom', '322260', '65 mm']]
+
+def test_a_rotated_page_is_read_as_shown():
+    for rotation in (0, 90, 180, 270):
+        doc, page = _upright_on_screen(rotation, ROWS)
+        [table] = region_tables(page, [0, 0, 1, 1])
+        assert table['header'] == ROWS[0], rotation
+        assert [row['cells'] for row in table['rows']] == ROWS[1:], rotation
+        w, h = page.rect.width, page.rect.height  # the page as shown, like the region's box
+        assert table['box'][:2] == [round(60 / w, 3), round(80 / h, 3)], rotation
+        assert region_tables(page, [0, 0.5, 1, 1]) == [], rotation  # the region below the table gets none
+        doc.close()
+
+def test_a_table_with_its_rules_stroked_twice_is_read_once():
+    doc, page = _upright_on_screen(0, ROWS, double=True)
+    [table] = region_tables(page, [0, 0, 1, 1])
+    assert [row['cells'] for row in table['rows']] == ROWS[1:]
+    doc.close()
+
+def test_one_row_between_rules_is_not_a_table():
+    doc, page = _upright_on_screen(0, [['Name', 'Art.-Nr.', 'Depth'], ['Mullion', '322250', '50 mm']])
+    assert region_tables(page, [0, 0, 1, 1]) == []
+    doc.close()
+
+def test_the_tables_of_one_pdf_are_never_served_for_another(tmp_path):
+    from cwc_catalogue.document.tables import page_tables
+
+    first, _ = _upright_on_screen(0, ROWS)
+    first.save(tmp_path / 'a.pdf')
+    empty = pymupdf.open()
+    empty.new_page(width=595, height=842).insert_text((60, 100), '322250 322260', fontsize=8)
+    empty.save(tmp_path / 'b.pdf')
+    with pymupdf.open(tmp_path / 'a.pdf') as pdf:
+        assert len(page_tables(pdf[0])) == 1
+        assert len(page_tables(pdf[0])) == 1  # the page read again: from the cache, the same
+    with pymupdf.open(tmp_path / 'b.pdf') as pdf:
+        assert page_tables(pdf[0]) == []
+    first.save(tmp_path / 'b.pdf')  # the file changed on disk: read again
+    with pymupdf.open(tmp_path / 'b.pdf') as pdf:
+        assert len(page_tables(pdf[0])) == 1

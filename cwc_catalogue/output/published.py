@@ -120,6 +120,21 @@ def _line(fact):
     text = _text(fact)
     return ' '.join(text.split()) if isinstance(text, str) else text
 
+def _marked_columns(other):
+    """The columns of a compatibility matrix the article is marked in: a printed mark (scope_rules.json
+    applicability_marks) as its value. A mark that is also a word or a letter ('x', 'yes') counts only beside another
+    marked column, and a true/false value is never a mark: a property 'X' or true read alone stays a value."""
+    marks = applicability_marks()
+    found = []
+    for key, value in other.items():
+        raw = value.get('value') if isinstance(value, dict) else value
+        text = _line(value)
+        if isinstance(raw, str) and isinstance(text, str) and text.casefold() in marks:
+            found.append((key, not any(ch.isalnum() for ch in text)))
+    if len(found) >= 2:
+        return [key for key, _ in found]
+    return [key for key, symbol in found if symbol]
+
 def _article(article, rows, unit='mm'):
     # The size is the article's constraint only, chosen in source order (table first, engineer); placements
     # carry where a value is placed (page, detail, rail, condition), not a size.
@@ -138,9 +153,7 @@ def _article(article, rows, unit='mm'):
     fields = {field: _size(article.get(field)) if field in SIZES else _line(article.get(field)) for field in FIELDS}
     other, seen = {}, {_line(article.get(field)) for field in FIELDS}
     # the marked columns of a compatibility matrix are the article's applicability (ADR 3.6), not values of their own
-    marked = [
-        k for k, v in (article.get('other') or {}).items() if (_line(v) or '').casefold() in applicability_marks()
-    ]
+    marked = _marked_columns(article.get('other') or {})
     for key, value in (article.get('other') or {}).items():
         if key in marked:
             continue

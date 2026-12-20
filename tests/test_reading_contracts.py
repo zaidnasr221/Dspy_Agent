@@ -87,8 +87,12 @@ def test_comments_and_unused_backend_changes_do_not_block_resume(tmp_path, monke
             ),
             'backend_request_version',
         ),
+        (
+            lambda mp: mp.setattr(reading_contract, 'TABLES_VERSION', reading_contract.TABLES_VERSION + 1),
+            'tables_version',
+        ),
     ],
-    ids=['prompt', 'stage-version', 'backend-request'],
+    ids=['prompt', 'stage-version', 'backend-request', 'tables'],
 )
 def test_what_decides_a_reading_refuses_the_resume_with_the_reason(tmp_path, monkeypatch, change, reason):
     run_path, run, calls = first_run(tmp_path)

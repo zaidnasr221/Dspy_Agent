@@ -384,8 +384,11 @@ class CatalogueAgent(SourceChecks):
         folder = self.run / 'identity_inputs'
         folder.mkdir(exist_ok=True)
         selected = self._identity_pages()
-        for i, n in enumerate(selected):
-            shutil.copy2(self.run / 'images' / f'p{n:04}.png', folder / ('source.png' if i == 0 else f'page{n}.png'))
+        for old in folder.glob('*.png'):  # every file in the folder is sent: only this run's pages
+            old.unlink()
+        # sent in name order: zero-padded page numbers keep the pages in order (page0005 before page0040)
+        for n in selected:
+            shutil.copy2(self.run / 'images' / f'p{n:04}.png', folder / f'page{n:04}.png')
         prompt = IDENTITY_RULES + str(selected)
         reply = self.backend.execute('identity', prompt, Identity.model_json_schema(), folder)
         identity = Identity.model_validate(reply['output']).model_dump()

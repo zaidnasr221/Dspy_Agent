@@ -117,6 +117,21 @@ def test_marked_columns_are_the_applicability():
         'applicability': 'thermal mullion | non thermal transom',
     }
 
+def test_a_true_value_or_one_letter_read_alone_is_not_a_mark():
+    # 'x' and 'yes' are marks only beside another marked column; a true/false value never is (review 2026-12-20)
+    other = dict(thermal_break=dict(value=True, evidence=[]), colour_code=_fact('X', 3), weight=_fact('284 g/m', 3))
+    articles, assemblies = deliverables.build('test', [detail_output(3, rows=[article_row('o1', other=other)])])
+    published_db, _, _ = publish(articles, assemblies, dict(articles=[]))
+    published = published_db['articles'][0]['other']
+    assert 'applicability' not in published
+    assert published['colour_code'] == 'X'
+
+def test_one_symbol_mark_alone_is_the_applicability():
+    other = dict(system_a=_fact('●', 3))
+    articles, assemblies = deliverables.build('test', [detail_output(3, rows=[article_row('o1', other=other)])])
+    published_db, _, _ = publish(articles, assemblies, dict(articles=[]))
+    assert published_db['articles'][0]['other'] == {'applicability': 'system a'}
+
 def test_parts_used_together_for_an_infill_take_it_as_their_infill_constraint():
     rows = [article_row('o1', profile_id='A1'), article_row('o2', profile_id='A2')]
     pair = dict(
@@ -133,6 +148,26 @@ def test_parts_used_together_for_an_infill_take_it_as_their_infill_constraint():
     published_db, relations, _ = publish(articles, assemblies, dict(articles=[]))
     assert [a['infill_constraint'] for a in published_db['articles']] == [[4], [4]]
     assert relations['details'][0]['relations'][0]['relation'] == 'used_with'
+
+def test_infills_used_with_are_gathered_once_each_and_survive_a_number_read_under_that_name():
+    articles = [
+        dict(profile_id='A1', other=dict(infill_used_with=dict(value=6, unit='mm'))),
+        dict(profile_id='A2', other={}),
+    ]
+
+    def pair(condition, page):
+        return dict(
+            relation='used_with',
+            page=page,
+            participants=[dict(article='A1'), dict(article='A2')],
+            conditions=[condition, None],
+        )
+
+    relations = [pair('4 mm infill', 3), pair('infill 9 (44.2)', 4), pair('4 mm infill', 5)]
+    deliverables._infills_used_with(articles, relations)
+    assert articles[0]['other']['infill_used_with']['value'] == '6 | 4 mm | 9 (44.2)'
+    assert articles[1]['other']['infill_used_with']['value'] == '4 mm | 9 (44.2)'
+    assert [e['page'] for e in articles[1]['other']['infill_used_with']['evidence']] == [3, 4, 5]
 
 def test_a_printed_pairing_in_a_table_is_used_with():
     from cwc_catalogue.postprocess.catalogue_databases import _used_with

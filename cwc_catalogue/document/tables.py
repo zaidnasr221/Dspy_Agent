@@ -8,8 +8,16 @@ gets these tables beside the page (tables.json) so it copies the header of each 
 instead of guessing them from the image; a page with no text layer (a scan, text drawn as outlines) gives none.
 """
 
+import os
 import re
-from collections import defaultdict
+import threading
+from collections import OrderedDict, defaultdict
+
+import pymupdf
+
+# What this module sends the reader (tables.json): part of every reading contract (core/reading_contract.py), so a
+# change here that changes a table sent must bump it, and saved readings made with the old tables are not reused.
+TABLES_VERSION = 2
 
 NUMBER = re.compile(r'^[-–]?\d+([.,]\d+)?$')
 # an article number as catalogues print them: 5 to 7 digits, letters and digits, or 3 + 3 spaced opening a cell
@@ -42,7 +50,8 @@ def is_table(t):
     """A grid of words is a table of parts when one of its columns holds an article number in most rows
     (dimension strips and boxes of a drawing do not)."""
     rows = t['rows']
-    if not rows or not t.get('framed', True):
+    # one row of words between rules is a box of a drawing (a dimension strip, a title block), not a table
+    if len(rows) < 2 or not t.get('framed', True):
         return False
     filled = sum(bool(x) for row in rows for x in row) / max(1, len(rows) * len(rows[0]))
     if filled < 0.4:  # drawings set side by side: their labels fill few of the cells
@@ -53,25 +62,62 @@ def is_table(t):
     # or a table set the other way round: its article numbers along a row
     return column or any(len({x for x in row if ARTICLE.search(x)}) >= 3 for row in rows)
 
-_RULES = {}  # the rules of the last page read: a page's tables are read one after the other
+# The rules and the tables of the last pages read, by page (a page split into regions is read once). The key names
+# the file and its state on disk, so another PDF or a changed one is never served; a document with no file (one built
+# in memory) is not kept.
+_CACHE = OrderedDict()
+_LOCK = threading.Lock()
+
+def _page_key(page, what):
+    path = page.parent.name
+    if not path or not os.path.isfile(path):
+        return None
+    stat = os.stat(path)
+    return (what, os.path.abspath(path), stat.st_size, stat.st_mtime_ns, page.number, page.rotation, tuple(page.rect))
+
+def _cached(page, what, compute):
+    key = _page_key(page, what)
+    if key is None:
+        return compute()
+    with _LOCK:
+        if key in _CACHE:
+            _CACHE.move_to_end(key)
+            return _CACHE[key]
+    value = compute()
+    with _LOCK:
+        _CACHE[key] = value
+        while len(_CACHE) > 32:
+            _CACHE.popitem(last=False)
+    return value
+
+def page_words(page):
+    """The PDF's own words as (x0, y0, x1, y1, text, 'pdf') in the page as shown: a rotated page's words come
+    unrotated and are turned like its image."""
+    words = page.get_text('words')
+    if not page.rotation:  # nothing to turn (and turning every word costs time)
+        return [(*w[:5], 'pdf') for w in words]
+    m = page.rotation_matrix
+    return [(*(pymupdf.Rect(w[:4]) * m), w[4], 'pdf') for w in words]
 
 def rules(page, min_len=6):
-    key = (id(page.parent), page.number, min_len)
-    if key in _RULES:
-        return _RULES[key]
+    """(vertical, horizontal) rules of the page as shown (turned like its image on a rotated page)."""
+    return _cached(page, ('rules', min_len), lambda: _rules(page, min_len))
+
+def _rules(page, min_len):
+    m = page.rotation_matrix if page.rotation else None  # a page not rotated needs no turning
     v, h = [], []
     for d in page.get_drawings():
         # a letter drawn as an outline is a filled shape (no stroke): the sides of its polygon are not rules
         outline = d.get('type') == 'f'
         for it in d['items']:
             if it[0] == 'l' and not outline:
-                a, b = it[1], it[2]
+                a, b = (it[1] * m, it[2] * m) if m else (it[1], it[2])
                 if abs(a.x - b.x) < 0.5 and abs(a.y - b.y) >= min_len:
                     v.append((a.x, min(a.y, b.y), max(a.y, b.y)))
                 elif abs(a.y - b.y) < 0.5 and abs(a.x - b.x) >= min_len:
                     h.append((a.y, min(a.x, b.x), max(a.x, b.x)))
             elif it[0] == 're':
-                r = it[1]
+                r = pymupdf.Rect(it[1]) * m if m else it[1]
                 if r.width < 1.5 and r.height >= min_len:
                     v.append(((r.x0 + r.x1) / 2, r.y0, r.y1))
                 elif r.height < 1.5 and r.width >= min_len:
@@ -81,8 +127,6 @@ def rules(page, min_len=6):
                         v += [(r.x0, r.y0, r.y1), (r.x1, r.y0, r.y1)]
                     if r.width >= min_len:
                         h += [(r.y0, r.x0, r.x1), (r.y1, r.x0, r.x1)]
-    _RULES.clear()
-    _RULES[key] = (v, h)
     return v, h
 
 def cluster(values, tol):
@@ -130,7 +174,7 @@ def candidate_boxes(page, words, min_cols=2, min_rows=2, tol=2.0):
     for band in sorted(bands, key=lambda b: b['y0']):
         for t in tables:
             shared = sum(any(abs(x - y) <= 1.5 for y in t['xs']) for x in band['xs'])
-            # a gap of a section title row ('FWS 60') only between bands with the same columns
+            # a gap of a section title row (a series name printed across) only between bands with the same columns
             same = shared >= 0.9 * max(len(band['xs']), len(t['xs']))
             near = band['y0'] <= t['y1'] + (25 if same else 8)
             if shared >= 0.6 * min(len(band['xs']), len(t['xs'])) and band['y0'] >= t['y1'] - 2 and near:
@@ -182,7 +226,12 @@ def candidate_boxes(page, words, min_cols=2, min_rows=2, tol=2.0):
             and a['y1'] <= b['y1'] + 2
         )
 
-    tables = [t for i, t in enumerate(tables) if not any(j != i and within(t, u) for j, u in enumerate(tables))]
+    # the same table found twice (its rules stroked twice, a hair apart) lies inside itself: the first is kept
+    tables = [
+        t
+        for i, t in enumerate(tables)
+        if not any(j != i and within(t, u) and (j < i or not within(u, t)) for j, u in enumerate(tables))
+    ]
     boxes = []
     for t in tables:
         inside = [
@@ -327,14 +376,14 @@ def table(page, box, words, cols=None):
     ):
         first += 1
 
-    def title(r):  # one text printed across the table ('FWS 50'): a section title
+    def title(r):  # one text printed across the table (a series name): a section title
         texts = [x for x in cells[r] if x]
         return bool(texts) and len(set(texts)) == 1 and len(texts) >= n / 2
 
     heads = [r for r in range(first) if not title(r)]
     header = [' '.join(dict.fromkeys(cells[r][c] for r in heads if cells[r][c])) for c in range(n)]
     opening = next((cells[r][0] or next(x for x in cells[r] if x) for r in reversed(range(first)) if title(r)), None)
-    # the rows of data. A line printing one text across the table ('FWS 50') is a section title: it is not
+    # the rows of data. A line printing one text across the table (a series name) is a section title: it is not
     # data, and the rows under it, up to the next title, belong to it
     body, sections, section = [], [], opening
     for r in range(first, len(lines)):
@@ -398,7 +447,11 @@ def page_tables(page, words=None):
     """The tables of a page. A table printed under another with the same columns and no header of its own
     (a continuation) takes that table's header. words: (x0, y0, x1, y1, text) in page points; the PDF's own
     words when not given."""
-    words = [(*w[:5], 'pdf') for w in page.get_text('words')] if words is None else words
+    if words is None:
+        return _cached(page, 'tables', lambda: _page_tables(page, page_words(page)))
+    return _page_tables(page, words)
+
+def _page_tables(page, words):
     found = []
     for box in candidate_boxes(page, words):
         t = table(page, box, words)
@@ -425,7 +478,8 @@ def page_tables(page, words=None):
 def region_tables(page, box):
     """The tables of the page standing in box (a region as page fractions [x0, y0, x1, y1]), for the reader: each
     with its box as page fractions, its header per column, its rows of cells and the section title of each row,
-    all as printed. A table counts when half of it or more lies in the region."""
+    all as printed. A table counts when half of it or more lies in the region. Boxes are on the page as shown (a
+    rotated page turned like its image), like the region's box."""
     w, h = page.rect.width, page.rect.height
     x0, y0, x1, y1 = box[0] * w, box[1] * h, box[2] * w, box[3] * h
     found = []

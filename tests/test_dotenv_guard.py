@@ -50,13 +50,16 @@ def test_api_credentials_are_absent_at_test_start():
 
 def test_production_code_and_prompts_exclude_catalogue_examples():
     package = Path(agent.__file__).resolve().parents[1]
+    # catalogues, makers and series the project was tried on: never in code, comments, prompts or knowledge
     catalogue_tokens = re.compile(
-        r'LA02|TECHNAL|ALUPCO|Géode|Geode|32374|50SG|235\s?918|235456|\b14\.5\b',
+        r'LA02|TECHNAL|ALUPCO|Géode|Geode|32374|50SG|235\s?918|235456|\b14\.5\b'
+        r'|\bFWS\s?\d|Sch[uü]co|\bMX[ _]?(?:Toggle|conc)|Alumil|Bustan',
         re.IGNORECASE,
     )
-    for path in package.rglob('*.py'):
-        assert not catalogue_tokens.search(path.read_text(encoding='utf-8')), path
-    for name in ('READING_RULES', 'REVIEW_RULES', 'RELATION_RULES'):
+    for pattern in ('*.py', '*.md', '*.json'):
+        for path in package.rglob(pattern):
+            assert not catalogue_tokens.search(path.read_text(encoding='utf-8')), path
+    for name in ('READING_RULES', 'REVIEW_RULES', 'RELATION_RULES', 'IDENTITY_RULES', 'PIECE_LAYOUT_RULES'):
         prompt = getattr(agent, name)
         assert not catalogue_tokens.search(prompt), name
         assert not re.search(r'\b(?:page\s+\d+|(?:100|130|150|180)\s*mm)\b', prompt, re.I), name
