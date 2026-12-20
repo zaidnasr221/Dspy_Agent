@@ -117,6 +117,6 @@ class ArticleDB(Record):
     catalogue: str
     articles: list[Article]
 
-class AssemblyDB(Record):
+class RelationDB(Record):
     catalogue: str
     details: list[Detail] = Field(description='By page, then detail: its system, relations and angles.')

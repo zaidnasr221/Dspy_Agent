@@ -15,8 +15,8 @@ def _size(value, page, kind='table', unit='mm', bound=None):
     return dict(value=value, unit=unit, bound=bound, evidence=_ref(page, kind))
 
 def _publish(*outputs):
-    article_db, assembly_db = D.build('C', list(outputs))
-    published, _, review = publish(article_db, assembly_db, build_article_table(article_db, []))
+    article_db, relation_db = D.build('C', list(outputs))
+    published, _, review = publish(article_db, relation_db, build_article_table(article_db, []))
     conflicts = [q['message'] for q in review if q['category'] == 'conflict']
     return published['articles'][0]['constraint'], conflicts
 

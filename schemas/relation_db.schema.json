@@ -292,6 +292,6 @@
     "catalogue",
     "details"
   ],
-  "title": "AssemblyDB",
+  "title": "RelationDB",
   "type": "object"
 }

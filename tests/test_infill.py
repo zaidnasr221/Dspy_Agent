@@ -7,8 +7,8 @@ def _publish(*outputs):
     from cwc_catalogue.output.published import publish
     from cwc_catalogue.postprocess import deliverables as D
 
-    article_db, assembly_db = D.build('C', list(outputs))
-    published, _, review = publish(article_db, assembly_db, build_article_table(article_db, []))
+    article_db, relation_db = D.build('C', list(outputs))
+    published, _, review = publish(article_db, relation_db, build_article_table(article_db, []))
     return published['articles'][0], [q['message'] for q in review]
 
 def _infill(page, value, name='infill_mm'):

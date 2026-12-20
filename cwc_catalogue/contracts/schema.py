@@ -779,16 +779,16 @@ class CatalogueDetail(Record):
     system: SystemType | None = None
     angles: list[AngleRecord] = Field(default_factory=list)
 
-class AssemblyDB(Record):
+class RelationDB(Record):
     catalogue: str
     assemblies: list[CatalogueAssembly]
     details: list[CatalogueDetail] = Field(default_factory=list)
 
-def validate_deliverables(article_db, assembly_db):
+def validate_deliverables(article_db, relation_db):
     """Process rules the JSON schema cannot express: unique article IDs,
     fastener only on 'fixed', participants must exist in the Article DB."""
     articles = ArticleDB.model_validate(article_db)
-    assemblies = AssemblyDB.model_validate(assembly_db)
+    assemblies = RelationDB.model_validate(relation_db)
     ids = [a.profile_id for a in articles.articles if a.profile_id]
     if len(ids) != len(set(ids)):
         raise ValueError('Article DB has duplicate profile_id records')

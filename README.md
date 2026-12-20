@@ -139,9 +139,9 @@ Environment variables (in `.env` or the shell):
 | Variable | Use |
 |---|---|
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` | API keys. |
-| `FACADE_BACKEND`, `FACADE_MODEL` | Default backend and model instead of `openai` / `gpt-6.2-astra`. |
-| `FACADE_OCR_CACHE` | Folder for the OCR search cache (default `.cache/search_ocr`). |
-| `FACADE_OCR_WORKERS` | OCR processes for the dependency search (default: CPU count − 1, at most 4). |
+| `CWC_BACKEND`, `CWC_MODEL` | Default backend and model instead of `openai` / `gpt-6.2-astra`. |
+| `CWC_OCR_CACHE` | Folder for the OCR search cache (default `.cache/search_ocr`). |
+| `CWC_OCR_WORKERS` | OCR processes for the dependency search (default: CPU count − 1, at most 4). |
 
 ## Output
 

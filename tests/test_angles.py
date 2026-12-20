@@ -59,8 +59,8 @@ def test_the_table_wins_and_an_agreeing_range_gives_the_range():
 
 def test_the_constraint_angle_is_published_once():
     table = _output(22, 'table', [_row('o1', other={'angle': _angle('90°, 135°', 22, unit=None)})])
-    article_db, assembly_db = D.build('C', [table])
-    published, _, _ = publish(article_db, assembly_db, build_article_table(article_db, []))
+    article_db, relation_db = D.build('C', [table])
+    published, _, _ = publish(article_db, relation_db, build_article_table(article_db, []))
     article = published['articles'][0]
     assert article['constraint_angle'] == '90° | 135°' and 'angle' not in article['other']
 
@@ -136,8 +136,8 @@ def test_assembly_db_lists_each_detail_with_its_system_relations_and_angles():
     rows = [_row('o1', 'M1'), _row('o2', 'T1'), _row('o3', None, label='glass')]
     drawing = _output(46, 'assembly_section_2d', rows, [relation], [angle, whole])
     only_angles = _output(49, 'assembly_section_2d', [_row('o4', 'M1')], [], [dict(whole, value=45)])
-    article_db, assembly_db = D.build('C', [drawing, only_angles])
-    _, published, review = publish(article_db, assembly_db, build_article_table(article_db, []))
+    article_db, relation_db = D.build('C', [drawing, only_angles])
+    _, published, review = publish(article_db, relation_db, build_article_table(article_db, []))
     assert [(d['page'], d['system'], len(d['relations'])) for d in published['details']] == [
         (46, 'CC', 1),
         (49, 'CC', 0),
@@ -168,8 +168,8 @@ def test_an_angle_kept_as_printed_is_the_constraint_angle_and_agrees_only_with_i
     D._printed_angle(other, rows)
     assert other['constraint_angle']['value'] == listed and other['conflicts'][0]['field'] == 'constraint_angle'
     table = _output(22, 'table', [_row('o1', other={'angle': _angle('180±10', 22)})])
-    article_db, assembly_db = D.build('C', [table])
-    published, _, _ = publish(article_db, assembly_db, build_article_table(article_db, []))
+    article_db, relation_db = D.build('C', [table])
+    published, _, _ = publish(article_db, relation_db, build_article_table(article_db, []))
     assert published['articles'][0]['constraint_angle'] == '180±10°'
 
 def test_a_drawing_angle_with_a_tolerance_is_kept_as_printed():

@@ -26,9 +26,9 @@ def _measured(occurrence, prop, value, page, rail=None, **extra):
     )
 
 def _publish(outputs, measurements):
-    article_db, assembly_db = D.build('C', outputs)
+    article_db, relation_db = D.build('C', outputs)
     table = build_article_table(article_db, measurements)
-    published, _, review = publish(article_db, assembly_db, table)
+    published, _, review = publish(article_db, relation_db, table)
     return article_db['articles'][0], published['articles'][0], review
 
 def _spacing(value, page, kind, rail='top'):

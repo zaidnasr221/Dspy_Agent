@@ -135,7 +135,7 @@ def test_database_field_contract():
     assert {'relation', 'fastener_assigned', 'participants', 'other'} <= set(CatalogueAssembly.model_fields)
 
 def test_end_to_end_deliverable_layout(tmp_path, monkeypatch):
-    monkeypatch.delenv('FACADE_INTERMEDIATE_FILES')  # a normal run: no intermediate datasets
+    monkeypatch.delenv('CWC_INTERMEDIATE_FILES')  # a normal run: no intermediate datasets
     source = pdf_file(tmp_path / 'fixture.pdf', pages=2)
     result = CatalogueAgent(
         out=tmp_path / 'run',

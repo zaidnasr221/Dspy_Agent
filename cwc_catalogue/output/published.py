@@ -7,7 +7,7 @@ import re
 from collections import defaultdict
 
 from cwc_catalogue.postprocess.conflicts import conflict_text
-from cwc_catalogue.contracts.published_schema import Article, ArticleDB, AssemblyDB
+from cwc_catalogue.contracts.published_schema import Article, ArticleDB, RelationDB
 from cwc_catalogue.output.questions import asked_fields, close, not_printed, question
 from cwc_catalogue.output.units import in_mm, section_size
 from cwc_catalogue.output.placement_values import (
@@ -234,11 +234,11 @@ def _detail_angle(angle, ids):
         else None,
     )
 
-def _details(assembly_db, ids):
+def _details(relation_db, ids):
     """Each detail with a published relation or an angle, by page: its system, relations and angles. The same
     printed relation read twice on one page (two views of one joint) is published once, in its first detail."""
-    relations, known = defaultdict(list), list(assembly_db.get('details') or [])
-    for item in assembly_db['assemblies']:
+    relations, known = defaultdict(list), list(relation_db.get('details') or [])
+    for item in relation_db['assemblies']:
         detail_id = item.get('detail_id') or f"p{item['page']}"
         relations[detail_id].append(_assembly(item, ids))
         if all(d['detail_id'] != detail_id for d in known):  # a relation's detail not listed: from it
@@ -285,7 +285,7 @@ def _notes(missing):
     """What the pipeline could not settle, as its notes say; a variant not identified has its own question."""
     return [m for m in missing or [] if not re.fullmatch(r'\w+', m) and not m.startswith('variant not identified')]
 
-def _review(article_db, assembly_db):
+def _review(article_db, relation_db):
     """questions.json entries for what the deliverables leave out: conflicts and missing fields."""
     items = []
     for article in (a for a in article_db['articles'] if a.get('profile_id')):  # the published articles
@@ -300,7 +300,7 @@ def _review(article_db, assembly_db):
             items.append(not_printed(name, missing, where))
         if notes := _notes(article.get('missing_information')):
             items.append(question('unresolved', f"{name}: {'; '.join(notes)}", where))
-    for item in assembly_db['assemblies']:
+    for item in relation_db['assemblies']:
         names = ' / '.join(p['article'] for p in item['participants'])
         if missing := _fields(item.get('missing_information')):
             message = f"{names}: not printed: {', '.join(missing)}"
@@ -455,8 +455,8 @@ def references(article_db):
                 places.append(place)
     return [dict(profile_id=k, references=sorted(v, key=lambda p: p['page'] or 0)) for k, v in found.items()]
 
-def publish(article_db, assembly_db, table, unit='mm'):
-    """(article_db, assembly_db, review items) in the published form, validated against its schema."""
+def publish(article_db, relation_db, table, unit='mm'):
+    """(article_db, relation_db, review items) in the published form, validated against its schema."""
     rows = {}
     for row in table['articles']:
         rows.setdefault(row['profile_id'] or row['profile_role'], []).append(row)
@@ -467,6 +467,6 @@ def publish(article_db, assembly_db, table, unit='mm'):
     articles = [_article(a, rows.pop(a['profile_id'], []), unit) for a in numbered]
     published = (
         ArticleDB(catalogue=article_db['catalogue'], articles=articles).model_dump(),
-        AssemblyDB(catalogue=assembly_db['catalogue'], details=_details(assembly_db, ids)).model_dump(),
+        RelationDB(catalogue=relation_db['catalogue'], details=_details(relation_db, ids)).model_dump(),
     )
-    return (*published, _review(article_db, assembly_db) + list(_zeros(published[0]['articles'])))
+    return (*published, _review(article_db, relation_db) + list(_zeros(published[0]['articles'])))

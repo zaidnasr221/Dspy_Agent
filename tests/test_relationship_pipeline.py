@@ -246,12 +246,12 @@ def test_catalogue_deliverables_follow_the_process(tmp_path):
     assert {a['profile_id'] for a in published} >= {'PP100', 'CC200', '235918-14.5'}
     # The process rules, on the full records the deliverables are projected from.
     article_db = read(data / 'internal/catalogue_articles.json')
-    assembly_db = read(data / 'internal/catalogue_assemblies.json')
+    relation_db = read(data / 'internal/catalogue_assemblies.json')
     ids = [a['profile_id'] for a in article_db['articles'] if a['profile_id']]
     assert len(ids) == len(set(ids)) and {'PP100', 'CC200', '235918-14.5'} <= set(ids)
     by_id = {a['profile_id'] or a['label']: a for a in article_db['articles']}
     assert by_id['screw']['edge_spacing']['value'] == 45 and by_id['screw']['depth']['value'] == 10  # 2 x |-5|
-    assert {a['relation'] for a in assembly_db['assemblies']} <= {
+    assert {a['relation'] for a in relation_db['assemblies']} <= {
         'clamped',
         'bonded',
         'fixed',
@@ -260,10 +260,10 @@ def test_catalogue_deliverables_follow_the_process(tmp_path):
         'insertion',
         'other',
     }
-    fixed = [a for a in assembly_db['assemblies'] if a['relation'] == 'fixed']
+    fixed = [a for a in relation_db['assemblies'] if a['relation'] == 'fixed']
     assert fixed and all(a['fastener_assigned']['type'] == 'screw' for a in fixed)
-    assert all(a['fastener_assigned'] is None for a in assembly_db['assemblies'] if a['relation'] != 'fixed')
-    assert all(p['article'] in by_id for a in assembly_db['assemblies'] for p in a['participants'])
+    assert all(a['fastener_assigned'] is None for a in relation_db['assemblies'] if a['relation'] != 'fixed')
+    assert all(p['article'] in by_id for a in relation_db['assemblies'] for p in a['participants'])
 
 def test_relations_on_a_profile_drawing_are_an_assembly(tmp_path):
     """A profile drawing shows the article with the parts fitted to it (a cleat inside, a gasket on it): its

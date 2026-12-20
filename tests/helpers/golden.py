@@ -1,7 +1,7 @@
 """The saved runs of the golden tests and the catalogue PDF each needs.
 
 The ALUPCO and MX Toggle PDFs are not in the repository (size, copyright): their tests are skipped without
-them, and fail instead with FACADE_REQUIRE_GOLDEN=1, so a machine that has them never passes in silence."""
+them, and fail instead with CWC_REQUIRE_GOLDEN=1, so a machine that has them never passes in silence."""
 
 import json
 import os
@@ -18,7 +18,7 @@ def pdf(name):
     path = ROOT / CATALOGUES[name]['pdf']
     if not path.exists():
         message = f'{path.relative_to(ROOT)} is not in the repository; put the catalogue there to check {name}'
-        if os.environ.get('FACADE_REQUIRE_GOLDEN') == '1':
+        if os.environ.get('CWC_REQUIRE_GOLDEN') == '1':
             pytest.fail(message)
         pytest.skip(message)
     return path

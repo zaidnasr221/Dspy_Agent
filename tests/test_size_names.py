@@ -10,8 +10,8 @@ def _publish(row):
     from cwc_catalogue.output.published import publish
     from cwc_catalogue.postprocess import deliverables as D
 
-    article_db, assembly_db = D.build('C', [detail_output(22, 'table', [row])])
-    return publish(article_db, assembly_db, build_article_table(article_db, []))[0]['articles'][0]
+    article_db, relation_db = D.build('C', [detail_output(22, 'table', [row])])
+    return publish(article_db, relation_db, build_article_table(article_db, []))[0]['articles'][0]
 
 def test_a_size_named_by_a_kind_of_part_is_the_articles_own_only_when_its_name_holds_it():
     from cwc_catalogue.postprocess.deliverables import other_name

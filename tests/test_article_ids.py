@@ -19,8 +19,8 @@ def test_the_alternative_article_is_published_as_printed_and_a_note_in_lowercase
 
     other = {'alternative': fact('50SG07'), 'note': fact('Only for coating'), 'system_variant': fact('System B')}
     table = detail_output(24, 'table', [article_row('o1', 'G1', other=other)])
-    article_db, assembly_db = D.build('C', [table])
-    published, _, _ = publish(article_db, assembly_db, build_article_table(article_db, []))
+    article_db, relation_db = D.build('C', [table])
+    published, _, _ = publish(article_db, relation_db, build_article_table(article_db, []))
     published = lowercase(published)['articles'][0]['other']
     assert (published['alternative'], published['note'], published['system_variant']) == (
         '50SG07',

@@ -20,7 +20,7 @@ def offline(monkeypatch):
     monkeypatch.setattr(socket.socket, 'connect', denied)
     monkeypatch.setenv('OPENAI_API_KEY', 'offline-openai-fixture-not-a-real-key')
     monkeypatch.setenv('ANTHROPIC_API_KEY', 'offline-anthropic-fixture-not-a-real-key')
-    for name in ('FACADE_BACKEND', 'FACADE_MODEL'):
+    for name in ('CWC_BACKEND', 'CWC_MODEL'):
         monkeypatch.setenv(name, '')
         monkeypatch.delenv(name)
 
@@ -30,7 +30,7 @@ def test_central_selection_and_environment_precedence(monkeypatch):
     assert resolve_model().backend == 'openai'
     assert resolve_model().model == 'gpt-6.2-astra'
     assert resolve_model().api_key_env == 'OPENAI_API_KEY'
-    monkeypatch.setenv('FACADE_BACKEND', 'anthropic')
+    monkeypatch.setenv('CWC_BACKEND', 'anthropic')
     config = resolve_model()
     assert config.backend == 'anthropic' and config.api_key_env == 'ANTHROPIC_API_KEY'
     assert config.model == 'claude-sonnet-5-5'
@@ -113,3 +113,10 @@ def test_every_entry_point_answers_help():
         output = result.stdout.lower()
         assert expected in output, argv
         assert expected == 'usage:' or '--model' in output, argv
+
+def test_a_setting_under_its_old_name_is_refused_not_ignored(monkeypatch):
+    from cwc_catalogue.backends.model import resolve_model
+
+    monkeypatch.setenv('FACADE_BACKEND', 'anthropic')
+    with pytest.raises(ValueError, match='FACADE_BACKEND -> CWC_BACKEND'):
+        resolve_model()

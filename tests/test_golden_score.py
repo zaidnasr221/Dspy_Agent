@@ -1,7 +1,7 @@
 """The golden mx_toggle deliverables scored against the engineer's sample of pages 22-23 (#185).
 
 A change may raise a score; it must never lower one below the numbers it has today. After an improvement, raise
-the baseline in the same commit. The sample is outside the repository: FACADE_GROUND_TRUTH names it, otherwise it
+the baseline in the same commit. The sample is outside the repository: CWC_GROUND_TRUTH names it, otherwise it
 is looked for beside the repository; without it the test is skipped.
 """
 
@@ -20,9 +20,9 @@ EXPECTED = ROOT / 'tests' / 'golden' / 'mx_toggle' / 'expected' / 'article_db.js
 BASELINE = dict(articles=8, constraint=3, edge_spacing=1, spacing=2, quantity=2, color=1)
 
 def test_golden_scores_never_drop():
-    sample = Path(os.environ.get('FACADE_GROUND_TRUTH') or SAMPLE)
+    sample = Path(os.environ.get('CWC_GROUND_TRUTH') or SAMPLE)
     if not sample.exists():
-        pytest.skip(f'{sample} is missing; set FACADE_GROUND_TRUTH to the engineer sample')
+        pytest.skip(f'{sample} is missing; set CWC_GROUND_TRUTH to the engineer sample')
     report = score(json.loads(sample.read_text('utf-8')), json.loads(EXPECTED.read_text('utf-8')))
     right = dict(articles=report['articles']['right'], **{f: v['right'] for f, v in report['fields'].items()})
     dropped = {f: (right[f], n) for f, n in BASELINE.items() if right[f] < n}

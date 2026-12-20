@@ -71,8 +71,8 @@ def test_shared_search_ocr_cache_reused_by_a_new_run_folder(tmp_path, monkeypatc
         return {'text': f'page {number} text', 'method': 'ocr', 'printed_page': None}
 
     monkeypatch.setattr(source, '_ocr_page', fake_ocr)
-    monkeypatch.setenv('FACADE_OCR_WORKERS', '1')
-    monkeypatch.setenv('FACADE_OCR_CACHE', str(tmp_path / 'shared'))
+    monkeypatch.setenv('CWC_OCR_WORKERS', '1')
+    monkeypatch.setenv('CWC_OCR_CACHE', str(tmp_path / 'shared'))
     pages = [dict(pdf_page=n, native_text='') for n in (1, 2, 3)]
 
     def run_folder(name):

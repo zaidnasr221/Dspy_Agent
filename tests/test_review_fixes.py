@@ -23,9 +23,9 @@ def _edge(value, end, page, kind='table', view='table', reference=True):
     )
     return _row(page, edge_spacing=edge), dict(page=page, view_type=view, detail_id=f'd{page}{end}', title='t')
 
-def _publish(article_db, assembly_db=None):
-    assembly_db = assembly_db or dict(catalogue='C', assemblies=[], details=[])
-    return publish(article_db, assembly_db, build_article_table(article_db, []))
+def _publish(article_db, relation_db=None):
+    relation_db = relation_db or dict(catalogue='C', assemblies=[], details=[])
+    return publish(article_db, relation_db, build_article_table(article_db, []))
 
 def _relation(note, page=4):
     return dict(

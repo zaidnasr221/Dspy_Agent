@@ -8,10 +8,10 @@ import sys
 from pathlib import Path
 from cwc_catalogue.core.code_refs import PROJECT_ROOT
 
-from cwc_catalogue.contracts.published_schema import ArticleDB, AssemblyDB
+from cwc_catalogue.contracts.published_schema import ArticleDB, RelationDB
 
 # Only the published deliverables. Internal models (PageResult, DetailOutput, ...) stay in schema.py.
-CONTRACTS = {'article_db': ArticleDB, 'relation_db': AssemblyDB}
+CONTRACTS = {'article_db': ArticleDB, 'relation_db': RelationDB}
 
 def render(model):
     return json.dumps(model.model_json_schema(), indent=2, ensure_ascii=False) + '\n'

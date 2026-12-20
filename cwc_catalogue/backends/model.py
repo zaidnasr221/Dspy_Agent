@@ -56,11 +56,19 @@ class ModelConfig:
     def as_dict(self):
         return asdict(self)
 
+def refuse_old_settings():
+    """The settings are CWC_* variables: one still named FACADE_* (in .env or the shell) would be ignored in silence."""
+    old = sorted(name for name in os.environ if name.startswith('FACADE_'))
+    if old:
+        renamed = ', '.join(f'{name} -> CWC_{name.removeprefix("FACADE_")}' for name in old)
+        raise ValueError(f'Rename these settings (in .env or the shell): {renamed}')
+
 def resolve_model(backend=None, model=None):
-    backend = (backend or os.environ.get('FACADE_BACKEND') or DEFAULT_BACKEND).strip()
+    refuse_old_settings()
+    backend = (backend or os.environ.get('CWC_BACKEND') or DEFAULT_BACKEND).strip()
     if backend not in DEFAULT_MODELS:
         raise ValueError('Unknown backend; choose ' + ', '.join(DEFAULT_MODELS))
-    model = (model or os.environ.get('FACADE_MODEL') or DEFAULT_MODELS[backend]).strip()
+    model = (model or os.environ.get('CWC_MODEL') or DEFAULT_MODELS[backend]).strip()
     if not model or re.search(r'\s', model):
         raise ValueError('Model must be a non-empty identifier without whitespace')
     model_prices(backend, model)
@@ -72,8 +80,8 @@ def add_model_arguments(parser, side_tool=False):
         backend = "Default: the main run's backend, else " + DEFAULT_BACKEND
         model = "Default: the main run's model, else the backend default (openai models must be listed in knowledge/model_prices.json)"
     else:
-        backend = 'Backend override; otherwise FACADE_BACKEND or ' + DEFAULT_BACKEND
-        model = 'Model override; otherwise FACADE_MODEL or the backend default in model.py'
+        backend = 'Backend override; otherwise CWC_BACKEND or ' + DEFAULT_BACKEND
+        model = 'Model override; otherwise CWC_MODEL or the backend default in model.py'
     parser.add_argument('--backend', choices=tuple(DEFAULT_MODELS), help=backend)
     parser.add_argument('--model', help=model)
 

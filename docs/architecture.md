@@ -61,11 +61,11 @@ writing the deliverables. So the same saved readings always give the same output
 
 - **Golden master** (`tests/test_golden_master.py`): replays three saved runs (ALUPCO, MX Toggle, a mock) and
   compares the published files byte for byte. A change meant to alter the output refreshes them with
-  `FACADE_GOLDEN_UPDATE=1`, and the diff of `tests/golden/*/expected` is reviewed in the same commit.
+  `CWC_GOLDEN_UPDATE=1`, and the diff of `tests/golden/*/expected` is reviewed in the same commit.
 - **Checkpoint compatibility** (`tests/test_checkpoint_compatibility.py`): each saved golden run is taken up
   with `--reuse` and resumed in the same folder without a model call, and gives the same published files.
   A change to what a stage stores bumps its `STAGE_VERSIONS` entry by hand (reading_contract.py).
 - The MX Toggle and ALUPCO PDFs are not in the repository: their golden tests are skipped without them, and
-  fail with `FACADE_REQUIRE_GOLDEN=1` (set it where the PDFs are).
+  fail with `CWC_REQUIRE_GOLDEN=1` (set it where the PDFs are).
 - Layout: after `ruff format`, run `python tests/helpers/blank_lines.py` (one blank line between top-level
   definitions); no test checks it.

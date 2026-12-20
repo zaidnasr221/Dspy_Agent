@@ -1194,7 +1194,7 @@ def printed_name(article):
     return head if re.search(r'[^\W\d_]{3}', head) else None  # a size alone ('9 mm') is not a name
 
 def build(catalogue, outputs, issues=None):
-    """(article_db, assembly_db) for one catalogue, validated against the deliverable contract. An article that
+    """(article_db, relation_db) for one catalogue, validated against the deliverable contract. An article that
     breaks the contract is left out with its relations, never the whole catalogue: why, in issues (a list)."""
     outside = _out_of_scope_outputs(outputs)
     aliases = _compact_ids(outputs)

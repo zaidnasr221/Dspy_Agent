@@ -329,7 +329,7 @@ def _shared_ocr_dir(run):
     """Search OCR shared by every run of the same PDF bytes (outside run folders, never committed)."""
     from cwc_catalogue.core.code_refs import PROJECT_ROOT
 
-    base = Path(os.environ.get('FACADE_OCR_CACHE') or PROJECT_ROOT / '.cache' / 'search_ocr')
+    base = Path(os.environ.get('CWC_OCR_CACHE') or PROJECT_ROOT / '.cache' / 'search_ocr')
     return base / read(run / 'source.json')['source_sha256'] / _ocr_settings()
 
 def _ocr_page(pdf_path, number):
@@ -351,7 +351,7 @@ def _ocr_page(pdf_path, number):
     }
 
 def ocr_workers():
-    value = os.environ.get('FACADE_OCR_WORKERS')
+    value = os.environ.get('CWC_OCR_WORKERS')
     if value:
         return max(1, int(value))
     return max(1, min(4, (os.cpu_count() or 2) - 1))

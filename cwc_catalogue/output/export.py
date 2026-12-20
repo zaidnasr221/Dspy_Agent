@@ -31,8 +31,8 @@ DELIVERABLE_FILES = ('article_db.json', 'relation_db.json', 'questions.json', 'r
 
 def intermediate(run, name, rows):
     """Intermediate datasets the deliverables are built from; the proposals, detail_outputs and the deliverables
-    already carry their content, so they are written only for tests and debugging (FACADE_INTERMEDIATE_FILES=1)."""
-    if os.environ.get('FACADE_INTERMEDIATE_FILES') == '1':
+    already carry their content, so they are written only for tests and debugging (CWC_INTERMEDIATE_FILES=1)."""
+    if os.environ.get('CWC_INTERMEDIATE_FILES') == '1':
         dump(run / 'data/internal' / f'{name}.json', rows)
 
 def dataset(run, name, rows):
@@ -183,10 +183,10 @@ def _write_data(run, scope, found, catalogue):
     fill_row_units(outputs, unit)  # a table cell's size without a printed unit is in the catalogue's unit
     try:
         dropped = []
-        article_db, assembly_db = deliverables.build(catalogue_name, outputs, dropped)
+        article_db, relation_db = deliverables.build(catalogue_name, outputs, dropped)
         questions.extend(question('deliverable_invalid', why[:500], dict(pdf_page=None)) for why in dropped)
     except ValueError as error:
-        article_db, assembly_db = (
+        article_db, relation_db = (
             dict(catalogue=catalogue_name, articles=[]),
             dict(catalogue=catalogue_name, assemblies=[]),
         )
@@ -195,7 +195,7 @@ def _write_data(run, scope, found, catalogue):
     in_scope = [m for m in found.edge_linked if m.get('canonical_subject_id') not in outside]
     table_data = build_article_table(article_db, in_scope, reference_links, transcription)
     questions.extend(article_table_value_questions(table_data))
-    published, assemblies, review = publish(article_db, assembly_db, table_data, unit)
+    published, assemblies, review = publish(article_db, relation_db, table_data, unit)
     questions += review
     # The reviewer's answers (answers.json in the results folder) fill their fields and close their questions.
     if (run / 'answers.json').exists():
@@ -214,7 +214,7 @@ def _write_data(run, scope, found, catalogue):
     dump(run / 'data/relation_db.json', assemblies)
     # The full internal records the deliverables are projected from, for tracing a value back.
     intermediate(run, 'catalogue_articles', article_db)
-    intermediate(run, 'catalogue_assemblies', assembly_db)
+    intermediate(run, 'catalogue_assemblies', relation_db)
     intermediate(run, 'article_table', table_data)
     for output in outputs:
         intermediate(run, 'details/' + detail_assembly.file_name(output).removesuffix('.json'), output)

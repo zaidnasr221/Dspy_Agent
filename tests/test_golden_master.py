@@ -1,7 +1,7 @@
 """Golden master (#216): replaying a saved run (no model call) gives the same five deliverables.
 
 Every simplification must keep these identical. After a change that is meant to alter the outputs, refresh
-them with FACADE_GOLDEN_UPDATE=1 and review the diff of tests/golden/*/expected in the same commit.
+them with CWC_GOLDEN_UPDATE=1 and review the diff of tests/golden/*/expected in the same commit.
 """
 
 import os
@@ -29,7 +29,7 @@ def test_replay_gives_the_same_deliverables(name, tmp_path):
     expected = GOLDEN / name / 'expected'
     for deliverable in DELIVERABLES:
         produced = (data / f'{deliverable}.json').read_bytes()
-        if os.environ.get('FACADE_GOLDEN_UPDATE') == '1':
+        if os.environ.get('CWC_GOLDEN_UPDATE') == '1':
             (expected / f'{deliverable}.json').write_bytes(produced.replace(b'\r\n', b'\n'))
             continue
         # Byte for byte, except the line ending each platform writes (CRLF on Windows).
