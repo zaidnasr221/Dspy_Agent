@@ -139,8 +139,16 @@ def _bounded(pattern):
 def _fullmatch_any(patterns, value, flags=0):
     return any(re.fullmatch(p, value, flags) for p in patterns)
 
+_SPACES = re.compile(r'\s+')
+
 def norm(text):
-    return re.sub(r'\s+', ' ', str(text).replace(' ', ' ')).strip().casefold()
+    if isinstance(text, str):
+        return _norm(text)
+    return _SPACES.sub(' ', str(text).replace('\u00a0', ' ')).strip().casefold()
+
+@lru_cache(maxsize=65536)  # the same names and cells are compared many times while a catalogue is published
+def _norm(text):
+    return _SPACES.sub(' ', text.replace('\u00a0', ' ')).strip().casefold()
 
 def identity_keys(identity):
     """Brand/system keys for component scope: case, spacing and legal-form suffixes do not split a scope."""
@@ -176,8 +184,33 @@ def contains_measurement(value):
         re.search(r'(?<![A-Za-z0-9.\-])(?:' + p + r')(?![A-Za-z0-9])', value, re.I) for p in MEASUREMENT_PATTERNS
     )
 
+def _patterns():
+    """The patterns the article tests below read: part of their cache key, so a changed pattern is never served
+    a result made with another."""
+    return (
+        DRAWING_REFERENCE_PATTERNS,
+        MEASUREMENT_PATTERNS,
+        NON_ARTICLE_WORDS,
+        NON_COMPONENT_KINDS,
+        TOOL_KIND_KEYWORDS,
+        TOOL_ARTICLE_PATTERNS,
+        ARTICLE_PATTERNS,
+        TABLE_ARTICLE_TOKEN_PATTERNS,
+        ARTICLE_COLUMN_PATTERNS,
+        ARTICLE_COLUMN_EXCLUDE_PATTERNS,
+    )
+
 def literal_article(value, kind=''):
     """True when the value is a literal component article ID (not a dimension, drawing ref or word)."""
+    if not isinstance(value, str) or not isinstance(kind or '', str):
+        return _literal_article(value, kind)
+    return _literal_article_cached(value, kind or '', _patterns())
+
+@lru_cache(maxsize=65536)
+def _literal_article_cached(value, kind, patterns):
+    return _literal_article(value, kind)
+
+def _literal_article(value, kind=''):
     if not value or not value.strip():
         return False
     text = re.sub(r'[  ]+', ' ', value.strip().strip(FOOTNOTE_MARKS).strip())
@@ -195,12 +228,32 @@ def literal_article(value, kind=''):
 
 def article_column(header):
     header = header or ''
+    if not isinstance(header, str):
+        return _article_column(header)
+    return _article_column_cached(header, _patterns())
+
+@lru_cache(maxsize=4096)
+def _article_column_cached(header, patterns):
+    return _article_column(header)
+
+def _article_column(header):
     return any(re.search(p, header, re.I) for p in ARTICLE_COLUMN_PATTERNS) and not any(
         re.search(p, header, re.I) for p in ARTICLE_COLUMN_EXCLUDE_PATTERNS
     )
 
 def table_articles(cell):
     """Literal IDs in an article-column cell, drawing references found there, and unmatched text with digits."""
+    if not isinstance(cell, str):
+        return _table_articles(cell)
+    found, drawings, leftover = _table_articles_cached(cell, _patterns())
+    return list(found), list(drawings), leftover  # fresh lists: a caller may change them
+
+@lru_cache(maxsize=65536)  # a table's cells are read once per field of each part that prints them
+def _table_articles_cached(cell, patterns):
+    found, drawings, leftover = _table_articles(cell)
+    return tuple(found), tuple(drawings), leftover
+
+def _table_articles(cell):
     text = (cell or '').strip()
     if not text:
         return [], [], ''

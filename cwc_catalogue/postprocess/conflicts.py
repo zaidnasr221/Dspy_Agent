@@ -1,6 +1,7 @@
 """Render distinct sourced claims in a common review format."""
 
 from collections import defaultdict
+from functools import lru_cache
 import json
 import re
 
@@ -9,9 +10,12 @@ from cwc_catalogue.knowledge.rules import knowledge, label_words, norm
 from cwc_catalogue.postprocess.scope import canonical_material, parse_count
 
 def is_ditto(value):
-    return isinstance(value, str) and norm(value) in {
-        norm(marker) for marker in knowledge('catalogue_conventions')['ditto_markers']
-    }
+    markers = tuple(knowledge('catalogue_conventions')['ditto_markers'])
+    return isinstance(value, str) and norm(value) in _ditto_markers(markers)
+
+@lru_cache(maxsize=8)
+def _ditto_markers(markers):
+    return frozenset(norm(marker) for marker in markers)
 
 def _numeric_text(value):
     match = re.fullmatch(rf'({NUMBER})\s*([a-zA-Z][a-zA-Z/²³⁴]*|"|°)?', value.strip())  # '265.0 g/m' is '265 g/m'

@@ -8,6 +8,7 @@ itself prints the variant's size, and every linked value keeps its source page.
 
 import re
 from collections import defaultdict
+from functools import lru_cache
 from cwc_catalogue.postprocess.conflicts import is_ditto
 
 from cwc_catalogue.knowledge import rules
@@ -43,6 +44,17 @@ def size_mm(number, unit):
     return parse_length(number, _UNIT_WORDS.get(unit.lower(), unit))[0]
 
 def field_name(text):
+    if isinstance(text, str):
+        aliases = rules.knowledge('field_aliases')
+        scope = rules.knowledge('scope_rules')
+        return _field_name_cached(text, id(aliases), id(scope))
+    return _field_name(text)
+
+@lru_cache(maxsize=16384)  # a name is asked for once per field of each part while a catalogue is published
+def _field_name_cached(text, aliases, scope):  # aliases, scope: which knowledge was read (a test may change it)
+    return _field_name(text)
+
+def _field_name(text):
     words = set(re.findall(r'[^\W\d_]+', rules.norm(text)))
     packing = set(rules.knowledge('scope_rules')['packing_words'])
     counts = {'qty', 'quantity', 'per', *rules.knowledge('scope_rules')['count_unit_words']}
@@ -84,6 +96,24 @@ def property_cells(table):
         and own not in {rules.article_key(a) for a in rules.table_articles(str(cell['value'] or ''))[0]}
     )
 
+# The property cells of each table, by field name: a part's fields are asked for one by one, and each would
+# otherwise read every cell of every table again. Kept by table (with its number of cells, so a table changed
+# since is read again).
+_CELLS = {}
+
+def _cells_by_field(table):
+    fields = table.get('fields') or []
+    kept = _CELLS.get(id(table))
+    if kept and kept[0] is table and kept[1] is fields and kept[2] == len(fields):
+        return kept[3]
+    by_field = defaultdict(list)
+    for cell in property_cells(table):
+        by_field[field_name(cell['header'])].append(cell)
+    if len(_CELLS) > 100000:
+        _CELLS.clear()
+    _CELLS[id(table)] = (table, fields, len(fields), by_field)
+    return by_field
+
 def _facts(record, field):
     field = field_name(field)
     if field in {'material', 'finish', 'color'}:
@@ -101,16 +131,14 @@ def _facts(record, field):
             condition=table.get('title') if field in INSTALLATION_FIELDS else None,  # the setting its title names
         )
         for table in record.get('table_observations', [])
-        for cell in property_cells(table)
-        if field_name(cell['header']) == field and cell['value'] is not None
+        for cell in _cells_by_field(table).get(field, ())
+        if cell['value'] is not None
     ]
     return [fact for fact in facts if not is_ditto(fact.get('value'))]
 
 def _own_other_fields(record):
     fields = {field_name(m['property']) for m in record.get('measurements', [])}
-    fields.update(
-        field_name(cell['header']) for table in record.get('table_observations', []) for cell in property_cells(table)
-    )
+    fields.update(field for table in record.get('table_observations', []) for field in _cells_by_field(table))
     return fields - STANDARD_FIELDS
 
 def article_base(value):
