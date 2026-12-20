@@ -90,13 +90,13 @@ def _cached(page, what, compute):
     return value
 
 def page_words(page):
-    """The PDF's own words as (x0, y0, x1, y1, text, 'pdf') in the page as shown: a rotated page's words come
+    """The PDF's own words as (x0, y0, x1, y1, text) in the page as shown: a rotated page's words come
     unrotated and are turned like its image."""
     words = page.get_text('words')
     if not page.rotation:  # nothing to turn (and turning every word costs time)
-        return [(*w[:5], 'pdf') for w in words]
+        return [tuple(w[:5]) for w in words]
     m = page.rotation_matrix
-    return [(*(pymupdf.Rect(w[:4]) * m), w[4], 'pdf') for w in words]
+    return [(*(pymupdf.Rect(w[:4]) * m), w[4]) for w in words]
 
 def rules(page, min_len=6):
     """(vertical, horizontal) rules of the page as shown (turned like its image on a rotated page)."""
@@ -285,15 +285,12 @@ def table(page, box, words, cols=None):
     def col_of(x):
         return next((i for i in range(n) if cols[i] <= x < cols[i + 1]), None)
 
-    grid, origin = defaultdict(list), defaultdict(set)
+    grid = defaultdict(list)
     for w in sorted(inside, key=lambda w: (round((w[1] + w[3]) / 5), w[0])):  # line by line, left to right
         c = col_of((w[0] + w[2]) / 2)
         if c is not None:
             grid[row_of((w[1] + w[3]) / 2), c].append(w[4])
-            origin[row_of((w[1] + w[3]) / 2), c].add(w[5] if len(w) > 5 else 'pdf')
     cells = [[' '.join(grid.get((r, c), [])) for c in range(n)] for r in range(len(lines))]
-    # where a cell's text comes from: 'pdf' when every word of it is the PDF's own, else 'ocr' (read from the image)
-    src = [['ocr' if origin.get((r, c), set()) - {'pdf'} else 'pdf' for c in range(n)] for r in range(len(lines))]
     own = [[bool(x) for x in row] for row in cells]  # printed in this row itself
     # spanning across columns: no vertical rule between two cells in that row
     for r, y in enumerate(lines):
@@ -316,10 +313,8 @@ def table(page, box, words, cols=None):
                     and sum(ch.isalpha() for ch in text) > len(text) / 2
                     and len(set(text.split())) >= 5
                 )
-                read = 'ocr' if any(src[r][k] == 'ocr' and cells[r][k] for k in range(c, end + 1)) else 'pdf'
                 for k in range(c, end + 1):
                     cells[r][k] = '' if prose else text
-                    src[r][k] = read
                     own[r][k] = own[r][k] and not prose
             c = end + 1
     # a row of the table prints in many of its cells; a line printing in a few only is a label set in a cell
@@ -337,10 +332,8 @@ def table(page, box, words, cols=None):
         for rows in blocks.values():
             filled = {cells[r][c] for r in rows if cells[r][c]}
             if len(filled) == 1:
-                read = next(src[r][c] for r in rows if cells[r][c])
                 for r in rows:
                     cells[r][c] = next(iter(filled))
-                    src[r][c] = read
 
     # header: the rows above the first row where most of its own cells are numbers
     def numeric(r):
@@ -395,7 +388,6 @@ def table(page, box, words, cols=None):
             body.append(r)
             sections.append(section)
     data = [cells[r] for r in body]
-    sources = [[src[r][c] if cells[r][c] else None for c in range(n)] for r in body]
     if edges is None:
         # column edges are the rules that cross the data rows: boxes drawn in the header only (icons,
         # pictograms) are not columns; the table is read again with those edges
@@ -430,13 +422,11 @@ def table(page, box, words, cols=None):
     # columns empty in every row (a pictogram's box, a gap) are left out
     keep = [c for c in range(n) if any(row[c] for row in data)]
     header, data = [header[c] for c in keep], [[row[c] for c in keep] for row in data]
-    sources = [[row[c] for c in keep] for row in sources]
     spans = [(cols[c], cols[c + 1]) for c in keep]
     return dict(
         box=[round(x, 1) for x in box],
         header=header,
         rows=data,
-        sources=sources,
         sections=sections,
         columns=spans,
         framed=_framed(h, box, lines[body[0]] if body else None),
@@ -470,7 +460,6 @@ def _page_tables(page, words):
                     else ''
                     for col in t['columns']
                 ]
-                t['header_from'] = u['box']
         found.append(t)
     return found
 

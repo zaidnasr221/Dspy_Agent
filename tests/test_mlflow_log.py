@@ -46,3 +46,37 @@ def test_a_side_tool_folder_is_its_own_run_and_released_calls_are_no_calls(tmp_p
     assert find_run(out) == out
     _, metrics, _, _ = collect(out)
     assert (metrics['cost_usd'], metrics['model_calls']) == (0.25, 1)
+
+def test_the_stage_times_of_the_run_s_last_pass_are_logged(tmp_path):
+    run = _run(tmp_path)
+    other = run.parent / 'other99'
+    (run.parent / 'pipeline.log').write_text(
+        '\n'.join(
+            [
+                '2026-12-20T09:00:00+00:00 [pipeline] started',
+                f'[source] acquired {run}',
+                '[timing] local_index: 50.00s',
+                '[timing] total: 60.00s (budget_stopped)',
+                '2026-12-20T10:00:00+00:00 [pipeline] started',  # the same run again: this pass counts
+                f'[source] acquired {run}',
+                '[timing] local_index: 2.00s',
+                '[timing] image_preparation: 1.50s',
+                '[timing] image_preparation: 2.25s',  # one call per region: summed
+                '[timing] total: 9.00s (processing_finished_with_coverage_report)',
+                '2026-12-20T11:00:00+00:00 [pipeline] started',  # another PDF read into the same --out
+                f'[source] acquired {other}',
+                '[timing] total: 99.00s (indexed_only)',
+            ]
+        ),
+        encoding='utf-8',
+    )
+    _, metrics, _, _ = collect(run)
+    assert {k: v for k, v in metrics.items() if k.startswith('time.')} == {
+        'time.local_index': 2.0,
+        'time.image_preparation': 3.75,
+        'time.total': 9.0,
+    }
+
+def test_a_run_without_its_log_has_no_times(tmp_path):
+    _, metrics, _, _ = collect(_run(tmp_path))
+    assert not [k for k in metrics if k.startswith('time.')]

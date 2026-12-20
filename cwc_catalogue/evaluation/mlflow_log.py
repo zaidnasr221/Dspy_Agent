@@ -6,13 +6,15 @@
 
 A run folder is the folder given to --out (its latest run is taken) or the run itself. Nothing is read again and no
 model is called: the published files, the cost ledger and, with --ground-truth, the score against the engineer's
-sample are logged. The MLflow store is ./mlflow.db (files in ./mlruns) unless MLFLOW_TRACKING_URI says otherwise.
+sample are logged, and how long each stage took (time.*, from the pipeline.log of the --out folder). The MLflow
+store is ./mlflow.db (files in ./mlruns) unless MLFLOW_TRACKING_URI says otherwise.
 Runs go to the experiment cwc_catalogue (--experiment to choose another).
 """
 
 import argparse
 import json
 import os
+import re
 import subprocess
 from collections import Counter
 from pathlib import Path
@@ -24,8 +26,36 @@ from cwc_catalogue.contracts.published_schema import Article
 MAIN = tuple(f for f in Article.model_fields if f not in ('profile_id', 'placements', 'other', 'pages'))
 
 def _relations(data):
-    """The relation deliverable; a run made before the rename has assembly_db.json."""
-    return _read(data / 'relation_db.json') or _read(data / 'assembly_db.json')
+    return _read(data / 'relation_db.json')
+
+TIMING = re.compile(r'^\[timing\] ([\w.]+): ([\d.]+)s')
+
+def timings(run):
+    """{time.<stage>: seconds} of the run's last pass, from the pipeline.log of its --out folder (one line per stage
+    call, '[timing] <stage>: <n>s'). A stage called once per region (image_preparation, region_extraction) is the sum
+    of its calls, so with several workers it can be longer than the run itself; time.total is the run's own time."""
+    log = next(
+        (folder / 'pipeline.log' for folder in [run, *run.parents[:3]] if (folder / 'pipeline.log').is_file()), None
+    )
+    if log is None:
+        return {}
+    passes, current = [], None
+    for line in log.read_text(encoding='utf-8', errors='replace').splitlines():
+        if '[pipeline] started' in line:
+            current = dict(lines=[], acquired=None)
+            passes.append(current)
+        elif current is not None:
+            if line.startswith('[source] acquired'):
+                current['acquired'] = line.split('acquired', 1)[1].strip()
+            current['lines'].append(line)
+    # the last pass of this run (an --out folder may hold the runs of several PDFs)
+    ours = [p for p in passes if p['acquired'] and Path(p['acquired']).name == run.name] or passes[-1:]
+    found = {}
+    for line in ours[-1]['lines'] if ours else []:
+        if match := TIMING.match(line):
+            key = 'time.' + match[1]
+            found[key] = round(found.get(key, 0.0) + float(match[2]), 2)
+    return found
 
 DELIVERABLES = ('article_db', 'relation_db', 'questions', 'references')
 
@@ -68,6 +98,7 @@ def collect(run, gold=None):
     )
     metrics['tokens.input'] = sum(u.get('input_tokens') or 0 for u in usage)
     metrics['tokens.output'] = sum(u.get('output_tokens') or 0 for u in usage)
+    metrics.update(timings(run))
     report = None
     if gold is not None:
         report = score(gold, article_db, _relations(data))
