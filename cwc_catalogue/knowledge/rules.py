@@ -187,7 +187,7 @@ def contains_measurement(value):
 def _patterns():
     """The patterns the article tests below read: part of their cache key, so a changed pattern is never served
     a result made with another."""
-    return (
+    constants = (
         DRAWING_REFERENCE_PATTERNS,
         MEASUREMENT_PATTERNS,
         NON_ARTICLE_WORDS,
@@ -199,6 +199,7 @@ def _patterns():
         ARTICLE_COLUMN_PATTERNS,
         ARTICLE_COLUMN_EXCLUDE_PATTERNS,
     )
+    return tuple(tuple(c) if isinstance(c, list) else frozenset(c) if isinstance(c, set) else c for c in constants)
 
 def literal_article(value, kind=''):
     """True when the value is a literal component article ID (not a dimension, drawing ref or word)."""

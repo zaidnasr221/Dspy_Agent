@@ -4,7 +4,7 @@ article table. Conflicts, missing fields and evidence go to questions.json, not 
 from copy import deepcopy
 import json
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from cwc_catalogue.postprocess.conflicts import conflict_text
 from cwc_catalogue.contracts.published_schema import Article, ArticleDB, RelationDB
@@ -120,10 +120,9 @@ def _line(fact):
     text = _text(fact)
     return ' '.join(text.split()) if isinstance(text, str) else text
 
-def _marked_columns(other):
-    """The columns of a compatibility matrix the article is marked in: a printed mark (scope_rules.json
-    applicability_marks) as its value. A mark that is also a word or a letter ('x', 'yes') counts only beside another
-    marked column, and a true/false value is never a mark: a property 'X' or true read alone stays a value."""
+def _marks(other):
+    """[(column, is a symbol)] of the values of other that are a printed mark (scope_rules.json applicability_marks);
+    a true/false value is never a mark."""
     marks = applicability_marks()
     found = []
     for key, value in other.items():
@@ -131,11 +130,23 @@ def _marked_columns(other):
         text = _line(value)
         if isinstance(raw, str) and isinstance(text, str) and text.casefold() in marks:
             found.append((key, not any(ch.isalnum() for ch in text)))
+    return found
+
+def matrix_columns(articles):
+    """The columns of a compatibility matrix: those two or more articles are marked in."""
+    counts = Counter(key for article in articles for key, _ in _marks(article.get('other') or {}))
+    return {key for key, count in counts.items() if count >= 2}
+
+def _marked_columns(other, matrix=frozenset()):
+    """The columns of a compatibility matrix the article is marked in. A mark that is also a word or a letter ('x',
+    'yes') counts in a column other articles are marked in too, or beside another marked column of its own; a property
+    'X' read alone stays a value. A symbol ('●') always counts."""
+    found = _marks(other)
     if len(found) >= 2:
         return [key for key, _ in found]
-    return [key for key, symbol in found if symbol]
+    return [key for key, symbol in found if symbol or key in matrix]
 
-def _article(article, rows, unit='mm'):
+def _article(article, rows, unit='mm', matrix=frozenset()):
     # The size is the article's constraint only, chosen in source order (table first, engineer); placements
     # carry where a value is placed (page, detail, rail, condition), not a size.
     occurrences = article.get('occurrences') or []
@@ -153,7 +164,7 @@ def _article(article, rows, unit='mm'):
     fields = {field: _size(article.get(field)) if field in SIZES else _line(article.get(field)) for field in FIELDS}
     other, seen = {}, {_line(article.get(field)) for field in FIELDS}
     # the marked columns of a compatibility matrix are the article's applicability (ADR 3.6), not values of their own
-    marked = _marked_columns(article.get('other') or {})
+    marked = _marked_columns(article.get('other') or {}, matrix)
     for key, value in (article.get('other') or {}).items():
         if key in marked:
             continue
@@ -464,7 +475,8 @@ def publish(article_db, relation_db, table, unit='mm'):
     ids = {a['profile_id'] for a in numbered}
     # A part with no printed article ID is not published, nor any of its values (decided with the technical
     # engineer: every value is keyed by profile_id).
-    articles = [_article(a, rows.pop(a['profile_id'], []), unit) for a in numbered]
+    matrix = matrix_columns(numbered)
+    articles = [_article(a, rows.pop(a['profile_id'], []), unit, matrix) for a in numbered]
     published = (
         ArticleDB(catalogue=article_db['catalogue'], articles=articles).model_dump(),
         RelationDB(catalogue=relation_db['catalogue'], details=_details(relation_db, ids)).model_dump(),

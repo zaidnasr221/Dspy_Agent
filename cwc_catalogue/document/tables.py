@@ -17,7 +17,7 @@ import pymupdf
 
 # What this module sends the reader (tables.json): part of every reading contract (core/reading_contract.py), so a
 # change here that changes a table sent must bump it, and saved readings made with the old tables are not reused.
-TABLES_VERSION = 2
+TABLES_VERSION = 3  # 3: a table with one row of numbers set the other way round is sent again
 
 # an article number as catalogues print them: 5 to 7 digits, letters and digits, or 3 + 3 spaced opening a cell
 ARTICLE = re.compile(r'(?<![\d.,])(\d{5,7}|[A-Z]{1,4}-?\d{3,6})(?![\d.,])|^\d{3} \d{3}(?![\d.,])')
@@ -49,8 +49,7 @@ def is_table(t):
     """A grid of words is a table of parts when one of its columns holds an article number in most rows
     (dimension strips and boxes of a drawing do not)."""
     rows = t['rows']
-    # one row of words between rules is a box of a drawing (a dimension strip, a title block), not a table
-    if len(rows) < 2 or not t.get('framed', True):
+    if not rows or not t.get('framed', True):
         return False
     filled = sum(bool(x) for row in rows for x in row) / max(1, len(rows) * len(rows[0]))
     if filled < 0.4:  # drawings set side by side: their labels fill few of the cells

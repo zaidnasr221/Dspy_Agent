@@ -48,10 +48,14 @@ def timings(run):
             if line.startswith('[source] acquired'):
                 current['acquired'] = line.split('acquired', 1)[1].strip()
             current['lines'].append(line)
-    # the last pass of this run (an --out folder may hold the runs of several PDFs)
-    ours = [p for p in passes if p['acquired'] and Path(p['acquired']).name == run.name] or passes[-1:]
-    found = {}
-    for line in ours[-1]['lines'] if ours else []:
+    # the passes of this run (an --out folder may hold the runs of several PDFs): the folder named in '[source]
+    # acquired', also written on another system ('C:\\out\\<run>'); a snapshot or a side tool's folder is under it
+    names = {run.name, *(folder.name for folder in run.parents[:3])}
+    ours = [p for p in passes if p['acquired'] and re.split(r'[\\/]', p['acquired'].rstrip('\\/'))[-1] in names]
+    if not ours:
+        return {}
+    found = {'time.passes': len(ours)}  # more than one: the run was resumed, its times are the last pass's
+    for line in ours[-1]['lines']:
         if match := TIMING.match(line):
             key = 'time.' + match[1]
             found[key] = round(found.get(key, 0.0) + float(match[2]), 2)

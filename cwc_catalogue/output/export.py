@@ -264,6 +264,14 @@ def _coverage(run, units, records, source, status):
     return coverage
 
 def export(run, units, identity, status, costs):
+    # the field names and table cells kept to publish faster belong to this catalogue: forgotten before and after
+    article_index.clear_caches()
+    try:
+        return _export(run, units, identity, status, costs)
+    finally:
+        article_index.clear_caches()
+
+def _export(run, units, identity, status, costs):
     source = read(run / 'source.json')
     scope = Scope(source, identity)
     verdicts, review_errors = review_checks(run)

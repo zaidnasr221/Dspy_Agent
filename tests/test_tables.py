@@ -119,7 +119,13 @@ def test_a_table_with_its_rules_stroked_twice_is_read_once():
     assert [row['cells'] for row in table['rows']] == ROWS[1:]
     doc.close()
 
-def test_one_row_between_rules_is_not_a_table():
+def test_a_part_table_set_the_other_way_round_with_one_row_of_numbers_is_read():
+    rows = [['Name', 'Mullion', 'Transom', 'Cap'], ['Art.-Nr.', '322250', '322260', '322270']]
+    doc, page = _upright_on_screen(0, rows)
+    [table] = region_tables(page, [0, 0, 1, 1])
+    assert ['Art.-Nr.', '322250', '322260', '322270'] in [row['cells'] for row in table['rows']] + [table['header']]
+    doc.close()
+    # a header over one row of one article is no table of parts (its article column holds one number)
     doc, page = _upright_on_screen(0, [['Name', 'Art.-Nr.', 'Depth'], ['Mullion', '322250', '50 mm']])
     assert region_tables(page, [0, 0, 1, 1]) == []
     doc.close()

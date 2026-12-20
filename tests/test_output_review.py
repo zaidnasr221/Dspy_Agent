@@ -126,6 +126,17 @@ def test_a_true_value_or_one_letter_read_alone_is_not_a_mark():
     assert 'applicability' not in published
     assert published['colour_code'] == 'X'
 
+def test_a_letter_mark_in_a_column_other_articles_are_marked_in_is_the_applicability():
+    rows = [
+        article_row('o1', profile_id='A1', other=dict(system_a=_fact('x', 3))),
+        article_row('o2', profile_id='A2', other=dict(system_a=_fact('x', 3), system_b=_fact('x', 3))),
+    ]
+    articles, assemblies = deliverables.build('test', [detail_output(3, rows=rows)])
+    published_db, _, _ = publish(articles, assemblies, dict(articles=[]))
+    other = {a['profile_id']: a['other'] for a in published_db['articles']}
+    assert other['A1'] == {'applicability': 'system a'}  # one mark of its own, in a column of the matrix
+    assert other['A2'] == {'applicability': 'system a | system b'}
+
 def test_one_symbol_mark_alone_is_the_applicability():
     other = dict(system_a=_fact('●', 3))
     articles, assemblies = deliverables.build('test', [detail_output(3, rows=[article_row('o1', other=other)])])
@@ -227,3 +238,18 @@ def test_a_one_word_name_inside_another_is_another_name():
     first, second = dict(page=3, view_type='table'), dict(page=5, view_type='table')
     assert _printed_role(record, [(row('Cap'), first), (row('Cover cap'), second)]) == 'Cap'
     assert [c['field'] for c in record['conflicts']] == ['printed_role']
+
+def test_the_publishing_caches_never_serve_a_changed_input(monkeypatch):
+    from cwc_catalogue.postprocess import articles
+
+    found, drawings, rest = rules.table_articles('A100 / A200')
+    found.append('changed')  # a caller changing the lists it got
+    assert rules.table_articles('A100 / A200')[0] == ['A100', 'A200']
+    assert rules.literal_article('XYZ-12345')
+    monkeypatch.setattr(rules, 'DRAWING_REFERENCE_PATTERNS', [r'XYZ-\d+'])  # another pattern, even as a list
+    assert not rules.literal_article('XYZ-12345')
+    table = dict(fields=[dict(header='Depth', value='50')], provenance={})
+    assert [c['value'] for c in articles._cells_by_field(table)['depth']] == ['50']
+    table['fields'].append(dict(header='Depth', value='60'))  # a cell added to the same table
+    assert [c['value'] for c in articles._cells_by_field(table)['depth']] == ['50', '60']
+    articles.clear_caches()

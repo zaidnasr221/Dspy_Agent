@@ -72,6 +72,7 @@ def test_the_stage_times_of_the_run_s_last_pass_are_logged(tmp_path):
     )
     _, metrics, _, _ = collect(run)
     assert {k: v for k, v in metrics.items() if k.startswith('time.')} == {
+        'time.passes': 2,
         'time.local_index': 2.0,
         'time.image_preparation': 3.75,
         'time.total': 9.0,
@@ -80,3 +81,27 @@ def test_the_stage_times_of_the_run_s_last_pass_are_logged(tmp_path):
 def test_a_run_without_its_log_has_no_times(tmp_path):
     _, metrics, _, _ = collect(_run(tmp_path))
     assert not [k for k in metrics if k.startswith('time.')]
+
+def test_times_are_found_from_a_snapshot_or_side_tool_folder_and_a_windows_path_never_from_another_run(tmp_path):
+    from cwc_catalogue.evaluation.mlflow_log import timings
+
+    out = tmp_path / 'out'
+    (out / 'aaaa' / 'snapshots' / 's1').mkdir(parents=True)
+    (out / 'aaaa' / 'field_mapping').mkdir()
+    (out / 'bbbb').mkdir()
+    (out / 'pipeline.log').write_text(
+        '\n'.join(
+            [
+                'x [pipeline] started',
+                r'[source] acquired C:\cat\out\aaaa',  # written on Windows
+                '[timing] total: 10.00s (done)',
+                'x [pipeline] started',
+                '[source] acquired /other/out/cccc',  # another PDF, read last
+                '[timing] total: 99.00s (done)',
+            ]
+        ),
+        encoding='utf-8',
+    )
+    for folder in (out / 'aaaa', out / 'aaaa' / 'snapshots' / 's1', out / 'aaaa' / 'field_mapping'):
+        assert timings(folder) == {'time.passes': 1, 'time.total': 10.0}, folder
+    assert timings(out / 'bbbb') == {}  # no pass of its own: no times, never another run's

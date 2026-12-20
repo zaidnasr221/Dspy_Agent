@@ -8,7 +8,6 @@ itself prints the variant's size, and every linked value keeps its source page.
 
 import re
 from collections import defaultdict
-from functools import lru_cache
 from cwc_catalogue.postprocess.conflicts import is_ditto
 
 from cwc_catalogue.knowledge import rules
@@ -43,16 +42,27 @@ def size_mm(number, unit):
     """A printed size (SIZE_VALUE match) in mm."""
     return parse_length(number, _UNIT_WORDS.get(unit.lower(), unit))[0]
 
-def field_name(text):
-    if isinstance(text, str):
-        aliases = rules.knowledge('field_aliases')
-        scope = rules.knowledge('scope_rules')
-        return _field_name_cached(text, id(aliases), id(scope))
-    return _field_name(text)
+# The field of each name read, for the knowledge it was read with: a name is asked for once per field of each part
+# while a catalogue is published. Kept with the knowledge it was made with (compared by identity), so other knowledge
+# (a test changing it) is never served an old answer.
+_FIELD_NAMES = {}
 
-@lru_cache(maxsize=16384)  # a name is asked for once per field of each part while a catalogue is published
-def _field_name_cached(text, aliases, scope):  # aliases, scope: which knowledge was read (a test may change it)
-    return _field_name(text)
+def field_name(text):
+    if not isinstance(text, str):
+        return _field_name(text)
+    aliases, scope = rules.knowledge('field_aliases'), rules.knowledge('scope_rules')
+    kept = _FIELD_NAMES.get((id(aliases), id(scope)))
+    if not kept or kept[0] is not aliases or kept[1] is not scope:
+        kept = _FIELD_NAMES[id(aliases), id(scope)] = (aliases, scope, {})
+    names = kept[2]
+    if text not in names:
+        names[text] = _field_name(text)
+    return names[text]
+
+def clear_caches():
+    """Forget the field names and table cells kept while a catalogue was published (called around each export)."""
+    _FIELD_NAMES.clear()
+    _CELLS.clear()
 
 def _field_name(text):
     words = set(re.findall(r'[^\W\d_]+', rules.norm(text)))
@@ -109,8 +119,6 @@ def _cells_by_field(table):
     by_field = defaultdict(list)
     for cell in property_cells(table):
         by_field[field_name(cell['header'])].append(cell)
-    if len(_CELLS) > 100000:
-        _CELLS.clear()
     _CELLS[id(table)] = (table, fields, len(fields), by_field)
     return by_field
 
