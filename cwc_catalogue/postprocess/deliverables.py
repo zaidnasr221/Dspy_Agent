@@ -500,14 +500,15 @@ def _offset_depth(article, rows):
         if conflict := find_conflict('depth', claims):
             article['conflicts'].append(conflict)
 
-SIZE_PROPERTIES = knowledge('printed_size')['size_properties']
-BESIDE_SHAPE = knowledge('printed_size')['beside_shape']  # the size printed beside the drawn shape (reading.md)
-IN_NAME = knowledge('printed_size')['in_name']  # the size printed inside the printed name (reading.md)
+_SIZES = knowledge('printed_size')  # read once: every size rule below comes from it
+SIZE_PROPERTIES = _SIZES['size_properties']
+BESIDE_SHAPE = _SIZES['beside_shape']  # the size printed beside the drawn shape (reading.md)
+IN_NAME = _SIZES['in_name']  # the size printed inside the printed name (reading.md)
 SIZES = (*SIZE_PROPERTIES, *(n for n in BESIDE_SHAPE if n not in SIZE_PROPERTIES))
-SIZE_WORDS = knowledge('printed_size')['size_words']
-WHOLE_PART_WORDS = {word for word, _ in SIZE_WORDS} | set(knowledge('printed_size')['whole_part_words'])
-PART_WORDS = set(knowledge('printed_size')['part_words'])
-INFILL_NAMES = tuple(knowledge('printed_size')['infill_names'])
+SIZE_WORDS = _SIZES['size_words']
+WHOLE_PART_WORDS = {word for word, _ in SIZE_WORDS} | set(_SIZES['whole_part_words'])
+PART_WORDS = set(_SIZES['part_words'])
+INFILL_NAMES = tuple(_SIZES['infill_names'])
 
 def other_name(text, role=None):
     """The name of a value read for an article (field_name), a size read under another name by its words
@@ -597,7 +598,7 @@ def _size_conflicts_once(article):
 
 def _names_depth(fact):
     """The printed text of the value names it a depth ('Depth 50 mm'), so it is a stated depth (engineer)."""
-    words = '|'.join(map(re.escape, knowledge('printed_size')['depth_markers']))
+    words = '|'.join(map(re.escape, _SIZES['depth_markers']))
     texts = [e.get('text') or '' for e in fact.get('evidence') or []] + [fact.get('source_header') or '']
     return any(re.search(rf'(?<![^\W\d_])(?:{words})(?![^\W\d_])', t, re.I) for t in texts)
 
@@ -623,7 +624,7 @@ def _agree(a, b):
         return one(size, pair.width) or one(size, pair.height)
     return one(a, b)
 
-SAME_SIZE = float(knowledge('printed_size')['same_size_mm'])
+SAME_SIZE = float(_SIZES['same_size_mm'])
 
 def _close(a, b):
     """Two sizes printed with another precision (19.49 and 19.5) are one size (printed_size.json same_size_mm)."""
@@ -651,7 +652,7 @@ def _inside(a, b):
     return len(b) == 2 and all(b[0] <= n <= b[1] for n in a)
 
 # Words beside a size that name no part: units, limits ('min 5 mm'), a diameter, an approximation.
-_NOT_A_NAME = '|'.join(map(re.escape, knowledge('printed_size')['not_a_name']))
+_NOT_A_NAME = '|'.join(map(re.escape, _SIZES['not_a_name']))
 
 def _in_name(fact):
     """The size is read from a printed name ('Inner glazing gasket (8mm)'), not printed alone: its printed text
