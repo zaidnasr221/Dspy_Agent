@@ -67,7 +67,10 @@ def test_the_region_gets_its_tables_beside_its_images(tmp_path):
     (run / 'index').mkdir()
     doc.save(run / 'source.pdf')
     page.get_pixmap(dpi=36).save(run / 'images' / 'p0001.png')
-    (run / 'index' / 'p0001.json').write_text(json.dumps(dict(native_lines=[])), encoding='utf-8')
+    from cwc_catalogue.document.tables import page_tables
+
+    ruled = [dict(box=t['box'], header=t['header'], rows=t['rows'], sections=t['sections']) for t in page_tables(page)]
+    (run / 'index' / 'p0001.json').write_text(json.dumps(dict(native_lines=[], ruled_tables=ruled)), encoding='utf-8')
     folder = tmp_path / 'inputs'
     unit = dict(unit_id='p0001:full', pdf_page=1, bbox=[0, 0, 1, 1])
     prepare_images(run, unit, folder)
@@ -146,3 +149,34 @@ def test_the_tables_of_one_pdf_are_never_served_for_another(tmp_path):
     first.save(tmp_path / 'b.pdf')  # the file changed on disk: read again
     with pymupdf.open(tmp_path / 'b.pdf') as pdf:
         assert len(page_tables(pdf[0])) == 1
+
+def test_pages_indexed_in_processes_give_the_same_records_with_their_ruled_tables(tmp_path, monkeypatch):
+    from cwc_catalogue.core.queue import WorkQueue
+    from cwc_catalogue.core.storage import dump
+    from cwc_catalogue.document.source import index
+
+    doc = pymupdf.open()
+    for n in range(9):
+        page = doc.new_page(width=595, height=842)
+        if n % 3 == 0:
+            rows = [
+                ['Mullion', '32225' + str(n), '50 mm'],
+                ['Transom', '32226' + str(n), '65 mm'],
+                ['Insert', '32227' + str(n), '85 mm'],
+            ]
+            _ruled_table(page, 60, 80, ['Profile', 'Size', 'Name', 'Art.-Nr.', 'Depth'], rows)
+        page.insert_text((60, 600), f'Page {n + 1}', fontsize=8)
+    records = {}
+    for workers in ('1', '3'):
+        monkeypatch.setenv('CWC_INDEX_WORKERS', workers)
+        run = tmp_path / workers
+        run.mkdir()
+        doc.save(run / 'source.pdf')
+        dump(run / 'source.json', dict(source_sha256='sha', page_count=9))
+        pages = index(run, WorkQueue(run / 'work'))
+        records[workers] = [{k: v for k, v in p.items() if k != 'image_sha256'} for p in pages]
+    assert records['1'] == records['3']  # the same records, read here or in 3 processes
+    tables = [len(p['ruled_tables']) for p in records['3']]
+    assert tables == [1, 0, 0] * 3
+    assert records['3'][0]['ruled_tables'][0]['rows'][0][1] == '322250'
+    doc.close()

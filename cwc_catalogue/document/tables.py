@@ -462,15 +462,16 @@ def _page_tables(page, words):
         found.append(t)
     return found
 
-def region_tables(page, box):
+def region_tables(page, box, tables=None):
     """The tables of the page standing in box (a region as page fractions [x0, y0, x1, y1]), for the reader: each
     with its box as page fractions, its header per column, its rows of cells and the section title of each row,
     all as printed. A table counts when half of it or more lies in the region. Boxes are on the page as shown (a
-    rotated page turned like its image), like the region's box."""
+    rotated page turned like its image), like the region's box. tables: the page's tables already read (the index
+    keeps them, page_tables' box, header, rows and sections); read from the page when not given."""
     w, h = page.rect.width, page.rect.height
     x0, y0, x1, y1 = box[0] * w, box[1] * h, box[2] * w, box[3] * h
     found = []
-    for t in page_tables(page):
+    for t in page_tables(page) if tables is None else tables:
         a0, b0, a1, b1 = t['box']
         inside = max(0.0, min(a1, x1) - max(a0, x0)) * max(0.0, min(b1, y1) - max(b0, y0))
         if inside < 0.5 * max((a1 - a0) * (b1 - b0), 1e-6):

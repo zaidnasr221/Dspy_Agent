@@ -85,7 +85,7 @@ def build_parser():
         '--workers',
         type=int,
         default=8,
-        help='Read this many regions at once after the pilot (1-8, default 8); budget and queue stay exact',
+        help='Read this many regions at once after the pilot (1-16, default 8; more needs the API rate limit for it); budget and queue stay exact',
     )
     parser.add_argument('--export-zip', help='Create a data-only results ZIP at this new path')
     return parser
@@ -96,8 +96,8 @@ def main(argv=None):
             stream.reconfigure(encoding='utf-8')
     parser = build_parser()
     args = parser.parse_args(argv)
-    if not 1 <= args.workers <= 8:
-        parser.error('--workers must be between 1 and 8')
+    if not 1 <= args.workers <= 16:
+        parser.error('--workers must be between 1 and 16')
     url = args.pdf_url
     if urlsplit(url).scheme not in ['http', 'https', 'file'] and Path(url).is_file():
         url = Path(url).resolve().as_uri()

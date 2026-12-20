@@ -15,10 +15,10 @@ import pymupdf
 from cwc_catalogue.core.storage import dump, read, filehash
 from cwc_catalogue.core.page_numbers import infer_printed_pages, margin_page_number, printed_page_resolver
 from cwc_catalogue.document.references import PAGE, RELATIVE
-from cwc_catalogue.document.tables import region_tables
+from cwc_catalogue.document.tables import page_tables, page_words, region_tables
 from cwc_catalogue.knowledge.rules import knowledge
 
-INDEX_VERSION = 'native-images-regions-1'
+INDEX_VERSION = 'native-images-regions-2'  # 2: the ruled tables of each page (ruled_tables)
 
 INDEX_PATTERN_KEYS = (
     'index_drawing_reference_patterns',
@@ -105,111 +105,141 @@ def acquire(pdf_url, out, max_bytes=300_000_000):
         raise ValueError('Existing workspace belongs to a different PDF')
     return run
 
+def index_workers():
+    """Processes that index pages at once: CWC_INDEX_WORKERS, else the CPU count less one, at most 8."""
+    value = os.environ.get('CWC_INDEX_WORKERS')
+    if value:
+        return max(1, int(value))
+    return max(1, min(8, (os.cpu_count() or 2) - 1))
+
 def index(run, queue):
+    """One record per page (index/pNNNN.json) and its image. Pages not indexed yet are read in parallel processes
+    (each page on its own: the same records in any order); checking and the queue stay in this process."""
     source = read(run / 'source.json')
     pages = []
-    reference, drawing, page_labels, conventions_sha = index_conventions()
-    with pymupdf.open(run / 'source.pdf') as pdf:
-        for number, page in enumerate(pdf, 1):
-            print(f'[local_index] page {number}: native text and image', flush=True)
-            cache = run / 'index' / f'p{number:04}.json'
-            image = run / 'images' / f'p{number:04}.png'
-            if cache.exists():
-                record = read(cache)
-                if record['source_sha256'] != source['source_sha256'] or record['index_version'] != INDEX_VERSION:
-                    raise ValueError('Index configuration/source changed; create a new workspace')
-                if record.get('index_patterns_sha256') != conventions_sha:
-                    raise ValueError(
-                        'catalogue_conventions.json changed since this index was built; create a new workspace'
-                    )
-                if not image.exists() or filehash(image) != record['image_sha256']:
-                    raise ValueError('Source image changed or missing')
-            else:
-                w, h = page.rect.width, page.rect.height
-                groups = defaultdict(list)
-                for word in page.get_text('words'):
-                    groups[word[5], word[6]].append(word)
-                lines = []
-                for group in groups.values():
-                    group.sort(key=lambda a: a[0])
-                    # words come in unrotated coordinates; the page (and its image) is shown rotated
-                    boxes = [pymupdf.Rect(a[:4]) * page.rotation_matrix for a in group]
-                    lines.append(
-                        dict(
-                            text=' '.join(a[4] for a in group),
-                            bbox=[
-                                max(0, min(r.x0 for r in boxes) / w),
-                                max(0, min(r.y0 for r in boxes) / h),
-                                min(1, max(r.x1 for r in boxes) / w),
-                                min(1, max(r.y1 for r in boxes) / h),
-                            ],
-                        )
-                    )
-                text = page.get_text()
-                image.parent.mkdir(exist_ok=True)
-                page.get_pixmap(matrix=pymupdf.Matrix(2000 / max(w, h), 2000 / max(w, h)), alpha=False).save(image)
-                footers = [a['text'] for a in lines if a['bbox'][1] > 0.94]
-                labels = matches(page_labels, ' '.join(footers))
-                tables = []
-                print(f'[local_index] page {number}: table candidates (native characters: {len(text)})', flush=True)
-                try:
-                    for t in page.find_tables(strategy='text', paths=[]).tables:
-                        if t.row_count >= 3 and t.col_count >= 2:
-                            tables.append(
-                                dict(
-                                    bbox=[t.bbox[0] / w, t.bbox[1] / h, t.bbox[2] / w, t.bbox[3] / h],
-                                    rows=t.row_count,
-                                    columns=t.col_count,
-                                )
-                            )
-                except Exception as exc:
-                    traceback.print_exc()
-                    tables = [{'triage_error': type(exc).__name__}]
-                # The body fallback preserves coverage outside any heuristic table boundaries.
-                refs = sorted(set(matches(reference, text)))
-                regions = [
-                    dict(kind='table_candidate', boundary_status='unverified_text_alignment', **t) for t in tables
-                ]
-                if any(drawing.match(r) for r in refs):
-                    regions.append(
-                        dict(
-                            kind='drawing_candidate',
-                            bbox=[0.015, 0.05, 0.985, 0.94],
-                            boundary_status='coarse_unverified',
-                        )
-                    )
-                regions.append(
-                    dict(kind='full_page_coverage_fallback', bbox=[0, 0, 1, 1], boundary_status='coverage_only')
-                )
-                record = dict(
-                    source_sha256=source['source_sha256'],
-                    index_version=INDEX_VERSION,
-                    pdf_page=number,
-                    printed_page=labels[-1] if labels else None,
-                    native_text=text,
-                    native_lines=lines,
-                    index_patterns_sha256=conventions_sha,
-                    reference_candidates=refs,
-                    table_candidates=tables,
-                    region_candidates=regions,
-                    image_sha256=filehash(image),
-                    image=f'images/{image.name}',
-                    ocr_status='Not performed by local indexing; visual reading is tracked by region jobs',
-                )
-                dump(cache, record)
-            jid = f'p{number:04}:index'
-            # The record carries INDEX_VERSION and the conventions hash (checked above), so no source file is an input.
-            queue.register(jid, 'local_index', str(number), [cache, image, run / 'source.json'])
-            state = queue.status(jid)
-            if state == 'pending':
-                queue.run(jid, lambda spec, c=cache, i=image: {'outputs': [c, i], 'new_api_cost_usd': 0})
-            elif state == 'stale':
-                raise ValueError('Index checkpoint is stale; inspect the saved evidence before continuing')
-            pages.append(record)
-            print(f'[local_index] page {number}: checkpoint completed', flush=True)
+    conventions_sha = index_conventions()[3]
+    todo = [n for n in range(1, source['page_count'] + 1) if not (run / 'index' / f'p{n:04}.json').exists()]
+    (run / 'images').mkdir(exist_ok=True)
+    (run / 'index').mkdir(exist_ok=True)
+    workers = min(index_workers(), len(todo))
+    if workers > 1 and len(todo) >= 8:  # a few pages are quicker read here than in new processes
+        print(f'[local_index] reading {len(todo)} pages in {workers} processes', flush=True)
+        import multiprocessing
+        from concurrent.futures import ProcessPoolExecutor
+
+        # new processes, never forked: a fork of a process running threads can hang (and Windows only spawns)
+        with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context('spawn')) as pool:
+            for number in pool.map(index_page, [run] * len(todo), todo, chunksize=4):
+                print(f'[local_index] page {number}: native text, image and tables', flush=True)
+    else:
+        for number in todo:
+            index_page(run, number)
+            print(f'[local_index] page {number}: native text, image and tables', flush=True)
+    for number in range(1, source['page_count'] + 1):
+        cache = run / 'index' / f'p{number:04}.json'
+        image = run / 'images' / f'p{number:04}.png'
+        record = read(cache)
+        if record['source_sha256'] != source['source_sha256'] or record['index_version'] != INDEX_VERSION:
+            raise ValueError('Index configuration/source changed; create a new workspace')
+        if record.get('index_patterns_sha256') != conventions_sha:
+            raise ValueError('catalogue_conventions.json changed since this index was built; create a new workspace')
+        if not image.exists() or filehash(image) != record['image_sha256']:
+            raise ValueError('Source image changed or missing')
+        jid = f'p{number:04}:index'
+        # The record carries INDEX_VERSION and the conventions hash (checked above), so no source file is an input.
+        queue.register(jid, 'local_index', str(number), [cache, image, run / 'source.json'])
+        state = queue.status(jid)
+        if state == 'pending':
+            queue.run(jid, lambda spec, c=cache, i=image: {'outputs': [c, i], 'new_api_cost_usd': 0})
+        elif state == 'stale':
+            raise ValueError('Index checkpoint is stale; inspect the saved evidence before continuing')
+        pages.append(record)
+        print(f'[local_index] page {number}: checkpoint completed', flush=True)
     pages = enrich_printed_page_index(run, pages)
     dump(run / 'reference_index.json', pages)
     return pages
+
+def index_page(run, number):
+    """Index one page: its native text and lines, its image, its table and reference candidates and its ruled
+    tables (read once here for every region of the page). Writes index/pNNNN.json and images/pNNNN.png; prints
+    nothing (it may run in another process). Returns the page number."""
+    source = read(run / 'source.json')
+    reference, drawing, page_labels, conventions_sha = index_conventions()
+    cache = run / 'index' / f'p{number:04}.json'
+    image = run / 'images' / f'p{number:04}.png'
+    with pymupdf.open(run / 'source.pdf') as pdf:
+        page = pdf[number - 1]
+        w, h = page.rect.width, page.rect.height
+        groups = defaultdict(list)
+        for word in page.get_text('words'):
+            groups[word[5], word[6]].append(word)
+        lines = []
+        for group in groups.values():
+            group.sort(key=lambda a: a[0])
+            # words come in unrotated coordinates; the page (and its image) is shown rotated
+            boxes = [pymupdf.Rect(a[:4]) * page.rotation_matrix for a in group]
+            lines.append(
+                dict(
+                    text=' '.join(a[4] for a in group),
+                    bbox=[
+                        max(0, min(r.x0 for r in boxes) / w),
+                        max(0, min(r.y0 for r in boxes) / h),
+                        min(1, max(r.x1 for r in boxes) / w),
+                        min(1, max(r.y1 for r in boxes) / h),
+                    ],
+                )
+            )
+        text = page.get_text()
+        page.get_pixmap(matrix=pymupdf.Matrix(2000 / max(w, h), 2000 / max(w, h)), alpha=False).save(image)
+        footers = [a['text'] for a in lines if a['bbox'][1] > 0.94]
+        labels = matches(page_labels, ' '.join(footers))
+        tables = []
+        try:
+            for t in page.find_tables(strategy='text', paths=[]).tables:
+                if t.row_count >= 3 and t.col_count >= 2:
+                    tables.append(
+                        dict(
+                            bbox=[t.bbox[0] / w, t.bbox[1] / h, t.bbox[2] / w, t.bbox[3] / h],
+                            rows=t.row_count,
+                            columns=t.col_count,
+                        )
+                    )
+        except Exception as exc:
+            traceback.print_exc()
+            tables = [{'triage_error': type(exc).__name__}]
+        # the ruled tables read from the page's lines and words (tables.py): sent beside each region of the page
+        ruled = [
+            dict(box=t['box'], header=t['header'], rows=t['rows'], sections=t['sections'])
+            for t in page_tables(page, page_words(page))
+        ]
+    # The body fallback preserves coverage outside any heuristic table boundaries.
+    refs = sorted(set(matches(reference, text)))
+    regions = [dict(kind='table_candidate', boundary_status='unverified_text_alignment', **t) for t in tables]
+    if any(drawing.match(r) for r in refs):
+        regions.append(
+            dict(kind='drawing_candidate', bbox=[0.015, 0.05, 0.985, 0.94], boundary_status='coarse_unverified')
+        )
+    regions.append(dict(kind='full_page_coverage_fallback', bbox=[0, 0, 1, 1], boundary_status='coverage_only'))
+    dump(
+        cache,
+        dict(
+            source_sha256=source['source_sha256'],
+            index_version=INDEX_VERSION,
+            pdf_page=number,
+            printed_page=labels[-1] if labels else None,
+            native_text=text,
+            native_lines=lines,
+            index_patterns_sha256=conventions_sha,
+            reference_candidates=refs,
+            table_candidates=tables,
+            ruled_tables=ruled,
+            region_candidates=regions,
+            image_sha256=filehash(image),
+            image=f'images/{image.name}',
+            ocr_status='Not performed by local indexing; visual reading is tracked by region jobs',
+        ),
+    )
+    return number
 
 # An article mentioned in a page's text: the catalogue's article patterns (knowledge/catalogue_conventions.json),
 # or a compact number, with a printed variant size ('<article_no>-<size>').
@@ -610,10 +640,10 @@ def prepare_images(run, unit, folder):
             min(FOCUS_PIXELS / max(clip.width, clip.height, 1e-6), 4 * FOCUS_PIXELS / max(w, h)),
         )
         page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), clip=clip, alpha=False).save(folder / 'focus.png')
-        # the ruled tables of the region read from the PDF's lines and words (none for a scan): sent beside it
-        if found := region_tables(page, b):
+        # the ruled tables of the region, read once per page by the index (none for a scan): sent beside it
+        record = read(run / 'index' / f'p{n:04}.json')
+        if found := region_tables(page, b, record['ruled_tables']):
             dump(folder / 'tables.json', found)
-    record = read(run / 'index' / f'p{n:04}.json')
     (folder / 'native.txt').write_text(region_text(record, b), encoding='utf-8')
     dump(folder / 'scope.json', unit)
     return b

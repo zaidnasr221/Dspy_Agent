@@ -70,7 +70,7 @@ the same PDF always lands in the same folder.
 |---|---|
 | `--target-pages 10-19,51` | Read only these pages (plus the pages they depend on, found by OCR search). |
 | `--pilot-pages 3,4` | Pages read first and source-checked before the rest; a failed pilot stops the run (with `--target-pages` too). |
-| `--workers N` | Read N regions at once after the pilot (1-8, default 8). |
+| `--workers N` | Read N regions at once after the pilot (1-16, default 8; more than 8 needs the API rate limit for it). |
 | `--retry-failed` / `--retry-pages 51,62` | Read again the failed jobs (all, or of these pages) in the same `--out`. A saved reply is replayed for free; add `--fresh-read` to pay for a new read instead. |
 | `--relation-feedback` | Recheck uncertain or unanswered relations with one more model call. |
 | `--index-only` | Download, render and index locally, with no model calls. |
@@ -142,6 +142,7 @@ Environment variables (in `.env` or the shell):
 | `CWC_BACKEND`, `CWC_MODEL` | Default backend and model instead of `openai` / `gpt-6.2-astra`. |
 | `CWC_OCR_CACHE` | Folder for the OCR search cache (default `.cache/search_ocr`). |
 | `CWC_OCR_WORKERS` | OCR processes for the dependency search (default: CPU count − 1, at most 4). |
+| `CWC_INDEX_WORKERS` | Processes that index the pages of a new PDF (default: CPU count − 1, at most 8). |
 
 ## Output
 
