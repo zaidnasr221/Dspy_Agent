@@ -29,7 +29,7 @@ def _not_printed(profile_id, fields):
 
 def close(questions, answer):
     """The questions left open once an answer fills a field: those about exactly that field of that article are
-    closed ('depth' is not 'depth_rule'), and the field leaves the article's list of fields not printed."""
+    closed ('length' is not 'length_rule'), and the field leaves the article's list of fields not printed."""
     pid, field = answer['profile_id'], answer['field']
     kept = []
     for item in questions:

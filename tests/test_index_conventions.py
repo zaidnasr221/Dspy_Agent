@@ -131,15 +131,15 @@ def test_patterns_with_groups_keep_the_whole_reference(tmp_path, monkeypatch):
     assert 'DWG-120045' in record['reference_candidates'] and '120045' not in record['reference_candidates']
     assert 'drawing_candidate' in kinds(record)
 
-def test_index_from_the_whole_file_hash_is_refused(tmp_path):
-    """An index written by 173a35b (whole-file hash, broader drawing patterns) is not reused."""
+def test_an_index_without_the_patterns_hash_is_refused(tmp_path):
+    """An index that does not carry the hash of the patterns it was built with is not reused."""
     pdf = catalogue(tmp_path / 'g.pdf', 'Section, see K1234567', 'D-7')
     indexed(tmp_path, pdf)
     path = next((tmp_path / 'runs').glob('*/index/p0001.json'))
     record = read(path)
     record['conventions_sha256'] = record.pop('index_patterns_sha256')
     dump(path, record)
-    for state in path.parents[1].rglob('jobs.json'):  # as if the index had been written by that commit
+    for state in path.parents[1].rglob('jobs.json'):
         state.unlink()
-    with pytest.raises(ValueError, match='earlier catalogue_conventions.json patterns'):
+    with pytest.raises(ValueError, match='changed since this index was built'):
         indexed(tmp_path, pdf)

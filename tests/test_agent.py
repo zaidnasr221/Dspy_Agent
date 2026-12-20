@@ -113,14 +113,14 @@ def test_truncated_region_is_split_never_promoted_to_page(tmp_path):
 def test_saved_results_of_another_pdf_are_refused(tmp_path):
     pdf = pdf_file(tmp_path / 'fixture.pdf')
     saved = tmp_path / 'saved'
-    dump(saved / 'document.json', dict(document_id='fixture', sha256=filehash(pdf)))
+    dump(saved / 'document.json', dict(document_id='fixture', source_sha256=filehash(pdf)))
     assert existing_bundle(saved, filehash(pdf))[0] == saved.resolve()
     with pytest.raises(ValueError, match='different source'):
         existing_bundle(saved, 'bad-hash')
 
 def test_budget_unknown_usage_stays_reserved(tmp_path):
     b = Budget(tmp_path, 1, 0.6)
-    ident = b.reserve('x', {'full_cli_input_token_count': None})
+    ident = b.reserve('x', {'input_tokens': None})
     b.settle(ident, {})
     with pytest.raises(BudgetStopped):
         b.reserve('y', {})

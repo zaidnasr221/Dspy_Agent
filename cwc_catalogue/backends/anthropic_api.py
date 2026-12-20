@@ -33,7 +33,6 @@ MAX_OUTPUT = {
     'extraction': 32000,
     'relation_check': 16000,
     'review': 16000,
-    'coverage_check': 8000,
     'field_mapping': 16000,
 }
 EFFORT = 'low'  # output_config.effort: keeps thinking short; the reading is guided by the prompt

@@ -43,8 +43,7 @@ def side_tool_config(run=None, backend=None, model=None):
             selection = folder / 'model_selection.json'
             if selection.is_file():
                 saved = read(selection)
-                if saved.get('backend') in DEFAULT_MODELS:  # a run read by a removed CLI backend: defaults
-                    backend, model = saved['backend'], model or saved.get('model')
+                backend, model = saved.get('backend'), model or saved.get('model')
                 break
     return resolve_model(backend, model)
 

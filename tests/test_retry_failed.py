@@ -96,14 +96,14 @@ def test_same_request_replays_the_paid_reply_at_no_cost(tmp_path, monkeypatch):
     other = backend.execute('extraction', 'a different prompt', {}, tmp_path / 'inputs')
     assert other['cache_hit'] is False  # a different request is paid
 
-def test_replies_paid_before_the_index_are_found_in_the_ledger(tmp_path, monkeypatch):
+def test_a_reply_is_replayed_only_through_its_cache_index(tmp_path, monkeypatch):
     sent = []
     backend = openai_backend(tmp_path, monkeypatch, sent)
     backend.execute('extraction', 'read', {}, tmp_path / 'inputs')
     for index in (tmp_path / 'tool_cache').glob('openai-*.json'):
         index.unlink()
     again = backend.execute('extraction', 'read', {}, tmp_path / 'inputs')
-    assert again['cache_hit'] is True and sent == ['/input_tokens', '']
+    assert again['cache_hit'] is False and sent == ['/input_tokens', '', '/input_tokens', '']
 
 def test_a_changed_saved_reply_is_refused(tmp_path, monkeypatch):
     sent = []

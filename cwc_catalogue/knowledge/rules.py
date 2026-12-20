@@ -7,7 +7,7 @@ Model output is never trusted for these decisions; this module applies them afte
 
 import json
 import re
-from collections import Counter, defaultdict
+from collections import defaultdict
 from functools import lru_cache
 from cwc_catalogue.core.code_refs import PACKAGE_ROOT
 
@@ -265,16 +265,12 @@ def claim_id(index):
     return f'r{index + 1}'
 
 def relation_verdicts(relations, verdicts):
-    """Bind decisions to claim IDs. An ambiguous legacy triple cannot confer support."""
+    """Bind decisions to claim IDs: a verdict counts for the claim it names, when it names that claim's parts."""
     keys = {claim_id(i): relation_key(r) for i, r in enumerate(relations)}
-    counts = Counter(keys.values())
-    legacy = {key: ident for ident, key in keys.items() if counts[key] == 1}
     decisions = defaultdict(set)
     for verdict in verdicts:
         key = relation_key(verdict)
         ident = verdict.get('claim_id')
-        if ident is None:
-            ident = legacy.get(key)
         if keys.get(ident) == key:
             decisions[ident].add(verdict['verdict'])
     return {

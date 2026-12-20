@@ -137,9 +137,6 @@ def test_side_tools_follow_the_main_run_backend_and_model(tmp_path, monkeypatch)
     selection.write_text(json.dumps({'backend': 'anthropic', 'model': 'claude-sonnet-5-5'}), encoding='utf-8')
     config = side_tool_config(run)
     assert (config.backend, config.model, config.api_key_env) == ('anthropic', 'claude-sonnet-5-5', 'ANTHROPIC_API_KEY')
-    # A run read by a removed CLI backend (#216): its side tools use the defaults.
-    selection.write_text(json.dumps({'backend': 'claude-code', 'model': 'claude-sonnet-5-5'}), encoding='utf-8')
-    assert (side_tool_config(run).backend, side_tool_config(run).model) == ('openai', 'gpt-6.2-astra')
     assert side_tool_config(run, backend='openai').model == 'gpt-6.2-astra'  # --backend wins, its own default model
     assert (side_tool_config(None).backend, side_tool_config(None).model) == ('openai', 'gpt-6.2-astra')
     with pytest.raises(ValueError, match='model_prices.json'):

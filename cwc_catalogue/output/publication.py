@@ -13,8 +13,9 @@ def copy_file(source, target):
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, target)
 
-def mirror_legacy_paths(snapshot, run):
-    """Keep legacy root paths available for callers that predate snapshots."""
+def mirror_latest(snapshot, run):
+    """Copy the latest results to the run folder itself (coverage, costs, document, data/), so the folder
+    shows them without looking up its current snapshot."""
     for name in (
         'coverage.json',
         'cost_summary.json',
@@ -144,8 +145,8 @@ def publish(run, queue, units, identity, status, costs):
     )
     dump(run / 'publication.json', {'version': 1, 'snapshot': snapshot.relative_to(run).as_posix()})
     try:
-        mirror_legacy_paths(snapshot, run)
+        mirror_latest(snapshot, run)
     except OSError as exc:
-        print(f'[publication] Snapshot published. Legacy path refresh failed: {exc}', flush=True)
+        print(f'[publication] Snapshot published. Copy to the run folder failed: {exc}', flush=True)
     prune_snapshots(run, snapshot, previous)
     return coverage, snapshot

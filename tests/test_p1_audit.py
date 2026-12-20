@@ -32,13 +32,14 @@ def test_page_filling_raster_is_kept_when_there_are_small_overlays():
         page.insert_text((30, 50), 'Overlay')
         assert content_box(page) == [0, 0, 1, 1]
 
-def test_legacy_verdicts_cannot_confirm_an_ambiguous_claim():
+def test_a_verdict_counts_only_for_the_claim_it_names():
     relation = {'source': 'a', 'predicate': 'supports', 'target': 'b'}
-    legacy = dict(relation, verdict='supported')
-    assert rules.relation_verdicts([relation], [legacy]) == {'r1': 'supported'}
-    assert rules.relation_verdicts([relation, relation], [legacy]) == {}
+    verdict = dict(relation, verdict='supported')
+    assert rules.relation_verdicts([relation], [verdict]) == {}  # names no claim
+    assert rules.relation_verdicts([relation], [dict(verdict, claim_id='r1')]) == {'r1': 'supported'}
+    assert rules.relation_verdicts([relation], [dict(verdict, claim_id='r1', target='c')]) == {}  # other parts
     assert rules.relation_verdicts(
-        [relation], [dict(legacy, claim_id='r1'), dict(legacy, claim_id='r1', verdict='unsupported')]
+        [relation], [dict(verdict, claim_id='r1'), dict(verdict, claim_id='r1', verdict='unsupported')]
     ) == {'r1': 'unsupported'}
 
 def test_distinct_claims_with_the_same_endpoints_keep_separate_verdicts_on_replay(tmp_path):

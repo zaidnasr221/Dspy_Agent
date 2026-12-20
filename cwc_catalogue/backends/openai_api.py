@@ -75,28 +75,16 @@ class OpenAIResponses(HttpBackend):
         )
 
     def saved_reply(self, request_hash):
-        """A complete reply already paid for this exact request (same prompt, images, model, settings).
-        Recorded in tool_cache with the raw file's hash; replies paid before that index existed are
-        found through the budget ledger, which records each request's hash and attempt."""
+        """A complete reply already paid for this exact request (same prompt, images, model, settings),
+        recorded in tool_cache with the raw file's hash."""
         index = self._cache_path(request_hash)
-        if index.exists():
-            saved = read(index)
-            raw = self.run / saved['raw_response']
-            if (
-                saved.get('request_hash') != request_hash
-                or not raw.exists()
-                or filehash(raw) != saved.get('raw_sha256')
-            ):
-                raise ToolFailure('Saved OpenAI reply changed; no request sent')
-            return self._completed(raw)
-        ledger = self.run / 'cost_ledger.json'
-        for row in reversed(read(ledger) if ledger.exists() else []):
-            raw = self.run / 'raw_responses' / (row['attempt_id'] + '.json')
-            if row.get('request_hash') == request_hash and row.get('status') == 'settled' and raw.exists():
-                reply = self._completed(raw)
-                if reply is not None:
-                    return reply
-        return None
+        if not index.exists():
+            return None
+        saved = read(index)
+        raw = self.run / saved['raw_response']
+        if saved.get('request_hash') != request_hash or not raw.exists() or filehash(raw) != saved.get('raw_sha256'):
+            raise ToolFailure('Saved OpenAI reply changed; no request sent')
+        return self._completed(raw)
 
     def execute(self, task, prompt, schema, folder):
         files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix in {'.png', '.json', '.txt'})
@@ -131,7 +119,6 @@ class OpenAIResponses(HttpBackend):
             'extraction': 24000 if self.reasoning_effort == 'medium' else 16000,  # reasoning tokens count too
             'relation_check': 8000,
             'review': 6000 if self.reasoning_effort == 'medium' else 4000,  # replies seen: under 2000
-            'coverage_check': 2000,
             'field_mapping': 8000,
         }[task]
         request_hash = objecthash(base)

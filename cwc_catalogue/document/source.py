@@ -118,14 +118,7 @@ def index(run, queue):
                 record = read(cache)
                 if record['source_sha256'] != source['source_sha256'] or record['index_version'] != INDEX_VERSION:
                     raise ValueError('Index configuration/source changed; create a new workspace')
-                # Records written before the conventions were data carry no hash and used the same patterns.
-                # Records with conventions_sha256 (a hash of the whole file) were built with broader drawing
-                # patterns than the index uses now, so they are refused too.
-                if 'conventions_sha256' in record and 'index_patterns_sha256' not in record:
-                    raise ValueError(
-                        'This index was built with earlier catalogue_conventions.json patterns; create a new workspace'
-                    )
-                if record.get('index_patterns_sha256', conventions_sha) != conventions_sha:
+                if record.get('index_patterns_sha256') != conventions_sha:
                     raise ValueError(
                         'catalogue_conventions.json changed since this index was built; create a new workspace'
                     )

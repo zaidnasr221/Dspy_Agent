@@ -86,7 +86,7 @@ class _Region:
             region_id=self.uid,
             bbox=box,
             source_image=f'images/p{self.n:04}.png',
-            reading_method=self.record['metadata'].get('method', 'Claude Code visual reading'),
+            reading_method=self.record['metadata'].get('method', 'visual reading'),
             review_status='proposed',
         )
 
@@ -371,7 +371,7 @@ def _add_measurements(region, found):
         item = dict(m)
         if item['unit'] in ['', 'unknown', '(none)']:
             item['unit'] = None
-        # Match the legacy full-page merge's node-first resolution of shared local IDs.
+        # A local ID shared by a part and a detail names the part (node first).
         subject = m['subject']
         subject_id = entity_keys[subject] if subject in entity_keys else detail_keys[subject]
         denominator = node_map.get(m.get('per_node_id'))

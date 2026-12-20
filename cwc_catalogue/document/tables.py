@@ -19,7 +19,6 @@ import pymupdf
 # change here that changes a table sent must bump it, and saved readings made with the old tables are not reused.
 TABLES_VERSION = 2
 
-NUMBER = re.compile(r'^[-–]?\d+([.,]\d+)?$')
 # an article number as catalogues print them: 5 to 7 digits, letters and digits, or 3 + 3 spaced opening a cell
 ARTICLE = re.compile(r'(?<![\d.,])(\d{5,7}|[A-Z]{1,4}-?\d{3,6})(?![\d.,])|^\d{3} \d{3}(?![\d.,])')
 

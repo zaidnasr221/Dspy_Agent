@@ -54,7 +54,7 @@ def existing_bundle(folder, source_sha):
     """(published snapshot, its document.json) of a saved run of the same PDF bytes."""
     folder = published_directory(Path(folder))
     doc = read(folder / 'document.json')
-    if doc.get('sha256', doc.get('source_sha256')) != source_sha:
+    if doc.get('source_sha256') != source_sha:
         raise ValueError('Saved results belong to a different source PDF')
     return folder, doc
 
@@ -245,7 +245,7 @@ class CatalogueAgent(SourceChecks):
                 manufacturer_brand=doc.get('manufacturer_brand'),
                 legal_manufacturer=doc.get('legal_manufacturer'),
                 system_id=doc.get('system_id'),
-                document_name=doc.get('document_name', doc.get('document_id', doc.get('source_document_id'))),
+                document_name=doc.get('document_name'),
                 edition=doc.get('edition'),
                 copyright_notice=doc.get('copyright_notice'),
                 evidence_pages=doc.get('evidence_pages', []),
@@ -444,7 +444,7 @@ class CatalogueAgent(SourceChecks):
             try:
                 run = self.profiling.call('source_acquisition', acquire, pdf_url, self.out)
                 print('[source] acquired', run, flush=True)
-                # ponytail: one controller per PDF; reuse the durable queue for finer workers if throughput demands it.
+                # one controller per PDF (its workers share the run's durable queue)
                 with exclusive_lock(run / '.agent.lock'):
                     result = self._run_document(run)
                 print('[pipeline] finished:', result.coverage['status'], flush=True)

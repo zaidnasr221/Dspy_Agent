@@ -34,13 +34,6 @@ def dump(path, obj):
 def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
-def intermediate(folder, name):
-    """Path of an intermediate dataset in a results folder: data/internal/<name>.json, or the
-    data/<name>.json location used by results exported before data/ held only the deliverables."""
-    current = Path(folder) / 'data' / 'internal' / f'{name}.json'
-    legacy = Path(folder) / 'data' / f'{name}.json'
-    return current if current.exists() or not legacy.exists() else legacy
-
 def filehash(path):
     with Path(path).open('rb') as f:
         return hashlib.file_digest(f, 'sha256').hexdigest()
@@ -56,7 +49,7 @@ def safe_path(root, relative):
     return path
 
 def published_directory(run):
-    """Pin the current generation, with a fallback for historical bundles."""
+    """The run's current published snapshot (publication.json); the run folder itself while nothing is published."""
     run = Path(run).resolve()
     pointer = run / 'publication.json'
     if not pointer.exists():

@@ -18,7 +18,7 @@ import traceback
 from cwc_catalogue.core.storage import dump, filehash, safe_path, write_text
 
 QUEUE_VERSION = '2.0-portable'
-WORKER_VERSION = 'dspy-claude-code-1'  # part of every spec: renaming it would invalidate every saved run
+WORKER_VERSION = 'cwc-1'  # part of every spec: a new value invalidates every saved job
 STORE_VERSION = 1
 
 def stamp():
@@ -63,7 +63,7 @@ class WorkQueue:
     def path(self, ref):
         kind, relative = ref.split(':', 1)
         if kind != 'run':
-            raise ValueError('Historical checkpoint path; import evidence into a new run instead')
+            raise ValueError('Checkpoint path outside the run; import evidence into a new run instead')
 
         return safe_path(self.workspace, relative)
 

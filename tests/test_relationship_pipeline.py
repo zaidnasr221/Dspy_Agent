@@ -337,15 +337,6 @@ def test_deliverables_keep_spacing_on_any_article_and_reject_fastener_on_non_fix
     with pytest.raises(ValueError, match="only allowed when relation is 'fixed'"):
         validate_deliverables(dict(catalogue='c', articles=[art]), dict(catalogue='c', assemblies=[asm]))
 
-def test_tools_read_old_and_new_result_layouts(tmp_path):
-    from cwc_catalogue.core.storage import dump, intermediate
-
-    old, new = tmp_path / 'old', tmp_path / 'new'
-    dump(old / 'data/detail_outputs.json', [])
-    dump(new / 'data/internal/detail_outputs.json', [])
-    assert intermediate(old, 'detail_outputs') == old / 'data/detail_outputs.json'
-    assert intermediate(new, 'detail_outputs') == new / 'data/internal/detail_outputs.json'
-
 def test_an_error_on_a_relation_with_no_numbered_part_does_not_stop_the_document():
     from cwc_catalogue.output.relationship_status import unresolved_errors
 
