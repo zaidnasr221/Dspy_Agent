@@ -163,12 +163,15 @@
     ]
   },
   "infill_constraint": {
-    "_infill": "The infill (the glass or panel) an article is used with, printed in a selection table: a column of infill or glass thicknesses whose rows name the parts for each (the bead, the gaskets, the adaptor that fill the space the glass leaves). Each row's infill is the infill_constraint of the parts of that row (engineer 2026-12-15), published as printed, one value per row; the nominal space beside it is not a constraint and stays in other. Matched at the start of the name the reader gave the column (other key: infill_mm, glass_thickness).",
+    "_infill": "The infill (the glass or panel) an article is used with, printed in a selection table: a column of infill or glass thicknesses whose rows name the parts for each (the bead, the gaskets, the adaptor that fill the space the glass leaves). Each row's infill is the infill_constraint of the parts of that row (engineer 2026-12-15), published as printed, one value per row; the nominal space beside it is not a constraint and stays in other. Matched at the start of the name the reader gave the column (other key: infill_mm, glass_thickness); a glazing or glass thickness column with only its unit ('Glazing mm', 'Υάλωση mm') or the glass-thickness symbol 'xGl' is one too (2026-12-21), never 'glazing' alone, which starts 'glazing bead'.",
     "infill_names": [
       "infill",
       "glass_thickness",
       "glazing_thickness",
-      "filling"
+      "filling",
+      "glazing_mm",
+      "υάλωση",
+      "xgl"
     ]
   },
   "depth": {

@@ -20,3 +20,12 @@ def test_the_old_knowledge_files_are_gone():
     assert not {'field_aliases.json', 'printed_size.json', 'printed_angle.json'} & {
         p.name for p in rules.KNOWLEDGE_DIR.glob('*.json')
     }
+
+def test_a_glazing_or_glass_thickness_column_with_its_unit_is_the_infill():
+    from cwc_catalogue.postprocess.deliverables import INFILL_WORDS, infill_name
+
+    for header in ('Glazing mm', 'Υάλωση mm', 'Υάλωση mm Glazing mm', 'xGl', 'Infill mm'):
+        assert infill_name(field_name(header), dict(value=6)), header
+    for header in ('Glazing bead', 'Glazing adaptor', 'Glazing'):
+        assert not infill_name(field_name(header), dict(value=6)), header
+    assert INFILL_WORDS.search('Glazing mm 4') and not INFILL_WORDS.search('Glazing bead 4')
