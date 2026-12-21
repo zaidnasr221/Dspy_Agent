@@ -190,8 +190,12 @@ Work in this order:
    insert: '<n> mm long', 'L=50mm', 'l = 120 mm') is its depth: property depth, with that printed text in
    evidence. A stock length, the length of a profile cut to fit, or a rule with a variable ('(4 m)', 'L - 92',
    'L - 52 + 0.0088 A²') is the property length. Neither
-   is ever size_in_name or printed_size, also inside a printed name. A size or an angle after
-   'for' or 'suitable for', or after another part's number, inside a name is that other part's, never this part's.
+   is ever size_in_name or printed_size, also inside a printed name. A size or an angle after another part's
+   number, or after 'for' or 'suitable for' and another part's number, inside a name is that other part's, never
+   this part's. After 'for' or 'suitable for' and a kind of part with no number ('<name> suitable for spacer size
+   12 x 6mm'), the size is the one this part is made for: record it as a measurement of this part with the property
+   name size_for, the size alone as value, the words naming that kind of part in condition. A size after 'for'
+   and a glass, an infill or a panel stays theirs, never this part's and never size_for.
    An angle is a number printed with the degree sign, a small circle above or after it ('90°', '0°-15°'). The small
    circle is the degree sign, never a zero: '90°' is 90, not 900. An angle is never a size, a depth or a length.
    A small circle right after an article number, one a legend or footnote on the page explains, or the 'N°' of a

@@ -232,6 +232,19 @@ def test_the_name_size_beside_a_printed_size_is_no_question():
     D._printed_constraint(only, [({}, _table(49))])
     assert only['constraint']['value'] == 8  # no size beside the shape: the name's size
 
+def test_a_size_the_part_is_made_for_is_read_like_a_size_in_its_name():
+    made_for = dict(value='12 x 6', unit='mm', condition='spacer', evidence=_ref(76))
+    only = _sized({'size_for': dict(made_for)})
+    D._printed_constraint(only, [({}, _table(76))])
+    assert only['constraint']['value'] == '12 x 6 mm' and only['conflicts'] == []
+    beside = dict(value=20.0, unit='mm', evidence=_ref(76, 'table', 'Size'))
+    both = _sized({'printed_size': beside, 'size_for': dict(made_for)})
+    D._printed_constraint(both, [({}, _table(76))])
+    # the size beside the shape comes first; the size it is made for stays in other, never asked about
+    assert (both['constraint']['value'], both['conflicts']) == (20, [])
+    assert both['other']['size_for']['value'] == '12 x 6'
+    assert 'size_for' in D.SIZES and 'size_for' in D.IN_NAME
+
 def test_sizes_that_agree_give_the_range_and_one_size_alone_stays_one_size():
     rows = [({}, _table(22)), ({}, dict(page=58, view_type='profile_2d'))]
     table = dict(value=8.0, unit='mm', evidence=_ref(22))
