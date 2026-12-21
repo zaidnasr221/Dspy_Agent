@@ -85,8 +85,7 @@ from its checkpoints and saved replies and is not paid again. A run folder is bo
 backend and model.
 
 **Cost.** With the default `gpt-6.1-sol` (reasoning `low`), a full 110-page catalogue cost
-**11.83 USD in 172 calls, about 0.11 USD per page** (the full ALUPCO catalogue, run
-`test_results/alupco_full_api_classification`, from its `cost_summary.json`); a few selected
+**11.83 USD in 172 calls, about 0.11 USD per page** (from the `cost_summary.json` of a full run); a few selected
 pages cost well under 1 USD. The default is now `gpt-6.2-astra` (reasoning `medium`): its token prices are 4x those of
 `gpt-6.1-sol` and medium reasoning writes more tokens, so expect roughly 4-6x that cost; `--model gpt-6.1-sol`
 still works. Set `--budget-usd` to about `0.15 × pages` (sol) or `0.8 × pages` (astra) for a first run. The run stops cleanly

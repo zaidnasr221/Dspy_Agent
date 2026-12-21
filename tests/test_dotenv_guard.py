@@ -59,6 +59,9 @@ def test_production_code_and_prompts_exclude_catalogue_examples():
     for pattern in ('*.py', '*.md', '*.json'):
         for path in package.rglob(pattern):
             assert not catalogue_tokens.search(path.read_text(encoding='utf-8')), path
+    # nor in the documentation others read first
+    for path in [package.parent / 'README.md', *(package.parent / 'docs').rglob('*.md')]:
+        assert not catalogue_tokens.search(path.read_text(encoding='utf-8')), path
     for name in ('READING_RULES', 'REVIEW_RULES', 'RELATION_RULES', 'IDENTITY_RULES', 'PIECE_LAYOUT_RULES'):
         prompt = getattr(agent, name)
         assert not catalogue_tokens.search(prompt), name

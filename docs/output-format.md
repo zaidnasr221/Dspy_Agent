@@ -37,7 +37,7 @@ conclusions from it.
 
 ```json
 {
-  "profile_id": "LA026",
+  "profile_id": "A100",
   "printed_role": "sgu insert",
   "profile_role": null,
   "depth": 60,
@@ -65,7 +65,7 @@ conclusions from it.
 | `printed_role` | The name printed in the article table, else on a single-component (profile) page; never a drawing label. `null` when neither prints one. Names printed on one page are joined `a \| b`. |
 | `profile_role` | The class of the part: `null` here, set by the classification service. |
 | `depth` | The piece's size along the rail: a depth printed as a depth ("Depth 50 mm") or as the piece's length along the rail ("100 mm long", "L=50mm"), else 2 × \|edge offset\| (a printed offset only), else `null`. |
-| `constraint` | A size printed on the part that limits its use: `5`, `[6, 7]`, `Ø8` → `8`. From the article table, else a single-component (profile) page; from an assembly drawing only when neither prints one. A size the reader named in other words (`nominal_gasket_size`, `section_height`, `width`, `thickness`) counts too; a size left in `other` equal to it or inside its range is dropped. The size printed beside the drawn shape (`7-9` beside a gasket) comes first; the size in the name (`(8mm)`) only when none is printed beside it. A profile page's size inside the table's range agrees with it; another size is a question. Sizes printed on one page (rows of one table) are all kept, `"14.5 mm \| 20.5 mm"`. Two sizes of the shape: a width and a height the page names (W / H, or a horizontal and a vertical dimension) are `{"width": 12, "height": [6, 10]}`; two sizes printed `12 x 8` with no names stay as printed, `"12 x 8 mm"`. The same two sizes either way round, or a size or range agreeing with one of them, raise no question, and the more precise reading is kept. |
+| `constraint` | A size printed on the part that limits its use: `5`, `[6, 7]`, `Ø8` → `8`. From the article table, else a single-component (profile) page; from an assembly drawing only when neither prints one. A size the reader named in other words (`nominal_gasket_size`, `section_height`, `width`, `thickness`) counts too; a size left in `other` equal to it or inside its range is dropped. The size printed beside the drawn shape (`7-9` beside a gasket) comes first; the size in the name (`(8mm)`) only when none is printed beside it. A profile page's size inside the table's range agrees with it; another size is a question. Sizes printed on one page (rows of one table) are all kept, `"16.5 mm \| 20.5 mm"`. Two sizes of the shape: a width and a height the page names (W / H, or a horizontal and a vertical dimension) are `{"width": 12, "height": [6, 10]}`; two sizes printed `12 x 8` with no names stay as printed, `"12 x 8 mm"`. The same two sizes either way round, or a size or range agreeing with one of them, raise no question, and the more precise reading is kept. |
 | `infill_constraint` | The infill (glass or panel) thicknesses the part is used with, from a selection table by infill or glass thickness: each row's value, as printed (`6`, `34.76`, `"9 (44.2)"`, a printed range `[6, 8]`), each once, from every table and page that names the part (never a conflict); null when no such table names the part. Only a value holding a number is an infill: `infill_type: glass` stays in `other`. The nominal space printed beside it is not a constraint (it stays in `other`). |
 | `constraint_angle` | An angle printed on the part that limits its use, in degrees: `90`, `[0, 15]`, or the angles of one page as text `"90° \| 135°"`; a tolerance or a list of allowed angles as printed, `"180±10°"`, `"10° 15° 22° (24°)"`. Chosen like `constraint`: from the article table, else a profile page, never from an assembly drawing alone; the angle beside the drawn shape first, the angle in the name agrees with it or is a question; a value inside an agreeing range gives the range. |
 | `edge_spacing` | End-to-centre (E/C) from a rail end to the centre of the nearest piece, the offset of a dimension line added. Per end, always a range `[min, max]`; a limit is a number in mm or a printed rule (`[100, "d/2"]`); an end printed alone holds for both. One value, or the list of the different values of the placements. |
@@ -93,7 +93,7 @@ conclusions from it.
         {
           "relation": "insertion",
           "participants": [
-            {"profile_id": "LA024", "name": null, "role": "inserted_part"},
+            {"profile_id": "A101", "name": null, "role": "inserted_part"},
             {"profile_id": null, "name": "secondary sealant of the IGU", "role": "host"}
           ],
           "fastener": null,
@@ -154,7 +154,7 @@ each answer fills its field and the questions about that field of that article a
 [
   {"profile_id": "JM010", "field": "constraint", "value": 6},
   {"profile_id": "SG011", "field": "printed_role", "value": "Central gasket"},
-  {"profile_id": "LA025", "field": "spacing", "value": [null, 300], "page": 23, "rail": "top"}
+  {"profile_id": "A102", "field": "spacing", "value": [null, 300], "page": 23, "rail": "top"}
 ]
 ```
 
