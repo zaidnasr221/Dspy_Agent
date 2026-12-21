@@ -159,3 +159,63 @@ def test_a_dns_failure_is_retried_and_other_failures_are_not(tmp_path, monkeypat
     with pytest.raises(URLError):
         api.request('', {})
     assert len(calls) == 1  # the request may have been received: never sent twice
+
+def limited(tmp_path, monkeypatch, provider, failures, headers, body='{"error": "slow down"}'):
+    """The backend's calls and waits when the first `failures` requests are rate limited."""
+    cls, key, model, _ = BACKENDS[provider]
+    monkeypatch.setenv(key, 'test-key')
+    api = cls(tmp_path, Budget(tmp_path, 5, 0.5), model)
+    calls, waits = [], []
+    code = 429 if provider == 'openai' else 529
+
+    def urlopen(req, timeout=300):
+        calls.append(req.full_url)
+        if len(calls) <= failures:
+            raise HTTPError('https://api', code, 'error', headers, io.BytesIO(body.encode()))
+        return io.BytesIO(b'{"ok": 1}')
+
+    patch_urlopen(monkeypatch, urlopen)
+    monkeypatch.setattr('cwc_catalogue.backends.http.sleep', waits.append)
+    return api, calls, waits
+
+@pytest.mark.parametrize('provider', BACKENDS)
+def test_a_rate_limit_waits_what_the_provider_asks_then_sends_again(tmp_path, monkeypatch, provider):
+    api, calls, waits = limited(tmp_path, monkeypatch, provider, 2, {'retry-after': '3'})
+    assert api.request('', {}) == {'ok': 1} and len(calls) == 3
+    assert len(waits) == 2 and all(3 <= wait < 4 for wait in waits)
+
+def test_a_rate_limit_reads_milliseconds_first(tmp_path, monkeypatch):
+    api, calls, waits = limited(tmp_path, monkeypatch, 'openai', 1, {'retry-after-ms': '1500', 'retry-after': '9'})
+    assert api.request('', {}) == {'ok': 1} and 1.5 <= waits[0] < 2.5
+
+@pytest.mark.parametrize('provider', BACKENDS)
+def test_a_rate_limit_without_a_named_wait_backs_off_five_times_then_stops(tmp_path, monkeypatch, provider):
+    api, calls, waits = limited(tmp_path, monkeypatch, provider, 99, {'retry-after': 'soon'})
+    with pytest.raises(RateLimitFailure):
+        api.request('', {})
+    assert len(calls) == 6 and [int(wait) for wait in waits] == [5, 10, 20, 40, 60]
+
+def test_a_rate_limit_asking_too_long_a_wait_stops_at_once(tmp_path, monkeypatch):
+    api, calls, waits = limited(tmp_path, monkeypatch, 'openai', 1, {'retry-after': '3600'})
+    with pytest.raises(RateLimitFailure):
+        api.request('', {})
+    assert len(calls) == 1 and waits == []
+
+def test_an_exhausted_quota_is_not_waited_out(tmp_path, monkeypatch):
+    api, calls, waits = limited(tmp_path, monkeypatch, 'openai', 1, {}, body='{"error": "insufficient_quota"}')
+    with pytest.raises(InsufficientCredits):
+        api.request('', {})
+    assert len(calls) == 1 and waits == []
+
+@pytest.mark.parametrize('provider', BACKENDS)
+def test_a_paid_call_limited_once_is_reserved_and_settled_once(tmp_path, monkeypatch, provider):
+    sent = []
+
+    def answer(req):
+        sent.append(1)
+        if len(sent) == 1:
+            raise http(429 if provider == 'openai' else 529, '{"error": "slow down"}')
+        return io.BytesIO(json.dumps(REPLIES[provider]).encode())
+
+    result = call(tmp_path, monkeypatch, provider, answer)
+    assert result['output'] == {} and len(sent) == 2 and len(ledger(tmp_path)) == 1

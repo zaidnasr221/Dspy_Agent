@@ -1,7 +1,8 @@
-"""What the OpenAI and Anthropic backends share: sending a request (a DNS failure is retried, nothing else),
-naming the failure of an error status, and holding or releasing the reservation of a paid call."""
+"""What the OpenAI and Anthropic backends share: sending a request (a DNS failure and a rate limit are retried,
+nothing else), naming the failure of an error status, and holding or releasing the reservation of a paid call."""
 
 import json
+import random
 from socket import gaierror
 from time import sleep
 from urllib.error import HTTPError, URLError
@@ -15,6 +16,9 @@ from cwc_catalogue.core.tool_protocol import (
     RateLimitFailure,
     redact,
 )
+
+RATE_LIMIT_WAITS = (5, 10, 20, 40, 60)  # seconds before each retry when the provider names no wait
+LONGEST_RATE_LIMIT_WAIT = 120  # a longer wait (a daily limit) stops the run instead
 
 class HttpBackend:
     name = ''  # the provider, in every message: OpenAI, Anthropic
@@ -30,6 +34,22 @@ class HttpBackend:
         return None
 
     def request(self, endpoint, payload):
+        """The reply; a rate limit is waited out (the provider's retry-after, else RATE_LIMIT_WAITS) up to five
+        times. A rate-limited request generated nothing, so sending it again is not paid twice."""
+        for retry, fallback in enumerate((*RATE_LIMIT_WAITS, None), 1):
+            try:
+                return self._request(endpoint, payload)
+            except RateLimitFailure as failure:
+                wait = fallback if failure.retry_after is None else failure.retry_after
+                if fallback is None or wait > LONGEST_RATE_LIMIT_WAIT:
+                    raise
+                wait += random.uniform(0, 1)  # workers limited together do not all come back at once
+                print(
+                    f'[rate-limit] {self.name}: waiting {wait:.0f}s (retry {retry}/{len(RATE_LIMIT_WAITS)})', flush=True
+                )
+                sleep(wait)
+
+    def _request(self, endpoint, payload):
         req = Request(self.url + endpoint, json.dumps(payload).encode(), self.headers())
         timeout = self.timeout(endpoint, payload)
         for delay in (2, 4, 8, 16, None):
@@ -52,9 +72,10 @@ class HttpBackend:
             message = redact(error.read().decode(errors='replace')[:2000])
             if error.code in (401, 403):
                 raise AuthenticationFailure(f'{cls.name} authentication or access rejected: ' + message) from None
-            raise cls.failure(error.code, message) or ProviderRejected(
-                f'{cls.name} HTTP {error.code}: {message}'
-            ) from None
+            failure = cls.failure(error.code, message) or ProviderRejected(f'{cls.name} HTTP {error.code}: {message}')
+            if isinstance(failure, RateLimitFailure):
+                failure.retry_after = retry_after(error.headers)
+            raise failure from None
 
     def paid(self, attempt, payload):
         """The reply to a reserved request. An error status or no connection means nothing was generated, so
@@ -94,3 +115,12 @@ class HttpBackend:
                 raw_sha256=filehash(raw),
             ),
         )
+
+def retry_after(headers):
+    """Seconds the provider asks to wait (retry-after-ms or retry-after in seconds); None when it names none."""
+    for name, scale in (('retry-after-ms', 1000), ('retry-after', 1)):
+        try:
+            return float((headers or {}).get(name)) / scale
+        except (TypeError, ValueError):
+            continue
+    return None

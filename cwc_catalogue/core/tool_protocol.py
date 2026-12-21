@@ -59,7 +59,7 @@ class InsufficientCredits(ToolFailure):
     pass
 
 class RateLimitFailure(ToolFailure):
-    pass
+    retry_after = None  # seconds the provider asked to wait, when it named them
 
 def redact(text):
     for name in ('OPENAI_API_KEY', 'ANTHROPIC_API_KEY'):
