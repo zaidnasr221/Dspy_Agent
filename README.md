@@ -187,9 +187,9 @@ fails if they drift.
 - There is no article type (bar / piece / parameter): it was removed (engineering decision).
 - `depth`: a depth printed as a depth ("Depth 50 mm"), else 2 x |edge offset| in mm, else null. Any other
   size printed for an article is its `constraint` (gasket "5 mm", "6-7 mm" as [min, max], "Ø8" as 8).
-  `knowledge/printed_size.json` lists the size properties and the depth words. An angle (the number with the
+  `knowledge/field_names.json` lists the size properties and the depth words. An angle (the number with the
   degree sign) is never a size: an article's is its `constraint_angle`, a drawing's is the detail's
-  (`knowledge/printed_angle.json`).
+  (`knowledge/field_names.json`, constraint_angle).
 - Values are chosen in source order: article table, single-component (profile) page, the detail, the rest. A
   conflict (two values on two pages) keeps the higher source's value with a question; two values from the
   same level give null with a question. Values differing on one page are all kept (`a | b`).

@@ -18,6 +18,17 @@ def knowledge(name):
     """Generic domain knowledge kept as data (cwc_catalogue/knowledge/<name>.json), never as code."""
     return json.loads((KNOWLEDGE_DIR / f'{name}.json').read_text(encoding='utf-8'))
 
+def field_names(field):
+    """The names and words one field is read by (knowledge/field_names.json); {} for a field with none."""
+    return knowledge('field_names').get(field, {})
+
+def column_aliases(names=None):
+    """{name a column or a reading gave a field: that field}, from every field's column_names."""
+    names = knowledge('field_names') if names is None else names
+    return {
+        n: field for field, entry in names.items() if isinstance(entry, dict) for n in entry.get('column_names', ())
+    }
+
 # Drawing/sheet numbers are not article IDs. Conventions live in knowledge/catalogue_conventions.json.
 DRAWING_REFERENCE_PATTERNS = tuple(knowledge('catalogue_conventions')['drawing_reference_patterns'])
 NON_ARTICLE_WORDS = '|'.join(re.escape(w) for w in knowledge('catalogue_conventions')['non_article_words'])
@@ -43,15 +54,9 @@ MEASUREMENT_PATTERNS = (
     r'\d{1,3}[.,]\d{1,2}',
 )
 
-ARTICLE_COLUMN_PATTERNS = (
-    r'Art\.?[- ]?(?:Nr|No)',
-    r'article',
-    r'reference',
-    r'part\s*(?:no|number)',
-    r'item\s*(?:no|code)',
-    r'code',
-)
-ARTICLE_COLUMN_EXCLUDE_PATTERNS = (r'drawing',)
+# A column of article IDs, by its header: knowledge/field_names.json (profile_id).
+ARTICLE_COLUMN_PATTERNS = tuple(knowledge('field_names')['profile_id']['column_patterns'])
+ARTICLE_COLUMN_EXCLUDE_PATTERNS = tuple(knowledge('field_names')['profile_id']['column_exclude_patterns'])
 
 # Most complete pattern first: a variant ID is never split into an ID plus a 'dimension'.
 TABLE_ARTICLE_TOKEN_PATTERNS = (

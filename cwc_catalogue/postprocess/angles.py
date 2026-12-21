@@ -1,4 +1,4 @@
-"""Printed angles (knowledge/printed_angle.json): an angle is never a length, so it has its own reading.
+"""Printed angles (knowledge/field_names.json, constraint_angle): an angle is never a length, so it has its own reading.
 
 An angle as a key: (degrees,) or (min, max). Several angles printed together ('90°, 135°') are read one by
 one; a decimal comma ('22,5°') stays one number. A tolerance ('180±10°') or a list of allowed angles that are not
@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from cwc_catalogue.knowledge.numbers import NUMBER, alternatives, bound_prefix, printed_number
 from cwc_catalogue.knowledge.rules import knowledge
 
-PRINTED = knowledge('printed_angle')
+PRINTED = knowledge('field_names')['constraint_angle']
 ANGLE_PROPERTIES = tuple(PRINTED['angle_properties'])
 BESIDE_SHAPE = tuple(PRINTED['beside_shape'])
 IN_NAME = tuple(PRINTED['in_name'])

@@ -463,7 +463,7 @@ def _per_length(fact):
 
 def _specific_materials(readings):
     """A general material word ('rubber') read beside a material it covers ('EPDM') is that material: its readings
-    are left out, so the specific one is the value and no question is raised (scope_rules.json material_kinds)."""
+    are left out, so the specific one is the value and no question is raised (field_names.json material_kinds)."""
     names = {canonical_material(str(fact.get('value'))) for fact, _, _ in readings}
     covered = {kind for kind, specific in material_kinds().items() if names & specific}
     return [r for r in readings if canonical_material(str(r[0].get('value'))) not in covered]
@@ -500,7 +500,12 @@ def _offset_depth(article, rows):
         if conflict := find_conflict('depth', claims):
             article['conflicts'].append(conflict)
 
-_SIZES = knowledge('printed_size')  # read once: every size rule below comes from it
+# read once: every size name below comes from knowledge/field_names.json (constraint, infill_constraint, depth)
+_SIZES = {
+    **knowledge('field_names')['constraint'],
+    **knowledge('field_names')['infill_constraint'],
+    **knowledge('field_names')['depth'],
+}
 SIZE_PROPERTIES = _SIZES['size_properties']
 BESIDE_SHAPE = _SIZES['beside_shape']  # the size printed beside the drawn shape (reading.md)
 IN_NAME = _SIZES['in_name']  # the size printed inside the printed name (reading.md)
@@ -512,7 +517,7 @@ INFILL_NAMES = tuple(_SIZES['infill_names'])
 
 def other_name(text, role=None):
     """The name of a value read for an article (field_name), a size read under another name by its words
-    (knowledge/printed_size.json size_words): 'nominal_gasket_size' is nominal_size, 'section_height'
+    (knowledge/field_names.json size_words): 'nominal_gasket_size' is nominal_size, 'section_height'
     printed_height, so it gives the constraint (engineer). A word naming a kind of part (part_words: 'gasket',
     'screw') is the article itself only when its printed name (role) holds it: a gasket's thickness printed on an
     adaptor's row is the gasket's, and keeps its name."""
@@ -527,7 +532,7 @@ def other_name(text, role=None):
 SIZE_NAME = re.compile(r'\s*\((?:%s)(?: (?:%s))*\)$' % (('|'.join(sorted(WHOLE_PART_WORDS | PART_WORDS)),) * 2), re.I)
 
 def infill_name(name, fact=None):
-    """A name for the infill (the glass or panel) the article is used with (printed_size.json infill_names: the name
+    """A name for the infill (the glass or panel) the article is used with (field_names.json infill_names: the name
     starts with one), holding a number: 'infill_mm: 6'; 'infill_type: glass' names no thickness and stays in other."""
     if not str(name).casefold().startswith(INFILL_NAMES):
         return False
@@ -624,10 +629,10 @@ def _agree(a, b):
         return one(size, pair.width) or one(size, pair.height)
     return one(a, b)
 
-SAME_SIZE = float(_SIZES['same_size_mm'])
+SAME_SIZE = float(knowledge('scope_rules')['same_size_mm'])
 
 def _close(a, b):
-    """Two sizes printed with another precision (19.49 and 19.5) are one size (printed_size.json same_size_mm)."""
+    """Two sizes printed with another precision (19.49 and 19.5) are one size (scope_rules.json same_size_mm)."""
     return (
         isinstance(a, tuple)
         and isinstance(b, tuple)
@@ -681,7 +686,7 @@ def _printed_constraint(article, rows=()):
     """The size printed on the part that limits its use, as a number or [min, max]: a gasket's "5 mm", a range
     "6-7 mm", "Ø8", a bare size read as depth. A depth whose printed text names it a depth stays the depth
     (engineer); 2 x |edge offset| is used only when none is (_offset_depth). Size properties:
-    knowledge/printed_size.json; how the size is chosen: _printed_limit."""
+    knowledge/field_names.json; how the size is chosen: _printed_limit."""
     _shape_pair(article)
     _width_height(article)
     candidates = [(name, _printed_bound(value)) for name, value in article['other'].items() if name in SIZES]
@@ -784,7 +789,7 @@ def _one_pair(sizes):
 def _printed_angle(article, rows=()):
     """The angle printed on the part that limits its use (the number with the degree sign): constraint_angle, as
     a number, [min, max] or the angles of one page 'a | b'; chosen like the constraint (_printed_limit). Angle
-    properties: knowledge/printed_angle.json."""
+    properties: knowledge/field_names.json (constraint_angle)."""
     candidates = [(name, value) for name, value in article['other'].items() if name in ANGLE_PROPERTIES]
     _printed_limit(article, rows, ANGLE, candidates, ('constraint_angle', *ANGLE_PROPERTIES))
 

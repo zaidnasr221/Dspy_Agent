@@ -1,46 +1,90 @@
 {
   "_comment": "Output-side scope and wording rules. Used only when exporting deliverables; NOT an extraction input, so editing this file never re-reads pages.",
   "non_curtain_wall_markers": [
-    "door", "doors", "window", "windows", "vent", "vents", "opening light", "opening frame",
-    "opening vent", "top-hung", "top hung", "bottom-hung", "bottom hung", "side-hung", "side hung",
-    "tilt-and-turn", "tilt and turn", "tilt & turn", "casement", "sash", "friction stay",
-    "espagnolette", "hinge", "hinges", "lock", "locking", "keep", "keeps",
-    "handle", "handles"
+    "door",
+    "doors",
+    "window",
+    "windows",
+    "vent",
+    "vents",
+    "opening light",
+    "opening frame",
+    "opening vent",
+    "top-hung",
+    "top hung",
+    "bottom-hung",
+    "bottom hung",
+    "side-hung",
+    "side hung",
+    "tilt-and-turn",
+    "tilt and turn",
+    "tilt & turn",
+    "casement",
+    "sash",
+    "friction stay",
+    "espagnolette",
+    "hinge",
+    "hinges",
+    "lock",
+    "locking",
+    "keep",
+    "keeps",
+    "handle",
+    "handles"
   ],
   "non_curtain_wall_page_share": 0.5,
   "_unnumbered_roles_comment": "Roles for what fills the opening (supplied by others, never a catalogue article). A part with a printed article number is a part that works WITH it, so it never keeps one of these roles.",
-  "unnumbered_roles": ["glass", "infill"],
-  "_packing_words": "Words that make a header or property a packing unit (pieces per pack), never a quantity, when it names nothing else than a count: 'Qty/VE', 'Pcs/VE', 'Pack'; 'Weight/pack' keeps its own name. Used only when the outputs are built (articles.field_name), so it stays out of the reading contract.",
-  "packing_words": ["ve", "pack", "pck"],
-  "count_unit_words": ["pcs", "pc", "pieces", "piece", "no", "no.", "nos", "nos.", "off", "units", "unit"],
-  "count_per_words": ["per", "/", "each", "for each", "for every", "every"],
-  "count_minimum_words": ["min", "min.", "minimum", "at least"],
-  "count_maximum_words": ["max", "max.", "maximum", "at most", "up to"],
-  "material_aliases": {
-    "stainless steel": ["stainless", "stainless steel", "inox", "s/s", "ss", "stainless-steel"],
-    "aluminium": ["aluminium", "aluminum", "alu"],
-    "butyl": ["butyl", "butyl rubber", "rubber based butyl", "rubber-based butyl"],
-    "galvanised steel": ["galvanised steel", "galvanized steel", "galvanised", "galvanized"],
-    "polyamide": ["polyamide", "pa", "pa66", "polyamide 6.6"]
-  },
-  "_material_kinds": "A general material word and the materials it covers: 'rubber' printed on one page and 'EPDM' on another are one material, the specific one (review 2026-12-16). Compared after material_aliases.",
-  "material_kinds": {
-    "rubber": ["epdm", "silicone", "neoprene", "butyl", "tpe", "tpv", "apdm"],
-    "plastic": ["pvc", "upvc", "polyamide", "abs", "polyethylene", "polypropylene"]
-  },
+  "unnumbered_roles": [
+    "glass",
+    "infill"
+  ],
   "_not_article_values": "Names the reader gave a column that is no value of the article (the catalogue page a table points to): left out of other.",
-  "not_article_values": ["page", "pages", "page_no", "page_number", "page_ref", "see_page"],
+  "not_article_values": [
+    "page",
+    "pages",
+    "page_no",
+    "page_number",
+    "page_ref",
+    "see_page"
+  ],
   "_component_names": "Names under which a reader records the articles a composite article is made of ('K10', profile: 'A1 | A2'): each one printed as an article of the catalogue is a 'composed' relation (review 2026-12-16).",
   "_blank_values": "A cell or value printing nothing ('', '-', 'n/a'): no value is read from it, so its column's unit alone ('cm4') is never published (review 2026-12-16).",
-  "blank_values": ["", "-", "--", "---", "—", "–", "n/a", "na", "not applicable"],
-  "_applicability_marks": "Marks of a compatibility matrix (a column per system or side): an article's marked columns are its other.applicability (ADR 3.6), never values of their own (review 2026-12-16).",
-  "applicability_marks": ["●", "•", "x", "✓", "✔", "yes"],
-  "component_names": ["profile", "profiles", "components", "component", "parts", "consists_of", "composed_of", "made_of", "assembled_from"],
+  "blank_values": [
+    "",
+    "-",
+    "--",
+    "---",
+    "—",
+    "–",
+    "n/a",
+    "na",
+    "not applicable"
+  ],
+  "component_names": [
+    "profile",
+    "profiles",
+    "components",
+    "component",
+    "parts",
+    "consists_of",
+    "composed_of",
+    "made_of",
+    "assembled_from"
+  ],
   "all_sides_patterns": [
     "\\b(?:each|every|all|both)\\s+(?:panel\\s+)?(?:sides?|edges?)\\b",
     "\\bper\\s+(?:panel\\s+)?(?:side|edge)\\b"
   ],
-  "definition_cues": ["is noted", "is defined", "is the", "denotes", "means", "stands for", "is equal to", "refers to"],
+  "definition_cues": [
+    "is noted",
+    "is defined",
+    "is the",
+    "denotes",
+    "means",
+    "stands for",
+    "is equal to",
+    "refers to"
+  ],
   "boilerplate_question_patterns": [
     "proposal for engineering review",
     "not approved fact",
@@ -48,5 +92,7 @@
     "repeated .*header .*truncated",
     "header is truncated",
     "no (?:assembly )?relationships? (?:is |are )?(?:encoded|recorded|read)"
-  ]
+  ],
+  "_same_size": "Two printed sizes closer than this (mm) are one size, printed with another precision (19.49 and 19.5): no question (review 2026-12-16).",
+  "same_size_mm": 0.05
 }

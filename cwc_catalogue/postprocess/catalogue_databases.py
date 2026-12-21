@@ -59,7 +59,7 @@ def article_fields(observations, measurements, tables):
             fields[name].append(measurement)
     for table in tables:
         for cell in table['fields']:
-            name = field_name(cell['header'])  # its column header, by knowledge/field_aliases.json ('Qty')
+            name = field_name(cell['header'])  # its column header, by knowledge/field_names.json ('Qty')
             if name not in fields or cell['value'] is None:
                 continue
             fact = dict(
@@ -118,7 +118,7 @@ def _pass_on_counts(by_subject, nodes):
                     dict(count, canonical_subject_id=piece['canonical_id'], passed_on_from=subject)
                 )
 
-NOT_PUBLISHED = set(rules.knowledge('printed_angle')['not_published'])
+NOT_PUBLISHED = set(rules.field_names('constraint_angle')['not_published'])
 
 def published(measurements):
     """The measurements an output may hold: an angle measured on the drawing (drawn_angle) is read only to keep

@@ -1,0 +1,358 @@
+{
+  "_doc": "Every name and word the export reads a field by, field by field: the names a column or a reading takes for the field (column_names: written the way field_name normalises them, lower case with _), and the words that mark it. One place to add or remove a name; the rules (patterns, limits) stay in the other knowledge files. Generic names only: no catalogue, maker or series names (test_dotenv_guard). Read at export, not part of a reading contract.",
+  "profile_id": {
+    "_column_patterns": "A column holding article IDs, by its header (regular expressions, case ignored); a header also matching an exclude pattern is not one.",
+    "column_patterns": [
+      "Art\\.?[- ]?(?:Nr|No)",
+      "article",
+      "reference",
+      "part\\s*(?:no|number)",
+      "item\\s*(?:no|code)",
+      "code"
+    ],
+    "column_exclude_patterns": [
+      "drawing"
+    ]
+  },
+  "printed_size": {
+    "_doc": "The size printed beside the drawn shape, which gives the constraint (below). column_names: other names a reading gave it.",
+    "column_names": [
+      "shape_printed_size_or_range",
+      "printed_size_or_range",
+      "shape_annotation",
+      "shape_printed_size",
+      "size_designation",
+      "printed_range",
+      "printed_range_beside_shape",
+      "dimension_across_profile"
+    ]
+  },
+  "constraint": {
+    "_doc": "Properties that hold a size printed beside an article. A parameter's size, or any printed range, is the article's constraint, not its depth (depth is the bar's or piece's own depth). printed_size is the size printed beside the drawn shape (reading.md); it comes before the others. Used when the outputs are built (deliverables) and, with length_properties, for the lengths converted to mm at export (lengths.LENGTH_FIELDS); not part of a reading contract.",
+    "size_properties": [
+      "size",
+      "nominal_size",
+      "printed_size",
+      "gasket_size",
+      "seal_size",
+      "size_in_name",
+      "printed_width",
+      "printed_height",
+      "width_in_name",
+      "height_in_name",
+      "printed_width_height",
+      "width_height_in_name",
+      "size_for"
+    ],
+    "_in_name": "The size printed inside the article's printed name ('Inner glazing gasket (8mm)'): reading.md names it size_in_name and records it beside the size printed by the shape. It gives the constraint only when no size is printed beside the shape; another size there is a question. size_for is the size of a kind of part with no number that the article is made for ('<name> suitable for spacer size 12 x 6mm'): read from the name or description like size_in_name, it gives the constraint the same way (review 2026-12-21).",
+    "in_name": [
+      "size_in_name",
+      "width_in_name",
+      "height_in_name",
+      "width_height_in_name",
+      "size_for"
+    ],
+    "_pair": "Two sizes printed for the two directions of a shape. The reader records a width and a height the page names (W / H, or a horizontal and a vertical dimension of the drawn shape) as printed_width and printed_height (width_in_name and height_in_name in the name); the code joins them as printed_width_height (width_height_in_name). Two sizes printed 'a x b' with no names stay as printed, their order unknown. The words that name each direction: pair_labels.",
+    "pair_labels": {
+      "width": [
+        "width",
+        "w"
+      ],
+      "height": [
+        "height",
+        "h"
+      ]
+    },
+    "_beside_shape": "The size printed beside the drawn shape (in a table row showing the shape, whatever the column header, or on a profile sheet): reading.md names it printed_size; older readings named it in other ways, listed here too. Such a size comes before the other size properties.",
+    "beside_shape": [
+      "printed_size",
+      "printed_width",
+      "printed_height",
+      "printed_width_height",
+      "shape",
+      "shape_size",
+      "shape_range",
+      "shape_size_range",
+      "section_size",
+      "section_size_range",
+      "size_range"
+    ],
+    "_not_a_name": "Words printed beside a size that name no part, so a size printed with them is not read from a printed name: units, limits, a diameter, an approximation.",
+    "not_a_name": [
+      "mm",
+      "cm",
+      "m",
+      "in",
+      "min",
+      "max",
+      "minimum",
+      "maximum",
+      "dia",
+      "diameter",
+      "approx",
+      "nominal",
+      "thk"
+    ],
+    "_size_words": "Another name the reader gave a size of the whole part, read by its words (engineer 2026-12-13: a gasket size, a shape's size, its width, height or thickness are the constraint). The first size word found gives the size property: 'nominal_gasket_size' is nominal_size, 'section_height' and 'vertical_dimension' printed_height. Its other words must all be whole_part_words: a size of one piece of the shape ('leg_thickness', 'nose_width'), of another part ('glazing_thickness') or of a gap ('glazing_joint_width') keeps its name in other. A name already a size property keeps it.",
+    "size_words": [
+      [
+        "nominal",
+        "nominal_size"
+      ],
+      [
+        "width",
+        "printed_width"
+      ],
+      [
+        "horizontal",
+        "printed_width"
+      ],
+      [
+        "height",
+        "printed_height"
+      ],
+      [
+        "vertical",
+        "printed_height"
+      ],
+      [
+        "thickness",
+        "size"
+      ],
+      [
+        "size",
+        "size"
+      ],
+      [
+        "shape",
+        "size"
+      ]
+    ],
+    "whole_part_words": [
+      "overall",
+      "total",
+      "section",
+      "cross",
+      "profile",
+      "nominal",
+      "printed",
+      "dimension",
+      "drawing",
+      "outer",
+      "outside",
+      "external",
+      "annotation",
+      "range",
+      "or"
+    ],
+    "_part_words": "Words naming a kind of part ('gasket_thickness', 'screw_size'): such a size is the article's own (the constraint) only when its printed name holds the same word; printed for another part (a gasket's thickness on an adaptor's row) it keeps its name in other (review 2026-12-16).",
+    "part_words": [
+      "gasket",
+      "seal",
+      "fastener",
+      "screw"
+    ]
+  },
+  "lengths": {
+    "_length_properties": "Other properties that hold a printed length. These, the size properties, depth, edge_spacing and spacing are lengths: a number printed without a unit takes the catalogue's unit, and every published length is in mm.",
+    "length_properties": [
+      "width",
+      "length",
+      "height",
+      "thickness"
+    ]
+  },
+  "infill_constraint": {
+    "_infill": "The infill (the glass or panel) an article is used with, printed in a selection table: a column of infill or glass thicknesses whose rows name the parts for each (the bead, the gaskets, the adaptor that fill the space the glass leaves). Each row's infill is the infill_constraint of the parts of that row (engineer 2026-12-15), published as printed, one value per row; the nominal space beside it is not a constraint and stays in other. Matched at the start of the name the reader gave the column (other key: infill_mm, glass_thickness).",
+    "infill_names": [
+      "infill",
+      "glass_thickness",
+      "glazing_thickness",
+      "filling"
+    ]
+  },
+  "depth": {
+    "column_names": [
+      "profile_depth",
+      "article_depth"
+    ],
+    "_depth_markers": "A depth read by the reader is a stated depth (kept as the depth) only when its printed text names it so, as a depth or as the piece's length along its rail ('100 mm long', 'L=50mm', engineer 2026-12-13); a bare size by the label ('JM001 9 mm', '32375 (16mm)') is the article's constraint.",
+    "depth_markers": [
+      "depth",
+      "deep",
+      "mm long",
+      "cm long",
+      "m long",
+      "l=",
+      "l ="
+    ]
+  },
+  "constraint_angle": {
+    "_doc": "Properties that hold an angle printed for an article or a detail (the number with the degree sign, the small circle above or after it). An article's angle written as text for it (a table cell, a note, beside its number, or in its printed name) is its constraint_angle (deliverables); an angle measured on its drawn shape with a dimension arc is drawn_angle (reading.md), never the constraint_angle, and never published (not_published; engineer, 2026-12-14); an angle printed in an assembly drawing is the detail's assembly_constraint_angle, between the two parts its arms reach or for the whole detail. Never a length.",
+    "_not_published": "Properties the reader records only to keep them out of the article's fields: left out of every output (engineer 2026-12-14: an angle measured on the drawing is not wanted, not even in other).",
+    "not_published": [
+      "drawn_angle"
+    ],
+    "_beside_shape": "The angle written as text for the article (a table cell, a note, beside its number): reading.md names it angle. It comes before the angle in the printed name.",
+    "beside_shape": [
+      "angle"
+    ],
+    "_in_name": "The angle printed inside the article's printed name: reading.md names it angle_in_name.",
+    "in_name": [
+      "angle_in_name"
+    ],
+    "_angle_properties": "Every property name read as an angle, the names above included (a table header 'Angle' is angle).",
+    "angle_properties": [
+      "angle",
+      "angle_in_name",
+      "corner_angle",
+      "profile_angle",
+      "constraint_angle"
+    ],
+    "_degree_markers": "How a degree is printed: the sign, the look-alike signs PDFs use for it, and its words.",
+    "degree_markers": [
+      "°",
+      "º",
+      "˚",
+      "degrees",
+      "degree",
+      "deg"
+    ]
+  },
+  "spacing": {
+    "column_names": [
+      "c_c_spacing",
+      "centre_to_centre_spacing",
+      "center_to_center_spacing"
+    ]
+  },
+  "quantity": {
+    "column_names": [
+      "qty"
+    ],
+    "count_unit_words": [
+      "pcs",
+      "pc",
+      "pieces",
+      "piece",
+      "no",
+      "no.",
+      "nos",
+      "nos.",
+      "off",
+      "units",
+      "unit"
+    ],
+    "count_per_words": [
+      "per",
+      "/",
+      "each",
+      "for each",
+      "for every",
+      "every"
+    ],
+    "count_minimum_words": [
+      "min",
+      "min.",
+      "minimum",
+      "at least"
+    ],
+    "count_maximum_words": [
+      "max",
+      "max.",
+      "maximum",
+      "at most",
+      "up to"
+    ]
+  },
+  "packing_unit": {
+    "_packing_words": "Words that make a header or property a packing unit (pieces per pack), never a quantity, when it names nothing else than a count: 'Qty/VE', 'Pcs/VE', 'Pack'; 'Weight/pack' keeps its own name. Used only when the outputs are built (articles.field_name), so it stays out of the reading contract.",
+    "packing_words": [
+      "ve",
+      "pack",
+      "pck"
+    ]
+  },
+  "color": {
+    "column_names": [
+      "colour"
+    ]
+  },
+  "material": {
+    "material_aliases": {
+      "stainless steel": [
+        "stainless",
+        "stainless steel",
+        "inox",
+        "s/s",
+        "ss",
+        "stainless-steel"
+      ],
+      "aluminium": [
+        "aluminium",
+        "aluminum",
+        "alu"
+      ],
+      "butyl": [
+        "butyl",
+        "butyl rubber",
+        "rubber based butyl",
+        "rubber-based butyl"
+      ],
+      "galvanised steel": [
+        "galvanised steel",
+        "galvanized steel",
+        "galvanised",
+        "galvanized"
+      ],
+      "polyamide": [
+        "polyamide",
+        "pa",
+        "pa66",
+        "polyamide 6.6"
+      ]
+    },
+    "_material_kinds": "A general material word and the materials it covers: 'rubber' printed on one page and 'EPDM' on another are one material, the specific one (review 2026-12-16). Compared after material_aliases.",
+    "material_kinds": {
+      "rubber": [
+        "epdm",
+        "silicone",
+        "neoprene",
+        "butyl",
+        "tpe",
+        "tpv",
+        "apdm"
+      ],
+      "plastic": [
+        "pvc",
+        "upvc",
+        "polyamide",
+        "abs",
+        "polyethylene",
+        "polypropylene"
+      ]
+    }
+  },
+  "mass_per_length": {
+    "column_names": [
+      "weight_g_m",
+      "weight_kg_m",
+      "weight_per_length",
+      "weight_per_meter",
+      "weight_per_metre",
+      "linear_mass",
+      "linear_weight"
+    ]
+  },
+  "applicability": {
+    "_applicability_marks": "Marks of a compatibility matrix (a column per system or side): an article's marked columns are its other.applicability (ADR 3.6), never values of their own (review 2026-12-16).",
+    "applicability_marks": [
+      "●",
+      "•",
+      "x",
+      "✓",
+      "✔",
+      "yes"
+    ]
+  }
+}

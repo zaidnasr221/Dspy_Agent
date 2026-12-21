@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from cwc_catalogue.knowledge.rules import knowledge
 from cwc_catalogue.knowledge.numbers import NUMBER, alternatives, length_units, parse_length
 
-_SIZES = knowledge('printed_size')
-# Every field holding a printed length (knowledge/printed_size.json): compared and published in mm (rule 7/8).
+_SIZES = {**knowledge('field_names')['constraint'], **knowledge('field_names')['lengths']}
+# Every field holding a printed length (knowledge/field_names.json): compared and published in mm (rule 7/8).
 LENGTH_FIELDS = {
     'printed_size',
     'depth',

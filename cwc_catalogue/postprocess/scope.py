@@ -8,14 +8,15 @@ import re
 from functools import lru_cache
 
 from cwc_catalogue.knowledge.numbers import alternatives, count_token, length_units, printed_count
-from cwc_catalogue.knowledge.rules import knowledge, norm
+from cwc_catalogue.knowledge.rules import field_names, knowledge, norm
 
 def _rules():
     return knowledge('scope_rules')
 
 @lru_cache(maxsize=None)
 def _words(name):
-    words = sorted(_rules()[name], key=len, reverse=True)
+    # the words of a count are the quantity's (field_names.json); the others are this file's
+    words = sorted(field_names('quantity').get(name) or _rules()[name], key=len, reverse=True)
     return r'(?:' + '|'.join(re.escape(w).replace(r'\ ', r'[\s-]+') for w in words) + r')'
 
 def _has(name, text):
@@ -88,7 +89,7 @@ def count_range(text):
 @lru_cache(maxsize=None)
 def _material_map():
     mapping = {}
-    for canonical, aliases in _rules()['material_aliases'].items():
+    for canonical, aliases in field_names('material')['material_aliases'].items():
         for alias in [canonical, *aliases]:
             mapping[norm(alias)] = canonical
     return mapping
@@ -100,10 +101,10 @@ def canonical_material(text):
 
 @lru_cache(maxsize=None)
 def material_kinds():
-    """{general material: the specific materials it covers}, all canonical (scope_rules.json material_kinds)."""
+    """{general material: the specific materials it covers}, all canonical (field_names.json material_kinds)."""
     return {
         canonical_material(kind): frozenset(canonical_material(m) for m in materials)
-        for kind, materials in _rules().get('material_kinds', {}).items()
+        for kind, materials in field_names('material').get('material_kinds', {}).items()
     }
 
 def not_article_values():
@@ -119,8 +120,8 @@ def _blank_values():
     return frozenset(v.casefold() for v in _rules().get('blank_values', ()))
 
 def applicability_marks():
-    """The marks of a compatibility matrix: scope_rules.json applicability_marks."""
-    return frozenset(m.casefold() for m in _rules().get('applicability_marks', ()))
+    """The marks of a compatibility matrix: field_names.json applicability_marks."""
+    return frozenset(m.casefold() for m in field_names('applicability').get('applicability_marks', ()))
 
 def component_names():
     """Names under which the articles a composite article is made of are recorded."""

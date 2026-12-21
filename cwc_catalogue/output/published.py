@@ -121,7 +121,7 @@ def _line(fact):
     return ' '.join(text.split()) if isinstance(text, str) else text
 
 def _marks(other):
-    """[(column, is a symbol)] of the values of other that are a printed mark (scope_rules.json applicability_marks);
+    """[(column, is a symbol)] of the values of other that are a printed mark (field_names.json applicability_marks);
     a true/false value is never a mark."""
     marks = applicability_marks()
     found = []

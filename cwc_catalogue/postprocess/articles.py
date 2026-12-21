@@ -50,13 +50,13 @@ _FIELD_NAMES = {}
 def field_name(text):
     if not isinstance(text, str):
         return _field_name(text)
-    aliases, scope = rules.knowledge('field_aliases'), rules.knowledge('scope_rules')
-    kept = _FIELD_NAMES.get((id(aliases), id(scope)))
-    if not kept or kept[0] is not aliases or kept[1] is not scope:
-        kept = _FIELD_NAMES[id(aliases), id(scope)] = (aliases, scope, {})
+    known = rules.knowledge('field_names')
+    kept = _FIELD_NAMES.get(id(known))
+    if not kept or kept[0] is not known:
+        kept = _FIELD_NAMES[id(known)] = (known, rules.column_aliases(known), {})
     names = kept[2]
     if text not in names:
-        names[text] = _field_name(text)
+        names[text] = _field_name(text, kept[1])
     return names[text]
 
 def clear_caches():
@@ -64,14 +64,14 @@ def clear_caches():
     _FIELD_NAMES.clear()
     _CELLS.clear()
 
-def _field_name(text):
+def _field_name(text, aliases=None):
     words = set(re.findall(r'[^\W\d_]+', rules.norm(text)))
-    packing = set(rules.knowledge('scope_rules')['packing_words'])
-    counts = {'qty', 'quantity', 'per', *rules.knowledge('scope_rules')['count_unit_words']}
+    packing = set(rules.field_names('packing_unit')['packing_words'])
+    counts = {'qty', 'quantity', 'per', *rules.field_names('quantity')['count_unit_words']}
     if words & packing and not words - packing - counts:
         return 'packing_unit'  # a count per pack ('Qty/VE'), never a quantity; 'Weight/pack' keeps its name
     name = re.sub(r'[\W_]+', '_', rules.norm(text)).strip('_')
-    aliases = rules.knowledge('field_aliases')
+    aliases = rules.column_aliases() if aliases is None else aliases
     while name in aliases and name != aliases[name]:
         name = aliases[name]
     return name
