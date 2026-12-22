@@ -10,9 +10,9 @@ All output is a proposal for engineering review, not approved fact.
 Images: source.png is the whole page (context: headers, legends, units, footnotes). focus.png is a
 high-resolution view of the region in scope.json; read small callouts and article numbers there.
 native.txt is the PDF text layer of the region: each printed line with its box on the full page
-('[x0, y0, x1, y1] text'); empty for a scanned page. A printed article number or size that native.txt holds is
+('[x0, y0, x1, y1] text'); not sent when the region has none (a scanned page). A printed article number or size that native.txt holds is
 taken from it, exactly as written there; use the images to see which part, leader or column each line belongs
-to (its box tells where it is printed). Only what native.txt does not hold is read from the images.
+to (its box tells where it is printed). Only what native.txt does not hold is read from the images (all of it, when it is not sent).
 tables.json, when present, holds the ruled tables of the region read from the PDF's lines and words: per table
 its box on the full page, header (one text per column: the header rows above it joined, as printed) and rows
 (cells as printed, a merged cell repeated in each row and column it covers; section: the title printed across

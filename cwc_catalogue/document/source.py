@@ -530,6 +530,25 @@ def make_units(run, pages):
     dump(path, units)
     return units
 
+SCAN_CHARS = 30  # fewer characters: the page has no text layer
+SCAN_LABEL_CHARS = 180  # fewer, under one image covering the page: only a page number or a footer
+SCAN_IMAGE_SHARE = 0.8  # of the page
+
+def scanned_page(run, number, text):
+    """The page's content is an image (or outlines) with no text layer, so everything on it is read from the images:
+    almost no text, or one image over most of the page with only a label as text. A text page set on a background
+    image, and a scan that carries its own text layer, are not."""
+    printed = len((text or '').strip())
+    if printed < SCAN_CHARS:
+        return True
+    if printed >= SCAN_LABEL_CHARS:
+        return False
+    with pymupdf.open(run / 'source.pdf') as pdf:
+        page = pdf[number - 1]
+        area = page.rect.get_area()
+        boxes = [pymupdf.Rect(image['bbox']) * page.rotation_matrix & page.rect for image in page.get_image_info()]
+        return any(not box.is_empty and box.get_area() >= SCAN_IMAGE_SHARE * area for box in boxes)
+
 def region_text(record, box):
     """The PDF text layer of the region: each line printed in it with its box on the full page
     ('[x0, y0, x1, y1] text'), so the reader takes printed article numbers and sizes from the text and uses
@@ -644,6 +663,7 @@ def prepare_images(run, unit, folder):
         record = read(run / 'index' / f'p{n:04}.json')
         if found := region_tables(page, b, record['ruled_tables']):
             dump(folder / 'tables.json', found)
-    (folder / 'native.txt').write_text(region_text(record, b), encoding='utf-8')
+    if text := region_text(record, b):  # none for a scan: no empty file is sent
+        (folder / 'native.txt').write_text(text, encoding='utf-8')
     dump(folder / 'scope.json', unit)
     return b

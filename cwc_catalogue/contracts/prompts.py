@@ -17,6 +17,8 @@ LEADER_RULE, BONDED_RULE, UNTRUSTED_RULE = (_text(name) for name in ('leader_rul
 _READING_RULES_TEMPLATE = _text('reading') + '\n'
 # Sent only for a region whose page prints a spacing, edge-distance, bound or count word (or has no text).
 _PIECE_LAYOUT_TEMPLATE = '\n' + _text('piece_layout') + '\n'
+# Sent only for a region of a scanned page (document/source.py scanned_page).
+SCAN_RULES = '\n' + _text('scan') + '\n'
 
 def _shared(text):
     """The shared rules and the CC / semi-SG deciding parts, filled in the same way in every prompt."""

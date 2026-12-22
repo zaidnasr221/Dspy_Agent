@@ -16,11 +16,11 @@ from cwc_catalogue.core.storage import dump, filehash, objecthash, read, result_
 from cwc_catalogue.core.queue import WorkQueue
 from cwc_catalogue.core.reading_contract import contract, write_contract
 from cwc_catalogue.document.source import acquire, index, make_units, split_unit, drawing_unit, drawing_cut
-from cwc_catalogue.document.source import prepare_images, catalogue_support
+from cwc_catalogue.document.source import prepare_images, catalogue_support, scanned_page
 from cwc_catalogue.contracts.schema import Identity, VisualResult, VisualReview, RelationCheck, prune, validate
 from cwc_catalogue.contracts.normalize import UNASSIGNED_DETAIL, normalize
 from cwc_catalogue.contracts.prompts import IDENTITY_RULES, READING_RULES, RELATION_RULES, REVIEW_RULES
-from cwc_catalogue.contracts.prompts import PIECE_LAYOUT_RULES
+from cwc_catalogue.contracts.prompts import PIECE_LAYOUT_RULES, SCAN_RULES
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.knowledge.numbers import names_spacing
 from cwc_catalogue.backends.budget import Budget, BudgetStopped
@@ -149,6 +149,11 @@ class CatalogueAgent(SourceChecks):
             'Keep uncertain assembly claims unresolved.\n'
         )
 
+    def _scan_rules(self, unit):
+        """The rules for reading without a text layer, for a scanned page only."""
+        page = read(self.run / 'index' / f'p{unit["pdf_page"]:04}.json')
+        return SCAN_RULES if scanned_page(self.run, unit['pdf_page'], page.get('native_text')) else ''
+
     def _layout_rules(self, unit, folder):
         """The piece-layout rules, for a page whose text (native or OCR) prints a spacing, edge-distance,
         bound or count word, and for a page with no text to check."""
@@ -165,6 +170,7 @@ class CatalogueAgent(SourceChecks):
         focus = self.profiling.call('image_preparation', prepare_images, self.run, unit, folder)
         prompt = (
             READING_RULES
+            + self._scan_rules(unit)
             + self._layout_rules(unit, folder)
             + self._support_inputs(unit, folder)
             + '\nFOCUS PAGE BOX: '
@@ -359,7 +365,7 @@ class CatalogueAgent(SourceChecks):
         selection = self.model_config.as_dict()
         stages = {
             'document_identity': (IDENTITY_RULES, Identity),
-            'region_extraction': (READING_RULES + PIECE_LAYOUT_RULES, VisualResult),
+            'region_extraction': (READING_RULES + SCAN_RULES + PIECE_LAYOUT_RULES, VisualResult),
             'selected_source_verification': (REVIEW_RULES, VisualReview),
             'relationship_verification': (RELATION_RULES, RelationCheck),
         }

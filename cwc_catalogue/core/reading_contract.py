@@ -60,9 +60,11 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # checking, so the stage rejected the reply) (#404).
 # document_identity 2: the identity is read from the first five pages and the last page, was the cover, the
 # next page and the last page (2026-12-17).
+# region_extraction 25: a scanned page gets its own rules (prompt_texts/scan.md), and no region is sent an empty
+# native.txt (2026-12-22).
 STAGE_VERSIONS = {
     'document_identity': 2,
-    'region_extraction': 24,
+    'region_extraction': 25,
     'selected_source_verification': 9,
     'relationship_verification': 10,
 }
