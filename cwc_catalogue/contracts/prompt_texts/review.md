@@ -4,7 +4,7 @@ Check, in this order:
 1. every article_id is printed exactly as written and belongs to that part; dimensions or drawing
    numbers are not recorded as article IDs;
 2. table rows/columns are aligned, every printed row is present, units are printed;
-3. callout numbers match their leaders. {leader_rule} A repeat that carries its number is not an error, and
+3. callout numbers match their leaders. {leader_rule} {no_leader_rule} A repeat that carries its number is not an error, and
    a number not read in full is not recorded. profile_role is the printed name (a drawn
    part with nothing printed about it has no role: that is not an error; nor is a role left null in this region when only
    another page prints it, since the article is completed from its other pages after reading - report

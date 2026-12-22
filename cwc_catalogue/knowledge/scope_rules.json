@@ -48,6 +48,13 @@
     "see_page"
   ],
   "_component_names": "Names under which a reader records the articles a composite article is made of ('K10', profile: 'A1 | A2'): each one printed as an article of the catalogue is a 'composed' relation (review 2026-12-16).",
+  "_added_up_names": "Names whose values add up: every page may print another note of an article, so different ones are all kept ('a | b') and are never a conflict (2026-12-22).",
+  "added_up_names": [
+    "note",
+    "notes",
+    "remark",
+    "remarks"
+  ],
   "_blank_values": "A cell or value printing nothing ('', '-', 'n/a'): no value is read from it, so its column's unit alone ('cm4') is never published (review 2026-12-16).",
   "blank_values": [
     "",

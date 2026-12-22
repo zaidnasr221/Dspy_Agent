@@ -113,8 +113,15 @@ Work in this order:
      If a size is printed next to the number ('<article_no> <n>(mm)'), keep the number in article_id, put
      the whole printed text in label so the size can be matched to a table variant, and record the size as its
      printed_size.
+   - A note, footnote, caption or value with no leader line: {no_leader_rule} Then record it as its kind asks
+     (a size, a material, a spacing, an instruction); any other words about a part are a measurement of it with
+     property note, value as printed without the mark. A text about the whole page is copied once, not once per
+     drawing or part, and gives a part a value only when its words say which parts it is for ('all <kind>
+     profiles', or the alloy note below).
    - label: what the page prints for the part, name and number together when both are printed
      ('<printed name> <article_no>'); the number alone only when no name is printed for it.
+     A mark a legend or footnote explains is no part of a name or a value either ('<printed name>*', '<finish>*'):
+     copy the name or value without it, and record what the footnote says for that part as for a marked number.
    - profile_role: the part's name exactly as printed (its label, description or table entry, e.g.
      'IGU Toggle'); null when nothing printed names it. Never name a part from its drawn shape alone.
      A column whose header is only a pictogram names nothing: its parts' profile_role stays null.

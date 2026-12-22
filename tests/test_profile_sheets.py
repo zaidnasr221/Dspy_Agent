@@ -58,3 +58,15 @@ def test_any_drawing_on_a_page_of_profile_drawings_is_a_profile_sheet():
     drawing = (row('Drawn gasket X1'), output('assembly_section_2d', 3))
     on_profiles_page = (row('Inner gasket X1'), dict(output('assembly_section_2d', 2), profile_sheet=True))
     assert _merge([drawing, on_profiles_page])['label'] == 'Inner gasket X1'
+
+def test_the_notes_of_an_article_add_up_whatever_page_prints_them():
+    def noted(name, text, page):
+        other = {name: dict(value=text, evidence=[dict(page=page, kind='detail')])}
+        return dict(row('Gasket X1'), other=other), output('assembly_section_2d', page)
+
+    merged = _merge(
+        [noted('note', 'cut to size', 1), noted('note', 'only for coating', 2), noted('note', 'Cut to size', 3)]
+    )
+    assert merged['other']['note']['value'] == 'cut to size | only for coating' and merged['conflicts'] == []
+    merged = _merge([noted('hardness', '55 Shore', 1), noted('hardness', '70 Shore', 2)])  # a value: still a question
+    assert 'hardness' not in merged['other'] and [c['field'] for c in merged['conflicts']] == ['hardness']

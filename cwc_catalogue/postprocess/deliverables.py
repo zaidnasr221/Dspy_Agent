@@ -38,7 +38,13 @@ from pydantic import ValidationError
 from cwc_catalogue.contracts.schema import CatalogueArticle, validate_deliverables
 from cwc_catalogue.knowledge.rules import knowledge
 from cwc_catalogue.knowledge.numbers import bound_prefix, parse_length
-from cwc_catalogue.postprocess.scope import canonical_material, component_names, count_range, material_kinds
+from cwc_catalogue.postprocess.scope import (
+    added_up_names,
+    canonical_material,
+    component_names,
+    count_range,
+    material_kinds,
+)
 from cwc_catalogue.postprocess.scope import is_blank, non_curtain_wall, page_share, parse_count, unnumbered_roles
 from cwc_catalogue.knowledge.fields import ARTICLE_FIELDS
 
@@ -438,8 +444,8 @@ def _merge(rows):
     for name, entries in extras_of.items():
         # sizes and angles of drawings only: kept, 'a | b'
         drawn = (name in SIZES or name in ANGLE_PROPERTIES) and all(e[2] == DRAWING for e in entries)
-        if all(infill_name(name, e[0]) for e in entries):
-            # the infills the part is used with: every row and page adds one, never a conflict (ADR 5.4.11)
+        if name in added_up_names() or all(infill_name(name, e[0]) for e in entries):
+            # its notes, or the infills it is used with: every row and page adds one, never a conflict (ADR 5.4.11)
             best = min(e[2] for e in entries)
             entries, drawn = [(fact, page, best) for fact, page, _ in entries], True
         value, conflict = _resolve(name, [(*e, False) for e in entries], keep_all=drawn)

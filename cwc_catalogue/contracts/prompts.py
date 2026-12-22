@@ -13,7 +13,9 @@ def _text(name):
 
 # Rules the reader and its checks must apply the same way: each is written once and sent in every prompt
 # that needs it, so the stages cannot drift apart.
-LEADER_RULE, BONDED_RULE, UNTRUSTED_RULE = (_text(name) for name in ('leader_rule', 'bonded_rule', 'untrusted_rule'))
+LEADER_RULE, NO_LEADER_RULE, BONDED_RULE, UNTRUSTED_RULE = (
+    _text(name) for name in ('leader_rule', 'no_leader_rule', 'bonded_rule', 'untrusted_rule')
+)
 _READING_RULES_TEMPLATE = _text('reading') + '\n'
 # Sent only for a region whose page prints a spacing, edge-distance, bound or count word (or has no text).
 _PIECE_LAYOUT_TEMPLATE = '\n' + _text('piece_layout') + '\n'
@@ -25,6 +27,7 @@ def _shared(text):
     systems = rules.knowledge('system_profiles')['systems']
     return (
         text.replace('{leader_rule}', LEADER_RULE)
+        .replace('{no_leader_rule}', NO_LEADER_RULE)
         .replace('{bonded_rule}', BONDED_RULE)
         .replace('{untrusted_rule}', UNTRUSTED_RULE)
         .replace('{cc_decided_by}', ', '.join(systems['CC']['decided_by']))

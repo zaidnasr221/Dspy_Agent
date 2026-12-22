@@ -62,10 +62,13 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # next page and the last page (2026-12-17).
 # region_extraction 25: a scanned page gets its own rules (prompt_texts/scan.md), and no region is sent an empty
 # native.txt (2026-12-22).
+# region_extraction 26, selected_source_verification 10: a text with no leader line is placed by one shared rule
+# (its mark, the part it names, the shape it stands at, its drawing, the page last), and a footnote's mark beside a
+# name or a value is read like one beside a number (2026-12-22).
 STAGE_VERSIONS = {
     'document_identity': 2,
-    'region_extraction': 25,
-    'selected_source_verification': 9,
+    'region_extraction': 26,
+    'selected_source_verification': 10,
     'relationship_verification': 10,
 }
 # openai 3: reasoning effort medium by default, larger extraction output cap.

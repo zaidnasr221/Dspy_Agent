@@ -254,5 +254,13 @@ def test_shared_rules_are_the_same_in_every_prompt_that_checks_them():
         assert prompts.BONDED_RULE in prompt and prompts.UNTRUSTED_RULE in prompt
     systems = rules.knowledge('system_profiles')['systems']
     for prompt in (prompts.READING_RULES, prompts.REVIEW_RULES):
-        assert prompts.LEADER_RULE in prompt and ', '.join(systems['CC']['decided_by']) in prompt
+        assert prompts.LEADER_RULE in prompt and prompts.NO_LEADER_RULE in prompt
+        assert ', '.join(systems['CC']['decided_by']) in prompt
     assert 'SG is set after reading' in prompts.REVIEW_RULES  # the reader and the reviewer name CC only
+
+def test_a_text_with_no_leader_is_placed_by_one_order_with_the_page_last():
+    from cwc_catalogue.contracts.prompts import NO_LEADER_RULE
+
+    order = ['starts with a mark', 'names a part', 'one drawn shape', 'one drawing or table', 'the whole page. ']
+    places = [NO_LEADER_RULE.index(words, NO_LEADER_RULE.index('first of these')) for words in order]
+    assert places == sorted(places)

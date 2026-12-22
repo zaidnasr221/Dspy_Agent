@@ -127,6 +127,10 @@ def component_names():
     """Names under which the articles a composite article is made of are recorded."""
     return frozenset(_rules().get('component_names', ()))
 
+def added_up_names():
+    """Names whose values add up, a note of each page beside the others: never a conflict."""
+    return frozenset(_rules().get('added_up_names', ()))
+
 @lru_cache(maxsize=None)
 def _boilerplate():
     return re.compile('|'.join(_rules()['boilerplate_question_patterns']), re.I)
