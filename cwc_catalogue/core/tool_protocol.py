@@ -1,5 +1,6 @@
 """Shared failures and secret redaction for the model backends."""
 
+import errno
 import os
 import re
 
@@ -12,6 +13,18 @@ class ReplyRejected(ValueError):
 
 class NetworkFailure(ToolFailure):
     """The backend call did not reach the provider or got no complete reply."""
+
+class ConnectionLost(NetworkFailure):
+    """No connection to the provider at all: every other call would fail too, so the run stops and resumes."""
+
+def no_connection(error):
+    """The request never left: the host name is not found, the network is down or the connection is refused."""
+    from socket import gaierror
+
+    reason = getattr(error, 'reason', error)
+    return isinstance(reason, (gaierror, ConnectionRefusedError)) or (
+        isinstance(reason, OSError) and reason.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN)
+    )
 
 def network_errors():
     """What only the network raises during a backend call; a local file or encoding error is a bug."""
@@ -35,7 +48,8 @@ class NetworkGuard:
         try:
             return self.inner.execute(*args, **kwargs)
         except network_errors() as error:
-            raise NetworkFailure(f'{type(error).__name__}: {error}'[:500]) from error
+            failure = ConnectionLost if no_connection(error) else NetworkFailure
+            raise failure(f'{type(error).__name__}: {error}'[:500]) from error
 
 # --fresh-read: while set, backends send a new (paid) request instead of replaying a saved reply.
 FRESH_READ = __import__('contextvars').ContextVar('fresh_read', default=False)
@@ -60,6 +74,9 @@ class InsufficientCredits(ToolFailure):
 
 class RateLimitFailure(ToolFailure):
     retry_after = None  # seconds the provider asked to wait, when it named them
+
+# What stops every call, not one region: the run stops, and the next run reads the region again by itself.
+RUN_STOPS = (AuthenticationFailure, InsufficientCredits, RateLimitFailure, ConnectionLost)
 
 def redact(text):
     for name in ('OPENAI_API_KEY', 'ANTHROPIC_API_KEY'):

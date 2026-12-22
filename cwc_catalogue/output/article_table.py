@@ -645,7 +645,7 @@ def _source_order(article, rows):
     places = defaultdict(list)
     for row in rows:
         occurrence = details.get(row['detail_id']) or {}
-        level = output_level(dict(view_type=occurrence.get('view_type'), page=occurrence.get('page')))
+        level = output_level(occurrence)
         for field, end, value in _row_values(row):
             if any(v is not None for v in value):
                 key = json.dumps(value, sort_keys=True, default=str)

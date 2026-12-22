@@ -14,6 +14,7 @@ from cwc_catalogue.core.tool_protocol import (
     InsufficientCredits,
     ProviderRejected,
     RateLimitFailure,
+    no_connection,
     redact,
 )
 
@@ -87,7 +88,7 @@ class HttpBackend:
             self.budget.release_unused(attempt, f'{self.name} rejected the request before generation')
             raise
         except URLError as error:
-            if isinstance(error.reason, (gaierror, ConnectionRefusedError)):
+            if no_connection(error):
                 self.budget.release_unused(attempt, f'Could not connect to {self.name}; nothing was sent')
             else:
                 self.budget.mark_sent_without_reply(

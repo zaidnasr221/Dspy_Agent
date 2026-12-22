@@ -219,7 +219,6 @@ def _article(article, rows, unit='mm', matrix=frozenset()):
 def _assembly(item, ids):
     relation = item['relation'] + (': ' + item['relation_clarification'] if item['relation'] == 'other' else '')
     fastener = item.get('fastener_assigned') or {}
-    note = [*item.get('conditions', []), *item.get('sequence', []), item.get('position'), item.get('orientation')]
     return dict(
         relation=relation,
         participants=[
@@ -229,7 +228,7 @@ def _assembly(item, ids):
             for p in item['participants']
         ],
         fastener=(fastener.get('article_id') or fastener.get('type')) if item['relation'] == 'fixed' else None,
-        note='; '.join(n for n in note if n) or None,
+        note='; '.join(c for c in item.get('conditions', []) if c) or None,
     )
 
 def _detail_angle(angle, ids):

@@ -394,6 +394,7 @@ def _merge(rows):
                 occurrence_id=row.get('occurrence_id'),
                 label=row['label'],
                 view_type=output.get('view_type'),
+                profile_sheet=bool(output.get('profile_sheet')),
                 detail_title=output.get('title'),
             )
         )

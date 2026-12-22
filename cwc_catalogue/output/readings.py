@@ -391,6 +391,16 @@ def _add_measurements(region, found):
             dict(**item, canonical_id=key('measurement', *local), canonical_subject_id=subject_id, provenance=origin)
         )
 
+def _own_columns(columns, id_columns, i):
+    """The columns of the article in column i, as (start, end): the whole row, or its own block of a table printed
+    in blocks side by side with the same headers ('Article | Length | Article | Length')."""
+    names = [rules.norm(column) for column in columns]
+    for size in range(2, len(names) // 2 + 1):
+        block = names[:size]
+        if len(names) % size == 0 and names == block * (len(names) // size) and id_columns & set(columns[:size]):
+            return i // size * size, i // size * size + size
+    return 0, len(names)
+
 def _add_tables(region, found):
     value, scoped, provenance, key = region.value, region.scoped, region.provenance, region.key
     tables, rows, registry, questions = found.tables, found.rows, found.registry, found.questions
@@ -424,20 +434,21 @@ def _add_tables(region, found):
                     provenance=provenance(row['bbox']),
                 )
             )
-            for col, cell in zip(t['columns'], row['cells']):
+            for position, (col, cell) in enumerate(zip(t['columns'], row['cells'])):
                 if cell and col in id_columns:
+                    start, end = _own_columns(t['columns'], id_columns, position)
                     ids, drawing_refs, leftover = rules.table_articles(cell)
                     for ref in ids:
                         registry[rules.article_key(ref)].append(
                             dict(
                                 kind='table_reference',
-                                label=' | '.join(c or 'Unknown' for c in row['cells']),
+                                label=' | '.join(c or 'Unknown' for c in row['cells'][start:end]),
                                 material=None,
                                 literal_article_id=ref,
                                 title=t['title'],  # a table's title is the condition of its rows
-                                headers=t['columns'],
-                                units=t['units'],
-                                cells=row['cells'],
+                                headers=t['columns'][start:end],
+                                units=t['units'][start:end],
+                                cells=row['cells'][start:end],
                                 footnotes=t['footnotes'],
                                 provenance=provenance(row['bbox']),
                             )

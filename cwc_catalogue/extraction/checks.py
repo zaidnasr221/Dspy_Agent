@@ -8,8 +8,7 @@ from cwc_catalogue.backends.budget import BudgetStopped
 from cwc_catalogue.contracts.prompts import RELATION_RULES, REVIEW_RULES
 from cwc_catalogue.contracts.schema import RelationCheck, VisualReview
 from cwc_catalogue.core.storage import dump, objecthash, read, result_path
-from cwc_catalogue.core.tool_protocol import AuthenticationFailure, InsufficientCredits, RateLimitFailure
-from cwc_catalogue.core.tool_protocol import ReplyRejected, ToolFailure
+from cwc_catalogue.core.tool_protocol import RUN_STOPS, ReplyRejected, ToolFailure
 from cwc_catalogue.document.source import prepare_images
 from cwc_catalogue.backends.typed_reply import execute_typed
 from cwc_catalogue.knowledge import rules
@@ -215,7 +214,7 @@ class SourceChecks:
                         revised = self.profiling.call(
                             'relationship_feedback', self._verify_relations, unit_id=uid, feedback=feedback
                         )
-                    except (AuthenticationFailure, InsufficientCredits, RateLimitFailure):
+                    except RUN_STOPS:
                         raise
                     except EXPECTED_FAILURES as error:
                         check['feedback_error'] = type(error).__name__
@@ -234,7 +233,7 @@ class SourceChecks:
             self.queue.run(job, verify)
         except BudgetStopped:
             return 'budget_stopped'
-        except (AuthenticationFailure, InsufficientCredits, RateLimitFailure):
+        except RUN_STOPS:
             raise
         except EXPECTED_FAILURES:
             return None  # unverified relationships are never graph-eligible

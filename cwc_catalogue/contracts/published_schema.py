@@ -91,7 +91,7 @@ class Assembly(Record):
     )
     participants: list[Participant]
     fastener: str | None = Field(description="Fastener article or type; only for 'fixed'.")
-    note: str | None = Field(description='Printed condition, position or sequence of the relation.')
+    note: str | None = Field(description='Printed condition of the relation.')
 
 class AnglePart(Record):
     profile_id: str | None = Field(description='Article ID; null for a part printed without one.')

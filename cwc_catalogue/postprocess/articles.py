@@ -23,8 +23,7 @@ PORTABLE_MEASUREMENTS = {
     'height',
     'thickness',
     'weight',
-    'weight_per_metre',
-    'mass_per_metre',
+    'mass_per_length',  # the name every weight per metre is read by (field_names.json)
     'cross_sectional_area',
     'second_moment_of_area',
 }

@@ -27,16 +27,6 @@ def test_extraction_checkpoints_depend_on_the_reading_contract_and_resume_makes_
     run()
     assert calls == before
 
-def test_a_run_written_by_the_sqlite_queue_is_refused_and_never_read_again(tmp_path):
-    """Its readings are kept: replay them with --replay --reuse, or read again in a new --out (#216)."""
-    from cwc_catalogue.core.queue import WorkQueue
-
-    work = tmp_path / 'work'
-    work.mkdir()
-    (work / 'queue.sqlite').write_bytes(b'')
-    with pytest.raises(ValueError, match='earlier SQLite queue.*--replay --reuse'):
-        WorkQueue(work)
-
 def test_a_committed_output_is_reused_only_while_its_inputs_and_outputs_are_unchanged(tmp_path):
     """The job store's audit (merged from two tests of that same check): a run folder moved elsewhere
     still audits clean; a changed output or input is found; the commit stays on disk."""

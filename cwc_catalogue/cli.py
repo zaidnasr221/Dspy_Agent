@@ -98,6 +98,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not 1 <= args.workers <= 16:
         parser.error('--workers must be between 1 and 16')
+    if args.export_zip and Path(args.export_zip).exists():  # before anything is paid for
+        parser.error('--export-zip: choose a new results ZIP path')
     url = args.pdf_url
     if urlsplit(url).scheme not in ['http', 'https', 'file'] and Path(url).is_file():
         url = Path(url).resolve().as_uri()

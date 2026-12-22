@@ -95,4 +95,4 @@ def normalize(parsed):
         ins['detail_id'] = detail(ins['detail_id'])
     if notes:
         data['unresolved'].append('Representation review: ' + ' '.join(notes))
-    return data, {'notes': notes, 'unmapped_fields': []}
+    return data, {'notes': notes}

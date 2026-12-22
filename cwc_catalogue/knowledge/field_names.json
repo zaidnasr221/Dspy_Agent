@@ -1,17 +1,20 @@
 {
   "_doc": "Every name and word the export reads a field by, field by field: the names a column or a reading takes for the field (column_names: written the way field_name normalises them, lower case with _), and the words that mark it. One place to add or remove a name; the rules (patterns, limits) stay in the other knowledge files. Generic names only: no catalogue, maker or series names (test_dotenv_guard). Read at export, not part of a reading contract.",
   "profile_id": {
-    "_column_patterns": "A column holding article IDs, by its header (regular expressions, case ignored); a header also matching an exclude pattern is not one.",
+    "_column_patterns": "A column holding article IDs, by its header (regular expressions, case ignored); a header also matching an exclude pattern is not one: a drawing number, or a property of the article or a page ('Article weight', 'Colour code', 'Page ref') unless the header also names a number ('Article No. / Description'). A column whose cells are article IDs holds them whatever its header (articles.article_column).",
     "column_patterns": [
-      "Art\\.?[- ]?(?:Nr|No)",
+      "Art\\.?[- ]?(?:Nr|No)(?![a-z])",
       "article",
       "reference",
-      "part\\s*(?:no|number)",
-      "item\\s*(?:no|code)",
-      "code"
+      "part\\s*(?:no(?![a-z])|number)",
+      "item\\s*(?:no(?![a-z])|code)",
+      "\\bcodes?\\b",
+      "profile\\s*(?:no(?![a-z])|number|#)",
+      "\\bref\\b"
     ],
     "column_exclude_patterns": [
-      "drawing"
+      "drawing",
+      "^(?!.*(?:\\bno\\b|\\bnr\\b|number|#|(?:article|item|part|profile)\\s*code)).*\\b(?:colou?r|ral|finish|material|weight|mass|depth|width|height|length|thickness|size|quantity|qty|description|name|notes?|type|page|sheet|line)\\b"
     ]
   },
   "printed_size": {
@@ -163,14 +166,13 @@
     ]
   },
   "infill_constraint": {
-    "_infill": "The infill (the glass or panel) an article is used with, printed in a selection table: a column of infill or glass thicknesses whose rows name the parts for each (the bead, the gaskets, the adaptor that fill the space the glass leaves). Each row's infill is the infill_constraint of the parts of that row (engineer 2026-12-15), published as printed, one value per row; the nominal space beside it is not a constraint and stays in other. Matched at the start of the name the reader gave the column (other key: infill_mm, glass_thickness); a glazing or glass thickness column with only its unit ('Glazing mm', 'Υάλωση mm') or the glass-thickness symbol 'xGl' is one too (2026-12-21), never 'glazing' alone, which starts 'glazing bead'.",
+    "_infill": "The infill (the glass or panel) an article is used with, printed in a selection table: a column of infill or glass thicknesses whose rows name the parts for each (the bead, the gaskets, the adaptor that fill the space the glass leaves). Each row's infill is the infill_constraint of the parts of that row (engineer 2026-12-15), published as printed, one value per row; the nominal space beside it is not a constraint and stays in other. Matched at the start of the name the reader gave the column (other key: infill_mm, glass_thickness); a glazing or glass thickness column with only its unit ('Glazing mm') or the glass-thickness symbol 'xGl' is one too (2026-12-21), never 'glazing' alone, which starts 'glazing bead'.",
     "infill_names": [
       "infill",
       "glass_thickness",
       "glazing_thickness",
       "filling",
       "glazing_mm",
-      "υάλωση",
       "xgl"
     ]
   },
@@ -273,7 +275,8 @@
     "packing_words": [
       "ve",
       "pack",
-      "pck"
+      "pck",
+      "package"
     ]
   },
   "color": {
@@ -343,6 +346,8 @@
       "weight_per_length",
       "weight_per_meter",
       "weight_per_metre",
+      "mass_per_meter",
+      "mass_per_metre",
       "linear_mass",
       "linear_weight"
     ]

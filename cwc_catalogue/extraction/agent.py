@@ -24,8 +24,8 @@ from cwc_catalogue.contracts.prompts import PIECE_LAYOUT_RULES
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.knowledge.numbers import names_spacing
 from cwc_catalogue.backends.budget import Budget, BudgetStopped
-from cwc_catalogue.core.tool_protocol import AuthenticationFailure, FRESH_READ, IncompleteRead, InsufficientCredits
-from cwc_catalogue.core.tool_protocol import MalformedReply, NetworkGuard, RateLimitFailure, ReplyRejected
+from cwc_catalogue.core.tool_protocol import FRESH_READ, IncompleteRead, MalformedReply, NetworkGuard
+from cwc_catalogue.core.tool_protocol import RUN_STOPS, ReplyRejected
 from cwc_catalogue.backends.model import make_backend_factory, resolve_model, side_tool_config
 from cwc_catalogue.core.locking import exclusive_lock
 from cwc_catalogue.output.publication import publish, published_directory
@@ -339,7 +339,7 @@ class CatalogueAgent(SourceChecks):
 
     def _resumable_job_state(self, jid):
         """Retry a failed job whose last attempt was stopped from outside (Ctrl-C, killed process,
-        budget, credits, rate limit, rejected key); other failures need an explicit decision."""
+        budget, credits, rate limit, rejected key, lost connection); other failures need an explicit decision."""
         state = self.queue.status(jid)
         if state == 'failed':
             last = self.queue.last_attempt(jid)
@@ -348,13 +348,8 @@ class CatalogueAgent(SourceChecks):
                 return 'pending'
             error = last.get('error') if last and last['status'] == 'failed' else None
             error = error if isinstance(error, dict) else {}
-            if error.get('type') in (
-                'BudgetStopped',
-                'InsufficientCredits',
-                'RateLimitFailure',
-                'KeyboardInterrupt',
-                'AuthenticationFailure',
-            ):
+            stops = {'BudgetStopped', 'KeyboardInterrupt', *(stop.__name__ for stop in RUN_STOPS)}
+            if error.get('type') in stops:
                 self.queue.retry(jid)
                 return 'pending'
         return state
@@ -512,8 +507,8 @@ class CatalogueAgent(SourceChecks):
                 self.identity = _unknown_identity('Identity reading is blocked by the authorized budget.')
                 self.units = self.profiling.call('region_planning', make_units, self.run, pages)
                 return self._finish('budget_stopped_during_identity')
-            except (AuthenticationFailure, InsufficientCredits, RateLimitFailure):
-                raise  # the account stops every call: the run stops, and resumes once it is settled
+            except RUN_STOPS:
+                raise  # the account or the connection stops every call: the run stops, and resumes once it is settled
             except EXPECTED_FAILURES as error:  # one failed call never stops the run: the pages are still read
                 note = f'Identity reading failed ({type(error).__name__}); it is read again by the next run.'
                 self.identity = _unknown_identity(note)
@@ -678,7 +673,7 @@ class CatalogueAgent(SourceChecks):
                 self._run_extraction(jid, unit)
             except BudgetStopped:
                 return 'stop', 'budget_stopped'
-            except (AuthenticationFailure, InsufficientCredits, RateLimitFailure):
+            except RUN_STOPS:
                 raise
             except IncompleteRead:
                 return 'split', self._split(unit)
@@ -711,7 +706,7 @@ class CatalogueAgent(SourceChecks):
                     unit = running.pop(future)
                     try:
                         kind, value = future.result()
-                    except (AuthenticationFailure, InsufficientCredits, RateLimitFailure) as exc:
+                    except RUN_STOPS as exc:
                         failure = failure or exc
                         continue
                     if kind == 'stop':
@@ -752,7 +747,7 @@ class CatalogueAgent(SourceChecks):
                     self._run_extraction(jid, unit)
                 except BudgetStopped:
                     return self._finish('budget_stopped')
-                except (AuthenticationFailure, InsufficientCredits, RateLimitFailure):
+                except RUN_STOPS:
                     raise
                 except IncompleteRead:
                     children = [c for c in self._split(unit) if c['unit_id'] not in {u['unit_id'] for u in self.units}]
@@ -802,7 +797,7 @@ class CatalogueAgent(SourceChecks):
                         review = read(target)
                 except BudgetStopped:
                     return self._finish('budget_stopped_during_pilot_review')
-                except (AuthenticationFailure, InsufficientCredits, RateLimitFailure):
+                except RUN_STOPS:
                     raise
                 except EXPECTED_FAILURES:
                     return self._finish('pilot_review_failed')

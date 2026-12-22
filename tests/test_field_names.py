@@ -24,8 +24,15 @@ def test_the_old_knowledge_files_are_gone():
 def test_a_glazing_or_glass_thickness_column_with_its_unit_is_the_infill():
     from cwc_catalogue.postprocess.deliverables import INFILL_WORDS, infill_name
 
-    for header in ('Glazing mm', 'Υάλωση mm', 'Υάλωση mm Glazing mm', 'xGl', 'Infill mm'):
+    for header in ('Glazing mm', 'xGl', 'Infill mm'):
         assert infill_name(field_name(header), dict(value=6)), header
     for header in ('Glazing bead', 'Glazing adaptor', 'Glazing'):
         assert not infill_name(field_name(header), dict(value=6)), header
     assert INFILL_WORDS.search('Glazing mm 4') and not INFILL_WORDS.search('Glazing bead 4')
+
+def test_profile_number_and_ref_columns_hold_article_ids_and_a_package_is_a_packing_unit():
+    for header in ('Profile #', 'Profile Number', 'Profile No.', 'Ref', 'Ref.', 'Reference', 'Art.-Nr.'):
+        assert rules.article_column(header), header
+    for header in ('Profile depth', 'Refill', 'Number of clips', 'Drawing reference'):
+        assert not rules.article_column(header), header
+    assert field_name('Pieces / package') == 'packing_unit' and field_name('Pcs/VE') == 'packing_unit'

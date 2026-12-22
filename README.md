@@ -71,7 +71,7 @@ the same PDF always lands in the same folder.
 | `--target-pages 10-19,51` | Read only these pages (plus the pages they depend on, found by OCR search). |
 | `--pilot-pages 3,4` | Pages read first and source-checked before the rest; a failed pilot stops the run (with `--target-pages` too). |
 | `--workers N` | Read N regions at once after the pilot (1-16, default 8; more than 8 needs the API rate limit for it). |
-| `--retry-failed` / `--retry-pages 51,62` | Read again the failed jobs (all, or of these pages) in the same `--out`. A saved reply is replayed for free; add `--fresh-read` to pay for a new read instead. |
+| `--retry-failed` / `--retry-pages 51,62` | Read again the failed jobs (all, or of these pages) in the same `--out`. A saved reply is replayed for free; add `--fresh-read` to pay for a new read instead. Not needed after a lost connection, a rate limit or a spent budget: the run stops, and the same command goes on from there. |
 | `--relation-feedback` | Recheck uncertain or unanswered relations with one more model call. |
 | `--index-only` | Download, render and index locally, with no model calls. |
 | `--replay --reuse <results>` | Rebuild the outputs from saved results, with no model calls. |
@@ -235,8 +235,7 @@ fails if they drift.
 - A run written before reading contracts cannot be verified and is refused before any model call;
   use a new `--out`.
 - What is done is kept in one file, `<run-id>/work/jobs.json` (with `queue.json` and `attempts.json` as
-  readable views). A run written by the earlier SQLite queue (`work/queue.sqlite`) is not resumed: replay
-  its saved readings with `--replay --reuse <run folder>`, or use a new `--out` to read again.
+  readable views).
 
 ## Tests
 

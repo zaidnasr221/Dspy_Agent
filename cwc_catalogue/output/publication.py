@@ -119,10 +119,9 @@ def publish(run, queue, units, identity, status, costs):
                 else record.get('tool_receipt', {})
             )
             for response in (receipt, record.get('feedback_receipt', {})):
-                for field in ('raw_response', 'read_validation'):
-                    if response.get(field):
-                        raw = safe_path(run, response[field])
-                        copy_file(raw, snapshot / raw.relative_to(run))
+                if response.get('raw_response'):
+                    raw = safe_path(run, response['raw_response'])
+                    copy_file(raw, snapshot / raw.relative_to(run))
     for name in (
         'model_selection.json',
         'cost_ledger.json',

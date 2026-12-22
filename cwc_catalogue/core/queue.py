@@ -30,11 +30,6 @@ class WorkQueue:
         self.workspace = self.root.parent
         self.root.mkdir(parents=True, exist_ok=True)
         self.file = self.root / 'jobs.json'
-        if not self.file.exists() and (self.root / 'queue.sqlite').exists():
-            raise ValueError(
-                'This run was written by the earlier SQLite queue and cannot be resumed. Its saved readings are '
-                'kept: replay them with --replay --reuse <this run folder>, or use a new --out to read again.'
-            )
         self.lock = threading.RLock()
         self.saved = self.file.read_text(encoding='utf-8') if self.file.exists() else None
         stored = json.loads(self.saved) if self.saved else {'version': STORE_VERSION, 'jobs': {}}

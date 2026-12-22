@@ -62,6 +62,7 @@ ARTICLE_COLUMN_EXCLUDE_PATTERNS = tuple(knowledge('field_names')['profile_id']['
 TABLE_ARTICLE_TOKEN_PATTERNS = (
     SPACED_ID + r'-\d+(?:\.\d+)?',
     r'\d{5,10}-\d+(?:\.\d+)?',
+    r'\d{3,}(?:-\d{2,}){3,}',  # 123-45-678-90; three groups may be a date
     r'\d{3,}[.\-/]\d{3,}(?:[.\-/][0-9A-Za-z-]+)*',
     r'\d{1,3}[A-Za-z]{1,4}\d{1,6}',
     r'[A-Z]{1,4}\d{3,8}',

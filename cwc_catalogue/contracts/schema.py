@@ -623,11 +623,7 @@ class AssemblyRecord(Record):
     relation_clarification: str | None = None
     participants: list[Participant] = Field(min_length=2)
     fastener_assigned: FastenerAssignment | None = Field(default=None, description="Only when relation is 'fixed'.")
-    position: str | None = None
-    orientation: str | None = None
-    sequence: list[str] = Field(default_factory=list)
     conditions: list[str] = Field(default_factory=list)
-    cross_references: list[SourceRef] = Field(default_factory=list)
     other: dict[str, Value] = Field(default_factory=dict, description='All else found about this relation.')
     evidence: list[SourceRef] = Field(min_length=1)
     evidence_status: EvidenceStatus
@@ -725,6 +721,7 @@ class Occurrence(Record):
     occurrence_id: str | None = None
     label: str | None = None
     view_type: ViewType | None = None
+    profile_sheet: bool = False  # on a page of profile drawings (DetailOutput)
     detail_title: str | None = None
 
 class CatalogueArticle(Record):

@@ -128,7 +128,7 @@
               "type": "null"
             }
           ],
-          "description": "Printed condition, position or sequence of the relation.",
+          "description": "Printed condition of the relation.",
           "title": "Note"
         }
       },

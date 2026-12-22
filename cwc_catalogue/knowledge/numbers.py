@@ -20,7 +20,7 @@ def printed_number(value):
         if '.' in text:
             decimal = ',' if text.rfind(',') > text.rfind('.') else '.'
             text = text.replace('.' if decimal == ',' else ',', '').replace(decimal, '.')
-        elif re.fullmatch(r'[+-]?\d+(?:,\d{3})+', text):
+        elif re.fullmatch(r'[+-]?[1-9]\d*(?:,\d{3})+', text):  # '0,500' is a decimal comma, never thousands
             text = text.replace(',', '')
         else:
             text = text.replace(',', '.')

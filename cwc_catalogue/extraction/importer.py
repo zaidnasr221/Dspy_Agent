@@ -48,11 +48,8 @@ def copy_evidence(source, target):
     return target
 
 def copy_receipt(folder, run, receipt):
-    return [
-        copy_evidence(safe_path(folder, receipt[key]), safe_path(run, receipt[key]))
-        for key in ('raw_response', 'read_validation')
-        if receipt.get(key)
-    ]
+    raw = receipt.get('raw_response')
+    return [copy_evidence(safe_path(folder, raw), safe_path(run, raw))] if raw else []
 
 def import_regions(run, folder, source, queue, units):
 
