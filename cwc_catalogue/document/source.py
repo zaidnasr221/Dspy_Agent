@@ -266,7 +266,9 @@ def index_page(run, number):
 # or a compact number, with a printed variant size ('<article_no>-<size>').
 ARTICLE_TOKEN = re.compile(
     r'(?<![\w.-])(?:'
-    + '|'.join(f'(?:{p})' for p in [*knowledge('catalogue_conventions')['article_reference_patterns'], r'\d{5,8}'])
+    + '|'.join(
+        f'(?:{p})' for p in [*knowledge('catalogue_conventions')['article_reference_patterns'], r'\d{5,8}[A-Z]?']
+    )
     + r')(?:-\d+(?:\.\d+)?)?(?![\w.-])',
     re.I,
 )

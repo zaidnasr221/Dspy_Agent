@@ -128,43 +128,19 @@ def test_unattributed_review_error_disputes_no_relationship_but_still_stops(tmp_
     questions = read(Path(result.snapshot_directory) / 'data/questions.json')
     assert any(q['category'] == 'model_source_check' for q in questions)
 
-def test_finding_claims_need_both_endpoints():
-    from cwc_catalogue.output.relationship_status import finding_claims
-
-    nodes = {
-        'l50SG03': dict(id='l50SG03', article_id='50SG03'),
-        'l50SG01': dict(id='l50SG01', article_id='50SG01'),
-        'lframe': dict(id='lframe', article_id=None),
-    }
-    box = [0.1, 0.1, 0.2, 0.2]
-    rels = [
-        dict(source='l50SG03', predicate='seals_against', target='l50SG01', bbox=box),
-        dict(source='l50SG03', predicate='inserted_into', target='lframe', bbox=box),
-    ]
-    finding = lambda m: dict(severity='error', message=m, bbox=box)
-    assert finding_claims(finding('The relationship l50SG03 seals_against l50SG01 is unsupported.'), rels, nodes) == {
-        'r1'
-    }
-    assert finding_claims(finding('Spacer gasket 50SG03 does not touch sealing gasket 50SG01.'), rels, nodes) == {'r1'}
-    assert finding_claims(finding('Gasket 50SG03 article number looks misread.'), rels, nodes) == set()
-
-def test_only_a_relationship_finding_can_clear_a_pilot_error():
+def test_a_finding_is_about_a_relation_only_when_it_names_its_number():
     from cwc_catalogue.output.relationship_status import finding_claims, unresolved_errors
 
     nodes = {'a': dict(id='a', article_id='235 918'), 'b': dict(id='b', article_id='V100')}
     box = [0.1, 0.1, 0.2, 0.2]
-    rels = [dict(source='a', predicate='fastened_by', target='b', bbox=box)]
+    relations = [dict(source='a', predicate='fastened_by', target='b', bbox=box)]
     mismatch = dict(severity='error', bbox=box, message='Article IDs 235918 and V100 are misread.')
-    assert unresolved_errors([mismatch], rels, nodes, {'r1': 'unsupported'}) == [mismatch]
-    variant = dict(mismatch, message='The relationship 235918-20.5 fastened_by V100 is unsupported.')
-    assert finding_claims(variant, rels, nodes) == set()
-    other_detail = dict(
-        mismatch, bbox=[0.7, 0.7, 0.8, 0.8], message='The relationship 235918 fastened_by V100 is unsupported.'
-    )
-    assert finding_claims(other_detail, rels, nodes) == set()
-    exact = dict(mismatch, message='Relationship r1: The two parts do not touch.')
-    assert finding_claims(exact, rels, nodes) == {'r1'}
-    assert unresolved_errors([exact], rels, nodes, {'r1': 'unsupported'}) == []
+    assert finding_claims(mismatch, relations) == set()
+    assert unresolved_errors([mismatch], relations, nodes, {'r1': 'unsupported'}) == [mismatch]
+    named = dict(mismatch, message='Relationship r1: The two parts do not touch.')
+    assert finding_claims(named, relations) == {'r1'}
+    assert unresolved_errors([named], relations, nodes, {'r1': 'unsupported'}) == []
+    assert finding_claims(dict(mismatch, message='Relationship r2: No such relation.'), relations) == set()
 
 def test_pilot_uses_only_committed_relationship_verdicts(tmp_path):
     from cwc_catalogue.core.storage import objecthash

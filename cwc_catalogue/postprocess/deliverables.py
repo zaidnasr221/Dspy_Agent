@@ -47,8 +47,10 @@ def _out_of_scope_outputs(outputs):
         by_page[output['page']].append(output)
     found = set()
     for items in by_page.values():
-        hits = [o for o in items if non_curtain_wall(o.get('title'))]
-        found.update(id(o) for o in (items if len(hits) >= page_share() * len(items) and hits else hits))
+        # the rows of a table have no title of their own: they follow the details of their page
+        details = [o for o in items if not o['detail_id'].startswith('table-row:')]
+        hits = [o for o in details if non_curtain_wall(o.get('title'))]
+        found.update(id(o) for o in (items if hits and len(hits) >= page_share() * len(details) else hits))
     return found
 
 def out_of_scope_ids(outputs):

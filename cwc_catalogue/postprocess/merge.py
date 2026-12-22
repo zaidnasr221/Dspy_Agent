@@ -226,7 +226,9 @@ def _row_readings(row, name, fact, level, levels):
             continue
         if any(text(dict(value=claim_text(r))) == text(claim) for r, _ in readings):
             continue
-        printed = dict(fact, value=claim['value'], unit=None, bound=None, per=None)
+        printed = dict(fact, value=claim['value'], unit=None, bound=None)
+        if 'per' in printed:  # a count's: no other value holds one
+            printed['per'] = None
         printed['evidence'] = [dict(page=p, kind='detail') for p in claim['pages']]
         pages = [p for p in claim['pages'] if p is not None]
         readings.append((printed, max(level, min((levels.get(p, level) for p in pages), default=level))))

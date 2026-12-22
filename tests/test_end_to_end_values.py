@@ -120,3 +120,11 @@ def test_a_profile_shape_size_set_aside_for_its_question_still_outranks_the_name
     D._printed_constraint(article, rows)
     assert article['constraint']['value'] == 7
     assert [[c['value'] for c in x['claims']] for x in article['conflicts']] == [['7 mm', '8 mm']]
+
+def test_a_value_known_only_from_a_question_of_its_row_never_leaves_the_article_out():
+    # the row prints nothing for h, and its question names the value another row prints
+    claims = [dict(value='--', pages=[80]), dict(value='19', pages=[79])]
+    row = _row('o1', other=dict(h=dict(value='--', evidence=_ref(80))), conflicts=[dict(field='h', claims=claims)])
+    issues = []
+    article_db, _ = D.build('C', [_output(80, 'table', [row])], issues)
+    assert issues == [] and article_db['articles'][0]['other']['h']['value'] == '19'

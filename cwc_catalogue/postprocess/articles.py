@@ -9,6 +9,7 @@ itself prints the variant's size, and every linked value keeps its source page.
 import re
 from collections import defaultdict
 from cwc_catalogue.postprocess.conflicts import is_ditto
+from cwc_catalogue.postprocess.scope import is_blank
 
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.knowledge.numbers import NUMBER, alternatives, length_units, parse_length, printed_number
@@ -121,12 +122,16 @@ def _cells_by_field(table):
     _CELLS[id(table)] = (table, fields, len(fields), by_field)
     return by_field
 
+def _printed(facts):
+    """The facts printing a value of their own: a ditto mark repeats another one, a cell of dashes prints none."""
+    return [fact for fact in facts if not is_ditto(fact.get('value')) and not is_blank(fact.get('value'))]
+
 def _facts(record, field):
     field = field_name(field)
     if field in {'material', 'finish', 'color'}:
-        return [fact for fact in record.get(field + '_observations') or [] if not is_ditto(fact.get('value'))]
+        return _printed(record.get(field + '_observations') or [])
     if field in STANDARD_FIELDS:
-        return [fact for fact in record.get(field) or [] if not is_ditto(fact.get('value'))]
+        return _printed(record.get(field) or [])
     facts = [m for m in record.get('measurements', []) if field_name(m['property']) == field]
     facts += [
         dict(
@@ -141,7 +146,7 @@ def _facts(record, field):
         for cell in _cells_by_field(table).get(field, ())
         if cell['value'] is not None
     ]
-    return [fact for fact in facts if not is_ditto(fact.get('value'))]
+    return _printed(facts)
 
 def _own_other_fields(record):
     fields = {field_name(m['property']) for m in record.get('measurements', [])}

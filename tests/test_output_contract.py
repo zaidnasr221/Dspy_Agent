@@ -195,3 +195,18 @@ def test_glass_retention_is_generic_and_alignment_cannot_publish():
     alignment = dict(legacy, predicate='fixed_to', fixing_evidence='alignment')
     status, reasons = relationship_status(alignment, glass, plate, False, verification='supported')
     assert status == 'unresolved' and 'fixing_engagement_not_established' in reasons
+
+def test_the_reader_is_not_asked_for_what_no_output_uses():
+    from cwc_catalogue.contracts.prompts import READING_RULES
+    from cwc_catalogue.contracts.schema import Instruction, Node, Relation, VisualResult
+
+    asked = VisualResult.model_json_schema()['$defs']
+    for model, fields in (
+        (Node, ('inference_reason', 'missing_information')),
+        (Relation, ('inference_reason', 'missing_information')),
+        (Instruction, ('article_refs',)),
+    ):
+        for field in fields:
+            assert field not in asked[model.__name__]['properties'], (model.__name__, field)
+            assert field in model.model_fields and field not in READING_RULES  # a saved reply still reads
+    assert 'article_refs' not in asked['Instruction']['required']

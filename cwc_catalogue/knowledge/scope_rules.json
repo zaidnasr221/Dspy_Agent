@@ -55,14 +55,8 @@
     "remark",
     "remarks"
   ],
-  "_blank_values": "A cell or value printing nothing ('', '-', 'n/a'): no value is read from it, so its column's unit alone ('cm4') is never published (review 2026-12-16).",
+  "_blank_values": "Words a cell or value prints for nothing ('n/a'; dashes only, of any number, are read so without a word here): no value is read from it, so its column's unit alone ('cm4') is never published (review 2026-12-16).",
   "blank_values": [
-    "",
-    "-",
-    "--",
-    "---",
-    "—",
-    "–",
     "n/a",
     "na",
     "not applicable"

@@ -99,33 +99,6 @@ def test_a_bare_in_followed_by_a_word_is_not_an_inch_size():
     assert sizes('4 inches') == [101.6]
     assert sizes('25 mm in frame') == [25.0]
 
-def test_toggling_relation_feedback_keeps_a_paid_verification(tmp_path):
-    from types import SimpleNamespace
-
-    from cwc_catalogue.core.queue import WorkQueue
-    from cwc_catalogue.extraction.agent import CatalogueAgent
-
-    queue = WorkQueue(tmp_path / 'work')
-    source = tmp_path / 'region.json'
-    source.write_text('{}', encoding='utf-8')
-    base = {'review_status': 'model_check_not_human_approval'}
-    queue.register('u:relation_check', 'relationship_verification', 'u', [source], [], base)
-    agent = SimpleNamespace(queue=queue)
-    feedback = dict(base, relation_feedback=True)
-
-    def setting(params):
-        return CatalogueAgent._kept_feedback_setting(agent, 'u:relation_check', params, [source], [])
-
-    assert setting(feedback) == feedback  # not run yet: the new setting applies
-    queue.run('u:relation_check', lambda spec: {'outputs': []})
-    assert setting(feedback) == base  # paid and completed: the flag alone does not reopen it
-    queue.register('u:relation_check', 'relationship_verification', 'u', [source], [], base)
-    assert queue.status('u:relation_check') == 'completed'
-    other = dict(base, review_status='changed')
-    assert setting(other) == other  # any other change still counts
-    source.write_text('{"read": "again"}', encoding='utf-8')
-    assert setting(feedback) == feedback  # verified again anyway: it takes the new setting
-
 def test_no_reservation_is_left_reserved_for_good(tmp_path):
     from cwc_catalogue.backends.budget import Budget
 

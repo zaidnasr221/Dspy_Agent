@@ -64,9 +64,6 @@ def build_parser():
     parser.add_argument(
         '--pilot-pages', type=page_numbers, help='Physical pages for the initial source check, e.g. 10-11'
     )
-    parser.add_argument(
-        '--relation-feedback', action='store_true', help='Recheck uncertain or unanswered relationship claims once'
-    )
     parser.add_argument('--target-pages', type=page_numbers, help='Physical page numbers or ranges, e.g. 10-19,51')
     parser.add_argument(
         '--retry-failed',
@@ -113,7 +110,6 @@ def main(argv=None):
         pilot_pages=args.pilot_pages,
         index_only=args.index_only,
         target_pages=args.target_pages,
-        relation_feedback=args.relation_feedback,
         workers=args.workers,
         retry_failed=args.retry_failed,
         retry_pages=args.retry_pages,

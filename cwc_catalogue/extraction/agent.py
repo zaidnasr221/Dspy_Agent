@@ -88,7 +88,6 @@ class CatalogueAgent(SourceChecks):
         backend_factory=None,
         backend=None,
         target_pages=None,
-        relation_feedback=False,
         workers=8,
         retry_failed=False,
         retry_pages=None,
@@ -111,7 +110,6 @@ class CatalogueAgent(SourceChecks):
             raise ValueError(
                 "Target pages require a fresh extraction; replay the published snapshot without target pages"
             )
-        self.relation_feedback = relation_feedback
         # Failed jobs are never retried blindly; these ask for it explicitly (same --out folder).
         self.retry_failed = bool(retry_failed)
         self.retry_pages = tuple(dict.fromkeys(retry_pages or ()))
@@ -155,7 +153,7 @@ class CatalogueAgent(SourceChecks):
         page = read(self.run / 'index' / f'p{unit["pdf_page"]:04}.json')
         return SCAN_RULES if scanned_page(self.run, unit['pdf_page'], page.get('native_text')) else ''
 
-    def _layout_rules(self, unit, folder):
+    def _layout_rules(self, unit):
         """The piece-layout rules, for a page whose text (native or OCR) prints a spacing, edge-distance,
         bound or count word, and for a page with no text to check."""
         search = self.run / 'search_ocr_v1' / f'p{unit["pdf_page"]:04}.json'
@@ -172,7 +170,7 @@ class CatalogueAgent(SourceChecks):
         prompt = (
             READING_RULES
             + self._scan_rules(unit)
-            + self._layout_rules(unit, folder)
+            + self._layout_rules(unit)
             + self._support_inputs(unit, folder)
             + '\nFOCUS PAGE BOX: '
             + json.dumps(focus)
@@ -296,7 +294,7 @@ class CatalogueAgent(SourceChecks):
             dump(receipt, value['tool_receipt'])
             return self._job_result([path, receipt], [value['tool_receipt']])
 
-        self.queue.run(jid, inspect)
+        self._run_twice(jid, inspect)
         return read(path)
 
     def _retry_requested(self):
@@ -326,23 +324,6 @@ class CatalogueAgent(SourceChecks):
             flush=True,
         )
         return chosen
-
-    def _kept_feedback_setting(self, job, params, inputs, dependencies):
-        """A verification already paid for keeps the --relation-feedback setting it ran with: toggling the
-        flag on a later run must not discard its verdicts and buy them again. The new setting applies to
-        regions verified from now on, including one whose inputs changed and is verified again anyway."""
-        if self.queue.status(job) != 'completed':
-            return params
-        spec = self.queue.spec(job)
-        current = {self.queue.ref(path): filehash(path) for path in inputs}
-        if spec.get('inputs') != current or spec.get('dependencies') != sorted(dependencies):
-            return params
-        kept = spec.get('params') or {}
-        if {k: v for k, v in kept.items() if k != 'relation_feedback'} == {
-            k: v for k, v in params.items() if k != 'relation_feedback'
-        }:
-            return kept
-        return params
 
     def _resumable_job_state(self, jid):
         """Retry a failed job whose last attempt was stopped from outside (Ctrl-C, killed process,
@@ -521,7 +502,7 @@ class CatalogueAgent(SourceChecks):
             except RUN_STOPS:
                 raise  # the account or the connection stops every call: the run stops, and resumes once it is settled
             except EXPECTED_FAILURES as error:  # one failed call never stops the run: the pages are still read
-                note = f'Identity reading failed ({type(error).__name__}); it is read again by the next run.'
+                note = f'Identity reading failed ({type(error).__name__}); a run in a new --out reads it again.'
                 self.identity = _unknown_identity(note)
             if replay_units is None:
                 self.units = self.profiling.call('region_planning', make_units, self.run, pages)
@@ -643,21 +624,21 @@ class CatalogueAgent(SourceChecks):
 
         return extract
 
-    def _run_extraction(self, jid, unit):
-        """One extraction job. A complete but malformed reply (invalid JSON, schema mismatch) is read
-        again once, fresh, for the same whole region (a saved reply that broke the schema is never replayed); if
-        that fails too the job stays failed for --retry-failed. A replay reads nothing again. It is never split:
-        only a reply cut short by its size (IncompleteRead) leads to smaller regions."""
+    def _run_twice(self, jid, handler):
+        """A reading job. A complete but malformed reply (invalid JSON, schema mismatch) is read again once, fresh
+        (a saved reply that broke the schema is never replayed); if that fails too the job stays failed for
+        --retry-failed. A replay reads nothing again. A region is never split for it: only a reply cut short by its
+        size (IncompleteRead) leads to smaller regions."""
         try:
-            self.queue.run(jid, self._extraction_handler(unit))
+            self.queue.run(jid, handler)
         except (MalformedReply, ValidationError) as exc:
             if self.replay:
                 raise
-            print(f'[malformed] {unit["unit_id"]}: {str(exc)[:160]}; reading the same region once more', flush=True)
+            print(f'[malformed] {jid}: {str(exc)[:160]}; reading the same once more', flush=True)
             self.queue.retry(jid)
             fresh = FRESH_READ.set(True)
             try:
-                self.queue.run(jid, self._extraction_handler(unit))
+                self.queue.run(jid, handler)
             finally:
                 FRESH_READ.reset(fresh)
 
@@ -681,7 +662,7 @@ class CatalogueAgent(SourceChecks):
             return 'skip', None  # Explicit recovery or valid cached replay is required; no blind paid retry.
         if state != 'completed':
             try:
-                self._run_extraction(jid, unit)
+                self._run_twice(jid, self._extraction_handler(unit))
             except BudgetStopped:
                 return 'stop', 'budget_stopped'
             except RUN_STOPS:
@@ -755,7 +736,7 @@ class CatalogueAgent(SourceChecks):
                 continue  # Explicit recovery or valid cached replay is required; no blind paid retry.
             else:
                 try:
-                    self._run_extraction(jid, unit)
+                    self._run_twice(jid, self._extraction_handler(unit))
                 except BudgetStopped:
                     return self._finish('budget_stopped')
                 except RUN_STOPS:

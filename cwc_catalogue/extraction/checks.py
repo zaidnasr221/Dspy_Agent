@@ -22,15 +22,6 @@ from cwc_catalogue.output.relationship_status import relationship_status, unreso
 # our own code - is a bug: it stops the run with its traceback instead of passing for a skipped page.
 EXPECTED_FAILURES = (ToolFailure, ValidationError, ReplyRejected)
 
-def relation_feedback_items(candidates, verdicts):
-    """Limit the follow-up to uncertain or unanswered claims."""
-    by_id = {verdict['claim_id']: verdict for verdict in verdicts}
-    return {
-        claim_id: by_id[claim_id]['reason'] if claim_id in by_id else 'No verdict returned'
-        for claim_id, _ in candidates
-        if claim_id not in by_id or by_id[claim_id]['verdict'] == 'uncertain'
-    }
-
 class SourceChecks:
     """Mixed into CatalogueAgent: uses its queue, backend, run folder and contracts."""
 
@@ -81,13 +72,12 @@ class SourceChecks:
             == 'proposed'
         ]
 
-    def _verify_relations(self, unit_id: str, feedback: dict | None = None) -> dict:
+    def _verify_relations(self, unit_id: str) -> dict:
         """Ask the reader to confirm each statically valid relationship against the page images."""
 
         unit = next(u for u in self.units if u['unit_id'] == unit_id)
         record = read(result_path(self.run, unit))
-        input_directory = 'relation_feedback_inputs' if feedback is not None else 'relation_inputs'
-        folder = self.run / input_directory / objecthash(unit_id)[:20]
+        folder = self.run / 'relation_inputs' / objecthash(unit_id)[:20]
         focus = self.profiling.call('image_preparation', prepare_images, self.run, unit, folder)
         nodes = {n['id']: n for n in record['extraction']['nodes']}
         part = lambda n: dict(
@@ -121,9 +111,6 @@ class SourceChecks:
             )
             for ident, r in self.candidate_relations(record)
         ]
-        if feedback is not None:
-            claims = [claim for claim in claims if claim['claim_id'] in feedback]
-            dump(folder / 'feedback.json', feedback)
         dump(folder / 'relations.json', claims)
         prompt = (
             RELATION_RULES
@@ -133,17 +120,11 @@ class SourceChecks:
             + '\nUNIT: '
             + json.dumps(unit)
         )
-        if feedback is not None:
-            prompt += (
-                '\nRecheck only the claims in relations.json. Use feedback.json to locate missing evidence. '
-                'Confirm endpoints and the complete fixing path from the drawing. '
-                'If evidence is still insufficient, keep the verdict uncertain.'
-            )
         try:
             reply = execute_typed(self.backend, 'relation_check', prompt, RelationCheck, folder)
         finally:
             # The images are copies made for this call (a rerun makes them again, the same): only the claims
-            # sent (relations.json, feedback.json) are kept, to trace a verdict.
+            # sent (relations.json) are kept, to trace a verdict.
             for image in folder.glob('*.png'):
                 try:
                     image.unlink()
@@ -187,18 +168,13 @@ class SourceChecks:
         uid = unit['unit_id']
         target = self.run / 'verifications' / (objecthash(uid)[:24] + '.json')
         job = uid + ':relation_check'
-        params = {
-            'review_status': 'model_check_not_human_approval',
-            **({'relation_feedback': True} if self.relation_feedback else {}),
-        }
-        inputs = [result_path(self.run, unit), self.contracts['relationship_verification']]
         self.queue.register(
             job,
             'relationship_verification',
             uid,
-            inputs,
+            [result_path(self.run, unit), self.contracts['relationship_verification']],
             [jid],
-            self._kept_feedback_setting(job, params, inputs, [jid]),
+            {'review_status': 'model_check_not_human_approval'},
         )
         state = self._resumable_job_state(job)
         if state != 'pending':
@@ -206,28 +182,8 @@ class SourceChecks:
 
         def verify(spec):
             check = self.profiling.call('relationship_verification', self._verify_relations, unit_id=uid)
-            receipts = [check['tool_receipt']]
-            if self.relation_feedback:
-                feedback = relation_feedback_items(self.candidate_relations(record), check['verdicts'])
-                if feedback:
-                    try:
-                        revised = self.profiling.call(
-                            'relationship_feedback', self._verify_relations, unit_id=uid, feedback=feedback
-                        )
-                    except RUN_STOPS:
-                        raise
-                    except EXPECTED_FAILURES as error:
-                        check['feedback_error'] = type(error).__name__
-                        revised = None
-                    if revised is not None:
-                        receipts.append(revised['tool_receipt'])
-                        check['initial_verdicts'] = check['verdicts']
-                        revised_ids = {verdict['claim_id'] for verdict in revised['verdicts']}
-                        check['verdicts'] = [v for v in check['verdicts'] if v['claim_id'] not in revised_ids]
-                        check['verdicts'].extend(revised['verdicts'])
-                        check['feedback_receipt'] = revised['tool_receipt']
             dump(target, check)
-            return self._job_result([target], receipts)
+            return self._job_result([target], [check['tool_receipt']])
 
         try:
             self.queue.run(job, verify)

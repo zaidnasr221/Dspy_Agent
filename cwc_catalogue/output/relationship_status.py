@@ -103,19 +103,6 @@ def relationship_status(relation, source, target, disputed, scope=None, verifica
     status = 'invalid' if invalid else 'unresolved' if unresolved else 'disputed' if disputed else 'proposed'
     return status, reasons
 
-def _mentions(text, token):
-    """Whole-token, case-insensitive mention; digit-group spacing is ignored ('235 547' == '235547')."""
-    token = re.sub(r'(?<=\d)[ \u00a0]+(?=\d)', '', str(token or '').strip())
-    return (
-        len(token) >= 3
-        and re.search(
-            r'(?<![A-Za-z0-9_])(?<![A-Za-z0-9_][./-])' + re.escape(token) + r'(?![A-Za-z0-9_]|[./-][A-Za-z0-9])',
-            text,
-            re.I,
-        )
-        is not None
-    )
-
 def box_overlap(a, b):
     return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
 
@@ -123,35 +110,16 @@ def _tagged_claim(finding):
     match = re.match(r'^\s*relationship\s+(r[1-9][0-9]*)\s*:', finding.get('message') or '', re.I)
     return match[1].lower() if match else None
 
-def finding_claims(finding, relations, nodes):
-    """Use explicit claim IDs, with conservative endpoint matching for older findings."""
+def finding_claims(finding, relations):
+    """The relation a finding names ('Relationship r3: ...', as review.md asks for); none when it names no relation
+    of the region."""
     tagged = _tagged_claim(finding)
-    if tagged is not None:
-        return {tagged} if int(tagged[1:]) <= len(relations) else set()
-    text = re.sub(r'(?<=\d)[ \u00a0]+(?=\d)', '', finding.get('message') or '')
-    if not re.search(r'\b(?:relationships?|edges?|touch(?:es)?|contact)\b', text, re.I):
-        return set()
+    return {tagged} if tagged is not None and int(tagged[1:]) <= len(relations) else set()
 
-    def mentions(node):
-        return {rules.article_key(t).casefold() for t in (node['id'], node.get('article_id')) if _mentions(text, t)}
-
-    box = finding.get('bbox')
-    matches = []
-    for i, r in enumerate(relations):
-        if not no_locator(box) and not box_overlap(r['bbox'], box):
-            continue
-        left, right = (mentions(nodes[r[side]]) for side in ('source', 'target'))
-        if r['source'] != r['target'] and any(a != b for a in left for b in right):
-            matches.append((rules.claim_id(i), r))
-    named = [
-        c for c, r in matches if any(_mentions(text, p) for p in (r['predicate'], r['predicate'].replace('_', ' ')))
-    ]
-    return set(named or [c for c, _ in matches])
-
-def disputed_claims(findings, relations, nodes):
+def disputed_claims(findings, relations):
     return set().union(
         *(
-            finding_claims(f, relations, nodes)
+            finding_claims(f, relations)
             for f in findings
             if f['severity'] == 'error' or (f['severity'] == 'question' and _tagged_claim(f))
         )
@@ -174,7 +142,7 @@ def unresolved_errors(findings, relations, nodes, decisions):
         if f['severity'] == 'error'
         and not (
             (claim := _tagged_claim(f))
-            and claim in finding_claims(f, relations, nodes)
+            and claim in finding_claims(f, relations)
             and (decisions.get(claim) == 'unsupported' or unpublished(claim))
         )
     ]
@@ -198,12 +166,6 @@ def _relationship_evidence_key(relation):
             )
         ),
     )
-
-_VISIBLE_CONTACT = re.compile(
-    r"^the (?:[\w/-]+ ){0,6}(?:meets|abuts|touches|contacts|lies against|reaches) "
-    r"(?:the |profile |glass\b|pane\b)",
-    re.I,
-)
 
 def verified_contacts(relations, verdicts, decisions, disputed, scope):
     """Retain a positively observed interface when the mechanism was uncertain."""
@@ -230,15 +192,8 @@ def verified_contacts(relations, verdicts, decisions, disputed, scope):
             continue
         check = checks[0]
         box, reason = check['bbox'], check['reason'].strip()
-        observed = check.get('observed_contact')
-        # Older receipts often state the observation in a positive opening clause.
-        if observed is None:
-            clause = re.split(r'[,;]|\bbut\b|\bwithout\b', reason, maxsplit=1)[0]
-            observed = bool(_VISIBLE_CONTACT.match(clause)) and not re.search(
-                r'\b(?:may|might|appears?|possibly|unclear|not|seems?)\b', clause, re.I
-            )
         if (
-            not observed
+            not check.get('observed_contact')
             or not reason
             or no_locator(box)
             or not box_inside(box, scope, rules.SCOPE_TOLERANCE)
@@ -262,10 +217,6 @@ def verified_contacts(relations, verdicts, decisions, disputed, scope):
         occupied.add(pair)
     return contacts
 
-_INSERTION_HOST = re.compile(
-    r'^The chamber containing (?:[a-z-]+ )*([A-Z0-9-]+) belongs to [^,]+? ([A-Z0-9-]+), not\b', re.I
-)
-
 def verified_insertions(relations, verdicts, decisions, disputed, scope, nodes):
     """Recover an insertion when the verifier explicitly identifies the corrected chamber."""
     occupied = {
@@ -284,24 +235,19 @@ def verified_insertions(relations, verdicts, decisions, disputed, scope, nodes):
             or counts[ident] != 1
             or ident in disputed
             or not check['reason'].strip()
+            or not check.get('observed_insertion_target')
             or decisions.get(ident) != 'unsupported'
             or rules.canonical_predicate(relation['predicate']) != 'inserted_into'
             or rules.relation_key(check) != rules.relation_key(relation)
         ):
             continue
         source = nodes[relation['source']]
-        article = check.get('observed_insertion_target')
-        if not article:
-            match = _INSERTION_HOST.match(check['reason'].strip())
-            if not match or rules.article_key(source.get('article_id') or '') != rules.article_key(match[1]):
-                continue
-            article = match[2]
         targets = [
             node['id']
             for node in nodes.values()
             if node['detail_id'] == source['detail_id']
             and node.get('article_id')
-            and rules.article_key(node['article_id']) == rules.article_key(article)
+            and rules.article_key(node['article_id']) == rules.article_key(check['observed_insertion_target'])
         ]
         box = check['bbox']
         if len(targets) != 1 or no_locator(box) or not box_inside(box, scope, rules.SCOPE_TOLERANCE):

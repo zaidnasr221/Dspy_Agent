@@ -141,7 +141,8 @@ SCOPE = [0, 0, 1, 1]
 
 def test_retains_contact_without_confirming_sealing():
     claim = dict(source='g', target='glass', predicate='seals_against', condition=None, bbox=EVIDENCE_BOX)
-    check = dict(claim, claim_id='r1', reason='The gasket meets the pane, but compression is unclear.')
+    reason = 'The gasket meets the pane, but compression is unclear.'
+    check = dict(claim, claim_id='r1', reason=reason, observed_contact=True)
     recovered = verified_contacts([claim], [check], {'r1': 'uncertain'}, set(), SCOPE)
     assert [r['predicate'] for r in recovered] == ['contacts']
     assert not verified_contacts([claim], [dict(check, observed_contact=False)], {'r1': 'uncertain'}, set(), SCOPE)
@@ -152,7 +153,8 @@ def test_corrected_chamber_requires_same_detail_and_located_evidence():
     check = dict(
         claim,
         claim_id='r1',
-        reason='The chamber containing cleat 17804 belongs to vent sash 32444, not vent frame 32443.',
+        reason='The chamber belongs to the sash, not to the frame.',
+        observed_insertion_target='32444',
     )
     nodes = dict(
         cleat=dict(id='cleat', article_id='17804', detail_id='d', bbox=EVIDENCE_BOX),

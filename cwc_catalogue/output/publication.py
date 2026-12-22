@@ -118,10 +118,9 @@ def publish(run, queue, units, identity, status, costs):
                 if stage == 'extract'
                 else record.get('tool_receipt', {})
             )
-            for response in (receipt, record.get('feedback_receipt', {})):
-                if response.get('raw_response'):
-                    raw = safe_path(run, response['raw_response'])
-                    copy_file(raw, snapshot / raw.relative_to(run))
+            if receipt.get('raw_response'):
+                raw = safe_path(run, receipt['raw_response'])
+                copy_file(raw, snapshot / raw.relative_to(run))
     for name in (
         'model_selection.json',
         'cost_ledger.json',

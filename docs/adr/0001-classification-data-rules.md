@@ -18,7 +18,7 @@ reviewed.
 
 | Rule | Implementation |
 |---|---|
-| 1.1 The catalogue's base unit is read from its intro pages ("all dimensions in mm"); every value follows it unless stated otherwise; mm when none is printed. | The first pages' native or OCR text is matched against `knowledge/catalogue_unit.json`; the unit is recorded in `data/internal/catalogue_unit.json`. |
+| 1.1 The catalogue's base unit is read from its intro pages ("all dimensions in mm"); every value follows it unless stated otherwise; mm when none is printed. | The first pages' native text and the reader's transcription of them (a scanned page has no native text) are matched against `knowledge/catalogue_unit.json`; the unit is recorded in `data/internal/catalogue_unit.json`. |
 | 1.2 Every value is converted to mm in the output. | Every length field (`knowledge/field_names.json`: the size and length properties, plus depth, edge_spacing, spacing) is in mm: a printed unit is converted, a number without a unit takes the catalogue unit, an offset without its own unit takes its value's. Other units (g/m, cm⁴, degrees), counts and codes stay as printed. |
 | 1.3 Every number in the output is positive; signs are used only inside calculations (offset direction). | abs() on every published number. |
 | 1.4 A calculation that gives 0 is kept, with a question. | `zero_value` question for depth, E/C after its offset, and converted values. |
@@ -28,7 +28,7 @@ reviewed.
 | Rule | Implementation |
 |---|---|
 | 2.1 Order veto: tables → single component → assembly component → else. On a conflict, the higher source wins, with a question. | Applied inside a detail (`assembly._pick`) and across the catalogue (`deliverables._merge`). Two different values from the **same** level on two pages: `null`, with a question (no source wins), also when one page prints several values (2026-12-08). A lower source printing another value on the same page is a question too; the higher source's value is kept (2026-12-08). The pages are those the values are printed on (their evidence), not the page of the detail that read them. |
-| 2.2 IDs match exactly ("A100" is not "A1001"). | IDs are keys; only spacing inside a printed number ("32 466" = "32466") is normalised. A footnote mark is part of the ID. A space between two digits is never part of a published `profile_id` ("100 200-4.5" is published "100200-4.5"); a space beside a letter is kept unless the joined form is printed elsewhere (2026-12-16). |
+| 2.2 IDs match exactly ("A100" is not "A1001"). | IDs are keys; only spacing inside a printed number ("32 466" = "32466") is normalised. A footnote mark is part of the ID. A space between two digits is never part of a published `profile_id` ("100 200-4.5" is published "100200-4.5"); a space beside a letter is kept unless the joined form is printed elsewhere (2026-12-16). One capital letter closing a compact number is part of it ("12345678N"; "12000 N" is a force) (2026-12-22). |
 | 2.3 Every match of an ID is a reference, in a dedicated JSON. | `data/references.json`: per `profile_id`, every place the model read it (page, detail or table, view, label). |
 
 ### 3. Identity

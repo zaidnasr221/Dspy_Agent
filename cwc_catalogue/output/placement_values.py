@@ -36,8 +36,11 @@ def _mm(value):
     return int(value) if float(value).is_integer() else round(value, 3)
 
 def _range(low, high):
-    """One printed value: a number, or [min, max] with a missing limit null ('max 300' is [null, 300])."""
+    """One printed value: a number, or [min, max] with a missing limit null ('max 300' is [null, 300]); a range
+    printed high to low ('15-12') is the same range."""
     low, high = (None if x is None else _mm(x) for x in (low, high))
+    if None not in (low, high):
+        low, high = sorted((low, high))
     return low if low == high else [low, high]
 
 def _value(fact):

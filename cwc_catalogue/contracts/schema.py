@@ -1,13 +1,17 @@
 """Schemas and structural validator adapted from the existing catalogue worker."""
 
 import math
-from typing import Literal
+from typing import Literal, TypeVar
 from cwc_catalogue.core.tool_protocol import ReplyRejected
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.json_schema import SkipJsonSchema
 
 class Record(BaseModel):
     model_config = ConfigDict(extra='forbid')
+
+# A field the reader is not asked for any more (left out of the schema it is sent): a saved reply holding it still reads.
+Kept = TypeVar('Kept')
+NotAsked = SkipJsonSchema[Kept | None]
 
 # Generic vocabularies (manufacturer independent). 'other' is always allowed with a clarification.
 SystemType = Literal['SG', 'CC', 'semi-SG']
@@ -43,8 +47,8 @@ class Node(Record):
     profile_role: ProfileRole | None = None
     role_clarification: str | None = Field(default=None, description="Required when profile_role is 'other'.")
     evidence_status: EvidenceStatus | None = None
-    inference_reason: str | None = None
-    missing_information: list[str] | None = None
+    inference_reason: NotAsked[str] = None
+    missing_information: NotAsked[list[str]] = None
 
 class RelationParticipant(Record):
     node_id: str
@@ -70,7 +74,7 @@ class Relation(Record):
         description='What on the page shows this relation: quoted text, or the callout/leader/contact seen in the drawing.',
     )
     fastener_id: str | None = None
-    relation_type: SkipJsonSchema[RelationType | None] = None  # follows from the predicate; kept for saved replies
+    relation_type: NotAsked[RelationType] = None  # follows from the predicate
     relation_clarification: str | None = Field(
         default=None, description='What connects the parts; required when the predicate gives the relation other.'
     )
@@ -80,8 +84,8 @@ class Relation(Record):
     engages_in: str | None = Field(default=None, description='Node ID the fastener finally engages in.')
     insertion_direction: InsertionDirection | None = None
     evidence_status: EvidenceStatus | None = None
-    inference_reason: str | None = None
-    missing_information: list[str] | None = None
+    inference_reason: NotAsked[str] = None
+    missing_information: NotAsked[list[str]] = None
     participants: list[RelationParticipant] | None = None
     fixing_evidence: Literal['engagement', 'alignment', 'fixing_location'] | None = None
     fastener_position: str | None = None
@@ -131,7 +135,7 @@ class Instruction(Record):
     sequence: int | None
     text: str
     condition: str | None
-    article_refs: list[str]
+    article_refs: NotAsked[list[str]] = None
     bbox: list[float] = Field(min_length=4, max_length=4)
 
 class PageResult(Record):

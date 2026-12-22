@@ -163,8 +163,7 @@ Work in this order:
      hardness. A third-party product keeps its printed material name in material and its maker as property
      manufacturer.
    - evidence_status: explicit when the part is named or numbered in print, visual when you identified
-     it from the drawing only (then say why in inference_reason). missing_information lists what the
-     page does not give about the part (e.g. 'screw size').
+     it from the drawing only.
 5. MEASUREMENTS. Only printed values; unit null unless printed or stated in a legend. 'subject' must be
    the ID of a node you created (a detail ID only for the angles of an assembly drawing, below). Never write a
    free-text description as subject.
@@ -325,7 +324,7 @@ Work in this order:
    If a single assembly relationship involves more parts, add participants with node_id and role,
    including both source and target. Include only parts shown or specified in this mechanism.
    For other and contacts, say in relation_clarification what connects the parts.
-   evidence_status: explicit for printed text, visual for a drawing reading (with inference_reason).
+   evidence_status: explicit for printed text, visual for a drawing reading.
    Installation/sequence pages: the movement between positions is NOT a relationship. Record it as
    instructions (step 7). Add a relationship only for the final assembled position, only between
    parts numbered or named in print, or the glass, and only once for the whole sequence.
@@ -343,9 +342,8 @@ unlabelled mullion:
   nodes: {"id": "n1", "article_id": "<article_no>", "kind": "gasket", "label": "<article_no> Gasket",
           "profile_role": "Gasket", "evidence_status": "explicit"},
          {"id": "n2", "article_id": null, "kind": "profile", "label": "mullion profile", "profile_role": null,
-          "evidence_status": "visual", "inference_reason": "vertical frame profile holding the glass"},
-         {"id": "n3", "article_id": null, "kind": "glass", "label": "glass", "evidence_status": "visual",
-          "inference_reason": "pane drawn between the gaskets"}
+          "evidence_status": "visual"},
+         {"id": "n3", "article_id": null, "kind": "glass", "label": "glass", "evidence_status": "visual"}
   relations: {"source": "n1", "predicate": "inserted_into", "target": "n2", "basis": "drawing_reading",
               "evidence": "gasket <article_no> drawn seated in the mullion groove"},
              {"source": "n1", "predicate": "seals_against", "target": "n3", "basis": "drawing_reading",

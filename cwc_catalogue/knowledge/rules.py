@@ -42,6 +42,7 @@ ARTICLE_PATTERNS = (
     r'[A-Za-z][A-Za-z0-9_.-]*(?:[  ][A-Za-z0-9_.-]+){1,3}',  # ALU 1234
     SPACED_ID + r'(?:-\d+(?:\.\d+)?)?',  # spaced article IDs ('12 345', '123 456') with optional variant suffix
     r'\d{5,10}(?:-\d+(?:\.\d+)?)?',  # compact article IDs with optional variant suffix
+    r'\d{5,10}[A-Z]',  # '12345678N': the letter is part of the number ('12000 N' is a force)
     r'\d{2,}(?:[.\-/]\d+){1,4}(?:[.\-][A-Za-z0-9-]+)?',  # 030.6400.--
 )
 TOOL_ARTICLE_PATTERNS = (r'\d{4}',)
@@ -67,7 +68,7 @@ TABLE_ARTICLE_TOKEN_PATTERNS = (
     r'\d{1,3}[A-Za-z]{1,4}\d{1,6}',
     r'[A-Z]{1,4}\d{3,8}',
     SPACED_ID,
-    r'\d{5,10}',
+    r'\d{5,10}[A-Z]?',
 )
 
 # Things that are never components and never relationship endpoints.

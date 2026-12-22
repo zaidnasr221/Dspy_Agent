@@ -4,7 +4,7 @@ from pathlib import Path
 
 import cwc_catalogue.extraction.agent as agent_module
 from cwc_catalogue.core.storage import read
-from cwc_catalogue.core.tool_protocol import FRESH_READ, IncompleteRead, ToolFailure
+from cwc_catalogue.core.tool_protocol import FRESH_READ, IncompleteRead, MalformedReply, ToolFailure
 from cwc_catalogue.extraction.agent import CatalogueAgent
 from helpers.pipeline import FakeBackend, pdf_file
 
@@ -105,3 +105,33 @@ def test_an_empty_extra_field_in_the_identity_reply_is_dropped_not_refused(tmp_p
     result = agent(pdf_url=pdf_file(tmp_path / 'f.pdf').as_uri())
     identity = read(Path(result.output_directory) / 'identity.json')
     assert identity['manufacturer_brand'] == 'Demo' and identity['unresolved'] == []
+
+class MalformedIdentity(FakeBackend):
+    """The identity reply is malformed the first `times` times."""
+
+    def __init__(self, calls, times):
+        super().__init__(calls)
+        self.times = times
+
+    def execute(self, task, prompt, schema, folder):
+        if task == 'identity' and self.calls.count('identity') < self.times:
+            self.calls.append(task)
+            raise MalformedReply('not JSON')
+        return super().execute(task, prompt, schema, folder)
+
+def _document(tmp_path, calls, times):
+    agent = CatalogueAgent(
+        out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda *_: MalformedIdentity(calls, times)
+    )
+    return read(Path(agent(pdf_url=pdf_file(tmp_path / 'f.pdf').as_uri()).output_directory) / 'document.json')
+
+def test_a_malformed_identity_reply_is_read_again_once(tmp_path):
+    calls = []
+    document = _document(tmp_path, calls, 1)
+    assert calls.count('identity') == 2 and document['manufacturer_brand'] == 'Demo' and document['unresolved'] == []
+
+def test_an_identity_that_fails_twice_says_how_it_is_read_again(tmp_path):
+    calls = []
+    document = _document(tmp_path, calls, 2)
+    assert calls.count('identity') == 2 and document['manufacturer_brand'] is None
+    assert '--out' in document['unresolved'][0] and 'next run' not in document['unresolved'][0]

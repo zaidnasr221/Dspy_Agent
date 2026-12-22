@@ -26,7 +26,7 @@ from cwc_catalogue.output.article_table import is_offset_fact
 from cwc_catalogue.output.questions import public, question, tidy
 from cwc_catalogue.output.units import UNIT_PAGES, catalogue_unit, fill_row_units, fill_units
 from cwc_catalogue.output.ocr_check import FILE as OCR_CHECK, findings
-from cwc_catalogue.output.readings import Collected, Scope, components, read_proposal, review_checks
+from cwc_catalogue.output.readings import Collected, Scope, components, read_proposal, review_checks, separate_columns
 
 DITTO = 'Ditto mark needs a source value'
 DELIVERABLE_FILES = ('article_db.json', 'relation_db.json', 'questions.json', 'references.json')
@@ -109,7 +109,6 @@ def _catalogue_outputs(run, scope, found):
         assembly_database,
         index,
         reference_links,
-        transcription,
         profile_regions,
         measurements,
     )
@@ -275,6 +274,7 @@ def _export(run, units, identity, status, costs):
     found = Collected()
     for path in sorted((run / 'proposals').glob('*.json')):
         read_proposal(run, read(path), units, scope, verdicts, review_errors, found)
+    separate_columns(found.registry)
     found.components = components(found.registry, scope)
     _review_findings(run, found.questions)
     catalogue = _catalogue_outputs(run, scope, found)

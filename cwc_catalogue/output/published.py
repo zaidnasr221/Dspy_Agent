@@ -94,6 +94,7 @@ def _infill_values(facts, unit):
         value = fact.get('value')
         if isinstance(value, list):  # a range read as [min, max]: one value, a missing limit null
             ends = [None if v is None else _degrees(round(abs(float(v)), 3)) for v in value]
+            ends = ends if None in ends else sorted(ends)
             found.setdefault(json.dumps(ends), ends)
             continue
         for part in str(value).split(' | '):
@@ -403,13 +404,13 @@ def _answer(article, answer, asked=(), notes=None):
             notes.append(f"{article['profile_id']}: quantity: what is each count per? {article['quantity']}")
         for placement in where:
             placement[field] = value
-        if field in ('edge_spacing', 'spacing', 'quantity'):  # only the answered field follows its placements
-            summary = _summary([dict(p, quantity_basis=b) for p, b in zip(article['placements'], bases)])
-            article[field] = summary[field]
-            if field == 'quantity':
-                article['other'].pop('quantity_basis', None)
-                if summary['quantity_basis']:
-                    article['other']['quantity_basis'] = summary['quantity_basis']
+        # only the answered field follows its placements
+        summary = _summary([dict(p, quantity_basis=b) for p, b in zip(article['placements'], bases)])
+        article[field] = summary[field]
+        if field == 'quantity':
+            article['other'].pop('quantity_basis', None)
+            if summary['quantity_basis']:
+                article['other']['quantity_basis'] = summary['quantity_basis']
     elif field in ARTICLE_FIELDS:
         article[field] = value
     elif value is None:

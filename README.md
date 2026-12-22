@@ -73,7 +73,6 @@ the same PDF always lands in the same folder.
 | `--pilot-pages 3,4` | Pages read first and source-checked before the rest; a failed pilot stops the run (with `--target-pages` too). |
 | `--workers N` | Read N regions at once after the pilot (1-16, default 8; more than 8 needs the API rate limit for it). |
 | `--retry-failed` / `--retry-pages 51,62` | Read again the failed jobs (all, or of these pages) in the same `--out`. A saved reply is replayed for free; add `--fresh-read` to pay for a new read instead. Not needed after a lost connection, a rate limit or a spent budget: the run stops, and the same command goes on from there. |
-| `--relation-feedback` | Recheck uncertain or unanswered relations with one more model call. |
 | `--index-only` | Download, render and index locally, with no model calls. |
 | `--replay --reuse <results>` | Rebuild the outputs from saved results, with no model calls. |
 | `--export-zip <path>` | Also write a data-only ZIP of the results. |

@@ -534,7 +534,6 @@ def detail_outputs(
     assembly_database,
     index,
     references=(),
-    source_text=(),
     profile_regions=(),
     measurements=(),
 ):

@@ -14,12 +14,17 @@ from cwc_catalogue.output.relationship_status import (
     occurrence_keys,
 )
 from collections import defaultdict
+import re
+import unicodedata
 
 from cwc_catalogue.postprocess import articles as article_index
+from cwc_catalogue.postprocess.lengths import LENGTH_FIELDS
 from cwc_catalogue.postprocess.scope import unnumbered_roles
 from cwc_catalogue.core.storage import read
 from cwc_catalogue.contracts.schema import validate
 from cwc_catalogue.knowledge import rules
+from cwc_catalogue.knowledge.fields import ARTICLE_FIELDS
+from cwc_catalogue.knowledge.numbers import length_units
 from cwc_catalogue.output.questions import question
 
 class Scope:
@@ -266,7 +271,7 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
     relations, questions = found.relations, found.questions
     checks = verdicts.get(uid, [])
     decisions = rules.relation_verdicts(value['relations'], checks)
-    disputed = disputed_claims(review_errors.get(uid, []), value['relations'], node_map)
+    disputed = disputed_claims(review_errors.get(uid, []), value['relations'])
     recovered_relations = verified_contacts(value['relations'], checks, decisions, disputed, unit['bbox'])
     recovered_relations += verified_insertions(value['relations'], checks, decisions, disputed, unit['bbox'], node_map)
     all_relations = value['relations'] + recovered_relations
@@ -353,6 +358,14 @@ def _add_relations(region, node_status, verdicts, review_errors, found):
             )
         )
 
+def _unit(text):
+    """The unit as printed, without the brackets a header prints it in ('(mm)') or a note on where it is printed
+    ('mm (as printed in header)'); None when there is none."""
+    unit = re.sub(r'\s*\([^()]*\bprinted\b[^()]*\)$', '', (text or '').strip())
+    bracketed = re.fullmatch(r'[(\[]\s*([^()\[\]]+?)\s*[)\]]', unit)
+    unit = bracketed[1] if bracketed else unit
+    return None if unit in ('', 'unknown', 'none') else unit
+
 def _add_measurements(region, found):
     value = region.value
     provenance, key, entity_keys, detail_keys, node_map = (
@@ -368,9 +381,7 @@ def _add_measurements(region, found):
         all_measurements, lambda m: [m['subject'], m['property'], m['value'], m['unit'], m['datum'], m['condition']]
     )
     for m, local in zip(all_measurements, measurement_keys):
-        item = dict(m)
-        if item['unit'] in ['', 'unknown', '(none)']:
-            item['unit'] = None
+        item = dict(m, unit=_unit(m['unit']))
         # A local ID shared by a part and a detail names the part (node first).
         subject = m['subject']
         subject_id = entity_keys[subject] if subject in entity_keys else detail_keys[subject]
@@ -404,6 +415,11 @@ def _own_columns(columns, id_columns, i):
 def _add_tables(region, found):
     value, scoped, provenance, key = region.value, region.scoped, region.provenance, region.key
     tables, rows, registry, questions = found.tables, found.rows, found.registry, found.questions
+    asked = {  # a part's number that is no article number has its question already (_add_entities)
+        rules.article_key(q['message'])
+        for q in questions
+        if q['category'] == 'unresolved_article_label' and q['provenance']['pdf_page'] == region.n
+    }
     for t in value['tables']:
         table_key = key('table', t['id'])
         tables.append(
@@ -418,6 +434,7 @@ def _add_tables(region, found):
             )
         )
         id_columns = article_index.article_columns(t)
+        units = [_unit(u) for u in t['units']]
         for i, row in enumerate(t['rows'], 1):
             rows.append(
                 dict(
@@ -425,7 +442,7 @@ def _add_tables(region, found):
                     row_number=i,
                     title=t['title'],
                     headers=t['columns'],
-                    units=[None if u in ['', 'unknown', '(none)'] else u for u in t['units']],
+                    units=units,
                     canonical_id=key('table_row', t['id'], i),
                     canonical_table_id=table_key,
                     original_table_id=t['id'],
@@ -447,7 +464,7 @@ def _add_tables(region, found):
                                 literal_article_id=ref,
                                 title=t['title'],  # a table's title is the condition of its rows
                                 headers=t['columns'][start:end],
-                                units=t['units'][start:end],
+                                units=units[start:end],
                                 cells=row['cells'][start:end],
                                 footnotes=t['footnotes'],
                                 provenance=provenance(row['bbox']),
@@ -456,7 +473,7 @@ def _add_tables(region, found):
                     for ref in drawing_refs:
                         where = provenance(row['bbox'])
                         questions.append(question('drawing_reference_in_article_column', f'{col}: {ref}', where))
-                    if leftover:
+                    if leftover and rules.article_key(leftover) not in asked:
                         where = provenance(row['bbox'])
                         questions.append(question('unparsed_table_article_cell', f'{col}: {leftover}', where))
 
@@ -478,6 +495,29 @@ def _add_instructions(region, found):
     )
     questions.extend(question('source_or_model_question', q, provenance(unit['bbox'])) for q in value['unresolved'])
     transcription.extend(dict(**s, provenance=provenance(s['bbox'])) for s in record.get('source_text', []))
+
+def separate_columns(registry):
+    """Two columns of one table told apart only by letter case, with different units ('A' in cm2, 'a' in mm), are two
+    properties, and a field's name has no letter case: wherever the catalogue prints them, their headers carry
+    the unit they are published in ('A (cm2)', a length 'a (mm)'). A main field or a size of the article keeps its
+    name."""
+    rows = [o for observations in registry.values() for o in observations if o['kind'] == 'table_reference']
+    told_by_case = set()
+    for row in rows:
+        printed = defaultdict(dict)
+        for header, unit in zip(row['headers'], row['units']):
+            printed[rules.norm(header)][header] = unit
+        told_by_case |= {name for name, units in printed.items() if len(set(units.values())) > 1}
+    told_by_case = {n for n in told_by_case if article_index.field_name(n) not in {*ARTICLE_FIELDS, *LENGTH_FIELDS}}
+
+    def named(header, unit):
+        if not unit or rules.norm(header) not in told_by_case:
+            return header
+        unit = 'mm' if unit.lower() in length_units() else unicodedata.normalize('NFKC', unit)
+        return f'{header} ({unit})'
+
+    for row in rows:
+        row['headers'] = [named(header, unit) for header, unit in zip(row['headers'], row['units'])]
 
 def components(registry, scope):
     namespace, component_scope, brand, system = scope.namespace, scope.component_scope, scope.brand, scope.system

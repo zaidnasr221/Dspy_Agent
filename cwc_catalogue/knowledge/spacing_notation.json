@@ -54,6 +54,7 @@
     "min.",
     "minimum",
     ">=",
+    ">",
     "≥",
     "not less than",
     "at least"
@@ -63,6 +64,7 @@
     "max.",
     "maximum",
     "<=",
+    "<",
     "≤",
     "not more than",
     "up to"

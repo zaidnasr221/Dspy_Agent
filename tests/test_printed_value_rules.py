@@ -496,3 +496,24 @@ def test_sizes_joined_keep_their_printed_limit():
     article['other']['gasket_size'] = dict(value=8.0, unit='mm', evidence=_ref(22))
     D._printed_constraint(article, rows)
     assert article['constraint']['value'] == 'min 5 mm | 8 mm'
+
+def test_a_cell_of_dashes_only_prints_nothing():
+    from cwc_catalogue.postprocess.scope import is_blank
+
+    for value in ('', '-', '----', '—', '- / -', '( )', 'N/A'):
+        assert is_blank(value), value
+    for value in ('0', 'x', '\u25cf', '-5', 'a / b'):
+        assert not is_blank(value), value
+
+def test_a_range_printed_high_to_low_is_published_low_to_high():
+    from cwc_catalogue.output.placement_values import _value
+    from cwc_catalogue.output.published import _infill_values
+
+    assert _value(dict(value='15-12 mm')) == [12, 15] and _value(dict(value=[15, 12], unit='mm')) == [12, 15]
+    assert _infill_values([dict(value=[28, 24], unit='mm')], 'mm') == [[24, 28]]
+
+def test_a_greater_or_less_sign_is_a_printed_limit():
+    from cwc_catalogue.knowledge.numbers import parse_length
+
+    assert parse_length('> 50 mm') == (50, 'minimum') and parse_length('<300 mm') == (300, 'maximum')
+    assert parse_length('>= 50 mm') == (50, 'minimum') and parse_length('<= 300 mm') == (300, 'maximum')

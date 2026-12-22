@@ -115,3 +115,18 @@ def test_symbol_definitions_come_from_used_and_referenced_pages_verbatim():
     assert item['printed_values'] == ['d = 250mm', 'd = 300mm']  # page 11 is neither used nor referenced
     assert item['formulas'] == ['P = F / (d . x / 2)'] and item['related_notes'] == ['F is the maximum load per holder']
     assert 'n' not in [entry['symbol'] for entry in symbol_definitions(rows, links, spans)]
+
+def test_the_rows_of_a_table_do_not_hide_that_its_page_shows_window_hardware():
+    from helpers.rows import article_row, detail_output
+
+    drawn = dict(detail_output(7, 'assembly_section_2d', [article_row('o1', 'H1')]), title='Window friction stay')
+    rows = [
+        dict(
+            detail_output(7, 'table', [article_row(f't{i}', 'H1')]),
+            detail_id=f'table-row:{i}',
+            title='Article table row',
+        )
+        for i in range(3)
+    ]
+    article_db, _ = deliverables.build('C', [drawn, *rows])
+    assert article_db['articles'][0]['other']['scope']['value'] == 'non_curtain_wall'

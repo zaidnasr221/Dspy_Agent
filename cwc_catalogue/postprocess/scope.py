@@ -111,9 +111,15 @@ def not_article_values():
     """Names of columns that hold no value of the article (the page a table points to)."""
     return frozenset(_rules().get('not_article_values', ()))
 
+# dashes, and the slash or brackets between them
+NOTHING = re.compile(r'[-\u2010-\u2015\u2212_/()\s]*')
+
 def is_blank(value):
-    """A value printing nothing ('', '-', 'n/a'): scope_rules.json blank_values."""
-    return isinstance(value, str) and ' '.join(value.split()).casefold() in _blank_values()
+    """A value printing nothing: dashes only, of any number and kind ('-', '----', '- / -'), or a word saying so
+    ('n/a': scope_rules.json blank_values)."""
+    if not isinstance(value, str):
+        return False
+    return NOTHING.fullmatch(value) is not None or ' '.join(value.split()).casefold() in _blank_values()
 
 @lru_cache(maxsize=None)
 def _blank_values():

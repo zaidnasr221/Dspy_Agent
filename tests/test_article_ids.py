@@ -42,3 +42,13 @@ def test_the_reader_is_offered_supports_but_not_its_inverse():
     guide = rules.predicate_guide()
     assert '- supports:' in guide and 'supported_by' not in guide
     assert rules.canonical_predicate('supported_by') == 'supported_by'  # saved readings still read
+
+def test_a_compact_number_ending_in_a_letter_is_an_article_number_and_a_force_is_not():
+    from cwc_catalogue.document.source import article_mentions
+
+    for number in ('12345678N', '1234567A', '12345B'):
+        assert rules.literal_article(number) and rules.table_articles(number)[0] == [number], number
+        assert set(rules.table_articles(f'{number} / 123456')[0]) == {number, '123456'}
+        assert article_mentions(f'see {number} below') == {number}
+    for value in ('1200N', '12000 N', '12000kN', '12345mm', '12345 kg'):
+        assert not rules.literal_article(value), value

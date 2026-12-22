@@ -65,9 +65,12 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # region_extraction 26, selected_source_verification 10: a text with no leader line is placed by one shared rule
 # (its mark, the part it names, the shape it stands at, its drawing, the page last), and a footnote's mark beside a
 # name or a value is read like one beside a number (2026-12-22).
+# region_extraction 27: the reader is no longer asked for what no output uses (why a part is seen, what is missing about
+# it, the articles of an instruction); a compact number ending in a letter is an article number; '>' and '<' are limits
+# (2026-12-22).
 STAGE_VERSIONS = {
     'document_identity': 2,
-    'region_extraction': 26,
+    'region_extraction': 27,
     'selected_source_verification': 10,
     'relationship_verification': 10,
 }
