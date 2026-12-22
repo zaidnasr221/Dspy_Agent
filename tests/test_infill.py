@@ -16,7 +16,7 @@ def _infill(page, value, name='infill_mm'):
 
 def test_the_infill_column_is_the_parts_infill_constraint_as_printed():
     from cwc_catalogue.output.published import _infill_values
-    from cwc_catalogue.postprocess.deliverables import infill_name
+    from cwc_catalogue.postprocess.names import infill_name
 
     assert infill_name('infill_mm') and infill_name('glass_thickness') and infill_name('Infill')
     assert not infill_name('length_edge_as_per_infill_dim') and not infill_name('nominal_space')  # not an infill

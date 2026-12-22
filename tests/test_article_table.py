@@ -484,6 +484,6 @@ def test_unnumbered_articles_are_left_out_of_the_table(monkeypatch):
     ],
 )
 def test_length_comparison_defaults_bounds(field, left, right, expected):
-    from cwc_catalogue.postprocess.deliverables import _same
+    from cwc_catalogue.postprocess.merge import _same
 
     assert _same(left, right, field) is expected

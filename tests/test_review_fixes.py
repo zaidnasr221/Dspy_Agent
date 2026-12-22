@@ -1,8 +1,9 @@
 """The whole-code review of 2026-12-09 (A1-A4, B1-B20): each finding as the case that showed it."""
 
 from cwc_catalogue.postprocess import deliverables as D
-from cwc_catalogue.postprocess.conflicts import conflict_text
+from cwc_catalogue.postprocess.conflicts import conflict_text, merge_conflicts
 from cwc_catalogue.postprocess.lengths import length_key
+from cwc_catalogue.postprocess.sizes import _width_height, nonnumeric_depth
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.output.article_table import build_article_table
 from cwc_catalogue.output.published import apply_answers, publish
@@ -93,8 +94,8 @@ def test_b2_a_stated_depth_left_null_keeps_its_own_question():
     assert 'constraint' not in article and [c['field'] for c in article['conflicts']] == ['depth']
 
 def test_b3_a_printed_range_or_diameter_read_as_depth_is_a_size_not_a_rule():
-    assert not D.nonnumeric_depth(dict(value='6-7', unit='mm')) and not D.nonnumeric_depth(dict(value='Ø8'))
-    assert D.nonnumeric_depth(dict(value='L - 92'))
+    assert not nonnumeric_depth(dict(value='6-7', unit='mm')) and not nonnumeric_depth(dict(value='Ø8'))
+    assert nonnumeric_depth(dict(value='L - 92'))
 
 def test_b4_b5_values_of_both_ends_and_of_one_end():
     same_page = D._merge([_edge(100.0, None, 42), _edge(150.0, 'x0', 42)])  # one page: both kept
@@ -105,9 +106,7 @@ def test_b4_b5_values_of_both_ends_and_of_one_end():
 
 def test_b6_each_place_is_its_own_question_and_says_where():
     x0, x1 = ['', 'edge top', None, 'x0'], ['', 'edge top', None, 'x1']
-    merged = D.merge_conflicts(
-        [_conflict('edge_spacing', '100', '150', x0), _conflict('edge_spacing', '200', '250', x1)]
-    )
+    merged = merge_conflicts([_conflict('edge_spacing', '100', '150', x0), _conflict('edge_spacing', '200', '250', x1)])
     assert [conflict_text(c) for c in merged] == [
         'edge_spacing (edge top, x0): 100 (p1) | 150 (p2)',
         'edge_spacing (edge top, x1): 200 (p1) | 250 (p2)',
@@ -159,7 +158,7 @@ def test_b16_a_range_printed_high_to_low_is_the_same_range():
 
 def test_b17_a_width_and_a_height_of_unknown_pages_are_not_joined():
     article = dict(other=dict(printed_width=dict(value=12.0, unit='mm'), printed_height=dict(value=8.0, unit='mm')))
-    D._width_height(article)
+    _width_height(article)
     assert 'printed_width_height' not in article['other']
 
 def test_b18_a_step_a_drawing_or_a_page_label_is_no_article():

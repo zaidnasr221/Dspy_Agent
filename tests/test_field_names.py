@@ -22,7 +22,8 @@ def test_the_old_knowledge_files_are_gone():
     }
 
 def test_a_glazing_or_glass_thickness_column_with_its_unit_is_the_infill():
-    from cwc_catalogue.postprocess.deliverables import INFILL_WORDS, infill_name
+    from cwc_catalogue.postprocess.composites import INFILL_WORDS
+    from cwc_catalogue.postprocess.names import infill_name
 
     for header in ('Glazing mm', 'xGl', 'Infill mm'):
         assert infill_name(field_name(header), dict(value=6)), header

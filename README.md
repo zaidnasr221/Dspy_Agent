@@ -159,8 +159,8 @@ Environment variables (in `.env` or the shell):
                               detail outputs, article index, per-detail JSON
   coverage.json               status of the run, which pages are complete / remaining, and why each
                               missing region is missing (missing_regions: job status, error type/message)
-  cost_summary.json           budget, spent and reserved amounts
-  cost_ledger.json            one row per paid call
+  cost_summary.json           budget, spent (in all and per stage) and reserved amounts
+  cost_ledger.json            one row per paid call, with its stage (preflight.task)
   publication.json            which snapshot is the current published result
   answers.json                written by the reviewer: answers applied by the next run (docs/output-format.md)
   snapshots/                  the current published result and the one before it, kept unchanged

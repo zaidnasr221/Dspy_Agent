@@ -9,6 +9,7 @@ from cwc_catalogue.output.article_table import (
     article_table_review_questions,
     article_table_value_questions,
 )
+from collections import defaultdict
 import json
 import os
 
@@ -56,23 +57,18 @@ def _review_findings(run, questions):
                 )
             )
 
-def _apply_catalogue_unit(run, measurements):
-    """The catalogue's base unit (output/units.py), read from the first pages' native or OCR text, given to every
-    length printed without a unit; the unit and its page are recorded in data/internal/catalogue_unit.json."""
-    texts = {}
+def _apply_catalogue_unit(run, measurements, transcription):
+    """The catalogue's base unit (output/units.py), read from the first pages' native text and the model's
+    transcription of them (a scanned page has no native text), given to every length printed without a unit; the
+    unit and its page are recorded in data/internal/catalogue_unit.json."""
+    texts = defaultdict(list)
     for number in range(1, UNIT_PAGES + 1):
-        # Native text, and the search OCR of a scanned page when it was made.
-        parts = [
-            read(path).get(key) or ''
-            for path, key in (
-                (run / 'index' / f'p{number:04}.json', 'native_text'),
-                (run / 'search_ocr_v1' / f'p{number:04}.json', 'text'),
-            )
-            if path.exists()
-        ]
-        if parts:
-            texts[number] = '\n'.join(parts)
-    unit, page = catalogue_unit(texts)
+        page = run / 'index' / f'p{number:04}.json'
+        if page.exists():
+            texts[number].append(read(page).get('native_text') or '')
+    for span in transcription:
+        texts[span['provenance']['pdf_page']].append(span['text'])
+    unit, page = catalogue_unit({number: '\n'.join(parts) for number, parts in texts.items()})
     filled = fill_units(
         measurements, unit, lambda m: article_index.field_name(m['property']) in LENGTH_FIELDS or is_offset_fact(m)
     )
@@ -91,7 +87,7 @@ def _catalogue_outputs(run, scope, found):
         found.instructions,
     )
     questions, transcription = found.questions, found.transcription
-    _apply_catalogue_unit(run, measurements)
+    _apply_catalogue_unit(run, measurements, transcription)
     # Separately printed offsets are linked once, so article_db and the article table use the same offset.
     found.edge_linked = link_edge_offsets(
         measurements, {n['canonical_id']: n.get('canonical_component_id') or n['canonical_id'] for n in entities}

@@ -134,7 +134,13 @@ class OpenAIResponses(HttpBackend):
         reserve = (count * write + maximum * price['output_per_million']) / 1_000_000
         attempt = self.budget.reserve(
             request_hash,
-            dict(backend='OpenAI Responses', model=self.model, input_tokens=count, max_output_tokens=maximum),
+            dict(
+                backend='OpenAI Responses',
+                task=task,
+                model=self.model,
+                input_tokens=count,
+                max_output_tokens=maximum,
+            ),
             amount=reserve,
         )
         response = self.paid(attempt, dict(base, max_output_tokens=maximum, store=False))

@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from cwc_catalogue.core.storage import dump, filehash, objecthash, read, result_path, safe_path
 from cwc_catalogue.core.queue import WorkQueue
 from cwc_catalogue.core.reading_contract import contract, write_contract
-from cwc_catalogue.document.source import acquire, index, make_units, split_unit, drawing_unit, drawing_cut
+from cwc_catalogue.document.source import acquire, index, reuse_index, make_units, split_unit, drawing_unit, drawing_cut
 from cwc_catalogue.document.source import prepare_images, catalogue_support, scanned_page
 from cwc_catalogue.contracts.schema import Identity, VisualResult, VisualReview, RelationCheck, prune, validate
 from cwc_catalogue.contracts.normalize import UNASSIGNED_DETAIL, normalize
@@ -392,7 +392,7 @@ class CatalogueAgent(SourceChecks):
         for n in selected:
             shutil.copy2(self.run / 'images' / f'p{n:04}.png', folder / f'page{n:04}.png')
         prompt = IDENTITY_RULES + str(selected)
-        reply = self.backend.execute('identity', prompt, Identity.model_json_schema(), folder)
+        reply = execute_typed(self.backend, 'identity', prompt, Identity, folder)
         identity = Identity.model_validate(reply['output']).model_dump()
         if any(p not in selected for p in identity['evidence_pages']):
             raise ReplyRejected('Identity evidence references an unseen page')
@@ -471,10 +471,12 @@ class CatalogueAgent(SourceChecks):
                 raise ValueError('Checkpoint inputs/outputs changed; preserve this run and inspect it before resuming')
             if self.retry_failed or self.retry_pages:
                 self._retry_requested()
+            bundle = existing_bundle(self.reuse, source_sha) if self.reuse else None
             print('[local_index] started', flush=True)
+            if bundle:
+                reuse_index(self.run, bundle[0])
             pages = self.profiling.call('local_index', index, self.run, self.queue)
             print('[local_index] completed:', len(pages), 'pages', flush=True)
-            bundle = existing_bundle(self.reuse, source_sha) if self.reuse else None
             answers = Path(self.reuse or self.run) / 'answers.json'
             copy = self.run / 'answers.json'
             # the reviewer's answers go along, the latest ones: answers edited in the reused folder are taken again

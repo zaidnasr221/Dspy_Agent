@@ -10,6 +10,7 @@ from cwc_catalogue.backends.model import model_prices, resolve_model, side_tool_
 from cwc_catalogue.backends.openai_api import OpenAIResponses
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.backends.budget import BudgetStopped
+from helpers.anthropic import backend as anthropic_backend
 
 PACKAGE = Path(model_module.__file__).resolve().parents[1]
 
@@ -197,3 +198,18 @@ def test_an_overrun_stops_calls_the_money_left_cannot_cover(tmp_path):
     plain.reserve('c', {})
 
 # #204: the fixing-trace command releases what a timed-out call held, even when the run stops on it.
+
+@pytest.mark.parametrize('provider', ['openai', 'anthropic'])
+def test_the_ledger_names_the_stage_of_each_call_and_the_summary_its_cost(tmp_path, monkeypatch, provider):
+    if provider == 'openai':
+        api = backend(tmp_path, monkeypatch, 'gpt-6.1-sol', dict(input_tokens=1000, output_tokens=200))
+        monkeypatch.setattr(api, 'prices', dict(api.prices, max_standard_input_tokens=2_000_000))
+        folder = tmp_path / 'inputs'
+    else:
+        api, folder = anthropic_backend(tmp_path, monkeypatch, [])
+    costs = {
+        task: api.execute(task, f'read {task}', {}, folder)['reported_cost_usd'] for task in ('identity', 'review')
+    }
+    rows = json.loads((tmp_path / 'cost_ledger.json').read_text(encoding='utf-8'))
+    assert [row['preflight']['task'] for row in rows] == ['identity', 'review']
+    assert Budget(tmp_path, 50, 0.5).summary()['reported_cost_usd_by_task'] == pytest.approx(costs)

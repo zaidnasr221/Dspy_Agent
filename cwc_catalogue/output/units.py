@@ -26,7 +26,7 @@ SECTION = re.compile(r'(\d+(?:\.\d+)?)\s*[xX×*]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)
 def catalogue_unit(page_texts):
     """The catalogue's base length unit, read from a printed note such as "all dimensions in mm" on its first
     pages (knowledge/catalogue_unit.json); the configured default (mm) when none is printed.
-    page_texts: {pdf_page: native text}. Returns (unit, pdf_page or None)."""
+    page_texts: {pdf_page: its text}. Returns (unit, pdf_page or None)."""
     config = knowledge('catalogue_unit')
     words = {name: unit for name, unit in config['unit_names'].items() if not name.startswith('_')}
     names = alternatives({unit for unit in length_units() if unit.isalpha()} | set(words))

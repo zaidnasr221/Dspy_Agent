@@ -229,7 +229,7 @@ def test_the_parts_of_a_composite_are_not_also_used_with_it():
     assert [a['relation'] for a in assemblies['assemblies']] == ['composed']
 
 def test_a_one_word_name_inside_another_is_another_name():
-    from cwc_catalogue.postprocess.deliverables import _printed_role
+    from cwc_catalogue.postprocess.merge import _printed_role
 
     def row(description):
         return dict(other=dict(description=dict(value=description)), profile_role='other')

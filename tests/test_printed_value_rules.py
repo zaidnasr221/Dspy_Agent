@@ -6,6 +6,7 @@ from cwc_catalogue.postprocess.articles import field_name
 from cwc_catalogue.postprocess.assembly import _edge
 from cwc_catalogue.postprocess.catalogue_databases import _edge_distance
 from cwc_catalogue.postprocess.lengths import comparison_key
+from cwc_catalogue.postprocess.names import BESIDE_SHAPE, IN_NAME, SIZES
 from cwc_catalogue.evaluation.sheet_score import _given
 from cwc_catalogue.output.article_table import _quantity as table_quantity, link_edge_offsets
 from cwc_catalogue.output.placement_values import _quantity, placement
@@ -200,8 +201,8 @@ def test_the_size_beside_the_shape_is_the_constraint_and_the_name_size_only_with
     D._printed_constraint(named_only, [({}, _table(49))])
     assert named_only['constraint']['value'] == 8  # no other size printed: the name's
     # older readings name the size beside the shape their own way; a section number is no size
-    assert {field_name(n) for n in ('shape', 'shape range', 'section_size', 'size_range')} <= set(D.BESIDE_SHAPE)
-    assert field_name('Section No.') not in D.SIZES
+    assert {field_name(n) for n in ('shape', 'shape range', 'section_size', 'size_range')} <= set(BESIDE_SHAPE)
+    assert field_name('Section No.') not in SIZES
 
 def test_the_table_wins_and_a_profile_sheet_size_inside_its_range_agrees():
     table = dict(value=[6.0, 7.0], unit='mm', evidence=_ref(22))
@@ -243,7 +244,7 @@ def test_a_size_the_part_is_made_for_is_read_like_a_size_in_its_name():
     # the size beside the shape comes first; the size it is made for stays in other, never asked about
     assert (both['constraint']['value'], both['conflicts']) == (20, [])
     assert both['other']['size_for']['value'] == '12 x 6'
-    assert 'size_for' in D.SIZES and 'size_for' in D.IN_NAME
+    assert 'size_for' in SIZES and 'size_for' in IN_NAME
 
 def test_sizes_that_agree_give_the_range_and_one_size_alone_stays_one_size():
     rows = [({}, _table(22)), ({}, dict(page=58, view_type='profile_2d'))]

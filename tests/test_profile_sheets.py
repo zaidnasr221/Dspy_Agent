@@ -2,7 +2,8 @@
 second only to the article's table, before the drawings the article appears in. Any catalogue."""
 
 from cwc_catalogue.postprocess.assembly import _pick
-from cwc_catalogue.postprocess.deliverables import _merge, printed_name
+from cwc_catalogue.postprocess.merge import _merge
+from cwc_catalogue.postprocess.names import printed_name
 
 def fact(value, subject, table=False):
     return dict(

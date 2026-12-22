@@ -14,7 +14,7 @@ def _publish(row):
     return publish(article_db, relation_db, build_article_table(article_db, []))[0]['articles'][0]
 
 def test_a_size_named_by_a_kind_of_part_is_the_articles_own_only_when_its_name_holds_it():
-    from cwc_catalogue.postprocess.deliverables import other_name
+    from cwc_catalogue.postprocess.names import other_name
 
     assert other_name('gasket_thickness', 'Inner glazing gasket') == 'size'  # the gasket's own: its constraint
     assert other_name('gasket_thickness', 'Glazing adaptor') == 'gasket_thickness'  # another part's: kept

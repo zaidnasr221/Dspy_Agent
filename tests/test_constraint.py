@@ -1,7 +1,7 @@
 """Every size printed for an article is its constraint (engineering decision): a gasket's "5 mm", a range
 "6-7 mm", a size read as its depth. depth is only 2 x |edge offset| (_offset_depth)."""
 
-from cwc_catalogue.postprocess.deliverables import _printed_constraint as _build
+from cwc_catalogue.postprocess.sizes import _printed_constraint as _build
 from helpers.conflicts import conflict, texts
 
 def _size(value, page, unit='mm', bound='exact'):
@@ -75,7 +75,7 @@ def test_constraint_evidence_has_no_repeats():
     assert article['constraint']['evidence'] == [page]
 
 def test_a_printed_range_is_a_number_not_a_symbolic_depth():
-    from cwc_catalogue.postprocess.deliverables import nonnumeric_depth
+    from cwc_catalogue.postprocess.sizes import nonnumeric_depth
 
     assert not nonnumeric_depth(dict(value=[6.0, 7.0], unit='mm', bound='interval'))
     assert nonnumeric_depth(dict(value='d/2', unit=None))
@@ -114,7 +114,7 @@ def test_a_depth_conflict_becomes_a_constraint_conflict_and_the_first_source_is_
     assert drawing['constraint']['value'] == 5 and drawing['conflicts'] == []
 
 def test_depth_is_twice_the_edge_offset_and_different_offsets_are_a_conflict():
-    from cwc_catalogue.postprocess.deliverables import _offset_depth
+    from cwc_catalogue.postprocess.sizes import _offset_depth
 
     def row(offset, page):
         reference = dict(rail_end='x0', measured_from='dimension_line', offset=offset, offset_unit='mm')
@@ -136,13 +136,13 @@ def test_depth_is_twice_the_edge_offset_and_different_offsets_are_a_conflict():
 
 def test_one_printed_number_in_two_forms_is_not_a_conflict():
     from cwc_catalogue.postprocess.conflicts import merge_conflicts
-    from cwc_catalogue.postprocess.deliverables import _same
+    from cwc_catalogue.postprocess.merge import _same
 
     assert _same(dict(value='265', unit='g/m'), dict(value=265.0, unit='g/m'), 'weight')
     assert merge_conflicts([conflict('weight: 265 g/m (p84) | 265.0 g/m (p84)')]) == []
 
 def test_sizes_read_under_several_names_are_one_conflict_and_sizes_of_two_pages_stay_a_conflict():
-    from cwc_catalogue.postprocess.deliverables import _size_conflicts_once
+    from cwc_catalogue.postprocess.sizes import _size_conflicts_once
 
     sizes = ['shape: 20.5 mm (p25) | 14.5 mm (p49)', 'constraint: 20.5 mm (p8) | 14.5 mm (p51)']
     article = dict(conflicts=[conflict(c) for c in [*sizes, 'material: PVC (p8) | Polyamide (p49)']])
@@ -165,7 +165,7 @@ def test_a_table_size_is_the_constraint_and_sizes_of_one_page_are_all_kept():
     assert rows['constraint']['value'] == '14.5 mm | 20.5 mm'
 
 def test_a_depth_from_a_table_is_kept_over_a_drawing_with_the_conflict():
-    from cwc_catalogue.postprocess.deliverables import _offset_depth
+    from cwc_catalogue.postprocess.sizes import _offset_depth
 
     def row(offset, page, view):
         reference = dict(rail_end='x0', measured_from='dimension_line', offset=offset, offset_unit='mm')
@@ -183,7 +183,7 @@ def _row(page, other, conflicts=()):
     return row, dict(page=page, view_type='table', detail_id=f't{page}', title='t')
 
 def test_values_differing_on_one_page_are_all_kept_and_only_two_pages_are_a_conflict():
-    from cwc_catalogue.postprocess.deliverables import _merge
+    from cwc_catalogue.postprocess.merge import _merge
 
     infill = dict(value='28 mm', unit=None, evidence=[dict(page=22, kind='table')])
     rows = [_row(22, dict(infill_mm=infill), [conflict('infill_mm: 28 mm (p22) | 30 mm (p22)')])]
@@ -241,7 +241,7 @@ def test_values_of_one_page_printed_on_two_lines_are_kept_too():
     # #406: a value printed on two lines ('LA026\n(Black)') was not read back from the conflict text, so the
     # values of one page were dropped instead of kept 'a | b'
     from cwc_catalogue.postprocess.conflicts import find_conflict
-    from cwc_catalogue.postprocess.deliverables import _merge
+    from cwc_catalogue.postprocess.merge import _merge
 
     found = find_conflict('glass_holder', [(dict(value='LA025'), 22), (dict(value='LA026\n(Black)'), 22)])
     record = _merge([_row(22, dict(glass_holder=dict(value='LA025', evidence=[dict(page=22)])), [found])])
@@ -249,7 +249,7 @@ def test_values_of_one_page_printed_on_two_lines_are_kept_too():
     assert record['other']['glass_holder']['value'] == 'LA025 | LA026 (Black)' and record['conflicts'] == []
 
 def test_sizes_named_in_other_ways_are_read_by_their_words():
-    from cwc_catalogue.postprocess.deliverables import other_name
+    from cwc_catalogue.postprocess.names import other_name
 
     assert other_name('Nominal gasket size', 'Inner gasket') == 'nominal_size'  # the gasket's own size
     assert other_name('Nominal gasket size', 'Glazing adaptor') == 'nominal_gasket_size'  # another part's
@@ -262,7 +262,7 @@ def test_sizes_named_in_other_ways_are_read_by_their_words():
     assert other_name('glazing_joint_width') == 'glazing_joint_width'
 
 def test_a_size_in_other_agreeing_with_the_constraint_is_dropped():
-    from cwc_catalogue.postprocess.deliverables import _sizes_taken
+    from cwc_catalogue.postprocess.sizes import _sizes_taken
 
     article = dict(
         constraint=dict(value=[5, 7], unit='mm'), other=dict(nominal_size=dict(value='6 mm'), size=dict(value='9 mm'))

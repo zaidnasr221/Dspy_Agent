@@ -4,6 +4,7 @@ import pytest
 
 from cwc_catalogue.extraction.agent import CatalogueAgent
 from cwc_catalogue.core.storage import dump, read
+from cwc_catalogue.document import source
 from helpers.pipeline import FakeBackend, pdf_file
 
 class NamedReviewError(FakeBackend):
@@ -231,3 +232,28 @@ def test_non_component_kind_uses_normalized_spelling():
         dict(edge, predicate='fastened_with'), dict(kind='profile'), dict(kind='glass'), False
     )
     assert status == 'invalid' and 'fastened_by_target_is_not_fastener' in reasons
+
+def test_a_replay_takes_the_saved_page_index_and_reads_again_only_what_does_not_match(tmp_path, monkeypatch):
+    pdf = pdf_file(tmp_path / 'fixture.pdf', pages=3)
+    saved = CatalogueAgent(out=tmp_path / 'live', budget_usd=9, backend_factory=lambda r, b: FakeBackend([]))(
+        pdf_url=pdf.as_uri()
+    )
+    snapshot, read_pages, index_page = Path(saved.snapshot_directory), [], source.index_page
+    monkeypatch.setattr(source, 'index_page', lambda run, page: read_pages.append(page) or index_page(run, page))
+
+    def replayed(name):
+        read_pages.clear()
+        return Path(
+            CatalogueAgent(out=tmp_path / name, reuse=snapshot, replay=True)(pdf_url=pdf.as_uri()).snapshot_directory
+        )
+
+    first = replayed('same')
+    assert read_pages == []
+    for name in ('reference_index.json', 'data/article_db.json', 'data/relation_db.json'):
+        assert read(first / name) == read(snapshot / name)
+    record = snapshot / 'index' / 'p0002.json'
+    dump(record, dict(read(record), index_version='an older one'))
+    (snapshot / 'images' / 'p0003.png').write_bytes(b'changed')
+    second = replayed('changed')
+    assert read_pages == [2, 3]
+    assert read(second / 'reference_index.json') == read(first / 'reference_index.json')

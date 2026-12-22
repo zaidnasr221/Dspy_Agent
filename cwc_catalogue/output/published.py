@@ -21,7 +21,7 @@ from cwc_catalogue.knowledge.fields import FINISH_FIELDS, PLACEMENT_FIELDS
 from cwc_catalogue.postprocess.angles import ANGLE_PROPERTIES
 from cwc_catalogue.postprocess.lengths import pair_key
 from cwc_catalogue.postprocess.scope import applicability_marks, not_article_values
-from cwc_catalogue.postprocess.deliverables import infill_name
+from cwc_catalogue.postprocess.names import infill_name
 from cwc_catalogue.knowledge.numbers import length_units, parse_length
 
 FIELDS = ('depth', 'constraint', *FINISH_FIELDS)  # the published article's own values; constraint is published only

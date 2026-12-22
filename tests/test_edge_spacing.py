@@ -97,7 +97,7 @@ def test_export_fills_a_missing_length_unit_from_the_catalogue_note(tmp_path):
         dict(property='depth', value=52, unit='mm'),
         dict(property='quantity', value=2, unit=None),
     ]
-    _apply_catalogue_unit(tmp_path, measurements)
+    _apply_catalogue_unit(tmp_path, measurements, [])
     assert [m['unit'] for m in measurements] == ['cm', None, 'mm', None]
     assert read(tmp_path / 'data/internal/catalogue_unit.json') == dict(unit='cm', pdf_page=2, filled_measurements=1)
     assert _edge_distance(dict(measurements[0], edge_reference=dict(measured_from='rail_end')))['value'] == 50
@@ -133,16 +133,17 @@ def test_linking_does_not_change_its_inputs():
     link_edge_offsets([edge, measurement('toggle offset', 30, 'top', evidence='toggle offset 30')], {})
     assert edge['edge_reference'] == EDGE_FROM_RAIL_END
 
-def test_a_scanned_catalogue_unit_is_read_from_its_search_ocr(tmp_path):
+def test_a_scanned_catalogue_unit_is_read_from_the_models_transcription(tmp_path):
     from cwc_catalogue.core.storage import dump, read
     from cwc_catalogue.output.export import _apply_catalogue_unit
 
     dump(tmp_path / 'index' / 'p0001.json', dict(native_text=''))
-    dump(tmp_path / 'search_ocr_v1' / 'p0001.json', dict(text='NOTE: ALL DIMENSIONS IN INCH', method='rapidocr'))
+    later = dict(text='All dimensions in cm', provenance=dict(pdf_page=40))  # not one of the first pages
+    note = dict(text='NOTE: ALL DIMENSIONS IN INCH', provenance=dict(pdf_page=2))
     measurements = [dict(property='edge_spacing', value=2, unit=None)]
-    _apply_catalogue_unit(tmp_path, measurements)
+    _apply_catalogue_unit(tmp_path, measurements, [later, note])
     assert measurements[0]['unit'] == 'inch'
-    assert read(tmp_path / 'data/internal/catalogue_unit.json')['pdf_page'] == 1
+    assert read(tmp_path / 'data/internal/catalogue_unit.json')['pdf_page'] == 2
 
 def test_a_negative_result_takes_its_absolute_value_with_no_question():
     corrected = _edge_distance(_fact(5, 'mm', 'x0', -12, 'mm'))  # #179: abs on the output, no question
@@ -158,7 +159,7 @@ def test_a_separate_offset_without_a_unit_takes_the_catalogue_unit_and_is_marked
     )
     offset = measurement('toggle offset', 1, 'top', unit=None, evidence='toggle offset 1')
     printed = measurement('depth', 52, 'top', unit='mm')
-    _apply_catalogue_unit(tmp_path, [edge, offset, printed])
+    _apply_catalogue_unit(tmp_path, [edge, offset, printed], [])
     assert [(m['unit'], m.get('unit_source')) for m in (edge, offset, printed)] == [
         ('inch', 'catalogue'),
         ('inch', 'catalogue'),
@@ -248,3 +249,22 @@ def test_an_edge_range_printed_high_to_low_is_the_same_range():
 
     high_to_low = _edge_distance(dict(value=[150.0, 100.0], unit='mm', edge_reference=None))
     assert high_to_low['value'] == _edge_distance(dict(value=[100.0, 150.0], unit='mm', edge_reference=None))['value']
+
+def test_a_run_takes_its_unit_from_a_note_only_the_model_read(tmp_path):
+    from pathlib import Path
+
+    from cwc_catalogue.core.storage import read
+    from cwc_catalogue.extraction.agent import CatalogueAgent
+    from helpers.pipeline import FakeBackend, pdf_file
+
+    class ReadsTheNote(FakeBackend):  # as on a scanned page: the page's native text does not print the note
+        def execute(self, task, prompt, schema, folder):
+            reply = super().execute(task, prompt, schema, folder)
+            if task == 'extraction' and reply['output']['unit_id'].startswith('p0002'):
+                reply['output']['source_text'] = [dict(text='All dimensions in inch', bbox=[0.1, 0.1, 0.4, 0.2])]
+            return reply
+
+    agent = CatalogueAgent(out=tmp_path / 'runs', budget_usd=9, backend_factory=lambda *_: ReadsTheNote([]))
+    run = Path(agent(pdf_url=pdf_file(tmp_path / 'f.pdf').as_uri()).output_directory)
+    found = read(run / 'data/internal/catalogue_unit.json')
+    assert (found['unit'], found['pdf_page']) == ('inch', 2)

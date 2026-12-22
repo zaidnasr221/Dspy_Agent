@@ -143,7 +143,13 @@ class AnthropicMessages(HttpBackend):
         reserve = (count * price['input_per_million'] + maximum * price['output_per_million']) / 1_000_000
         attempt = self.budget.reserve(
             request_hash,
-            dict(backend='Anthropic Messages', model=self.model, input_tokens=count, max_output_tokens=maximum),
+            dict(
+                backend='Anthropic Messages',
+                task=task,
+                model=self.model,
+                input_tokens=count,
+                max_output_tokens=maximum,
+            ),
             amount=reserve,
         )
         response = self.paid(attempt, dict(base, **settings))

@@ -179,7 +179,7 @@ def test_a_count_is_published_only_as_printed():
     assert [p['quantity'] for p in placements] == [None, None, [2, None]]
 
 def test_a_value_printed_under_two_conditions_keeps_both():
-    from cwc_catalogue.postprocess.deliverables import _merge
+    from cwc_catalogue.postprocess.merge import _merge
 
     def read(condition, value, page):
         spacing = dict(value=value, unit='mm', bound='maximum', condition=condition, evidence=[])
@@ -239,7 +239,7 @@ def test_an_article_number_is_published_with_its_footnote_mark():
     assert published[0]['profile_id'] == 'A1*'
 
 def test_the_printed_role_is_the_table_then_the_profile_sheet_name_never_a_drawing_label():
-    from cwc_catalogue.postprocess.deliverables import _printed_role
+    from cwc_catalogue.postprocess.merge import _printed_role
 
     def row(description, role='Transom'):
         return dict(other=dict(description=dict(value=description)) if description else {}, profile_role=role)

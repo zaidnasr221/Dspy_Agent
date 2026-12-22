@@ -92,3 +92,16 @@ def test_retrying_a_target_folder_without_its_targets_keeps_its_readings(tmp_pat
     fails.clear()
     result = CatalogueAgent(retry_failed=True, **run)(pdf_url=pdf.as_uri())
     assert {2, 3} <= set(result.coverage['complete_proposal_pages'])
+
+def test_an_empty_extra_field_in_the_identity_reply_is_dropped_not_refused(tmp_path):
+    class ExtraField(FakeBackend):
+        def execute(self, task, prompt, schema, folder):
+            reply = super().execute(task, prompt, schema, folder)
+            if task == 'identity':
+                reply['output']['revision_note'] = None
+            return reply
+
+    agent = CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda *_: ExtraField([]))
+    result = agent(pdf_url=pdf_file(tmp_path / 'f.pdf').as_uri())
+    identity = read(Path(result.output_directory) / 'identity.json')
+    assert identity['manufacturer_brand'] == 'Demo' and identity['unresolved'] == []

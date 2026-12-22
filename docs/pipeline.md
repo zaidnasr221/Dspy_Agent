@@ -61,4 +61,5 @@ workers, a call waits for calls in flight to settle before giving up.
 
 `--replay --reuse <results folder>` rebuilds every output from saved readings with no model call. It is how
 the golden master runs, how a change to the export logic is checked on real data, and how `answers.json` is
-applied without paying again.
+applied without paying again. The page index and images are taken from the saved results when they were made from the
+same PDF by the same index version; only the other pages are indexed again.

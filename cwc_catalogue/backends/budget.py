@@ -1,5 +1,6 @@
 """The run's cumulative budget: each call reserves its maximum cost first and is settled from its usage."""
 
+from collections import defaultdict
 import math
 import time
 import uuid
@@ -156,9 +157,14 @@ class Budget:
     def summary(self):
         rows, spent, held = self.state()
         unverified = [r for r in rows if r.get('unverified')]
+        by_task = defaultdict(float)  # which stage the money went to
+        for row in rows:
+            if row.get('reported_cost_usd') is not None:
+                by_task[row['preflight'].get('task', 'not recorded')] += row['reported_cost_usd']
         return dict(
             authorized_cumulative_budget_usd=self.cap,
             reported_cost_usd=spent,
+            reported_cost_usd_by_task=dict(by_task),
             outstanding_reservations_usd=held,
             unverified_calls=len(unverified),
             unverified_reserved_usd=sum(r['reserved_usd'] for r in unverified),

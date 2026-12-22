@@ -18,7 +18,9 @@ from cwc_catalogue.document.references import PAGE, RELATIVE
 from cwc_catalogue.document.tables import page_tables, page_words, region_tables
 from cwc_catalogue.knowledge.rules import knowledge
 
-INDEX_VERSION = 'native-images-regions-2'  # 2: the ruled tables of each page (ruled_tables)
+# 2: the ruled tables of each page (ruled_tables). Raise it when a change to index_page or document/tables.py changes a
+# record: a resumed run and a replay take the records of this version as they are.
+INDEX_VERSION = 'native-images-regions-2'
 
 INDEX_PATTERN_KEYS = (
     'index_drawing_reference_patterns',
@@ -111,6 +113,25 @@ def index_workers():
     if value:
         return max(1, int(value))
     return max(1, min(8, (os.cpu_count() or 2) - 1))
+
+def reuse_index(run, saved):
+    """Take the page index of the saved run instead of reading every page again: only a page read from the same
+    PDF by this index version and these patterns, with its image unchanged. Any other page is read by index."""
+    for folder in ('index', 'images'):
+        (run / folder).mkdir(exist_ok=True)
+    current = (read(run / 'source.json')['source_sha256'], INDEX_VERSION, index_conventions()[3])
+    for cache in sorted((saved / 'index').glob('p*.json')):
+        record, image = read(cache), saved / 'images' / f'{cache.stem}.png'
+        made_from = (record.get('source_sha256'), record.get('index_version'), record.get('index_patterns_sha256'))
+        target = run / 'index' / cache.name
+        if (
+            made_from == current
+            and not target.exists()
+            and image.is_file()
+            and filehash(image) == record['image_sha256']
+        ):
+            shutil.copyfile(image, run / 'images' / image.name)
+            shutil.copyfile(cache, target)
 
 def index(run, queue):
     """One record per page (index/pNNNN.json) and its image. Pages not indexed yet are read in parallel processes

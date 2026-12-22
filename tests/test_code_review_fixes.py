@@ -90,7 +90,7 @@ def test_the_article_table_puts_a_profile_sheet_before_a_drawing():
     assert [r['spacing'] for r in rows] == [300.0, None]
 
 def test_a_merged_occurrence_keeps_that_it_is_on_a_profile_sheet():
-    from cwc_catalogue.postprocess.deliverables import _merge
+    from cwc_catalogue.postprocess.merge import _merge
     from test_profile_sheets import output, row
 
     merged = _merge([(row('Gasket X1'), dict(output('assembly_section_2d', 2), profile_sheet=True))])

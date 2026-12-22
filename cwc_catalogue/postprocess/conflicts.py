@@ -17,6 +17,7 @@ def is_ditto(value):
 def _ditto_markers(markers):
     return frozenset(norm(marker) for marker in markers)
 
+@lru_cache(maxsize=65536)  # the same printed values are compared many times while a catalogue is published
 def _numeric_text(value):
     match = re.fullmatch(rf'({NUMBER})\s*([a-zA-Z][a-zA-Z/²³⁴]*|"|°)?', value.strip())  # '265.0 g/m' is '265 g/m'
     if not match:
@@ -32,21 +33,24 @@ def claim_text(fact):
     value = fact.get('value')
     if isinstance(value, (list, tuple)):
         value = ' – '.join(claim_text({'value': item}) for item in value)
-    elif isinstance(value, float):
-        value = str(value)
-    else:
-        value = ' '.join(str(value).split())  # a table cell's line breaks are spaces
-    bound = BOUND_WORDS.get(fact.get('bound'))
-    value = _numeric_text(' '.join(str(item) for item in (value, fact.get('unit')) if item))
-    per = f"per {fact['per']}" if fact.get('per') else None  # '2 per transom' is not '2 per panel'
-    return ' '.join(item for item in (bound, value, per) if item)
+    return _claim_text(value, fact.get('unit'), fact.get('bound'), fact.get('per'))
+
+@lru_cache(maxsize=65536, typed=True)  # typed: 1, 1.0 and True are printed differently
+def _claim_text(value, unit, bound, per):
+    text = str(value) if isinstance(value, float) else ' '.join(str(value).split())  # a cell's line breaks are spaces
+    text = _numeric_text(' '.join(str(item) for item in (text, unit) if item))
+    per = f'per {per}' if per else None  # '2 per transom' is not '2 per panel'
+    return ' '.join(item for item in (BOUND_WORDS.get(bound), text, per) if item)
 
 def place_of(fact):
     """Where an installation value is printed: [condition, rail, datum, rail end], each as printed in words (a
     rail's words in any order); the other end of a rail is another place (rule 7.1)."""
-    rail = ' '.join(sorted(label_words(fact.get('rail')).split()))
     end = (fact.get('edge_reference') or {}).get('rail_end')
-    return [label_words(fact.get('condition')), rail, label_words(fact.get('datum')), end]
+    return [*_place_words(fact.get('condition'), fact.get('rail'), fact.get('datum')), end]
+
+@lru_cache(maxsize=65536)
+def _place_words(condition, rail, datum):
+    return label_words(condition), ' '.join(sorted(label_words(rail).split())), label_words(datum)
 
 def claim_page(fact, fallback=None):
     return next(
@@ -99,6 +103,7 @@ def value_key(field, fact):
     about it, and merging its question)."""
     return _canonical(field, _numeric_text(claim_text(fact)))
 
+@lru_cache(maxsize=65536)
 def _canonical(field, value):
     """Same printed meaning, different wording ('2' / '2 pieces', 'stainless' / 'stainless steel')."""
     name = field.split('_')[0] if field else ''

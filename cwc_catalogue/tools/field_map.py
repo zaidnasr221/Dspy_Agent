@@ -2,7 +2,7 @@
 
 Not part of the pipeline: nothing it writes changes an output. It reads a finished run's detail outputs,
 takes the names in other that no field takes (the knowledge maps the names it knows by their words:
-articles.field_name, deliverables.other_name), and asks the model, in one text call per 80 names, which
+articles.field_name, names.other_name), and asks the model, in one text call per 80 names, which
 field each belongs to, or other. The answers are written for the reviewer and the engineer:
 
     python -m cwc_catalogue.tools.field_map <results folder> --budget-usd 1
@@ -18,7 +18,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from cwc_catalogue.postprocess.angles import ANGLE_PROPERTIES
-from cwc_catalogue.postprocess.deliverables import IN_NAME, SIZES, infill_name, other_name
+from cwc_catalogue.postprocess.names import IN_NAME, SIZES, infill_name, other_name
 from cwc_catalogue.core.storage import dump, read
 from cwc_catalogue.knowledge.fields import ARTICLE_FIELDS
 

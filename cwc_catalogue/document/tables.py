@@ -104,27 +104,28 @@ def rules(page, min_len=6):
 def _rules(page, min_len):
     m = page.rotation_matrix if page.rotation else None  # a page not rotated needs no turning
     v, h = [], []
-    for d in page.get_drawings():
+    for d in page.get_cdrawings():  # plain numbers: twice as fast as get_drawings, on pages of many thousand lines
         # a letter drawn as an outline is a filled shape (no stroke): the sides of its polygon are not rules
         outline = d.get('type') == 'f'
         for it in d['items']:
             if it[0] == 'l' and not outline:
-                a, b = (it[1] * m, it[2] * m) if m else (it[1], it[2])
-                if abs(a.x - b.x) < 0.5 and abs(a.y - b.y) >= min_len:
-                    v.append((a.x, min(a.y, b.y), max(a.y, b.y)))
-                elif abs(a.y - b.y) < 0.5 and abs(a.x - b.x) >= min_len:
-                    h.append((a.y, min(a.x, b.x), max(a.x, b.x)))
+                (ax, ay), (bx, by) = [pymupdf.Point(p) * m for p in it[1:3]] if m else it[1:3]
+                if abs(ax - bx) < 0.5 and abs(ay - by) >= min_len:
+                    v.append((ax, min(ay, by), max(ay, by)))
+                elif abs(ay - by) < 0.5 and abs(ax - bx) >= min_len:
+                    h.append((ay, min(ax, bx), max(ax, bx)))
             elif it[0] == 're':
-                r = pymupdf.Rect(it[1]) * m if m else it[1]
-                if r.width < 1.5 and r.height >= min_len:
-                    v.append(((r.x0 + r.x1) / 2, r.y0, r.y1))
-                elif r.height < 1.5 and r.width >= min_len:
-                    h.append(((r.y0 + r.y1) / 2, r.x0, r.x1))
+                left, top, right, bottom = pymupdf.Rect(it[1]) * m if m else it[1]
+                x0, x1, y0, y1 = min(left, right), max(left, right), min(top, bottom), max(top, bottom)
+                if x1 - x0 < 1.5 and y1 - y0 >= min_len:
+                    v.append(((x0 + x1) / 2, y0, y1))
+                elif y1 - y0 < 1.5 and x1 - x0 >= min_len:
+                    h.append(((y0 + y1) / 2, x0, x1))
                 elif d.get('color') is not None:  # a stroked cell box: its four sides are rules
-                    if r.height >= min_len:
-                        v += [(r.x0, r.y0, r.y1), (r.x1, r.y0, r.y1)]
-                    if r.width >= min_len:
-                        h += [(r.y0, r.x0, r.x1), (r.y1, r.x0, r.x1)]
+                    if y1 - y0 >= min_len:
+                        v += [(x0, y0, y1), (x1, y0, y1)]
+                    if x1 - x0 >= min_len:
+                        h += [(y0, x0, x1), (y1, x0, x1)]
     return v, h
 
 def cluster(values, tol):
@@ -151,20 +152,22 @@ def candidate_boxes(page, words, min_cols=2, min_rows=2, tol=2.0):
             spans[round(a / tol), round(b / tol)].append(x)
     _, h = rules(page)
 
-    def joined(x, edge, y0, y1):  # a horizontal rule at the band's top or bottom runs from its edge to x
+    def joined(x, edge, sides):  # a horizontal rule at the band's top or bottom runs from its edge to x
         lo, hi = min(x, edge), max(x, edge)
-        return any((abs(y - y0) <= 2.5 or abs(y - y1) <= 2.5) and a <= lo + 1.5 and b >= hi - 1.5 for y, a, b in h)
+        return any(a <= lo + 1.5 and b >= hi - 1.5 for a, b in sides)
 
     bands = []
     for (a, b), xs in spans.items():
         xs = cluster(xs, 1.0)
         if len(xs) >= min_cols + 1:
             y0, y1 = a * tol, b * tol
+            # the horizontal rules at the band's top or bottom, found once for all its outer sides
+            sides = [(lo, hi) for y, lo, hi in h if abs(y - y0) <= 2.5 or abs(y - y1) <= 2.5]
             # the band's outer side drawn as one longer rule (it also runs down a title row) is an edge too
             for x, top, bottom in v:
                 if top <= y0 + 2 and bottom >= y1 - 2 and bottom - top <= 1.5 * (y1 - y0) + 30:
-                    if (xs[0] - 80 <= x < xs[0] - 1 and joined(x, xs[0], y0, y1)) or (
-                        xs[-1] + 1 < x <= xs[-1] + 80 and joined(x, xs[-1], y0, y1)
+                    if (xs[0] - 80 <= x < xs[0] - 1 and joined(x, xs[0], sides)) or (
+                        xs[-1] + 1 < x <= xs[-1] + 80 and joined(x, xs[-1], sides)
                     ):
                         xs = cluster(xs + [x], 1.0)
             bands.append(dict(y0=y0, y1=y1, xs=xs))
@@ -280,6 +283,12 @@ def table(page, box, words, cols=None):
             return min(range(len(lines)), key=lambda i: abs(lines[i] - y))
 
     n = len(cols) - 1
+    near = {}  # the vertical rules at a column edge, found once for all the rows it is asked about
+
+    def crosses(x, y):  # a vertical rule at x crosses y (covered, over the rules at x only)
+        if x not in near:
+            near[x] = [s for s in v if abs(s[0] - x) <= 1.0]
+        return covered(near[x], x, y)
 
     def col_of(x):
         return next((i for i in range(n) if cols[i] <= x < cols[i + 1]), None)
@@ -299,7 +308,7 @@ def table(page, box, words, cols=None):
         c = 0
         while c < n:
             end = c
-            while end + 1 < n and not any(covered(v, cols[end + 1], yy) for yy in ys):
+            while end + 1 < n and not any(crosses(cols[end + 1], yy) for yy in ys):
                 end += 1
             if end > c:
                 text = ' '.join(x for x in cells[r][c : end + 1] if x)
@@ -400,9 +409,7 @@ def table(page, box, words, cols=None):
             return bool(top) and covered(tall, x, min(top)) and covered(tall, x, max(top))
 
         kept = [
-            x
-            for x in cols
-            if sum(covered(v, x, lines[r]) for r in body) >= max(1, 0.5 * len(body)) or through_header(x)
+            x for x in cols if sum(crosses(x, lines[r]) for r in body) >= max(1, 0.5 * len(body)) or through_header(x)
         ]
         # a column edge runs on from row to row: lines of a drawing in a cell (dimension lines of a section
         # drawn in each row) stop inside their row and never cross the gap between two rows
@@ -413,8 +420,7 @@ def table(page, box, words, cols=None):
                 for i, x in enumerate(kept)
                 if i in (0, len(kept) - 1)
                 or through_header(x)
-                or sum(covered(v, x, y) or (covered(v, x, y - 4) and covered(v, x, y + 4)) for y in gaps)
-                >= 0.5 * len(gaps)
+                or sum(crosses(x, y) or (crosses(x, y - 4) and crosses(x, y + 4)) for y in gaps) >= 0.5 * len(gaps)
             ]
         if body and len(kept) >= 3 and len(kept) < len(cols):
             return table(page, box, words, kept)

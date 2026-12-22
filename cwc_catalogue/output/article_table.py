@@ -12,7 +12,8 @@ from cwc_catalogue.postprocess.lengths import is_repeat_span
 from cwc_catalogue.knowledge.rules import knowledge
 from cwc_catalogue.postprocess.edge_spacing import as_printed, edge_ends, edge_limits, edge_to_centre
 from cwc_catalogue.knowledge.numbers import count_token, cued_lengths, length_units, parse_length, printed_count
-from cwc_catalogue.postprocess.deliverables import joined_counts, nonnumeric_depth
+from cwc_catalogue.postprocess.counts import joined_counts
+from cwc_catalogue.postprocess.sizes import nonnumeric_depth
 from cwc_catalogue.postprocess.source_order import output_level
 from cwc_catalogue.postprocess.scope import count_range
 from cwc_catalogue.knowledge.fields import MEASURED_FIELDS

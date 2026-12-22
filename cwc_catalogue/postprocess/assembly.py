@@ -152,18 +152,17 @@ def _pick(facts, occurrence_ids, field=None, table_first=False, sheets=frozenset
         return chosen, [conflict] if conflict else []
     # An installation or other measured value belongs to a place (rail, rail end, condition, datum): values at
     # different places are each that place's value, not a conflict.
-    conflicts = []
+    conflicts, places = [], {}
     for fact in usable:
-        here = _installation_place(fact)
-        group = [other for other in usable if _same_place(here, _installation_place(other))]
+        places.setdefault(_installation_place(fact), []).append(fact)
+    for group in places.values():
         same = (
             len({(comparison_key(field, o.get('value'), o.get('unit'), o.get('bound')), o.get('per')) for o in group})
             < 2
         )
         conflict = None if same else find_conflict(field, [(other, None) for other in group])  # 150 mm = 15 cm
-        conflict = conflict and dict(conflict, place=place_of(fact))  # read back at its place (deliverables)
-        if conflict and conflict not in conflicts:
-            conflicts.append(conflict)
+        if conflict:
+            conflicts.append(dict(conflict, place=place_of(group[0])))  # read back at its place (merge._row_readings)
     return chosen, conflicts
 
 def _other_places(facts, chosen, field):
@@ -297,7 +296,7 @@ def _article(record, nodes, index, used, sheets=frozenset()):
         item['conflicts'] += [dict(c, field=field) for c in conflicts]
         if field in article_index.INSTALLATION_FIELDS:
             # the value printed at another place (rail, rail end, condition): a reading of the field there, compared
-            # with the other details' readings at that place (deliverables._places)
+            # with the other details' readings at that place (merge._places)
             for other in _other_places(facts, fact, field).values():
                 placed = _edge(other) if field == 'edge_spacing' else _value(other, rail=other.get('rail'))
                 if field == 'quantity':
