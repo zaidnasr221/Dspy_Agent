@@ -79,7 +79,7 @@ def test_shared_search_ocr_cache_reused_by_a_new_run_folder(tmp_path, monkeypatc
         run = tmp_path / name
         run.mkdir()
         dump(run / 'source.json', {'source_sha256': 'abc'})
-        source._search_ocr(run, pages)
+        source.ocr_pages(run, pages)
         return run
 
     first = run_folder('first')

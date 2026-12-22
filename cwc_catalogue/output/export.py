@@ -24,6 +24,7 @@ from cwc_catalogue.postprocess.lengths import LENGTH_FIELDS
 from cwc_catalogue.output.article_table import is_offset_fact
 from cwc_catalogue.output.questions import public, question, tidy
 from cwc_catalogue.output.units import UNIT_PAGES, catalogue_unit, fill_row_units, fill_units
+from cwc_catalogue.output.ocr_check import FILE as OCR_CHECK, findings
 from cwc_catalogue.output.readings import Collected, Scope, components, read_proposal, review_checks
 
 DITTO = 'Ditto mark needs a source value'
@@ -294,8 +295,12 @@ def _export(run, units, identity, status, costs):
         for view in not_read
         if drawn_views.flat(view)
     )
+    found.questions.extend(question('scan_article_check', message, where) for message, where in findings(run))
     _write_data(run, scope, found, catalogue)
     coverage = _coverage(run, units, found.records, source, status)
+    if (run / OCR_CHECK).is_file():
+        saved = read(run / OCR_CHECK)
+        coverage['scans_checked_by_ocr'] = {k: saved[k] for k in ('status', 'pages', 'unread_by_ocr')}
     coverage['views_not_read'] = not_read  # the 3D views recorded and not read, to check
     dump(run / 'coverage.json', coverage)
     dump(run / 'cost_summary.json', costs)

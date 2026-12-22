@@ -128,6 +128,7 @@ def publish(run, queue, units, identity, status, costs):
         'units.json',
         'pilot_validation.json',
         'catalogue_scope.json',
+        'ocr_check.json',  # the scanned pages' second reading, for its questions and coverage
         'answers.json',  # the reviewer's answers, applied when the deliverables are built
     ):
         if (run / name).is_file():
@@ -135,7 +136,9 @@ def publish(run, queue, units, identity, status, costs):
     coverage = export(snapshot, units, identity, status, costs)
     coverage['missing_regions'] = missing_regions(run, missing)
     dump(snapshot / 'coverage.json', coverage)
-    files = [snapshot / name for name in ('document.json', 'units.json') if (snapshot / name).is_file()]
+    files = [
+        snapshot / name for name in ('document.json', 'units.json', 'ocr_check.json') if (snapshot / name).is_file()
+    ]
     for directory in ('proposals', 'reviews', 'verifications', 'imported_originals', 'raw_responses'):
         files.extend(p for p in (snapshot / directory).rglob('*') if p.is_file())
     dump(

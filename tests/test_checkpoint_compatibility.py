@@ -15,7 +15,9 @@ class NoCalls:
         raise AssertionError('a saved checkpoint was read again')
 
 @pytest.mark.parametrize('name', sorted(CATALOGUES))
-def test_a_saved_run_resumes_without_reading_again(name, tmp_path):
+def test_a_saved_run_resumes_without_reading_again(name, tmp_path, monkeypatch):
+    # the published files are pinned without the scans' OCR check (test_ocr_check.py), which reads for minutes here
+    monkeypatch.setattr('cwc_catalogue.document.source.ocr_engine', lambda: 1 / 0)
     source = pdf(name)
     shutil.copytree(GOLDEN / name / 'run', tmp_path / 'saved')  # the saved run is never written to
     [run] = (tmp_path / 'saved').iterdir()

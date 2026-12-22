@@ -40,7 +40,8 @@ py -3.14 -m venv .venv
 Copy-Item .env.example .env   # then set OPENAI_API_KEY (or ANTHROPIC_API_KEY)
 ```
 
-- `ocr` is required for `--target-pages` (catalogue dependency search).
+- `ocr` is required for `--target-pages` (catalogue dependency search), and checks the article numbers of scanned
+  pages after the reading (without it the run is published and `coverage.json` says they were not checked).
 - The install adds a `cwc-catalogue` command (same as `python -m cwc_catalogue`), and
   `.\run.ps1 <args>` runs the main pipeline with the local `.venv`.
 - The default backend (`openai`) needs only the API key; see *Backends*.

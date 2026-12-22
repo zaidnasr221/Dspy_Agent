@@ -289,7 +289,7 @@ def ocr_engine():
     try:
         from rapidocr import RapidOCR
     except ImportError as error:
-        raise RuntimeError('Catalogue dependency search requires the OCR extra: pip install -e ".[ocr]"') from error
+        raise RuntimeError('This needs the OCR extra: pip install -e ".[ocr]"') from error
     return RapidOCR(
         params={
             'Global.log_level': 'warning',  # no per-model INFO lines in pipeline.log
@@ -386,9 +386,9 @@ def ocr_workers():
         return max(1, int(value))
     return max(1, min(4, (os.cpu_count() or 2) - 1))
 
-def _search_ocr(run, pages):
-    """Fill run/search_ocr_v1: native text, then the shared cache, then local OCR in parallel."""
-    cache = run / 'search_ocr_v1'
+def ocr_pages(run, pages, folder='search_ocr_v1'):
+    """Fill run/<folder>: native text, then the shared cache, then local OCR in parallel."""
+    cache = run / folder
     shared = None
     missing = []
     for record in pages:
@@ -435,7 +435,7 @@ def catalogue_support(run, pages, targets):
     """Search the whole catalogue. OCR is a retrieval aid; a crop remains the visual evidence."""
 
     cache = run / 'search_ocr_v1'
-    _search_ocr(run, pages)
+    ocr_pages(run, pages)
     rows = [
         dict(
             pdf_page=record['pdf_page'],

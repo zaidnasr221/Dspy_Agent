@@ -33,6 +33,7 @@ from cwc_catalogue.backends.typed_reply import execute_typed
 from time import perf_counter
 from cwc_catalogue.extraction.importer import import_regions, snapshot_plan
 from cwc_catalogue.extraction.checks import EXPECTED_FAILURES, SourceChecks
+from cwc_catalogue.output import ocr_check
 
 class StageTimer:
     def start(self):
@@ -485,6 +486,8 @@ class CatalogueAgent(SourceChecks):
                 shutil.copyfile(answers, copy)
             if self.replay and not bundle:
                 raise ValueError('Replay requires a matching saved-results folder')
+            if self.replay and (bundle[0] / ocr_check.FILE).is_file():
+                shutil.copyfile(bundle[0] / ocr_check.FILE, self.run / ocr_check.FILE)
             if self.replay:  # nothing is read again: the contracts are the replayed readings' (their model)
                 self.model_config = side_tool_config(bundle[0])
                 self.model = self.model_config.model
@@ -826,7 +829,23 @@ class CatalogueAgent(SourceChecks):
                 )
         return self._finish('processing_finished_with_coverage_report')
 
+    def _check_scans(self):
+        """The article numbers of the scanned pages read so far, against local OCR (ocr_check.py)."""
+        parents = {u['parent'] for u in self.units if u['parent']}
+        records, incomplete = {}, set()
+        for unit in self.units:
+            if unit['unit_id'] in parents:
+                continue
+            record = self.queue.committed_json(unit['unit_id'] + ':extract', result_path(self.run, unit))
+            if record is None:
+                incomplete.add(unit['pdf_page'])
+            else:
+                records[unit['unit_id']] = record
+        self.profiling.call('ocr_check', ocr_check.check_scans, self.run, records, incomplete)
+
     def _finish(self, status):
+        if self.backend is not None:  # a replay keeps the check saved with its readings; an index reads nothing
+            self._check_scans()
         print('[export] generating outputs:', status, flush=True)
         if hasattr(self, 'budget'):
             self.budget.release_unverified()  # sent without reply: released, kept as unverified
