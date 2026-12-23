@@ -6,7 +6,8 @@ def test_read_standalone_margin_labels_from_native_and_search_ocr(tmp_path):
     lines = [{'text': '17', 'bbox': [0, 0.95, 0.1, 0.97]}, {'text': '999', 'bbox': [0, 0.3, 0.1, 0.4]}]
     assert margin_page_number(lines) == '17'
     assert margin_page_number([{'text': '3', 'bbox': [0, 0.01, 0.1, 0.03]}]) == '3'
-    dump(tmp_path / 'search_ocr_v1/p0020.json', {'method': 'ocr', 'printed_page': '18'})
+    label = [{'text': '18', 'bbox': [0, 0.95, 0.1, 0.97]}]
+    dump(tmp_path / 'search_ocr_v1/p0020.json', {'method': 'ocr', 'lines': label})
     index = enrich_printed_page_index(
         tmp_path,
         [
@@ -80,5 +81,5 @@ def test_a_date_or_version_in_the_margin_never_hides_or_replaces_a_page_number()
 
 def test_the_page_label_is_read_again_from_saved_ocr_lines(tmp_path):
     lines = [{'text': '45', 'bbox': [0, 0.95, 0.1, 0.97]}, {'text': '03.24', 'bbox': [0.8, 0.95, 0.9, 0.97]}]
-    dump(tmp_path / 'search_ocr_v1/p0001.json', {'method': 'ocr', 'lines': lines, 'printed_page': None})
+    dump(tmp_path / 'search_ocr_v1/p0001.json', {'method': 'ocr', 'lines': lines})
     assert enrich_printed_page_index(tmp_path, [{'pdf_page': 1, 'printed_page': None}])[0]['printed_page'] == '45'

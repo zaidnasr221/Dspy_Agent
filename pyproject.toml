@@ -12,7 +12,7 @@ dependencies = ["pydantic>=2.11,<3", "pymupdf>=1.26,<2", "python-dotenv>=1.2,<2"
 [project.optional-dependencies]
 # rapidocr-onnxruntime stops at Python 3.12; rapidocr 3 is its maintained successor and supports 3.14.
 ocr = ["rapidocr>=3.10,<4", "onnxruntime>=1.32,<2"]
-test = ["pytest>=8,<10"]
+test = ["numpy>=2,<3", "pytest>=8,<10"]
 tracking = ["mlflow>=3,<4"]
 
 [project.scripts]

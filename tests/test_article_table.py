@@ -99,7 +99,6 @@ def test_four_rails_symbols_offsets_and_printed_quantity():
         quantity_bound='min',
         conflicts=[],
         pages=[23],
-        spacing_span_rule=None,
         evidence=[],
     )
     wanted = []
@@ -126,7 +125,7 @@ def test_four_rails_symbols_offsets_and_printed_quantity():
                 ),
             )
         )
-    assert data == dict(catalogue='Fixture', articles=wanted, symbol_definitions=[])
+    assert data == dict(catalogue='Fixture', articles=wanted)
 
 def test_exact_edges_and_max_spacing():
     (result,) = project(
@@ -152,7 +151,6 @@ def test_exact_edges_and_max_spacing():
         quantity_per=None,
         edge_spacing_rule=None,
         spacing_rule=None,
-        spacing_span_rule=None,
         quantity_rule=None,  # not printed: never computed from the edge distance and spacing
         conflicts=[],
         pages=[23],
@@ -332,7 +330,7 @@ def test_quantity_count_markers_are_data_driven(monkeypatch):
 
 @pytest.mark.parametrize('span', ['n.d', 'm.d', '2d', '3 x d', 'n×d'])
 @pytest.mark.parametrize('limit', [150, 'd/2'])
-def test_repeat_span_is_separate_and_no_quantity_is_computed(span, limit):
+def test_repeat_span_is_no_spacing_and_no_quantity_is_computed(span, limit):
     from cwc_catalogue.output.placement_values import _edge
 
     data = project(
@@ -344,12 +342,8 @@ def test_repeat_span_is_separate_and_no_quantity_is_computed(span, limit):
         ]
     )
     (row,) = data['articles']
-    assert (row['spacing_rule'], row['spacing_span_rule'], row['quantity'], texts(row['conflicts'])) == (
-        'd',
-        span,
-        None,
-        [],
-    )
+    # the span is no spacing: it neither replaces the printed one nor stands against it
+    assert (row['spacing_rule'], row['quantity'], texts(row['conflicts'])) == ('d', None, [])
     assert row['quantity_rule'] is None
     # Published per end: a numeric range, or its minimum and its printed maximum rule as text.
     end = [100, 'd/2'] if isinstance(limit, str) else [100, 150]  # always a range; a rule limit as printed

@@ -1,3 +1,5 @@
+"""Which relations read by the model are published: the checks each must pass, and one relation per claim."""
+
 import re
 from collections import Counter, defaultdict
 from cwc_catalogue.knowledge import rules

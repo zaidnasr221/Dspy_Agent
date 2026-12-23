@@ -508,7 +508,7 @@ class FieldChoice(Record):
     reason: str
 
 class FieldMapping(Record):
-    """The field each name left in other belongs to (postprocess/field_map.py)."""
+    """The field each name left in other belongs to (tools/field_map.py)."""
 
     mappings: list[FieldChoice]
 

@@ -6,6 +6,7 @@ import pytest
 from cwc_catalogue.cli import zip_results
 from cwc_catalogue.extraction.agent import CatalogueAgent, result_path
 from cwc_catalogue.core.storage import dump, read
+from cwc_catalogue.core.tool_protocol import ToolFailure
 from helpers.pipeline import FakeBackend, page_result, pdf_file
 import shutil
 from cwc_catalogue.output import publication
@@ -106,7 +107,7 @@ def test_failed_export_preserves_last_snapshot(tmp_path, monkeypatch):
     def fail(*args, **kwargs):
         raise RuntimeError('synthetic export interruption')
 
-    monkeypatch.setattr(exports, 'dataset', fail)
+    monkeypatch.setattr(exports, 'dump', fail)
     with pytest.raises(RuntimeError, match='synthetic export interruption'):
         agent(pdf_url=pdf.as_uri())
     assert (run / 'publication.json').read_bytes() == pointer
@@ -164,3 +165,30 @@ def test_the_zip_holds_the_pipeline_log(tmp_path):
         names = archive.namelist()
         assert 'pipeline.log' in names
         assert archive.read('pipeline.log') == (run.parent / 'pipeline.log').read_bytes()
+
+def test_deliverables_that_cannot_be_built_are_the_status_of_the_run(tmp_path, monkeypatch):
+    """The readings are kept, so the run is not lost; but an empty database is never reported as a finished one."""
+    from cwc_catalogue.postprocess import deliverables
+
+    def broken(*args):
+        raise ValueError('Assembly participants missing')
+
+    monkeypatch.setattr(deliverables, 'build', broken)
+    result = CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: FakeBackend([]))(
+        pdf_url=pdf_file(tmp_path / 'f.pdf').as_uri()
+    )
+    assert result.coverage['status'] == 'deliverables_failed'
+    assert result.coverage['deliverables_error'] == 'Assembly participants missing'
+    assert result.coverage['complete_proposal_pages'] == [1, 2]
+
+def test_relations_left_unchecked_are_counted_by_page(tmp_path):
+    class NoCheck(FakeBackend):
+        def execute(self, task, prompt, schema, folder):
+            if task == 'relation_check' and read(folder / 'scope.json')['pdf_page'] == 2:
+                raise ToolFailure('provider 500')
+            return super().execute(task, prompt, schema, folder)
+
+    result = CatalogueAgent(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: NoCheck([]))(
+        pdf_url=pdf_file(tmp_path / 'f.pdf').as_uri()
+    )
+    assert result.coverage['relations_not_checked'] == [dict(pdf_page=2, relations=1)]

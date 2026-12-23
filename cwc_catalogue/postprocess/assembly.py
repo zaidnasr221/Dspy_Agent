@@ -4,11 +4,11 @@ Built deterministically from the committed, verified extraction (no model call):
 - articles: every part shown in the detail, with depth / edge_spacing / spacing / quantity /
   material / finish / color and all else found, taken from the detail first and then from linked
   records on other pages (tables, profile sheets), always with the source page;
-- system: CC, semi-SG or SG as the model read it from the parts of the detail (never computed here);
+- system: CC, semi-SG or SG as the model read it from the parts of the detail; an assembly detail it gave none is SG;
 - angles: every angle printed in the drawing, between the two parts its arms reach or for the whole detail;
 - assemblies: only graph-eligible (verified, undisputed) relationships, typed as
-  clamped / bonded / fixed / supported / movement / insertion / sealed / other, with fastener_assigned only
-  for 'fixed'. Everything that cannot be stated with evidence goes to missing_information/unresolved.
+  clamped / bonded / fixed / supported / movement / insertion / sealed / composed / used_with / other, with
+  fastener_assigned only for 'fixed'. Everything that cannot be stated with evidence goes to missing_information/unresolved.
 """
 
 import re

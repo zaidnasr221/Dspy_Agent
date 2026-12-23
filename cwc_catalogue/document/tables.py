@@ -17,10 +17,14 @@ import pymupdf
 
 # What this module sends the reader (tables.json): part of every reading contract (core/reading_contract.py), so a
 # change here that changes a table sent must bump it, and saved readings made with the old tables are not reused.
-TABLES_VERSION = 3  # 3: a table with one row of numbers set the other way round is sent again
+# 3: a table with one row of numbers set the other way round is sent again
+# 4: a table of 8 to 10 digit or of dashed article numbers is sent
+TABLES_VERSION = 4
 
-# an article number as catalogues print them: 5 to 7 digits, letters and digits, or 3 + 3 spaced opening a cell
-ARTICLE = re.compile(r'(?<![\d.,])(\d{5,7}|[A-Z]{1,4}-?\d{3,6})(?![\d.,])|^\d{3} \d{3}(?![\d.,])')
+# an article number as catalogues print them: 5 to 10 digits, letters and digits, four groups or more joined by dashes
+# (three may be a date), or 3 + 3 spaced opening a cell. Narrower than rules.table_articles on purpose: with that rule
+# the small boxes beside a drawing were taken for tables.
+ARTICLE = re.compile(r'(?<![\d.,])(\d{5,10}|[A-Z]{1,4}-?\d{3,6}|\d{3}(?:-\d{2,}){3,})(?![\d.,])|^\d{3} \d{3}(?![\d.,])')
 
 def _framed(h, box, top=None, share=0.8):
     """A horizontal rule (or rules side by side) runs across the table above its first row of data (within

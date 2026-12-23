@@ -9,7 +9,7 @@ from cwc_catalogue.output.article_table import (
     article_table_review_questions,
     article_table_value_questions,
 )
-from collections import defaultdict
+from collections import Counter, defaultdict
 import json
 import os
 
@@ -26,23 +26,16 @@ from cwc_catalogue.output.article_table import is_offset_fact
 from cwc_catalogue.output.questions import public, question, tidy
 from cwc_catalogue.output.units import UNIT_PAGES, catalogue_unit, fill_row_units, fill_units
 from cwc_catalogue.output.ocr_check import FILE as OCR_CHECK, findings
-from cwc_catalogue.output.readings import Collected, Scope, components, read_proposal, review_checks, separate_columns
+from cwc_catalogue.output.readings import Collected, Scope, components, read_proposal, review_checks
+from cwc_catalogue.output.readings import separate_columns, system_names
 
 DITTO = 'Ditto mark needs a source value'
-DELIVERABLE_FILES = ('article_db.json', 'relation_db.json', 'questions.json', 'references.json')
 
 def intermediate(run, name, rows):
     """Intermediate datasets the deliverables are built from; the proposals, detail_outputs and the deliverables
     already carry their content, so they are written only for tests and debugging (CWC_INTERMEDIATE_FILES=1)."""
     if os.environ.get('CWC_INTERMEDIATE_FILES') == '1':
         dump(run / 'data/internal' / f'{name}.json', rows)
-
-def dataset(run, name, rows):
-    """JSON only. Deliverable files go to data/, intermediate datasets to data/internal/."""
-    dump(run / 'data' / (f'{name}.json' if f'{name}.json' in DELIVERABLE_FILES else f'internal/{name}.json'), rows)
-
-# What a reader of the results needs: the two deliverables and the open questions. Everything else
-# is intermediate data (kept for replay, audits and the analysis tools) under data/internal/.
 
 def _review_findings(run, questions):
     for path in sorted((run / 'reviews').glob('*.json')):
@@ -147,15 +140,11 @@ def _more_questions(found, outputs):
             questions.append(question('unresolved_ditto', DITTO, where, field=fact['property'], mark=fact['value']))
 
 def _write_data(run, scope, found, catalogue):
-    """Datasets, the two deliverables and the questions for the reviewer."""
+    """Datasets, the two deliverables and the questions for the reviewer. Returns why the deliverables could not be
+    built (they are then empty), or None."""
     identity, source, docid = scope.identity, scope.source, scope.docid
     article_database, assembly_database, index, reference_links, outputs = catalogue
-    questions, measurements, relations, transcription = (
-        found.questions,
-        found.measurements,
-        found.relations,
-        found.transcription,
-    )
+    questions, measurements, relations = found.questions, found.measurements, found.relations
     # Only what the output and its review need. Entity sub-lists (drawing instances, tools ...), the
     # transcription, crop list and page index are already inside entities/proposals/the run folder.
     collections = dict(
@@ -177,6 +166,7 @@ def _write_data(run, scope, found, catalogue):
     catalogue_name = identity.get('document_name') or source.get('file_name') or docid
     unit = read(run / 'data/internal/catalogue_unit.json')['unit']
     fill_row_units(outputs, unit)  # a table cell's size without a printed unit is in the catalogue's unit
+    failed = None
     try:
         dropped = []
         article_db, relation_db = deliverables.build(catalogue_name, outputs, dropped)
@@ -186,10 +176,11 @@ def _write_data(run, scope, found, catalogue):
             dict(catalogue=catalogue_name, articles=[]),
             dict(catalogue=catalogue_name, assemblies=[]),
         )
-        questions.append(question('deliverable_invalid', str(error)[:500], dict(pdf_page=None)))
+        failed = str(error)[:500]
+        questions.append(question('deliverable_invalid', failed, dict(pdf_page=None)))
     outside = deliverables.out_of_scope_ids(outputs)
     in_scope = [m for m in found.edge_linked if m.get('canonical_subject_id') not in outside]
-    table_data = build_article_table(article_db, in_scope, reference_links, transcription)
+    table_data = build_article_table(article_db, in_scope, reference_links)
     questions.extend(article_table_value_questions(table_data))
     published, assemblies, review = publish(article_db, relation_db, table_data, unit)
     questions += review
@@ -204,9 +195,9 @@ def _write_data(run, scope, found, catalogue):
     questions = tidy(questions)
     # Every text in lowercase so one word is never two values; each profile_id stays as printed.
     published, assemblies = lowercase(published), lowercase(assemblies)
-    dataset(run, 'questions', public(questions))  # what the reviewer must answer
+    dump(run / 'data/questions.json', public(questions))  # what the reviewer must answer
     dump(run / 'data/article_db.json', published)
-    dataset(run, 'references', references(article_db))
+    dump(run / 'data/references.json', references(article_db))
     dump(run / 'data/relation_db.json', assemblies)
     # The full internal records the deliverables are projected from, for tracing a value back.
     intermediate(run, 'catalogue_articles', article_db)
@@ -215,6 +206,7 @@ def _write_data(run, scope, found, catalogue):
     for output in outputs:
         intermediate(run, 'details/' + detail_assembly.file_name(output).removesuffix('.json'), output)
     intermediate(run, 'assembly_database', assembly_database)
+    return failed
 
 def _coverage(run, units, records, source, status):
     """Coverage of the run, the complete and metadata-only pages, and the leaf regions."""
@@ -274,6 +266,7 @@ def _export(run, units, identity, status, costs):
     found = Collected()
     for path in sorted((run / 'proposals').glob('*.json')):
         read_proposal(run, read(path), units, scope, verdicts, review_errors, found)
+    system_names(found.rows, found.registry)
     separate_columns(found.registry)
     found.components = components(found.registry, scope)
     _review_findings(run, found.questions)
@@ -292,8 +285,15 @@ def _export(run, units, identity, status, costs):
         if drawn_views.flat(view)
     )
     found.questions.extend(question('scan_article_check', message, where) for message, where in findings(run))
-    _write_data(run, scope, found, catalogue)
+    failed = _write_data(run, scope, found, catalogue)
     coverage = _coverage(run, units, found.records, source, status)
+    if failed:  # the readings are kept: a replay publishes them once the cause is fixed
+        coverage.update(status='deliverables_failed', deliverables_error=failed)
+    # relations that only lack their check (it failed, or the run stopped before it): not published, by page
+    unchecked = Counter(
+        r['provenance']['pdf_page'] for r in found.relations if r['status_reasons'] == ['relationship_not_verified']
+    )
+    coverage['relations_not_checked'] = [dict(pdf_page=n, relations=count) for n, count in sorted(unchecked.items())]
     if (run / OCR_CHECK).is_file():
         saved = read(run / OCR_CHECK)
         coverage['scans_checked_by_ocr'] = {k: saved[k] for k in ('status', 'pages', 'unread_by_ocr')}

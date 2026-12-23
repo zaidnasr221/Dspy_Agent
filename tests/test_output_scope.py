@@ -95,27 +95,6 @@ def test_empty_unknown_reply_keys_are_dropped_but_valued_ones_still_fail():
     with pytest.raises(ValidationError):
         Reply.model_validate(drop_empty_extra_keys(Reply, {'nodes': [{'id': 'n1', 'surprise': 'value'}]}))
 
-def test_symbol_definitions_come_from_used_and_referenced_pages_verbatim():
-    from cwc_catalogue.output.article_table import symbol_definitions
-
-    rows = [dict(spacing_rule='d', spacing_span_rule='n.d', edge_spacing_rule=None, pages=[23])]
-    links = [dict(from_page=23, target_pages=[10], status='resolved')]
-    p = lambda n, t: dict(text=t, provenance=dict(pdf_page=n))
-    spans = [
-        p(10, 'The maximum distance between holders is noted d, defined by the shortest glass side'),
-        p(10, 'P = F / (d . x / 2)'),
-        p(10, 'F is the maximum load per holder'),
-        p(10, 'd = 250mm'),
-        p(10, 'd = 300mm'),
-        p(11, 'd = 999mm'),
-        p(23, 'L=120mm (d see page 8)'),
-    ]
-    [item] = symbol_definitions(rows, links, spans)
-    assert item['symbol'] == 'd' and item['defined_on_pages'] == [10]
-    assert item['printed_values'] == ['d = 250mm', 'd = 300mm']  # page 11 is neither used nor referenced
-    assert item['formulas'] == ['P = F / (d . x / 2)'] and item['related_notes'] == ['F is the maximum load per holder']
-    assert 'n' not in [entry['symbol'] for entry in symbol_definitions(rows, links, spans)]
-
 def test_the_rows_of_a_table_do_not_hide_that_its_page_shows_window_hardware():
     from helpers.rows import article_row, detail_output
 

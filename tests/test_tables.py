@@ -3,6 +3,7 @@
 import json
 
 import pymupdf
+import pytest
 
 from cwc_catalogue.document.tables import region_tables
 
@@ -179,4 +180,29 @@ def test_pages_indexed_in_processes_give_the_same_records_with_their_ruled_table
     tables = [len(p['ruled_tables']) for p in records['3']]
     assert tables == [1, 0, 0] * 3
     assert records['3'][0]['ruled_tables'][0]['rows'][0][1] == '322250'
+    doc.close()
+
+@pytest.mark.parametrize(
+    'numbers',
+    [['12345678', '12345679', '12345680'], ['08127000N', '08127100N', '08127200N'], ['720-33-225-00', '720-33-226-00', '720-33-227-10']],
+)
+def test_a_table_of_long_or_dashed_article_numbers_is_sent(numbers):
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=842)
+    _ruled_table(page, 60, 80, ['Part', 'Size', 'Name', 'Code', 'Depth'], [['Gasket', n, '5 mm'] for n in numbers])
+    [table] = region_tables(page, [0, 0, 1, 1])
+    assert [row['cells'][1] for row in table['rows']] == numbers
+    doc.close()
+
+def test_a_box_of_a_drawing_with_a_hole_size_is_not_sent():
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=842)
+    for x in (60, 150, 240):
+        page.draw_line((x, 80), (x, 116))
+    for y in (80, 98, 116):
+        page.draw_line((60, y), (240, y))
+    page.insert_text((64, 92), '12345678', fontsize=8)
+    page.insert_text((154, 92), 'dia 3.2', fontsize=8)
+    page.insert_text((154, 110), 'dia 12', fontsize=8)
+    assert region_tables(page, [0, 0, 1, 1]) == []
     doc.close()

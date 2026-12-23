@@ -50,6 +50,8 @@ TOOL_KIND_KEYWORDS = ('tool', 'jig')
 
 # Ranges first, so '5 - 7 mm' is masked whole rather than leaving '5'.
 MEASUREMENT_PATTERNS = (
+    # a size 'a x b' or a screw size, never a number that only holds one ('A80X40X4' is an article number)
+    r'(?:(?:M|ST) ?)?\d+(?:[.,]\d+)?(?:\s*[x×]\s*\d+(?:[.,]\d+)?)+(?:\s*mm)?',
     r'\d+(?:[.,]\d+)?\s*[-–]\s*\d+(?:[.,]\d+)?\s*(?:mm|cm|m)',
     r'\d+(?:[.,]\d+)?\s*(?:mm|cm|m|kg|°|deg)',
     r'\d{1,3}[.,]\d{1,2}',
@@ -58,6 +60,8 @@ MEASUREMENT_PATTERNS = (
 # A column of article IDs, by its header: knowledge/field_names.json (profile_id).
 ARTICLE_COLUMN_PATTERNS = tuple(knowledge('field_names')['profile_id']['column_patterns'])
 ARTICLE_COLUMN_EXCLUDE_PATTERNS = tuple(knowledge('field_names')['profile_id']['column_exclude_patterns'])
+# A column of something else, whatever its cells look like (a report's number, a color code).
+OTHER_COLUMN = re.compile('|'.join(knowledge('field_names')['profile_id']['other_column_patterns']), re.I)
 
 # Most complete pattern first: a variant ID is never split into an ID plus a 'dimension'.
 TABLE_ARTICLE_TOKEN_PATTERNS = (
@@ -70,6 +74,9 @@ TABLE_ARTICLE_TOKEN_PATTERNS = (
     SPACED_ID,
     r'\d{5,10}[A-Z]?',
 )
+
+# Two whole numbers of one length joined by a slash ('123456/123478'): two articles, not one number with a slash.
+_JOINED = re.compile(r'(?<![\w./-])(\d{5,})/(\d{5,})(?![\w./-])')
 
 # Things that are never components and never relationship endpoints.
 NON_COMPONENT_KINDS = frozenset(
@@ -226,6 +233,9 @@ def _literal_article(value, kind=''):
         return False
     if not re.search(r'\d', text) or drawing_reference(text) or measurement(text) or contains_measurement(text):
         return False
+    # a value ('1234.5'); not a number set in groups ('030.6400') nor a long one with its variant ('123456.10')
+    if re.fullmatch(r'\d+[.,]\d|\d{1,4}[.,]\d{2}', text):
+        return False
     if not re.search(r'[A-Za-z]|\d{3}', text):  # a letter or three digits in a row: '45-45', '6-7', '2/2' are not IDs
         return False
     if re.match(rf'(?i)(?:{NON_ARTICLE_WORDS})\.?\s+\d', text):  # 'POSITION 1', 'Detail 3': a step or a drawing
@@ -265,6 +275,7 @@ def _table_articles(cell):
     text = (cell or '').strip()
     if not text:
         return [], [], ''
+    text = _JOINED.sub(lambda m: f'{m[1]} | {m[2]}' if len(m[1]) == len(m[2]) else m[0], text)
     # one ID filling the cell: 'A100', or letters, a space and digits ('K 485')
     if (not re.search(r'\s', text) or re.fullmatch(r'[A-Za-z]{1,4}[ \u00a0]\d{2,8}', text)) and literal_article(
         text, 'table_reference'

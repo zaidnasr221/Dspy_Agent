@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 import cwc_catalogue.extraction.agent as agent_module
 from cwc_catalogue.core.storage import read
 from cwc_catalogue.core.tool_protocol import FRESH_READ, IncompleteRead, MalformedReply, ToolFailure
@@ -25,15 +27,18 @@ class Failing(FakeBackend):
             raise ToolFailure('provider 500')
         return super().execute(task, prompt, schema, folder)
 
-def test_a_failed_identity_is_not_read_again_once_regions_were_read_with_it(tmp_path):
+@pytest.mark.parametrize('options', [{}, dict(retry_failed=True)])
+def test_a_failed_identity_is_read_again_and_the_regions_read_without_it_stay(tmp_path, options):
     pdf, calls, fails = pdf_file(tmp_path / 'f.pdf'), [], {'identity'}
     run = dict(out=tmp_path / 'runs', budget_usd=10, backend_factory=lambda r, b: Failing(calls, fails))
     first = CatalogueAgent(**run)(pdf_url=pdf.as_uri())
     fails.clear()
-    second = CatalogueAgent(**run)(pdf_url=pdf.as_uri())
-    assert first.coverage['complete_proposal_pages'] and (
-        second.coverage['complete_proposal_pages'] == first.coverage['complete_proposal_pages']
-    )
+    calls.clear()
+    second = CatalogueAgent(**run, **options)(pdf_url=pdf.as_uri())
+    assert first.coverage['complete_proposal_pages'] == second.coverage['complete_proposal_pages'] == [1, 2]
+    assert calls == ['identity']  # the one small call: no page is read, or paid for, again
+    published = read(Path(second.snapshot_directory) / 'data/article_db.json')
+    assert published['catalogue'] == 'Synthetic fixture catalogue'
 
 def test_a_malformed_reply_is_read_again_fresh(tmp_path):
     seen = []
@@ -134,4 +139,27 @@ def test_an_identity_that_fails_twice_says_how_it_is_read_again(tmp_path):
     calls = []
     document = _document(tmp_path, calls, 2)
     assert calls.count('identity') == 2 and document['manufacturer_brand'] is None
-    assert '--out' in document['unresolved'][0] and 'next run' not in document['unresolved'][0]
+    assert 'the next run' in document['unresolved'][0] and '--out' not in document['unresolved'][0]
+
+@pytest.mark.parametrize('task', ['relation_check', 'review'])
+def test_a_malformed_check_is_read_again_once_like_a_page(tmp_path, task):
+    """A check whose reply breaks the schema is never replayed for good: a page would lose its relations, and a
+    pilot review would stop the whole run."""
+    calls, fresh = [], []
+
+    class Malformed(FakeBackend):
+        def execute(self, name, prompt, schema, folder):
+            reply = super().execute(name, prompt, schema, folder)
+            if name == task:
+                fresh.append(FRESH_READ.get())
+                if not FRESH_READ.get():  # the saved reply that broke the schema
+                    reply['output'].pop('unit_id')
+            return reply
+
+    result = CatalogueAgent(
+        out=tmp_path / 'runs', budget_usd=10, workers=1, backend_factory=lambda r, b: Malformed(calls)
+    )(pdf_url=pdf_file(tmp_path / 'f.pdf').as_uri())
+    assert result.coverage['status'] == 'processing_finished_with_coverage_report'
+    assert fresh == [False, True] * 2  # both pages: refused once, then read fresh
+    details = read(Path(result.snapshot_directory) / 'data/relation_db.json')['details']
+    assert sum(len(d['relations']) for d in details) == 2

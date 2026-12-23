@@ -1,7 +1,7 @@
 """The two published deliverables: what is printed in the catalogue for each article and each assembly.
 
-Values are text as printed (a number with its unit and bound, or a rule such as 'd/2'). Conflicts, missing
-fields and evidence are not part of them: they go to questions.json for the reviewer.
+A value is a number in mm (or degrees), a range [min, max], or text where the catalogue prints a rule ('d/2') or a
+condition. Conflicts, missing fields and evidence are not part of them: they go to questions.json for the reviewer.
 """
 
 from pydantic import Field

@@ -76,16 +76,6 @@
     "\\b(?:each|every|all|both)\\s+(?:panel\\s+)?(?:sides?|edges?)\\b",
     "\\bper\\s+(?:panel\\s+)?(?:side|edge)\\b"
   ],
-  "definition_cues": [
-    "is noted",
-    "is defined",
-    "is the",
-    "denotes",
-    "means",
-    "stands for",
-    "is equal to",
-    "refers to"
-  ],
   "boilerplate_question_patterns": [
     "proposal for engineering review",
     "not approved fact",

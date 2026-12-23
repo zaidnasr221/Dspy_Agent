@@ -186,7 +186,7 @@ class SourceChecks:
             return self._job_result([target], [check['tool_receipt']])
 
         try:
-            self.queue.run(job, verify)
+            self._run_twice(job, verify)
         except BudgetStopped:
             return 'budget_stopped'
         except RUN_STOPS:

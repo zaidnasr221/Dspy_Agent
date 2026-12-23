@@ -10,7 +10,10 @@ A run publishes four files under `<run-id>/data/`. The JSON Schemas of the two d
 | `questions.json` | What the reviewer must answer: conflicts, missing fields, zero values, open model questions. |
 | `references.json` | Every place each `profile_id` was read. |
 
-Everything under `data/internal/` is intermediate (the full records the deliverables come from, with evidence).
+Everything under `data/internal/` is intermediate (with `CWC_INTERMEDIATE_FILES=1`, also the full records the deliverables
+come from, with evidence). `coverage.json`, beside `data/`, says what the run covers: pages read and missing, 3D views not
+read, scanned pages checked by OCR, relations still without their check (`relations_not_checked`), and whether the two
+databases could be built (status `deliverables_failed` when not).
 
 ## Values
 

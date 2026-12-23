@@ -3,10 +3,12 @@ pieces set out at those points in the same detail. Any catalogue."""
 
 from collections import defaultdict
 
+import pytest
+
 from cwc_catalogue.postprocess.catalogue_databases import _pass_on_counts
 
-def node(ident, detail, article=None):
-    return dict(canonical_id=ident, canonical_detail_id=detail, article_id=article)
+def node(ident, detail, article=None, kind='fixation_point', label='fixation point'):
+    return dict(canonical_id=ident, canonical_detail_id=detail, article_id=article, kind=kind, label=label)
 
 def fact(subject, prop, value, **extra):
     return dict(canonical_subject_id=subject, property=prop, value=value, **extra)
@@ -56,3 +58,16 @@ def test_a_piece_with_a_count_of_its_own_keeps_only_its_own():
         by_subject[f['canonical_subject_id']].append(f)
     _pass_on_counts(by_subject, nodes)
     assert [f['value'] for f in by_subject['piece'] if f['property'] == 'quantity'] == [3.0]
+
+@pytest.mark.parametrize(
+    ('kind', 'label', 'passed'),
+    [('screw', 'screw 5.5 x 25', False), ('connector', 'Connector', False), ('point', 'Fixing point', True)],
+)
+def test_only_the_count_of_fixation_points_is_passed_on(kind, label, passed):
+    """'4 screws per cleat' counts the screws, not the toggles set out on the same drawing."""
+    nodes = {n['canonical_id']: n for n in (node('counted', 'd1', kind=kind, label=label), node('piece', 'd1', 'X1'))}
+    by_subject = defaultdict(list)
+    for f in (fact('counted', 'quantity', 4.0, per='cleat'), fact('piece', 'spacing', 300.0)):
+        by_subject[f['canonical_subject_id']].append(f)
+    _pass_on_counts(by_subject, nodes)
+    assert any(f['property'] == 'quantity' for f in by_subject['piece']) is passed

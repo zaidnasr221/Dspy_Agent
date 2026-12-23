@@ -76,15 +76,19 @@ def _field_name(text, aliases=None):
         name = aliases[name]
     return name
 
+# A round thousand ('10 000', '<= 20 000') is printed like a spaced ID: alone it is an amount.
+ROUND_THOUSAND = re.compile(r'[<>=≤≥~\s]*\d{1,3}[ \u00a0.,]000')
+
 def article_column(header, headers, cells=()):
     """A bare Number column identifies articles in an item description/material schedule. Whatever its
-    header ('SECTIONS', 'ACCESSORIES'), a column whose filled cells are mostly article IDs holds them too."""
+    header ('SECTIONS', 'ACCESSORIES'), a column whose filled cells are mostly article IDs holds them too, unless
+    its header says it is a column of something else (rules.OTHER_COLUMN)."""
     filled = [str(c) for c in cells if c]
-    ids = sum(bool(rules.table_articles(c)[0]) for c in filled)
+    ids = sum(bool(rules.table_articles(c)[0]) and not ROUND_THOUSAND.fullmatch(c.strip()) for c in filled)
     return (
         rules.article_column(header)
         or (rules.norm(header) == 'number' and {'description', 'material'} <= {rules.norm(h) for h in headers})
-        or (len(filled) >= 2 and 2 * ids > len(filled))
+        or (len(filled) >= 2 and 2 * ids > len(filled) and not rules.OTHER_COLUMN.search(str(header or '')))
     )
 
 def article_columns(table):

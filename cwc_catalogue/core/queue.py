@@ -293,7 +293,7 @@ class WorkQueue:
             counts.setdefault(row['stage'], {})
             counts[row['stage']][row['status']] = counts[row['stage']].get(row['status'], 0) + 1
         for row in rows:
-            row['spec'] = row.pop('spec_json')  # as a JSON string, as before
+            row['spec'] = row.pop('spec_json')  # one JSON string per job, short to read
         dump(self.root / 'queue.json', {'jobs': rows, 'by_stage': counts})
         dump(self.root / 'attempts.json', attempts)
         dump(

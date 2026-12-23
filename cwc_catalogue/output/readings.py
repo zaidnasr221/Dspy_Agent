@@ -519,6 +519,15 @@ def separate_columns(registry):
     for row in rows:
         row['headers'] = [named(header, unit) for header, unit in zip(row['headers'], row['units'])]
 
+def system_names(rows, registry):
+    """A name a 'System' column lists ('AB 50') is a system, and no article in the other tables that print it as a
+    heading in their article column; a part drawn with that number is one all the same."""
+    for row in rows:
+        for header, cell in zip(row['headers'], row['cells']):
+            key = rules.article_key(cell) if cell and rules.norm(header) in ('system', 'systems') else None
+            if all(o['kind'] == 'table_reference' for o in registry.get(key, ())):
+                registry.pop(key, None)
+
 def components(registry, scope):
     namespace, component_scope, brand, system = scope.namespace, scope.component_scope, scope.brand, scope.system
     return [

@@ -53,7 +53,6 @@ def _databases():
         edge_spacing_rule=None,
         spacing=None,
         spacing_rule='d',
-        spacing_span_rule='n.d',
         quantity=None,
         quantity_rule='As per toggle distribution',  # a printed rule
         pages=[4],

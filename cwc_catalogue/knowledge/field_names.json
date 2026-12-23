@@ -12,6 +12,11 @@
       "profile\\s*(?:no(?![a-z])|number|#)",
       "\\bref\\b"
     ],
+    "_other_column_patterns": "A column of something else, whatever its cells look like: a cell of it may be printed like an article ID ('1234/567/89', 'RAL 9005', 'A2-70'). The number of a report or a certificate; a property of the article, unless the header also names a number.",
+    "other_column_patterns": [
+      "\\b(?:report|certificate|approval)\\b",
+      "^(?:colou?r|ral|finish|material|weight|mass|size|depth|width|height|length|thickness)\\b(?!.*(?:\\bno\\b|\\bnr\\b|number|#|code))"
+    ],
     "column_exclude_patterns": [
       "drawing",
       "^(?!.*(?:\\bno\\b|\\bnr\\b|number|#|(?:article|item|part|profile)\\s*code)).*\\b(?:colou?r|ral|finish|material|weight|mass|depth|width|height|length|thickness|size|quantity|qty|description|name|notes?|type|page|sheet|line)\\b"

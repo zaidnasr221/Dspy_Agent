@@ -217,7 +217,7 @@ def _empty_row(article, rail=None, condition=None, **extra):
         condition=condition,
         edge_spacing=dict(x0=None, x1=None),
         **dict.fromkeys(('spacing', 'spacing_bound', 'quantity', 'quantity_bound', 'quantity_per')),
-        **dict.fromkeys(('edge_spacing_rule', 'spacing_rule', 'spacing_span_rule', 'quantity_rule')),
+        **dict.fromkeys(('edge_spacing_rule', 'spacing_rule', 'quantity_rule')),
         conflicts=[],
         pages=[],
         evidence=[],
@@ -239,10 +239,8 @@ def _record(article, rail, condition, facts):
             pages.update(fact.get('_offset_pages', ()))
     row['pages'] = sorted(pages)
     _edges(row, by_field['edge_spacing'])
-    spans = [f for f in by_field['spacing'] if is_repeat_span(f['value'])]
-    spans.extend(by_field['spacing_span'])
-    row['spacing_span_rule'] = next((str(f['value']) for f in spans if f['value'] is not None), None)
-    spacing = [_numeric_or_rule(f, _mm(f['value'], f.get('unit'))) for f in by_field['spacing'] if f not in spans]
+    printed = [f for f in by_field['spacing'] if not is_repeat_span(f['value'])]  # 'n.d' is a span, not a spacing
+    spacing = [_numeric_or_rule(f, _mm(f['value'], f.get('unit'))) for f in printed]
     selected = _pick(row, 'spacing', spacing, _same_fact)
     if selected is not None:
         value, fact = selected
@@ -452,74 +450,6 @@ def _resolve_spacing(row, facts, links, definitions):
             row['spacing_rule'] = f'{symbol} (see p{page})'
             row['pages'] = sorted(set(row['pages']) | {page})
 
-def _rule_symbols(row):
-    """Single-letter symbols printed in a row's spacing or edge rules ('d', 'd/2 + 30', 'n.d')."""
-    texts = [row.get('spacing_rule'), row.get('spacing_span_rule')]
-    rules_ = row.get('edge_spacing_rule') or {}
-    for end in ('x0', 'x1'):
-        texts.extend(rules_.get(end) or ())
-    found = set()
-    for text in filter(None, texts):
-        found.update(token for token in re.findall(r'(?<![A-Za-z])[A-Za-z](?![A-Za-z])', str(text)))
-    return found
-
-def symbol_definitions(rows, reference_links, transcription):
-    """For each symbol used in the table, the printed definition, formula and printed values found on the
-    pages that use it and the pages they reference. Verbatim text only; nothing is evaluated."""
-    cues = knowledge('scope_rules')['definition_cues']
-    cue = re.compile(r'(?<!\w)(?:' + '|'.join(re.escape(c) for c in cues) + r')(?!\w)', re.I)
-    texts = defaultdict(list)
-    for span in transcription:
-        page = (span.get('provenance') or {}).get('pdf_page')
-        text = ' '.join(str(span.get('text') or '').split())
-        if page is not None and text and text not in texts[page]:
-            texts[page].append(text)
-    links = defaultdict(set)
-    for link in reference_links:
-        if link.get('status') == 'resolved':
-            links[link['from_page']].update(link.get('target_pages') or ())
-    used = defaultdict(set)
-    for row in rows:
-        for symbol in _rule_symbols(row):
-            used[symbol].update(row['pages'])
-    result = []
-    for symbol in sorted(used):
-        token = re.compile(r'(?<![A-Za-z])' + re.escape(symbol) + r'(?![A-Za-z])')
-        value = re.compile(r'^\s*' + re.escape(symbol) + r'\s*=\s*[\d.,]+\s*[A-Za-z]*\s*$')
-        candidates = sorted(used[symbol] | {t for p in used[symbol] for t in links[p]})
-        entry = dict(
-            symbol=symbol,
-            used_on_pages=sorted(used[symbol]),
-            defined_on_pages=[],
-            definition=[],
-            formulas=[],
-            printed_values=[],
-            related_notes=[],
-        )
-        for page in candidates:
-            hit = False
-            for text in texts[page]:
-                if not token.search(text):
-                    continue
-                if value.match(text):
-                    entry['printed_values'].append(text)
-                    hit = True
-                elif cue.search(text) and len(text) > 15:
-                    entry['definition'].append(text)
-                    hit = True
-                elif '=' in text and re.search(r'[/*·×÷^]', text):
-                    entry['formulas'].append(text)
-                    hit = True
-            if hit:
-                entry['defined_on_pages'].append(page)
-                letters = {l for f in entry['formulas'] for l in re.findall(r'(?<![A-Za-z])[A-Z](?![a-z])', f)}
-                for text in texts[page]:
-                    if re.match(r'^[A-Z]\s+is\s', text) and text[0] in letters and text not in entry['related_notes']:
-                        entry['related_notes'].append(text)
-        if entry['defined_on_pages']:
-            result.append(entry)
-    return result
-
 def _measurement_facts(article_db, measurements):
     """Measurement facts indexed for the article rows: per occurrence, offsets per subject, spacing
     definitions per page and datum, and facts shared by several fixations."""
@@ -571,7 +501,7 @@ def _measurement_facts(article_db, measurements):
             offset_facts[subject].append(fact)
         if (
             subject
-            and field in FIELDS | {'spacing_span'}
+            and field in FIELDS | {'spacing_span'}  # a span is no value, but its rail takes those of all rails
             and (fact.get('rail') or fact.get('condition') or (field == 'quantity' and fact.get('per') == 'side'))
         ):
             by_occurrence[subject].append(fact)
@@ -681,7 +611,7 @@ def _article_rows(article, groups, conditions, reference_links, definitions, rai
         rows.append(row)
     _source_order(article, rows)
 
-def build_article_table(article_db: dict, measurements: list[dict], reference_links=(), transcription=()) -> dict:
+def build_article_table(article_db: dict, measurements: list[dict], reference_links=()) -> dict:
     """Project numbered articles by rail and condition without file I/O."""
     by_occurrence, offset_facts, definitions, shared_fixations = _measurement_facts(article_db, measurements)
     rails = {}
@@ -706,11 +636,7 @@ def build_article_table(article_db: dict, measurements: list[dict], reference_li
     for row in records:
         row['placement'] = placement(row)
     records.extend(_printed_rows(article_db, records))
-    return dict(
-        catalogue=article_db['catalogue'],
-        articles=records,
-        symbol_definitions=symbol_definitions(records, reference_links, transcription),
-    )
+    return dict(catalogue=article_db['catalogue'], articles=records)
 
 def _printed_rows(article_db, records):
     """A row for each value the rail rows do not carry - printed with no rail, or with a rail scope no rail row

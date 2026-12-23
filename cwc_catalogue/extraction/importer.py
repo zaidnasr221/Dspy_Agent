@@ -1,9 +1,8 @@
 """Replay published regions and their committed reviews."""
 
-from cwc_catalogue.core.storage import dump, read, objecthash, filehash, safe_path
+from cwc_catalogue.core.storage import dump, filehash, objecthash, read, result_path, safe_path
 from cwc_catalogue.contracts.schema import validate, VisualReview, RelationCheck
 from cwc_catalogue.output.publication import copy_file
-from cwc_catalogue.core.storage import result_path
 
 def snapshot_plan(folder):
     manifest_path = folder / 'replay_manifest.json'

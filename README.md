@@ -72,7 +72,7 @@ the same PDF always lands in the same folder.
 | `--target-pages 10-19,51` | Read only these pages (plus the pages they depend on, found by OCR search). |
 | `--pilot-pages 3,4` | Pages read first and source-checked before the rest; a failed pilot stops the run (with `--target-pages` too). |
 | `--workers N` | Read N regions at once after the pilot (1-16, default 8; more than 8 needs the API rate limit for it). |
-| `--retry-failed` / `--retry-pages 51,62` | Read again the failed jobs (all, or of these pages) in the same `--out`. A saved reply is replayed for free; add `--fresh-read` to pay for a new read instead. Not needed after a lost connection, a rate limit or a spent budget: the run stops, and the same command goes on from there. |
+| `--retry-failed` / `--retry-pages 51,62` | Read again the failed jobs (all, or of these pages) in the same `--out`. A saved reply is replayed for free; add `--fresh-read` to pay for a new read instead. Not needed after a lost connection, a rate limit or a spent budget: the run stops, and the same command goes on from there; nor for a failed identity (manufacturer, document name), which the next run reads again. |
 | `--index-only` | Download, render and index locally, with no model calls. |
 | `--replay --reuse <results>` | Rebuild the outputs from saved results, with no model calls. |
 | `--export-zip <path>` | Also write a data-only ZIP of the results. |
@@ -98,14 +98,9 @@ continues. `cost_summary.json` shows what was spent.
 .\.venv\Scripts\python.exe -m cwc_catalogue.tools.field_map runs/<name>/<run-id> --budget-usd 1
 ```
 
-Sends the names left in `other` that no field takes to the model (text only, one call per 150 names) and writes
+Sends the names left in `other` that no field takes to the model (text only, one call per 80 names) and writes
 `field_mapping/field_map_proposals.json` and `field_mapping/field_map_review.csv` (proposed field, reason,
 values, an empty `approved` column) in the results folder. It changes no output; a rerun asks only new names.
-
-
-The saved run is replayed (no reading call) and the steps fill its details before the deliverables are built,
-so `--out/data` is published by the main export: placements, catalogue unit, `answers.json`, questions and
-references are the same as in the main run. The replayed run is kept in `--out/run`.
 
 ## Backends
 
@@ -142,6 +137,7 @@ Environment variables (in `.env` or the shell):
 | `CWC_OCR_CACHE` | Folder for the OCR search cache (default `.cache/search_ocr`). |
 | `CWC_OCR_WORKERS` | OCR processes for the dependency search (default: CPU count − 1, at most 4). |
 | `CWC_INDEX_WORKERS` | Processes that index the pages of a new PDF (default: CPU count − 1, at most 8). |
+| `CWC_INTERMEDIATE_FILES` | `1` also writes the full records the deliverables are projected from (tests and debugging). |
 
 ## Output
 
@@ -153,11 +149,14 @@ Environment variables (in `.env` or the shell):
     relation_db.json          RELATION DB
     questions.json            for the reviewer: conflicts, missing fields, zero values and open questions
     references.json           every place each profile_id was read
-    internal/                 intermediate files: the full records the deliverables are projected from
-                              (catalogue_articles.json, catalogue_assemblies.json, article_table.json),
-                              detail outputs, article index, per-detail JSON
+    internal/                 intermediate files: the detail outputs and the catalogue's unit; with
+                              CWC_INTERMEDIATE_FILES=1 also the full records the deliverables are projected from
+                              (catalogue_articles.json, catalogue_assemblies.json, article_table.json ...)
   coverage.json               status of the run, which pages are complete / remaining, and why each
-                              missing region is missing (missing_regions: job status, error type/message)
+                              missing region is missing (missing_regions: job status, error type/message);
+                              relations_not_checked: how many relations of each page still lack their check, so
+                              they are not published. Status deliverables_failed: every page is kept, but the two
+                              databases could not be built (deliverables_error) and are empty
   cost_summary.json           budget, spent (in all and per stage) and reserved amounts
   cost_ledger.json            one row per paid call, with its stage (preflight.task)
   publication.json            which snapshot is the current published result
@@ -202,8 +201,7 @@ fails if they drift.
   (the article table's placements too); relationships come from the drawing.
 - `spacing` and `edge_spacing` are kept for any article they are printed for.
 - `edge_spacing` is end-to-centre (E/C) in mm, computed in one place
-  (`postprocess/edge_spacing.py:edge_to_centre`) for `article_db.json`, the
-  assembly view. Measured to a dimension line, the printed offset is added with its
+  (`postprocess/edge_spacing.py:edge_to_centre`). Measured to a dimension line, the printed offset is added with its
   sign (positive inward); value and offset are each converted to mm. With no offset printed on that side,
   the printed value is the E/C. No rail end shown, or one end printed alone: the value applies to both x0 and x1. Inputs keep their signs; a negative result is illogical, so it is published as
   its absolute value with no mark (an interval's limits too, re-ordered lowest first).
@@ -211,11 +209,12 @@ fails if they drift.
   and rail once, before both outputs are built; an edge value for all rails gets each rail's offset in
   the article table and stays unresolved in `article_db.json`.
 - A length printed without a unit (or an offset printed on its own) takes the catalogue's base unit from a note on its first pages
-  ("all dimensions in mm", native or search-OCR text, `knowledge/catalogue_unit.json`), else mm; recorded in
+  ("all dimensions in mm", from their native text or the reader's transcription, `knowledge/catalogue_unit.json`), else mm; recorded in
   `data/internal/catalogue_unit.json`, and the measurement is marked `unit_source: catalogue`. This is applied when the outputs are built, so it never changes a
   reading contract.
-- System type (CC / SG) is set per detail: a pressure plate or a cover cap (read by the model) = CC, any other
-  assembly detail = SG; null for views that are not an assembly. It is never computed from part names.
+- System type (CC / semi-SG / SG) is set per detail: a pressure plate or a cover cap (read by the model) = CC, with
+  structural silicone beside it = semi-SG, any other assembly detail = SG; null for views that are not an assembly.
+  It is never computed from part names.
 - A fastener's type is as the reader read it; a part is a fastener when the reader drew it as one.
 - Nothing is measured from the drawing's lines: every value is printed.
 - Catalogues are read in English. A stray non-English printed word does not reject a page, but

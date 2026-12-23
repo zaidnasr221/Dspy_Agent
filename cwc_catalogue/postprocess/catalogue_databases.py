@@ -1,19 +1,20 @@
 """JSON views of committed article observations and assembly relationships."""
 
 from collections import defaultdict
+import re
 
 from cwc_catalogue.postprocess.articles import field_name
 from cwc_catalogue.knowledge import rules
 from cwc_catalogue.postprocess.edge_spacing import as_printed, edge_limits
 from cwc_catalogue.knowledge.fields import ARTICLE_FIELDS
 
-FASTENER_KINDS = rules.FASTENER_KINDS
+FIXATION_POINT = re.compile('|'.join(map(re.escape, rules.knowledge('spacing_notation')['fixation_point_words'])), re.I)
 
 def _kind(value):
     return rules.norm(value).replace('-', '_').replace(' ', '_')
 
 def _edge_distance(measurement):
-    """edge_spacing as end-to-centre mm through knowledge.numbers.edge_to_centre, the one calculation.
+    """edge_spacing as end-to-centre mm through postprocess/edge_spacing.py, the one calculation.
     An interval keeps its two limits; a missing rail end applies to both ends."""
 
     value = measurement['value']
@@ -90,10 +91,10 @@ def _used_with(claim, detail):
     return words.startswith('used with') or printed_table
 
 def _pass_on_counts(by_subject, nodes):
-    """A count printed for unnumbered points ('for each side minimum 2 fixation points') is the count of the
+    """A count printed for unnumbered fixation points ('for each side minimum 2 fixation points') is the count of the
     numbered pieces placed at those points: the ones of the same detail set out by a spacing or an edge
     distance. A piece laid along the rail (no spacing) is not counted, nor one with a count of its own; the count
-    keeps its bound and its per."""
+    keeps its bound and its per. The count of any other unnumbered part ('4 screws per cleat') is that part's."""
     placed = {
         subject for subject, found in by_subject.items() if any(field_name(m['property']) in SPACED for m in found)
     }
@@ -102,6 +103,8 @@ def _pass_on_counts(by_subject, nodes):
     for subject, found in list(by_subject.items()):
         point = nodes.get(subject)
         if not point or point.get('article_id'):
+            continue
+        if not FIXATION_POINT.search(f"{point['kind']} {point['label']}".replace('_', ' ')):
             continue
         counts = [m for m in found if field_name(m['property']) == 'quantity' and m.get('per')]
         pieces = [
@@ -199,13 +202,13 @@ def build_databases(components, entities, details, measurements, relations):
         fastener = nodes.get(claim.get('canonical_fastener_id'))
         if relation == 'fixed' and fastener is None:
             endpoints = [target] if claim['canonical_predicate'] == 'fastened_by' else [source, target]
-            candidates = [node for node in endpoints if _kind(node['kind']) in FASTENER_KINDS]
+            candidates = [node for node in endpoints if rules.is_fastener(node)]
             fastener = candidates[0] if len(candidates) == 1 else None
         assignment = None
         if (
             relation == 'fixed'
             and fastener
-            and _kind(fastener['kind']) in FASTENER_KINDS
+            and rules.is_fastener(fastener)
             and fastener['canonical_detail_id'] == source['canonical_detail_id'] == target['canonical_detail_id']
         ):
             assignment = dict(

@@ -68,7 +68,7 @@ def test_shared_search_ocr_cache_reused_by_a_new_run_folder(tmp_path, monkeypatc
 
     def fake_ocr(pdf_path, number):
         calls.append(number)
-        return {'text': f'page {number} text', 'method': 'ocr', 'printed_page': None}
+        return {'text': f'page {number} text', 'method': 'ocr', 'lines': []}
 
     monkeypatch.setattr(source, '_ocr_page', fake_ocr)
     monkeypatch.setenv('CWC_OCR_WORKERS', '1')

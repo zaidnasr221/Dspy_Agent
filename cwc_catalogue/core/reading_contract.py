@@ -68,11 +68,13 @@ KNOWLEDGE_DIR = PACKAGE_ROOT / 'knowledge'
 # region_extraction 27: the reader is no longer asked for what no output uses (why a part is seen, what is missing about
 # it, the articles of an instruction); a compact number ending in a letter is an article number; '>' and '<' are limits
 # (2026-12-22).
+# relationship_verification 11: a size ('22x32', 'M8x85') or a decimal value is no article ID, so a relation to such a
+# part alone is no candidate for verification (2026-12-23).
 STAGE_VERSIONS = {
     'document_identity': 2,
     'region_extraction': 27,
     'selected_source_verification': 10,
-    'relationship_verification': 10,
+    'relationship_verification': 11,
 }
 # openai 3: reasoning effort medium by default, larger extraction output cap.
 # anthropic 2: larger max_tokens for default thinking, output_config.effort low.
@@ -80,8 +82,8 @@ STAGE_VERSIONS = {
 # openai 5, anthropic 4: the ruled tables of a region read from the PDF's lines and words go beside it
 # (tables.json, document/tables.py; 2026-12-16). A later change to those tables bumps tables_version instead.
 BACKEND_REQUEST_VERSIONS = {'openai': 5, 'anthropic': 4}
-# Knowledge files that shape a reading or the checks applied to it (the same set the source-hash
-# checkpoints used); model prices do not change a reading.
+# Knowledge files that shape a reading or the checks stored with it. The others are read only when the outputs are
+# built (field_names, scope_rules, catalogue_unit) or for the budget (model_prices), so a change needs no new reading.
 KNOWLEDGE_INPUTS = (
     'system_profiles.json',
     'spacing_notation.json',

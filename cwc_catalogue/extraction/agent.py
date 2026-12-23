@@ -279,9 +279,7 @@ class CatalogueAgent(SourceChecks):
         state = self._resumable_job_state(jid)
         if state == 'completed':
             return self.queue.committed_json(jid, path)
-        if state == 'failed':  # the run's first reading: a failed one is read again by the next run,
-            if path.exists() and self.queue.completed(':extract'):  # unless regions were read with that identity:
-                return read(path)  # a new one would make them stale (paid readings lost)
+        if state == 'failed':  # read again by the next run; the regions read without it stay (_seed)
             self.queue.retry(jid)
             state = 'pending'
         if state != 'pending':
@@ -363,7 +361,7 @@ class CatalogueAgent(SourceChecks):
         return sorted({*range(1, min(5, count) + 1), count})
 
     def _read_identity(self) -> dict:
-        """Inspect only the prepared cover/notice images; never trust the filename as identity."""
+        """Read the identity from the images of _identity_pages only; never from the file name."""
         folder = self.run / 'identity_inputs'
         folder.mkdir(exist_ok=True)
         selected = self._identity_pages()
@@ -394,7 +392,8 @@ class CatalogueAgent(SourceChecks):
             if search.exists():
                 evidence.append(search)
         # What decides the reading is its stage contract (prompt, schema, backend/model in use, knowledge,
-        # output version), not the bytes of the source files: see core/reading_contract.py.
+        # output version), not the bytes of the source files: see core/reading_contract.py. The identity is context for
+        # the reader, not an input: one that failed and is read later never makes the pages already paid for stale.
         self.queue.register(
             jid,
             'region_extraction',
@@ -403,7 +402,6 @@ class CatalogueAgent(SourceChecks):
             + [
                 path,
                 self.run / 'index' / f'p{unit["pdf_page"]:04}.json',
-                self.run / 'identity.json',
                 self.contracts['region_extraction'],
             ]
             + ([self.run / 'model_selection.json'] if (self.run / 'model_selection.json').exists() else []),
@@ -502,7 +500,7 @@ class CatalogueAgent(SourceChecks):
             except RUN_STOPS:
                 raise  # the account or the connection stops every call: the run stops, and resumes once it is settled
             except EXPECTED_FAILURES as error:  # one failed call never stops the run: the pages are still read
-                note = f'Identity reading failed ({type(error).__name__}); a run in a new --out reads it again.'
+                note = f'Identity reading failed ({type(error).__name__}); the next run reads it again.'
                 self.identity = _unknown_identity(note)
             if replay_units is None:
                 self.units = self.profiling.call('region_planning', make_units, self.run, pages)
@@ -625,10 +623,10 @@ class CatalogueAgent(SourceChecks):
         return extract
 
     def _run_twice(self, jid, handler):
-        """A reading job. A complete but malformed reply (invalid JSON, schema mismatch) is read again once, fresh
-        (a saved reply that broke the schema is never replayed); if that fails too the job stays failed for
-        --retry-failed. A replay reads nothing again. A region is never split for it: only a reply cut short by its
-        size (IncompleteRead) leads to smaller regions."""
+        """A job of one model call (a reading or a check). A complete but malformed reply (invalid JSON, schema
+        mismatch) is read again once, fresh (a saved reply that broke the schema is never replayed); if that fails too
+        the job stays failed for --retry-failed. A replay reads nothing again. A region is never split for it: only a
+        reply cut short by its size (IncompleteRead) leads to smaller regions."""
         try:
             self.queue.run(jid, handler)
         except (MalformedReply, ValidationError) as exc:
@@ -785,7 +783,7 @@ class CatalogueAgent(SourceChecks):
                             dump(target, review)
                             return self._job_result([target], [review['tool_receipt']])
 
-                        self.queue.run(review_job, check_source)
+                        self._run_twice(review_job, check_source)
                         review = read(target)
                 except BudgetStopped:
                     return self._finish('budget_stopped_during_pilot_review')

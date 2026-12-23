@@ -18,9 +18,10 @@ from cwc_catalogue.document.references import PAGE, RELATIVE
 from cwc_catalogue.document.tables import page_tables, page_words, region_tables
 from cwc_catalogue.knowledge.rules import knowledge
 
-# 2: the ruled tables of each page (ruled_tables). Raise it when a change to index_page or document/tables.py changes a
-# record: a resumed run and a replay take the records of this version as they are.
-INDEX_VERSION = 'native-images-regions-2'
+# 2: the ruled tables of each page (ruled_tables). 3: those of long or dashed article numbers too. Raise it when a
+# change to index_page or document/tables.py changes a record: a resumed run and a replay take the records of this
+# version as they are.
+INDEX_VERSION = 'native-images-regions-3'
 
 INDEX_PATTERN_KEYS = (
     'index_drawing_reference_patterns',
@@ -342,7 +343,7 @@ def _ocr_lines(found, width, height):
             ],
         )
         for box, text, confidence in found or []
-        if confidence >= 0.60
+        if confidence >= OCR_MIN_CONFIDENCE
     ]
 
 def enrich_printed_page_index(run, pages):
@@ -358,8 +359,8 @@ def enrich_printed_page_index(run, pages):
             continue
         path = run / 'search_ocr_v1' / f"p{page['pdf_page']:04}.json"
         cached = read(path) if path.is_file() else {}
-        # the page label from the saved OCR lines, so a new label rule needs no new OCR (older caches: as saved)
-        printed = margin_page_number(cached['lines']) if 'lines' in cached else cached.get('printed_page')
+        # the page label from the saved OCR lines, so a new label rule needs no new OCR
+        printed = margin_page_number(cached.get('lines') or [])
         if printed is not None:
             page.update(printed_page=printed, printed_page_source='ocr')
     return infer_printed_pages(rows)
@@ -400,7 +401,6 @@ def _ocr_page(pdf_path, number):
         'text': '\n'.join(row[1] for row in (found or []) if row[2] >= OCR_MIN_CONFIDENCE),
         'method': 'ocr',
         'lines': lines,
-        'printed_page': margin_page_number(lines),
     }
 
 def ocr_workers():
