@@ -184,7 +184,11 @@ def test_pages_indexed_in_processes_give_the_same_records_with_their_ruled_table
 
 @pytest.mark.parametrize(
     'numbers',
-    [['12345678', '12345679', '12345680'], ['08127000N', '08127100N', '08127200N'], ['720-33-225-00', '720-33-226-00', '720-33-227-10']],
+    [
+        ['12345678', '12345679', '12345680'],
+        ['08127000N', '08127100N', '08127200N'],
+        ['720-33-225-00', '720-33-226-00', '720-33-227-10'],
+    ],
 )
 def test_a_table_of_long_or_dashed_article_numbers_is_sent(numbers):
     doc = pymupdf.open()
@@ -205,4 +209,34 @@ def test_a_box_of_a_drawing_with_a_hole_size_is_not_sent():
     page.insert_text((154, 92), 'dia 3.2', fontsize=8)
     page.insert_text((154, 110), 'dia 12', fontsize=8)
     assert region_tables(page, [0, 0, 1, 1]) == []
+    doc.close()
+
+def _pictogram_table(symbols=('Ix', 'Iy', 'Wx')):
+    """A table of section values: over each value column a boxed pictogram (its symbol inside), the unit under it."""
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=842)
+    x, top, body, row, n = 40, 60, 130, 30, 3
+    edges = [x + 80 * c for c in range(2 + len(symbols))]
+    for e in edges:
+        page.draw_line((e, top), (e, body + row * n))
+    for y in [top, *(body + row * r for r in range(n + 1))]:
+        page.draw_line((edges[0], y), (edges[-1], y))
+    page.insert_text((edges[0] + 8, 98), 'Art.-Nr.', fontsize=9)
+    for c, symbol in enumerate(symbols, 1):
+        page.draw_rect((edges[c] + 6, top + 5, edges[c + 1] - 6, top + 45), color=(0, 0, 0), width=0.5)
+        page.insert_text((edges[c] + 20, top + 28), symbol, fontsize=14)
+        page.insert_text((edges[c] + 26, top + 62), 'cm', fontsize=9)
+        page.insert_text((edges[c] + 40, top + 58), '4' if symbol[0] == 'I' else '3', fontsize=6)  # raised, apart
+    for r in range(n):
+        values = [f'12345{r}', '827.1', '74.9', '68.7'][: len(edges) - 1]
+        for c, value in enumerate(values):
+            page.insert_text((edges[c] + 20, body + row * r + 18), value, fontsize=9)
+    return doc, page
+
+def test_a_column_is_named_from_the_top_of_its_header_its_unit_is_printed_under_the_name():
+    """The boxes of the pictograms are no columns, and a line of units is header, not the first row of values."""
+    doc, page = _pictogram_table()
+    [table] = region_tables(page, [0, 0, 1, 1])
+    assert table['header'] == ['Art.-Nr.', 'Ix cm4', 'Iy cm4', 'Wx cm3']
+    assert [row['cells'] for row in table['rows']] == [[f'12345{r}', '827.1', '74.9', '68.7'] for r in range(3)]
     doc.close()

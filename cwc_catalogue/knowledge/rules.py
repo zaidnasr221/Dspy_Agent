@@ -62,6 +62,13 @@ ARTICLE_COLUMN_PATTERNS = tuple(knowledge('field_names')['profile_id']['column_p
 ARTICLE_COLUMN_EXCLUDE_PATTERNS = tuple(knowledge('field_names')['profile_id']['column_exclude_patterns'])
 # A column of something else, whatever its cells look like (a report's number, a color code).
 OTHER_COLUMN = re.compile('|'.join(knowledge('field_names')['profile_id']['other_column_patterns']), re.I)
+# A text that says what a part is for ('For shadow box infill') and names none.
+PURPOSE = re.compile(rf"(?:{'|'.join(knowledge('field_names')['profile_id']['purpose_openings'])})\b", re.I)
+# A header naming a kind of part ('Inner gasket'), in a reading made before the reader was asked (articles.part_column).
+PART_NAME = re.compile(
+    rf"(?<![^\W\d_])(?:{'|'.join(knowledge('field_names')['profile_id']['part_name_words'])})(?:e?s|\(s\))?(?![^\W\d_])",
+    re.I,
+)
 
 # Most complete pattern first: a variant ID is never split into an ID plus a 'dimension'.
 TABLE_ARTICLE_TOKEN_PATTERNS = (

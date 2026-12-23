@@ -20,7 +20,7 @@ from pydantic import ValidationError
 
 from cwc_catalogue.contracts.schema import CatalogueArticle, validate_deliverables
 from cwc_catalogue.knowledge.fields import ARTICLE_FIELDS
-from cwc_catalogue.postprocess.composites import _compact_ids, _composed, _infills_used_with
+from cwc_catalogue.postprocess.composites import _compact_ids, _composed, _confirm_infills, _infills_used_with
 from cwc_catalogue.postprocess.counts import _length_rule, _quantity_text
 from cwc_catalogue.postprocess.merge import _merge
 from cwc_catalogue.postprocess.scope import non_curtain_wall, page_share
@@ -95,6 +95,7 @@ def build(catalogue, outputs, issues=None):
                 order.append(key)
             grouped[key].append((row, output))
     articles = [_merge(grouped[key]) for key in order]
+    drawn_infills = [(article, article.pop('drawn_infills')) for article in articles]
     for article, key in zip(articles, order):
         if in_scope[key]:
             # Seen in a curtain-wall detail: keep its curtain-wall role, drop the out-of-scope notes.
@@ -171,6 +172,9 @@ def build(catalogue, outputs, issues=None):
                 )
             )
     _infills_used_with(articles, assemblies)
+    for article, drawn in drawn_infills:  # once every infill the tables give the parts is known
+        if drawn:
+            _confirm_infills(article, drawn)
     # A participant without a printed ID is named by its label; keep it resolvable in the Article DB.
     missing = (
         {p['article'] for a in assemblies for p in a['participants']}

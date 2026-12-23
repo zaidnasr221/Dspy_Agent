@@ -4,9 +4,15 @@ two spellings of one article number."""
 import re
 from collections import defaultdict
 
+from cwc_catalogue.knowledge.numbers import NUMBER, parse_length, printed_number
 from cwc_catalogue.postprocess.articles import field_name
-from cwc_catalogue.postprocess.names import INFILL_NAMES
+from cwc_catalogue.postprocess.conflicts import find_conflict
+from cwc_catalogue.postprocess.lengths import length_key
+from cwc_catalogue.postprocess.merge import _resolve
+from cwc_catalogue.postprocess.names import INFILL_NAMES, infill_name
 from cwc_catalogue.postprocess.scope import component_names
+from cwc_catalogue.postprocess.sizes import SAME_SIZE
+from cwc_catalogue.postprocess.source_order import DRAWING
 
 def _compact_ids(outputs):
     """'VE 116' is the article 'VE116' when the joined form is printed elsewhere in the document; a space between
@@ -53,6 +59,48 @@ def _infills_used_with(articles, assemblies):
                 evidence = fact.setdefault('evidence', [])
                 if source not in evidence:
                     evidence.append(source)
+
+def _infill_limits(value, unit):
+    """[(min, max)] of an infill as printed, in mm: each value of 'a | b', a range, one limit ('<= 44'), or the number
+    a text gives first ('9 (44.2)'); a value with no number has none."""
+    if isinstance(value, list):
+        low, high = (None if v is None else float(v) for v in value)
+        return [(float('-inf') if low is None else low, float('inf') if high is None else high)]
+    limits = []
+    for text in str(value).split(' | '):
+        if keys := length_key(text, unit):
+            low, high = keys[0][0], keys[0][-1]
+            bound = (parse_length(text, unit) or (None, None))[1]
+            limits.append((float('-inf') if bound == 'maximum' else low, float('inf') if bound == 'minimum' else high))
+        elif first := re.search(NUMBER, text):
+            limits.append((float(printed_number(first[0])),) * 2)
+    return limits
+
+def _confirm_infills(article, drawn):
+    """The glass thicknesses drawings print for the part (drawn: (name, fact, page)), looked up in the infills the
+    tables give it (decided 2026-12-23): one in their list, or in one of its ranges, is that infill; another one is a
+    question, and the tables' list stays. The infill of a part no table lists is the drawing's."""
+    listed = {name: fact for name, fact in article['other'].items() if infill_name(name, fact)}
+    if not listed:
+        for name in dict.fromkeys(name for name, _, _ in drawn):
+            facts = [(fact, page, DRAWING, False) for n, fact, page in drawn if n == name]
+            article['other'][name] = _resolve(name, facts, keep_all=True)[0]
+        return
+    known = [limits for fact in listed.values() for limits in _infill_limits(fact.get('value'), fact.get('unit'))]
+
+    def found(fact):  # each printed value stands in the list, or is a range holding a value of it
+        return all(
+            any(
+                low - SAME_SIZE <= a and b <= high + SAME_SIZE or a - SAME_SIZE <= low and high <= b + SAME_SIZE
+                for low, high in known
+            )
+            for a, b in _infill_limits(fact.get('value'), fact.get('unit'))
+        )
+
+    if others := [(fact, page) for _, fact, page in drawn if not found(fact)]:
+        article['conflicts'].append(
+            find_conflict('infill_constraint', [*((f, None) for f in listed.values()), *others])
+        )
 
 def _composed(outputs, aliases, numbered):
     """{id(output): 'composed' relations}: a composite article read with the articles it is made of

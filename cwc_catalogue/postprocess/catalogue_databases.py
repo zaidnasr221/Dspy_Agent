@@ -153,6 +153,7 @@ def build_databases(components, entities, details, measurements, relations):
             dict(
                 literal_article_id=row['literal_article_id'],
                 title=row.get('title'),
+                column_name=row.get('column_name'),
                 footnotes=row['footnotes'],
                 provenance=row['provenance'],
                 fields=[dict(header=h, unit=u, value=v) for h, u, v in zip(row['headers'], row['units'], row['cells'])],

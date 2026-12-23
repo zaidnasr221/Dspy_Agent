@@ -43,3 +43,33 @@ def test_an_infill_name_with_no_number_stays_in_other():
     row = article_row('o1', other={'infill_type': dict(value='glass', unit=None, evidence=_ref(22, 'table', 'glass'))})
     article, _ = _publish(detail_output(22, 'table', [row]))
     assert article['infill_constraint'] is None and article['other']['infill_type'] == 'glass'
+
+def _drawn(page, value, name='glazing_thickness'):
+    fact = dict(value=value, unit='mm', evidence=_ref(page, 'detail', str(value)))
+    return detail_output(page, 'assembly_section_2d', [article_row(f'o{page}', other={name: fact})])
+
+def _listed(page, *values):
+    return detail_output(page, 'table', [article_row(f't{i}', other=_infill(page, v)) for i, v in enumerate(values)])
+
+def test_a_glass_thickness_on_a_drawing_is_looked_up_in_the_parts_selection_table():
+    """In the table's list, or in one of its ranges, it is the same infill: nothing to add and nothing to ask."""
+    for table, drawn in [
+        ((28.0, 30.0), 30.0),
+        (('22 - 26', '28 - 32'), 24.0),
+        (('9 (44.2)', '10'), 9.0),
+        (('<= 44',), 32.0),
+    ]:
+        article, questions = _publish(_listed(22, *table), _drawn(40, drawn))
+        listed, _ = _publish(_listed(22, *table))
+        assert article['infill_constraint'] == listed['infill_constraint'], (table, drawn)
+        assert not any('infill' in q or 'glazing' in q for q in questions), (table, drawn)
+
+def test_a_glass_thickness_on_a_drawing_that_the_table_does_not_list_is_a_question():
+    article, questions = _publish(_listed(22, 28.0, 30.0), _drawn(40, 24.0))
+    assert article['infill_constraint'] == [28, 30]  # the table's list stays
+    [question] = [q for q in questions if 'infill' in q]
+    assert '24 mm (p40)' in question and '28' in question and 'p22' in question
+
+def test_a_glass_thickness_on_a_drawing_of_a_part_no_table_lists_is_its_infill():
+    article, questions = _publish(_drawn(40, 24.0))
+    assert article['infill_constraint'] == [24] and not any('infill' in q or 'glazing' in q for q in questions)

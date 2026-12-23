@@ -402,6 +402,10 @@ def _add_measurements(region, found):
             dict(**item, canonical_id=key('measurement', *local), canonical_subject_id=subject_id, provenance=origin)
         )
 
+def _page_text(record, index):
+    """What the page prints, as one text: the reader's transcription and the native PDF text."""
+    return rules.norm(' '.join([s['text'] for s in record.get('source_text', [])] + [index.get('native_text') or '']))
+
 def _own_columns(columns, id_columns, i):
     """The columns of the article in column i, as (start, end): the whole row, or its own block of a table printed
     in blocks side by side with the same headers ('Article | Length | Article | Length')."""
@@ -420,6 +424,7 @@ def _add_tables(region, found):
         for q in questions
         if q['category'] == 'unresolved_article_label' and q['provenance']['pdf_page'] == region.n
     }
+    page = _page_text(region.record, region.index)
     for t in value['tables']:
         table_key = key('table', t['id'])
         tables.append(
@@ -434,6 +439,7 @@ def _add_tables(region, found):
             )
         )
         id_columns = article_index.article_columns(t)
+        names = {col: article_index.part_column(col, page, t) for col in id_columns}
         units = [_unit(u) for u in t['units']]
         for i, row in enumerate(t['rows'], 1):
             rows.append(
@@ -462,6 +468,7 @@ def _add_tables(region, found):
                                 label=' | '.join(c or 'Unknown' for c in row['cells'][start:end]),
                                 material=None,
                                 literal_article_id=ref,
+                                column_name=names[col],
                                 title=t['title'],  # a table's title is the condition of its rows
                                 headers=t['columns'][start:end],
                                 units=units[start:end],

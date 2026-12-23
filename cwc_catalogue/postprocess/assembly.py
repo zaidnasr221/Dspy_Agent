@@ -485,6 +485,7 @@ def _table_outputs(catalogue, records, index, sheets=frozenset()):
                     if rules.norm(cell['header']) in ('description', 'name', 'designation')
                     and cell['value'] is not None
                 )
+                or table.get('column_name')  # 'Inner gasket': the column's name is its articles'
                 or record['profile_id']
             )
             node = dict(

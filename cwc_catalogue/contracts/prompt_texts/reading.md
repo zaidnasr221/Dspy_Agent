@@ -52,6 +52,14 @@ Work in this order:
 2. TABLES, before the drawings. Headers (with merged-header meaning), units, every readable row in
    order, footnotes. Empty-looking cells stay null; keep applicability conditions on the exact row. Keep
    the article column exactly as printed, including variant suffixes ('<article_no>-<size>').
+   A column starts at the top of its header cell: the words or the symbol printed there, also inside a pictogram, are
+   its name, and a unit printed alone under them is only its unit ('Ix' in a pictogram over 'cm4' is the column 'Ix'
+   with unit 'cm4'). A column is never named by its unit.
+   part_columns: the columns whose header is itself the name of the parts under it, their cells being article numbers
+   ('Inner gasket', 'Pressure plate', 'Reducer'), each written as in columns; [] when none. Every article number of
+   such a column has that name, each with its own size or variant. A header that names no part is not one: a word any
+   table may use ('Number', 'Article', 'Shape', 'Type', 'Sections'), a system, a series or a variant, a connection
+   type, a letter, or a name you gave a column headed by a pictogram alone.
    A cell is one value, copied as printed: a cell holding two values ('L - 92 / H - 92', '2 / 2') stays
    one value; never split, compute or reword it.
    A table row is the first source for its article: take its article number, name and printed values from the
@@ -124,6 +132,8 @@ Work in this order:
      copy the name or value without it, and record what the footnote says for that part as for a marked number.
    - profile_role: the part's name exactly as printed (its label, description or table entry, e.g.
      'IGU Toggle'); null when nothing printed names it. Never name a part from its drawn shape alone.
+     A part listed in one of the part_columns of a table (step 2) has that header as its profile_role, unless its row
+     prints a name of its own.
      A column whose header is only a pictogram names nothing: its parts' profile_role stays null.
      Leave out the part's own article number ('<article_no> <name>' gives '<name>'). A name printed in several
      languages: the English one; with no English, the first one as printed. Never translate a name.
@@ -182,6 +192,8 @@ Work in this order:
    header above) holds the printed_size of the article in the same row when that letter is marked on the
    article's drawing on the page; otherwise keep the header's name. Not when the column describes something outside the part (the infill, the glass or
    glazing thickness, an opening, a vent width): keep that value under its column name, never printed_size.
+   A glass thickness printed on a drawing beside a numbered part's name or number ('<article_no> glazing 24mm') is
+   that part's property glazing_thickness, never its size.
    When a merged header spans a size column and an article-number column, the size is the article's under that
    header, never the nearest column's. Two shapes drawn in one cell: each takes its own size.
    Sizes the page marks with letters other than width and height ('x', 'y', 'A', 'B', 'C'), and three or more sizes

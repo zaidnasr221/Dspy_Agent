@@ -62,7 +62,7 @@
     },
     {
       "profile_id": "JM132",
-      "printed_role": "for shadow box infill",
+      "printed_role": "inner gasket",
       "profile_role": null,
       "depth": null,
       "constraint": 5,
@@ -728,7 +728,7 @@
     },
     {
       "profile_id": "JM001",
-      "printed_role": "9mm internal gasket",
+      "printed_role": "inner gasket",
       "profile_role": null,
       "depth": null,
       "constraint": 9,
@@ -754,7 +754,7 @@
     },
     {
       "profile_id": "JM010",
-      "printed_role": "6mm internal gasket",
+      "printed_role": "inner gasket",
       "profile_role": null,
       "depth": null,
       "constraint": [

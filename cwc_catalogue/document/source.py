@@ -18,10 +18,10 @@ from cwc_catalogue.document.references import PAGE, RELATIVE
 from cwc_catalogue.document.tables import page_tables, page_words, region_tables
 from cwc_catalogue.knowledge.rules import knowledge
 
-# 2: the ruled tables of each page (ruled_tables). 3: those of long or dashed article numbers too. Raise it when a
-# change to index_page or document/tables.py changes a record: a resumed run and a replay take the records of this
-# version as they are.
-INDEX_VERSION = 'native-images-regions-3'
+# 2: the ruled tables of each page (ruled_tables). 3: those of long or dashed article numbers too. 4: their
+# column names read from the top of the header. Raise it when a change to index_page or document/tables.py changes a
+# record: a resumed run and a replay take the records of this version as they are.
+INDEX_VERSION = 'native-images-regions-4'
 
 INDEX_PATTERN_KEYS = (
     'index_drawing_reference_patterns',

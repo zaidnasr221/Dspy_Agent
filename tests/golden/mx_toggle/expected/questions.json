@@ -208,7 +208,21 @@
   },
   {
     "category": "conflict",
-    "message": "JM132: printed_role: For shadow box infill (p25) | 5mm Internal gasket (p58)",
+    "message": "JM132: printed_role: Inner gasket (p22) | For shadow box infill (p25) | 5mm Internal gasket (p58)",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "JM001: printed_role: Inner gasket (p22) | 9mm Internal gasket (p58)",
+    "provenance": {
+      "pdf_page": 22
+    }
+  },
+  {
+    "category": "conflict",
+    "message": "JM010: printed_role: Inner gasket (p22) | 6mm Internal gasket (p58)",
     "provenance": {
       "pdf_page": 22
     }

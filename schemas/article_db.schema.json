@@ -164,7 +164,7 @@
               "type": "null"
             }
           ],
-          "description": "The infill (glass or panel) thicknesses the part is used with, from a selection table, each as printed: 6, 34.76, \"9 (44.2)\"; null when no such table names the part.",
+          "description": "The infill (glass or panel) thicknesses the part is used with, from a selection table, each as printed: 6, 34.76, \"9 (44.2)\"; when no such table names the part, the glass thickness a drawing prints for it, else null.",
           "title": "Infill Constraint"
         },
         "constraint_angle": {

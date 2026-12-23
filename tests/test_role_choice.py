@@ -103,3 +103,21 @@ def test_piece_layout_rules_go_only_to_pages_printing_spacing_words():
     from cwc_catalogue.knowledge.numbers import names_spacing
 
     assert names_spacing('Toggles 300 c/c') and names_spacing('2 per side') and not names_spacing('Mullion section')
+
+def test_a_text_that_names_no_part_is_not_the_printed_name_when_a_table_prints_one():
+    """'For shadow box infill' in one table says what the part is for; 'Inner gasket' over it in another names it."""
+    from cwc_catalogue.postprocess import deliverables as D
+    from helpers.rows import article_row, detail_output
+
+    def role(*labels):
+        rows = [
+            detail_output(page, 'table', [article_row(f'o{page}', role='other', label=label)])
+            for page, label in enumerate(labels, 1)
+        ]
+        return D.build('C', rows)[0]['articles'][0]['printed_role']
+
+    assert role('For shadow box infill', 'Inner gasket') == 'Inner gasket'
+    assert role('Suitable for spacers', 'Reducer') == 'Reducer'  # whatever the name is
+    assert role('Inner gasket', 'Glass holder') == 'Inner gasket'  # two names: the first one
+    assert role('Reducer', 'Glass holder') == 'Reducer'
+    assert role('For shadow box infill') == 'For shadow box infill'  # nothing else is printed

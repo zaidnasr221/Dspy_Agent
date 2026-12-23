@@ -51,8 +51,9 @@ writing the deliverables. So the same saved readings always give the same output
 | Questions and answers | `output/questions.py` (made, listed once, closed); `output/published.py:apply_answers` fills the answered fields |
 | Depth and constraint | `postprocess/sizes.py:_offset_depth`, `_printed_constraint` |
 | What is printed like an article number and is none | `knowledge/rules.py:literal_article`, `table_articles`; `postprocess/articles.py:article_column`; `output/readings.py:system_names`; words in `knowledge/field_names.json` (`profile_id`) |
+| Infill of a drawing looked up in the tables | `postprocess/composites.py:_confirm_infills` |
 | Variant linking | `postprocess/articles.py:link`, `linked_id` |
-| printed_role | `postprocess/merge.py:_printed_role` |
+| printed_role | `postprocess/merge.py:_printed_role`; a column's name for its articles: `part_columns` of a table (the reader), `postprocess/articles.py:part_column` |
 | System type | `knowledge/system_profiles.json` (the model), `postprocess/assembly.py:detail_outputs` (SG default) |
 | Published format, zero questions | `output/published.py` |
 

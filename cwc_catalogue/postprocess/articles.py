@@ -91,14 +91,36 @@ def article_column(header, headers, cells=()):
         or (len(filled) >= 2 and 2 * ids > len(filled) and not rules.OTHER_COLUMN.search(str(header or '')))
     )
 
+def _marked(table):
+    """The columns the reader says name the parts under them (schema.Table.part_columns); None when it was not asked."""
+    marked = table.get('part_columns')
+    return None if marked is None else {rules.norm(name) for name in marked}
+
+def part_column(header, page, table):
+    """The name a column of article IDs prints for its parts ('Inner gasket'), or None. The reader says which columns
+    do; in a reading made before it was asked, those whose header holds a word for a part (rules.PART_NAME). page, the
+    page's text, must print the name - one the reader gave a column headed by a pictogram is none -: the whole header,
+    or the last part of a joined one ('Thermal break / Inner gasket')."""
+    marked = _marked(table)
+    if marked is not None and rules.norm(header) not in marked:
+        return None
+    for name in (header, *reversed(re.split(r'\s+/\s+', header or ''))):
+        if name and rules.norm(name) in page and not rules.article_column(name):
+            if marked is not None or rules.PART_NAME.search(name):
+                return name
+    return None
+
 def article_columns(table):
-    """The article-ID columns of a table read from the page."""
-    columns = table['columns']
-    return {
-        h
-        for i, h in enumerate(columns)
-        if article_column(h, columns, [r['cells'][i] for r in table['rows'] if i < len(r['cells'])])
-    }
+    """The article-ID columns of a table read from the page: by their header or their cells, or because the reader
+    says the header names the parts under it."""
+    columns, marked = table['columns'], _marked(table) or ()
+    found = set()
+    for i, header in enumerate(columns):
+        cells = [r['cells'][i] for r in table['rows'] if i < len(r['cells'])]
+        named = rules.norm(header) in marked and any(rules.table_articles(str(c))[0] for c in cells if c)
+        if named or article_column(header, columns, cells):
+            found.add(header)
+    return found
 
 def property_cells(table):
     headers = [cell['header'] for cell in table['fields']]

@@ -7,6 +7,7 @@ from collections import defaultdict
 from copy import deepcopy
 
 from cwc_catalogue.knowledge.fields import ARTICLE_FIELDS
+from cwc_catalogue.knowledge.rules import PURPOSE
 from cwc_catalogue.postprocess.angles import ANGLE_PROPERTIES
 from cwc_catalogue.postprocess.articles import field_name
 from cwc_catalogue.postprocess.conflicts import (
@@ -71,7 +72,8 @@ def _printed_role(record, rows):
         for row, output in rows
         if output_level(output) < DRAWING
     ]
-    named = sorted((n for n in named if n[1]), key=lambda n: n[0])  # the table first (rule 2.1)
+    # the table first (rule 2.1), and in it a name before a text that only says what the part is for
+    named = sorted((n for n in named if n[1]), key=lambda n: (n[0], bool(PURPOSE.match(n[1]))))
     if not named:
         return None
     rank, chosen, page = named[0]
@@ -257,6 +259,7 @@ def _merge(rows):
         missing_information=[],
         evidence_status=first['evidence_status'],
         quantity_rules=[],
+        drawn_infills=[],
     )
     observed, readings, extras_of = [], defaultdict(list), defaultdict(list)
     levels = page_levels(output for _, output in rows)
@@ -366,6 +369,11 @@ def _merge(rows):
     for name, entries in extras_of.items():
         # sizes and angles of drawings only: kept, 'a | b'
         drawn = (name in SIZES or name in ANGLE_PROPERTIES) and all(e[2] == DRAWING for e in entries)
+        if all(infill_name(name, e[0]) for e in entries):  # those of drawings wait for the tables' (_confirm_infills)
+            record['drawn_infills'] += [(name, fact, page) for fact, page, rank in entries if rank == DRAWING]
+            entries = [e for e in entries if e[2] != DRAWING]
+        if not entries:
+            continue
         if name in added_up_names() or all(infill_name(name, e[0]) for e in entries):
             # its notes, or the infills it is used with: every row and page adds one, never a conflict (ADR 5.4.11)
             best = min(e[2] for e in entries)

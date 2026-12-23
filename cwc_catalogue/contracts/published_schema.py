@@ -52,7 +52,8 @@ class Article(Record):
     )
     infill_constraint: list[int | float | str] | None = Field(
         description='The infill (glass or panel) thicknesses the part is used with, from a selection table, each as '
-        'printed: 6, 34.76, "9 (44.2)"; null when no such table names the part.'
+        'printed: 6, 34.76, "9 (44.2)"; when no such table names the part, the glass thickness a drawing prints '
+        'for it, else null.'
     )
     constraint_angle: Size | None = Field(
         description='An angle in degrees printed on the part that limits its use, in a table or on a profile sheet: '

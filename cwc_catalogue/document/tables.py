@@ -19,7 +19,8 @@ import pymupdf
 # change here that changes a table sent must bump it, and saved readings made with the old tables are not reused.
 # 3: a table with one row of numbers set the other way round is sent again
 # 4: a table of 8 to 10 digit or of dashed article numbers is sent
-TABLES_VERSION = 4
+# 5: the units printed under the column names are header, not the first row; the boxes of its pictograms are no columns
+TABLES_VERSION = 5
 
 # an article number as catalogues print them: 5 to 10 digits, letters and digits, four groups or more joined by dashes
 # (three may be a date), or 3 + 3 spaced opening a cell. Narrower than rules.table_articles on purpose: with that rule
@@ -248,6 +249,32 @@ def candidate_boxes(page, words, min_cols=2, min_rows=2, tol=2.0):
             boxes.append((t['xs'][0], t['y0'], t['xs'][-1], t['y1']))
     return boxes
 
+RAISED = re.compile(r'[(\[]?(?:mm|cm|dm|m)')
+
+def _joined_marks(page, words):
+    """The words of a table with a unit and its raised number as one ('cm' and a small '4' beside it is 'cm4', never a
+    value of its own), and a symbol in the order it is read ('Iy', also when the file sets its small letter first)."""
+    units = [w for w in words if RAISED.fullmatch(w[4])]
+    found, taken = [], {}
+    for w in words:
+        if w[4] in ('2', '3', '4'):
+            for u in units:
+                small = w[3] - w[1] < 0.85 * (u[3] - u[1])
+                if small and -1 <= w[0] - u[2] <= 4 and u[1] - 6 <= w[1] and w[1] + w[3] < u[1] + u[3]:
+                    taken[u] = w
+    for w in words:
+        if w in taken.values():
+            continue
+        if w in taken:
+            w = (w[0], w[1], taken[w][2], w[3], w[4] + taken[w][4])
+        elif re.fullmatch(r'[a-z][A-Z]', w[4]) and not page.rotation:
+            blocks = page.get_text('dict', clip=pymupdf.Rect(w[:4]))['blocks']
+            spans = [s for b in blocks for line in b.get('lines', ()) for s in line['spans'] if s['text'].strip()]
+            ordered = ''.join(s['text'].strip() for s in sorted(spans, key=lambda s: s['bbox'][0]))
+            w = (*w[:4], ordered if sorted(ordered) == sorted(w[4]) else w[4])
+        found.append(w)
+    return found
+
 def table(page, box, words, cols=None):
     x0, y0, x1, y1 = box
     v, h = rules(page)
@@ -256,6 +283,7 @@ def table(page, box, words, cols=None):
     edges = cols
     cols = cols or cluster([x for x, a, b in v if x0 - 1 <= x <= x1 + 1 and b > y0 and a < y1], 1.0)
     inside = [w for w in words if x0 <= (w[0] + w[2]) / 2 <= x1 and y0 <= (w[1] + w[3]) / 2 <= y1]
+    inside = _joined_marks(page, inside)
     lines = cluster([(w[1] + w[3]) / 2 for w in inside], 2.5)
     printed = list(lines)  # the lines of words, before lines closed by rules are made one row
 

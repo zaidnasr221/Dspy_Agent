@@ -63,6 +63,7 @@ def test_a_side_by_side_table_gives_each_article_its_own_value():
                 )
             ]
         )
+        record, index = {}, {}
         scoped = staticmethod(str)
         key = staticmethod(lambda *parts: ':'.join(map(str, parts)))
         provenance = staticmethod(lambda box: dict(pdf_page=1, bbox=box))

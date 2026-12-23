@@ -121,10 +121,21 @@ class TableRow(Record):
     cells: list[str | None]
     bbox: list[float] = Field(min_length=4, max_length=4)
 
+def _always_asked(schema):
+    """part_columns has a default only for a reading saved before it was asked: the reader always answers it."""
+    schema['properties']['part_columns'].pop('default', None)
+    schema['required'].append('part_columns')
+
 class Table(Record):
+    model_config = ConfigDict(extra='forbid', json_schema_extra=_always_asked)
     id: str
     title: str
     columns: list[str]
+    part_columns: list[str] | SkipJsonSchema[None] = Field(
+        default=None,
+        description='The names in columns that are the name of the parts under them (their cells are article numbers); '
+        '[] when none.',
+    )
     units: list[str | None]
     rows: list[TableRow]
     footnotes: list[str]
